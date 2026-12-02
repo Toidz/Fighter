@@ -129,7 +129,7 @@ const FISTS = () => ['fist', 'fist'];
 // thông số boss + xác sống (boss mạnh dần theo số người chơi)
 const BOSS = {
   // power: hệ số sức mạnh chung của boss (nhân cả máu lẫn sát thương)
-  name: 'Quỷ Vương', power: 5, hpBase: 600, hpPer: 320, dmgPer: 0.15, rad: 1.15, h: 3.8, speed: 4.2, leash: 30,
+  name: 'Quỷ Vương', power: 2, hpBase: 600, hpPer: 320, dmgPer: 0.15, rad: 1.15, h: 3.8, speed: 4.2, leash: 30,
   melee: { dmg: 28, range: 3.9, arc: 150, knock: 11 },
   slam: { r: 6.5, dmg: 24, knock: 15, warn: 900, cd: 6500 },
   meteor: { r: 2.8, dmg: 26, knock: 8, warn: 1300, cd: 10000 },
