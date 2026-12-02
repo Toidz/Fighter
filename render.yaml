@@ -1,0 +1,9 @@
+# Cấu hình cho Render (https://render.com): New → Blueprint → chọn repo này
+services:
+  - type: web
+    name: anime-brawl-3d
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /

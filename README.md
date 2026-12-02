@@ -1,0 +1,76 @@
+# ANIME BRAWL 3D – Đấu trường anime nhiều người chơi
+
+Game 3D chạy trên trình duyệt (Three.js), server Node.js **không cần cài thêm thư viện nào**.
+
+## Chạy game
+
+```bash
+cd anime-brawl
+node server.js          # cần Node.js 16 trở lên
+```
+
+Mở trình duyệt: <http://localhost:3000>
+
+- **Chơi cùng bạn bè trong mạng LAN/WiFi:** server in ra địa chỉ dạng `http://192.168.x.x:3000`, mọi người mở địa chỉ đó.
+- **Chơi qua Internet:** deploy thư mục này lên VPS/Render/Railway… (chạy `node server.js`, biến môi trường `PORT` để đổi cổng), hoặc dùng ngrok / cloudflared để mở cổng.
+- Máy cần có Internet ở lần chạy đầu để tải Three.js từ CDN. **Chạy offline:** tải `https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js` và lưu thành `public/lib/three.module.js` – server sẽ tự dùng bản này.
+
+## Cách chơi
+
+1. Tab **Nhân vật**: đặt tên, giới tính, **17 trang phục**, **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
+2. Tab **Kho vũ khí**: chỉ để xem **25 vũ khí** và **8 kỹ năng thần thoại** có thể nhận trong trận. **Không chọn trang bị trước trận** – ai cũng vào trận tay không.
+3. Tab **Trận đấu**: chọn địa điểm (Bãi biển, Khu phố, Nghĩa trang, Công viên, Quán trà đá), **chế độ chơi** (Solo / 2 đội / 4 đội), số người tối đa (2–12), rồi **Tạo phòng** (người khác vào bằng danh sách phòng hoặc mã 4 số) hoặc **Vào trận ngay với bot** để chơi một mình.
+4. Trong phòng chờ, chủ phòng đổi map, chế độ, số người, thêm/bớt bot rồi bấm **Bắt đầu**. Ở chế độ đội, bấm nút **Đội …** cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).
+
+**Mỗi người chỉ có 1 mạng** – hết máu là ra. **Trận chỉ kết thúc khi Quỷ Vương bị hạ**: người ra đòn kết liễu boss (hoặc cả đội của người đó) chiến thắng. Nếu tất cả người chơi đều gục trước, Quỷ Vương thắng. Chế độ đội: không đánh trúng đồng đội, đồng đội có tên màu đội và chấm xanh trên bản đồ nhỏ, cả đội xuất phát cạnh nhau. Người bị loại có thể xem tiếp (nhấp chuột để đổi người xem).
+
+## Trong trận
+
+- **Bản đồ lớn** (rộng ~140 m) có **6–10 ngôi nhà** (vào được qua cửa; khi bạn ở trong nhà, tường mờ và mái ẩn đi). Góc trái màn hình có **bản đồ nhỏ**.
+- **Cục máu đỏ ❤️**: đi vào để hồi 35 máu (hồi sinh sau 25 giây; đầy máu thì không nhặt).
+- **Rương vàng 🎁** (30+ rương/map, hồi sau 30 giây): đi vào để mở, nhận ngay **1 vũ khí ngẫu nhiên**. Mang tối đa 2 vũ khí: còn ô trống thì vào ô trống; đã đủ 2 thì **vũ khí đang cầm bị thay** và **rơi xuống đất** – đứng gần và bấm **E** để nhặt. Người chết cũng làm rơi vũ khí của mình.
+- **7 súng mới** (chỉ có trong rương): Súng lục 🤠, Tiểu liên 💨, Súng trường 🪖, Súng bắn tỉa 🔭 (hiếm, ống ngắm x6, sát thương 100 = 5 lần súng thường, tầm 300 m), Súng tên lửa 🚀 (hiếm, nổ diện rộng), Súng phóng lựu 💣 (bắn vòng cung, nổ), Súng laser ⚡.
+- **Rương chỉ số xanh tím 🟦** (16 rương/map, hồi sau 40 giây): tăng ngẫu nhiên 1 chỉ số – ❤️ Máu tối đa +20 (tối đa 200), ⚔️ Tấn công +10% (tối đa +60%), 👟 Di chuyển +8% (tối đa +40%), 🛡️ Phòng thủ +8% giảm sát thương nhận (tối đa 40%). Bảng chỉ số ở góc trái màn hình.
+- **Tầm bắn** vũ khí tầm xa: 50 m (súng săn) – 150 m (laser), súng bắn tỉa 300 m.
+- **Rương thần thoại đỏ 🟥** (5 rương/map, hồi sau 90 giây): nhận 1 **kỹ năng**. Có **2 ô kỹ năng: F và G** (ô trống được điền trước, đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây riêng: 🧟 Triệu hồi 7 xác sống (đi săn người chơi khác trong 16 giây), 🔥 Cầu lửa (nổ diện rộng), 🔰 **Khiên bất bại** (miễn mọi đòn tấn công trong 5 giây), 🌊 **Chưởng Kamehameha** (gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu 32 m), 👻 Tàng hình 5 giây (tấn công sẽ lộ diện), 🦘 Nhảy cao, ✨ Dịch chuyển tức thời 11 m, ⚡ Chạy nhanh 4 giây. Mở rương đỏ khác sẽ đổi sang kỹ năng khác.
+- **Phương tiện** 🏍️🚗🐎🐕 (14 chỗ đỗ/map, loại xe ngẫu nhiên mỗi trận): bấm **E** để lên/xuống. Xe máy và ô tô chạy nhanh nhất và **tông** người gây sát thương; ô tô giảm 50% sát thương nhận nhưng không đánh được khi lái; ngựa và chó nhảy được (Space) và vẫn đánh được khi cưỡi.
+- Không còn thông báo khi nhặt đồ – ô vũ khí / kỹ năng / chỉ số trên HUD sẽ nháy sáng thay vào đó.
+- **Boss Quỷ Vương 👹** canh giữa bản đồ: máu = (600 + 320 × số người chơi) × 5, sát thương tăng 15% cho mỗi người chơi thêm (tối đa ×1.9) rồi × 5, chỉnh hệ số `power` trong bảng `BOSS` ở `server.js`, to gấp đôi, cầm **Búa Quỷ Vương**, có 3 kỹ năng riêng – **Đập đất** (vòng đỏ dưới chân, nhảy lên để né), **Mưa thiên thạch** (vòng cam dưới chân người chơi), **Lao tới** (vệt đỏ phía trước). Dưới 40% máu boss **nổi giận** (nhanh hơn, ra chiêu dày hơn). Hạ boss rơi **Búa Quỷ Vương 👹** (vũ khí huyền thoại: 75 sát thương, mỗi nhát tạo sóng lửa diện rộng) + 1 vũ khí hiếm + 1 rương thần thoại. Boss không tính vào điều kiện thắng.
+
+## Điều khiển
+
+| Phím | Tác dụng |
+|---|---|
+| W A S D | Di chuyển |
+| Chuột | Xoay camera / ngắm |
+| Chuột trái (giữ) | Tấn công |
+| Chuột phải (giữ) | **Ngắm** khi cầm vũ khí tầm xa (zoom, bắn chính xác theo tâm, súng bắn tỉa có ống ngắm) / giơ khiên khi cầm vũ khí cận chiến |
+| Q (giữ) | Giơ khiên |
+| O | Bật/tắt **góc nhìn thứ nhất** (bắn theo đúng tâm màn hình) |
+| Space | Nhảy (có thể nhảy lên thùng, ghế thấp) |
+| Shift | Lướt nhanh |
+| 1 / 2 / Tab / lăn chuột | Đổi vũ khí |
+| E | Nhặt vũ khí dưới đất / lên – xuống phương tiện |
+| F / G | Dùng kỹ năng thần thoại ô 1 / ô 2 |
+| Esc | Tạm dừng |
+
+**Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.
+
+## Cấu trúc
+
+```
+server.js          Server HTTP + WebSocket (tự cài đặt), phòng chơi, sát thương, đạn, khiên, bot
+public/index.html  Giao diện menu / phòng chờ / HUD
+public/shared.js   Dữ liệu dùng chung: vũ khí, map, va chạm (server và client cùng dùng)
+public/main.js     Client: menu, mạng, vòng lặp game, hiệu ứng
+public/character.js  Nhân vật anime, trang phục, mô hình 26 vũ khí, khung xương + animation
+public/vehicles.js   Mô hình phương tiện: xe máy, ô tô, ngựa, chó
+public/maps.js     5 bản đồ
+public/gfx.js      Vật liệu toon (cel-shading), viền đen
+```
+
+## Tuỳ chỉnh nhanh
+
+- Cân bằng vũ khí: sửa bảng `WEAPONS` trong `public/shared.js` (sát thương, tầm, hồi chiêu, thời gian animation…).
+- Thêm map: thêm mục vào `MAPS` + nhánh trong `genMap()` (shared.js) và `buildMap()` (maps.js).
+- Server dùng mô hình "client báo vị trí, server quyết định sát thương/đạn/khiên" nên đủ cho chơi với bạn bè; chưa có chống gian lận vị trí.

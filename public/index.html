@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime Brawl 3D – Đấu trường nhiều người chơi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#eef0ff;user-select:none}
+body{background:radial-gradient(1200px 700px at 50% 40%,#3b2c78 0%,#1b1840 55%,#0c0b20 100%)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{background:rgba(16,15,40,.84);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+button{font:inherit;color:inherit;cursor:pointer}
+#net{position:fixed;top:10px;right:14px;z-index:30;font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.45)}
+#net.ok{color:#8affb0}#net.bad{color:#ff8a8a}
+/* ---- menu ---- */
+#menu{position:fixed;inset:0;pointer-events:none;z-index:10}
+#panelL{position:absolute;left:18px;top:18px;bottom:18px;width:480px;pointer-events:auto;display:flex;flex-direction:column;padding:16px}
+#panelR{position:absolute;right:18px;top:46px;width:310px;pointer-events:auto;padding:16px;max-height:calc(100% - 70px);overflow:auto}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#ff7ad9,#7ad0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{font-size:13px;letter-spacing:1px;color:#aab;-webkit-text-fill-color:#aab;margin-left:6px}
+.tabs{display:flex;gap:6px;margin:12px 0 10px}
+.tabs button{flex:1;padding:9px 6px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);border-radius:10px;font-weight:600;font-size:14px}
+.tabs button.on{background:linear-gradient(135deg,#ff6ac9,#6a8dff);border-color:transparent}
+.tab{flex:1;overflow:auto;padding-right:4px}
+.tab h4{margin:12px 0 6px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#a9b1ff}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:13px}
+.chip.on{background:#ff6ac9;border-color:#ffb0e8;color:#fff;box-shadow:0 0 12px rgba(255,106,201,.55)}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px #ff6ac9}
+.swc{width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer}
+input[type=text]{width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font:inherit;user-select:text}
+input[type=range]{width:100%;accent-color:#ff6ac9}
+.wcard,.mapc{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.wcard.on{border-color:#7ad0ff;background:rgba(122,208,255,.15)}
+.wcard .wi{font-size:26px}.wcard small{color:#9fb0ff}.wcard em{font-style:normal;font-size:12px;color:#c9cdf0}
+#weapgrid,#mapgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#slotbtns{display:flex;gap:8px}
+.slot{flex:1;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:flex-start}
+.slot.on{border-color:#ff6ac9;background:rgba(255,106,201,.18)}.slot small{color:#a9b1ff}
+.mapc{min-height:92px;position:relative;overflow:hidden}
+.mapc .mi{font-size:26px}.mapc small{font-size:11px;color:#d6d9ff}
+.mapc.on{border-color:#ff6ac9;box-shadow:0 0 14px rgba(255,106,201,.5)}
+.mapc.beach{background:linear-gradient(135deg,rgba(80,170,255,.4),rgba(240,217,160,.4))}
+.mapc.street{background:linear-gradient(135deg,rgba(40,50,120,.6),rgba(100,100,120,.4))}
+.mapc.cemetery{background:linear-gradient(135deg,rgba(30,20,60,.8),rgba(60,90,70,.4))}
+.mapc.park{background:linear-gradient(135deg,rgba(100,200,100,.4),rgba(110,190,255,.4))}
+.mapc.tea{background:linear-gradient(135deg,rgba(255,170,90,.45),rgba(220,60,60,.35))}
+.btn{padding:11px 16px;border:none;border-radius:12px;font-weight:700;background:linear-gradient(135deg,#ff6ac9,#6a8dff);box-shadow:0 4px 16px rgba(106,141,255,.4)}
+.btn.alt{background:linear-gradient(135deg,#27c27a,#2f8fe0)}
+.btn.ghost{background:rgba(255,255,255,.1);box-shadow:none}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.15)}
+.lblrow{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+.room{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px}
+.room small{display:block;color:#a9b1ff}.empty{color:#9aa;font-size:13px;padding:10px}
+.help{font-size:12px;color:#c6caf2;line-height:1.7;background:rgba(255,255,255,.05);border-radius:12px;padding:10px;margin-top:10px}
+.help kbd,#click2play kbd{background:#2a2c5a;border:1px solid #5b5fa8;border-radius:5px;padding:1px 6px;font-size:11px}
+/* stats */
+#stats h3{font-size:20px}#stats .sub{color:#a9b1ff;margin-bottom:8px;font-size:13px}
+.st{display:grid;grid-template-columns:96px 1fr 62px;gap:6px;align-items:center;font-size:12px;margin:5px 0}
+.st b{text-align:right}.bar{height:8px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:#7ad0ff}
+.bar.hp i{background:linear-gradient(90deg,#ff5a7a,#ff9a6a)}.bar.sh i{background:linear-gradient(90deg,#4aa8ff,#9ad0ff)}
+.bar.sp i{background:linear-gradient(90deg,#3adf8a,#b6f06a)}.bar.dm i{background:linear-gradient(90deg,#ffb020,#ff5a2a)}.bar.rg i{background:linear-gradient(90deg,#b06aff,#6a8dff)}
+.wt{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.18)}
+.pvbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pvbtns .chip.on{background:#2f8fe0;border-color:#9ad0ff}
+/* lobby */
+#lobby{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:flex-end;padding-right:6vw;pointer-events:none}
+#lobbyp{pointer-events:auto;width:min(520px,94vw);padding:20px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+#lb-title{font-size:24px;font-weight:800}#lb-sub{color:#a9b1ff;font-size:13px}
+#lb-players{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.07)}
+.pl small{display:block;color:#a9b1ff;font-size:11px}.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:3px solid;font-size:20px}
+.tag{font-style:normal;font-size:10px;padding:1px 6px;border-radius:6px;background:#555a8a}.tag.me{background:#2f8fe0}
+#lb-host{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{padding:8px;border-radius:10px;background:#1c1b45;color:#fff;border:1px solid rgba(255,255,255,.2);font:inherit}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:8;display:none}
+#alive{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:99px;background:rgba(0,0,0,.5);font-weight:700}
+#killfeed{position:absolute;top:44px;right:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.kf{background:rgba(0,0,0,.55);padding:4px 10px;border-radius:8px;font-size:13px}.kf b{color:#ffd27a}
+#bars{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(440px,60vw)}
+.hb2{height:20px;border-radius:12px;background:rgba(0,0,0,.55);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.3);margin-top:5px}
+.hb2 i{display:block;height:100%;width:100%;transition:width .15s}
+#hpfill{background:linear-gradient(90deg,#ff3a6a,#ff9a5a)}#shfill{background:linear-gradient(90deg,#3a9aff,#9ad8ff)}#shfill.broken{background:#777}
+.hb2 span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000}
+.hb2.s{height:12px}
+#dashbar{height:5px;margin-top:6px;border-radius:5px;background:rgba(0,0,0,.5);overflow:hidden}#dashfill{height:100%;width:100%;background:#fff}
+#slots{position:absolute;bottom:22px;right:26px;display:flex;gap:10px}
+.sl{width:86px;height:86px;border-radius:14px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.sl.on{border-color:#ff6ac9;box-shadow:0 0 16px rgba(255,106,201,.7);background:rgba(255,106,201,.2)}
+.sl span{font-size:34px}.sl small{font-size:11px}.sl kbd{position:absolute;top:4px;left:6px;font-size:11px;color:#ccd}
+.sl i{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(0,0,0,.6)}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);opacity:.85}
+#count{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font-size:110px;font-weight:900;color:#fff;text-shadow:0 0 30px #ff6ac9,0 4px 0 #000;display:none}
+#vig{position:absolute;inset:0;box-shadow:inset 0 0 160px 50px rgba(255,0,40,.75);opacity:0}
+#spect{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:99px;background:rgba(0,0,0,.6);display:none}
+#tags{position:absolute;inset:0;overflow:hidden}
+.ptag{position:absolute;left:0;top:0;text-align:center;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap}
+.ptag .hb{width:64px;height:7px;margin:3px auto 0;background:rgba(0,0,0,.6);border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.ptag .hb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3a6a,#ffb05a)}
+#click2play{position:absolute;left:50%;top:70%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:14px 22px;border-radius:14px;text-align:center;line-height:1.9;font-size:14px}
+.dmg{position:fixed;z-index:40;pointer-events:none;font-weight:900;font-size:26px;color:#ffe14d;text-shadow:0 2px 0 #7a1a1a,0 0 8px #000;transform:translate(-50%,-50%);animation:rise .9s ease-out forwards}
+.dmg.blk{color:#7ad0ff;text-shadow:0 2px 0 #123a6a,0 0 8px #000}.dmg.me{color:#ff5a6a}
+@keyframes rise{0%{opacity:0;margin-top:0;scale:.6}15%{opacity:1;scale:1.2}100%{opacity:0;margin-top:-70px;scale:1}}
+#pause,#result{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,5,20,.6)}
+#res-title{font-size:64px;font-weight:900;text-shadow:0 0 30px #ff6ac9}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.75);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+
+/* ===== v2 theme ===== */
+body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#090819 100%),#0c0b20}
+.panel{background:linear-gradient(160deg,rgba(34,28,78,.88),rgba(14,13,36,.9));border:1px solid rgba(190,170,255,.28);box-shadow:0 14px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.logo{font-size:30px;filter:drop-shadow(0 2px 10px rgba(255,106,201,.5))}
+.tabs button{transition:.18s}.tabs button:hover{transform:translateY(-1px);background:rgba(255,255,255,.12)}
+.chip{transition:.15s}.chip:hover{background:rgba(255,255,255,.16)}
+.tab::-webkit-scrollbar,#panelR::-webkit-scrollbar{width:6px}.tab::-webkit-scrollbar-thumb,#panelR::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}
+#outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ocard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:12px;transition:.15s}
+.ocard .oi{font-size:24px}.ocard:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.ocard.on{border-color:#ff9ae0;background:linear-gradient(160deg,rgba(255,106,201,.35),rgba(106,141,255,.25));box-shadow:0 0 14px rgba(255,106,201,.5)}
+#wfilter{display:flex;gap:6px;margin:10px 0 8px}
+.wcard{position:relative;transition:.15s}.wcard:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+.wcard.melee{border-left:3px solid #ff8a5a}.wcard.ranged{border-left:3px solid #5ad0ff}
+.wcard b{font-size:14px}
+#weapgrid{max-height:none}
+/* mini map */
+#mini{position:absolute;top:44px;left:14px;width:170px;height:170px;border-radius:14px;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+/* kho vũ khí, kỹ năng, boss */
+#skillgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wcard.rare{border-color:rgba(255,215,90,.55);background:rgba(255,215,90,.08)}
+.wcard.mythic{border-left:3px solid #ff3a3a;background:linear-gradient(160deg,rgba(255,40,40,.16),rgba(255,255,255,.03))}
+.tag.rare{background:#c08a10;color:#fff}
+.sl.sk{border-color:rgba(255,80,80,.35)}
+.sl.sk.has{border-color:#ff4a4a;background:rgba(120,10,20,.5)}
+.sl.sk.ready{box-shadow:0 0 18px rgba(255,60,60,.8)}
+.sl em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:900;z-index:2;text-shadow:0 2px 3px #000}
+#bossbar{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:min(520px,70vw);display:none;text-align:center}
+#bossbar b{font-size:15px;letter-spacing:2px;color:#ff6a5a;text-shadow:0 0 10px #ff2a2a,0 2px 2px #000}
+#bossbar .hb2{height:16px;border-color:#ff6a5a}
+#bossfill{background:linear-gradient(90deg,#8a0a1a,#ff3a2a)}
+#bossbar.enraged .hb2{box-shadow:0 0 16px #ff2a2a;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+#hint{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 16px;border-radius:12px;font-size:15px;display:none;border:1px solid rgba(255,255,255,.25)}
+#hint kbd{background:#2a2c5a;border:1px solid #5b5fa8;border-radius:5px;padding:1px 7px;font-size:12px;margin-right:4px}
+#hint small{color:#ffb0a0}
+#buffs{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);font-weight:700;color:#e8d8ff;text-shadow:0 1px 3px #000;white-space:nowrap}
+#invisfx{position:absolute;inset:0;box-shadow:inset 0 0 140px 30px rgba(150,90,255,.55);opacity:0;transition:opacity .3s}
+.ptag.zom span{color:#9aff8a;font-size:11px}.ptag.zom .hb{width:40px}.ptag.zom .hb i{background:linear-gradient(90deg,#3a9a3a,#9aff6a)}
+.kf.boss{background:rgba(120,10,20,.75);border:1px solid #ff5a5a}
+/* đội, chỉ số, ngắm */
+.tbtn{display:inline-block;margin-top:4px;border:none;border-radius:8px;padding:2px 9px;font-size:11px;font-weight:700;color:#10101a}
+.tbtn:disabled{cursor:default;opacity:.85}
+.ptag.ally span{text-shadow:0 0 6px #2a8aff,0 1px 3px #000}.ptag.ally .hb i{background:linear-gradient(90deg,#2a8aff,#7ad8ff)}
+#stpanel{position:absolute;left:14px;top:222px;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+#stpanel div{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:3px 10px;display:flex;gap:8px;justify-content:space-between;min-width:118px}
+#stpanel span{opacity:.9}
+.flash{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(122,216,255,1);background:rgba(122,216,255,.6);transform:scale(1.12)}100%{box-shadow:0 0 0 14px rgba(122,216,255,0);transform:scale(1)}}
+#cross{transition:all .15s}
+#cross.aim{width:4px;height:4px;margin:-2px;background:#ff3a3a;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 0 9px rgba(255,255,255,.25),0 0 0 10px rgba(0,0,0,.4)}
+#scope{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 31vmin,rgba(0,0,0,.92) 31.5vmin)}
+#scopez{position:absolute;left:50%;top:calc(50% + 22vmin);transform:translateX(-50%);color:#ff5a5a;font-size:18px;text-shadow:0 1px 2px #000}
+#scope:before,#scope:after{content:'';position:absolute;left:50%;top:50%;background:rgba(0,0,0,.85)}
+#scope:before{width:62vmin;height:2px;margin:-1px 0 0 -31vmin}#scope:after{width:2px;height:62vmin;margin:-31vmin 0 0 -1px}
+.dmg.heal{color:#ff6a8a;text-shadow:0 2px 0 #4a0a1a,0 0 10px #ff2a5a;font-size:30px}
+@media(max-width:1000px){#panelR{display:none}#panelL{width:min(480px,94vw)}}
+</style>
+<script type="importmap">{"imports":{"three":"__THREE_URL__"}}</script>
+<script src="/shared.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="net" class="bad">🔴 Đang kết nối…</div>
+
+<!-- ================= MENU CHÍNH ================= -->
+<div id="menu">
+  <div id="panelL" class="panel">
+    <div class="logo">ANIME BRAWL<small>3D · Online</small></div>
+    <div class="tabs">
+      <button class="on" data-tab="char">👤 Nhân vật</button>
+      <button data-tab="weap">📦 Kho vũ khí</button>
+      <button data-tab="play">🎮 Trận đấu</button>
+    </div>
+
+    <div class="tab" id="tab-char">
+      <h4>Tên nhân vật</h4><input type="text" id="in-name" maxlength="14" placeholder="Nhập tên…">
+      <h4>Giới tính</h4><div class="row" id="gender"></div>
+      <h4>Trang phục</h4><div id="outfits"></div>
+      <h4>Màu trang phục</h4><div class="row" id="sw-accent"></div>
+      <h4>Kiểu tóc</h4><div class="row" id="hairs"></div>
+      <h4>Màu tóc</h4><div class="row" id="sw-hairColor"></div>
+      <h4>Màu mắt</h4><div class="row" id="sw-eye"></div>
+      <h4>Màu da</h4><div class="row" id="sw-skin"></div>
+      <h4>Phụ kiện</h4><div class="row" id="accs"></div>
+    </div>
+
+    <div class="tab" id="tab-weap" style="display:none">
+      <div class="help" style="margin-top:0">🎲 <b>Không chọn trang bị trước trận.</b> Ai cũng vào trận <b>tay không</b>.<br>
+        🟨 <b>Rương vàng</b>: nhận 1 vũ khí ngẫu nhiên. Mang tối đa 2 vũ khí – nếu đã đủ 2, vũ khí <b>đang cầm</b> bị thay và <b>rơi xuống đất</b> (bấm <kbd>E</kbd> để nhặt lại).<br>
+        🟥 <b>Rương đỏ (thần thoại)</b>: nhận 1 kỹ năng đặc biệt. Có <b>2 ô kỹ năng</b>: <kbd>F</kbd> và <kbd>G</kbd> (đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây.<br>
+        🟦 <b>Rương chỉ số (xanh tím)</b>: tăng ngẫu nhiên 1 chỉ số: ❤️ Máu tối đa, ⚔️ Tấn công, 👟 Di chuyển, 🛡️ Phòng thủ.<br>
+        👹 <b>Quỷ Vương</b> canh giữ giữa bản đồ, càng đông người chơi càng trâu và đánh càng đau – hạ nó để nhặt <b>Búa Quỷ Vương</b> + 1 vũ khí hiếm + 1 rương thần thoại.<br>
+        🏍️ <b>Phương tiện</b> (xe máy, ô tô, ngựa, chó) đỗ ngẫu nhiên trên bản đồ – bấm <kbd>E</kbd> để lên/xuống.</div>
+      <h4>Vũ khí có thể nhận từ rương vàng</h4>
+      <div id="weapgrid"></div>
+      <h4>Kỹ năng thần thoại (rương đỏ)</h4>
+      <div id="skillgrid"></div>
+      <div class="help">🛡️ <b>Khiên</b> luôn có sẵn: giữ <kbd>Chuột phải</kbd> hoặc <kbd>Q</kbd> để đỡ (giảm 90% sát thương phía trước). Khiên có thanh năng lượng – nếu vỡ, bạn bị choáng 1.6 giây!</div>
+    </div>
+
+    <div class="tab" id="tab-play" style="display:none">
+      <h4>Chọn địa điểm</h4><div id="mapgrid"></div>
+      <h4>Chế độ chơi</h4><select id="modesel" style="width:100%"></select>
+      <h4>Số người tối đa trong phòng</h4>
+      <div class="lblrow"><span>👥 Người chơi</span><b id="maxpv">6</b></div>
+      <input type="range" id="maxp" min="2" max="12" value="6">
+      <input type="text" id="roomname" placeholder="Tên phòng (tuỳ chọn)" style="margin-top:8px">
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btn-create">➕ Tạo phòng online</button>
+      </div>
+      <h4>Chơi nhanh một mình với bot</h4>
+      <div class="lblrow"><span>🤖 Số bot</span><b id="botnv">3</b></div>
+      <input type="range" id="botn" min="1" max="5" value="3">
+      <div class="row" style="margin-top:8px"><button class="btn alt" id="btn-quick">⚡ Vào trận ngay với bot</button></div>
+      <h4>Phòng đang mở <button class="chip" id="btn-refresh" style="margin-left:6px">↻</button></h4>
+      <div id="roomlist"></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="joincode" placeholder="Nhập mã phòng (4 số)" style="width:60%"><button class="btn small" id="btn-join">Vào phòng</button></div>
+      <div class="help"><b>Điều khiển:</b><br>
+        <kbd>W A S D</kbd> di chuyển · <kbd>Chuột</kbd> xoay camera · <kbd>Chuột trái</kbd> tấn công<br>
+        <kbd>Chuột phải</kbd>: <b>ngắm</b> (vũ khí tầm xa) / giơ khiên (cận chiến) · <kbd>Q</kbd> giơ khiên · <kbd>Space</kbd> nhảy · <kbd>Shift</kbd> lướt<br>
+        <kbd>1</kbd> <kbd>2</kbd>/<kbd>Tab</kbd>/lăn chuột: đổi vũ khí · <kbd>E</kbd> nhặt vũ khí / lên-xuống xe · <kbd>F</kbd> / <kbd>G</kbd> 2 ô kỹ năng thần thoại · <kbd>O</kbd> góc nhìn thứ nhất · <kbd>Esc</kbd> tạm dừng<br>
+        Vào trận tay không – mở rương để có vũ khí. Mỗi người chỉ có <b>1 mạng</b>. Người sống sót cuối cùng chiến thắng!</div>
+    </div>
+  </div>
+
+  <div id="panelR" class="panel">
+    <div style="font-size:12px;letter-spacing:1px;color:#a9b1ff;text-transform:uppercase;margin-bottom:6px">Trạng thái nhân vật</div>
+    <div id="stats"></div>
+    <div class="pvbtns">
+      <button class="chip" id="pv-atk1">👊 Thử đấm</button>
+      <button class="chip" id="pv-block">🛡️ Khiên</button>
+      <button class="chip" id="pv-run">🏃 Chạy</button>
+    </div>
+    <div style="font-size:11px;color:#9aa;margin-top:10px">Kéo chuột trên nhân vật để xoay.</div>
+  </div>
+</div>
+
+<!-- ================= PHÒNG CHỜ ================= -->
+<div id="lobby">
+  <div id="lobbyp" class="panel">
+    <div><div id="lb-title">Phòng</div><div id="lb-sub"></div></div>
+    <div id="lb-players"></div>
+    <div style="font-size:12px;color:#a9b1ff">Chế độ đội: bấm nút <b>Đội …</b> cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).</div>
+    <div id="lb-host">
+      <label style="font-size:13px">Địa điểm:&nbsp;<select id="lb-map"></select></label>
+      <label style="font-size:13px">Chế độ:&nbsp;<select id="lb-mode"></select></label>
+      <label style="font-size:13px">Tối đa:&nbsp;<b id="lb-maxv">6</b>&nbsp;<input type="range" id="lb-max" min="2" max="12" value="6" style="width:110px"></label>
+      <button class="btn small ghost" id="btn-addbot">🤖 + Bot</button>
+      <button class="btn small ghost" id="btn-rmbot">− Bot</button>
+    </div>
+    <div id="lb-wait" style="display:none;color:#a9b1ff">Đang chờ chủ phòng bắt đầu trận…</div>
+    <div class="row">
+      <button class="btn" id="btn-start" style="flex:1">▶ BẮT ĐẦU TRẬN</button>
+      <button class="btn ghost" id="btn-leave">Rời phòng</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HUD ================= -->
+<div id="hud">
+  <div id="tags"></div>
+  <div id="vig"></div>
+  <div id="invisfx"></div>
+  <div id="alive"></div>
+  <div id="bossbar"><b>👹 QUỶ VƯƠNG</b><div class="hb2"><i id="bossfill"></i><span id="bosshp"></span></div></div>
+  <div id="hint"></div>
+  <div id="buffs"></div>
+  <div id="killfeed"></div>
+  <div id="scope"><b id="scopez">x6</b></div>
+  <div id="cross"></div>
+  <div id="stpanel"><div id="st-hp"><span>❤️ Máu</span><b></b></div><div id="st-atk"><span>⚔️ Tấn công</span><b></b></div><div id="st-spd"><span>👟 Di chuyển</span><b></b></div><div id="st-def"><span>🛡️ Phòng thủ</span><b></b></div></div>
+  <canvas id="mini" width="170" height="170"></canvas>
+  <div id="count"></div>
+  <div id="spect"></div>
+  <div id="bars">
+    <div class="hb2"><i id="hpfill"></i><span>❤️ <b id="hptxt">100</b></span></div>
+    <div class="hb2 s"><i id="shfill"></i></div>
+    <div id="dashbar"><div id="dashfill"></div></div>
+  </div>
+  <div id="slots"><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div class="sl sk" id="slsk"></div><div class="sl sk" id="slsk2"></div></div>
+  <div id="click2play"><b>Nhấp chuột vào màn hình để bắt đầu điều khiển</b><br>
+    <kbd>WASD</kbd> di chuyển · <kbd>Chuột trái</kbd> đánh · <kbd>Chuột phải</kbd> ngắm / khiên · <kbd>Q</kbd> khiên · <kbd>Shift</kbd> lướt · <kbd>Space</kbd> nhảy · <kbd>1</kbd>/<kbd>2</kbd> đổi vũ khí<br>
+    <kbd>E</kbd> nhặt vũ khí / lên-xuống xe · <kbd>F</kbd> / <kbd>G</kbd> kỹ năng thần thoại · <kbd>O</kbd> góc nhìn thứ nhất<br>
+    <b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng</div>
+</div>
+
+<div id="pause"><div style="font-size:40px;font-weight:900">⏸ Tạm dừng</div>
+  <button class="btn" id="btn-resume">Tiếp tục</button><button class="btn ghost" id="btn-quit">Rời trận (bạn sẽ thua)</button></div>
+<div id="result"><div id="res-title"></div><div id="res-sub" style="font-size:20px"></div><div style="color:#a9b1ff">Đang quay về phòng chờ…</div></div>
+<div id="toast"></div>
+
+<script type="module" src="/main.js"></script>
+</body>
+</html>

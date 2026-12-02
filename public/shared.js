@@ -1,0 +1,410 @@
+/* Dữ liệu dùng chung cho server (Node) và client (trình duyệt):
+   vũ khí, bản đồ, tuỳ chọn nhân vật, va chạm. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SHARED = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const C = {
+    HP: 100,
+    SHIELD: 60,
+    BLOCK_ARC: 150,      // độ: khiên che được cung phía trước
+    BLOCK_REDUCE: 0.9,   // giảm 90% sát thương khi đỡ
+    PLAYER_R: 0.45,
+    PLAYER_H: 1.85,
+    SPEED: 6.4,
+    F_BLOCK: 1, F_GROUND: 2, F_DASH: 4, F_INVIS: 8, F_GOD: 16,
+    SKILL_CD: 7,         // giây hồi chiêu kỹ năng thần thoại (phím F)
+  };
+
+  // Chỉ số nhân vật: rương chỉ số (xanh tím) cộng thêm ngẫu nhiên 1 chỉ số, có giới hạn
+  const STATS = {
+    hp:  { name: 'Máu',       icon: '❤️', step: 20,   max: 100,  fmt: (v) => (100 + v) + '' },
+    atk: { name: 'Tấn công',  icon: '⚔️', step: 0.1,  max: 0.6,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
+    spd: { name: 'Di chuyển', icon: '👟', step: 0.08, max: 0.4,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
+    def: { name: 'Phòng thủ', icon: '🛡️', step: 0.08, max: 0.4,  fmt: (v) => Math.round(v * 100) + '%' },
+  };
+
+  // Phương tiện: lên/xuống bằng phím E
+  const VEHICLES = {
+    moto:  { name: 'Xe máy', icon: '🏍️', speed: 2.0,  r: 0.85, seat: 0.84, sz: -0.22, ram: 16, canAtk: true,  jump: false },
+    car:   { name: 'Ô tô',   icon: '🚗', speed: 2.3,  r: 1.5,  seat: 1.02, sz: -0.3, ram: 28, canAtk: false, jump: false, armor: 0.5 },
+    horse: { name: 'Ngựa',   icon: '🐎', speed: 1.85, r: 0.9,  seat: 1.52, sz: -0.05, ram: 0,  canAtk: true,  jump: true },
+    dog:   { name: 'Chó',    icon: '🐕', speed: 1.55, r: 0.7,  seat: 1.12, sz: -0.05, ram: 0,  canAtk: true,  jump: true },
+  };
+
+  // Chế độ chơi + đội
+  const MODES = {
+    solo:  { name: 'Solo (mỗi người 1 phe)', teams: 0 },
+    team2: { name: '2 đội', teams: 2 },
+    team4: { name: '4 đội', teams: 4 },
+  };
+  const TEAMS = [
+    { name: 'Đỏ', color: '#ff4a5a' }, { name: 'Xanh', color: '#4aa8ff' },
+    { name: 'Lục', color: '#4adf7a' }, { name: 'Vàng', color: '#ffd24a' },
+  ];
+
+  // type: melee | ranged. anim: tên kiểu animation. hit: thời điểm (0..1) gây sát thương trong animation.
+  const WEAPONS = {
+    sword:  { name: 'Kiếm',     icon: '🗡️', type: 'melee',  anim: 'slash',  dmg: 18, range: 2.7, arc: 110, cd: 0.50, dur: 0.50, hit: 0.48, knock: 4,  wt: 1.00, color: '#9fdcff', desc: 'Cân bằng, chém nhanh theo đường chéo.' },
+    dao:    { name: 'Đao',      icon: '⚔️', type: 'melee',  anim: 'sweep',  dmg: 26, range: 3.0, arc: 160, cd: 0.85, dur: 0.80, hit: 0.52, knock: 6,  wt: 0.95, color: '#ffd27a', desc: 'Lưỡi bản rộng, quét ngang một vòng cung lớn.' },
+    mace:   { name: 'Chùy',     icon: '🔨', type: 'melee',  anim: 'smash',  dmg: 38, range: 2.6, arc: 130, cd: 1.25, dur: 1.10, hit: 0.60, knock: 12, wt: 0.85, color: '#ff9a62', desc: 'Nặng, đập xuống đất tạo sóng xung kích.' },
+    spear:  { name: 'Thương',   icon: '🔱', type: 'melee',  anim: 'thrust', dmg: 22, range: 4.3, arc: 36,  cd: 0.75, dur: 0.65, hit: 0.47, knock: 5,  wt: 0.97, color: '#c9ffe0', desc: 'Tầm đâm xa nhất, hẹp nhưng chuẩn.' },
+    axe:    { name: 'Rìu',      icon: '🪓', type: 'melee',  anim: 'chop',   dmg: 30, range: 2.6, arc: 120, cd: 1.00, dur: 0.90, hit: 0.55, knock: 8,  wt: 0.90, color: '#ffb0b0', desc: 'Bổ từ trên xuống, sát thương lớn.' },
+    gun:    { name: 'Súng',     icon: '🔫', type: 'ranged', anim: 'shoot',  dmg: 13, cd: 0.30, dur: 0.30, hit: 0.10, knock: 1.5, wt: 1.00, color: '#ffe9a0', desc: 'Bắn nhanh, đạn bay thẳng và rất nhanh.',
+            proj: { k: 'bullet', speed: 62, life: 1.94, grav: 0, r: 0.25, count: 1, spread: 0 } },
+    bow:    { name: 'Cung tên', icon: '🏹', type: 'ranged', anim: 'bow',    dmg: 24, cd: 0.90, dur: 0.85, hit: 0.65, knock: 3,  wt: 1.00, hand: 'L', color: '#d4f7a0', desc: 'Tên bay theo đường cong, sát thương cao.',
+            proj: { k: 'arrow', speed: 40, life: 2.75, grav: 5, r: 0.3, count: 1, spread: 0 } },
+    shuriken:{ name: 'Phi tiêu', icon: '✴️', type: 'ranged', anim: 'throw',  dmg: 8,  cd: 0.65, dur: 0.45, hit: 0.40, knock: 1,  wt: 1.05, color: '#d0d0ff', desc: 'Ném chùm 3 phi tiêu toả quạt.',
+            proj: { k: 'shuriken', speed: 34, life: 2.06, grav: 0, r: 0.3, count: 3, spread: 0.16 } },
+
+    dualdao:    { name: 'Song đao',   icon: '🔪', type: 'melee',  anim: 'slash',  dmg: 11, range: 2.3, arc: 120, cd: 0.33, dur: 0.34, hit: 0.45, knock: 2,  wt: 1.08, color: '#c9f0ff', desc: 'Hai lưỡi dao ngắn, chém liên hồi cực nhanh.' },
+    greatsword: { name: 'Đại kiếm',   icon: '🐉', type: 'melee',  anim: 'chop',   dmg: 40, range: 3.2, arc: 130, cd: 1.30, dur: 1.00, hit: 0.56, knock: 11, wt: 0.80, color: '#ffd0a0', desc: 'Lưỡi kiếm khổng lồ, một nhát bổ định đoạt trận đấu.' },
+    scythe:     { name: 'Lưỡi hái',   icon: '🌙', type: 'melee',  anim: 'sweep',  dmg: 28, range: 3.4, arc: 220, cd: 1.05, dur: 0.90, hit: 0.52, knock: 7,  wt: 0.90, color: '#c9a0ff', desc: 'Quét vòng cung cực rộng, gần như quét 360°.' },
+    whip:       { name: 'Roi da',     icon: '🪢', type: 'melee',  anim: 'sweep',  dmg: 16, range: 5.4, arc: 44,  cd: 0.55, dur: 0.55, hit: 0.50, knock: 3,  wt: 1.00, color: '#ffb0d0', desc: 'Tầm quất xa nhất trong cận chiến, sát thương vừa.' },
+    nunchaku:   { name: 'Côn nhị khúc', icon: '🥢', type: 'melee', anim: 'slash', dmg: 9,  range: 2.5, arc: 110, cd: 0.28, dur: 0.30, hit: 0.50, knock: 1.5, wt: 1.05, color: '#ffe08a', desc: 'Đòn đánh nhanh như chớp kiểu võ thuật.' },
+    warhammer:  { name: 'Búa chiến',  icon: '⚒️', type: 'melee',  anim: 'smash',  dmg: 46, range: 2.7, arc: 150, cd: 1.50, dur: 1.20, hit: 0.60, knock: 15, wt: 0.78, color: '#ff8a5a', desc: 'Nặng nhất game: đập nát khiên, hất văng đối thủ.' },
+    crossbow:   { name: 'Nỏ liên châu', icon: '🎯', type: 'ranged', anim: 'shoot', dmg: 32, cd: 1.15, dur: 0.40, hit: 0.12, knock: 4, wt: 0.95, color: '#d4f7a0', desc: 'Mũi tên nỏ bay thẳng, xuyên tầm xa, sát thương lớn.',
+                proj: { k: 'arrow', speed: 75, life: 1.87, grav: 1.5, r: 0.3, count: 1, spread: 0 } },
+    shotgun:    { name: 'Súng săn',   icon: '💥', type: 'ranged', anim: 'shoot',  dmg: 8,  cd: 0.95, dur: 0.35, hit: 0.10, knock: 2, wt: 0.95, color: '#ffcf8a', desc: 'Bắn chùm 5 viên, cực mạnh khi áp sát.',
+                proj: { k: 'bullet', speed: 52, life: 0.96, grav: 0, r: 0.25, count: 5, spread: 0.1 } },
+    staff:      { name: 'Trượng phép', icon: '🪄', type: 'ranged', anim: 'shoot', dmg: 21, cd: 0.80, dur: 0.50, hit: 0.20, knock: 4, wt: 1.00, color: '#9ae8ff', desc: 'Bắn cầu năng lượng lớn, dễ trúng mục tiêu.',
+                proj: { k: 'orb', speed: 30, life: 3.0, grav: 0, r: 0.55, count: 1, spread: 0 } },
+    kunai:      { name: 'Kunai',      icon: '📍', type: 'ranged', anim: 'throw',  dmg: 10, cd: 0.42, dur: 0.35, hit: 0.40, knock: 1, wt: 1.05, color: '#e0e0ff', desc: 'Phóng 2 con dao găm nhanh và chính xác.',
+                proj: { k: 'kunai', speed: 44, life: 1.82, grav: 0, r: 0.28, count: 2, spread: 0.08 } },
+
+    // ---- 7 khẩu súng mới (chỉ có trong rương) ----
+    pistol:  { name: 'Súng lục',       icon: '🤠', type: 'ranged', anim: 'shoot', dmg: 22, cd: 0.50, dur: 0.30, hit: 0.10, knock: 3,  wt: 1.03, color: '#ffd58a', desc: 'Ổ xoay 6 viên: chậm hơn súng thường nhưng mỗi phát rất đau.',
+               proj: { k: 'bullet', speed: 72, life: 1.67, grav: 0, r: 0.25, count: 1, spread: 0 } },
+    smg:     { name: 'Tiểu liên',      icon: '💨', type: 'ranged', anim: 'shoot', dmg: 6,  cd: 0.09, dur: 0.12, hit: 0.10, knock: 0.6, wt: 1.00, color: '#fff0a0', desc: 'Xả đạn cực nhanh ở tầm gần, hơi giật.',
+               proj: { k: 'bullet', speed: 60, life: 1.5, grav: 0, r: 0.22, count: 1, spread: 0, jit: 0.07 } },
+    rifle:   { name: 'Súng trường',    icon: '🪖', type: 'ranged', anim: 'shoot', dmg: 11, cd: 0.15, dur: 0.15, hit: 0.10, knock: 1,  wt: 0.97, color: '#ffe080', desc: 'Liên thanh tầm trung, đạn bay nhanh và chuẩn.',
+               proj: { k: 'bullet', speed: 85, life: 1.65, grav: 0, r: 0.24, count: 1, spread: 0, jit: 0.025 } },
+    sniper:  { name: 'Súng bắn tỉa',   icon: '🔭', type: 'ranged', anim: 'shoot', dmg: 65, scope: 6, cd: 1.90, dur: 0.50, hit: 0.10, knock: 6,  wt: 0.90, color: '#a0f0ff', rare: 1, desc: 'Ống ngắm x6 (giữ chuột phải), sát thương gấp 5 lần súng thường, tầm 300 m.',
+               proj: { k: 'slug', speed: 150, life: 2.0, grav: 0, r: 0.22, count: 1, spread: 0 } },
+    rocket:  { name: 'Súng tên lửa',   icon: '🚀', type: 'ranged', anim: 'shoot', dmg: 42, cd: 2.00, dur: 0.50, hit: 0.15, knock: 12, wt: 0.85, color: '#ff8a3a', rare: 1, desc: 'Tên lửa nổ tung, gây sát thương diện rộng.',
+               proj: { k: 'rocket', speed: 28, life: 4.3, grav: 0, r: 0.35, count: 1, spread: 0, aoe: 3.6 } },
+    grenade: { name: 'Súng phóng lựu', icon: '💣', type: 'ranged', anim: 'shoot', dmg: 32, cd: 1.40, dur: 0.45, hit: 0.20, knock: 9,  wt: 0.92, color: '#b0e070', desc: 'Bắn lựu đạn theo đường vòng cung, nổ khi chạm.',
+               proj: { k: 'grenade', speed: 22, life: 3.0, grav: 16, r: 0.3, count: 1, spread: 0, aoe: 3.2, lob: 7 } },
+    laser:   { name: 'Súng laser',     icon: '⚡', type: 'ranged', anim: 'shoot', dmg: 15, cd: 0.32, dur: 0.25, hit: 0.10, knock: 1.5, wt: 1.00, color: '#ff5af0', desc: 'Tia năng lượng tốc độ ánh sáng, gần như không thể né.',
+               proj: { k: 'laser', speed: 120, life: 1.25, grav: 0, r: 0.3, count: 1, spread: 0 } },
+
+    // tay không: vũ khí mặc định khi ô trống
+    // vũ khí của boss – chỉ rơi ra khi hạ Quỷ Vương
+    demonhammer: { name: 'Búa Quỷ Vương', icon: '👹', type: 'melee', anim: 'smash', dmg: 50, range: 3.5, arc: 170, cd: 1.15, dur: 1.0, hit: 0.56, knock: 16, wt: 0.95, color: '#ff4a2a', noLoot: 1, legend: 1, quake: 3.4,
+                   desc: 'Vũ khí huyền thoại của boss: mỗi nhát đập tạo sóng lửa diện rộng.' },
+    fist:    { name: 'Tay không', icon: '👊', type: 'melee', anim: 'thrust', dmg: 7, range: 1.9, arc: 70, cd: 0.40, dur: 0.38, hit: 0.47, knock: 2, wt: 1.05, color: '#ffffff', noLoot: 1, desc: 'Ô trống – hãy mở rương để có vũ khí.' },
+  };
+  for (const k in WEAPONS) {
+    const w = WEAPONS[k];
+    w.key = k;
+    w.range = w.range || (w.proj ? w.proj.speed * w.proj.life : 0);
+    w.hand = w.hand || 'R';
+  }
+  // Tăng sát thương vũ khí: mọi vũ khí ×1.5, tên lửa & phóng lựu ×2, súng bắn tỉa luôn = 5 lần súng thường
+  const DMG_MUL = 1.5, DMG_MUL_EXPLOSIVE = 2;
+  for (const k in WEAPONS) WEAPONS[k].dmg = Math.round(WEAPONS[k].dmg * (k === 'rocket' || k === 'grenade' ? DMG_MUL_EXPLOSIVE : DMG_MUL));
+  WEAPONS.sniper.dmg = WEAPONS.gun.dmg * 5;
+
+  // Kỹ năng thần thoại (rương đỏ) – dùng bằng phím F, hồi chiêu C.SKILL_CD giây
+  const SKILLS = {
+    zombie:   { name: 'Triệu hồi xác sống', icon: '🧟', color: '#7fdc6a', desc: 'Gọi 7 xác sống đi săn kẻ địch trong 16 giây.' },
+    fireball: { name: 'Cầu lửa',            icon: '🔥', color: '#ff7a2a', desc: 'Phóng quả cầu lửa nổ diện rộng.' },
+    invis:    { name: 'Tàng hình',          icon: '👻', color: '#b08aff', desc: 'Biến mất 5 giây (tấn công sẽ lộ diện).' },
+    jump:     { name: 'Nhảy cao',           icon: '🦘', color: '#9ad0ff', desc: 'Bật nhảy cao gấp 4 lần bình thường.' },
+    blink:    { name: 'Dịch chuyển',        icon: '✨', color: '#d08aff', desc: 'Dịch chuyển tức thời 11 m theo hướng nhìn.' },
+    speed:    { name: 'Chạy nhanh',         icon: '⚡', color: '#ffe14d', desc: 'Tăng 80% tốc độ chạy trong 4 giây.' },
+    god:      { name: 'Khiên bất bại',      icon: '🔰', color: '#ffe07a', desc: 'Miễn nhiễm mọi đòn tấn công trong 5 giây.' },
+    kame:     { name: 'Chưởng Kamehameha',  icon: '🌊', color: '#5ad8ff', desc: 'Gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu dài 32 m.' },
+  };
+
+  const OUTFITS = [
+    { id: 'office',  name: 'Công sở',   icon: '👔' },
+    { id: 'sailor',  name: 'Lính thủy', icon: '⚓' },
+    { id: 'school',  name: 'Học sinh',  icon: '🎒' },
+    { id: 'ninja',   name: 'Ninja',     icon: '🥷' },
+    { id: 'samurai', name: 'Samurai',   icon: '🎌' },
+    { id: 'aodai',   name: 'Áo dài',    icon: '🌸' },
+    { id: 'street',  name: 'Đường phố', icon: '🧥' },
+    { id: 'maid',    name: 'Hầu gái',   icon: '🎀' },
+    { id: 'knight',  name: 'Hiệp sĩ',   icon: '🏰' },
+    { id: 'mage',    name: 'Pháp sư',   icon: '🧙' },
+    { id: 'pirate',  name: 'Hải tặc',   icon: '🏴‍☠️' },
+    { id: 'cyber',   name: 'Cyberpunk', icon: '🤖' },
+    { id: 'kimono',  name: 'Kimono',    icon: '👘' },
+    { id: 'chef',    name: 'Đầu bếp',   icon: '🍳' },
+    { id: 'doctor',  name: 'Bác sĩ',    icon: '🩺' },
+    { id: 'racer',   name: 'Tay đua',   icon: '🏎️' },
+    { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
+  ];
+  const HAIRS = [
+    { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
+    { id: 'twin', name: 'Hai bím' }, { id: 'pony', name: 'Đuôi ngựa' }, { id: 'bob', name: 'Bob' },
+    { id: 'buns', name: 'Hai búi' }, { id: 'braid', name: 'Tết dài' }, { id: 'topknot', name: 'Búi samurai' }, { id: 'wolf', name: 'Wolf cut' },
+    { id: 'curly', name: 'Xoăn' }, { id: 'mohawk', name: 'Mohican' }, { id: 'hime', name: 'Công chúa' }, { id: 'sidepony', name: 'Đuôi lệch' },
+    { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' },
+  ];
+  const ACCS = [
+    { id: 'none', name: 'Không' }, { id: 'glasses', name: 'Kính' }, { id: 'headband', name: 'Băng đô' },
+    { id: 'cat', name: 'Tai mèo' }, { id: 'mask', name: 'Khẩu trang' }, { id: 'nonla', name: 'Nón lá' },
+  ];
+
+  const MAPS = {
+    beach:    { name: 'Bãi biển',    icon: '🏖️', desc: 'Bãi cát rộng, dừa, đá ngầm, thuyền mắc cạn và 6 nhà gỗ ven biển.', half: 75, seed: 11 },
+    street:   { name: 'Khu phố',     icon: '🏙️', desc: 'Ngã tư đêm, xe đỗ, 10 cửa hàng có thể vào trong để núp.', half: 72, seed: 22 },
+    cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, hàng trăm bia mộ, 2 nhà nguyện, nhà gác và hầm mộ cổ.', half: 70, seed: 33 },
+    park:     { name: 'Công viên',   icon: '⛲', desc: 'Nơi công cộng: đài phun nước, quán cà phê, 7 nhà nghỉ chân.', half: 75, seed: 44 },
+    tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn: ghế nhựa, xe máy, dù che và 8 căn nhà phố.', half: 64, seed: 55 },
+  };
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const mapCache = {};
+  function houseCols(o) {
+    const cols = [], c = Math.cos(o.ry), sn = Math.sin(o.ry);
+    const add = (lx, lz) => cols.push({ x: o.x + lx * c + lz * sn, z: o.z - lx * sn + lz * c, r: 0.62, h: o.h });
+    for (let x = -o.w / 2; x <= o.w / 2 + 0.01; x += 0.9) { add(x, -o.d / 2); if (Math.abs(x) > 1.5) add(x, o.d / 2); }
+    for (let z = -o.d / 2 + 0.9; z < o.d / 2 - 0.5; z += 0.9) { add(-o.w / 2, z); add(o.w / 2, z); }
+    return cols;
+  }
+  function genMap(id) {
+    if (mapCache[id]) return mapCache[id];
+    const meta = MAPS[id] || MAPS.beach;
+    const R = rng(meta.seed);
+    const half = meta.half;
+    const spawns = [];
+    const sr = half * 0.62;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const x = Math.sin(a) * sr, z = Math.cos(a) * sr;
+      spawns.push([x, z, Math.atan2(-x, -z)]);
+    }
+    const obs = [], pickups = [];
+    function free(x, z, r) {
+      if (Math.abs(x) > half - r - 1.2 || Math.abs(z) > half - r - 1.2) return false;
+      for (const s of spawns) if (Math.hypot(x - s[0], z - s[1]) < r + 2.8) return false;
+      for (const o of obs) if (Math.hypot(x - o.x, z - o.z) < r + o.r + 1.0) return false;
+      return true;
+    }
+    function two(o, off, rr) {
+      return [
+        { x: o.x + Math.sin(o.ry) * off, z: o.z + Math.cos(o.ry) * off, r: rr, h: o.h },
+        { x: o.x - Math.sin(o.ry) * off, z: o.z - Math.cos(o.ry) * off, r: rr, h: o.h },
+      ];
+    }
+    function fixed(k, x, z, r, h, ry, cols) {
+      const o = { k, x, z, r, h, ry: ry || 0, s: 0 };
+      if (cols) o.cols = cols(o);
+      obs.push(o);
+      return o;
+    }
+    function scatter(k, n, rmin, rmax, hmin, hmax, opt) {
+      opt = opt || {};
+      let c = 0, tries = 0;
+      while (c < n && tries < n * 60) {
+        tries++;
+        const r = rmin + R() * (rmax - rmin);
+        const x = (R() * 2 - 1) * (half - 2), z = (R() * 2 - 1) * (half - 2);
+        if (opt.ring && Math.hypot(x, z) < opt.ring) continue;
+        if (!free(x, z, r)) continue;
+        const h = hmin + R() * (hmax - hmin);
+        const o = { k, x, z, r, h, ry: opt.snap ? Math.floor(R() * 4) * Math.PI / 2 : R() * Math.PI * 2, s: Math.floor(R() * 3) };
+        if (opt.cols) o.cols = opt.cols(o);
+        obs.push(o); c++;
+      }
+    }
+    function houses(style, n, w, d, h, minR) {
+      let c = 0, tries = 0;
+      while (c < n && tries < 900) {
+        tries++;
+        const x = (R() * 2 - 1) * (half - 14), z = (R() * 2 - 1) * (half - 14);
+        if (Math.hypot(x, z) < minR) continue;
+        const r = Math.hypot(w, d) / 2;
+        if (!free(x, z, r)) continue;
+        const ry = Math.round(Math.atan2(-x, -z) / (Math.PI / 2)) * (Math.PI / 2); // cửa quay về phía trung tâm
+        const o = { k: 'house', style, x, z, r, h, w, d, ry, s: 0 };
+        o.cols = houseCols(o); obs.push(o); pickups.push({ k: 'chest', x, z, home: 1 }); c++;
+      }
+    }
+    const car = (o) => two(o, 0.95, 1.0);
+
+    if (id === 'beach') {
+      fixed('hut', -38, -34, 3, 3.2, 0.3);
+      fixed('hut', 48, -42, 3, 3.2, 1.2);
+      fixed('boat', 34, 30, 2.6, 1.5, 0.6, (o) => two(o, 1.3, 1.3));
+      fixed('boat', -50, 52, 2.6, 1.5, 2.2, (o) => two(o, 1.3, 1.3));
+      houses('cabin', 6, 9, 7, 3.4, 14);
+      scatter('palm', 55, 0.4, 0.4, 7, 9);
+      scatter('rock', 28, 1.0, 1.8, 1.2, 2.2);
+      scatter('umbrella', 20, 0.3, 0.3, 2.4, 2.4);
+      scatter('lounger', 20, 0.8, 0.8, 0.5, 0.5);
+      scatter('sandcastle', 10, 0.9, 0.9, 1, 1);
+    } else if (id === 'street') {
+      houses('shop', 10, 12, 9, 4.2, 14);
+      scatter('car', 30, 2.0, 2.0, 1.5, 1.5, { snap: true, cols: car });
+      scatter('dumpster', 8, 1.3, 1.3, 1.5, 1.5, { snap: true, cols: (o) => two(o, 0.5, 0.9) });
+      scatter('lamp', 28, 0.25, 0.25, 5, 5);
+      scatter('crate', 26, 0.75, 0.75, 1.2, 1.2);
+      scatter('planter', 20, 0.8, 0.8, 1.1, 1.1);
+      scatter('bin', 20, 0.4, 0.4, 1, 1);
+      scatter('cone', 26, 0.25, 0.25, 0.7, 0.7);
+    } else if (id === 'cemetery') {
+      fixed('crypt', -30, -28, 3.2, 4.5, 0.5, (o) => two(o, 1.3, 1.9));
+      fixed('crypt', 34, 30, 3.2, 4.5, 2.4, (o) => two(o, 1.3, 1.9));
+      fixed('crypt', -46, 40, 3.2, 4.5, 1.4, (o) => two(o, 1.3, 1.9));
+      fixed('crypt', 50, -44, 3.2, 4.5, 3.6, (o) => two(o, 1.3, 1.9));
+      houses('chapel', 2, 9, 13, 5, 16);
+      houses('cabin', 4, 8, 7, 3.4, 14);
+      scatter('deadtree', 28, 0.5, 0.5, 6, 7);
+      scatter('angel', 14, 0.6, 0.6, 2.6, 2.6);
+      scatter('grave', 150, 0.45, 0.45, 1.1, 1.5, { ring: 8 });
+      scatter('lantern', 16, 0.2, 0.2, 2.8, 2.8);
+    } else if (id === 'park') {
+      fixed('fountain', 0, 0, 3.6, 1.3, 0);
+      houses('pavilion', 4, 10, 8, 3.6, 14);
+      houses('townhouse', 3, 11, 9, 4, 18);
+      scatter('tree', 55, 0.5, 0.5, 7, 9);
+      scatter('bench', 28, 0.9, 0.9, 0.6, 0.6);
+      scatter('flowerbed', 20, 1.4, 1.4, 0.5, 0.5);
+      scatter('lamp', 28, 0.25, 0.25, 5, 5);
+      scatter('kiosk', 4, 2.0, 2.0, 3, 3, { ring: 12 });
+      scatter('statue', 6, 0.8, 0.8, 3.6, 3.6, { ring: 9 });
+      scatter('bin', 16, 0.4, 0.4, 1, 1);
+    } else if (id === 'tea') {
+      fixed('banyan', -32, -30, 1.5, 10, 0);
+      fixed('banyan', 40, 36, 1.5, 10, 0);
+      const clusters = [[-12, -10], [12, -12], [-14, 12], [11, 11], [0, 0], [-30, 2], [30, -4], [2, -30], [-4, 30]];
+      clusters.forEach(([cx, cz], i) => {
+        fixed('teatable', cx, cz, 0.65, 0.75, i);
+        for (let j = 0; j < 4; j++) {
+          const a = j * Math.PI / 2 + 0.7 + i;
+          fixed('stool', cx + Math.sin(a) * 1.25, cz + Math.cos(a) * 1.25, 0.3, 0.42, a);
+          obs[obs.length - 1].s = j;
+        }
+      });
+      houses('townhouse', 8, 10, 8, 4, 16);
+      scatter('parasol', 14, 0.2, 0.2, 3.1, 3.1);
+      scatter('bike', 22, 1.1, 1.1, 1.1, 1.1, { cols: (o) => two(o, 0.55, 0.5) });
+      scatter('cooler', 10, 0.6, 0.6, 0.8, 0.8);
+      scatter('crate', 14, 0.6, 0.6, 0.7, 0.7);
+    }
+    // vị trí boss: chỗ trống gần trung tâm
+    let boss = null;
+    for (let rr = 0; rr <= 24 && !boss; rr += 2) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+        if (free(x, z, 2.2)) { boss = [x, z]; break; }
+        if (rr === 0) break;
+      }
+    }
+    // rương thần thoại (đỏ) + rương ngoài trời + cục máu
+    const okSpot = (x, z, gap) => { for (const p of pickups) if (Math.hypot(p.x - x, p.z - z) < gap) return false; if (boss && Math.hypot(boss[0] - x, boss[1] - z) < 5) return false; return free(x, z, 1.2); };
+    let nc = 0, tries = 0;
+    const place = (k, n, gap, minC, edge) => {
+      let c = 0, tr = 0;
+      while (c < n && tr++ < n * 80) { const x = (R() * 2 - 1) * (half - edge), z = (R() * 2 - 1) * (half - edge); if (Math.hypot(x, z) < minC || !okSpot(x, z, gap)) continue; pickups.push({ k, x, z }); c++; }
+    };
+    place('mythic', 5, 18, 10, 8);   // rương thần thoại (đỏ)
+    place('chest', 26, 9, 6, 6);     // rương vũ khí (vàng)
+    place('item', 16, 9, 6, 6);      // rương chỉ số (xanh tím)
+    place('hp', 26, 8, 0, 6);        // cục máu
+    // chỗ đỗ phương tiện (loại xe được server chọn ngẫu nhiên mỗi trận)
+    const vspots = [];
+    for (let tr = 0; vspots.length < 14 && tr < 1200; tr++) {
+      const x = (R() * 2 - 1) * (half - 8), z = (R() * 2 - 1) * (half - 8);
+      if (!free(x, z, 2.4) || vspots.some((v) => Math.hypot(v[0] - x, v[1] - z) < 14)) continue;
+      if (pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 3)) continue;
+      vspots.push([x, z, R() * Math.PI * 2]);
+    }
+    pickups.forEach((p, i) => { p.id = i + 1; });
+
+    const cols = [];
+    for (const o of obs) {
+      if (o.cols) for (const c of o.cols) cols.push(c);
+      else if (o.r > 0) cols.push({ x: o.x, z: o.z, r: o.r, h: o.h });
+    }
+    const m = { id, name: meta.name, half, obstacles: obs, cols, spawns, pickups, boss, vspots };
+    mapCache[id] = m;
+    return m;
+  }
+
+  // đường thẳng (x1,z1)->(x2,z2) có bị tường/vật cao chặn không
+  function lineBlocked(map, x1, z1, x2, z2) {
+    const dx = x2 - x1, dz = z2 - z1, L2 = dx * dx + dz * dz;
+    if (L2 < 1) return false;
+    for (const c of map.cols) {
+      if (c.h <= 1.6) continue;
+      let t = ((c.x - x1) * dx + (c.z - z1) * dz) / L2; t = Math.max(0, Math.min(1, t));
+      if (Math.hypot(x1 + dx * t - c.x, z1 + dz * t - c.z) < c.r) return true;
+    }
+    return false;
+  }
+
+  // chiều cao mặt đứng được tại (x,z) (đỉnh vật thể thấp mà người chơi có thể nhảy lên)
+  function groundAt(map, x, z, y) {
+    let g = 0;
+    for (const c of map.cols) {
+      if (c.h > 1.6) continue;
+      if (Math.hypot(x - c.x, z - c.z) < c.r - 0.05 && y >= c.h - 0.35 && c.h > g) g = c.h;
+    }
+    return g;
+  }
+  // đẩy người chơi ra khỏi vật cản (vòng tròn)
+  function resolveCircles(map, p, radius) {
+    for (const c of map.cols) {
+      if (p.y >= c.h - 0.2 && c.h <= 1.6) continue; // đang đứng/nhảy trên vật thấp
+      const dx = p.x - c.x, dz = p.z - c.z;
+      const d = Math.hypot(dx, dz), min = c.r + radius;
+      if (d < min) {
+        if (d < 1e-4) { p.x += min; continue; }
+        p.x = c.x + (dx / d) * min; p.z = c.z + (dz / d) * min;
+      }
+    }
+    const lim = map.half - 0.6;
+    p.x = Math.max(-lim, Math.min(lim, p.x));
+    p.z = Math.max(-lim, Math.min(lim, p.z));
+  }
+
+  // điểm đến khi dịch chuyển: lùi dần cho tới khi không kẹt trong vật cản
+  function blinkDest(map, x, z, yaw, dist) {
+    const lim = map.half - 1;
+    for (let d = dist; d > 0.4; d -= 0.5) {
+      const nx = x + Math.sin(yaw) * d, nz = z + Math.cos(yaw) * d;
+      if (Math.abs(nx) > lim || Math.abs(nz) > lim) continue;
+      let ok = true;
+      for (const c of map.cols) if (Math.hypot(nx - c.x, nz - c.z) < c.r + 0.5) { ok = false; break; }
+      if (ok) return [nx, nz];
+    }
+    return [x, z];
+  }
+
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  function cleanProfile(p) {
+    p = p || {};
+    const pick = (list, v, d) => (list.some((x) => x.id === v) ? v : d);
+    const col = (v, d) => (typeof v === 'string' && hex.test(v) ? v : d);
+    let ws = Array.isArray(p.weapons) ? p.weapons.filter((k) => WEAPONS[k]) : [];
+    if (ws.length < 2) ws = ['fist', 'fist'];
+    return {
+      name: String(p.name || 'Chiến binh').replace(/[<>&"']/g, '').slice(0, 14) || 'Chiến binh',
+      gender: p.gender === 'f' ? 'f' : 'm',
+      outfit: pick(OUTFITS, p.outfit, 'office'),
+      hair: pick(HAIRS, p.hair, 'short'),
+      acc: pick(ACCS, p.acc, 'none'),
+      hairColor: col(p.hairColor, '#2b2b3a'),
+      skin: col(p.skin, '#ffdcc2'),
+      eye: col(p.eye, '#3aa0ff'),
+      accent: col(p.accent, '#2f4a8a'),
+      weapons: ws.slice(0, 2),
+    };
+  }
+
+  return { C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+});

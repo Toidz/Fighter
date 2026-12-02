@@ -1,0 +1,818 @@
+// Nhân vật anime dựng bằng hình khối + cel-shading, khung xương thủ tục và animation theo từng vũ khí.
+import * as THREE from 'three';
+import { toon, M, G, put, outlined, canvasTex } from './gfx.js';
+
+const S = window.SHARED;
+const col = (c) => new THREE.Color(c);
+const darker = (c, f = 0.7) => '#' + col(c).multiplyScalar(f).getHexString();
+
+/* ---------------------------------------------------------------- Mặt anime */
+const faceCache = new Map();
+function faceTexture(p) {
+  const key = [p.gender, p.eye, p.hairColor].join('|');
+  if (faceCache.has(key)) return faceCache.get(key);
+  const f = p.gender === 'f';
+  const tex = canvasTex(256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    // má hồng
+    g.fillStyle = 'rgba(255,120,140,0.28)';
+    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(128 + sx * 72, 168, 20, 10, 0, 0, 7); g.fill(); }
+    for (const sx of [-1, 1]) {
+      const cx = 128 + sx * 56, cy = 132;
+      const rx = f ? 33 : 29, ry = f ? 44 : 36;
+      // lòng trắng
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill();
+      // mống mắt (gradient)
+      const gr = g.createLinearGradient(0, cy - ry, 0, cy + ry);
+      gr.addColorStop(0, '#15121f'); gr.addColorStop(0.35, p.eye); gr.addColorStop(1, '#ffffff');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy + 4, rx * 0.8, ry * 0.9, 0, 0, 7); g.fill();
+      // con ngươi
+      g.fillStyle = '#10101a'; g.beginPath(); g.ellipse(cx, cy + 5, rx * 0.36, ry * 0.46, 0, 0, 7); g.fill();
+      // ánh sáng
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(cx - rx * 0.3, cy - ry * 0.28, 8.5, 10, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(cx + rx * 0.3, cy + ry * 0.4, 4.5, 4.5, 0, 0, 7); g.fill();
+      // mi trên
+      g.strokeStyle = '#21151f'; g.lineWidth = f ? 9 : 8; g.lineCap = 'round';
+      g.beginPath(); g.ellipse(cx, cy, rx + 1, ry + 1, 0, Math.PI * 1.04, Math.PI * 1.96); g.stroke();
+      // mi cong ở đuôi mắt
+      g.lineWidth = 5; g.beginPath();
+      g.moveTo(cx + sx * rx, cy - ry * 0.25); g.lineTo(cx + sx * (rx + 12), cy - ry * (f ? 0.6 : 0.4)); g.stroke();
+      // lông mày
+      g.strokeStyle = darker(p.hairColor, 0.8); g.lineWidth = 6;
+      g.beginPath();
+      if (f) { g.moveTo(cx - 24, cy - ry - 18); g.quadraticCurveTo(cx, cy - ry - 30, cx + 24, cy - ry - 16); }
+      else { g.moveTo(cx - sx * 26, cy - ry - 14); g.lineTo(cx + sx * 26, cy - ry - 26); }
+      g.stroke();
+    }
+    // mũi + miệng
+    g.strokeStyle = 'rgba(120,70,60,0.7)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(128, 168); g.lineTo(125, 180); g.lineTo(131, 181); g.stroke();
+    g.strokeStyle = '#7a2f3a'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(112, 206); g.quadraticCurveTo(128, 222, 144, 206); g.stroke();
+  });
+  faceCache.set(key, tex);
+  return tex;
+}
+
+/* ---------------------------------------------------------------- Tóc */
+function buildHair(p, head) {
+  const hc = p.hairColor;
+  const hm = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, ot = 1.05) => put(head, M(g, hc, { outline: true, ot }), x, y, z, rx, ry, rz);
+  const R = 0.292;
+  hm(new THREE.SphereGeometry(R, 22, 14, 0, Math.PI * 2, 0, 1.05));
+  const back = (theta, r = R) => hm(new THREE.SphereGeometry(r, 22, 14, Math.PI, Math.PI, 0, theta));
+  const bangs = (n, size) => {
+    for (let i = 0; i < n; i++) {
+      const phi = Math.PI / 2 + (i - (n - 1) / 2) * (1.9 / n + 0.05), th = 1.1;
+      const x = -R * Math.cos(phi) * Math.sin(th), z = R * Math.sin(phi) * Math.sin(th), y = R * Math.cos(th) - 0.04;
+      hm(G.cone(size * 0.55, size, 6), x, y - size * 0.35, z, Math.PI - 0.25, 0, -x * 1.2, 1.04);
+    }
+  };
+  const dir = (g, d, len) => { // chùm tóc nhọn mọc theo hướng d
+    const v = new THREE.Vector3(...d).normalize();
+    const m = hm(g, v.x * (R - 0.01), v.y * (R - 0.01), v.z * (R - 0.01));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+  };
+  switch (p.hair) {
+    case 'spiky':
+      back(1.7); bangs(5, 0.26);
+      [[0, 1, 0.2], [0.6, 1, 0.1], [-0.6, 1, 0.1], [0, 1, -0.6], [0.8, 0.7, -0.5], [-0.8, 0.7, -0.5], [1, 0.4, 0], [-1, 0.4, 0], [0.4, 0.8, 0.7], [-0.4, 0.8, 0.7]].forEach((d) => dir(G.cone(0.1, 0.34, 6), d));
+      break;
+    case 'long':
+      back(2.3); bangs(7, 0.22);
+      hm(G.cyl(0.2, 0.12, 0.8, 12), 0, -0.5, -0.13, 0.08).scale.z = 0.6;
+      hm(G.box(0.06, 0.5, 0.09), 0.265, -0.13, 0.03); hm(G.box(0.06, 0.5, 0.09), -0.265, -0.13, 0.03);
+      break;
+    case 'twin':
+      back(1.8); bangs(7, 0.2);
+      for (const s of [-1, 1]) {
+        put(head, M(G.sph(0.05), p.accent, { outline: true }), s * 0.3, 0.13, -0.04);
+        hm(G.cyl(0.1, 0.02, 0.7, 10), s * 0.36, -0.26, -0.06, 0, 0, s * 0.12);
+      }
+      break;
+    case 'pony':
+      back(1.9); bangs(7, 0.2);
+      put(head, M(G.sph(0.05), p.accent, { outline: true }), 0, 0.14, -0.29);
+      hm(G.cyl(0.1, 0.02, 0.72, 10), 0, -0.2, -0.36, -0.4);
+      break;
+    case 'bob':
+      back(2.25, 0.31); bangs(7, 0.2);
+      hm(G.box(0.07, 0.3, 0.2), 0.28, -0.05, -0.02); hm(G.box(0.07, 0.3, 0.2), -0.28, -0.05, -0.02);
+      break;
+    case 'buns':
+      back(1.7); bangs(7, 0.2);
+      for (const sd of [-1, 1]) { hm(new THREE.SphereGeometry(0.13, 12, 9), sd * 0.2, 0.31, -0.06); put(head, M(G.sph(0.045), p.accent, { outline: true }), sd * 0.2, 0.2, -0.05); }
+      break;
+    case 'braid':
+      back(1.9); bangs(7, 0.2);
+      for (let i = 0; i < 7; i++) hm(new THREE.SphereGeometry(0.1 - i * 0.008, 10, 8), 0.14, -0.1 - i * 0.14, -0.3 - i * 0.012);
+      put(head, M(G.sph(0.055), p.accent, { outline: true }), 0.14, -0.1 - 7 * 0.14, -0.38);
+      break;
+    case 'topknot':
+      back(1.6); bangs(5, 0.16);
+      hm(new THREE.SphereGeometry(0.11, 10, 8), 0, 0.39, -0.08); put(head, M(G.box(0.14, 0.04, 0.14), p.accent, { outline: true }), 0, 0.3, -0.08);
+      break;
+    case 'wolf':
+      back(2.1); bangs(7, 0.24);
+      for (let i = 0; i < 9; i++) { const a = 1.1 + i * 0.5; hm(G.cone(0.09, 0.34, 5), Math.sin(a) * 0.29, -0.08, Math.cos(a) * 0.29, Math.PI + Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35); }
+      break;
+    case 'curly':
+      back(1.6);
+      for (let i = 0; i < 22; i++) {
+        const th = 0.3 + (i % 5) * 0.32, a = i * 2.4, x = Math.sin(th) * Math.cos(a) * 0.3, y = Math.cos(th) * 0.3, z = Math.sin(th) * Math.sin(a) * 0.3;
+        if (z > 0.1 && y < 0.2) continue;
+        hm(new THREE.SphereGeometry(0.1, 8, 6), x, y, z);
+      }
+      for (let i = -2; i <= 2; i++) hm(new THREE.SphereGeometry(0.075, 8, 6), i * 0.085, 0.2, 0.25);
+      break;
+    case 'mohawk':
+      back(1.4);
+      for (let i = 0; i < 7; i++) hm(G.cone(0.075, 0.34, 5), 0, 0.3, 0.2 - i * 0.1, -0.15);
+      break;
+    case 'hime':
+      back(2.4);
+      hm(G.box(0.5, 0.13, 0.05), 0, 0.15, 0.255, -0.1);
+      hm(G.box(0.09, 0.65, 0.11), 0.27, -0.2, 0.1); hm(G.box(0.09, 0.65, 0.11), -0.27, -0.2, 0.1);
+      hm(G.cyl(0.2, 0.17, 0.9, 12), 0, -0.5, -0.14).scale.z = 0.5;
+      break;
+    case 'sidepony':
+      back(1.8); bangs(7, 0.2);
+      put(head, M(G.sph(0.05), p.accent, { outline: true }), 0.25, 0.18, -0.05);
+      hm(G.cyl(0.09, 0.02, 0.65, 10), 0.4, -0.1, -0.08, 0, 0, -0.5);
+      break;
+    case 'afro':
+      hm(new THREE.SphereGeometry(0.42, 18, 14), 0, 0.12, -0.14); bangs(5, 0.14);
+      break;
+    case 'undercut':
+      back(1.35); bangs(3, 0.12);
+      hm(new THREE.SphereGeometry(0.2, 12, 9), 0, 0.3, 0.12).scale.set(1.1, 0.7, 1.3);
+      break;
+    default: // short
+      back(1.75); bangs(7, 0.21);
+  }
+}
+
+/* ---------------------------------------------------------------- Phụ kiện */
+function buildAcc(p, head) {
+  const dark = '#2a2630';
+  switch (p.acc) {
+    case 'glasses':
+      for (const s of [-1, 1]) put(head, M(G.tor(0.075, 0.011, 18), dark, { cast: false }), s * 0.105, -0.005, 0.268);
+      put(head, M(G.box(0.07, 0.012, 0.012), dark, { cast: false }), 0, 0.01, 0.272);
+      break;
+    case 'headband':
+      put(head, M(G.tor(0.272, 0.03, 28), p.accent, { outline: true, ot: 1.2 }), 0, 0.115, 0, Math.PI / 2);
+      put(head, M(G.box(0.05, 0.22, 0.02), p.accent), 0.05, 0.1, -0.31, 0.2, 0, 0.3);
+      put(head, M(G.box(0.05, 0.2, 0.02), p.accent), -0.05, 0.1, -0.31, 0.3, 0, -0.3);
+      break;
+    case 'cat':
+      for (const s of [-1, 1]) {
+        put(head, M(G.cone(0.1, 0.2, 4), p.hairColor, { outline: true }), s * 0.16, 0.3, 0, 0, Math.PI / 4, -s * 0.35);
+        put(head, M(G.cone(0.055, 0.12, 4), '#ff9ab5'), s * 0.16, 0.285, 0.035, 0, Math.PI / 4, -s * 0.35);
+      }
+      break;
+    case 'mask': case 'ninjamask': {
+      const mk = new THREE.Mesh(new THREE.SphereGeometry(0.277, 20, 8, 0, Math.PI * 2, 1.58, 0.75), toon(p.acc === 'mask' ? '#f4f4f8' : '#1d1d2b'));
+      mk.scale.set(1, 1.04, 0.98); head.add(mk);
+      break;
+    }
+    case 'nonla':
+      put(head, M(G.cone(0.62, 0.34, 28), '#e9d79a', { outline: true, ot: 1.03 }), 0, 0.36, 0);
+      put(head, M(G.tor(0.16, 0.012, 16, Math.PI), '#b83a3a', { cast: false }), 0, -0.12, 0.05, Math.PI * 0.9);
+      break;
+  }
+}
+
+/* ---------------------------------------------------------------- Mô hình vũ khí */
+// Trục vũ khí = +Y (tay cầm ở gốc), mặt phẳng lưỡi = XY, độ dày theo Z. Với súng: nòng theo +Y, mặt trên là +Z.
+const STEEL = '#d4dde8', EDGE = '#f3f7ff', GOLD = '#e7b94b', DARK = '#2e2a36', LEATHER = '#5a3424', WOOD = '#7b4e2d', RED = '#c9382f', IRON = '#59606b', GUNM = '#3a4049', BLACK = '#1d1b22';
+const wgeo = new Map();
+const gcache = (key, fn) => { if (!wgeo.has(key)) wgeo.set(key, fn()); return wgeo.get(key); };
+// hình phẳng đùn nổi có vát cạnh. pts: [x,y] hoặc ['q', cx, cy, x, y] (đường cong). Trả về {g, cx, cy}: hình học đã căn giữa
+function shapeGeo(key, pts, depth, bevel = 0.008) {
+  return gcache('s:' + key, () => {
+    const s = new THREE.Shape();
+    pts.forEach((p, i) => { if (p[0] === 'q') s.quadraticCurveTo(p[1], p[2], p[3], p[4]); else if (i === 0) s.moveTo(p[0], p[1]); else s.lineTo(p[0], p[1]); });
+    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, steps: 1, curveSegments: 10 });
+    g.computeBoundingBox(); const c = new THREE.Vector3(); g.boundingBox.getCenter(c);
+    g.translate(-c.x, -c.y, -c.z); g.computeVertexNormals();
+    return { g, cx: c.x, cy: c.y };
+  });
+}
+// ống cong (dây cung, roi, cánh nỏ)
+function tubeGeo(key, pts, r, seg = 40) {
+  return gcache('t:' + key, () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, 8, false));
+}
+const latheGeo = (key, pts, seg = 14) => gcache('l:' + key, () => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg));
+const octa = (r) => gcache('o' + r, () => new THREE.OctahedronGeometry(r, 0));
+
+export function buildWeapon(key) {
+  const g = new THREE.Group(); // gốc tại tay cầm
+  const P = (geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}) => put(g, M(geo, c, { outline: o.outline !== false, ot: o.ot || 1.08, emissive: o.emissive, cast: o.cast }), x, y, z, rx, ry, rz);
+  const SH = (info, c, x = 0, y = 0, z = 0, o = {}) => put(g, M(info.g, c, { outline: o.outline !== false, ot: o.ot || 1.05, emissive: o.emissive }), x + info.cx, y + info.cy, z);
+  const glow = (geo, c, x, y, z, rx = 0, ry = 0, rz = 0) => P(geo, c, x, y, z, rx, ry, rz, { outline: false, emissive: c, cast: false });
+  // quấn cán: các vòng xen màu
+  const wrap = (y0, y1, r, c1, c2 = DARK) => { P(G.cyl(r, r, y1 - y0, 10), c1, 0, (y0 + y1) / 2, 0); for (let y = y0 + 0.025; y < y1 - 0.01; y += 0.05) P(G.tor(r + 0.002, 0.009, 10), c2, 0, y, 0, Math.PI / 2, 0, 0.35, { outline: false }); };
+  let grip = [Math.PI / 2 + 0.35, 0, 0];
+  const GUN = () => { grip = [Math.PI, 0, 0]; };
+  switch (key) {
+    case 'sword': {
+      wrap(-0.1, 0.1, 0.028, LEATHER, GOLD); P(G.sph(0.045, 10, 8), GOLD, 0, -0.14);
+      SH(shapeGeo('swguard', [[-0.18, 0.02], ['q', -0.1, -0.03, 0, 0.0], ['q', 0.1, -0.03, 0.18, 0.02], [0.16, 0.06], ['q', 0, 0.03, -0.16, 0.06]], 0.05), GOLD, 0, 0.1);
+      P(G.sph(0.03, 8, 6), RED, 0, 0.13, 0.03, 0, 0, 0, { outline: false, emissive: '#600' });
+      SH(shapeGeo('swblade', [[-0.048, 0], [-0.044, 0.82], [0, 1.0], [0.044, 0.82], [0.048, 0]], 0.012), STEEL, 0, 0.15, 0, { ot: 1.03 });
+      P(G.box(0.014, 0.7, 0.03), '#a6b2c4', 0, 0.55, 0, 0, 0, 0, { outline: false });
+      break;
+    }
+    case 'dao': {
+      wrap(-0.18, 0.14, 0.032, RED, GOLD); P(G.cyl(0.04, 0.03, 0.06, 10), GOLD, 0, -0.21);
+      P(G.cyl(0.1, 0.1, 0.025, 16), GOLD, 0, 0.16); P(G.tor(0.1, 0.012, 16), DARK, 0, 0.16, 0, Math.PI / 2, 0, 0, { outline: false });
+      SH(shapeGeo('daoblade', [[-0.06, 0], [-0.07, 0.75], ['q', -0.06, 1.12, 0.1, 1.24], ['q', 0.13, 1.0, 0.1, 0.7], [0.075, 0.1], [0.07, 0]], 0.014), STEEL, 0, 0.18, 0, { ot: 1.03 });
+      P(G.box(0.02, 0.95, 0.035), IRON, -0.062, 0.62, 0, 0, 0, 0, { outline: false });
+      for (let i = 0; i < 3; i++) P(G.cyl(0.008, 0.004, 0.22, 4), RED, 0.02 * (i - 1), -0.36, 0, 0, 0, (i - 1) * 0.15, { outline: false });
+      break;
+    }
+    case 'mace': {
+      P(G.cyl(0.033, 0.038, 0.85, 10), WOOD, 0, 0.38); wrap(-0.12, 0.12, 0.04, LEATHER, DARK); P(G.sph(0.05, 10, 8), GOLD, 0, -0.16);
+      P(G.cyl(0.06, 0.05, 0.08, 10), GOLD, 0, 0.82);
+      P(G.sph(0.14, 14, 10), IRON, 0, 1.0);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; P(shapeGeo('flange', [[0, -0.16], [0.13, -0.08], ['q', 0.17, 0, 0.13, 0.1], [0, 0.17]], 0.03, 0.006).g, STEEL, Math.sin(a) * 0.1, 1.0, Math.cos(a) * 0.1, 0, a - Math.PI / 2, 0); }
+      P(G.cone(0.045, 0.16, 8), STEEL, 0, 1.2); P(G.tor(0.15, 0.015, 16), GOLD, 0, 1.0, 0, Math.PI / 2, 0, 0, { outline: false });
+      break;
+    }
+    case 'spear': {
+      P(G.cyl(0.024, 0.026, 2.2, 10), WOOD, 0, 0.72);
+      for (const y of [-0.2, 0.2, 1.5]) P(G.cyl(0.032, 0.032, 0.05, 10), GOLD, 0, y);
+      wrap(-0.12, 0.12, 0.03, LEATHER, GOLD); P(G.cone(0.035, 0.12, 8), IRON, 0, -0.42, 0, Math.PI);
+      P(G.cyl(0.035, 0.028, 0.12, 10), GOLD, 0, 1.86);
+      SH(shapeGeo('spearhead', [[-0.012, 0], ['q', -0.09, 0.12, -0.02, 0.36], [0, 0.42], [0.02, 0.36], ['q', 0.09, 0.12, 0.012, 0]], 0.016), STEEL, 0, 1.9, 0, { ot: 1.04 });
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28; P(G.cyl(0.012, 0.004, 0.22, 4), RED, Math.sin(a) * 0.03, 1.74, Math.cos(a) * 0.03, Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3, { outline: false }); }
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
+    case 'axe': {
+      P(G.cyl(0.03, 0.036, 1.05, 10), WOOD, 0, 0.42); wrap(-0.12, 0.14, 0.038, LEATHER, DARK); P(G.cyl(0.045, 0.04, 0.06, 10), IRON, 0, -0.14);
+      P(G.box(0.08, 0.2, 0.08), IRON, 0, 0.88);
+      SH(shapeGeo('axehead', [[0.02, 0.12], [0.14, 0.1], ['q', 0.24, 0.16, 0.33, 0.26], ['q', 0.44, 0.0, 0.33, -0.26], ['q', 0.24, -0.14, 0.14, -0.1], [0.02, -0.1]], 0.03, 0.01), STEEL, 0, 0.88 - 0.0, 0, { ot: 1.04 });
+      P(G.cone(0.05, 0.2, 6), IRON, -0.14, 0.88, 0, 0, 0, Math.PI / 2);
+      P(G.box(0.012, 0.42, 0.034), EDGE, 0.36, 0.88, 0, 0, 0, 0, { outline: false, emissive: '#334' });
+      break;
+    }
+    case 'gun': GUN();
+      P(G.box(0.07, 0.36, 0.08), GUNM, 0, 0.24, 0.03); P(G.box(0.06, 0.3, 0.06), DARK, 0, 0.2, -0.03);
+      P(shapeGeo('pgrip', [[-0.035, 0], [0.035, 0], [0.05, -0.2], [-0.02, -0.22]], 0.07).g, '#3a2a24', 0, -0.02, -0.08, Math.PI / 2, 0, 0);
+      P(G.cyl(0.02, 0.02, 0.06, 8), IRON, 0, 0.44, 0.03); P(G.tor(0.04, 0.008, 10, Math.PI), DARK, 0, 0.12, -0.07, 0, Math.PI / 2, 0, { outline: false });
+      P(G.box(0.02, 0.025, 0.02), GOLD, 0, 0.4, 0.08); P(G.box(0.074, 0.2, 0.006), '#ffcf5a', 0, 0.24, 0.07, 0, 0, 0, { outline: false, emissive: '#7a5a10' });
+      break;
+    case 'bow': {
+      const pts = [[0, -0.66, 0.28], [0, -0.56, 0.37], [0, -0.4, 0.18], [0, -0.2, 0.04], [0, 0, 0], [0, 0.2, 0.04], [0, 0.4, 0.18], [0, 0.56, 0.37], [0, 0.66, 0.28]];
+      put(g, M(tubeGeo('bowlimb', pts, 0.024, 48), WOOD, { outline: true, ot: 1.15 }));
+      for (const s of [-1, 1]) { P(G.sph(0.03, 8, 6), GOLD, 0, s * 0.66, 0.28); P(G.tor(0.032, 0.008, 10), GOLD, 0, s * 0.3, 0.09, 0.4 * s, 0, 0, { outline: false }); }
+      wrap(-0.1, 0.1, 0.034, LEATHER, GOLD); P(G.sph(0.025, 8, 6), '#4ad0ff', 0, 0, -0.03, 0, 0, 0, { outline: false, emissive: '#1a80c0' });
+      P(G.cyl(0.004, 0.004, 1.12, 4), '#f3efe0', 0, 0, 0.37, 0, 0, 0, { outline: false });
+      grip = [Math.PI / 2, 0, 0];
+      break;
+    }
+    case 'shuriken': {
+      const st = []; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 0.05 : 0.17; st.push([Math.sin(a) * r, Math.cos(a) * r]); }
+      const star = M(shapeGeo('star', st, 0.012, 0.005).g, STEEL, { outline: true, ot: 1.08 }); star.position.y = 0.06; star.rotation.x = 0.3; g.add(star);
+      star.add(M(G.tor(0.03, 0.01, 12), GOLD, { outline: false }));
+      P(shapeGeo('kunaiS', [[-0.022, 0], [-0.03, 0.14], [0, 0.24], [0.03, 0.14], [0.022, 0]], 0.008, 0.004).g, STEEL, 0.2, 0.05, 0, 0, 0, 0.1);
+      break;
+    }
+    case 'dualdao': {
+      wrap(-0.1, 0.1, 0.03, DARK, RED); P(G.box(0.24, 0.035, 0.07), GOLD, 0, 0.12);
+      for (const sd of [-1, 1]) {
+        const b = M(shapeGeo('ddblade', [[-0.03, 0], [-0.035, 0.45], ['q', -0.02, 0.62, 0.05, 0.68], ['q', 0.06, 0.5, 0.035, 0.3], [0.03, 0]], 0.01).g, STEEL, { outline: true, ot: 1.04 });
+        b.position.set(sd * 0.08, 0.47, 0); b.rotation.set(0, sd < 0 ? Math.PI : 0, -0.22); g.add(b);
+      }
+      break;
+    }
+    case 'greatsword': {
+      wrap(-0.2, 0.16, 0.038, LEATHER, GOLD); P(G.sph(0.06, 10, 8), GOLD, 0, -0.24); P(G.sph(0.04, 8, 6), RED, 0, -0.24, 0.035, 0, 0, 0, { outline: false, emissive: '#600' });
+      SH(shapeGeo('gsguard', [[-0.3, 0.05], ['q', -0.16, -0.04, 0, 0.0], ['q', 0.16, -0.04, 0.3, 0.05], [0.26, 0.11], ['q', 0, 0.05, -0.26, 0.11]], 0.07), GOLD, 0, 0.16);
+      SH(shapeGeo('gsblade', [[-0.1, 0], [-0.095, 1.3], [-0.06, 1.42], [0, 1.6], [0.06, 1.42], [0.095, 1.3], [0.1, 0]], 0.018), STEEL, 0, 0.23, 0, { ot: 1.025 });
+      P(G.box(0.03, 1.2, 0.04), '#9aa8bc', 0, 0.85, 0, 0, 0, 0, { outline: false });
+      for (let i = 0; i < 4; i++) glow(G.box(0.05, 0.03, 0.042), '#5ad8ff', 0, 0.4 + i * 0.22, 0);
+      break;
+    }
+    case 'scythe': {
+      P(G.cyl(0.03, 0.032, 1.9, 10), '#3a2a2a', 0, 0.55); wrap(-0.15, 0.15, 0.036, DARK, '#8a4ad0'); P(G.cone(0.04, 0.14, 8), IRON, 0, -0.45, 0, Math.PI);
+      P(G.box(0.1, 0.14, 0.08), IRON, 0, 1.46); P(G.sph(0.045, 8, 6), '#c08aff', 0, 1.46, 0.05, 0, 0, 0, { outline: false, emissive: '#7a2ad0' });
+      SH(shapeGeo('scyblade', [[0.02, 0.06], ['q', -0.5, 0.36, -1.1, -0.06], ['q', -0.5, 0.12, 0.02, -0.06]], 0.02, 0.008), STEEL, -0.02, 1.47, 0, { ot: 1.025 });
+      break;
+    }
+    case 'whip': {
+      wrap(-0.14, 0.14, 0.035, LEATHER, GOLD); P(G.sph(0.05, 10, 8), GOLD, 0, -0.18);
+      const pts = []; for (let i = 0; i <= 14; i++) pts.push([Math.sin(i * 0.55) * 0.1, 0.16 + i * 0.13, Math.cos(i * 0.45) * 0.08 - 0.08]);
+      put(g, M(tubeGeo('whip', pts, 0.02, 60), '#7a4528', { outline: true, ot: 1.2 }));
+      const e = pts[pts.length - 1]; glow(G.cone(0.03, 0.12, 6), '#ff7ab0', e[0], e[1] + 0.05, e[2]);
+      break;
+    }
+    case 'nunchaku': {
+      const stick = latheGeo('nunst', [[0, 0], [0.03, 0.0], [0.034, 0.05], [0.03, 0.27], [0.032, 0.5], [0.026, 0.55], [0, 0.55]]);
+      P(stick, WOOD, 0, -0.12); P(G.tor(0.034, 0.008, 10), GOLD, 0, 0.0, 0, Math.PI / 2, 0, 0, { outline: false }); P(G.tor(0.034, 0.008, 10), GOLD, 0, 0.3, 0, Math.PI / 2, 0, 0, { outline: false });
+      for (let i = 0; i < 4; i++) P(G.tor(0.016, 0.005, 8), IRON, 0.03 + i * 0.035, 0.45 + i * 0.03, 0, 0, i % 2 ? Math.PI / 2 : 0, 0, { outline: false });
+      const s2 = M(stick, WOOD, { outline: true, ot: 1.08 }); s2.position.set(0.16, 0.6, 0); s2.rotation.z = -0.7; g.add(s2);
+      break;
+    }
+    case 'warhammer': {
+      P(G.cyl(0.036, 0.042, 1.25, 10), WOOD, 0, 0.46); wrap(-0.15, 0.15, 0.045, LEATHER, IRON); P(G.cone(0.05, 0.14, 8), IRON, 0, -0.24, 0, Math.PI);
+      SH(shapeGeo('whhead', [[-0.26, -0.16], [0.26, -0.16], [0.28, 0.16], [-0.28, 0.16]], 0.3, 0.03), IRON, 0, 1.12);
+      for (const s of [-1, 1]) { P(G.box(0.05, 0.36, 0.36), GOLD, s * 0.2, 1.12, 0); P(G.box(0.06, 0.28, 0.28), STEEL, s * 0.33, 1.12, 0); }
+      P(G.cone(0.08, 0.3, 4), STEEL, 0, 1.42, 0, 0, Math.PI / 4); P(G.sph(0.05, 8, 6), '#ff8a4a', 0, 1.12, 0.17, 0, 0, 0, { outline: false, emissive: '#a03010' });
+      break;
+    }
+    case 'demonhammer': { // Búa Quỷ Vương: đầu búa đen-đỏ có vết dung nham phát sáng, gai và đầu lâu
+      P(G.cyl(0.04, 0.048, 1.4, 10), '#2a1418', 0, 0.5); wrap(-0.18, 0.18, 0.05, '#4a0a10', GOLD); P(G.cone(0.06, 0.22, 6), '#2a1418', 0, -0.3, 0, Math.PI);
+      for (let i = 0; i < 3; i++) P(G.tor(0.05, 0.012, 10), IRON, 0, 0.35 + i * 0.25, 0, Math.PI / 2, 0, 0, { outline: false });
+      SH(shapeGeo('dhhead', [[-0.34, -0.2], [-0.2, -0.24], [0.2, -0.24], [0.34, -0.2], [0.38, 0.2], [0.2, 0.26], [-0.2, 0.26], [-0.38, 0.2]], 0.38, 0.03), '#2a1a20', 0, 1.24);
+      for (const s of [-1, 1]) {
+        P(G.box(0.06, 0.44, 0.44), '#5a0a12', s * 0.26, 1.24, 0);
+        P(G.cone(0.12, 0.34, 6), '#1a1016', s * 0.52, 1.24, 0, 0, 0, -s * Math.PI / 2);
+        for (const zz of [-0.12, 0.12]) glow(G.box(0.02, 0.36, 0.015), '#ff4a1a', s * 0.1, 1.24, zz * 1.7);
+      }
+      P(G.cone(0.07, 0.36, 6), '#1a1016', 0, 1.6); P(G.cone(0.05, 0.22, 6), '#1a1016', 0.16, 1.5, 0, 0, 0, -0.5); P(G.cone(0.05, 0.22, 6), '#1a1016', -0.16, 1.5, 0, 0, 0, 0.5);
+      P(G.sph(0.09, 10, 8), '#e8e0d0', 0, 1.24, 0.22); glow(G.sph(0.025, 6, 5), '#ff2a10', -0.035, 1.26, 0.3); glow(G.sph(0.025, 6, 5), '#ff2a10', 0.035, 1.26, 0.3);
+      glow(G.sph(0.06, 8, 6), '#ff6a20', 0, 1.24, -0.22);
+      break;
+    }
+    case 'crossbow': GUN();
+      P(shapeGeo('cbstock', [[-0.04, -0.3], [0.04, -0.3], [0.05, 0.6], [-0.05, 0.6]], 0.09, 0.01).g, WOOD, 0, 0.15, 0, 0, 0, 0);
+      P(G.box(0.05, 0.14, 0.07), DARK, 0, -0.08, -0.08, 0.3);
+      put(g, M(tubeGeo('cblimb', [[-0.5, 0.52, 0], [-0.3, 0.64, 0], [0, 0.68, 0], [0.3, 0.64, 0], [0.5, 0.52, 0]], 0.022, 30), IRON, { outline: true, ot: 1.2 }));
+      P(G.box(0.08, 0.1, 0.1), GUNM, 0, 0.66, 0); P(G.cyl(0.004, 0.004, 1.0, 4), '#eeeeee', 0, 0.48, 0, 0, 0, Math.PI / 2, { outline: false });
+      P(G.cyl(0.01, 0.01, 0.62, 5), '#e8dcc0', 0, 0.58, 0.07, 0, 0, 0, { outline: false }); P(G.cone(0.03, 0.09, 4), STEEL, 0, 0.93, 0.07);
+      P(G.box(0.03, 0.06, 0.04), GOLD, 0, 0.3, 0.07);
+      break;
+    case 'shotgun': GUN();
+      for (const sx of [-0.024, 0.024]) P(G.cyl(0.024, 0.024, 0.9, 10), GUNM, sx, 0.58, 0.02);
+      P(G.box(0.1, 0.3, 0.07), WOOD, 0, 0.5, -0.04); P(G.box(0.09, 0.26, 0.1), DARK, 0, 0.12, 0);
+      P(shapeGeo('sgstock', [[-0.05, 0], [0.05, 0], [0.06, -0.34], [-0.07, -0.38]], 0.08, 0.01).g, WOOD, 0, -0.18, -0.03);
+      P(G.box(0.02, 0.03, 0.02), GOLD, 0, 1.0, 0.05); P(G.tor(0.04, 0.008, 10, Math.PI), DARK, 0, 0.05, -0.08, 0, Math.PI / 2, 0, { outline: false });
+      break;
+    case 'staff': {
+      P(G.cyl(0.028, 0.034, 1.6, 10), WOOD, 0, 0.6);
+      for (let i = 0; i < 6; i++) P(G.tor(0.034, 0.008, 10), GOLD, 0, 0.1 + i * 0.24, 0, Math.PI / 2, 0, 0, { outline: false });
+      P(G.tor(0.16, 0.022, 16, Math.PI * 1.4), GOLD, 0, 1.6, 0, 0, 0, -Math.PI * 0.2);
+      glow(octa(0.1), '#7aeaff', 0, 1.62, 0); P(G.sph(0.16, 12, 9), '#7aeaff', 0, 1.62, 0, 0, 0, 0, { outline: false, emissive: '#2a90c0' }).material = new THREE.MeshBasicMaterial({ color: '#7aeaff', transparent: true, opacity: 0.25, depthWrite: false });
+      for (const sd of [-1, 1]) P(G.cone(0.025, 0.18, 4), GOLD, sd * 0.14, 1.8, 0, 0, 0, -sd * 0.3);
+      break;
+    }
+    case 'kunai': {
+      wrap(-0.06, 0.08, 0.022, '#e8e0d0', RED); P(G.tor(0.045, 0.012, 12), IRON, 0, -0.12, 0);
+      SH(shapeGeo('kunai', [[-0.03, 0], [-0.06, 0.18], [0, 0.42], [0.06, 0.18], [0.03, 0]], 0.012, 0.006), STEEL, 0, 0.09);
+      P(shapeGeo('kunai', [[-0.03, 0], [-0.06, 0.18], [0, 0.42], [0.06, 0.18], [0.03, 0]], 0.012, 0.006).g, STEEL, 0.14, 0.2, -0.02, 0, 0, -0.2).scale.setScalar(0.8);
+      break;
+    }
+    // ---- súng: nòng theo +Y, mặt trên là +Z ----
+    case 'pistol': GUN();
+      P(shapeGeo('rvgrip', [[-0.03, 0], [0.04, 0], ['q', 0.06, -0.12, 0.03, -0.22], [-0.04, -0.2], ['q', -0.02, -0.1, -0.03, 0]], 0.06).g, '#7a4a2a', 0, -0.06, -0.06, Math.PI / 2, 0, 0);
+      P(G.box(0.07, 0.18, 0.1), IRON, 0, 0.08, 0.0);
+      P(G.cyl(0.058, 0.058, 0.13, 6), STEEL, 0, 0.17, 0.02); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; P(G.cyl(0.012, 0.012, 0.131, 6), DARK, Math.sin(a) * 0.045, 0.17, 0.02 + Math.cos(a) * 0.045, 0, 0, 0, { outline: false }); }
+      P(G.cyl(0.024, 0.024, 0.36, 8), STEEL, 0, 0.42, 0.05); P(G.box(0.03, 0.34, 0.016), IRON, 0, 0.42, 0.08);
+      P(G.box(0.012, 0.03, 0.02), GOLD, 0, 0.58, 0.09); P(G.box(0.02, 0.06, 0.03), IRON, 0, 0.0, 0.06, -0.5); P(G.tor(0.035, 0.007, 10, Math.PI), DARK, 0, 0.05, -0.07, 0, Math.PI / 2, 0, { outline: false });
+      break;
+    case 'smg': GUN();
+      P(G.box(0.07, 0.42, 0.1), GUNM, 0, 0.2, 0); P(G.box(0.072, 0.3, 0.012), '#5ad0ff', 0, 0.2, 0.056, 0, 0, 0, { outline: false, emissive: '#1a6080' });
+      P(G.cyl(0.03, 0.03, 0.16, 10), BLACK, 0, 0.48, 0.0); P(G.cyl(0.018, 0.018, 0.06, 8), IRON, 0, 0.58, 0.0);
+      P(G.box(0.05, 0.07, 0.26), DARK, 0, 0.26, -0.16, 0.12); P(G.box(0.05, 0.05, 0.12), DARK, 0, 0.38, -0.09);
+      P(G.box(0.04, 0.2, 0.05), BLACK, 0, -0.1, 0.0); P(G.box(0.06, 0.04, 0.09), BLACK, 0, -0.2, -0.02);
+      P(G.box(0.04, 0.08, 0.04), BLACK, 0, 0.24, 0.08); glow(G.sph(0.012, 6, 5), '#ff3a3a', 0, 0.24, 0.1);
+      break;
+    case 'rifle': GUN();
+      P(shapeGeo('akstock', [[-0.03, 0], [0.04, 0], [0.06, -0.3], [-0.06, -0.32]], 0.07, 0.01).g, '#8a5030', 0, -0.08, -0.03);
+      P(G.box(0.075, 0.42, 0.11), GUNM, 0, 0.22, 0); P(G.box(0.07, 0.24, 0.1), '#8a5030', 0, 0.54, -0.01);
+      P(G.cyl(0.02, 0.02, 0.36, 8), IRON, 0, 0.82, 0.01); P(G.cyl(0.012, 0.012, 0.3, 6), IRON, 0, 0.6, 0.06);
+      put(g, M(tubeGeo('akmag', [[0, 0.3, -0.06], [0, 0.32, -0.16], [0, 0.38, -0.27]], 0.032, 12), DARK, { outline: true, ot: 1.08 }));
+      P(G.box(0.02, 0.04, 0.04), IRON, 0, 0.96, 0.05); P(G.box(0.02, 0.03, 0.03), GOLD, 0, 0.32, 0.07);
+      break;
+    case 'sniper': GUN();
+      P(shapeGeo('snstock', [[-0.03, 0], [0.04, 0], [0.07, -0.34], [-0.07, -0.38], [-0.05, -0.16]], 0.08, 0.012).g, '#3e4a3a', 0, -0.1, -0.02);
+      P(G.box(0.07, 0.5, 0.1), '#4a5a48', 0, 0.22, 0); P(G.cyl(0.022, 0.028, 0.9, 10), BLACK, 0, 0.9, 0.01);
+      P(G.box(0.05, 0.1, 0.05), IRON, 0, 1.38, 0.01); for (const s of [-1, 1]) P(G.box(0.012, 0.06, 0.03), IRON, s * 0.028, 1.38, 0.01, 0, 0, 0, { outline: false });
+      P(G.cyl(0.04, 0.04, 0.34, 12), DARK, 0, 0.26, 0.1); P(G.cyl(0.05, 0.04, 0.06, 12), DARK, 0, 0.45, 0.1); P(G.cyl(0.05, 0.04, 0.05, 12), DARK, 0, 0.08, 0.1, Math.PI);
+      glow(G.cyl(0.042, 0.042, 0.01, 12), '#5ad8ff', 0, 0.48, 0.1); P(G.box(0.03, 0.05, 0.04), IRON, 0, 0.26, 0.15);
+      P(G.box(0.05, 0.08, 0.14), IRON, 0, 0.18, -0.1); for (const s of [-1, 1]) P(G.cyl(0.008, 0.008, 0.3, 5), IRON, s * 0.03, 0.95, -0.04, 0.15, 0, 0, { outline: false });
+      break;
+    case 'rocket': GUN();
+      P(G.cyl(0.1, 0.1, 1.1, 14), '#4a6a3a', 0, 0.3, 0.05); P(G.cyl(0.12, 0.1, 0.14, 14), DARK, 0, 0.88, 0.05); P(G.cyl(0.1, 0.13, 0.14, 14), DARK, 0, -0.28, 0.05);
+      for (const y of [0.0, 0.55]) P(G.cyl(0.104, 0.104, 0.04, 14), '#ffd24a', 0, y, 0.05, 0, 0, 0, { outline: false });
+      P(G.cone(0.075, 0.2, 10), RED, 0, 1.03, 0.05, 0, 0, 0, { emissive: '#601010' });
+      P(G.box(0.04, 0.14, 0.12), DARK, 0, -0.02, -0.1); P(G.box(0.04, 0.12, 0.1), DARK, 0, 0.4, -0.09);
+      P(G.box(0.06, 0.16, 0.06), IRON, 0, 0.35, 0.18); glow(G.sph(0.018, 6, 5), '#3aff6a', 0, 0.42, 0.21);
+      break;
+    case 'grenade': GUN();
+      P(shapeGeo('gstock', [[-0.03, 0], [0.04, 0], [0.06, -0.24], [-0.05, -0.26]], 0.07, 0.01).g, WOOD, 0, -0.06, -0.02);
+      P(G.cyl(0.11, 0.11, 0.18, 6), IRON, 0, 0.12, 0.02);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + 0.52; P(G.cyl(0.03, 0.03, 0.19, 8), BLACK, Math.sin(a) * 0.075, 0.12, 0.02 + Math.cos(a) * 0.075, 0, 0, 0, { outline: false }); }
+      P(G.cyl(0.065, 0.07, 0.48, 12), '#6a7a40', 0, 0.45, 0.03); P(G.cyl(0.075, 0.075, 0.05, 12), GOLD, 0, 0.68, 0.03);
+      P(G.box(0.05, 0.1, 0.06), DARK, 0, 0.0, -0.09); P(G.box(0.04, 0.12, 0.08), DARK, 0, 0.4, -0.08);
+      break;
+    case 'laser': GUN();
+      P(shapeGeo('lzgrip', [[-0.03, 0], [0.04, 0], [0.06, -0.18], [-0.02, -0.2]], 0.06).g, '#d8d8f0', 0, -0.04, -0.06, Math.PI / 2, 0, 0);
+      P(G.box(0.08, 0.34, 0.12), '#e8e8ff', 0, 0.18, 0.02); P(G.box(0.084, 0.3, 0.014), '#ff5af0', 0, 0.18, 0.08, 0, 0, 0, { outline: false, emissive: '#c020b0' });
+      P(G.cyl(0.035, 0.03, 0.3, 12), '#e8e8ff', 0, 0.46, 0.03);
+      for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
+      glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
+      break;
+    case 'fist': break; // tay không
+  }
+  const w = new THREE.Group();
+  g.rotation.set(...grip);
+  w.add(g);
+  w.userData.inner = g;
+  return w;
+}
+
+export function buildShield(accent) {
+  const g = new THREE.Group();
+  put(g, M(G.cyl(0.46, 0.46, 0.06, 20), '#dfe6f2', { outline: true }), 0, -0.1, 0);
+  put(g, M(G.cyl(0.36, 0.36, 0.075, 20), accent, { outline: false }), 0, -0.1, 0);
+  put(g, M(G.tor(0.46, 0.04, 22), GOLD, { outline: true }), 0, -0.1, 0, Math.PI / 2);
+  put(g, M(G.sph(0.09, 10, 8), GOLD, { outline: true }), 0, -0.16, 0);
+  const star = M(G.cone(0.18, 0.2, 5), '#ffffff', { outline: false }); star.scale.y = 0.05; put(g, star, 0, -0.14, 0, Math.PI);
+  return g;
+}
+
+/* ---------------------------------------------------------------- Trang phục */
+function outfitSpec(p) {
+  const f = p.gender === 'f', a = p.accent;
+  const o = { top: a, sleeve: a, sleeveShort: false, pants: '#262c3a', leg: '#262c3a', shin: null, shoe: '#17171d', skirt: null };
+  switch (p.outfit) {
+    case 'office':
+      o.pants = o.leg = '#232a3a'; if (f) { o.leg = '#2d2a38'; o.skirt = { c: '#232a3a', r0: 0.16, r1: 0.28, h: 0.3 }; } break;
+    case 'sailor':
+      o.top = o.sleeve = '#f3f6fb'; o.pants = o.leg = '#f3f6fb'; o.shoe = '#f3f3f3';
+      if (f) { o.sleeveShort = true; o.leg = p.skin; o.skirt = { c: a, r0: 0.16, r1: 0.3, h: 0.27 }; o.shin = '#f3f6fb'; } break;
+    case 'school':
+      o.top = a; o.sleeve = a; o.pants = o.leg = '#3b3f4d';
+      if (f) { o.leg = p.skin; o.shin = '#222230'; o.skirt = { c: darker(a, 0.75), r0: 0.16, r1: 0.3, h: 0.27 }; } break;
+    case 'ninja':
+      o.top = o.sleeve = '#1d1d2b'; o.pants = o.leg = '#1d1d2b'; o.shin = a; o.shoe = '#101018'; break;
+    case 'samurai':
+      o.top = a; o.sleeve = a; o.pants = o.leg = '#27304d'; o.shoe = '#3b2a1c';
+      o.skirt = { c: '#27304d', r0: 0.17, r1: 0.34, h: 0.85, y: -0.42 }; break;
+    case 'aodai':
+      o.top = a; o.sleeve = a; o.pants = o.leg = '#f6f3ee'; o.shoe = '#e9dfcb'; break;
+    case 'maid':
+      o.top = o.sleeve = '#1b1b26'; o.sleeveShort = true; o.pants = '#1b1b26'; o.leg = o.shin = '#f4f4f8'; o.shoe = '#14141a'; o.skirt = { c: '#1b1b26', r0: 0.16, r1: 0.31, h: 0.32 }; break;
+    case 'knight':
+      o.top = o.sleeve = '#9ba6b7'; o.pants = o.leg = '#6c7686'; o.shin = '#8c97a8'; o.shoe = '#4a5260'; break;
+    case 'mage':
+      o.top = o.sleeve = a; o.pants = o.leg = darker(a, 0.6); o.shoe = '#4a3322'; o.skirt = { c: darker(a, 0.8), r0: 0.18, r1: 0.36, h: 0.78, y: -0.38 }; break;
+    case 'pirate':
+      o.top = o.sleeve = '#efe5cf'; o.pants = o.leg = '#3a2a20'; o.shin = o.shoe = '#2a1d14'; break;
+    case 'cyber':
+      o.top = o.sleeve = '#14141f'; o.pants = o.leg = '#1b1b28'; o.shoe = '#0e0e16'; break;
+    case 'kimono':
+      o.top = o.sleeve = a; o.pants = o.leg = '#f2eee6'; o.shoe = '#3b2a1c'; o.skirt = { c: a, r0: 0.17, r1: 0.3, h: 0.82, y: -0.4 }; break;
+    case 'chef':
+      o.top = o.sleeve = '#f6f6f6'; o.pants = o.leg = '#454b58'; o.shoe = '#2a2a2a'; break;
+    case 'doctor':
+      o.top = '#4aa8b8'; o.sleeve = '#f4f8fb'; o.pants = o.leg = '#4aa8b8'; o.shoe = '#f4f4f4'; break;
+    case 'racer':
+      o.top = o.sleeve = a; o.pants = o.leg = '#1d1d26'; o.shoe = '#f2f2f2'; break;
+    case 'idol':
+      o.top = o.sleeve = a; o.sleeveShort = true; o.pants = o.leg = p.skin; o.shin = '#f0f0f8'; o.shoe = a; o.skirt = { c: a, r0: 0.17, r1: 0.34, h: 0.22 }; break;
+    default: // street
+      o.top = a; o.sleeve = a; o.pants = o.leg = '#3a5a96'; o.shoe = '#f2f2f2'; break;
+  }
+  return o;
+}
+
+/* ---------------------------------------------------------------- Keyframe animation */
+const IDLE = [-0.5, 0.2, -1.0, 0, 0, 0, -0.1, 0.15, -0.3]; // arx arz are ty tx lz alx alz ale
+const KEYS = {
+  slash: [[0, ...IDLE], [0.28, -2.7, 0.8, -0.8, -0.9, -0.12, -0.05, -0.6, 0.8, -0.5], [0.5, -0.9, -0.6, -0.3, 1.0, 0.35, 0.35, -0.2, 0.5, -0.4], [0.75, -0.7, -0.5, -0.4, 0.6, 0.2, 0.2, -0.1, 0.3, -0.3], [1, ...IDLE]],
+  sweep: [[0, ...IDLE], [0.35, -1.45, 1.5, -0.4, -1.4, 0, -0.05, -0.8, 1.2, -0.3], [0.52, -1.4, -0.9, -0.2, 1.4, 0.15, 0.3, -0.3, 0.6, -0.3], [0.8, -1.3, -0.6, -0.3, 1.0, 0.1, 0.2, -0.2, 0.4, -0.3], [1, ...IDLE]],
+  smash: [[0, ...IDLE], [0.55, -3.0, 0.2, -0.6, -0.1, -0.3, -0.1, -2.7, 0.2, -0.5], [0.63, -0.4, 0, -0.2, 0, 0.7, 0.5, -0.6, 0, -0.2], [0.85, -0.4, 0, -0.2, 0, 0.6, 0.45, -0.6, 0, -0.2], [1, ...IDLE]],
+  thrust: [[0, ...IDLE], [0.3, 0.4, 0.2, -0.3, -0.6, -0.05, -0.2, -0.9, -0.3, -0.5], [0.47, -0.7, 0, -0.1, 0.3, 0.18, 0.6, -0.9, -0.3, -0.4], [0.75, -0.7, 0, -0.1, 0.3, 0.15, 0.55, -0.9, -0.3, -0.4], [1, ...IDLE]],
+  chop: [[0, ...IDLE], [0.35, -2.9, 0.1, -0.5, 0, -0.3, -0.1, -2.5, 0.1, -0.5], [0.56, -0.7, 0, -0.3, 0, 0.5, 0.35, -0.7, 0.1, -0.3], [0.8, -0.7, 0, -0.3, 0, 0.4, 0.3, -0.5, 0.1, -0.3], [1, ...IDLE]],
+  shoot: [[0, -0.9, 0.1, -0.5, 0, 0, 0, -1.3, -0.3, -0.4], [0.1, -1.75, 0.05, -0.05, 0, -0.12, -0.05, -1.3, -0.3, -0.4], [0.35, -1.5, 0.1, -0.1, 0, 0, 0, -1.3, -0.3, -0.4], [1, -0.9, 0.1, -0.5, 0, 0, 0, -1.3, -0.3, -0.4]],
+  bow: [[0, -0.5, 0.2, -1.0, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.55, -1.5, 0.9, -2.4, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.67, -1.5, 1.0, -1.7, -0.35, 0, 0, -1.55, 0.25, -0.05], [1, -0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5]],
+  kame: [[0, ...IDLE], [0.35, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.62, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.72, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [0.95, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
+  throw: [[0, ...IDLE], [0.3, -2.3, 0.7, -1.6, -0.8, -0.1, 0, -0.1, 0.15, -0.3], [0.47, -1.3, -0.2, -0.2, 0.8, 0.2, 0.3, -0.1, 0.15, -0.3], [0.7, -1.0, 0, -0.4, 0.3, 0.1, 0.1, -0.1, 0.15, -0.3], [1, ...IDLE]],
+};
+function kf(keys, p) {
+  if (p <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 1; i < keys.length; i++) {
+    if (p <= keys[i][0]) {
+      const a = keys[i - 1], b = keys[i];
+      let u = (p - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u);
+      return b.slice(1).map((v, j) => a[j + 1] + (v - a[j + 1]) * u);
+    }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+const IDLE_BY = { gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
+for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
+IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
+IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế đấm
+
+/* ---------------------------------------------------------------- Fighter */
+export class Fighter {
+  constructor(profile) {
+    this.profile = S.cleanProfile(profile);
+    this.group = new THREE.Group();
+    this.time = Math.random() * 10; this.phase = 0; this.blockT = 0;
+    this.atk = null; this.hurtT = 0; this.stunT = 0; this.dead = false; this.deadT = 0; this.swapT = 0; this.dashT = 0;
+    this.names = ['arx', 'arz', 'are', 'ty', 'tx', 'lz', 'alx', 'alz', 'ale', 'lrx', 'lrk', 'llx', 'llk', 'hx', 'by'];
+    this.cur = {}; this.tgt = {};
+    for (const n of this.names) this.cur[n] = this.tgt[n] = 0;
+    this.build();
+    this.slot = 0; this.equip(this.profile.weapons[0]);
+  }
+
+  build() {
+    const p = this.profile, f = p.gender === 'f', O = outfitSpec(p), a = p.accent, skin = p.skin;
+    const root = this.group; root.scale.setScalar(0.88);
+    this.lean = new THREE.Group(); root.add(this.lean);
+    const body = this.body = new THREE.Group(); body.position.y = 0.95; this.lean.add(body);
+    const tp = this.torsoPivot = new THREE.Group(); body.add(tp);
+
+    const tr = f ? 0.17 : 0.21, br = f ? 0.125 : 0.16, sx = f ? 0.235 : 0.285, lx = f ? 0.1 : 0.115;
+    // thân
+    const torso = M(G.cyl(tr, br, 0.6, 16), O.top, { outline: true, ot: 1.05 }); torso.scale.z = 0.64; put(tp, torso, 0, 0.3, 0);
+    put(body, M(G.cyl(br * 1.02, br * 1.02, 0.2, 14), O.pants, { outline: true, ot: 1.05 }), 0, -0.02, 0).scale.z = 0.7;
+    put(tp, M(G.cyl(0.05, 0.055, 0.12, 8), skin, { outline: true }), 0, 0.64, 0);
+    // đầu
+    const hp = this.head = new THREE.Group(); put(tp, hp, 0, 0.7, 0);
+    const skull = M(G.sph(0.27, 26, 18), skin, { outline: true, ot: 1.04 }); skull.scale.set(1, 1.04, 0.98); put(hp, skull, 0, 0.27, 0);
+    const hh = new THREE.Group(); hp.add(hh); hh.position.y = 0.27; this.headC = hh; // tâm đầu
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.2735, 20, 14, Math.PI / 2 - 0.85, 1.7, Math.PI / 2 - 0.75, 1.5),
+      new THREE.MeshBasicMaterial({ map: faceTexture(p), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; hh.add(face);
+    for (const s of [-1, 1]) put(hh, M(G.sph(0.045, 8, 6), skin, { outline: true }), s * 0.27, -0.02, 0);
+    buildHair(p, hh);
+    const accP = p.outfit === 'ninja' && p.acc === 'none' ? { ...p, acc: 'ninjamask' } : p;
+    buildAcc(accP, hh);
+
+    // tay
+    const mkArm = (side) => {
+      const s = side === 'R' ? -1 : 1;
+      const sh = new THREE.Group(); put(tp, sh, s * sx, 0.55, 0);
+      put(sh, M(G.sph(0.075, 10, 8), O.sleeve, { outline: true }), 0, 0, 0);
+      put(sh, M(G.cap(0.058, 0.2), O.sleeve, { outline: true, ot: 1.1 }), 0, -0.17, 0);
+      const el = new THREE.Group(); put(sh, el, 0, -0.31, 0);
+      put(el, M(G.cap(0.05, 0.18), O.sleeveShort ? skin : O.sleeve, { outline: true, ot: 1.1 }), 0, -0.14, 0);
+      const hand = new THREE.Group(); put(el, hand, 0, -0.3, 0);
+      put(hand, M(G.sph(0.058, 10, 8), skin, { outline: true }), 0, 0, 0);
+      return { sh, el, hand };
+    };
+    this.R = mkArm('R'); this.L = mkArm('L');
+    this.shield = buildShield(a); this.shield.visible = false; this.L.hand.add(this.shield);
+
+    // chân
+    const mkLeg = (s) => {
+      const hip = new THREE.Group(); put(body, hip, s * lx, -0.04, 0);
+      put(hip, M(G.cap(f ? 0.078 : 0.088, 0.3), O.leg, { outline: true, ot: 1.08 }), 0, -0.22, 0);
+      const knee = new THREE.Group(); put(hip, knee, 0, -0.45, 0);
+      put(knee, M(G.cap(f ? 0.064 : 0.072, 0.3), O.shin || O.leg, { outline: true, ot: 1.08 }), 0, -0.22, 0);
+      put(knee, M(G.box(0.13, 0.08, 0.27), O.shoe, { outline: true }), 0, -0.44, 0.05);
+      return { hip, knee };
+    };
+    this.LR = mkLeg(-1); this.LL = mkLeg(1);
+
+    if (O.skirt) {
+      const k = O.skirt, sk = M(G.cyl(k.r0, k.r1, k.h, 18, true), k.c, { outline: false, side: THREE.DoubleSide });
+      put(body, sk, 0, k.y !== undefined ? k.y : -0.1 - k.h / 2 + 0.14, 0).scale.z = 0.9;
+    }
+    this.dress(p, O, tp, body, hh, f, tr, br);
+
+    // vầng sáng dưới chân (màu chủ đạo) + sao khi choáng
+    this.ring = new THREE.Mesh(G.tor(0.62, 0.025, 28), new THREE.MeshBasicMaterial({ color: col(a), transparent: true, opacity: 0.7 }));
+    this.ring.rotation.x = Math.PI / 2; this.ring.position.y = 0.03; root.add(this.ring);
+    this.stars = new THREE.Group(); this.stars.visible = false; this.stars.position.y = 2.45;
+    for (let i = 0; i < 3; i++) this.stars.add(put(new THREE.Group(), M(G.sph(0.07, 6, 5), '#ffe14d', { emissive: '#aa8800', cast: false }), Math.cos(i * 2.1) * 0.4, 0, Math.sin(i * 2.1) * 0.4));
+    root.add(this.stars);
+  }
+
+  dress(p, O, tp, body, hh, f, tr, br) {
+    const a = p.accent;
+    const B = (w, h, d, c, x, y, z, rx = 0, ry = 0, rz = 0, par = tp) => put(par, M(G.box(w, h, d), c, { outline: false }), x, y, z, rx, ry, rz);
+    switch (p.outfit) {
+      case 'office':
+        B(0.12, 0.38, 0.02, '#ffffff', 0, 0.4, tr * 0.64 - 0.005);
+        for (const s of [-1, 1]) B(0.07, 0.34, 0.02, darker(a, 0.7), s * 0.08, 0.38, tr * 0.64 + 0.005, 0, 0, s * 0.18);
+        if (f) { B(0.05, 0.05, 0.02, RED, -0.04, 0.5, 0.13, 0, 0, 0.6); B(0.05, 0.05, 0.02, RED, 0.04, 0.5, 0.13, 0, 0, -0.6); }
+        else { B(0.05, 0.3, 0.02, RED, 0, 0.35, 0.13); B(0.06, 0.06, 0.025, RED, 0, 0.52, 0.13); }
+        break;
+      case 'sailor':
+        B(0.4, 0.22, 0.02, a, 0, 0.45, -tr * 0.64 - 0.005);
+        for (const s of [-1, 1]) { B(0.1, 0.3, 0.02, a, s * 0.08, 0.44, 0.13, 0, 0, s * 0.35); B(0.012, 0.28, 0.022, '#ffffff', s * 0.09, 0.44, 0.133, 0, 0, s * 0.35); }
+        B(0.07, 0.07, 0.03, RED, 0, 0.46, 0.13, 0, 0, 0.7); B(0.07, 0.07, 0.03, RED, 0, 0.46, 0.13, 0, 0, -0.7);
+        if (!f) { // mũ lính thủy
+          put(hh, M(G.cyl(0.29, 0.31, 0.12, 20), '#f6f8fc', { outline: true, ot: 1.05 }), 0, 0.27, 0);
+          put(hh, M(G.cyl(0.31, 0.31, 0.04, 20), a, { outline: false }), 0, 0.2, 0);
+          put(hh, M(G.cyl(0.25, 0.28, 0.1, 20), '#f6f8fc', { outline: true, ot: 1.05 }), 0, 0.34, 0);
+        } else put(hh, M(G.cone(0.1, 0.12, 4), RED), 0.0, 0.27, 0.24, Math.PI / 2, 0, 0);
+        break;
+      case 'school':
+        B(0.15, 0.36, 0.02, '#ffffff', 0, 0.4, 0.125);
+        B(0.05, 0.3, 0.02, a, 0, 0.35, 0.135);
+        if (f) { B(0.06, 0.06, 0.02, RED, -0.04, 0.5, 0.135, 0, 0, 0.6); B(0.06, 0.06, 0.02, RED, 0.04, 0.5, 0.135, 0, 0, -0.6); }
+        break;
+      case 'ninja':
+        put(tp, M(G.tor(0.1, 0.04, 14), a, { outline: true }), 0, 0.62, 0, Math.PI / 2);
+        B(0.1, 0.45, 0.03, a, 0.08, 0.36, -0.14, 0.15);
+        put(body, M(G.cyl(br * 1.1, br * 1.1, 0.09, 14), a, { outline: false }), 0, 0.02, 0).scale.z = 0.7;
+        put(hh, M(G.tor(0.272, 0.03, 28), '#1d1d2b', { outline: true, ot: 1.2 }), 0, 0.12, 0, Math.PI / 2);
+        put(hh, M(G.box(0.14, 0.07, 0.02), STEEL, { outline: true }), 0, 0.12, 0.275);
+        break;
+      case 'samurai':
+        B(0.1, 0.3, 0.02, '#f0eadc', 0, 0.45, 0.128, 0, 0, 0.1);
+        put(body, M(G.cyl(br * 1.15, br * 1.15, 0.12, 14), RED, { outline: true, ot: 1.05 }), 0, 0.03, 0).scale.z = 0.72;
+        B(0.1, 0.1, 0.02, RED, 0.08, 0.0, 0.16, 0, 0, 0, body);
+        break;
+      case 'aodai':
+        B(0.27, 0.88, 0.025, a, 0, -0.32, 0.105, 0, 0, 0, body);
+        B(0.27, 0.88, 0.025, a, 0, -0.32, -0.105, 0, 0, 0, body);
+        put(tp, M(G.cyl(0.075, 0.08, 0.07, 10), a, { outline: true }), 0, 0.66, 0);
+        B(0.04, 0.78, 0.028, '#f1d27a', 0, -0.32, 0.108, 0, 0, 0, body);
+        break;
+      case 'maid':
+        B(0.2, 0.42, 0.02, '#ffffff', 0, 0.3, 0.13);
+        for (const sd of [-1, 1]) B(0.1, 0.1, 0.03, '#ffffff', sd * 0.06, 0.15, -0.14, 0, 0, sd * 0.6);
+        put(hh, M(G.tor(0.275, 0.028, 28), '#ffffff', { outline: true, ot: 1.2 }), 0, 0.2, 0, Math.PI / 2);
+        B(0.12, 0.05, 0.03, a, 0, 0.5, 0.135);
+        break;
+      case 'knight':
+        B(0.34, 0.4, 0.03, '#b9c3d3', 0, 0.35, 0.14); B(0.06, 0.42, 0.035, a, 0, 0.35, 0.14); B(0.34, 0.8, 0.03, a, 0, 0.2, -0.16, 0.1);
+        for (const sd of [-1, 1]) put(tp, M(G.sph(0.12, 10, 8), '#aab4c4', { outline: true }), sd * (f ? 0.235 : 0.285), 0.58, 0);
+        put(body, M(G.cyl(br * 1.15, br * 1.15, 0.08, 14), '#5a4020', { outline: true }), 0, 0.02, 0).scale.z = 0.72;
+        put(hh, M(G.tor(0.275, 0.025, 28), '#e7b94b', { outline: true, ot: 1.2 }), 0, 0.14, 0, Math.PI / 2);
+        put(hh, M(G.cone(0.05, 0.28, 6), a, { outline: true }), 0, 0.42, -0.02, -0.2);
+        break;
+      case 'mage':
+        put(hh, M(G.cyl(0.46, 0.46, 0.03, 22), darker(a, 0.7), { outline: true }), 0, 0.2, 0);
+        put(hh, M(G.cone(0.27, 0.75, 16), darker(a, 0.7), { outline: true }), 0, 0.58, 0, -0.15);
+        put(hh, M(G.cyl(0.275, 0.285, 0.06, 18), '#e7b94b'), 0, 0.24, 0);
+        put(tp, M(G.cone(0.08, 0.04, 5), '#ffe14d', { emissive: '#aa8800' }), 0, 0.4, 0.14, Math.PI / 2);
+        put(body, M(G.cyl(br * 1.12, br * 1.12, 0.07, 14), '#e7b94b'), 0, 0.02, 0).scale.z = 0.72;
+        break;
+      case 'pirate':
+        for (const sd of [-1, 1]) B(0.09, 0.4, 0.03, a, sd * 0.1, 0.33, 0.135);
+        put(body, M(G.cyl(br * 1.15, br * 1.15, 0.12, 14), '#b8302a', { outline: true }), 0, 0.03, 0).scale.z = 0.72;
+        put(hh, M(G.cyl(0.42, 0.42, 0.05, 3), '#1d1d24', { outline: true }), 0, 0.25, 0, 0, Math.PI / 6, 0);
+        put(hh, M(G.cyl(0.25, 0.27, 0.14, 14), '#1d1d24', { outline: true }), 0, 0.3, 0);
+        B(0.1, 0.07, 0.02, '#f2f2f2', 0, 0.3, 0.27, 0, 0, 0, hh);
+        put(hh, M(G.box(0.13, 0.1, 0.02), '#111', { outline: false }), -0.105, 0.0, 0.27);
+        break;
+      case 'cyber': {
+        const glow = (w, h, d, x, y, z, par = tp) => put(par, M(G.box(w, h, d), a, { emissive: a, outline: false, cast: false }), x, y, z);
+        for (const sd of [-1, 1]) glow(0.03, 0.4, 0.02, sd * 0.1, 0.3, 0.135);
+        glow(0.4, 0.04, 0.02, 0, 0.02, 0.0, body); body.children[body.children.length - 1].position.z = br * 0.72 + 0.01;
+        put(hh, M(G.box(0.44, 0.1, 0.06), '#5ae8ff', { emissive: '#1ab8dd', outline: false, cast: false }), 0, 0.01, 0.255);
+        for (const sd of [-1, 1]) { put(hh, M(G.cyl(0.09, 0.09, 0.08, 12), '#20202c', { outline: true }), sd * 0.285, 0, 0, 0, 0, Math.PI / 2); put(hh, M(G.cyl(0.05, 0.05, 0.09, 10), a, { emissive: a, outline: false, cast: false }), sd * 0.3, 0, 0, 0, 0, Math.PI / 2); put(tp, M(G.sph(0.1, 8, 6), '#20202c', { outline: true }), sd * (f ? 0.235 : 0.285), 0.6, 0); }
+        break;
+      }
+      case 'kimono':
+        put(body, M(G.cyl(br * 1.15, br * 1.15, 0.17, 14), '#e8c06a', { outline: true }), 0, 0.07, 0).scale.z = 0.74;
+        B(0.3, 0.22, 0.08, '#e8c06a', 0, 0.06, -0.17, 0, 0, 0, body);
+        for (const sd of [-1, 1]) B(0.1, 0.3, 0.02, '#ffffff', sd * 0.05, 0.45, 0.135, 0, 0, sd * 0.3);
+        put(hh, M(G.sph(0.07, 8, 6), '#ff7aa8', { emissive: '#a03060', outline: false }), 0.2, 0.2, 0.1);
+        break;
+      case 'chef':
+        put(hh, M(G.cyl(0.2, 0.2, 0.24, 16), '#ffffff', { outline: true }), 0, 0.4, 0);
+        put(hh, M(G.sph(0.26, 12, 9), '#ffffff', { outline: true }), 0, 0.58, 0).scale.y = 0.7;
+        put(hh, M(G.cyl(0.22, 0.22, 0.06, 16), '#eeeeee'), 0, 0.29, 0);
+        for (let i = 0; i < 4; i++) put(tp, M(G.sph(0.018, 6, 5), '#333', { outline: false }), (i % 2 ? 0.05 : -0.05), 0.2 + (i >> 1) * 0.14, 0.14);
+        B(0.2, 0.07, 0.02, a, 0, 0.58, 0.12);
+        break;
+      case 'doctor':
+        for (const sd of [-1, 1]) B(0.15, 0.9, 0.03, '#f6fafd', sd * 0.1, -0.28, 0.125, 0, 0, 0, body);
+        B(0.34, 0.9, 0.03, '#f6fafd', 0, -0.28, -0.125, 0, 0, 0, body);
+        for (const sd of [-1, 1]) B(0.07, 0.3, 0.03, '#f6fafd', sd * 0.08, 0.5, 0.12, 0, 0, sd * 0.3);
+        put(tp, M(G.tor(0.12, 0.012, 14, Math.PI * 1.4), '#2a2a30', { outline: false }), 0, 0.5, 0.08, 0, 0, Math.PI * 0.8);
+        put(tp, M(G.sph(0.03, 8, 6), '#c9d0d8', { outline: false }), 0.06, 0.34, 0.15);
+        B(0.05, 0.016, 0.016, '#d63a3a', -0.09, 0.4, 0.16); B(0.016, 0.05, 0.016, '#d63a3a', -0.09, 0.4, 0.16);
+        put(hh, M(G.cyl(0.07, 0.07, 0.02, 12), '#d8dee6', { outline: false }), 0, 0.2, 0.27, Math.PI / 2);
+        break;
+      case 'racer':
+        for (const sd of [-1, 1]) B(0.05, 0.58, 0.02, '#ffffff', sd * 0.09, 0.3, 0.135);
+        B(0.1, 0.1, 0.02, '#ffd24a', 0, 0.45, 0.14);
+        put(hh, M(new THREE.SphereGeometry(0.3, 18, 10, 0, Math.PI * 2, 0, 1.2), a, { outline: true, ot: 1.03 }), 0, 0.0, 0);
+        put(hh, M(G.box(0.36, 0.03, 0.22), a, { outline: true }), 0, 0.13, 0.3, 0.15);
+        break;
+      case 'idol':
+        put(body, M(G.cyl(0.15, 0.36, 0.16, 18, true), '#ffffff', { outline: false, side: THREE.DoubleSide }), 0, -0.12, 0).scale.z = 0.9;
+        B(0.08, 0.08, 0.03, RED, -0.05, 0.5, 0.135, 0, 0, 0.6); B(0.08, 0.08, 0.03, RED, 0.05, 0.5, 0.135, 0, 0, -0.6);
+        for (const sd of [-1, 1]) { put(hh, M(G.cone(0.09, 0.2, 4), a, { outline: true }), sd * 0.14, 0.34, 0, 0, 0, -sd * Math.PI / 2); put(tp, M(G.cone(0.06, 0.1, 5), '#ffe14d', { emissive: '#aa8800', outline: false }), sd * (f ? 0.235 : 0.285), 0.7, 0); }
+        put(hh, M(G.sph(0.06, 8, 6), a, { outline: true }), 0, 0.34, 0);
+        break;
+      default: // street hoodie
+        put(tp, M(G.sph(0.17, 10, 8), a, { outline: true }), 0, 0.64, -0.1).scale.set(1.1, 0.7, 0.8);
+        B(0.2, 0.1, 0.03, darker(a, 0.8), 0, 0.12, 0.13);
+        B(0.015, 0.2, 0.015, '#ffffff', -0.05, 0.5, 0.132); B(0.015, 0.2, 0.015, '#ffffff', 0.05, 0.5, 0.132);
+    }
+  }
+
+  equip(wkey) {
+    const W = S.WEAPONS[wkey];
+    if (this.wobj && this.wobj.parent) this.wobj.parent.remove(this.wobj);
+    this.wkey = wkey; this.W = W;
+    this.wobj = buildWeapon(wkey);
+    (W.hand === 'L' ? this.L : this.R).hand.add(this.wobj);
+    this.idleVec = IDLE_BY[wkey] || IDLE;
+  }
+  setSlot(i, instant) {
+    if (i === this.slot) return;
+    this.slot = i;
+    if (instant) this.equip(this.profile.weapons[i]);
+    else { this.swapT = 0.36; this.swapTo = this.profile.weapons[i]; this.atk = null; }
+  }
+
+  playAttack(wkey) {
+    const W = S.WEAPONS[wkey || this.wkey];
+    if (wkey && wkey !== this.wkey) { this.swapT = 0; this.swapTo = null; this.equip(wkey); }
+    this.atk = { kind: W.anim, t: 0, dur: W.dur };
+    return W.dur * W.hit;
+  }
+  // động tác không gắn với vũ khí (vd. chưởng Kamehameha)
+  playAnim(kind, dur) { this.atk = { kind, t: 0, dur }; }
+  get attacking() { return !!this.atk; }
+  hurt() { this.hurtT = 0.3; }
+  stun(sec) { this.stunT = sec; }
+  die() { this.dead = true; this.deadT = 0; this.atk = null; }
+  revive() { this.dead = false; this.deadT = 0; this.lean.rotation.x = 0; this.lean.position.y = 0; }
+  worldPos(v) { return this.group.getWorldPosition(v); }
+
+  update(dt, c) {
+    this.time += dt;
+    const T = this.tgt, cur = this.cur;
+    const sp = Math.min(1.3, c.speed || 0), grounded = c.grounded !== false;
+    if (sp > 0.05) this.phase += dt * (5 + sp * 6);
+    this.hurtT = Math.max(0, this.hurtT - dt); this.stunT = Math.max(0, this.stunT - dt);
+    if (this.swapT > 0) { this.swapT -= dt; if (this.swapT <= 0.18 && this.swapTo) { this.equip(this.swapTo); this.swapTo = null; } }
+    this.dashT = c.dash ? 1 : 0;
+    const blocking = !!c.blocking && !this.dead;
+    this.blockT += ((blocking ? 1 : 0) - this.blockT) * Math.min(1, dt * 14);
+
+    let [arx, arz, are, ty, tx, lz, alx, alz, ale] = this.idleVec;
+    let lrx = 0, lrk = 0, llx = 0, llk = 0, hx = 0, by = Math.sin(this.time * 2.2) * 0.012;
+    const ph = this.phase;
+    if (grounded && sp > 0.05) {
+      lrx = -Math.sin(ph) * 0.85 * sp; llx = Math.sin(ph) * 0.85 * sp;
+      lrk = Math.max(0, Math.cos(ph)) * 1.0 * sp; llk = Math.max(0, -Math.cos(ph)) * 1.0 * sp;
+      arx += Math.sin(ph) * 0.35 * sp; alx -= Math.sin(ph) * 0.6 * sp;
+      are -= 0.3 * sp; ale -= 0.5 * sp;
+      by += Math.abs(Math.cos(ph)) * 0.05 * sp; tx += 0.12 * sp;
+    }
+    if (!grounded) { lrx = -0.6; lrk = 0.9; llx = 0.3; llk = 0.6; arx -= 0.5; alx -= 0.7; by += 0.03; }
+    if (c.ride) {
+      by = 0; tx = 0.08;
+      if (c.ride === 'car') { lrx = llx = -1.45; lrk = llk = 0.25; } else { lrx = llx = -1.3; lrk = llk = 1.25; }
+      if (!this.atk) { arx = alx = -0.95; are = ale = -0.45; arz = alz = 0.12; }
+    }
+    if (c.dash && !c.ride) { tx = 0.55; lrx = -1.0; llx = 0.9; lrk = 0.2; llk = 0.3; arx = 0.8; alx = 0.8; are = -0.3; ale = -0.3; }
+    if (this.blockT > 0.05) {
+      const b = this.blockT;
+      alx += (-1.5 - alx) * b; alz += (-0.35 - alz) * b; ale += (-0.05 - ale) * b;
+      arx += (-0.7 - arx) * b; are += (-1.5 - are) * b;
+      tx += 0.1 * b; by -= 0.08 * b;
+      if (sp < 0.05) { lrx += -0.3 * b; lrk += 0.5 * b; llx += 0.25 * b; llk += 0.4 * b; }
+    }
+    if (this.atk) {
+      const A = this.atk; A.t += dt;
+      const pr = Math.min(1, A.t / A.dur);
+      [arx, arz, are, ty, tx, lz, alx, alz, ale] = kf(KEYS[A.kind] || KEYS.slash, pr);
+      if (sp < 0.05 && !c.ride) { lrx = -0.35 * Math.min(1, lz * 2 + 0.2); llx = 0.3; lrk = 0.2; llk = 0.2; }
+      by -= 0.03;
+      if (A.t >= A.dur) this.atk = null;
+    }
+    if (this.swapT > 0) { arx = -1.3; are = -1.3; arz = 0.4; }
+    if (this.hurtT > 0) { tx -= 0.5 * (this.hurtT / 0.3); hx -= 0.3 * (this.hurtT / 0.3); }
+    if (this.stunT > 0) { tx = 0.35; hx = 0.45; arx = 0.1; are = -0.2; alx = 0.1; ale = -0.2; ty = Math.sin(this.time * 3) * 0.25; }
+    if (this.dead) { arx = -0.2; arz = 1.0; are = -0.3; alx = -0.3; alz = 1.0; ale = -0.2; lrx = -0.1; llx = -0.2; lrk = 0; llk = 0; tx = 0; ty = 0; }
+
+    Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
+    const k = Math.min(1, dt * (this.atk ? 30 : 15));
+    for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;
+
+    this.R.sh.rotation.set(cur.arx, 0, -cur.arz); this.R.el.rotation.x = cur.are;
+    this.L.sh.rotation.set(cur.alx, 0, cur.alz); this.L.el.rotation.x = cur.ale;
+    this.LR.hip.rotation.x = cur.lrx; this.LR.knee.rotation.x = cur.lrk;
+    this.LL.hip.rotation.x = cur.llx; this.LL.knee.rotation.x = cur.llk;
+    this.torsoPivot.rotation.set(cur.tx, cur.ty, 0);
+    this.head.rotation.set(cur.hx, -cur.ty * 0.5, 0);
+    this.body.position.y = 0.95 + cur.by;
+    this.body.position.z = cur.lz * 0.45;
+
+    // khiên + vũ khí tay trái (cung) ẩn khi đỡ
+    this.shield.visible = this.blockT > 0.2;
+    if (this.W && this.W.hand === 'L' && this.wobj) this.wobj.visible = this.blockT < 0.2;
+    this.stars.visible = this.stunT > 0; if (this.stars.visible) this.stars.rotation.y += dt * 4;
+    this.ring.visible = !this.dead;
+
+    // ngã khi chết
+    if (this.dead) {
+      this.deadT += dt;
+      const u = Math.min(1, this.deadT / 0.45);
+      this.lean.rotation.x += ((-1.5 * u) - this.lean.rotation.x) * Math.min(1, dt * 12);
+      this.lean.position.y += ((0.18 * u) - this.lean.position.y) * Math.min(1, dt * 12);
+    }
+  }
+}
+
