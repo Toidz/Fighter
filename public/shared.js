@@ -18,10 +18,10 @@
 
   // Chỉ số nhân vật: rương chỉ số (xanh tím) cộng thêm ngẫu nhiên 1 chỉ số, có giới hạn
   const STATS = {
-    hp:  { name: 'Máu',       icon: '❤️', step: 20,   max: 100,  fmt: (v) => (100 + v) + '' },
-    atk: { name: 'Tấn công',  icon: '⚔️', step: 0.1,  max: 0.6,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
-    spd: { name: 'Di chuyển', icon: '👟', step: 0.08, max: 0.4,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
-    def: { name: 'Phòng thủ', icon: '🛡️', step: 0.08, max: 0.4,  fmt: (v) => Math.round(v * 100) + '%' },
+    hp:  { name: 'Máu',       icon: '❤️', step: 25,   max: 100,  fmt: (v) => (100 + v) + '' },
+    atk: { name: 'Tấn công',  icon: '⚔️', step: 0.25, max: 1.0,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
+    spd: { name: 'Di chuyển', icon: '👟', step: 0.25, max: 0.5,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
+    def: { name: 'Phòng thủ', icon: '🛡️', step: 0.25, max: 0.5,  fmt: (v) => Math.round(v * 100) + '%' },
   };
 
   // Phương tiện: lên/xuống bằng phím E

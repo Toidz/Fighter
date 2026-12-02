@@ -276,8 +276,12 @@ function handle(p, m) {
       p.flags = f; p.slot = m.s === 1 ? 1 : 0;
       break;
     }
-    case 'pickup': // nhặt vũ khí dưới đất (phím E)
-      if (r && r.state === 'playing' && p.alive) pickupDrop(r, p, 2.6);
+    case 'pickup': // phím E: nhặt vũ khí dưới đất hoặc mở rương vũ khí, cái nào gần hơn
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt) {
+        const ch = nearestChest(r, p, 2.4);
+        let dd = 2.6; for (const d of r.drops.values()) dd = Math.min(dd, Math.hypot(d.x - p.x, d.z - p.z));
+        if (ch && ch.d <= dd) openChest(r, p, ch.pk); else pickupDrop(r, p, 2.6);
+      }
       break;
     case 'mount':
       if (r && r.state === 'playing' && p.alive && !p.veh) {
@@ -342,7 +346,7 @@ const vehInfo = (v) => ({ id: v.id, k: v.k, x: r2(v.x), z: r2(v.z), yaw: r2(v.ya
 
 function startGame(room) {
   room.state = 'playing'; room.projs = []; room.actions = []; room.seq = 0; room.goAt = now() + 3600;
-  room.mobs = new Map(); room.drops = new Map(); room.veh = new Map(); room.dseq = 0; room.pkseq = 10000; room.bossKiller = 0;
+  room.mobs = new Map(); room.drops = new Map(); room.veh = new Map(); room.dseq = 0; room.pkseq = 10000; room.bossKiller = 0; room.lastSideMsg = 0;
   const map = S.genMap(room.map);
   const n = teamCount(room);
   if (!n) for (const p of room.players.values()) p.team = -1;
@@ -385,14 +389,19 @@ function checkEnd(room) {
   if (room.state !== 'playing') return;
   const alive = [...room.players.values()].filter((p) => p.alive);
   const boss = [...room.mobs.values()].find((m) => m.kind === 'boss');
+  const sides = new Set(alive.map((p) => (p.team >= 0 ? 't' + p.team : 'p' + p.id)));
+  // Có boss: phải hạ boss VÀ là người/đội sống sót cuối cùng mới thắng
   if (boss) {
-    if (!boss.alive) {
-      const k = room.players.get(room.bossKiller);
-      endGame(room, { w: k ? { id: k.id, name: k.profile.name } : null, team: k && k.team >= 0 ? k.team : -1, boss: 1 });
-    } else if (!alive.length) endGame(room, { w: null, team: -1, bossWin: 1 });
+    if (!alive.length) { endGame(room, { w: null, team: -1, bossWin: boss.alive ? 1 : 0 }); return; }
+    if (sides.size > 1) return;
+    if (boss.alive) { // chỉ còn 1 phe: nhắc đi hạ boss (gửi 1 lần)
+      if (!room.lastSideMsg) { room.lastSideMsg = 1; bcast(room, { t: 'lastside' }); }
+      return;
+    }
+    const w = alive[0];
+    endGame(room, { w: { id: w.id, name: w.profile.name }, team: w.team >= 0 ? w.team : -1, boss: 1 });
     return;
   }
-  const sides = new Set(alive.map((p) => (p.team >= 0 ? 't' + p.team : 'p' + p.id)));
   if (sides.size <= 1) {
     room.state = 'ended'; room.resetAt = now() + 7000;
     const w = alive[0];
@@ -449,6 +458,16 @@ function give(room, p, wk) {
   else { sl = p.slot; addDrop(room, ws[sl], p.x + Math.sin(p.yaw) * 1.2, p.z + Math.cos(p.yaw) * 1.2); }
   ws[sl] = wk;
   bcast(room, { t: 'wset', id: p.id, s: sl, w: wk });
+}
+function nearestChest(room, p, maxD) {
+  let best = null, bd = maxD;
+  for (const pk of room.pk || []) { if (pk.k !== 'chest' || !pk.on) continue; const d = Math.hypot(pk.x - p.x, pk.z - p.z); if (d < bd) { bd = d; best = pk; } }
+  return best ? { pk: best, d: bd } : null;
+}
+function openChest(room, p, pk) {
+  pk.on = false; pk.at = now() + 30000;
+  bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 1 });
+  give(room, p, rollWeapon());
 }
 function pickupDrop(room, p, maxD) {
   let best = null, bd = maxD;
@@ -860,6 +879,7 @@ function tickRoom(room, dt) {
     for (const pk of room.pk) {
       if (!pk.on) { if (t >= pk.at) { pk.on = true; bcast(room, { t: 'pk', id: pk.id, on: 1 }); } continue; }
       for (const p of room.players.values()) {
+        if (pk.k === 'chest') break; // rương vũ khí: phải bấm E (xem case 'pickup')
         if (!p.alive || Math.hypot(p.x - pk.x, p.z - pk.z) > 1.5 + (p.veh ? 0.8 : 0) || p.y > 1.8) continue;
         if (pk.k === 'hp') {
           if (p.hp >= p.maxHp) continue;
@@ -873,10 +893,6 @@ function tickRoom(room, dt) {
           pk.on = false; pk.at = t + 40000;
           bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 3 });
           giveStat(room, p);
-        } else {
-          pk.on = false; pk.at = t + 30000;
-          bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 1 });
-          give(room, p, rollWeapon());
         }
         break;
       }
@@ -957,6 +973,7 @@ function botThink(room, b, dt, map) {
   if (!goal && bd > 12) goal = nearest(room.pk.filter((pk) => pk.k === 'item' && pk.on), 25);
   if (!goal && !tg) goal = nearest(room.pk.filter((pk) => pk.on && pk.k !== 'hp'), 200);
   if (unarmed && room.drops.size) pickupDrop(room, b, 1.6);
+  if (unarmed) { const ch = nearestChest(room, b, 1.6); if (ch) openChest(room, b, ch.pk); }
   if (!tg && !goal) return;
   if (!ai.chk || t - ai.chk > 1000) { if (ai.cx !== undefined && Math.hypot(b.x - ai.cx, b.z - ai.cz) < 0.6 && (bd > ideal + 1 || goal)) { ai.escUntil = t + 1100; ai.escAng = Math.random() * 6.28; } ai.chk = t; ai.cx = b.x; ai.cz = b.z; }
   ai.strafeT -= dt; if (ai.strafeT <= 0) { ai.strafe = Math.random() < 0.5 ? -1 : 1; ai.strafeT = 1 + Math.random() * 2; }

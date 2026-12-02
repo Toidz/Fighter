@@ -410,7 +410,7 @@ function removeDrop(m) {
 function tryPickup() {
   const g = game, L = g.L; if (!g.me || !g.me.alive) return;
   if (L.veh) { send({ t: 'dismount' }); return; }
-  if (g.nearDrop && (!g.nearVeh || g.nearDropD <= g.nearVehD)) send({ t: 'pickup' });
+  if ((g.nearDrop || g.nearChest) && (!g.nearVeh || Math.min(g.nearDropD, g.nearChestD) <= g.nearVehD)) send({ t: 'pickup' });
   else if (g.nearVeh) send({ t: 'mount', id: g.nearVeh.id });
 }
 function addVeh(v) {
@@ -670,7 +670,7 @@ function gameMsg(m) {
         const v = g.veh.get(e[0]); if (!v) continue;
         if (!e[4]) { v.tx = e[1]; v.tz = e[2]; v.tyaw = e[3]; }
       }
-      $('alive').textContent = '🧍 Còn sống: ' + alive;
+      $('alive').textContent = '🧍 Còn sống: ' + alive + (g.boss && g.boss.alive ? ' · 👹 Boss còn sống' : ' · 👹 Boss đã bị hạ');
       updateHud(); break;
     }
     case 'mob': addMob(m); break;
@@ -701,6 +701,7 @@ function gameMsg(m) {
       break;
     }
     case 'ride': onRide(m); break;
+    case 'lastside': if (g.me && g.me.alive) toast('⚔️ Chỉ còn phe bạn! Hãy hạ Quỷ Vương để chiến thắng.'); break;
     case 'kamex': kameBeam(m); break;
     case 'skill': onSkill(m); break;
     case 'atk': {
@@ -825,19 +826,23 @@ function onEnd(m) {
   const g = game; g.over = true;
   const me = m.w && m.w.id === net.id;
   $('result').style.display = 'flex';
-  if (m.bossWin) {
+  if (!m.w && !m.bossWin) {
+    $('res-title').style.color = '';
+    $('res-title').textContent = '🤝 HÒA';
+    $('res-sub').textContent = 'Quỷ Vương đã bị hạ nhưng không còn ai sống sót.';
+  } else if (m.bossWin) {
     $('res-title').style.color = '#ff4a3a';
     $('res-title').textContent = '👹 QUỶ VƯƠNG CHIẾN THẮNG';
     $('res-sub').textContent = 'Tất cả người chơi đã gục trước khi hạ được boss.';
   } else if (m.team >= 0 && TEAMS[m.team]) {
     const win = g.me && g.me.team === m.team;
     $('res-title').textContent = win ? '🏆 ĐỘI BẠN THẮNG!' : '💀 THẤT BẠI';
-    $('res-sub').textContent = m.boss ? 'Đội ' + TEAMS[m.team].name + ' đã hạ Quỷ Vương' + (m.w ? ' (đòn kết liễu: ' + m.w.name + ')' : '') + '!' : 'Đội ' + TEAMS[m.team].name + ' là đội sống sót cuối cùng!';
+    $('res-sub').textContent = m.boss ? 'Quỷ Vương đã bị hạ và đội ' + TEAMS[m.team].name + ' là đội sống sót cuối cùng!' : 'Đội ' + TEAMS[m.team].name + ' là đội sống sót cuối cùng!';
     $('res-title').style.color = TEAMS[m.team].color;
   } else if (m.boss) {
     $('res-title').style.color = '';
     $('res-title').textContent = me ? '🏆 CHIẾN THẮNG!' : '💀 THẤT BẠI';
-    $('res-sub').textContent = m.w ? (me ? 'Bạn đã hạ gục Quỷ Vương!' : m.w.name + ' đã hạ gục Quỷ Vương!') : 'Quỷ Vương đã bị hạ.';
+    $('res-sub').textContent = m.w ? (me ? 'Quỷ Vương đã bị hạ và bạn là người sống sót cuối cùng!' : m.w.name + ' là người sống sót cuối cùng sau khi Quỷ Vương bị hạ.') : 'Quỷ Vương đã bị hạ.';
   } else {
     $('res-title').style.color = '';
     $('res-title').textContent = m.w ? (me ? '🏆 CHIẾN THẮNG!' : '💀 THẤT BẠI') : '🤝 HÒA';
@@ -1040,11 +1045,18 @@ function updateGame(dt) {
     if (g.me && g.me.alive && !g.L.veh) { const dd = Math.hypot(d.x - g.L.x, d.z - g.L.z); if (dd < nd) { nd = dd; g.nearDrop = d; } }
   }
   if (g.me && g.me.alive && !g.L.veh) for (const v of g.veh.values()) { if (v.rider) continue; const dd = Math.hypot(v.x - g.L.x, v.z - g.L.z) - (v.k === 'car' ? 1 : 0); if (dd < nv) { nv = dd; g.nearVeh = v; } }
-  g.nearDropD = nd; g.nearVehD = nv;
+  // rương vũ khí gần nhất (phải bấm E mới mở)
+  g.nearChest = null; let nc = 2.4;
+  if (g.me && g.me.alive && !g.L.veh) for (const pk of g.pk.values()) { if (pk.k !== 'chest' || !pk.on) continue; const dd = Math.hypot(pk.x - g.L.x, pk.z - g.L.z); if (dd < nc) { nc = dd; g.nearChest = pk; } }
+  g.nearDropD = nd; g.nearVehD = nv; g.nearChestD = nc;
   const hint = $('hint');
   if (g.me && g.me.alive && g.L.veh) {
     const v = g.veh.get(g.L.veh), V = v && VEH[v.k];
     hint.innerHTML = `<kbd>E</kbd> Xuống ${V ? V.icon + ' ' + esc(V.name) : 'xe'}` + (V && !V.canAtk ? ' <small>(không đánh được khi lái)</small>' : '');
+    hint.style.display = 'block';
+  } else if (g.nearChest && nc <= nd && (!g.nearVeh || nc <= nv)) {
+    const ws = g.me.profile.weapons, full = ws[0] !== 'fist' && ws[1] !== 'fist', cur = W[ws[g.L.slot]];
+    hint.innerHTML = `<kbd>E</kbd> Mở 🎁 <b>rương vũ khí</b>` + (full ? ` <small>(thay ${cur.icon} ${esc(cur.name)})</small>` : '');
     hint.style.display = 'block';
   } else if (g.nearDrop && (!g.nearVeh || nd <= nv)) {
     const w = W[g.nearDrop.w], ws = g.me.profile.weapons, full = ws[0] !== 'fist' && ws[1] !== 'fist';
