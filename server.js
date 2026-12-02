@@ -126,15 +126,44 @@ const STAT_KEYS = Object.keys(STATS);
 const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
-// thông số boss + xác sống (boss mạnh dần theo số người chơi)
-const BOSS = {
-  // power: hệ số sức mạnh chung của boss (nhân cả máu lẫn sát thương)
-  name: 'Quỷ Vương', power: 2, hpBase: 600, hpPer: 320, dmgPer: 0.15, rad: 1.15, h: 3.8, speed: 4.2, leash: 30,
-  melee: { dmg: 28, range: 3.9, arc: 150, knock: 11 },
-  slam: { r: 6.5, dmg: 24, knock: 15, warn: 900, cd: 6500 },
-  meteor: { r: 2.8, dmg: 26, knock: 8, warn: 1300, cd: 10000 },
-  charge: { dmg: 30, knock: 16, warn: 600, dur: 650, speed: 21, cd: 8500 },
+// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Sức mạnh = (hp + hpPer × số người) × power
+const BOSS = { power: 2, hpPer: 320, dmgPer: 0.15, leash: 30 };
+// skills: k = loại kỹ năng, cd = hồi chiêu (ms), min/max = khoảng cách tới mục tiêu để dùng, warn = thời gian cảnh báo (ms)
+const BOSS_TYPES = {
+  demon: { hp: 600, rad: 1.15, h: 3.8, speed: 4.2, melee: { dmg: 28, range: 3.9, arc: 150, knock: 11, at: 600, cd: 1400, w: 'demonhammer' },
+    skills: [
+      { k: 'slam', cd: 6500, max: 6, r: 6.5, dmg: 24, knock: 15, warn: 900, c: '#ff5a2a' },
+      { k: 'meteor', cd: 10000, max: 24, r: 2.8, dmg: 26, knock: 8, warn: 1300, n: 7, c: '#ff7a2a' },
+      { k: 'charge', cd: 8500, min: 7, max: 20, los: 1, dmg: 30, knock: 16, warn: 600, dur: 650, speed: 21, c: '#ff2a2a' },
+    ] },
+  firedragon: { hp: 650, rad: 2.0, h: 4.6, speed: 4.6, melee: { dmg: 30, range: 4.8, arc: 110, knock: 12, at: 380, cd: 1300, w: 'bite' },
+    skills: [
+      { k: 'breath', cd: 7000, max: 13, los: 1, len: 14, arc: 70, dmg: 34, knock: 9, warn: 800, c: '#ff6a1a' },   // phun lửa
+      { k: 'dive', cd: 9000, min: 7, max: 26, r: 5.5, dmg: 36, knock: 16, warn: 1300, c: '#ff4a1a' },           // bay lên bổ nhào
+      { k: 'meteor', cd: 11000, max: 28, r: 3.0, dmg: 26, knock: 8, warn: 1300, n: 8, c: '#ff5a1a' },           // mưa cầu lửa
+    ] },
+  icedragon: { hp: 650, rad: 2.0, h: 4.6, speed: 4.4, melee: { dmg: 28, range: 4.8, arc: 110, knock: 12, at: 380, cd: 1300, w: 'bite' },
+    skills: [
+      { k: 'breath', cd: 7000, max: 13, los: 1, len: 14, arc: 70, dmg: 28, knock: 8, warn: 800, c: '#8ae8ff', ice: 1 },  // hơi thở băng (làm chậm)
+      { k: 'slam', cd: 8000, max: 8, r: 8, dmg: 24, knock: 14, warn: 1000, c: '#9af0ff', ice: 1 },                       // vòng băng giá (nhảy để né)
+      { k: 'meteor', cd: 10000, max: 28, r: 2.6, dmg: 24, knock: 6, warn: 1200, n: 9, c: '#bff4ff', ice: 1 },           // mưa băng nhọn
+    ] },
+  warrior: { hp: 520, rad: 0.9, h: 3.2, speed: 5.6, melee: { dmg: 24, range: 3.0, arc: 120, knock: 10, at: 260, cd: 850, w: 'goldgauntlet' },
+    skills: [
+      { k: 'beam', cd: 8000, max: 32, los: 1, len: 34, width: 1.5, dmg: 40, knock: 14, warn: 1000, c: '#ffe14d' },  // chưởng năng lượng
+      { k: 'blink', cd: 5500, min: 6, max: 28, dmg: 30, knock: 14, warn: 380 },                                     // dịch chuyển ra sau lưng đấm
+      { k: 'kiblast', cd: 7000, max: 32, n: 5, dmg: 16, knock: 6 },                                                 // loạt cầu năng lượng
+    ] },
+  wukong: { hp: 560, rad: 0.9, h: 3.2, speed: 5.3, melee: { dmg: 26, range: 5.0, arc: 200, knock: 12, at: 440, cd: 1100, w: 'ruyi' },
+    skills: [
+      { k: 'clones', cd: 15000, max: 26, n: 4 },                                                                   // phân thân
+      { k: 'slam', cd: 7000, max: 8, r: 7.5, dmg: 26, knock: 16, warn: 800, c: '#ffcc33' },                         // gậy như ý quét vòng
+      { k: 'charge', cd: 8000, min: 7, max: 22, los: 1, dmg: 28, knock: 15, warn: 500, dur: 600, speed: 24, c: '#fff4c0', cloud: 1 }, // cân đẩu vân
+    ] },
 };
+const CLONE = { hp: 120, rad: 0.5, h: 2.2, speed: 5.6, life: 20000, melee: { dmg: 14, range: 2.6, arc: 130, knock: 6 } };
+const KI = { k: 'kiball', speed: 34, life: 2.2, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 2.2 };
+const SLOW = { boss_icedragon: 2500, icestaff: 1500 }; // vũ khí / boss làm chậm (ms)
 const ZOMBIE = { count: 7, hp: 35, rad: 0.42, h: 1.8, speed: 4.7, life: 16000, melee: { dmg: 9, range: 1.6, arc: 110, knock: 3 } };
 const FIREBALL = { k: 'fireball', speed: 30, life: 1.8, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 3.4 };
 const KAME = { len: 32, width: 1.3, dmg: 46, knock: 14, charge: 700 };
@@ -341,7 +370,7 @@ function addBot(room) {
   balanceTeam(room, b);
 }
 
-function mobInfo(m) { return { id: m.id, k: m.kind, o: m.owner || 0, x: r2(m.x), z: r2(m.z), hp: Math.ceil(m.hp), max: m.maxHp }; }
+function mobInfo(m) { return { id: m.id, k: m.kind, bt: m.bt || '', o: m.owner || 0, x: r2(m.x), z: r2(m.z), hp: Math.ceil(m.hp), max: m.maxHp }; }
 const vehInfo = (v) => ({ id: v.id, k: v.k, x: r2(v.x), z: r2(v.z), yaw: r2(v.yaw), rider: v.rider });
 
 function startGame(room) {
@@ -562,20 +591,23 @@ function useSkill(room, p, m, sl) {
 }
 
 /* ------------------------------------------------------------- Quái */
-function spawnZombie(room, owner, x, z, yaw) {
-  const t = now();
-  const m = { id: nextPid++, mob: true, kind: 'zombie', owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: ZOMBIE.hp, maxHp: ZOMBIE.hp,
-    rad: ZOMBIE.rad, h: ZOMBIE.h, alive: true, until: t + ZOMBIE.life, nextAtk: t + 700, kx: 0, kz: 0, lastAtkAt: 0 };
+function spawnMinion(room, owner, kind, x, z, yaw) {
+  const t = now(), Z = kind === 'clone' ? CLONE : ZOMBIE;
+  const m = { id: nextPid++, mob: true, kind, owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: Z.hp, maxHp: Z.hp,
+    rad: Z.rad, h: Z.h, alive: true, until: t + Z.life, nextAtk: t + 700, kx: 0, kz: 0, lastAtkAt: 0, dmgMul: owner.mob ? owner.dmgMul * 0.6 : 1 };
   S.resolveCircles(S.genMap(room.map), m, m.rad);
   room.mobs.set(m.id, m);
   bcast(room, { t: 'mob', ...mobInfo(m) });
 }
+const spawnZombie = (room, owner, x, z, yaw) => spawnMinion(room, owner, 'zombie', x, z, yaw);
 function spawnBoss(room, x, z, nPlayers) {
+  const bt = S.BOSS_BY_MAP[room.map] || 'demon', T = BOSS_TYPES[bt];
   const t = room.goAt, n = Math.max(1, nPlayers);
-  const hp = (BOSS.hpBase + BOSS.hpPer * n) * BOSS.power;
-  const m = { id: nextPid++, mob: true, kind: 'boss', name: BOSS.name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
-    dmgMul: Math.min(1.9, 1 + BOSS.dmgPer * (n - 1)) * BOSS.power, rad: BOSS.rad, h: BOSS.h, alive: true, home: { x, z }, nextAtk: t, nextSlam: t + 3000, nextMeteor: t + 6000, nextCharge: t + 4000,
-    charge: null, busyUntil: 0, kx: 0, kz: 0, lastHitAt: 0, lastAtkAt: 0, enraged: false, aggro: 0 };
+  const hp = (T.hp + BOSS.hpPer * n) * BOSS.power;
+  const next = {}; T.skills.forEach((K, i) => { next[K.k] = t + 2500 + i * 2500; });
+  const m = { id: nextPid++, mob: true, kind: 'boss', bt, name: S.BOSSES[bt].name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
+    dmgMul: Math.min(1.9, 1 + BOSS.dmgPer * (n - 1)) * BOSS.power, rad: T.rad, h: T.h, alive: true, home: { x, z }, nextAtk: t, next,
+    charge: null, dive: null, busyUntil: 0, kx: 0, kz: 0, lastHitAt: 0, lastAtkAt: 0, enraged: false, aggro: 0 };
   room.mobs.set(m.id, m);
 }
 
@@ -646,7 +678,7 @@ function meleeHit(room, att, yaw, spec, wk) {
 // pitch: có giá trị khi người chơi đang ngắm (bắn chính xác theo tâm, không hỗ trợ ngắm)
 function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   const t = now();
-  const mx = att.x + Math.sin(yaw) * 0.7, my = att.y + (att.veh ? 2.0 : 1.35), mz = att.z + Math.cos(yaw) * 0.7;
+  const mx = att.x + Math.sin(yaw) * 0.7, my = att.y + (att.veh ? 2.0 : att.kind === 'boss' ? 2.4 : 1.35), mz = att.z + Math.cos(yaw) * 0.7;
   let best = null;
   if (pitch === undefined) { // hỗ trợ ngắm: nếu có mục tiêu trong nón ~12° thì bắn hướng về mục tiêu
     let bestA = 0.21;
@@ -714,12 +746,14 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk) {
   if (tg.veh) knock *= 0.3;
   tg.hp = Math.max(0, tg.hp - final);
   const by = att.owner || att.id;
+  const slow = !tg.mob && SLOW[wk] ? SLOW[wk] : 0;
+  if (slow) tg.slowUntil = t + slow;
   if (tg.mob) {
     const kf = tg.kind === 'boss' ? 0.12 : 0.7;
     tg.kx += dx * knock * kf; tg.kz += dz * knock * kf; tg.lastHitAt = t;
     if (tg.kind === 'boss' && room.players.has(by)) tg.aggro = by;
   }
-  bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk });
+  bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: slow / 1000 });
   if (tg.hp <= 0) {
     tg.alive = false;
     if (tg.mob) {
@@ -736,8 +770,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk) {
 }
 
 function bossDefeated(room, m) {
-  // phần thưởng: Búa Quỷ Vương + 1 vũ khí hiếm + 1 rương thần thoại (không hồi lại)
-  addDrop(room, 'demonhammer', m.x, m.z);
+  // phần thưởng: vũ khí huyền thoại của boss + 1 vũ khí hiếm + 1 rương thần thoại (không hồi lại)
+  addDrop(room, S.BOSSES[m.bt].drop, m.x, m.z);
   addDrop(room, rand(RARE), m.x + 2, m.z);
   const pos = { x: m.x, y: 0, z: m.z + 2.4 };
   S.resolveCircles(S.genMap(room.map), pos, 1.2);
@@ -748,6 +782,7 @@ function bossDefeated(room, m) {
 
 /* --------------------------------------------------------------- AI quái */
 function zombieThink(room, m, dt, t) {
+  const Z = m.kind === 'clone' ? CLONE : ZOMBIE, mwk = m.kind === 'clone' ? 'boss_wukong' : 'zombie';
   if (t >= m.until) { m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 }); return; }
   let tg = null, bd = 45;
   for (const p of room.players.values()) {
@@ -761,13 +796,13 @@ function zombieThink(room, m, dt, t) {
     const want = Math.atan2(tg.x - m.x, tg.z - m.z);
     m.yaw += clamp(angDiff(want, m.yaw), -8 * dt, 8 * dt);
     if (bd > 1.25) { mx = Math.sin(want); mz = Math.cos(want); }
-    if (bd < ZOMBIE.melee.range + 0.3 && t >= m.nextAtk && Math.abs(angDiff(want, m.yaw)) < 0.7 && Math.abs(tg.y - m.y) < 1.7) {
+    if (bd < Z.melee.range + 0.3 && t >= m.nextAtk && Math.abs(angDiff(want, m.yaw)) < 0.7 && Math.abs(tg.y - m.y) < 1.7) {
       m.nextAtk = t + 1000; m.lastAtkAt = t;
-      bcast(room, { t: 'matk', id: m.id, w: 'fist' });
-      room.actions.push({ at: t + 180, fn: () => { if (m.alive) meleeHit(room, m, m.yaw, ZOMBIE.melee, 'zombie'); } });
+      bcast(room, { t: 'matk', id: m.id, w: m.kind === 'clone' ? 'ruyi' : 'fist' });
+      room.actions.push({ at: t + (m.kind === 'clone' ? 420 : 180), fn: () => { if (m.alive) meleeHit(room, m, m.yaw, Z.melee, mwk); } });
     }
   } else {
-    const o = room.players.get(m.owner);
+    const o = room.players.get(m.owner) || room.mobs.get(m.owner);
     if (o && o.alive && Math.hypot(o.x - m.x, o.z - m.z) > 4) { const a = Math.atan2(o.x - m.x, o.z - m.z); m.yaw = a; mx = Math.sin(a); mz = Math.cos(a); }
   }
   for (const o of room.mobs.values()) {
@@ -776,43 +811,156 @@ function zombieThink(room, m, dt, t) {
     if (d < min && d > 1e-3) { mx += (dx / d) * 1.2; mz += (dz / d) * 1.2; }
   }
   const l = Math.hypot(mx, mz);
-  if (l > 0.01) { m.x += (mx / l) * ZOMBIE.speed * dt; m.z += (mz / l) * ZOMBIE.speed * dt; }
+  if (l > 0.01) { m.x += (mx / l) * Z.speed * dt; m.z += (mz / l) * Z.speed * dt; }
   m.sp = l > 0.01 ? 0.75 : 0;
 }
 
+// sát thương hình nón (phun lửa / hơi thở băng)
+function coneHit(room, att, x, z, yaw, len, arc, dmg, knock, wk) {
+  for (const tg of targets(room)) {
+    if (friendly(att, tg) || tg.y > 3.5) continue;
+    const dx = tg.x - x, dz = tg.z - z, d = Math.hypot(dx, dz);
+    if (d > len + (tg.rad || C.PLAYER_R)) continue;
+    if (d > 1.5 && Math.abs(angDiff(Math.atan2(dx, dz), yaw)) > (arc * Math.PI) / 360) continue;
+    damage(room, att, tg, dmg, dx / (d || 1), dz / (d || 1), knock, wk);
+  }
+}
+const isDragon = (m) => m.bt === 'firedragon' || m.bt === 'icedragon';
+// thực hiện 1 kỹ năng boss; trả về false nếu không dùng được lúc này
+function bossSkill(room, m, K, tg, want, t, map, wk) {
+  const T = BOSS_TYPES[m.bt];
+  switch (K.k) {
+    case 'slam': { // vòng sát thương quanh boss (nhảy lên để né)
+      m.busyUntil = t + K.warn + 350; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 400);
+      bcast(room, { t: 'matk', id: m.id, w: isDragon(m) ? 'stomp' : T.melee.w });
+      bcast(room, { t: 'bsk', id: m.id, k: 'slam', x: r2(m.x), z: r2(m.z), r: K.r, d: K.warn / 1000, c: K.c, ice: K.ice || 0 });
+      room.actions.push({ at: t + K.warn, fn: () => { if (!m.alive) return; bcast(room, { t: 'boom', x: r2(m.x), y: 0, z: r2(m.z), r: K.r, c: K.c, g: 1 }); areaHit(room, m, m.x, 0.5, m.z, K.r, K.dmg, K.knock, wk, { maxY: 1.0 }); } });
+      return true;
+    }
+    case 'meteor': { // mưa cầu lửa / băng rơi xuống chỗ người chơi
+      m.busyUntil = t + 500;
+      const pts = [];
+      for (const p of room.players.values()) {
+        if (!p.alive || invis(p, t) || Math.hypot(p.x - m.x, p.z - m.z) > K.max) continue;
+        pts.push([r2(p.x + (Math.random() - 0.5) * 2), r2(p.z + (Math.random() - 0.5) * 2)]);
+      }
+      while (pts.length < K.n + (m.enraged ? 3 : 0)) { const a = Math.random() * 6.28, rr = 3 + Math.random() * 12; pts.push([r2(m.x + Math.sin(a) * rr), r2(m.z + Math.cos(a) * rr)]); }
+      bcast(room, { t: 'bsk', id: m.id, k: 'meteor', pts, r: K.r, d: K.warn / 1000, c: K.c, ice: K.ice || 0 });
+      room.actions.push({ at: t + K.warn, fn: () => { if (!m.alive) return; for (const [x, z] of pts) explode(room, m, x, 0.3, z, K.r, K.dmg, K.knock, wk, K.c); } });
+      return true;
+    }
+    case 'charge': { // lao tới / cân đẩu vân
+      m.yaw = want;
+      m.charge = { yaw: want, start: t + K.warn, end: t + K.warn + K.dur, hit: new Set(), K };
+      bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(K.speed * K.dur / 1000), d: K.warn / 1000, c: K.c, cloud: K.cloud || 0 });
+      return true;
+    }
+    case 'breath': { // phun lửa / hơi thở băng hình nón
+      m.yaw = want; m.busyUntil = t + K.warn + 700;
+      bcast(room, { t: 'matk', id: m.id, w: 'breath' });
+      bcast(room, { t: 'bsk', id: m.id, k: 'breath', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, arc: K.arc, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'breath', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), len: K.len, arc: K.arc, c: K.c });
+        coneHit(room, m, m.x, m.z, m.yaw, K.len, K.arc, K.dmg, K.knock, wk);
+      } });
+      return true;
+    }
+    case 'dive': { // bay lên cao rồi bổ nhào xuống chỗ mục tiêu
+      const pos = { x: tg.x, y: 0, z: tg.z }; S.resolveCircles(map, pos, m.rad);
+      m.dive = { fx: m.x, fz: m.z, tx: pos.x, tz: pos.z, start: t, end: t + K.warn, K };
+      bcast(room, { t: 'bsk', id: m.id, k: 'dive', x: r2(pos.x), z: r2(pos.z), r: K.r, d: K.warn / 1000, c: K.c });
+      return true;
+    }
+    case 'beam': { // chưởng năng lượng thẳng
+      m.yaw = want; m.busyUntil = t + K.warn + 500;
+      const len = beamLen(map, m.x, m.z, want, K.len);
+      bcast(room, { t: 'bsk', id: m.id, k: 'beam', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(len), w: K.width, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        const L2 = beamLen(map, m.x, m.z, want, K.len);
+        bcast(room, { t: 'kamex', id: m.id, x: r2(m.x), y: r2(m.y + 0.6), z: r2(m.z), yaw: r2(want), len: r2(L2), c: K.c, w: K.width });
+        beamHit(room, m, m.x, m.y, m.z, want, L2, K.width, K.dmg, K.knock, wk);
+      } });
+      return true;
+    }
+    case 'blink': { // dịch chuyển ra sau lưng mục tiêu rồi đấm
+      const pos = { x: tg.x - Math.sin(tg.yaw) * 1.9, y: 0, z: tg.z - Math.cos(tg.yaw) * 1.9 }; S.resolveCircles(map, pos, m.rad);
+      bcast(room, { t: 'bsk', id: m.id, k: 'blink', x: r2(m.x), z: r2(m.z), x2: r2(pos.x), z2: r2(pos.z) });
+      m.x = pos.x; m.z = pos.z; m.yaw = Math.atan2(tg.x - m.x, tg.z - m.z);
+      m.busyUntil = t + K.warn + 200; m.nextAtk = t + K.warn + 600;
+      bcast(room, { t: 'matk', id: m.id, w: T.melee.w });
+      room.actions.push({ at: t + K.warn, fn: () => { if (m.alive) meleeHit(room, m, m.yaw, { dmg: K.dmg, range: 3.3, arc: 150, knock: K.knock }, wk); } });
+      return true;
+    }
+    case 'kiblast': { // bắn loạt cầu năng lượng vào người chơi gần nhất
+      const list = [...room.players.values()].filter((p) => p.alive && !invis(p, t) && Math.hypot(p.x - m.x, p.z - m.z) < K.max)
+        .sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z));
+      if (!list.length) return false;
+      m.busyUntil = t + K.n * 180 + 200;
+      for (let i = 0; i < K.n; i++) {
+        const p = list[i % list.length];
+        room.actions.push({ at: t + i * 180, fn: () => { if (!m.alive || !p.alive) return; const y = Math.atan2(p.x - m.x, p.z - m.z); m.yaw = y; bcast(room, { t: 'matk', id: m.id, w: T.melee.w }); fireWeapon(room, m, y, KI, K.dmg, K.knock, wk, K.max); } });
+      }
+      return true;
+    }
+    case 'clones': { // phân thân: gọi K.n bản sao đi đánh người chơi
+      let alive = 0; for (const o of room.mobs.values()) if (o.alive && o.kind === 'clone' && o.owner === m.id) alive++;
+      if (alive >= K.n) return false;
+      for (let i = 0; i < K.n - alive; i++) { const a = (i / K.n) * Math.PI * 2; spawnMinion(room, m, 'clone', m.x + Math.sin(a) * 2.6, m.z + Math.cos(a) * 2.6, a); }
+      bcast(room, { t: 'bsk', id: m.id, k: 'clones', x: r2(m.x), z: r2(m.z) });
+      m.busyUntil = t + 600;
+      return true;
+    }
+  }
+  return false;
+}
 function bossThink(room, m, dt, t, map) {
-  const B = BOSS, cdm = m.enraged ? 0.65 : 1;
+  const T = BOSS_TYPES[m.bt], cdm = m.enraged ? 0.65 : 1, wk = 'boss_' + m.bt;
   if (!m.enraged && m.hp < m.maxHp * 0.4) { m.enraged = true; bcast(room, { t: 'benrage', id: m.id }); }
   if (t < room.goAt) return;
+  if (m.dive) { // đang bay bổ nhào
+    const d = m.dive, u = Math.min(1, (t - d.start) / (d.end - d.start));
+    m.x = d.fx + (d.tx - d.fx) * u; m.z = d.fz + (d.tz - d.fz) * u; m.y = Math.sin(u * Math.PI) * 9; m.sp = 1.2;
+    m.yaw = Math.atan2(d.tx - d.fx, d.tz - d.fz);
+    if (u >= 1) {
+      m.y = 0; m.dive = null; const K = d.K;
+      bcast(room, { t: 'boom', x: r2(m.x), y: 0, z: r2(m.z), r: K.r, c: K.c, g: 1 });
+      areaHit(room, m, m.x, 0.5, m.z, K.r, K.dmg, K.knock, wk, { maxY: 1.2 });
+      m.busyUntil = t + 500;
+    }
+    return;
+  }
   if (m.charge) {
-    const c = m.charge;
+    const c = m.charge, K = c.K;
     if (t < c.start) { m.sp = 0; return; }
     if (t < c.end) {
       const sx = Math.sin(c.yaw), sz = Math.cos(c.yaw);
-      m.x += sx * B.charge.speed * dt; m.z += sz * B.charge.speed * dt; m.yaw = c.yaw; m.sp = 1.3;
+      m.x += sx * K.speed * dt; m.z += sz * K.speed * dt; m.yaw = c.yaw; m.sp = 1.3;
       for (const tg of targets(room)) {
-        if (tg === m || c.hit.has(tg.id) || tg.y > 2.6) continue;
-        if (Math.hypot(tg.x - m.x, tg.z - m.z) < m.rad + (tg.rad || C.PLAYER_R) + 0.4) { c.hit.add(tg.id); damage(room, m, tg, B.charge.dmg, sx, sz, B.charge.knock, 'boss'); }
+        if (tg === m || friendly(m, tg) || c.hit.has(tg.id) || tg.y > 2.6) continue;
+        if (Math.hypot(tg.x - m.x, tg.z - m.z) < m.rad + (tg.rad || C.PLAYER_R) + 0.4) { c.hit.add(tg.id); damage(room, m, tg, K.dmg, sx, sz, K.knock, wk); }
       }
       return;
     }
     m.charge = null;
   }
   if (t < m.busyUntil) { m.sp = 0; return; }
+  // chọn mục tiêu (ưu tiên người vừa đánh boss)
   let tg = null, bd = 1e9;
   const ag = m.aggro && room.players.get(m.aggro);
-  if (ag && ag.alive && !invis(ag, t) && Math.hypot(ag.x - m.home.x, ag.z - m.home.z) < B.leash + 12) { tg = ag; bd = Math.hypot(ag.x - m.x, ag.z - m.z); }
+  if (ag && ag.alive && !invis(ag, t) && Math.hypot(ag.x - m.home.x, ag.z - m.home.z) < BOSS.leash + 12) { tg = ag; bd = Math.hypot(ag.x - m.x, ag.z - m.z); }
   else {
     m.aggro = 0;
     for (const p of room.players.values()) {
       if (!p.alive) continue;
       const d = Math.hypot(p.x - m.x, p.z - m.z);
       if (invis(p, t) && d > 3) continue;
-      if (Math.hypot(p.x - m.home.x, p.z - m.home.z) < 24 && d < bd) { bd = d; tg = p; }
+      if (Math.hypot(p.x - m.home.x, p.z - m.home.z) < 26 && d < bd) { bd = d; tg = p; }
     }
   }
-  const spd = B.speed * (m.enraged ? 1.3 : 1);
-  if (!tg) {
+  const spd = T.speed * (m.enraged ? 1.3 : 1);
+  if (!tg) { // về chỗ cũ + hồi máu
     const dh = Math.hypot(m.home.x - m.x, m.home.z - m.z);
     if (dh > 1.5) { const a = Math.atan2(m.home.x - m.x, m.home.z - m.z); m.yaw = a; m.x += Math.sin(a) * spd * dt; m.z += Math.cos(a) * spd * dt; m.sp = 0.7; }
     else m.sp = 0;
@@ -822,40 +970,27 @@ function bossThink(room, m, dt, t, map) {
   const want = Math.atan2(tg.x - m.x, tg.z - m.z), df = angDiff(want, m.yaw);
   m.yaw += clamp(df, -(m.enraged ? 6 : 4) * dt, (m.enraged ? 6 : 4) * dt);
   m.sp = 0;
-  if (t >= m.nextSlam && bd < 6) { // ĐẬP ĐẤT
-    m.nextSlam = t + B.slam.cd * cdm; m.busyUntil = t + B.slam.warn + 350; m.nextAtk = Math.max(m.nextAtk, t + B.slam.warn + 400);
-    bcast(room, { t: 'matk', id: m.id, w: 'demonhammer' });
-    bcast(room, { t: 'bsk', id: m.id, k: 'slam', x: r2(m.x), z: r2(m.z), r: B.slam.r, d: B.slam.warn / 1000 });
-    room.actions.push({ at: t + B.slam.warn, fn: () => { if (!m.alive) return; bcast(room, { t: 'boom', x: r2(m.x), y: 0, z: r2(m.z), r: B.slam.r, c: '#ff5a2a', g: 1 }); areaHit(room, m, m.x, 0.5, m.z, B.slam.r, B.slam.dmg, B.slam.knock, 'boss', { maxY: 1.0 }); } });
-  } else if (t >= m.nextMeteor && bd < 24) { // MƯA THIÊN THẠCH
-    m.nextMeteor = t + B.meteor.cd * cdm; m.busyUntil = t + 500;
-    const pts = [];
-    for (const p of room.players.values()) {
-      if (!p.alive || invis(p, t) || Math.hypot(p.x - m.x, p.z - m.z) > 26) continue;
-      pts.push([r2(p.x + (Math.random() - 0.5) * 2), r2(p.z + (Math.random() - 0.5) * 2)]);
-    }
-    while (pts.length < (m.enraged ? 10 : 7)) { const a = Math.random() * 6.28, rr = 3 + Math.random() * 11; pts.push([r2(m.x + Math.sin(a) * rr), r2(m.z + Math.cos(a) * rr)]); }
-    bcast(room, { t: 'bsk', id: m.id, k: 'meteor', pts, r: B.meteor.r, d: B.meteor.warn / 1000 });
-    room.actions.push({ at: t + B.meteor.warn, fn: () => { if (!m.alive) return; for (const [x, z] of pts) explode(room, m, x, 0.3, z, B.meteor.r, B.meteor.dmg, B.meteor.knock, 'boss', '#ff7a2a'); } });
-  } else if (t >= m.nextCharge && bd > 7 && bd < 20 && !S.lineBlocked(map, m.x, m.z, tg.x, tg.z)) { // LAO TỚI
-    m.nextCharge = t + B.charge.cd * cdm;
-    m.yaw = want;
-    m.charge = { yaw: want, start: t + B.charge.warn, end: t + B.charge.warn + B.charge.dur, hit: new Set() };
-    bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(B.charge.speed * B.charge.dur / 1000), d: B.charge.warn / 1000 });
-  } else if (bd < B.melee.range + 0.3 && t >= m.nextAtk && Math.abs(df) < 0.5) { // BÚA
-    m.nextAtk = t + (m.enraged ? 1000 : 1400); m.lastAtkAt = t;
-    bcast(room, { t: 'matk', id: m.id, w: 'demonhammer' });
-    room.actions.push({ at: t + 600, fn: () => { if (m.alive) meleeHit(room, m, m.yaw, B.melee, 'boss'); } });
-  } else if (bd > 2.6) {
+  for (const K of T.skills) {
+    if (t < (m.next[K.k] || 0)) continue;
+    if ((K.max && bd > K.max) || (K.min && bd < K.min)) continue;
+    if (K.los && S.lineBlocked(map, m.x, m.z, tg.x, tg.z)) continue;
+    if (bossSkill(room, m, K, tg, want, t, map, wk)) { m.next[K.k] = t + K.cd * cdm; return; }
+  }
+  const ME = T.melee;
+  if (bd < ME.range + 0.3 && t >= m.nextAtk && Math.abs(df) < 0.5) {
+    m.nextAtk = t + ME.cd * (m.enraged ? 0.7 : 1); m.lastAtkAt = t;
+    bcast(room, { t: 'matk', id: m.id, w: ME.w });
+    room.actions.push({ at: t + ME.at, fn: () => { if (m.alive) meleeHit(room, m, m.yaw, ME, wk); } });
+  } else if (bd > ME.range * 0.65) {
     m.x += Math.sin(want) * spd * dt; m.z += Math.cos(want) * spd * dt; m.sp = 0.75;
   }
 }
 
 function tickMobs(room, dt, t, map) {
   for (const [id, m] of room.mobs) {
-    if (!m.alive) { if (m.kind === 'zombie' && t - (m.deadAt || t) > 3000) room.mobs.delete(id); continue; }
+    if (!m.alive) { if (m.kind !== 'boss' && t - (m.deadAt || t) > 3000) room.mobs.delete(id); continue; }
     m.x += m.kx * dt; m.z += m.kz * dt; const e = Math.exp(-dt * 6); m.kx *= e; m.kz *= e;
-    if (m.kind === 'zombie') zombieThink(room, m, dt, t);
+    if (m.kind === 'zombie' || m.kind === 'clone') zombieThink(room, m, dt, t);
     else bossThink(room, m, dt, t, map);
     if (m.alive) S.resolveCircles(map, m, m.rad);
   }
@@ -933,7 +1068,7 @@ function tickRoom(room, dt) {
       }
       if (removed) {
         bcast(room, { t: 'projx', id: pr.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), hit: hitTg || pr.aoe ? 1 : 0 });
-        if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : '');
+        if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : '');
         else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); }
       } else keep.push(pr);
     }
@@ -986,7 +1121,7 @@ function botThink(room, b, dt, map) {
   if (tg) { mx += fz * ai.strafe * 0.45; mz -= fx * ai.strafe * 0.45; }
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
-  const speed = 4.4 * (1 + b.st.spd) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
+  const speed = 4.4 * (1 + b.st.spd) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);

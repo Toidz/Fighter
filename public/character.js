@@ -417,6 +417,29 @@ export function buildWeapon(key) {
       for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
       glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
       break;
+    case 'ruyi': { // Gậy Như Ý: thân đỏ, hai đầu bịt vàng
+      P(G.cyl(0.034, 0.034, 2.6, 12), '#b8201a', 0, 0.55);
+      for (const y of [-0.75, 1.85]) { P(G.cyl(0.05, 0.05, 0.28, 12), GOLD, 0, y); P(G.tor(0.05, 0.012, 12), '#fff0a0', 0, y + (y < 0 ? 0.15 : -0.15), 0, Math.PI / 2, 0, 0, { outline: false }); }
+      for (let i = 0; i < 5; i++) P(G.tor(0.036, 0.007, 10), GOLD, 0, -0.3 + i * 0.4, 0, Math.PI / 2, 0, 0, { outline: false });
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
+    case 'goldgauntlet': // găng năng lượng ôm nắm tay
+      P(G.sph(0.085, 12, 10), '#ffd700', 0, 0.02, 0, 0, 0, 0, { emissive: '#a07a00' }).scale.set(1, 1.1, 1.2);
+      P(G.cyl(0.07, 0.08, 0.16, 12), '#c8a020', 0, -0.1);
+      for (const x of [-0.045, -0.015, 0.015, 0.045]) P(G.box(0.022, 0.03, 0.05), '#fff4a0', x, 0.06, 0.07, 0, 0, 0, { outline: false, emissive: '#ffd700' });
+      glow(G.sph(0.03, 8, 6), '#7af0ff', 0, 0.0, 0.095);
+      break;
+    case 'firestaff': case 'icestaff': { // trượng rồng: đầu rồng ngậm ngọc
+      const fire = key === 'firestaff', c1 = fire ? '#7a1a10' : '#2a5a9a', gem = fire ? '#ff6a1a' : '#8ae8ff';
+      P(G.cyl(0.03, 0.036, 1.65, 10), c1, 0, 0.6);
+      for (let i = 0; i < 4; i++) P(G.tor(0.036, 0.008, 10), GOLD, 0, 0.1 + i * 0.32, 0, Math.PI / 2, 0, 0, { outline: false });
+      P(G.cone(0.09, 0.3, 6), c1, 0, 1.52, 0.05, 0.5); P(G.box(0.12, 0.1, 0.22), c1, 0, 1.6, 0.12);
+      for (const sx of [-1, 1]) P(G.cone(0.025, 0.2, 5), GOLD, sx * 0.05, 1.68, 0.0, -0.6, 0, sx * 0.2);
+      glow(octa(0.09), gem, 0, 1.6, 0.27);
+      P(G.sph(0.14, 10, 8), gem, 0, 1.6, 0.27, 0, 0, 0, { outline: false }).material = new THREE.MeshBasicMaterial({ color: gem, transparent: true, opacity: 0.3, depthWrite: false });
+      break;
+    }
     case 'fist': break; // tay không
   }
   const w = new THREE.Group();
@@ -509,6 +532,7 @@ function kf(keys, p) {
 const IDLE_BY = { gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
+IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
 IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế đấm
 
 /* ---------------------------------------------------------------- Fighter */

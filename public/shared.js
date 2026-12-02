@@ -32,6 +32,16 @@
     dog:   { name: 'Chó',    icon: '🐕', speed: 1.55, r: 0.7,  seat: 1.12, sz: -0.05, ram: 0,  canAtk: true,  jump: true },
   };
 
+  // Boss: mỗi map 1 boss riêng (kỹ năng ở server.js → BOSS_TYPES)
+  const BOSSES = {
+    demon:      { name: 'Quỷ Vương',            icon: '👹', color: '#ff4a3a', drop: 'demonhammer' },
+    firedragon: { name: 'Rồng Lửa',             icon: '🐉', color: '#ff6a1a', drop: 'firestaff' },
+    icedragon:  { name: 'Rồng Băng',            icon: '🧊', color: '#7ad8ff', drop: 'icestaff' },
+    warrior:    { name: 'Chiến Thần Kim Quang', icon: '⚡', color: '#ffd700', drop: 'goldgauntlet' },
+    wukong:     { name: 'Tôn Ngộ Không',        icon: '🐒', color: '#ffb030', drop: 'ruyi' },
+  };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong' };
+
   // Chế độ chơi + đội
   const MODES = {
     solo:  { name: 'Solo (mỗi người 1 phe)', teams: 0 },
@@ -92,6 +102,15 @@
     // vũ khí của boss – chỉ rơi ra khi hạ Quỷ Vương
     demonhammer: { name: 'Búa Quỷ Vương', icon: '👹', type: 'melee', anim: 'smash', dmg: 50, range: 3.5, arc: 170, cd: 1.15, dur: 1.0, hit: 0.56, knock: 16, wt: 0.95, color: '#ff4a2a', noLoot: 1, legend: 1, quake: 3.4,
                    desc: 'Vũ khí huyền thoại của boss: mỗi nhát đập tạo sóng lửa diện rộng.' },
+    // vũ khí huyền thoại của các boss khác (chỉ rơi khi hạ boss)
+    ruyi:         { name: 'Gậy Như Ý',       icon: '🐒', type: 'melee', anim: 'sweep', dmg: 30, range: 5.0, arc: 220, cd: 1.0, dur: 0.85, hit: 0.52, knock: 12, wt: 1.0, color: '#ffcc33', noLoot: 1, legend: 1,
+                    desc: 'Gậy thần của Tôn Ngộ Không: tầm quét 5 m gần như vòng tròn.' },
+    goldgauntlet: { name: 'Găng Kim Quang',  icon: '✊', type: 'melee', anim: 'thrust', dmg: 26, range: 2.6, arc: 80, cd: 0.42, dur: 0.38, hit: 0.47, knock: 9, wt: 1.08, color: '#ffd700', noLoot: 1, legend: 1,
+                    desc: 'Găng năng lượng của Chiến Thần: đấm cực nhanh và cực đau.' },
+    firestaff:    { name: 'Trượng Hỏa Long', icon: '🐉', type: 'ranged', anim: 'shoot', dmg: 26, cd: 0.9, dur: 0.5, hit: 0.2, knock: 7, wt: 1.0, color: '#ff6a2a', noLoot: 1, legend: 1,
+                    desc: 'Bắn cầu lửa rồng nổ diện rộng.', proj: { k: 'fireball', speed: 32, life: 3.0, grav: 0, r: 0.55, count: 1, spread: 0, aoe: 3.0 } },
+    icestaff:     { name: 'Trượng Băng Long', icon: '❄️', type: 'ranged', anim: 'shoot', dmg: 20, cd: 0.7, dur: 0.45, hit: 0.2, knock: 4, wt: 1.0, color: '#8ae8ff', noLoot: 1, legend: 1,
+                    desc: 'Bắn cầu băng nổ diện rộng, làm chậm kẻ địch 1.5 giây.', proj: { k: 'iceball', speed: 36, life: 2.5, grav: 0, r: 0.5, count: 1, spread: 0, aoe: 2.4 } },
     fist:    { name: 'Tay không', icon: '👊', type: 'melee', anim: 'thrust', dmg: 7, range: 1.9, arc: 70, cd: 0.40, dur: 0.38, hit: 0.47, knock: 2, wt: 1.05, color: '#ffffff', noLoot: 1, desc: 'Ô trống – hãy mở rương để có vũ khí.' },
   };
   for (const k in WEAPONS) {
@@ -149,11 +168,11 @@
   ];
 
   const MAPS = {
-    beach:    { name: 'Bãi biển',    icon: '🏖️', desc: 'Bãi cát rộng, dừa, đá ngầm, thuyền mắc cạn và 6 nhà gỗ ven biển.', half: 75, seed: 11 },
-    street:   { name: 'Khu phố',     icon: '🏙️', desc: 'Ngã tư đêm, xe đỗ, 10 cửa hàng có thể vào trong để núp.', half: 72, seed: 22 },
-    cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, hàng trăm bia mộ, 2 nhà nguyện, nhà gác và hầm mộ cổ.', half: 70, seed: 33 },
-    park:     { name: 'Công viên',   icon: '⛲', desc: 'Nơi công cộng: đài phun nước, quán cà phê, 7 nhà nghỉ chân.', half: 75, seed: 44 },
-    tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn: ghế nhựa, xe máy, dù che và 8 căn nhà phố.', half: 64, seed: 55 },
+    beach:    { name: 'Bãi biển',    icon: '🏖️', desc: 'Bãi cát rộng, dừa, thuyền mắc cạn, 6 nhà gỗ. Boss: 🐉 Rồng Lửa.', half: 75, seed: 11 },
+    street:   { name: 'Khu phố',     icon: '🏙️', desc: 'Ngã tư đêm, xe đỗ, 10 cửa hàng. Boss: ⚡ Chiến Thần Kim Quang.', half: 72, seed: 22 },
+    cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, bia mộ, nhà nguyện và hầm mộ cổ. Boss: 👹 Quỷ Vương.', half: 70, seed: 33 },
+    park:     { name: 'Công viên',   icon: '⛲', desc: 'Đài phun nước, quán cà phê, 7 nhà nghỉ chân. Boss: 🧊 Rồng Băng.', half: 75, seed: 44 },
+    tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
   };
 
   function rng(seed) {
@@ -406,5 +425,5 @@
     };
   }
 
-  return { C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });
