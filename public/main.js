@@ -1155,7 +1155,11 @@ function updateHud() {
     el.lastChild.style.height = (L.slot === i ? Math.min(100, (L.cd / w.cd) * 100) : 0) + '%';
   });
   $('dashfill').style.width = (100 - Math.min(100, (L.dashCd / 1.1) * 100)) + '%';
-  if (touch.on) [['tskf', 0, 'F'], ['tskg', 1, 'G']].forEach(([id, sl, key]) => { const b = $(id), k = g.skills[sl]; const txt = k ? SK[k].icon : key; if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('cd', !!k && L.skCd[sl] > 0); b.classList.toggle('empty', !k); });
+  if (touch.on) { // nút ngắm chỉ dùng cho vũ khí tầm xa: đổi sang cận chiến thì tự tắt ngắm
+    const rangedNow = W[me.profile.weapons[L.slot]].type === 'ranged';
+    if (!rangedNow && mouse.r) mouse.r = false;
+    $('taim').classList.toggle('on', mouse.r); $('taim').classList.toggle('melee', !rangedNow);
+  }
   // 2 ô kỹ năng thần thoại (F, G)
   [['slsk', 'F'], ['slsk2', 'G']].forEach(([id, key], sl) => {
     const sk = $(id), k = g.skills[sl] || '', cd = L.skCd[sl];
@@ -1286,6 +1290,19 @@ if (touch.on) {
     b.addEventListener('touchend', up); b.addEventListener('touchcancel', () => up());
   });
   $('tfull').addEventListener('touchstart', (e) => { e.preventDefault(); goFullscreen(); }, { passive: false });
+  // nút ngắm (mép phải): chạm để bật/tắt, ngón cái vẫn rảnh để vuốt ngắm
+  $('taim').addEventListener('touchstart', (e) => {
+    e.preventDefault(); e.stopPropagation(); audio();
+    if (!game || !game.me) return;
+    if (W[game.me.profile.weapons[game.L.slot]].type !== 'ranged') { toast('🎯 Chỉ ngắm được với vũ khí tầm xa'); return; }
+    mouse.r = !mouse.r; updateHud();
+  }, { passive: false });
+  // chạm ô vũ khí để đổi vũ khí, chạm ô kỹ năng để dùng kỹ năng
+  [['sl0', () => swapWeapon(0)], ['sl1', () => swapWeapon(1)], ['slsk', () => trySkill(0)], ['slsk2', () => trySkill(1)]].forEach(([id, fn]) => {
+    const el = $(id);
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); audio(); el.classList.add('tap'); if (game && game.me && game.me.alive) fn(); }, { passive: false });
+    el.addEventListener('touchend', () => el.classList.remove('tap')); el.addEventListener('touchcancel', () => el.classList.remove('tap'));
+  });
   $('tpause').addEventListener('touchstart', (e) => { e.preventDefault(); if (game && !game.over) $('pause').style.display = 'flex'; }, { passive: false });
   // vào trận → tự bật toàn màn hình (cần thao tác chạm của người chơi)
   for (const id of ['btn-quick', 'btn-create', 'btn-start', 'btn-join']) $(id).addEventListener('click', goFullscreen);

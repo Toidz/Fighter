@@ -117,7 +117,9 @@ body.touch canvas#c{touch-action:none}
 body.touch #touchui{display:block;position:absolute;inset:0;pointer-events:none}
 #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
 #joyk{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)}
-#tbtns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:14px;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:8px;grid-template-areas:"f g e" "blk jmp swp" "aim dsh atk";pointer-events:auto}
+#tbtns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:14px;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:8px;grid-template-areas:"e blk jmp" ". dsh atk";pointer-events:auto}
+#taim{position:absolute;right:calc(14px + env(safe-area-inset-right));top:96px;width:66px;height:66px;font-size:30px;pointer-events:auto}
+#taim.melee{opacity:.35}
 .tb{border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,20,50,.55);color:#fff;font-size:22px;font-weight:800;touch-action:none;-webkit-user-select:none;user-select:none;padding:0}
 .tb.on{background:rgba(255,106,201,.75);border-color:#fff;transform:scale(.94)}
 .tb.big{font-size:30px;background:rgba(220,60,90,.6);transform:scale(1.25)}.tb.big.on{transform:scale(1.15)}
@@ -127,7 +129,10 @@ body.touch #touchui{display:block;position:absolute;inset:0;pointer-events:none}
 #rotate{position:fixed;inset:0;z-index:80;background:#0c0b20;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:20px;text-align:center;padding:20px}
 @media (orientation:portrait){body.touch.ingame #rotate{display:flex}}
 body.touch #click2play{display:none!important}
-body.touch #slots{top:88px;right:10px;bottom:auto;transform:scale(.55);transform-origin:top right}
+body.touch #slots{top:auto;right:calc(10px + env(safe-area-inset-right));bottom:150px;transform:scale(.62);transform-origin:bottom right;pointer-events:auto}
+body.touch #slots .sl{touch-action:none}
+body.touch #slots .sl.tap{transform:scale(.92);filter:brightness(1.5)}
+body.touch #spect{display:none!important}
 body.touch #killfeed{top:44px;right:auto;left:50%;transform:translateX(-50%);align-items:center;font-size:11px}
 body.touch #mini{width:110px;height:110px;top:10px;left:calc(10px + env(safe-area-inset-left))}
 body.touch #stpanel{top:126px;left:calc(10px + env(safe-area-inset-left));font-size:10px;gap:2px}
@@ -326,14 +331,11 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
   <div id="touchui">
     <div id="joy"><div id="joyk"></div></div>
     <div id="ttop"><button data-key="KeyO">👁</button><button id="tfull">⛶</button><button id="tpause">⏸</button></div>
+    <button class="tb" id="taim">🎯</button>
     <div id="tbtns">
-      <button class="tb sk" id="tskf" data-key="KeyF" style="grid-area:f">F</button>
-      <button class="tb sk" id="tskg" data-key="KeyG" style="grid-area:g">G</button>
       <button class="tb" data-key="KeyE" style="grid-area:e">E</button>
       <button class="tb" data-hold="block" style="grid-area:blk">🛡️</button>
       <button class="tb" data-key="Space" style="grid-area:jmp">⤒</button>
-      <button class="tb" data-key="Tab" style="grid-area:swp">🔄</button>
-      <button class="tb" data-hold="aim" style="grid-area:aim">🎯</button>
       <button class="tb" data-key="ShiftLeft" style="grid-area:dsh">💨</button>
       <button class="tb big" data-hold="atk" style="grid-area:atk">⚔️</button>
     </div>
