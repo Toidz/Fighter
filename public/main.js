@@ -30,7 +30,11 @@ const saveProfile = () => { try { localStorage.setItem('ab_profile', JSON.string
 /* ============================================================ Renderer + cảnh xem trước */
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// thiết bị cảm ứng (điện thoại / máy tính bảng): dùng joystick ảo thay cho bàn phím + chuột
+const touch = { on: matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search), joy: null, look: null, jx: 0, jy: 0 };
+if (touch.on) document.body.classList.add('touch');
+const locked = () => touch.on || document.pointerLockElement === canvas;
+renderer.setPixelRatio(Math.min(devicePixelRatio, touch.on ? 1.5 : 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const pScene = new THREE.Scene();
@@ -247,6 +251,7 @@ function setScreen(s) {
   $('menu').style.display = s === 'menu' ? 'block' : 'none';
   $('lobby').style.display = s === 'lobby' ? 'flex' : 'none';
   $('hud').style.display = s === 'game' ? 'block' : 'none';
+  document.body.classList.toggle('ingame', s === 'game');
   if (s !== 'game') { if (document.pointerLockElement) document.exitPointerLock(); $('pause').style.display = 'none'; $('result').style.display = 'none'; }
   if (s === 'lobby') renderLobby();
   if (s === 'menu') send({ t: 'list' });
@@ -277,7 +282,7 @@ function wireMenu() {
   $('lb-mode').onchange = (e) => send({ t: 'cfg', mode: e.target.value });
   $('lb-max').oninput = (e) => { $('lb-maxv').textContent = e.target.value; };
   $('lb-max').onchange = (e) => send({ t: 'cfg', max: +e.target.value });
-  $('btn-resume').onclick = () => canvas.requestPointerLock();
+  $('btn-resume').onclick = () => { if (touch.on) $('pause').style.display = 'none'; else canvas.requestPointerLock(); };
   $('btn-quit').onclick = () => send({ t: 'leave' });
   // xoay nhân vật bằng chuột ở menu
   canvas.addEventListener('mousedown', (e) => { if (screen !== 'game') { pvState.drag = true; pvState.lx = e.clientX; } });
@@ -314,7 +319,7 @@ function startGame(m) {
   game.me = me;
   setScreen('game'); onResize(); updateHud();
   $('result').style.display = 'none'; $('pause').style.display = 'none';
-  $('click2play').style.display = 'block';
+  $('click2play').style.display = touch.on ? 'none' : 'block';
 }
 function addPlayer(p) {
   const f = new Fighter(p.profile);
@@ -850,13 +855,14 @@ function updateLocal(dt) {
   L.cd = Math.max(0, L.cd - dt); L.dashCd = Math.max(0, L.dashCd - dt); L.dashT = Math.max(0, L.dashT - dt);
   L.stunT = Math.max(0, L.stunT - dt); L.swapT = Math.max(0, L.swapT - dt); L.aimT = Math.max(0, L.aimT - dt);
   L.skCd[0] = Math.max(0, L.skCd[0] - dt); L.skCd[1] = Math.max(0, L.skCd[1] - dt); L.godT = Math.max(0, L.godT - dt); L.speedT = Math.max(0, L.speedT - dt); L.invisT = Math.max(0, L.invisT - dt); L.chargeT = Math.max(0, L.chargeT - dt);
-  const can = me.alive && !frozen && !g.over && L.stunT <= 0 && document.pointerLockElement === canvas;
+  const can = me.alive && !frozen && !g.over && L.stunT <= 0 && locked();
   const wpn = weaponOf(me, L.slot);
   const vObj = L.veh ? g.veh.get(L.veh) : null, V = vObj ? VEH[vObj.k] : null;
   const ranged = wpn.type === 'ranged';
   L.aiming = can && mouse.r && ranged && !(V && !V.canAtk);
   let ix = 0, iz = 0;
   if (can) { if (keys.KeyW || keys.ArrowUp) iz++; if (keys.KeyS || keys.ArrowDown) iz--; if (keys.KeyA || keys.ArrowLeft) ix++; if (keys.KeyD || keys.ArrowRight) ix--; }
+  if (can && touch.joy !== null && Math.hypot(touch.jx, touch.jy) > 0.2) { ix -= touch.jx; iz -= touch.jy; } // joystick ảo
   const sy = Math.sin(camYaw), cy = Math.cos(camYaw);
   let dx = sy * iz + cy * ix, dz = cy * iz - sy * ix; const dl = Math.hypot(dx, dz);
   if (dl > 0) { dx /= dl; dz /= dl; }
@@ -1149,6 +1155,7 @@ function updateHud() {
     el.lastChild.style.height = (L.slot === i ? Math.min(100, (L.cd / w.cd) * 100) : 0) + '%';
   });
   $('dashfill').style.width = (100 - Math.min(100, (L.dashCd / 1.1) * 100)) + '%';
+  if (touch.on) [['tskf', 0, 'F'], ['tskg', 1, 'G']].forEach(([id, sl, key]) => { const b = $(id), k = g.skills[sl]; const txt = k ? SK[k].icon : key; if (b.textContent !== txt) b.textContent = txt; b.classList.toggle('cd', !!k && L.skCd[sl] > 0); b.classList.toggle('empty', !k); });
   // 2 ô kỹ năng thần thoại (F, G)
   [['slsk', 'F'], ['slsk2', 'G']].forEach(([id, key], sl) => {
     const sk = $(id), k = g.skills[sl] || '', cd = L.skCd[sl];
@@ -1182,7 +1189,7 @@ addEventListener('keydown', (e) => {
   const L = game.L;
   if (!game.me) return;
   const V = L.veh && game.veh.get(L.veh) ? VEH[game.veh.get(L.veh).k] : null;
-  if (e.code === 'Space' && document.pointerLockElement === canvas && game.me.alive && L.grounded && L.stunT <= 0 && performance.now() >= game.cdEnd && (!V || V.jump)) { L.vy = V ? 10 : 8.3; L.grounded = false; }
+  if (e.code === 'Space' && locked() && game.me.alive && L.grounded && L.stunT <= 0 && performance.now() >= game.cdEnd && (!V || V.jump)) { L.vy = V ? 10 : 8.3; L.grounded = false; }
   if (e.code === 'KeyO') { view.fp = !view.fp; if (!view.fp) camElev = Math.max(-0.3, camElev); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   if (e.code === 'Digit1') swapWeapon(0); if (e.code === 'Digit2') swapWeapon(1);
@@ -1216,6 +1223,73 @@ document.addEventListener('pointerlockchange', () => {
   // thoát khoá chuột (ESC / alt-tab) → hiện menu tạm dừng
   setTimeout(() => { if (game && document.pointerLockElement !== canvas && !game.over) $('pause').style.display = 'flex'; }, 80);
 });
+/* ============================================================ Cảm ứng */
+// nửa trái: joystick di chuyển (xuất hiện tại chỗ chạm) · nửa phải: vuốt để xoay camera · nút bên phải: hành động
+function goFullscreen() {
+  if (!touch.on) return;
+  const d = document.documentElement, rf = d.requestFullscreen || d.webkitRequestFullscreen;
+  try { const p = rf && !document.fullscreenElement ? rf.call(d) : null; if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
+}
+if (touch.on) {
+  const joy = $('joy'), knob = $('joyk'), JR = 55;
+  canvas.addEventListener('touchstart', (e) => {
+    if (!game) return;
+    e.preventDefault(); audio();
+    for (const t of e.changedTouches) {
+      if (!game.me || !game.me.alive) { if (!game.over) cycleSpectate(); continue; }
+      if (t.clientX < innerWidth * 0.45 && touch.joy === null) {
+        touch.joy = t.identifier; touch.jox = t.clientX; touch.joz = t.clientY; touch.jx = touch.jy = 0;
+        joy.style.display = 'block'; joy.style.left = t.clientX + 'px'; joy.style.top = t.clientY + 'px'; knob.style.transform = 'translate(-50%,-50%)';
+      } else if (touch.look === null) { touch.look = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; }
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    if (!game) return;
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === touch.joy) {
+        let dx = t.clientX - touch.jox, dy = t.clientY - touch.joz; const d = Math.hypot(dx, dy);
+        if (d > JR) { dx *= JR / d; dy *= JR / d; }
+        touch.jx = dx / JR; touch.jy = dy / JR;
+        knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      } else if (t.identifier === touch.look) {
+        const sens = 1 + (1 / (view.zoom || 1.6) - 1) * view.aim;
+        camYaw -= (t.clientX - touch.lx) * 0.0065 * sens;
+        camElev = Math.max(view.fp ? -1.2 : -0.3, Math.min(1.2, camElev + (t.clientY - touch.ly) * 0.0055 * sens));
+        touch.lx = t.clientX; touch.ly = t.clientY;
+      }
+    }
+  }, { passive: false });
+  const endT = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === touch.joy) { touch.joy = null; touch.jx = touch.jy = 0; joy.style.display = 'none'; }
+      if (t.identifier === touch.look) touch.look = null;
+    }
+  };
+  canvas.addEventListener('touchend', endT); canvas.addEventListener('touchcancel', endT);
+  // nút giữ: tấn công / ngắm / khiên
+  document.querySelectorAll('#touchui [data-hold]').forEach((b) => {
+    const set = (v) => {
+      const a = b.dataset.hold;
+      if (a === 'atk') { mouse.l = v; if (v && game && game.me && game.me.alive) tryAttack(); }
+      else if (a === 'aim') mouse.r = v; else keys.KeyQ = v;
+      b.classList.toggle('on', v);
+    };
+    b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); audio(); set(true); }, { passive: false });
+    b.addEventListener('touchend', (e) => { e.preventDefault(); set(false); }); b.addEventListener('touchcancel', () => set(false));
+  });
+  // nút bấm: giả lập phím
+  document.querySelectorAll('#touchui [data-key]').forEach((b) => {
+    const code = b.dataset.key;
+    b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); audio(); b.classList.add('on'); dispatchEvent(new KeyboardEvent('keydown', { code })); }, { passive: false });
+    const up = (e) => { if (e) e.preventDefault(); b.classList.remove('on'); dispatchEvent(new KeyboardEvent('keyup', { code })); };
+    b.addEventListener('touchend', up); b.addEventListener('touchcancel', () => up());
+  });
+  $('tfull').addEventListener('touchstart', (e) => { e.preventDefault(); goFullscreen(); }, { passive: false });
+  $('tpause').addEventListener('touchstart', (e) => { e.preventDefault(); if (game && !game.over) $('pause').style.display = 'flex'; }, { passive: false });
+  // vào trận → tự bật toàn màn hình (cần thao tác chạm của người chơi)
+  for (const id of ['btn-quick', 'btn-create', 'btn-start', 'btn-join']) $(id).addEventListener('click', goFullscreen);
+}
 function cycleSpectate() {
   const alive = [...game.players.values()].filter((p) => p.alive); if (!alive.length) return;
   const i = alive.findIndex((p) => p.id === game.specId); game.specId = alive[(i + 1) % alive.length].id;

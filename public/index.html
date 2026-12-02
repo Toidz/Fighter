@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Anime Brawl 3D – Đấu trường nhiều người chơi</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -109,6 +110,35 @@ select{padding:8px;border-radius:10px;background:#1c1b45;color:#fff;border:1px s
 @keyframes rise{0%{opacity:0;margin-top:0;scale:.6}15%{opacity:1;scale:1.2}100%{opacity:0;margin-top:-70px;scale:1}}
 #pause,#result{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,5,20,.6)}
 #res-title{font-size:64px;font-weight:900;text-shadow:0 0 30px #ff6ac9}
+/* ===== điều khiển cảm ứng ===== */
+#touchui,#rotate{display:none}
+body.touch{touch-action:none;-webkit-touch-callout:none}
+body.touch canvas#c{touch-action:none}
+body.touch #touchui{display:block;position:absolute;inset:0;pointer-events:none}
+#joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
+#joyk{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)}
+#tbtns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:14px;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:8px;grid-template-areas:"f g e" "blk jmp swp" "aim dsh atk";pointer-events:auto}
+.tb{border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,20,50,.55);color:#fff;font-size:22px;font-weight:800;touch-action:none;-webkit-user-select:none;user-select:none;padding:0}
+.tb.on{background:rgba(255,106,201,.75);border-color:#fff;transform:scale(.94)}
+.tb.big{font-size:30px;background:rgba(220,60,90,.6);transform:scale(1.25)}.tb.big.on{transform:scale(1.15)}
+.tb.sk{background:rgba(140,20,30,.6);border-color:#ff7a7a}.tb.sk.cd{opacity:.45}.tb.sk.empty{opacity:.35}
+#ttop{position:absolute;right:calc(10px + env(safe-area-inset-right));top:40px;display:flex;gap:6px;pointer-events:auto}
+#ttop button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:18px;touch-action:none}
+#rotate{position:fixed;inset:0;z-index:80;background:#0c0b20;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:20px;text-align:center;padding:20px}
+@media (orientation:portrait){body.touch.ingame #rotate{display:flex}}
+body.touch #click2play{display:none!important}
+body.touch #slots{top:88px;right:10px;bottom:auto;transform:scale(.55);transform-origin:top right}
+body.touch #killfeed{top:44px;right:auto;left:50%;transform:translateX(-50%);align-items:center;font-size:11px}
+body.touch #mini{width:110px;height:110px;top:10px;left:calc(10px + env(safe-area-inset-left))}
+body.touch #stpanel{top:126px;left:calc(10px + env(safe-area-inset-left));font-size:10px;gap:2px}
+body.touch #stpanel div{min-width:92px;padding:1px 6px}
+body.touch #bars{width:34vw;bottom:10px}
+body.touch #buffs{bottom:64px}
+body.touch #hint{top:auto;bottom:70px}
+body.touch #alive{top:6px;font-size:12px;padding:3px 10px}
+body.touch #bossbar{top:34px;width:44vw}
+body.touch .ptag{font-size:10px}
+@media (max-height:500px){body.touch #panelL{top:6px;bottom:6px;padding:10px}body.touch .tabs{margin:6px 0}}
 #toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.75);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 
@@ -293,6 +323,21 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
     <div id="dashbar"><div id="dashfill"></div></div>
   </div>
   <div id="slots"><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div class="sl sk" id="slsk"></div><div class="sl sk" id="slsk2"></div></div>
+  <div id="touchui">
+    <div id="joy"><div id="joyk"></div></div>
+    <div id="ttop"><button data-key="KeyO">👁</button><button id="tfull">⛶</button><button id="tpause">⏸</button></div>
+    <div id="tbtns">
+      <button class="tb sk" id="tskf" data-key="KeyF" style="grid-area:f">F</button>
+      <button class="tb sk" id="tskg" data-key="KeyG" style="grid-area:g">G</button>
+      <button class="tb" data-key="KeyE" style="grid-area:e">E</button>
+      <button class="tb" data-hold="block" style="grid-area:blk">🛡️</button>
+      <button class="tb" data-key="Space" style="grid-area:jmp">⤒</button>
+      <button class="tb" data-key="Tab" style="grid-area:swp">🔄</button>
+      <button class="tb" data-hold="aim" style="grid-area:aim">🎯</button>
+      <button class="tb" data-key="ShiftLeft" style="grid-area:dsh">💨</button>
+      <button class="tb big" data-hold="atk" style="grid-area:atk">⚔️</button>
+    </div>
+  </div>
   <div id="click2play"><b>Nhấp chuột vào màn hình để bắt đầu điều khiển</b><br>
     <kbd>WASD</kbd> di chuyển · <kbd>Chuột trái</kbd> đánh · <kbd>Chuột phải</kbd> ngắm / khiên · <kbd>Q</kbd> khiên · <kbd>Shift</kbd> lướt · <kbd>Space</kbd> nhảy · <kbd>1</kbd>/<kbd>2</kbd> đổi vũ khí<br>
     <kbd>E</kbd> nhặt vũ khí / lên-xuống xe · <kbd>F</kbd> / <kbd>G</kbd> kỹ năng thần thoại · <kbd>O</kbd> góc nhìn thứ nhất<br>
@@ -303,6 +348,7 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
   <button class="btn" id="btn-resume">Tiếp tục</button><button class="btn ghost" id="btn-quit">Rời trận (bạn sẽ thua)</button></div>
 <div id="result"><div id="res-title"></div><div id="res-sub" style="font-size:20px"></div><div style="color:#a9b1ff">Đang quay về phòng chờ…</div></div>
 <div id="toast"></div>
+<div id="rotate"><div style="font-size:60px">📱↻</div><b>Hãy xoay ngang điện thoại để chơi</b><small style="color:#a9b1ff">Nửa trái màn hình: kéo để di chuyển · nửa phải: vuốt để xoay camera</small></div>
 
 <script type="module" src="/main.js"></script>
 </body>
