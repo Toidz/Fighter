@@ -215,9 +215,10 @@ export function buildWeapon(key) {
   // quấn cán: các vòng xen màu
   const wrap = (y0, y1, r, c1, c2 = DARK) => { P(G.cyl(r, r, y1 - y0, 10), c1, 0, (y0 + y1) / 2, 0); for (let y = y0 + 0.025; y < y1 - 0.01; y += 0.05) P(G.tor(r + 0.002, 0.009, 10), c2, 0, y, 0, Math.PI / 2, 0, 0.35, { outline: false }); };
   let grip = [Math.PI / 2 + 0.35, 0, 0];
-  const GUN = () => { grip = [Math.PI, 0, 0]; };
+  const GUN = () => { grip = [0, 0, Math.PI]; }; // nòng hướng ra trước, mặt trên (+Z) hướng lên
+  const EDGE_FWD = () => { grip = [Math.PI / 2 + 0.35, -Math.PI / 2, 0]; }; // lưỡi/đầu búa quay xuống phía trước
   switch (key) {
-    case 'sword': {
+    case 'sword': { EDGE_FWD();
       wrap(-0.1, 0.1, 0.028, LEATHER, GOLD); P(G.sph(0.045, 10, 8), GOLD, 0, -0.14);
       SH(shapeGeo('swguard', [[-0.18, 0.02], ['q', -0.1, -0.03, 0, 0.0], ['q', 0.1, -0.03, 0.18, 0.02], [0.16, 0.06], ['q', 0, 0.03, -0.16, 0.06]], 0.05), GOLD, 0, 0.1);
       P(G.sph(0.03, 8, 6), RED, 0, 0.13, 0.03, 0, 0, 0, { outline: false, emissive: '#600' });
@@ -225,7 +226,7 @@ export function buildWeapon(key) {
       P(G.box(0.014, 0.7, 0.03), '#a6b2c4', 0, 0.55, 0, 0, 0, 0, { outline: false });
       break;
     }
-    case 'dao': {
+    case 'dao': { EDGE_FWD();
       wrap(-0.18, 0.14, 0.032, RED, GOLD); P(G.cyl(0.04, 0.03, 0.06, 10), GOLD, 0, -0.21);
       P(G.cyl(0.1, 0.1, 0.025, 16), GOLD, 0, 0.16); P(G.tor(0.1, 0.012, 16), DARK, 0, 0.16, 0, Math.PI / 2, 0, 0, { outline: false });
       SH(shapeGeo('daoblade', [[-0.06, 0], [-0.07, 0.75], ['q', -0.06, 1.12, 0.1, 1.24], ['q', 0.13, 1.0, 0.1, 0.7], [0.075, 0.1], [0.07, 0]], 0.014), STEEL, 0, 0.18, 0, { ot: 1.03 });
@@ -251,7 +252,7 @@ export function buildWeapon(key) {
       grip = [Math.PI / 2 + 0.05, 0, 0];
       break;
     }
-    case 'axe': {
+    case 'axe': { EDGE_FWD();
       P(G.cyl(0.03, 0.036, 1.05, 10), WOOD, 0, 0.42); wrap(-0.12, 0.14, 0.038, LEATHER, DARK); P(G.cyl(0.045, 0.04, 0.06, 10), IRON, 0, -0.14);
       P(G.box(0.08, 0.2, 0.08), IRON, 0, 0.88);
       SH(shapeGeo('axehead', [[0.02, 0.12], [0.14, 0.1], ['q', 0.24, 0.16, 0.33, 0.26], ['q', 0.44, 0.0, 0.33, -0.26], ['q', 0.24, -0.14, 0.14, -0.1], [0.02, -0.1]], 0.03, 0.01), STEEL, 0, 0.88 - 0.0, 0, { ot: 1.04 });
@@ -271,7 +272,7 @@ export function buildWeapon(key) {
       for (const s of [-1, 1]) { P(G.sph(0.03, 8, 6), GOLD, 0, s * 0.66, 0.28); P(G.tor(0.032, 0.008, 10), GOLD, 0, s * 0.3, 0.09, 0.4 * s, 0, 0, { outline: false }); }
       wrap(-0.1, 0.1, 0.034, LEATHER, GOLD); P(G.sph(0.025, 8, 6), '#4ad0ff', 0, 0, -0.03, 0, 0, 0, { outline: false, emissive: '#1a80c0' });
       P(G.cyl(0.004, 0.004, 1.12, 4), '#f3efe0', 0, 0, 0.37, 0, 0, 0, { outline: false });
-      grip = [Math.PI / 2, 0, 0];
+      grip = [Math.PI / 2, Math.PI, 0]; // dây cung quay về phía người bắn
       break;
     }
     case 'shuriken': {
@@ -289,7 +290,7 @@ export function buildWeapon(key) {
       }
       break;
     }
-    case 'greatsword': {
+    case 'greatsword': { EDGE_FWD();
       wrap(-0.2, 0.16, 0.038, LEATHER, GOLD); P(G.sph(0.06, 10, 8), GOLD, 0, -0.24); P(G.sph(0.04, 8, 6), RED, 0, -0.24, 0.035, 0, 0, 0, { outline: false, emissive: '#600' });
       SH(shapeGeo('gsguard', [[-0.3, 0.05], ['q', -0.16, -0.04, 0, 0.0], ['q', 0.16, -0.04, 0.3, 0.05], [0.26, 0.11], ['q', 0, 0.05, -0.26, 0.11]], 0.07), GOLD, 0, 0.16);
       SH(shapeGeo('gsblade', [[-0.1, 0], [-0.095, 1.3], [-0.06, 1.42], [0, 1.6], [0.06, 1.42], [0.095, 1.3], [0.1, 0]], 0.018), STEEL, 0, 0.23, 0, { ot: 1.025 });
@@ -297,7 +298,7 @@ export function buildWeapon(key) {
       for (let i = 0; i < 4; i++) glow(G.box(0.05, 0.03, 0.042), '#5ad8ff', 0, 0.4 + i * 0.22, 0);
       break;
     }
-    case 'scythe': {
+    case 'scythe': { grip = [Math.PI / 2 + 0.35, Math.PI / 2, 0]; // lưỡi hái vươn ra phía trước
       P(G.cyl(0.03, 0.032, 1.9, 10), '#3a2a2a', 0, 0.55); wrap(-0.15, 0.15, 0.036, DARK, '#8a4ad0'); P(G.cone(0.04, 0.14, 8), IRON, 0, -0.45, 0, Math.PI);
       P(G.box(0.1, 0.14, 0.08), IRON, 0, 1.46); P(G.sph(0.045, 8, 6), '#c08aff', 0, 1.46, 0.05, 0, 0, 0, { outline: false, emissive: '#7a2ad0' });
       SH(shapeGeo('scyblade', [[0.02, 0.06], ['q', -0.5, 0.36, -1.1, -0.06], ['q', -0.5, 0.12, 0.02, -0.06]], 0.02, 0.008), STEEL, -0.02, 1.47, 0, { ot: 1.025 });
@@ -317,14 +318,14 @@ export function buildWeapon(key) {
       const s2 = M(stick, WOOD, { outline: true, ot: 1.08 }); s2.position.set(0.16, 0.6, 0); s2.rotation.z = -0.7; g.add(s2);
       break;
     }
-    case 'warhammer': {
+    case 'warhammer': { EDGE_FWD();
       P(G.cyl(0.036, 0.042, 1.25, 10), WOOD, 0, 0.46); wrap(-0.15, 0.15, 0.045, LEATHER, IRON); P(G.cone(0.05, 0.14, 8), IRON, 0, -0.24, 0, Math.PI);
       SH(shapeGeo('whhead', [[-0.26, -0.16], [0.26, -0.16], [0.28, 0.16], [-0.28, 0.16]], 0.3, 0.03), IRON, 0, 1.12);
       for (const s of [-1, 1]) { P(G.box(0.05, 0.36, 0.36), GOLD, s * 0.2, 1.12, 0); P(G.box(0.06, 0.28, 0.28), STEEL, s * 0.33, 1.12, 0); }
       P(G.cone(0.08, 0.3, 4), STEEL, 0, 1.42, 0, 0, Math.PI / 4); P(G.sph(0.05, 8, 6), '#ff8a4a', 0, 1.12, 0.17, 0, 0, 0, { outline: false, emissive: '#a03010' });
       break;
     }
-    case 'demonhammer': { // Búa Quỷ Vương: đầu búa đen-đỏ có vết dung nham phát sáng, gai và đầu lâu
+    case 'demonhammer': { EDGE_FWD(); // Búa Quỷ Vương: đầu búa đen-đỏ có vết dung nham phát sáng, gai và đầu lâu
       P(G.cyl(0.04, 0.048, 1.4, 10), '#2a1418', 0, 0.5); wrap(-0.18, 0.18, 0.05, '#4a0a10', GOLD); P(G.cone(0.06, 0.22, 6), '#2a1418', 0, -0.3, 0, Math.PI);
       for (let i = 0; i < 3; i++) P(G.tor(0.05, 0.012, 10), IRON, 0, 0.35 + i * 0.25, 0, Math.PI / 2, 0, 0, { outline: false });
       SH(shapeGeo('dhhead', [[-0.34, -0.2], [-0.2, -0.24], [0.2, -0.24], [0.34, -0.2], [0.38, 0.2], [0.2, 0.26], [-0.2, 0.26], [-0.38, 0.2]], 0.38, 0.03), '#2a1a20', 0, 1.24);
@@ -499,6 +500,16 @@ function outfitSpec(p) {
       o.top = o.sleeve = a; o.pants = o.leg = '#1d1d26'; o.shoe = '#f2f2f2'; break;
     case 'idol':
       o.top = o.sleeve = a; o.sleeveShort = true; o.pants = o.leg = p.skin; o.shin = '#f0f0f8'; o.shoe = a; o.skirt = { c: a, r0: 0.17, r1: 0.34, h: 0.22 }; break;
+    case 'strawhat':
+      o.top = a; o.sleeve = p.skin; o.pants = o.leg = '#3a6ab8'; o.shin = p.skin; o.shoe = '#8a5a30'; break;
+    case 'orangegi':
+      o.top = '#f07a1e'; o.sleeve = p.skin; o.pants = o.leg = o.shin = '#f07a1e'; o.shoe = a; break;
+    case 'threeblade':
+      o.top = o.sleeve = '#eeece4'; o.sleeveShort = true; o.pants = o.leg = '#1e2a24'; o.shoe = '#141414'; break;
+    case 'foxninja':
+      o.top = o.sleeve = '#f58220'; o.pants = o.leg = o.shin = '#f58220'; o.shoe = a; break;
+    case 'scout': case 'redscarf':
+      o.top = '#e8e0cc'; o.sleeve = '#a8743e'; o.pants = o.leg = '#eceae2'; o.shin = '#4a2e1c'; o.shoe = '#3a2214'; break;
     default: // street
       o.top = a; o.sleeve = a; o.pants = o.leg = '#3a5a96'; o.shoe = '#f2f2f2'; break;
   }
@@ -726,6 +737,66 @@ export class Fighter {
         for (const sd of [-1, 1]) { put(hh, M(G.cone(0.09, 0.2, 4), a, { outline: true }), sd * 0.14, 0.34, 0, 0, 0, -sd * Math.PI / 2); put(tp, M(G.cone(0.06, 0.1, 5), '#ffe14d', { emissive: '#aa8800', outline: false }), sd * (f ? 0.235 : 0.285), 0.7, 0); }
         put(hh, M(G.sph(0.06, 8, 6), a, { outline: true }), 0, 0.34, 0);
         break;
+      case 'strawhat': {
+        B(0.11, 0.5, 0.02, p.skin, 0, 0.36, 0.132); // áo gi lê mở
+        for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) if (sd > 0) put(tp, M(G.sph(0.018, 6, 5), '#ffd24a', { outline: false }), 0.075, 0.2 + i * 0.13, 0.14);
+        put(body, M(G.cyl(br * 1.17, br * 1.17, 0.13, 14), '#ffcc33', { outline: true }), 0, 0.04, 0).scale.z = 0.72;
+        B(0.08, 0.26, 0.025, '#ffcc33', -0.1, -0.12, 0.14, 0, 0, -0.15, body);
+        put(hh, M(G.cyl(0.46, 0.46, 0.035, 26), '#f0cf6a', { outline: true, ot: 1.04 }), 0, 0.22, -0.02, -0.12);
+        put(hh, M(G.sph(0.27, 20, 12), '#f0cf6a', { outline: true, ot: 1.05 }), 0, 0.26, -0.02).scale.set(1, 0.72, 1);
+        put(hh, M(G.cyl(0.275, 0.285, 0.07, 22), '#d8302a'), 0, 0.27, -0.02, -0.12);
+        B(0.06, 0.012, 0.012, '#7a2a2a', -0.11, -0.075, 0.258, 0, 0, 0, hh); // sẹo dưới mắt
+        break;
+      }
+      case 'orangegi':
+        for (const sd of [-1, 1]) B(0.07, 0.2, 0.022, a, sd * 0.045, 0.54, 0.128, 0, 0, sd * 0.42); // áo lót xanh
+        put(body, M(G.cyl(br * 1.17, br * 1.17, 0.12, 14), a, { outline: true }), 0, 0.04, 0).scale.z = 0.72;
+        B(0.07, 0.24, 0.03, a, 0.09, -0.12, 0.14, 0, 0, 0.2, body); B(0.07, 0.2, 0.03, a, 0.16, -0.1, 0.13, 0, 0, 0.55, body);
+        put(tp, M(G.cyl(0.062, 0.062, 0.015, 16), '#f6f6f6', { outline: false }), -0.09, 0.4, 0.136, Math.PI / 2);
+        B(0.045, 0.045, 0.01, '#20202a', -0.09, 0.4, 0.148, 0, 0, Math.PI / 4);
+        for (const arm of [this.L, this.R]) put(arm.el, M(G.cyl(0.066, 0.062, 0.12, 12), a, { outline: true }), 0, -0.22, 0);
+        break;
+      case 'threeblade': {
+        put(body, M(G.cyl(br * 1.2, br * 1.2, 0.2, 14), a, { outline: true }), 0, 0.08, 0).scale.z = 0.74; // đai lưng xanh
+        B(0.07, 0.22, 0.022, p.skin, 0, 0.5, 0.13); B(0.012, 0.26, 0.026, '#a85a4a', 0.0, 0.42, 0.132, 0, 0, 0.7);
+        ['#f2f0ea', '#8a1a1a', '#1d1d24'].forEach((c, i) => { // 3 thanh kiếm bên hông
+          const sw = new THREE.Group(); put(body, sw, 0.21 + i * 0.045, 0.02 - i * 0.03, -0.02, -0.95 - i * 0.16, 0, 0.1);
+          put(sw, M(G.box(0.035, 0.74, 0.05), c, { outline: true, ot: 1.15 }), 0, -0.3, 0);
+          put(sw, M(G.cyl(0.05, 0.05, 0.025, 10), GOLD, { outline: false }), 0, 0.08, 0);
+          put(sw, M(G.cyl(0.024, 0.024, 0.24, 8), i === 1 ? RED : DARK, { outline: true, ot: 1.15 }), 0, 0.21, 0);
+        });
+        put(this.L.sh, M(G.cyl(0.068, 0.068, 0.09, 12), '#1e1e26', { outline: true }), 0, -0.2, 0); // khăn buộc tay
+        for (let i = 0; i < 3; i++) put(hh, M(G.sph(0.016, 6, 5), '#ffd24a', { emissive: '#a08010', outline: false }), 0.285, -0.07 - i * 0.028, 0.01 * i);
+        break;
+      }
+      case 'foxninja':
+        for (const sd of [-1, 1]) { put(tp, M(G.sph(0.088, 10, 8), a, { outline: true }), sd * (f ? 0.235 : 0.285), 0.56, 0); B(0.15, 0.16, 0.022, a, sd * 0.09, 0.52, 0.128); }
+        B(0.025, 0.5, 0.025, '#e8e8f0', 0, 0.33, 0.136);
+        put(tp, M(G.tor(0.092, 0.035, 14), '#f4f4f8', { outline: true }), 0, 0.62, 0, Math.PI / 2);
+        put(tp, M(G.tor(0.08, 0.016, 18, Math.PI * 1.7), '#d8302a', { outline: false }), 0, 0.37, -0.15);
+        put(body, M(G.cyl(br * 1.13, br * 1.13, 0.08, 14), a, { outline: false }), 0, 0.03, 0).scale.z = 0.72;
+        put(hh, M(G.tor(0.272, 0.034, 28), a, { outline: true, ot: 1.2 }), 0, 0.13, 0, Math.PI / 2);
+        put(hh, M(G.box(0.17, 0.08, 0.025), STEEL, { outline: true }), 0, 0.13, 0.278);
+        B(0.05, 0.012, 0.028, IRON, 0, 0.13, 0.282, 0, 0, 0.5, hh);
+        for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) B(0.075, 0.008, 0.008, '#6a3a2a', sd * 0.175, -0.045 - i * 0.032, 0.21 - i * 0.004, 0, sd * 0.7, sd * (i - 1) * 0.18, hh);
+        break;
+      case 'scout': case 'redscarf': {
+        for (const sd of [-1, 1]) { B(0.12, 0.34, 0.03, '#a8743e', sd * 0.12, 0.43, 0.126); B(0.022, 0.56, 0.026, '#4a2e1c', sd * 0.075, 0.3, 0.145); }
+        B(0.34, 0.025, 0.03, '#4a2e1c', 0, 0.3, 0.146);
+        put(body, M(G.cyl(br * 1.14, br * 1.14, 0.06, 14), '#4a2e1c', { outline: false }), 0, 0.06, 0).scale.z = 0.74;
+        for (const sd of [-1, 1]) { // hộp thiết bị cơ động bên hông
+          put(body, M(G.box(0.07, 0.16, 0.42), '#8a929e', { outline: true }), sd * (br + 0.075), -0.14, -0.06, 0.18);
+          put(body, M(G.cyl(0.04, 0.04, 0.2, 10), IRON, { outline: true }), sd * (br + 0.075), -0.02, -0.12, Math.PI / 2);
+          for (const hip of [this.LL, this.LR]) if (sd > 0) put(hip.hip, M(G.tor(0.092, 0.012, 14), '#4a2e1c', { outline: false }), 0, -0.2, 0, Math.PI / 2);
+        }
+        B(0.46, 0.86, 0.025, a, 0, 0.17, -0.19, 0.12); // áo choàng
+        B(0.1, 0.16, 0.02, '#f2f4f8', -0.045, 0.36, -0.23, 0.12, 0, 0.45); B(0.1, 0.16, 0.02, '#3a5ab0', 0.045, 0.36, -0.232, 0.12, 0, -0.45);
+        if (p.outfit === 'redscarf') {
+          put(tp, M(G.tor(0.105, 0.055, 16), '#c0202c', { outline: true, ot: 1.12 }), 0, 0.64, 0.01, Math.PI / 2 + 0.12);
+          B(0.1, 0.3, 0.035, '#c0202c', 0.08, 0.46, 0.17, -0.1, 0, 0.16);
+        } else { put(tp, M(G.tor(0.09, 0.025, 14), a, { outline: true }), 0, 0.63, 0, Math.PI / 2); put(tp, M(G.sph(0.022, 6, 5), GOLD, { outline: false }), 0.02, 0.5, 0.16); }
+        break;
+      }
       default: // street hoodie
         put(tp, M(G.sph(0.17, 10, 8), a, { outline: true }), 0, 0.64, -0.1).scale.set(1.1, 0.7, 0.8);
         B(0.2, 0.1, 0.03, darker(a, 0.8), 0, 0.12, 0.13);

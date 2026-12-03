@@ -202,6 +202,22 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
 #scopez{position:absolute;left:50%;top:calc(50% + 22vmin);transform:translateX(-50%);color:#ff5a5a;font-size:18px;text-shadow:0 1px 2px #000}
 #scope:before,#scope:after{content:'';position:absolute;left:50%;top:50%;background:rgba(0,0,0,.85)}
 #scope:before{width:62vmin;height:2px;margin:-1px 0 0 -31vmin}#scope:after{width:2px;height:62vmin;margin:-31vmin 0 0 -1px}
+/* biểu tượng vũ khí 3D, đạn, tuyệt kỹ */
+.wic{display:inline-block;width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.wcard .wi .wic{width:46px;height:46px}
+.sl span{display:flex;align-items:center;justify-content:center;height:46px;line-height:1}
+.sl span .wic{width:60px;height:52px}
+.sl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;padding:0 3px;text-align:center;line-height:1.12;font-size:10px;margin-top:2px}
+.sl .am{position:absolute;top:3px;right:6px;font-size:13px;font-weight:900;text-shadow:0 1px 2px #000}
+.sl .am.empty{color:#ff5a5a}
+.sl kbd{z-index:1}
+#ult{position:absolute;left:50%;top:21%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;pointer-events:none;white-space:nowrap;text-shadow:0 2px 4px #000}
+#ult b{font-size:34px;letter-spacing:3px;color:#fff;text-shadow:0 0 18px var(--c),0 0 34px var(--c),0 3px 0 #000}
+#ult small{font-weight:700;font-size:13px}
+#ult.show{animation:ult 2.6s ease-out}
+@keyframes ult{0%{opacity:0;scale:1.8}10%{opacity:1;scale:1}85%{opacity:1}100%{opacity:0}}
+body.touch #ult b{font-size:20px}
+.dmg.ammo{color:#ffb84a;font-size:24px}.dmg.bheal{color:#6aff9a;text-shadow:0 2px 0 #0a4a1a,0 0 8px #000}
 .dmg.heal{color:#ff6a8a;text-shadow:0 2px 0 #4a0a1a,0 0 10px #ff2a5a;font-size:30px}
 @media(max-width:1000px){#panelR{display:none}#panelL{width:min(480px,94vw)}}
 </style>
@@ -239,7 +255,8 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
         🟨 <b>Rương vàng</b>: nhận 1 vũ khí ngẫu nhiên. Mang tối đa 2 vũ khí – nếu đã đủ 2, vũ khí <b>đang cầm</b> bị thay và <b>rơi xuống đất</b> (bấm <kbd>E</kbd> để nhặt lại).<br>
         🟥 <b>Rương đỏ (thần thoại)</b>: nhận 1 kỹ năng đặc biệt. Có <b>2 ô kỹ năng</b>: <kbd>F</kbd> và <kbd>G</kbd> (đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây.<br>
         🟦 <b>Rương chỉ số (xanh tím)</b>: tăng ngẫu nhiên 1 chỉ số: ❤️ Máu tối đa, ⚔️ Tấn công, 👟 Di chuyển, 🛡️ Phòng thủ.<br>
-        👹 <b>Quỷ Vương</b> canh giữ giữa bản đồ, càng đông người chơi càng trâu và đánh càng đau – hạ nó để nhặt <b>Búa Quỷ Vương</b> + 1 vũ khí hiếm + 1 rương thần thoại.<br>
+        🔸 <b>Đạn</b>: vũ khí tầm xa mới nhận có <b>5 lượt bắn</b>; nhặt <b>hộp đạn cam</b> để thêm 1–5 viên (tối đa 30). Hết đạn thì chỉ đập được bằng báng.<br>
+        👹 <b>Boss</b> mỗi map một con, tự đi săn người gần nhất (sau 25 giây đầu trận). Đòn của boss gây hiệu ứng: 🩸 chảy máu, 🐌 làm chậm, 🧊 đóng băng, 🥀 giảm tấn công, 💚 boss hồi máu. <b>Tuyệt kỹ</b> trúng là mất <b>70% máu tối đa</b>. Hạ boss để nhặt vũ khí huyền thoại.<br>
         🏍️ <b>Phương tiện</b> (xe máy, ô tô, ngựa, chó) đỗ ngẫu nhiên trên bản đồ – bấm <kbd>E</kbd> để lên/xuống.</div>
       <h4>Vũ khí có thể nhận từ rương vàng</h4>
       <div id="weapgrid"></div>
@@ -314,6 +331,7 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
   <div id="alive"></div>
   <div id="bossbar"><b id="bossname">👹 QUỶ VƯƠNG</b><div class="hb2"><i id="bossfill"></i><span id="bosshp"></span></div></div>
   <div id="hint"></div>
+  <div id="ult"></div>
   <div id="buffs"></div>
   <div id="killfeed"></div>
   <div id="scope"><b id="scopez">x6</b></div>

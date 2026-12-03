@@ -14,6 +14,9 @@
     SPEED: 6.4,
     F_BLOCK: 1, F_GROUND: 2, F_DASH: 4, F_INVIS: 8, F_GOD: 16,
     SKILL_CD: 7,         // giây hồi chiêu kỹ năng thần thoại (phím F)
+    AMMO_START: 5,       // đạn khi mới nhận vũ khí tầm xa
+    AMMO_PICK: 5,        // hộp đạn cho ngẫu nhiên 1..AMMO_PICK viên
+    AMMO_MAX: 30,        // số đạn tối đa mỗi vũ khí
   };
 
   // Chỉ số nhân vật: rương chỉ số (xanh tím) cộng thêm ngẫu nhiên 1 chỉ số, có giới hạn
@@ -132,7 +135,7 @@
     jump:     { name: 'Nhảy cao',           icon: '🦘', color: '#9ad0ff', desc: 'Bật nhảy cao gấp 4 lần bình thường.' },
     blink:    { name: 'Dịch chuyển',        icon: '✨', color: '#d08aff', desc: 'Dịch chuyển tức thời 11 m theo hướng nhìn.' },
     speed:    { name: 'Chạy nhanh',         icon: '⚡', color: '#ffe14d', desc: 'Tăng 80% tốc độ chạy trong 4 giây.' },
-    god:      { name: 'Khiên bất bại',      icon: '🔰', color: '#ffe07a', desc: 'Miễn nhiễm mọi đòn tấn công trong 5 giây.' },
+    god:      { name: 'Khiên bất bại',      icon: '💠', color: '#ffe07a', desc: 'Miễn nhiễm mọi đòn tấn công trong 5 giây.' },
     kame:     { name: 'Chưởng Kamehameha',  icon: '🌊', color: '#5ad8ff', desc: 'Gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu dài 32 m.' },
   };
 
@@ -154,6 +157,13 @@
     { id: 'doctor',  name: 'Bác sĩ',    icon: '🩺' },
     { id: 'racer',   name: 'Tay đua',   icon: '🏎️' },
     { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
+    // trang phục cosplay: preset = kiểu tóc/màu gợi ý khi chọn (đổi lại được)
+    { id: 'strawhat',   name: 'Hải tặc mũ rơm',   icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', gender: 'm' } },
+    { id: 'orangegi',   name: 'Võ sĩ cam',        icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', gender: 'm' } },
+    { id: 'threeblade', name: 'Kiếm sĩ tam đao',  icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', gender: 'm' } },
+    { id: 'foxninja',   name: 'Ninja áo cam',     icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
+    { id: 'scout',      name: 'Lính trinh sát',   icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
+    { id: 'redscarf',   name: 'Nữ binh khăn đỏ',  icon: '🧣', preset: { hair: 'bob', hairColor: '#1d1b22', accent: '#b8202a', eye: '#4a4a5a', gender: 'f' } },
   ];
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
@@ -333,7 +343,8 @@
     place('mythic', 5, 18, 10, 8);   // rương thần thoại (đỏ)
     place('chest', 26, 9, 6, 6);     // rương vũ khí (vàng)
     place('item', 16, 9, 6, 6);      // rương chỉ số (xanh tím)
-    place('hp', 26, 8, 0, 6);        // cục máu
+    place('hp', 13, 12, 0, 6);       // cục máu
+    place('ammo', 20, 8, 0, 6);      // hộp đạn cho vũ khí tầm xa
     // chỗ đỗ phương tiện (loại xe được server chọn ngẫu nhiên mỗi trận)
     const vspots = [];
     for (let tr = 0; vspots.length < 14 && tr < 1200; tr++) {

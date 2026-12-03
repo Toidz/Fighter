@@ -17,25 +17,29 @@ Mở trình duyệt: <http://localhost:3000>
 
 ## Cách chơi
 
-1. Tab **Nhân vật**: đặt tên, giới tính, **17 trang phục**, **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
+1. Tab **Nhân vật**: đặt tên, giới tính, **23 trang phục** (có 6 bộ cosplay: Hải tặc mũ rơm, Võ sĩ cam, Kiếm sĩ tam đao, Ninja áo cam, Lính trinh sát, Nữ binh khăn đỏ – chọn là đổi luôn tóc/màu cho hợp), **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
 2. Tab **Kho vũ khí**: chỉ để xem **25 vũ khí** và **8 kỹ năng thần thoại** có thể nhận trong trận. **Không chọn trang bị trước trận** – ai cũng vào trận tay không.
 3. Tab **Trận đấu**: chọn địa điểm (Bãi biển, Khu phố, Nghĩa trang, Công viên, Quán trà đá), **chế độ chơi** (Solo / 2 đội / 4 đội), số người tối đa (2–12), rồi **Tạo phòng** (người khác vào bằng danh sách phòng hoặc mã 4 số) hoặc **Vào trận ngay với bot** để chơi một mình.
 4. Trong phòng chờ, chủ phòng đổi map, chế độ, số người, thêm/bớt bot rồi bấm **Bắt đầu**. Ở chế độ đội, bấm nút **Đội …** cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).
 
-**Mỗi người chỉ có 1 mạng** – hết máu là ra. **Muốn thắng phải hạ được Quỷ Vương VÀ là người (hoặc đội) sống sót cuối cùng.** Nếu tất cả người chơi đều gục khi boss còn sống, Quỷ Vương thắng. Chế độ đội: không đánh trúng đồng đội, đồng đội có tên màu đội và chấm xanh trên bản đồ nhỏ, cả đội xuất phát cạnh nhau. Người bị loại có thể xem tiếp (nhấp chuột để đổi người xem).
+**Mỗi người chỉ có 1 mạng** – hết máu là ra. **Muốn thắng phải hạ được boss VÀ là người (hoặc đội) sống sót cuối cùng.** Nếu tất cả người chơi đều gục khi boss còn sống, boss thắng. Chế độ đội: không đánh trúng đồng đội, đồng đội có tên màu đội và chấm xanh trên bản đồ nhỏ, cả đội xuất phát cạnh nhau. Người bị loại có thể xem tiếp (nhấp chuột để đổi người xem).
 
 ## Trong trận
 
 - **Bản đồ lớn** (rộng ~140 m) có **6–10 ngôi nhà** (vào được qua cửa; khi bạn ở trong nhà, tường mờ và mái ẩn đi). Góc trái màn hình có **bản đồ nhỏ**.
-- **Cục máu đỏ ❤️**: đi vào để hồi 35 máu (hồi sinh sau 25 giây; đầy máu thì không nhặt).
+- **Cục máu đỏ ❤️** (khoảng 13 cục/map): đi vào để hồi 35 máu (hồi sinh sau 25 giây; đầy máu thì không nhặt).
+- **Đạn 🔸**: vũ khí tầm xa mới nhận từ rương có **5 lượt bắn**. Đi vào **hộp đạn cam** (20 hộp/map, hồi sau 20 giây) để nhận ngẫu nhiên 1–5 viên, tối đa 30 viên mỗi vũ khí. Hết đạn thì chỉ đập được bằng báng (sát thương như tay không). Vũ khí rơi xuống đất giữ nguyên số đạn.
 - **Rương vàng 🎁** (30+ rương/map, hồi sau 30 giây): đứng gần và **bấm E** để mở, nhận **1 vũ khí ngẫu nhiên**. Mang tối đa 2 vũ khí: còn ô trống thì vào ô trống; đã đủ 2 thì **vũ khí đang cầm bị thay** và **rơi xuống đất** – đứng gần và bấm **E** để nhặt. Người chết cũng làm rơi vũ khí của mình.
 - **7 súng mới** (chỉ có trong rương): Súng lục 🤠, Tiểu liên 💨, Súng trường 🪖, Súng bắn tỉa 🔭 (hiếm, ống ngắm x6, sát thương 100 = 5 lần súng thường, tầm 300 m), Súng tên lửa 🚀 (hiếm, nổ diện rộng), Súng phóng lựu 💣 (bắn vòng cung, nổ), Súng laser ⚡.
 - **Rương chỉ số xanh tím 🟦** (16 rương/map, hồi sau 40 giây): tăng ngẫu nhiên 1 chỉ số thêm 25% – ❤️ Máu tối đa +25 (tối đa 200), ⚔️ Tấn công +25% (tối đa +100%), 👟 Di chuyển +25% (tối đa +50%), 🛡️ Phòng thủ +25% giảm sát thương nhận (tối đa 50%). Bảng chỉ số ở góc trái màn hình.
 - **Tầm bắn** vũ khí tầm xa: 50 m (súng săn) – 150 m (laser), súng bắn tỉa 300 m.
-- **Rương thần thoại đỏ 🟥** (5 rương/map, hồi sau 90 giây): nhận 1 **kỹ năng**. Có **2 ô kỹ năng: F và G** (ô trống được điền trước, đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây riêng: 🧟 Triệu hồi 7 xác sống (đi săn người chơi khác trong 16 giây), 🔥 Cầu lửa (nổ diện rộng), 🔰 **Khiên bất bại** (miễn mọi đòn tấn công trong 5 giây), 🌊 **Chưởng Kamehameha** (gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu 32 m), 👻 Tàng hình 5 giây (tấn công sẽ lộ diện), 🦘 Nhảy cao, ✨ Dịch chuyển tức thời 11 m, ⚡ Chạy nhanh 4 giây. Mở rương đỏ khác sẽ đổi sang kỹ năng khác.
+- **Rương thần thoại đỏ 🟥** (5 rương/map, hồi sau 90 giây): nhận 1 **kỹ năng**. Có **2 ô kỹ năng: F và G** (ô trống được điền trước, đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây riêng: 🧟 Triệu hồi 7 xác sống (tự tìm kẻ địch gần nhất, kể cả boss, trong 16 giây), 🔥 Cầu lửa (nổ diện rộng), 💠 **Khiên bất bại** (miễn mọi đòn tấn công trong 5 giây), 🌊 **Chưởng Kamehameha** (gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu 32 m), 👻 Tàng hình 5 giây (tấn công sẽ lộ diện), 🦘 Nhảy cao, ✨ Dịch chuyển tức thời 11 m, ⚡ Chạy nhanh 4 giây. Mở rương đỏ khác sẽ đổi sang kỹ năng khác.
 - **Phương tiện** 🏍️🚗🐎🐕 (14 chỗ đỗ/map, loại xe ngẫu nhiên mỗi trận): bấm **E** để lên/xuống. Xe máy và ô tô chạy nhanh nhất và **tông** người gây sát thương; ô tô giảm 50% sát thương nhận nhưng không đánh được khi lái; ngựa và chó nhảy được (Space) và vẫn đánh được khi cưỡi.
 - Không còn thông báo khi nhặt đồ – ô vũ khí / kỹ năng / chỉ số trên HUD sẽ nháy sáng thay vào đó.
-- **Mỗi bản đồ có 1 boss riêng** canh giữa bản đồ: 🏖️ Bãi biển – 🐉 **Rồng Lửa** (phun lửa, bay lên bổ nhào, mưa cầu lửa; rơi Trượng Hỏa Long) · 🏙️ Khu phố – ⚡ **Chiến Thần Kim Quang** (chưởng năng lượng, dịch chuyển ra sau lưng đấm, loạt cầu năng lượng; rơi Găng Kim Quang) · 🌲 Công viên – 🧊 **Rồng Băng** (hơi thở băng, vòng băng giá, mưa băng nhọn – đều làm chậm; rơi Trượng Băng Long) · 🍵 Quán trà đá – 🐒 **Tôn Ngộ Không** (phân thân, Gậy Như Ý quét vòng, cân đẩu vân; rơi Gậy Như Ý) · ⚰️ Nghĩa trang – 👹 **Quỷ Vương**: máu = (600 + 320 × số người chơi) × 2, sát thương tăng 15% cho mỗi người chơi thêm (tối đa ×1.9) rồi × 2, chỉnh hệ số `power` trong bảng `BOSS` ở `server.js`, to gấp đôi, cầm **Búa Quỷ Vương**, có 3 kỹ năng riêng – **Đập đất** (vòng đỏ dưới chân, nhảy lên để né), **Mưa thiên thạch** (vòng cam dưới chân người chơi), **Lao tới** (vệt đỏ phía trước). Dưới 40% máu boss **nổi giận** (nhanh hơn, ra chiêu dày hơn). Hạ boss rơi **Búa Quỷ Vương 👹** (vũ khí huyền thoại: 75 sát thương, mỗi nhát tạo sóng lửa diện rộng) + 1 vũ khí hiếm + 1 rương thần thoại. Boss không tính vào điều kiện thắng.
+- **Mỗi bản đồ có 1 boss riêng** canh giữa bản đồ: 🏖️ Bãi biển – 🐉 **Rồng Lửa** (phun lửa, bay lên bổ nhào, mưa cầu lửa; rơi Trượng Hỏa Long) · 🏙️ Khu phố – ⚡ **Chiến Thần Kim Quang** (chưởng năng lượng, dịch chuyển ra sau lưng đấm, loạt cầu năng lượng; rơi Găng Kim Quang) · 🌲 Công viên – 🧊 **Rồng Băng** (hơi thở băng, vòng băng giá, mưa băng nhọn – đều làm chậm; rơi Trượng Băng Long) · 🍵 Quán trà đá – 🐒 **Tôn Ngộ Không** (phân thân, Gậy Như Ý quét vòng, cân đẩu vân; rơi Gậy Như Ý) · ⚰️ Nghĩa trang – 👹 **Quỷ Vương**: máu = (600 + 320 × số người chơi) × 2, sát thương tăng 15% cho mỗi người chơi thêm (tối đa ×1.9) rồi × 2, chỉnh hệ số `power` trong bảng `BOSS` ở `server.js`, to gấp đôi, cầm **Búa Quỷ Vương**, có 3 kỹ năng riêng – **Đập đất** (vòng đỏ dưới chân, nhảy lên để né), **Mưa thiên thạch** (vòng cam dưới chân người chơi), **Lao tới** (vệt đỏ phía trước). Dưới 40% máu boss **nổi giận** (nhanh hơn, ra chiêu dày hơn). Hạ boss rơi **Búa Quỷ Vương 👹** (vũ khí huyền thoại: 75 sát thương, mỗi nhát tạo sóng lửa diện rộng) + 1 vũ khí hiếm + 1 rương thần thoại.
+- **Boss tự săn mồi:** 25 giây đầu trận boss chỉ đánh kẻ lại gần (18 m) hoặc đã đánh nó; sau đó nó tự đi tìm **mục tiêu gần nhất** khắp bản đồ.
+- **Tuyệt kỹ boss** (lần đầu sau 15 giây, hồi 24 giây; có chữ báo trên màn hình và vùng cảnh báo): trúng mất **70% máu tối đa**, bỏ qua khiên đỡ, phòng thủ và giáp xe (Khiên bất bại vẫn chặn được). 👹 Diệt Thế Chấn (nhảy để né) · 🐉 Thiên Hỏa Diệt Thế · 🧊 Kỷ Băng Hà (nhảy để né, đóng băng) · ⚡ Chưởng Tối Thượng · 🐒 Định Hải Thần Châm.
+- **Hiệu ứng từ đòn boss** (đỡ bằng khiên thì không dính): 👹 chảy máu + boss hồi máu · 🐉 chảy máu + giảm tấn công · 🧊 làm chậm, hơi thở/vòng băng còn đóng băng · ⚡ giảm tấn công + giảm tốc chạy · 🐒 làm chậm + boss hồi máu. Chảy máu: 4 máu/giây. Giảm tấn công: còn 60% sát thương.
 
 ## Điều khiển
 
@@ -66,6 +70,7 @@ public/main.js     Client: menu, mạng, vòng lặp game, hiệu ứng
 public/character.js  Nhân vật anime, trang phục, mô hình 26 vũ khí, khung xương + animation
 public/vehicles.js   Mô hình phương tiện: xe máy, ô tô, ngựa, chó
 public/maps.js     5 bản đồ
+public/icons.js    Ảnh biểu tượng vũ khí chụp từ mô hình 3D
 public/gfx.js      Vật liệu toon (cel-shading), viền đen
 ```
 

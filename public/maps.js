@@ -377,6 +377,18 @@ export function makePickup(kind) {
     const ring = M(G.tor(0.75, 0.05, 28), '#ff4466', { emissive: '#ff2244', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
     beam('#ff3355', 7);
     g.userData.update = (t) => { blood.position.y = 1.1 + Math.sin(t * 3) * 0.12; tip.position.y = blood.position.y + 0.45; hl.position.y = blood.position.y + 0.15; const sc = 1 + Math.sin(t * 6) * 0.05; blood.scale.set(sc, 1.1 / sc, sc); ring.scale.setScalar(1 + Math.sin(t * 4) * 0.08); blobs.forEach((b, i) => { const a = t * 2 + i * 2.09; b.position.set(Math.cos(a) * 0.65, 1.0 + Math.sin(t * 3 + i) * 0.2, Math.sin(a) * 0.65); }); };
+  } else if (kind === 'ammo') { // hộp đạn cho vũ khí tầm xa
+    const box = new THREE.Group(); g.add(box);
+    const put3 = (m, x, y, z) => { m.position.set(x, y, z); box.add(m); return m; };
+    put3(M(G.box(0.72, 0.4, 0.46), '#4f6b3a', { outline: true, ot: 1.07 }), 0, 0, 0);
+    put3(M(G.box(0.76, 0.09, 0.5), '#ffb020', { emissive: '#6a4400', outline: false }), 0, -0.04, 0);
+    for (let i = 0; i < 4; i++) {
+      put3(M(G.cyl(0.058, 0.058, 0.24, 10), '#e7b94b', { emissive: '#6a5010', outline: true, ot: 1.15 }), -0.23 + i * 0.153, 0.3, 0);
+      put3(M(G.cone(0.058, 0.13, 10), '#d8602a', { emissive: '#702000', outline: true, ot: 1.15 }), -0.23 + i * 0.153, 0.485, 0);
+    }
+    const ring = M(G.tor(0.68, 0.045, 28), '#ffa020', { emissive: '#c07000', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
+    beam('#ffa020', 3.5);
+    g.userData.update = (t) => { box.position.y = 0.68 + Math.sin(t * 2.6) * 0.09; box.rotation.y = t * 1.2; ring.scale.setScalar(1 + Math.sin(t * 4) * 0.07); };
   } else {
     // rương thường (vàng) hoặc rương thần thoại (đỏ)
     const my = kind === 'mythic', it = kind === 'item';
