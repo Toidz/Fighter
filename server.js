@@ -102,7 +102,7 @@ httpServer.on('upgrade', (req, socket) => {
 
 
 /* ------------------------------------------------------------- Game state */
-const { C, WEAPONS, SKILLS, STATS, VEHICLES, MODES } = S;
+const { C, WEAPONS, SKILLS, SPECIALS, STATS, VEHICLES, MODES } = S;
 const players = new Map();
 const rooms = new Map();
 let nextPid = 1;
@@ -189,7 +189,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { spCd: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP });
 }
 
@@ -341,6 +341,9 @@ function handle(p, m) {
       if (r && r.state === 'playing' && p.alive && p.skills[sl] && now() >= r.goAt && now() >= p.freezeUntil - 150 && now() >= p.skillCd[sl] - 300) useSkill(r, p, m, sl);
       break;
     }
+    case 'sp': // chiêu đặc biệt của trang phục (phím E)
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.spCd - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
+      break;
     case 'atk':
       if (r && r.state === 'playing' && p.alive) doAttack(r, p, m.s === 1 ? 1 : 0, +m.y || p.yaw, typeof m.p === 'number' && Number.isFinite(m.p) ? clamp(m.p, -1.4, 1.4) : undefined);
       break;
@@ -620,6 +623,74 @@ function useSkill(room, p, m, sl) {
   bcast(room, msg);
 }
 
+/* --------------------------------------------- Chiêu đặc biệt của trang phục */
+function useSpecial(room, p, yaw) {
+  const id = p.profile.outfit, K = SPECIALS[id];
+  if (!K) return false;
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + id;
+  p.spCd = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
+  if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
+  const msg = { t: 'sp', id: p.id, o: id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
+  const later = (ms, fn) => room.actions.push({ at: now() + ms, fn: () => { if (p.alive) fn(); } });
+  const heal = () => { if (K.heal) { p.hp = Math.min(p.maxHp, p.hp + K.heal); msg.hp = p.hp; } };
+  const times = (n, first, every, fn) => { for (let i = 0; i < n; i++) later(first + i * every, fn); };
+  switch (K.kind) {
+    case 'buff':
+      p.buff = K; p.buffUntil = t + K.dur * 1000; heal();
+      break;
+    case 'beam':
+      p.nextAtk = t + K.charge + 200;
+      later(K.charge, () => {
+        const len = S.lineLen(map, p.x, p.z, yaw, K.len);
+        bcast(room, { t: 'kamex', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), len: r2(len), c: K.c, w: K.w });
+        beamHit(room, p, p.x, p.y, p.z, yaw, len, K.w, K.dmg, K.knock, wk);
+      });
+      break;
+    case 'dash': {
+      const go = () => {
+        const x = p.x, z = p.z, y = p.y, len = S.lineLen(map, x, z, yaw, K.len);
+        const ex = x + Math.sin(yaw) * len, ez = z + Math.cos(yaw) * len;
+        bcast(room, { t: 'spfx', id: p.id, o: id, k: 'dash', x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), len: r2(len) });
+        times(K.hits || 1, 90, 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
+        if (K.endR) later(260, () => explode(room, p, ex, y + 0.8, ez, K.endR, K.endDmg, K.endKnock, wk, K.c));
+        if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
+      };
+      p.nextAtk = t + (K.charge || 0) + 450;
+      if (K.charge) later(K.charge, go); else go();
+      break;
+    }
+    case 'nova':
+      if (K.god) p.godUntil = t + K.god;
+      heal();
+      times(K.hits || 1, K.delay, K.every || 0, () => {
+        bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.r, c: K.c, g: 1 });
+        areaHit(room, p, p.x, p.y + 0.6, p.z, K.r, K.dmg, K.knock, wk);
+      });
+      break;
+    case 'cone':
+      p.nextAtk = t + K.delay + (K.hits || 1) * (K.every || 0);
+      times(K.hits || 1, K.delay, K.every || 0, () => {
+        bcast(room, { t: 'spfx', id: p.id, o: id, k: 'cone', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) });
+        coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk);
+      });
+      break;
+    case 'orb':
+      later(150, () => fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.45 * K.size + (K.shape === 'slash' ? 0.35 : 0), count: K.count || 1, spread: K.spread || 0, aoe: K.aoe || 0, c: K.c, shape: K.shape || '', size: K.size, pierce: K.pierce || 0 }, K.dmg, K.knock, wk, K.speed * K.life));
+      break;
+    case 'strikes': {
+      const list = targets(room).filter((o) => !friendly(p, o) && !invis(o, t) && Math.hypot(o.x - p.x, o.z - p.z) < K.range)
+        .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, K.n);
+      const pts = list.map((o) => [r2(o.x), r2(o.z)]);
+      while (pts.length < K.n) { const a = yaw + (Math.random() - 0.5) * 1.4, d = 5 + Math.random() * 9; pts.push([r2(p.x + Math.sin(a) * d), r2(p.z + Math.cos(a) * d)]); }
+      msg.pts = pts;
+      later(K.delay, () => { for (const [x, z] of pts) explode(room, p, x, 0.5, z, K.r, K.dmg, K.knock, wk, K.c); });
+      break;
+    }
+  }
+  bcast(room, msg);
+  return true;
+}
+
 /* ------------------------------------------------------------- Quái */
 function spawnMinion(room, owner, kind, x, z, yaw) {
   const t = now(), Z = kind === 'clone' ? CLONE : ZOMBIE;
@@ -731,9 +802,9 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
     if (pitch !== undefined) { hs = P.speed * Math.cos(pitch); vy = P.speed * Math.sin(pitch) + (P.grav ? P.lob * 0.35 || 0 : 0); }
     else if (best) { const tt = best.d / P.speed; vy = best.dy / tt + 0.5 * P.grav * tt; }
     else vy = P.lob || (P.grav ? 2.2 : 0);
-    const pr = { id: ++room.seq, k: P.k, owner: att.id, x: mx, y: my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0 };
+    const pr = { pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0 };
     room.projs.push(pr);
-    bcast(room, { t: 'proj', id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
+    bcast(room, { t: 'proj', c: P.c, sh: P.shape, sz: P.size, id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
   }
 }
 
@@ -766,6 +837,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   else {
     dmg *= (1 + ((att.st && att.st.atk) || 0)) * (att.dmgMul || 1);
     if (att.weakUntil > now()) dmg *= WEAK_MUL;
+    if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
+    if (tg.buffUntil > now()) dmg *= 1 - tg.buff.def;
     dmg *= 1 - ((tg.st && tg.st.def) || 0);
     if (tg.veh) { const v = room.veh.get(tg.veh); if (v && VEHICLES[v.k].armor) dmg *= 1 - VEHICLES[v.k].armor; }
   }
@@ -794,6 +867,9 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   let healed = 0;
   if (!tg.mob && !blocked && !(fx && fx.noEff)) {
     if (SLOW[wk]) eff.slow = SLOW[wk];
+    const spk = wk && wk.startsWith('sp_') ? SPECIALS[wk.slice(3)] : null;
+    if (spk && spk.eff) Object.assign(eff, spk.eff);
+    if (eff.stun) { tg.stunUntil = Math.max(tg.stunUntil, t + eff.stun); tg.flags &= ~C.F_BLOCK; }
     if (BT) Object.assign(eff, BT.eff);
     if (att.kind === 'clone') eff.slow = 1200;
     if (fx && fx.eff) Object.assign(eff, fx.eff);
@@ -809,7 +885,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     tg.kx += dx * knock * kf; tg.kz += dz * knock * kf; tg.lastHitAt = t;
     if (tg.kind === 'boss' && room.players.has(by)) tg.aggro = by;
   }
-  bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: (eff.slow || 0) / 1000, fr: (eff.freeze || 0) / 1000, wn: (eff.weak || 0) / 1000, bl: (eff.bleed || 0) / 1000, bh: healed, u: fx && fx.pct ? 1 : 0 });
+  bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: (eff.slow || 0) / 1000, fr: (eff.freeze || 0) / 1000, wn: (eff.weak || 0) / 1000, bl: (eff.bleed || 0) / 1000, bh: healed, u: fx && fx.pct ? 1 : 0, es: (eff.stun || 0) / 1000 });
   if (tg.hp <= 0) {
     tg.alive = false;
     if (tg.mob) {
@@ -1110,7 +1186,7 @@ function tickRoom(room, dt) {
   for (const p of room.players.values()) {
     if (!p.alive) continue;
     if (room.state === 'playing' && p.bleedNext && t >= p.bleedNext) {
-      if (p.bleedNext <= p.bleedUntil) { p.bleedNext += BLEED.every; damage(room, room.mobs.get(p.bleedBy) || p, p, BLEED.dmg, 0, 0, 0, 'bleed', { tr: 1, noEff: 1 }); }
+      if (p.bleedNext <= p.bleedUntil) { p.bleedNext += BLEED.every; damage(room, room.mobs.get(p.bleedBy) || room.players.get(p.bleedBy) || p, p, BLEED.dmg, 0, 0, 0, 'bleed', { tr: 1, noEff: 1 }); }
       else p.bleedNext = 0;
       if (!p.alive) continue;
     }
@@ -1135,15 +1211,16 @@ function tickRoom(room, dt) {
         for (const c of map.cols) if (pr.y < c.h && Math.abs(pr.x - c.x) < c.r && Math.abs(pr.z - c.z) < c.r && Math.hypot(pr.x - c.x, pr.z - c.z) < c.r) { removed = true; break; }
         if (removed) break;
         for (const tg of tl) {
-          if (!tg.alive || friendly(own, tg)) continue;
+          if (!tg.alive || friendly(own, tg) || (pr.pierce && pr.pierce.has(tg.id))) continue;
           if (Math.hypot(tg.x - pr.x, tg.z - pr.z) < (tg.rad || C.PLAYER_R) + pr.r * 0.5 + (tg.veh ? 0.4 : 0) && pr.y > tg.y - 0.1 && pr.y < tg.y + (tg.h || C.PLAYER_H) + (tg.veh ? 0.8 : 0.1)) {
+            if (pr.pierce) { pr.pierce.add(tg.id); const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, tg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); continue; }
             removed = true; hitTg = tg; break;
           }
         }
       }
       if (removed) {
         bcast(room, { t: 'projx', id: pr.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), hit: hitTg || pr.aoe ? 1 : 0 });
-        if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : '');
+        if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : pr.c);
         else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); }
       } else keep.push(pr);
     }
@@ -1155,7 +1232,7 @@ function tickRoom(room, dt) {
 function botThink(room, b, dt, map) {
   const t = now();
   const ai = b.ai;
-  if (t < b.freezeUntil) { b.sp = 0; b.flags = C.F_GROUND; return; }
+  if (t < b.freezeUntil || t < b.stunUntil) { b.sp = 0; b.flags = C.F_GROUND; return; }
   let tg = null, score = 1e9;
   for (const p of targets(room)) {
     if (friendly(b, p)) continue;
@@ -1201,7 +1278,7 @@ function botThink(room, b, dt, map) {
   if (tg) { mx += fz * ai.strafe * 0.45; mz -= fx * ai.strafe * 0.45; }
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
-  const speed = 4.4 * (1 + b.st.spd) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
+  const speed = 4.4 * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (1 + b.st.spd) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);
@@ -1222,6 +1299,11 @@ function botThink(room, b, dt, map) {
     else if (k === 'jump') use = bd < 4 && Math.random() < dt * 2;
     else if (k === 'god') use = b.hp < b.maxHp * 0.5 && bd < 12;
     if (use) { useSkill(room, b, { y: b.yaw }, sl); break; }
+  }
+  const SP = SPECIALS[b.profile.outfit];
+  if (SP && t >= b.spCd && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
+    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' ? SP.len : SP.kind === 'nova' ? SP.r - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
+    if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);
   if (t >= ai.react && !(b.flags & C.F_BLOCK) && bd < reach && Math.abs(df) < 0.35) {

@@ -1,6 +1,7 @@
 // Nhân vật anime dựng bằng hình khối + cel-shading, khung xương thủ tục và animation theo từng vũ khí.
 import * as THREE from 'three';
 import { toon, M, G, put, outlined, canvasTex } from './gfx.js';
+import { COSTUMES, dressCostume } from './costumes.js';
 
 const S = window.SHARED;
 const col = (c) => new THREE.Color(c);
@@ -464,6 +465,7 @@ export function buildShield(accent) {
 function outfitSpec(p) {
   const f = p.gender === 'f', a = p.accent;
   const o = { top: a, sleeve: a, sleeveShort: false, pants: '#262c3a', leg: '#262c3a', shin: null, shoe: '#17171d', skirt: null };
+  if (COSTUMES[p.outfit]) return COSTUMES[p.outfit].spec({ ...p, f });
   switch (p.outfit) {
     case 'office':
       o.pants = o.leg = '#232a3a'; if (f) { o.leg = '#2d2a38'; o.skirt = { c: '#232a3a', r0: 0.16, r1: 0.28, h: 0.3 }; } break;
@@ -561,8 +563,9 @@ export class Fighter {
   }
 
   build() {
-    const p = this.profile, f = p.gender === 'f', O = outfitSpec(p), a = p.accent, skin = p.skin;
-    const root = this.group; root.scale.setScalar(0.88);
+    const O = outfitSpec(this.profile);
+    const p = O.skin ? { ...this.profile, skin: O.skin } : this.profile, f = p.gender === 'f', a = p.accent, skin = p.skin;
+    const root = this.group; this.baseScale = 0.88 * (O.scale || 1); root.scale.setScalar(this.baseScale);
     this.lean = new THREE.Group(); root.add(this.lean);
     const body = this.body = new THREE.Group(); body.position.y = 0.95; this.lean.add(body);
     const tp = this.torsoPivot = new THREE.Group(); body.add(tp);
@@ -578,9 +581,9 @@ export class Fighter {
     const hh = new THREE.Group(); hp.add(hh); hh.position.y = 0.27; this.headC = hh; // tâm đầu
     const face = new THREE.Mesh(new THREE.SphereGeometry(0.2735, 20, 14, Math.PI / 2 - 0.85, 1.7, Math.PI / 2 - 0.75, 1.5),
       new THREE.MeshBasicMaterial({ map: faceTexture(p), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; hh.add(face);
+    face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; if (!O.noFace) hh.add(face);
     for (const s of [-1, 1]) put(hh, M(G.sph(0.045, 8, 6), skin, { outline: true }), s * 0.27, -0.02, 0);
-    buildHair(p, hh);
+    if (!O.noHair) buildHair(p, hh);
     const accP = p.outfit === 'ninja' && p.acc === 'none' ? { ...p, acc: 'ninjamask' } : p;
     buildAcc(accP, hh);
 
@@ -614,7 +617,8 @@ export class Fighter {
       const k = O.skirt, sk = M(G.cyl(k.r0, k.r1, k.h, 18, true), k.c, { outline: false, side: THREE.DoubleSide });
       put(body, sk, 0, k.y !== undefined ? k.y : -0.1 - k.h / 2 + 0.14, 0).scale.z = 0.9;
     }
-    this.dress(p, O, tp, body, hh, f, tr, br);
+    if (COSTUMES[p.outfit]) dressCostume(p.outfit, { fighter: this, tp, body, hh, f, br }, p);
+    else this.dress(p, O, tp, body, hh, f, tr, br);
 
     // vầng sáng dưới chân (màu chủ đạo) + sao khi choáng
     this.ring = new THREE.Mesh(G.tor(0.62, 0.025, 28), new THREE.MeshBasicMaterial({ color: col(a), transparent: true, opacity: 0.7 }));

@@ -157,14 +157,83 @@
     { id: 'doctor',  name: 'Bác sĩ',    icon: '🩺' },
     { id: 'racer',   name: 'Tay đua',   icon: '🏎️' },
     { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
-    // trang phục cosplay: preset = kiểu tóc/màu gợi ý khi chọn (đổi lại được)
-    { id: 'strawhat',   name: 'Hải tặc mũ rơm',   icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', gender: 'm' } },
-    { id: 'orangegi',   name: 'Võ sĩ cam',        icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', gender: 'm' } },
-    { id: 'threeblade', name: 'Kiếm sĩ tam đao',  icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', gender: 'm' } },
-    { id: 'foxninja',   name: 'Ninja áo cam',     icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
-    { id: 'scout',      name: 'Lính trinh sát',   icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
-    { id: 'redscarf',   name: 'Nữ binh khăn đỏ',  icon: '🧣', preset: { hair: 'bob', hairColor: '#1d1b22', accent: '#b8202a', eye: '#4a4a5a', gender: 'f' } },
+    // trang phục cosplay (theo nhóm): preset = kiểu tóc/màu gợi ý khi chọn. Mỗi bộ có 1 chiêu đặc biệt (phím E)
+    { id: 'scout', series: 'aot', name: 'Lính trinh sát', icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
+    { id: 'redscarf', series: 'aot', name: 'Nữ binh khăn đỏ', icon: '🧣', preset: { hair: 'bob', hairColor: '#1d1b22', accent: '#b8202a', eye: '#4a4a5a', gender: 'f' } },
+    { id: 'bladecaptain', series: 'aot', name: 'Đội trưởng song kiếm', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
+    { id: 'titanrage', series: 'aot', name: 'Khổng lồ cuồng nộ', icon: '👊', preset: { hair: 'long', hairColor: '#2b2220', accent: '#8a3a30', eye: '#3adf8a', gender: 'm' } },
+    { id: 'titanfemale', series: 'aot', name: 'Nữ khổng lồ pha lê', icon: '💎', preset: { hair: 'bob', hairColor: '#f5d04c', accent: '#7ad8ff', eye: '#3aa0ff', gender: 'f' } },
+    { id: 'orangegi', series: 'dragon', name: 'Võ sĩ cam', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'namek', series: 'dragon', name: 'Chiến binh da xanh', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'catgod', series: 'dragon', name: 'Thần mèo huỷ diệt', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
+    { id: 'monk', series: 'dragon', name: 'Tiểu võ tăng', icon: '🟠', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#2a3a8a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'scholar', series: 'dragon', name: 'Võ sinh áo tím', icon: '📘', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#c8302a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'strawhat', series: 'pirate', name: 'Hải tặc mũ rơm', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'threeblade', series: 'pirate', name: 'Kiếm sĩ tam đao', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'reindeer', series: 'pirate', name: 'Bác sĩ tuần lộc', icon: '🦌', preset: { hair: 'short', hairColor: '#7a4a2a', accent: '#ee6a8a', eye: '#4a2a1a', gender: 'm' } },
+    { id: 'navigator', series: 'pirate', name: 'Hoa tiêu sấm sét', icon: '🌩️', preset: { hair: 'long', hairColor: '#ff9a3c', accent: '#3a8ad8', eye: '#a86a2a', gender: 'f' } },
+    { id: 'cook', series: 'pirate', name: 'Đầu bếp cước lửa', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f5d04c', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
+    { id: 'foxninja', series: 'ninja', name: 'Ninja áo cam', icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
+    { id: 'avenger', series: 'ninja', name: 'Nhẫn giả lôi kiếm', icon: '⚡', preset: { hair: 'wolf', hairColor: '#22243a', accent: '#7a4ac0', eye: '#c8202a', gender: 'm' } },
+    { id: 'crowcloak', series: 'ninja', name: 'Nhẫn giả mây đỏ', icon: '🐦', preset: { hair: 'pony', hairColor: '#1d1b22', accent: '#c81e28', eye: '#c8202a', gender: 'm' } },
+    { id: 'medic', series: 'ninja', name: 'Nữ y nhẫn', icon: '🌸', preset: { hair: 'bob', hairColor: '#ff9ab8', accent: '#c8303a', eye: '#3adf8a', gender: 'f' } },
+    { id: 'copyninja', series: 'ninja', name: 'Nhẫn giả tóc bạc', icon: '📕', preset: { hair: 'spiky', hairColor: '#d8dce8', accent: '#2a3a6a', eye: '#4a4a5a', gender: 'm' } },
+    { id: 'waterblade', series: 'slayer', name: 'Kiếm sĩ thuỷ', icon: '🌊', preset: { hair: 'wolf', hairColor: '#5a1f22', accent: '#2a8a62', eye: '#a8303a', gender: 'm' } },
+    { id: 'boar', series: 'slayer', name: 'Kiếm sĩ đầu heo', icon: '🐗', preset: { hair: 'short', hairColor: '#2a3a5a', accent: '#3a4a7a', eye: '#3adf8a', gender: 'm' } },
+    { id: 'thunder', series: 'slayer', name: 'Kiếm sĩ lôi', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
+    { id: 'flamepillar', series: 'slayer', name: 'Viêm trụ', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
+    { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
+// nhóm trang phục trong menu
+  const SERIES = {
+    basic:  'Thường',
+    aot:    '🗼 Trinh sát diệt khổng lồ',
+    dragon: '🐉 Võ sĩ khí công',
+    pirate: '🏴‍☠️ Băng hải tặc',
+    ninja:  '🍥 Làng nhẫn giả',
+    slayer: '👺 Kiếm sĩ diệt quỷ',
+  };
+  // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
+  // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
+  //       orb (phóng đạn đặc biệt) · strikes (sét đánh các địch gần) · buff (biến hình)
+  const SPECIALS = {
+    scout:        { name: 'Hoá khổng lồ',          icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
+    redscarf:     { name: 'Trảm xoáy khăn đỏ',     icon: '🧣', kind: 'dash', cd: 11, c: '#ff4a5a', len: 12, w: 1.4, dmg: 42, knock: 9, eff: { bleed: 3000 }, desc: 'Lướt 12 m chém xuyên, gây chảy máu.' },
+    bladecaptain: { name: 'Lốc kiếm cơ động',      icon: '🌪️', kind: 'dash', cd: 13, c: '#c8e8ff', len: 15, w: 1.8, dmg: 17, knock: 4, hits: 3, desc: 'Xoay như lốc lao 15 m, chém 3 lần liên tiếp.' },
+    titanrage:    { name: 'Gầm thét địa chấn',     icon: '💥', kind: 'nova', cd: 14, c: '#ffb060', delay: 500, r: 7, dmg: 38, knock: 18, eff: { slow: 3000 }, desc: 'Giậm đất nổ tung bán kính 7 m, hất văng và làm chậm.' },
+    titanfemale:  { name: 'Kết tinh phản kích',    icon: '💎', kind: 'nova', cd: 18, c: '#a8f0ff', delay: 350, r: 5.5, dmg: 32, knock: 15, god: 2500, desc: 'Bọc tinh thể miễn sát thương 2.5 giây và nổ mảnh pha lê.' },
+    orangegi:     { name: 'Sóng khí công',         icon: '🔵', kind: 'beam', cd: 14, c: '#5ad8ff', charge: 700, len: 30, w: 1.3, dmg: 48, knock: 14, desc: 'Gồng khí rồi phóng luồng sóng xanh dài 30 m.' },
+    namek:        { name: 'Tia khoan xoắn ốc',     icon: '🌀', kind: 'beam', cd: 15, c: '#e8b0ff', charge: 900, len: 42, w: 0.6, dmg: 60, knock: 10, desc: 'Gồng lâu, tia mảnh cực xa 42 m, sát thương rất lớn.' },
+    catgod:       { name: 'Cầu huỷ diệt',          icon: '🟣', kind: 'orb',  cd: 18, c: '#b04aff', speed: 15, life: 2.6, size: 1.5, aoe: 5.2, dmg: 55, knock: 17, desc: 'Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m.' },
+    monk:         { name: 'Đĩa khí cắt',           icon: '🥏', kind: 'orb',  cd: 10, c: '#ffe14d', speed: 34, life: 1.4, size: 1, shape: 'disc', pierce: 1, dmg: 36, knock: 6, eff: { bleed: 3000 }, desc: 'Đĩa năng lượng xuyên qua mọi kẻ địch, gây chảy máu.' },
+    scholar:      { name: 'Chưởng hai tay bùng nổ', icon: '🟡', kind: 'beam', cd: 17, c: '#ffe96a', charge: 1000, len: 28, w: 2.4, dmg: 50, knock: 18, desc: 'Gồng 1 giây, phóng luồng chưởng siêu rộng.' },
+    strawhat:     { name: 'Đấm cao su liên hoàn',  icon: '👊', kind: 'cone', cd: 11, c: '#ff9a7a', delay: 150, len: 8, arc: 50, dmg: 12, knock: 4, hits: 5, every: 120, desc: 'Cánh tay co giãn đấm 5 phát liên tiếp, tầm 8 m.' },
+    threeblade:   { name: 'Tam kiếm cuồng phong',  icon: '🌿', kind: 'orb',  cd: 12, c: '#7affb0', speed: 26, life: 0.9, size: 1, shape: 'slash', pierce: 1, count: 3, spread: 0.24, dmg: 24, knock: 9, desc: 'Phóng 3 luồng kiếm khí xuyên qua kẻ địch.' },
+    reindeer:     { name: 'Quái thú hoá',          icon: '🦌', kind: 'buff', cd: 22, c: '#ee8aa0', dur: 9, atk: 0.5, def: 0.45, spd: 0.2, scale: 1.75, heal: 45, desc: 'Biến thành quái thú 9 giây: trâu hơn, đánh mạnh, hồi 45 máu.' },
+    navigator:    { name: 'Sấm sét giáng trời',    icon: '⚡', kind: 'strikes', cd: 14, c: '#ffe84a', n: 4, range: 22, r: 2.6, delay: 800, dmg: 34, knock: 5, eff: { stun: 800 }, desc: 'Gọi sét đánh tối đa 4 kẻ địch trong 22 m, làm choáng.' },
+    cook:         { name: 'Cước hoả diệm',         icon: '🦵', kind: 'dash', cd: 11, c: '#ff7a1a', len: 10, w: 1.6, dmg: 38, knock: 16, eff: { bleed: 3000 }, desc: 'Cú đá rực lửa lao 10 m, hất văng và gây bỏng.' },
+    foxninja:     { name: 'Cầu xoáy lốc',          icon: '🔵', kind: 'dash', cd: 13, c: '#7ac8ff', len: 9, w: 1.2, dmg: 16, knock: 4, endR: 3.6, endDmg: 34, endKnock: 20, desc: 'Lao tới ấn cầu xoáy, nổ ở điểm đến và hất văng.' },
+    avenger:      { name: 'Lôi kiếm xuyên tâm',    icon: '⚡', kind: 'dash', cd: 13, c: '#9a8aff', len: 13, w: 1.1, dmg: 40, knock: 6, eff: { stun: 900 }, desc: 'Lướt 13 m mang điện, làm choáng kẻ trúng đòn.' },
+    crowcloak:    { name: 'Hắc hoả',               icon: '🖤', kind: 'orb',  cd: 14, c: '#4a1060', speed: 26, life: 1.8, size: 1.1, aoe: 3.4, dmg: 28, knock: 6, eff: { bleed: 7000 }, desc: 'Ngọn lửa đen nổ lan, thiêu đốt 7 giây.' },
+    medic:        { name: 'Quyền phá địa',         icon: '💪', kind: 'nova', cd: 14, c: '#ff8aa8', delay: 400, r: 6, dmg: 34, knock: 19, heal: 30, desc: 'Đấm vỡ mặt đất quanh mình và hồi 30 máu.' },
+    copyninja:    { name: 'Lôi thiết trảm',        icon: '🔷', kind: 'dash', cd: 12, c: '#7ae8ff', len: 16, w: 1.0, dmg: 44, knock: 7, eff: { weak: 4000 }, desc: 'Lướt cực xa 16 m, làm đối thủ giảm tấn công.' },
+    waterblade:   { name: 'Thuỷ kiếm xoay vòng',   icon: '🌊', kind: 'cone', cd: 11, c: '#4ab8ff', delay: 300, len: 6.5, arc: 230, dmg: 40, knock: 13, eff: { slow: 2500 }, desc: 'Vòng nước chém quét rộng, làm chậm.' },
+    boar:         { name: 'Nanh thú loạn trảm',    icon: '🐗', kind: 'nova', cd: 12, c: '#b8d8ff', delay: 150, r: 4.4, dmg: 13, knock: 3, hits: 4, every: 150, eff: { bleed: 3000 }, desc: 'Song kiếm chém loạn 4 nhịp quanh người, gây chảy máu.' },
+    thunder:      { name: 'Nhất thiểm lôi quang',  icon: '🌟', kind: 'dash', cd: 14, c: '#ffe84a', charge: 450, len: 19, w: 1.2, dmg: 48, knock: 8, eff: { stun: 600 }, desc: 'Thủ thế rồi chớp 19 m, chém một đường chí mạng.' },
+    flamepillar:  { name: 'Viêm hổ bộc phá',       icon: '🐯', kind: 'dash', cd: 15, c: '#ff5a10', charge: 350, len: 14, w: 2.4, dmg: 44, knock: 15, eff: { bleed: 4000 }, desc: 'Lao tới như hổ lửa, quét rộng và thiêu đốt.' },
+    demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
+  };
+  // quãng đường lướt / độ dài luồng: dừng trước tường và vật cản cao
+  function lineLen(map, x, z, yaw, max) {
+    const sx = Math.sin(yaw), sz = Math.cos(yaw);
+    for (let d = 0.8; d < max; d += 0.5) {
+      const px = x + sx * d, pz = z + sz * d;
+      if (Math.abs(px) > map.half - 0.8 || Math.abs(pz) > map.half - 0.8) return Math.max(0, d - 0.5);
+      for (const c of map.cols) if (c.h > 1.6 && Math.hypot(px - c.x, pz - c.z) < c.r + 0.35) return Math.max(0, d - 0.5);
+    }
+    return max;
+  }
+
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
     { id: 'twin', name: 'Hai bím' }, { id: 'pony', name: 'Đuôi ngựa' }, { id: 'bob', name: 'Bob' },
@@ -436,5 +505,5 @@
     };
   }
 
-  return { C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });
