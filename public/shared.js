@@ -140,6 +140,7 @@
   };
 
   const OUTFITS = [
+    { id: 'anhhue',  name: 'Anh Huế',   icon: '🍻', preset: { name: 'Anh Huế', gender: 'm', hair: 'short', hairColor: '#17141a', skin: '#ffdcc2', accent: '#c81f33', eye: '#35201a', acc: 'none' } },
     { id: 'office',  name: 'Công sở',   icon: '👔' },
     { id: 'sailor',  name: 'Lính thủy', icon: '⚓' },
     { id: 'school',  name: 'Học sinh',  icon: '🎒' },

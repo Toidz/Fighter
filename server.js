@@ -376,7 +376,7 @@ function addBot(room) {
   const name = BOT_NAMES.find((n) => !used.has(n + ' (bot)')) || 'Bot';
   const b = {
     id: nextPid++, conn: null, bot: true, room, team: -1, profile: S.cleanProfile({
-      name: name + ' (bot)', gender: Math.random() < 0.5 ? 'f' : 'm', outfit: rand(S.OUTFITS).id, hair: rand(S.HAIRS).id,
+      name: name + ' (bot)', gender: Math.random() < 0.5 ? 'f' : 'm', outfit: rand(S.OUTFITS.filter((o) => o.id !== 'anhhue')).id, hair: rand(S.HAIRS).id,
       hairColor: rand(HAIR_COLORS), accent: rand(['#2f4a8a', '#a83a3a', '#2f8a5a', '#7a3aa8', '#2b2b3a', '#d08a2a']),
       eye: rand(['#3aa0ff', '#ff6a8a', '#3adf8a', '#ffd23a', '#b06aff']), acc: rand(S.ACCS).id, weapons: FISTS(),
     }),

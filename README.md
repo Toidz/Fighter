@@ -17,7 +17,7 @@ Mở trình duyệt: <http://localhost:3000>
 
 ## Cách chơi
 
-1. Tab **Nhân vật**: đặt tên, giới tính, **42 trang phục** (17 bộ thường + 25 bộ cosplay có chiêu đặc biệt, chọn là đổi luôn tóc/màu cho hợp), **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
+1. Tab **Nhân vật**: đặt tên, giới tính, **43 trang phục** (18 bộ thường, gồm "Anh Huế", + 25 bộ cosplay có chiêu đặc biệt, chọn là đổi luôn tóc/màu cho hợp), **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
 2. Tab **Kho vũ khí**: chỉ để xem **25 vũ khí** và **8 kỹ năng thần thoại** có thể nhận trong trận. **Không chọn trang bị trước trận** – ai cũng vào trận tay không.
 3. Tab **Trận đấu**: chọn địa điểm (Bãi biển, Khu phố, Nghĩa trang, Công viên, Quán trà đá), **chế độ chơi** (Solo / 2 đội / 4 đội), số người tối đa (2–12), rồi **Tạo phòng** (người khác vào bằng danh sách phòng hoặc mã 4 số) hoặc **Vào trận ngay với bot** để chơi một mình.
 4. Trong phòng chờ, chủ phòng đổi map, chế độ, số người, thêm/bớt bot rồi bấm **Bắt đầu**. Ở chế độ đội, bấm nút **Đội …** cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).
