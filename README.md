@@ -38,11 +38,12 @@ Mở trình duyệt: <http://localhost:3000>
 - Không còn thông báo khi nhặt đồ – ô vũ khí / kỹ năng / chỉ số trên HUD sẽ nháy sáng thay vào đó.
 - **Mỗi bản đồ có 1 boss riêng** canh giữa bản đồ: 🏖️ Bãi biển – 🐉 **Rồng Lửa** (phun lửa, bay lên bổ nhào, mưa cầu lửa; rơi Trượng Hỏa Long) · 🏙️ Khu phố – ⚡ **Chiến Thần Kim Quang** (chưởng năng lượng, dịch chuyển ra sau lưng đấm, loạt cầu năng lượng; rơi Găng Kim Quang) · 🌲 Công viên – 🧊 **Rồng Băng** (hơi thở băng, vòng băng giá, mưa băng nhọn – đều làm chậm; rơi Trượng Băng Long) · 🍵 Quán trà đá – 🐒 **Tôn Ngộ Không** (phân thân, Gậy Như Ý quét vòng, cân đẩu vân; rơi Gậy Như Ý) · ⚰️ Nghĩa trang – 👹 **Quỷ Vương**: máu = (600 + 320 × số người chơi) × 2, sát thương tăng 15% cho mỗi người chơi thêm (tối đa ×1.9) rồi × 2, chỉnh hệ số `power` trong bảng `BOSS` ở `server.js`, to gấp đôi, cầm **Búa Quỷ Vương**, có 3 kỹ năng riêng – **Đập đất** (vòng đỏ dưới chân, nhảy lên để né), **Mưa thiên thạch** (vòng cam dưới chân người chơi), **Lao tới** (vệt đỏ phía trước). Dưới 40% máu boss **nổi giận** (nhanh hơn, ra chiêu dày hơn). Hạ boss rơi **Búa Quỷ Vương 👹** (vũ khí huyền thoại: 75 sát thương, mỗi nhát tạo sóng lửa diện rộng) + 1 vũ khí hiếm + 1 rương thần thoại.
 - **Điện thoại:** nút **Ẩn menu / Hiện menu** ở màn hình chính và phòng chờ; vuốt để xoay nhân vật.
-- **Anh Đạt** (cởi trần 6 múi): **E – Thiết quyền** lao tới đấm, **R – Giáng long cước** nhảy tới đạp xuống; cả hai gây sát thương gấp 5 lần đòn của vũ khí đang cầm (cộng chỉ số ⚔️ Tấn công), tầm 18 m. Đứng gần rương/vũ khí/xe thì R vẫn là tương tác; có thể bấm thẳng ô R trên màn hình cảm ứng.
+- **Anh Đạt** (cởi trần 6 múi): **E – Thiết quyền** lao tới đấm gấp 10 lần, **R – Giáng long cước** nhảy tới đạp xuống gấp 5 lần đòn của vũ khí đang cầm (cộng chỉ số ⚔️ Tấn công), tầm 18 m. Đứng gần rương/vũ khí/xe thì R vẫn là tương tác; có thể bấm thẳng ô R trên màn hình cảm ứng.
 - **Anh Tiền** (áo polo trắng, cầm bình rượu): **E – Bình rượu nổ** ném vòng cung, nổ lửa và hất văng mục tiêu; **R – Chan đê!** hét lớn làm choáng mọi kẻ địch trong 8 m (người chơi 2 giây, quái/boss cũng bị choáng).
+- **Phím R – chiêu thứ hai:** Anh em và cả 25 bộ cosplay anime đều có thêm chiêu R (ô R trên HUD). Trang phục thường không có.
 - **Thông tin boss:** ở tab Trận đấu (và phòng chờ) bấm **Xem thông tin** để xem mô hình 3D, chỉ số theo số người, kỹ năng và phần thưởng của từng boss.
 - **Máu đồng đội:** ở chế độ 2 đội / 4 đội, màn hình chơi có bảng máu của từng đồng đội.
-- **Map 🏢 Công ty – Boss 👔 Anh Thuận** (không có xe): *Ánh Nhìn Chết Người* (tuyệt kỹ, mất 50% máu tối đa, né khỏi vùng đỏ trước mặt boss), *ném màn hình laptop* (3 chiếc, nổ lan), *hét lớn* (choáng 2,2 giây trong 11 m, đỡ khiên hoặc chạy ra xa), và hồi 2,5% máu mỗi lần đánh trúng người chơi. Hạ được sẽ rơi *Laptop của Sếp*.
+- **Map 🏢 Công ty – Boss 👔 Anh Thuận** (không có xe): *Ánh Nhìn Chết Người* (tuyệt kỹ, mất 50% máu tối đa, né khỏi vùng đỏ trước mặt boss), *ném màn hình laptop* (3 chiếc, nổ lan), *hét lớn* (choáng 2,2 giây trong 11 m, đỡ khiên hoặc chạy ra xa), *dịch chuyển áp sát* (10 giây/lần hiện ra sau lưng người chơi), *gọi 4 cô thư ký* (20 giây/lần; ném bút, sách, bình nước; máu, sức đánh, tốc chạy, phòng thủ = 1/4 sếp; cô nào có mặt từ 20 giây được hồi 30% máu mỗi khi sếp ra chiêu), hồi 2,5% máu mỗi lần đánh trúng người chơi và **giảm 50% sát thương từ vũ khí tầm xa**. Boss và quái giờ biết tìm đường vòng qua tường / ra cửa thay vì kẹt trong nhà. Hạ được sẽ rơi *Laptop của Sếp*.
 - **Boss tự săn mồi:** 25 giây đầu trận boss chỉ đánh kẻ lại gần (18 m) hoặc đã đánh nó; sau đó nó tự đi tìm **mục tiêu gần nhất** khắp bản đồ.
 - **Tuyệt kỹ boss** (lần đầu sau 15 giây, hồi 24 giây; có chữ báo trên màn hình và vùng cảnh báo): trúng mất **70% máu tối đa**, bỏ qua khiên đỡ, phòng thủ và giáp xe (Khiên bất bại vẫn chặn được). 👹 Diệt Thế Chấn (nhảy để né) · 🐉 Thiên Hỏa Diệt Thế · 🧊 Kỷ Băng Hà (nhảy để né, đóng băng) · ⚡ Chưởng Tối Thượng · 🐒 Định Hải Thần Châm.
 - **Hiệu ứng từ đòn boss** (đỡ bằng khiên thì không dính): 👹 chảy máu + boss hồi máu · 🐉 chảy máu + giảm tấn công · 🧊 làm chậm, hơi thở/vòng băng còn đóng băng · ⚡ giảm tấn công + giảm tốc chạy · 🐒 làm chậm + boss hồi máu. Chảy máu: 4 máu/giây. Giảm tấn công: còn 60% sát thương.
@@ -103,9 +104,9 @@ Mở trình duyệt: <http://localhost:3000>
 
 | Nhân vật | Chiêu (E / R) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🍻 Anh Huế | Cạn ly | Hồi 35 máu, 8 giây mạnh hơn, trâu hơn, nhanh hơn. | 20s |
-| 🏋️ Anh Quốc | Ném tạ | Quả tạ bay vòng cung, nổ rộng, hất văng, gây choáng. | 12s |
-| 💪 Anh Đạt | E: Thiết quyền / R: Giáng long cước | Lao tới đấm / nhảy tới đạp xuống, gấp 5 lần đòn vũ khí đang cầm. | 10s / 14s |
+| 🍻 Anh Huế | E: Cạn ly / R: Một trăm phần trăm! | Hồi đầy 100% máu, 8 giây mạnh hơn, trâu hơn, nhanh hơn / hắt bia phía trước làm chậm và yếu đi. | 20s / 14s |
+| 🏋️ Anh Quốc | E: Ném tạ / R: Dậm tạ địa chấn | Quả tạ bay vòng cung, nổ rộng, hất văng, gây choáng / nện tạ nổ quanh mình 6,5 m, choáng. | 12s / 15s |
+| 💪 Anh Đạt | E: Thiết quyền / R: Giáng long cước | Lao tới đấm gấp 10 lần / nhảy tới đạp xuống gấp 5 lần đòn vũ khí đang cầm. | 10s / 14s |
 | 🍶 Anh Tiền | E: Bình rượu nổ / R: Chan đê! | Ném bình rượu nổ lửa rộng 4,2 m, hất văng / hét làm choáng mọi kẻ địch trong 8 m 2 giây (boss 1 giây). | 11s / 16s |
 
 ## Điều khiển

@@ -56,8 +56,8 @@
       skills: { ult: ['', 'Chùm chưởng khổng lồ bắn thẳng, rất dài.'], beam: ['Chưởng năng lượng', 'Bắn một tia thẳng.'], blink: ['Dịch chuyển', 'Hiện ra sau lưng rồi đấm.'], kiblast: ['Loạt khí đạn', 'Bắn liên tiếp nhiều quả cầu.'] } },
     wukong: { desc: 'Mỹ Hầu Vương với gậy như ý quét rộng. Làm chậm và tự hồi máu.', tip: 'Dọn phân thân trước, tránh bị vây.', melee: 'Gậy như ý',
       skills: { ult: ['', 'Gậy khổng lồ giáng xuống nhiều điểm.'], clones: ['Phân thân', 'Gọi các bản sao đi đánh người chơi.'], slam: ['Quét vòng', 'Quét gậy quanh người.'], charge: ['Cân đẩu vân', 'Cưỡi mây lao tới.'] } },
-    thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa.', melee: 'Quật laptop',
-      skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
+    thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
+      skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
   const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan' };
 
@@ -221,9 +221,9 @@
   //       orb (phóng đạn đặc biệt) · strikes (sét đánh các địch gần) · buff (biến hình)
   const SPECIALS = {
     // rush: lao / nhảy vào một mục tiêu; sát thương = mult × sát thương vũ khí đang cầm (đã tính chỉ số ⚔️ Tấn công). r: chiêu thứ hai (phím R)
-    anhdat:       { name: 'Thiết quyền',           icon: '🥊', kind: 'rush', cd: 10, c: '#ff7a2a', range: 18, time: 300, mult: 5, knock: 22, desc: 'Lao thẳng tới mục tiêu và tung một cú đấm cực mạnh: sát thương gấp 5 lần đòn đánh hiện tại.',
+    anhdat:       { name: 'Thiết quyền',           icon: '🥊', kind: 'rush', cd: 10, c: '#ff7a2a', range: 18, time: 300, mult: 10, knock: 26, desc: 'Lao thẳng tới mục tiêu và tung một cú đấm cực đau: sát thương gấp 10 lần đòn đánh hiện tại.',
                     r: { name: 'Giáng long cước',  icon: '🦶', kind: 'rush', cd: 14, c: '#ffd23a', range: 18, time: 650, mult: 5, knock: 18, leap: 5, r: 2.8, desc: 'Nhảy vọt tới mục tiêu và đạp mạnh xuống: sát thương gấp 5 lần đòn đánh hiện tại, kẻ đứng gần cũng bị trúng lan.' } },
-    anhhue:       { name: 'Cạn ly',                icon: '🍺', kind: 'buff', cd: 20, c: '#ffc63a', dur: 8, atk: 0.5, def: 0.2, spd: 0.1, scale: 1, heal: 35, pose: ['drink', 1.3], label: '🍺 Hăng bia', desc: 'Uống cạn ly bia: hồi 35 máu; 8 giây +50% sát thương, giảm 20% sát thương nhận, chạy nhanh hơn 10%.' },
+    anhhue:       { name: 'Cạn ly',                icon: '🍺', kind: 'buff', cd: 20, c: '#ffc63a', dur: 8, atk: 0.5, def: 0.2, spd: 0.1, scale: 1, healPct: 1, pose: ['drink', 1.3], label: '🍺 Hăng bia', desc: 'Uống cạn ly bia: hồi đầy 100% máu; 8 giây +50% sát thương, giảm 20% sát thương nhận, chạy nhanh hơn 10%.' },
     anhtien:      { name: 'Bình rượu nổ',          icon: '🍶', kind: 'orb',  cd: 11, c: '#ff7a1a', speed: 19, life: 2.3, grav: 14, lob: 5, size: 1.1, shape: 'bottle', aoe: 4.2, dmg: 45, knock: 28, desc: 'Ném bình rượu bay vòng cung, vỡ ra nổ lửa rộng 4,2 m, hất văng mục tiêu ra xa.',
       r: { name: 'Chan đê!', icon: '📢', kind: 'nova', cd: 16, c: '#ff4a3a', delay: 320, r: 8, dmg: 10, knock: 5, eff: { stun: 2000 }, mobStun: 1, pose: ['scream', 1.15], shout: 'CHAN ĐÊ!!!', desc: 'Hét "Chan đê!" vang dội: mọi kẻ địch trong 8 m bị choáng 2 giây (boss choáng 1 giây).' } },
     anhquoc:      { name: 'Ném tạ',                icon: '🏋️', kind: 'orb',  cd: 12, c: '#ffa23a', speed: 18, life: 2.4, grav: 14, lob: 5, size: 1.25, shape: 'dumbbell', aoe: 3.8, dmg: 48, knock: 19, eff: { stun: 900 }, desc: 'Ném quả tạ nặng bay vòng cung, nổ rộng 3,8 m, hất văng và gây choáng.' },
@@ -253,6 +253,37 @@
     flamepillar:  { name: 'Viêm hổ bộc phá',       icon: '🐯', kind: 'dash', cd: 15, c: '#ff5a10', charge: 350, len: 14, w: 2.4, dmg: 44, knock: 15, eff: { bleed: 4000 }, desc: 'Lao tới như hổ lửa, quét rộng và thiêu đốt.' },
     demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
   };
+  // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
+  const SECOND = {
+    anhhue:       { name: 'Một trăm phần trăm!',   icon: '🍻', kind: 'cone', cd: 14, c: '#ffd84a', delay: 250, len: 7, arc: 90, dmg: 30, knock: 12, eff: { slow: 2500, weak: 3000 }, desc: 'Hắt cả cốc bia về phía trước 7 m: kẻ trúng say khướt, chậm chạp và yếu đi.' },
+    anhquoc:      { name: 'Dậm tạ địa chấn',       icon: '🏋️', kind: 'nova', cd: 15, c: '#ffa23a', delay: 450, r: 6.5, dmg: 36, knock: 16, eff: { stun: 1000 }, desc: 'Nện quả tạ xuống đất: nổ rộng 6,5 m quanh mình, hất văng và gây choáng.' },
+    scout:        { name: 'Cơ động lập thể',       icon: '🪝', kind: 'dash', cd: 11, c: '#bfe8ff', len: 16, w: 1.3, dmg: 34, knock: 8, desc: 'Bắn móc thiết bị cơ động, lướt vút 16 m chém xuyên.' },
+    redscarf:     { name: 'Vũ điệu song kiếm',     icon: '🗡️', kind: 'nova', cd: 13, c: '#ff4a5a', delay: 200, r: 4.6, dmg: 14, knock: 4, hits: 3, every: 160, eff: { bleed: 3000 }, desc: 'Xoay người chém 3 vòng quanh mình, gây chảy máu.' },
+    bladecaptain: { name: 'Trảm gáy chớp nhoáng',  icon: '⚔️', kind: 'rush', cd: 12, c: '#c8e8ff', range: 16, time: 260, mult: 4, knock: 10, desc: 'Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 4 lần đòn vũ khí đang cầm.' },
+    titanrage:    { name: 'Quyền khổng lồ',        icon: '🤜', kind: 'cone', cd: 13, c: '#ffb060', delay: 300, len: 5.5, arc: 80, dmg: 52, knock: 22, desc: 'Một cú đấm khổng lồ phía trước, hất văng cực mạnh.' },
+    titanfemale:  { name: 'Tiếng thét gọi bầy',    icon: '😱', kind: 'nova', cd: 17, c: '#a8f0ff', delay: 400, r: 9, dmg: 14, knock: 4, eff: { stun: 1200 }, mobStun: 1, pose: ['scream', 1.2], shout: 'AAAAAAA!', desc: 'Thét chói tai: kẻ địch trong 9 m bị choáng 1,2 giây.' },
+    orangegi:     { name: 'Quả cầu nguyên khí',    icon: '🌕', kind: 'orb', cd: 22, c: '#9ae8ff', speed: 14, life: 2.6, grav: 6, lob: 6, size: 2.2, aoe: 6.5, dmg: 70, knock: 20, desc: 'Gom năng lượng thành quả cầu khổng lồ, nổ cực rộng 6,5 m.' },
+    namek:        { name: 'Lưới đạn địa ngục',     icon: '💚', kind: 'strikes', cd: 16, c: '#b8ff6a', n: 6, range: 20, r: 2.4, delay: 900, dmg: 28, knock: 6, desc: 'Bắn loạt đạn khí vây quanh, nổ cùng lúc tại 6 điểm trong 20 m.' },
+    catgod:       { name: 'Huỷ diệt',              icon: '☠️', kind: 'beam', cd: 18, c: '#d08aff', charge: 500, len: 20, w: 0.8, dmg: 58, knock: 8, eff: { weak: 5000 }, desc: 'Chỉ tay huỷ diệt: tia mảnh 20 m, làm đối thủ yếu đi 5 giây.' },
+    monk:         { name: 'Thái dương quyền',      icon: '☀️', kind: 'nova', cd: 16, c: '#fff6a0', delay: 200, r: 10, dmg: 6, knock: 2, eff: { stun: 1600 }, mobStun: 1, desc: 'Loé sáng chói mắt: kẻ địch trong 10 m bị choáng 1,6 giây.' },
+    scholar:      { name: 'Ma Xuyên Pháo',         icon: '🟨', kind: 'beam', cd: 12, c: '#ffe96a', charge: 450, len: 26, w: 1.2, dmg: 40, knock: 12, desc: 'Hai tay đưa lên trán phóng luồng khí vàng 26 m.' },
+    strawhat:     { name: 'Bazooka cao su',        icon: '💥', kind: 'cone', cd: 13, c: '#ff9a7a', delay: 350, len: 7, arc: 45, dmg: 50, knock: 26, desc: 'Hai tay co giãn đẩy mạnh, hất văng kẻ địch cực xa.' },
+    threeblade:   { name: 'Tam thiên thế giới',    icon: '🌀', kind: 'dash', cd: 15, c: '#7affb0', charge: 300, len: 14, w: 1.6, dmg: 50, knock: 10, eff: { bleed: 3000 }, desc: 'Xoay ba thanh kiếm rồi lướt 14 m, chém chảy máu.' },
+    reindeer:     { name: 'Thuốc Rumble',          icon: '💊', kind: 'nova', cd: 18, c: '#ee8aa0', delay: 250, r: 4.5, dmg: 16, knock: 10, heal: 40, desc: 'Nuốt viên Rumble: hồi 40 máu và húc văng kẻ ở gần.' },
+    navigator:    { name: 'Lốc xoáy thời tiết',    icon: '🌀', kind: 'nova', cd: 15, c: '#7ac8ff', delay: 400, r: 7, dmg: 18, knock: 6, eff: { slow: 3500 }, desc: 'Gậy thời tiết tạo lốc xoáy quanh mình 7 m, làm chậm.' },
+    cook:         { name: 'Cước xoáy quỷ lửa',     icon: '🔥', kind: 'nova', cd: 14, c: '#ff7a1a', delay: 200, r: 4.5, dmg: 15, knock: 6, hits: 3, every: 160, eff: { bleed: 3000 }, desc: 'Chân rực lửa xoáy 3 vòng quanh người, gây bỏng.' },
+    foxninja:     { name: 'Phong độn: Rasen shuriken', icon: '🌪️', kind: 'orb', cd: 16, c: '#bfe8ff', speed: 24, life: 1.6, size: 1.4, shape: 'disc', aoe: 4.5, dmg: 46, knock: 14, desc: 'Ném phi tiêu gió xoắn ốc, nổ lốc rộng 4,5 m.' },
+    avenger:      { name: 'Hoả cầu hào hoả',       icon: '🔥', kind: 'orb', cd: 13, c: '#ff6a1a', speed: 24, life: 1.5, size: 1.6, aoe: 4, dmg: 40, knock: 10, eff: { bleed: 4000 }, desc: 'Phun quả cầu lửa lớn, nổ rộng 4 m và gây bỏng.' },
+    crowcloak:    { name: 'Nguyệt độc',            icon: '👁️', kind: 'cone', cd: 18, c: '#c81e28', delay: 400, len: 9, arc: 40, dmg: 20, knock: 2, eff: { stun: 2000 }, mobStun: 1, desc: 'Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2 giây.' },
+    medic:        { name: 'Y thuật hồi sinh',      icon: '💗', kind: 'nova', cd: 20, c: '#6aff9a', delay: 300, r: 3, dmg: 10, knock: 4, heal: 60, desc: 'Chữa thương tức thì: hồi 60 máu.' },
+    copyninja:    { name: 'Thuỷ long đạn',         icon: '🐉', kind: 'beam', cd: 15, c: '#4ab8ff', charge: 600, len: 22, w: 1.8, dmg: 44, knock: 14, eff: { slow: 2500 }, desc: 'Gọi rồng nước phun thẳng 22 m, làm chậm.' },
+    waterblade:   { name: 'Nhật vũ thần lạc',      icon: '☀️', kind: 'dash', cd: 14, c: '#ff8a2a', charge: 300, len: 12, w: 1.6, dmg: 46, knock: 10, eff: { bleed: 3000 }, desc: 'Vũ điệu thần lửa: lướt 12 m chém rực lửa.' },
+    boar:         { name: 'Đột kích heo rừng',     icon: '🐗', kind: 'rush', cd: 12, c: '#b8d8ff', range: 14, time: 330, mult: 3.5, knock: 18, desc: 'Lao thẳng vào mục tiêu trong 14 m: gấp 3,5 lần đòn vũ khí đang cầm.' },
+    thunder:      { name: 'Lôi thất liên',         icon: '⚡', kind: 'strikes', cd: 16, c: '#ffe84a', n: 6, range: 16, r: 2, delay: 500, dmg: 24, knock: 5, eff: { stun: 500 }, desc: 'Chớp sấm liên hoàn đánh 6 điểm quanh kẻ địch trong 16 m.' },
+    flamepillar:  { name: 'Cửu thức: Luyện ngục', icon: '🔆', kind: 'nova', cd: 18, c: '#ff5a10', delay: 600, r: 7.5, dmg: 48, knock: 18, eff: { bleed: 4000 }, desc: 'Bùng nổ lửa luyện ngục bán kính 7,5 m.' },
+    demongirl:    { name: 'Cước quỷ',              icon: '🦶', kind: 'rush', cd: 12, c: '#ff4a8a', range: 14, time: 320, mult: 4, knock: 20, desc: 'Lao tới tung cú đá quỷ: gấp 4 lần đòn vũ khí đang cầm.' },
+  };
+  for (const k in SECOND) SPECIALS[k].r = SECOND[k];
   // quãng đường lướt / độ dài luồng: dừng trước tường và vật cản cao
   function lineLen(map, x, z, yaw, max) {
     const sx = Math.sin(yaw), sz = Math.cos(yaw);

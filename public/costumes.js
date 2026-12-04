@@ -400,7 +400,39 @@ function thuanHead(k, skin) {
   k.fighter.glareEyes = [-1, 1].map((s) => { const e = new THREE.Mesh(G.sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff1828' })); e.position.set(s * 0.098, 0.012, 0.266); e.visible = false; hh.add(e); return e; });
 }
 
+// Thư ký của Anh Thuận: sơ mi trắng xắn tay, chân váy bút chì đen, tất đen, giày cao gót đế đỏ, thẻ đeo cổ, tóc đen dài
+function secretary(prop) {
+  return {
+    spec: () => base('#fbfbfd', '#121216', '#0c0c10', { sleeve: '#fbfbfd', sleeveShort: true, leg: '#3c2e36', shin: '#3c2e36', skin: '#ffe3d2', scale: 1.04,
+      skirt: { c: '#121216', r0: 0.17, r1: 0.2, h: 0.36, y: -0.13 } }),
+    dress(k) {
+      const skin = '#ffe3d2', W = '#fbfbfd', tp = k.tp;
+      const tri = (col, w, y0, y1, z0, z1) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-w, y0, z0, 0, y1, z1, w, y0, z0], 3)); g.computeVertexNormals(); put(tp, M(g, col, { side: THREE.DoubleSide }), 0, 0, 0); };
+      tri(skin, 0.06, 0.6, 0.48, 0.13, 0.134); // cổ áo mở
+      for (const s of [-1, 1]) k.box(tp, 0.075, 0.075, 0.016, W, s * 0.06, 0.585, 0.128, -0.25, s * 0.3, -s * 0.5, true); // cổ sơ mi
+      for (const y of [0.44, 0.36, 0.28, 0.2]) k.sph(tp, 0.011, '#d8d8e0', 0, y, 0.131, false); // hàng cúc
+      for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.062, 0.068, 0.07, 12), W, { outline: true }), 0, -0.03, 0); // tay áo xắn
+      // dây đeo thẻ + thẻ nhân viên
+      put(tp, M(new THREE.TorusGeometry(0.105, 0.009, 6, 24, Math.PI * 1.1), '#1a1a22'), 0, 0.62, 0.02, Math.PI / 2 + 0.5, 0, Math.PI * 0.95);
+      for (const s of [-1, 1]) k.box(tp, 0.012, 0.2, 0.01, '#1a1a22', s * 0.05, 0.5, 0.135, -0.05, 0, s * 0.2);
+      k.box(tp, 0.075, 0.1, 0.01, '#1a1a22', 0, 0.36, 0.142, -0.05, 0, 0, true); k.box(tp, 0.058, 0.07, 0.012, '#f4f4f8', 0, 0.363, 0.145, -0.05); k.box(tp, 0.03, 0.025, 0.013, '#5a8ad8', 0, 0.38, 0.146, -0.05);
+      k.belt('#121216', 0.05, 0.03, 1.12);
+      // vòng tay vàng, khuyên tai
+      put(k.L.hand, M(G.tor(0.062, 0.012, 14), '#e7c24b'), 0, 0.07, 0, Math.PI / 2);
+      for (const s of [-1, 1]) k.sph(k.hh, 0.016, '#e7c24b', s * 0.262, -0.06, 0, false);
+      // giày cao gót đen, đế đỏ
+      for (const lg of [k.LL, k.LR]) { k.box(lg.knee, 0.035, 0.08, 0.035, '#0c0c10', 0, -0.44, -0.095, 0.15); k.box(lg.knee, 0.132, 0.01, 0.272, '#d0101a', 0, -0.482, 0.05); }
+      // đồ cầm tay phải
+      const h = new THREE.Group(); put(k.R.hand, h, 0, -0.02, 0.03);
+      if (prop === 'pen') { k.cyl(h, 0.016, 0.016, 0.22, '#2a5aff', 0, 0, 0.04, 1.2); k.cyl(h, 0.018, 0.018, 0.06, '#f4f4f8', 0, 0.05, -0.04, 1.2); }
+      else if (prop === 'book') k.box(h, 0.2, 0.26, 0.05, '#c8302a', 0, -0.06, 0.04, 0, 0, 0, true);
+      else { put(h, M(G.cyl(0.045, 0.045, 0.2, 12), '#9ad8ff', { outline: true, opacity: 0.7 }), 0, -0.03, 0.05); k.cyl(h, 0.024, 0.024, 0.04, '#1a4ab8', 0, 0.09, 0.05); }
+    },
+  };
+}
+
 export const COSTUMES = {
+  sec_pen: secretary('pen'), sec_book: secretary('book'), sec_bottle: secretary('bottle'),
   bossthuan: {
     spec: () => base('#262a38', '#262a38', '#121216', { skin: '#c79277', noHair: true, noFace: true, head: 'thuan' }),
     dress(k) {
