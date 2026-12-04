@@ -1,6 +1,17 @@
 // Tiện ích đồ hoạ: vật liệu toon (phong cách anime/cel-shading), viền đen, cache hình học.
 import * as THREE from 'three';
 
+// dải sáng dịu cho da mặt: bóng cel không cắt gắt ngang mặt
+let softGrad;
+function softGradient() {
+  if (!softGrad) {
+    softGrad = new THREE.DataTexture(new Uint8Array([168, 218, 255]), 3, 1, THREE.RedFormat);
+    softGrad.minFilter = softGrad.magFilter = THREE.NearestFilter;
+    softGrad.needsUpdate = true;
+  }
+  return softGrad;
+}
+
 let grad;
 function gradient() {
   if (!grad) {
@@ -13,11 +24,11 @@ function gradient() {
 
 const matCache = new Map();
 export function toon(color, o = {}) {
-  const key = color + '|' + (o.emissive || '') + '|' + (o.opacity || 1) + '|' + (o.side || 0);
+  const key = color + '|' + (o.emissive || '') + '|' + (o.opacity || 1) + '|' + (o.side || 0) + '|' + (o.soft ? 1 : 0);
   let m = matCache.get(key);
   if (!m) {
     m = new THREE.MeshToonMaterial({
-      color: new THREE.Color(color), gradientMap: gradient(),
+      color: new THREE.Color(color), gradientMap: o.soft ? softGradient() : gradient(),
       emissive: o.emissive ? new THREE.Color(o.emissive) : new THREE.Color(0x000000),
       transparent: (o.opacity || 1) < 1, opacity: o.opacity || 1, side: o.side || THREE.FrontSide,
     });
@@ -59,6 +70,43 @@ export const G = {
   tor: (r, t, seg = 16, arc = Math.PI * 2) => geo(`t${r},${t},${seg},${arc}`, () => new THREE.TorusGeometry(r, t, 8, seg, arc)),
   plane: (w, h) => geo(`l${w},${h}`, () => new THREE.PlaneGeometry(w, h)),
 };
+
+// Khuôn đầu: nặn khối cầu thành đầu người (hàm thon, có cằm, mặt phẳng hơn).
+// w: bề ngang; jaw: độ thon hàm; sq: hàm vuông (thon muộn); chin: cằm dài; cheek: má phính
+export const HEADS = {
+  f:     { w: 0.93, jaw: 0.36, sq: 0.1, chin: 0.07, cheek: 0 },
+  m:     { w: 0.945, jaw: 0.22, sq: 0.85, chin: 0.10, cheek: 0 },
+  hue:   { w: 0.94, jaw: 0.24, sq: 0.9, chin: 0.11, cheek: 0.012 },
+  quoc:  { w: 1.02, jaw: 0.15, sq: 0.6, chin: 0.05, cheek: 0.045 },
+  thuan: { w: 0.91, jaw: 0.19, sq: 1.3, chin: 0.15, cheek: -0.012 },
+};
+// giống SphereGeometry nhưng đã nặn theo khuôn đầu (dùng cho sọ, lớp mặt, tóc cạo sát, khẩu trang)
+export function headGeo(shape, r, ws = 36, hs = 28, ps = 0, pl = Math.PI * 2, ts = 0, tl = Math.PI) {
+  const H = HEADS[shape] || HEADS.m;
+  return geo(`H${shape},${r},${ws},${hs},${ps},${pl},${ts},${tl}`, () => {
+    const g = new THREE.SphereGeometry(r, ws, hs, ps, pl, ts, tl), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r;
+      const ny = y;
+      x *= H.w;
+      if (z > -0.3) x *= 1 + H.cheek * Math.exp(-((ny + 0.38) ** 2) / 0.045);
+      if (ny < 0) {
+        const t = -ny;
+        x *= 1 - H.jaw * Math.pow(t, 1.6 + H.sq);
+        y *= 1 + H.chin * Math.pow(t, 1.2);
+        z *= z > 0 ? 1 + 0.16 * t * t : 1 - 0.3 * Math.pow(t, 1.4);
+      }
+      if (z > 0.55) z -= (z - 0.55) * 0.05;
+      p.setXYZ(i, x * r, y * r, z * r);
+    }
+    g.computeVertexNormals();
+    if (pl >= Math.PI * 2 - 1e-3) { // làm mượt đường nối của hình cầu
+      const n = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3();
+      for (let row = 0; row <= hs; row++) { const a = row * (ws + 1), b = a + ws; v.fromBufferAttribute(n, a).add(w.fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); }
+    }
+    return g;
+  });
+}
 
 // helper: đặt mesh vào parent tại vị trí
 export function put(parent, mesh, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {

@@ -233,6 +233,45 @@ body.touch #ult b{font-size:20px}
 .dmg.spn{font-size:20px;color:#fff;white-space:nowrap;text-shadow:0 0 10px var(--c,#fa0),0 0 18px var(--c,#fa0),0 2px 0 #000;animation-duration:.9s}
 .dmg.heal{color:#ff6a8a;text-shadow:0 2px 0 #4a0a1a,0 0 10px #ff2a5a;font-size:30px}
 @media(max-width:1000px){#panelR{display:none}#panelL{width:min(480px,94vw)}}
+/* nút ẩn/hiện menu (điện thoại, màn hình hẹp) */
+#menubtn{display:none;position:fixed;top:6px;right:196px;z-index:31;height:34px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(135deg,#ff6ac9,#6a8dff);font-weight:700;font-size:13px;white-space:nowrap}
+body.touch:not(.ingame) #menubtn{display:block}
+body.touch:not(.ingame) #lobbyp{max-height:calc(100% - 96px)}
+@media(max-width:1000px){body:not(.ingame) #menubtn{display:block}body:not(.ingame) #lobbyp{max-height:calc(100% - 96px)}}
+@media(max-width:600px){body #panelL,body.touch #panelL{top:48px}}
+body.nomenu #panelL,body.nomenu #panelR,body.nomenu #lobbyp{display:none}
+/* máu đồng đội */
+#team{position:absolute;left:14px;top:352px;width:176px;display:none;flex-direction:column;gap:4px}
+.tm{background:rgba(0,0,0,.55);border-left:3px solid var(--c,#4aa8ff);border-radius:8px;padding:3px 8px 5px;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000}
+.tm div{display:flex;justify-content:space-between;gap:6px}
+.tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm b{white-space:nowrap}
+.tm .hb{height:6px;margin-top:2px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.tm .hb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#27c27a,#8aff9a);transition:width .15s}
+.tm.low .hb i{background:linear-gradient(90deg,#ff2a4a,#ff7a5a)}.tm.low b{color:#ff8a8a}
+.tm.dead{opacity:.5}
+body.touch #team{left:calc(128px + env(safe-area-inset-left));top:76px;width:116px;gap:3px}
+body.touch .tm{font-size:10px;padding:1px 6px 3px}
+body.touch .tm .hb{height:4px;margin-top:1px}
+/* thông tin boss */
+#bosscard{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,60,70,.12);border:1px solid rgba(255,110,110,.45)}
+#bosscard .bc-i{font-size:28px}#bosscard div{flex:1;min-width:0}#bosscard small{display:block;font-size:11px;color:#ffb0b0}
+#bossinfo{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(5,5,20,.7);padding:10px}
+#bi-box{width:min(940px,100%);height:min(620px,100%);display:flex;flex-direction:column;gap:10px;padding:12px}
+#bi-head{display:flex;gap:10px;align-items:flex-start}#bi-tabs{flex:1;display:flex;flex-wrap:wrap;gap:6px}#bi-head .btn{white-space:nowrap}
+#bi-main{flex:1;display:flex;gap:12px;min-height:0}
+#bi-view{flex:0 0 42%;position:relative;border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(120,90,200,.5),rgba(10,8,30,.7));min-height:0}
+#bi-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#bi-zoom{position:absolute;left:8px;bottom:8px}
+#bi-body{flex:1;overflow:auto;padding-right:6px;touch-action:pan-y;font-size:13px;line-height:1.45}
+#bi-body h3{font-size:22px}#bi-body .sub{color:#a9b1ff;font-size:12px;margin:2px 0 6px}#bi-body p{margin:4px 0 8px}
+.bi-n{display:flex;align-items:center;gap:10px}.bi-n input{flex:1}
+.bi-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 4px}
+.bi-stats div{background:rgba(255,255,255,.07);border-radius:10px;padding:5px 8px;text-align:center}.bi-stats small{display:block;font-size:11px;color:#a9b1ff}.bi-stats b{font-size:16px}
+.bi-sk{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);border-left:3px solid #7ad0ff}
+.bi-sk b,.bi-sk span,.bi-sk em{display:block}.bi-sk em{font-style:normal;font-size:12px;color:#ffd75a}
+.bi-sk.ult{border-left-color:#ff3a3a;background:rgba(255,40,50,.15)}.bi-sk.drop{border-left-color:#ffd75a}.bi-sk .wic{width:30px;height:26px}
+@media(max-width:700px) and (orientation:portrait){#bi-main{flex-direction:column}#bi-view{flex:0 0 36%}}
+@media(max-height:500px){#bossinfo{padding:4px}#bi-box{padding:8px;gap:6px}#bi-tabs .chip{padding:3px 8px;font-size:11px}#bi-body{font-size:12px}#bi-body h3{font-size:17px}#bi-view{flex-basis:34%}}
 </style>
 <script type="importmap">{"imports":{"three":"__THREE_URL__"}}</script>
 <script src="/shared.js"></script>
@@ -240,6 +279,7 @@ body.touch #ult b{font-size:20px}
 <body>
 <canvas id="c"></canvas>
 <div id="net" class="bad">🔴 Đang kết nối…</div>
+<button id="menubtn" type="button">✕ Ẩn menu</button>
 
 <!-- ================= MENU CHÍNH ================= -->
 <div id="menu">
@@ -281,6 +321,7 @@ body.touch #ult b{font-size:20px}
 
     <div class="tab" id="tab-play" style="display:none">
       <h4>Chọn địa điểm</h4><div id="mapgrid"></div>
+      <div id="bosscard"></div>
       <h4>Chế độ chơi</h4><select id="modesel" style="width:100%"></select>
       <h4>Số người tối đa trong phòng</h4>
       <div class="lblrow"><span>👥 Người chơi</span><b id="maxpv">6</b></div>
@@ -322,6 +363,7 @@ body.touch #ult b{font-size:20px}
     <div><div id="lb-title">Phòng</div><div id="lb-sub"></div></div>
     <div id="lb-players"></div>
     <div style="font-size:12px;color:#a9b1ff">Chế độ đội: bấm nút <b>Đội …</b> cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).</div>
+    <button type="button" class="btn small ghost" id="lb-boss">👹 Xem thông tin boss của map</button>
     <div id="lb-host">
       <label style="font-size:13px">Địa điểm:&nbsp;<select id="lb-map"></select></label>
       <label style="font-size:13px">Chế độ:&nbsp;<select id="lb-mode"></select></label>
@@ -352,6 +394,7 @@ body.touch #ult b{font-size:20px}
   <div id="cross"></div>
   <div id="stpanel"><div id="st-hp"><span>❤️ Máu</span><b></b></div><div id="st-atk"><span>⚔️ Tấn công</span><b></b></div><div id="st-spd"><span>👟 Di chuyển</span><b></b></div><div id="st-def"><span>🛡️ Phòng thủ</span><b></b></div></div>
   <canvas id="mini" width="170" height="170"></canvas>
+  <div id="team"></div>
   <div id="count"></div>
   <div id="spect"></div>
   <div id="bars">
@@ -382,6 +425,12 @@ body.touch #ult b{font-size:20px}
 <div id="pause"><div style="font-size:40px;font-weight:900">⏸ Tạm dừng</div>
   <button class="btn" id="btn-resume">Tiếp tục</button><button class="btn ghost" id="btn-quit">Rời trận (bạn sẽ thua)</button></div>
 <div id="result"><div id="res-title"></div><div id="res-sub" style="font-size:20px"></div><div style="color:#a9b1ff">Đang quay về phòng chờ…</div></div>
+<div id="bossinfo">
+  <div id="bi-box" class="panel">
+    <div id="bi-head"><div id="bi-tabs"></div><button type="button" class="btn small ghost" id="bi-close">✕ Đóng</button></div>
+    <div id="bi-main"><div id="bi-view"><canvas id="bi-canvas"></canvas><button type="button" class="chip" id="bi-zoom">🔍 Cận mặt</button></div><div id="bi-body"></div></div>
+  </div>
+</div>
 <div id="toast"></div>
 <div id="rotate"><div style="font-size:60px">📱↻</div><b>Hãy xoay ngang điện thoại để chơi</b><small style="color:#a9b1ff">Nửa trái màn hình: kéo để di chuyển · nửa phải: vuốt để xoay camera</small></div>
 

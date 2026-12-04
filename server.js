@@ -226,7 +226,7 @@ function newPlayer(socket) {
     if (m && typeof m.t === 'string') { try { handle(p, m); } catch (e) { console.error('handler error', e); } }
   }, () => { leaveRoom(p); players.delete(p.id); });
   players.set(p.id, p);
-  send(p, { t: 'welcome', id: p.id });
+  send(p, { t: 'welcome', id: p.id, boss: { cfg: BOSS, ult: ULT, types: BOSS_TYPES } });
   send(p, { t: 'rooms', list: roomList() });
 }
 

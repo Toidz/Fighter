@@ -120,7 +120,7 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add(
 
 function onMsg(m) {
   switch (m.t) {
-    case 'welcome': net.id = m.id; break;
+    case 'welcome': net.id = m.id; bossData = m.boss || null; buildBossCard(); break;
     case 'rooms': roomsList = m.list; renderRooms(); break;
     case 'err': toast(m.msg); break;
     case 'joined': setScreen('lobby'); break;
@@ -224,6 +224,103 @@ function buildMaps() {
     b.onclick = () => { sel.map = k; buildMaps(); };
     g.appendChild(b);
   });
+  buildBossCard();
+}
+
+/* ---------- thông tin boss ---------- */
+let bossData = null;
+const bossView = { open: false, key: '', n: 4, r: null, scene: null, cam: null, f: null, yaw: 0.4, drag: false, lx: 0 };
+function buildBossCard() {
+  const k = S.BOSS_BY_MAP[sel.map], b = BS[k];
+  $('bosscard').innerHTML = `<span class="bc-i">${b.icon}</span><div><small>Boss của map này</small><b>${esc(b.name)}</b></div><button type="button" class="btn small" id="btn-boss">🔍 Xem thông tin</button>`;
+  $('btn-boss').onclick = () => openBoss(k, +$('botn').value + 1);
+}
+function effText(e) {
+  const t = [], s = (v) => (v / 1000).toLocaleString('vi-VN') + 's';
+  if (e.bleed) t.push('🩸 chảy máu ' + s(e.bleed));
+  if (e.slow) t.push('🐌 làm chậm ' + s(e.slow));
+  if (e.weak) t.push('🥀 giảm tấn công ' + s(e.weak));
+  if (e.freeze) t.push('🧊 đóng băng ' + s(e.freeze));
+  if (e.stun) t.push('💫 choáng ' + s(e.stun));
+  return t;
+}
+function renderBossInfo() {
+  const k = bossView.key, b = BS[k], I = S.BOSS_INFO[k], maps = Object.keys(S.BOSS_BY_MAP).filter((m) => S.BOSS_BY_MAP[m] === k).map((m) => S.MAPS[m].icon + ' ' + S.MAPS[m].name);
+  $('bi-tabs').innerHTML = Object.keys(S.MAPS).map((m) => { const id = S.BOSS_BY_MAP[m]; return `<button type="button" class="chip ${id === k ? 'on' : ''}" data-b="${id}">${BS[id].icon} ${esc(BS[id].name)}</button>`; }).join('');
+  $('bi-tabs').querySelectorAll('button').forEach((x) => { x.onclick = () => showBoss(x.dataset.b); });
+  const w = W[b.drop];
+  let h = `<h3 style="color:${b.color}">${b.icon} ${esc(b.name)}</h3><div class="sub">Map: ${maps.map(esc).join(', ')}</div><p>${esc(I.desc)}</p>`;
+  if (bossData) {
+    const { cfg, ult, types } = bossData, T = types[k], n = bossView.n;
+    const hp = (T.hp + cfg.hpPer * n) * cfg.power, mul = Math.min(1.9, 1 + cfg.dmgPer * (n - 1)) * cfg.power, dmg = (v) => Math.round(v * mul);
+    h += `<div class="bi-n"><span>👥 Số người trong trận: <b>${n}</b></span><input type="range" id="bi-n" min="1" max="12" value="${n}"></div>
+      <div class="bi-stats"><div><small>❤️ Máu</small><b>${hp.toLocaleString('vi-VN')}</b></div><div><small>⚔️ Đánh thường</small><b>${dmg(T.melee.dmg)}</b></div><div><small>👟 Tốc độ</small><b>${T.speed.toFixed(1)}</b></div><div><small>📏 Tầm đánh</small><b>${T.melee.range} m</b></div></div>`;
+    const traits = effText(T.eff || {}); if (T.heal) traits.push('💚 đánh trúng hồi ' + (T.heal * 100).toLocaleString('vi-VN') + '% máu');
+    h += `<div class="bi-sk"><b>👊 ${esc(I.melee)}</b><em>${dmg(T.melee.dmg)} sát thương${traits.length ? ' · ' + traits.join(' · ') : ''}</em></div>`;
+    for (const K of T.skills) {
+      const key = K.id || K.k, tx = I.skills[key] || [key, ''], tags = [];
+      if (K.ult) tags.push(`mất ${Math.round((K.pct || ult.pct) * 100)}% máu tối đa`, `lần đầu sau ${ult.first / 1000}s`, `hồi chiêu ${ult.cd / 1000}s`);
+      else { if (K.dmg) tags.push(dmg(K.dmg) + ' sát thương'); tags.push('hồi chiêu ' + (K.cd / 1000).toLocaleString('vi-VN') + 's'); }
+      tags.push(...effText({ freeze: K.freeze, stun: K.stun }));
+      h += `<div class="bi-sk ${K.ult ? 'ult' : ''}"><b>${K.ult ? '💥 TUYỆT KỸ: ' + esc(K.ult) : '✨ ' + esc(tx[0])}</b><span>${esc(tx[1])}</span><em>${tags.join(' · ')}</em></div>`;
+    }
+    h += `<div class="sub">Dưới 40% máu boss <b>nổi giận</b>: nhanh hơn và ra chiêu dồn dập hơn.</div>`;
+  } else h += '<div class="sub">Đang chờ kết nối server để lấy chỉ số…</div>';
+  h += `<div class="bi-sk"><b>💡 Mẹo</b><span>${esc(I.tip)}</span></div><div class="bi-sk drop"><b>🎁 Hạ boss nhận: ${weaponIcon(w.key)} ${esc(w.name)}</b><span>${esc(w.desc || '')}</span></div>`;
+  $('bi-body').innerHTML = h;
+  const sl = $('bi-n'); if (sl) sl.oninput = () => { bossView.n = +sl.value; const top = $('bi-body').scrollTop; renderBossInfo(); $('bi-body').scrollTop = top; $('bi-n').focus(); };
+}
+// mô hình 3D của boss trong bảng thông tin (renderer riêng, tạo khi mở lần đầu)
+function showBoss(k) {
+  bossView.key = k; renderBossInfo(); $('bi-body').scrollTop = 0;
+  const v = bossView;
+  if (!v.r) {
+    v.r = new THREE.WebGLRenderer({ canvas: $('bi-canvas'), antialias: true, alpha: true });
+    v.r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    v.scene = new THREE.Scene(); v.cam = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+    v.scene.add(new THREE.HemisphereLight('#ffffff', '#8a7aa8', 0.65 * Math.PI));
+    const d = new THREE.DirectionalLight('#fff4e0', 0.85 * Math.PI); d.position.set(3, 6, 5); v.scene.add(d);
+  }
+  if (v.f) v.scene.remove(v.f.group);
+  let f;
+  if (k === 'firedragon' || k === 'icedragon') f = new Dragon(k === 'icedragon' ? 'ice' : 'fire');
+  else { f = new Fighter(k === 'warrior' ? WARRIOR_PROFILE : k === 'wukong' ? WUKONG_PROFILE : k === 'thuan' ? THUAN_PROFILE : BOSS_PROFILE); decorateBoss(f, k); }
+  if (f.aura) f.aura.visible = false;
+  f.update(0.05, { speed: 0, grounded: true });
+  v.f = f; v.scene.add(f.group); v.yaw = 0.35;
+  f.group.updateMatrixWorld(true);
+  v.box = new THREE.Box3();
+  f.group.traverse((o) => { if (o.isMesh && o.visible && o !== f.aura && o !== f.ring) v.box.expandByObject(o); });
+  v.face = false; $('bi-zoom').style.display = f instanceof Dragon ? 'none' : 'block'; $('bi-zoom').textContent = '🔍 Cận mặt';
+}
+function openBoss(k, n) { bossView.open = true; bossView.n = Math.max(1, Math.min(12, n || 4)); $('bossinfo').style.display = 'flex'; showBoss(k); }
+function closeBoss() { bossView.open = false; $('bossinfo').style.display = 'none'; }
+function renderBossView(dt) {
+  const v = bossView, c = $('bi-canvas'), w = c.clientWidth, h = c.clientHeight;
+  if (!v.f || !w || !h) return;
+  if (c.width !== Math.floor(w * v.r.getPixelRatio()) || c.height !== Math.floor(h * v.r.getPixelRatio())) { v.r.setSize(w, h, false); v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); }
+  if (!v.drag) v.yaw += dt * (v.face ? 0 : 0.5);
+  v.f.group.rotation.y = v.yaw; v.f.update(dt, { speed: 0, grounded: true });
+  const s = v.box.getSize(tmpV), H = s.y, tan = Math.tan((v.cam.fov * Math.PI) / 360);
+  if (v.face) { // soi cận mặt
+    v.f.group.updateMatrixWorld(true); const p = v.f.headC.getWorldPosition(new THREE.Vector3()), r = 0.3 * v.f.group.scale.y;
+    const dist = (r * 1.7) / tan / Math.min(1, v.cam.aspect); v.cam.position.set(0, p.y, p.z + dist); v.cam.lookAt(0, p.y - r * 0.1, p.z);
+  } else {
+    const wide = Math.max(s.x, s.z), dist = Math.max(H * 0.58 / tan, (wide * 0.56) / (tan * v.cam.aspect)) + wide * 0.45;
+    v.cam.position.set(0, v.box.min.y + H * 0.58, dist); v.cam.lookAt(0, v.box.min.y + H * 0.48, 0);
+  }
+  v.r.render(v.scene, v.cam);
+}
+function wireBoss() {
+  $('bi-close').onclick = closeBoss;
+  $('bossinfo').onclick = (e) => { if (e.target === $('bossinfo')) closeBoss(); };
+  $('lb-boss').onclick = () => { if (room) openBoss(S.BOSS_BY_MAP[room.map], room.players.length); };
+  $('bi-zoom').onclick = () => { bossView.face = !bossView.face; bossView.yaw = 0; $('bi-zoom').textContent = bossView.face ? '↩ Toàn thân' : '🔍 Cận mặt'; };
+  const c = $('bi-canvas');
+  c.addEventListener('pointerdown', (e) => { bossView.drag = true; bossView.lx = e.clientX; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', (e) => { if (bossView.drag) { bossView.yaw += (e.clientX - bossView.lx) * 0.012; bossView.lx = e.clientX; } });
+  for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => { bossView.drag = false; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' && bossView.open) closeBoss(); });
 }
 function bar(label, val, max, cls, txt) { return `<div class="st"><span>${label}</span><div class="bar ${cls || ''}"><i style="width:${Math.min(100, (val / max) * 100)}%"></i></div><b>${txt !== undefined ? txt : val}</b></div>`; }
 function renderStats() {
@@ -279,8 +376,12 @@ function renderLobby() {
   $('lb-wait').style.display = host ? 'none' : 'block';
   $('btn-start').disabled = r.players.length < 2;
 }
+function showMenu(on) {
+  document.body.classList.toggle('nomenu', !on);
+  $('menubtn').textContent = on ? '✕ Ẩn menu' : '☰ Hiện menu';
+}
 function setScreen(s) {
-  screen = s;
+  screen = s; showMenu(true); closeBoss();
   $('menu').style.display = s === 'menu' ? 'block' : 'none';
   $('lobby').style.display = s === 'lobby' ? 'flex' : 'none';
   $('hud').style.display = s === 'game' ? 'block' : 'none';
@@ -317,10 +418,12 @@ function wireMenu() {
   $('lb-max').onchange = (e) => send({ t: 'cfg', max: +e.target.value });
   $('btn-resume').onclick = () => { if (touch.on) $('pause').style.display = 'none'; else canvas.requestPointerLock(); };
   $('btn-quit').onclick = () => send({ t: 'leave' });
-  // xoay nhân vật bằng chuột ở menu
-  canvas.addEventListener('mousedown', (e) => { if (screen !== 'game') { pvState.drag = true; pvState.lx = e.clientX; } });
-  addEventListener('mouseup', () => { pvState.drag = false; });
-  addEventListener('mousemove', (e) => { if (pvState.drag) { pvState.yaw += (e.clientX - pvState.lx) * 0.01; pvState.lx = e.clientX; } });
+  $('menubtn').onclick = () => showMenu(document.body.classList.contains('nomenu'));
+  // xoay nhân vật bằng chuột / vuốt ở menu
+  canvas.addEventListener('pointerdown', (e) => { if (screen !== 'game') { pvState.drag = true; pvState.lx = e.clientX; } });
+  addEventListener('pointerup', () => { pvState.drag = false; });
+  addEventListener('pointercancel', () => { pvState.drag = false; });
+  addEventListener('pointermove', (e) => { if (pvState.drag) { pvState.yaw += (e.clientX - pvState.lx) * 0.01; pvState.lx = e.clientX; } });
 }
 
 /* ============================================================ GAME */
@@ -1510,6 +1613,7 @@ function updateHud() {
     el.classList.toggle('ready', !!K && cd <= 0);
     el.lastChild.style.height = (K ? Math.min(100, (cd / K.cd) * 100) : 0) + '%';
     el.querySelector('em').textContent = K && cd > 0 ? Math.ceil(cd) : ''; }
+  updateTeam();
   // trạng thái hiệu ứng
   const bf = [];
   if (L.buffT > 0) bf.push(((SPS[g.me.profile.outfit] || {}).label || '💪 Biến hình') + ' ' + L.buffT.toFixed(1) + 's');
@@ -1524,6 +1628,26 @@ function updateHud() {
   if (view.fp) bf.push('👁 Góc nhìn thứ nhất (O)');
   $('buffs').textContent = bf.join('  ·  ');
   $('invisfx').style.opacity = L.invisT > 0 ? 1 : 0;
+}
+
+// bảng máu đồng đội (chỉ có ở chế độ đội)
+function updateTeam() {
+  const g = game, box = $('team'), mates = [...g.players.values()].filter(isAlly);
+  box.style.display = mates.length ? 'flex' : 'none';
+  const key = mates.map((p) => p.id).join(',');
+  if (box.dataset.k !== key) {
+    box.dataset.k = key;
+    box.innerHTML = mates.map((p) => `<div class="tm" style="--c:${teamColor(p.team)}"><div><span>${esc(p.name)}</span><b></b></div><div class="hb"><i></i></div></div>`).join('');
+  }
+  mates.forEach((p, i) => {
+    const el = box.children[i], mh = p.mh || C.HP, hp = p.alive ? Math.max(0, Math.round(p.hp)) : 0;
+    const txt = p.alive ? hp + '/' + mh : '💀';
+    const b = el.firstChild.lastChild;
+    if (b.textContent !== txt) b.textContent = txt;
+    el.lastChild.firstChild.style.width = Math.min(100, (hp / mh) * 100) + '%';
+    el.classList.toggle('low', p.alive && hp / mh < 0.3);
+    el.classList.toggle('dead', !p.alive);
+  });
 }
 
 // nháy sáng 1 ô HUD (thay cho thông báo khi nhặt đồ)
@@ -1671,11 +1795,12 @@ function frame(now) {
     if (pFighter) pFighter.update(dt, { speed: pvState.run ? 1 : 0, grounded: true, blocking: pvState.block });
     pRing.material.color.setHSL((now / 6000) % 1, 0.8, 0.65);
     renderer.render(pScene, pCam);
+    if (bossView.open) renderBossView(dt);
   }
 }
 
 /* ============================================================ Khởi động */
-buildMenu(); wireMenu(); renderStats(); rebuildPreview(); onResize(); setNet(); renderRooms();
+buildMenu(); wireMenu(); wireBoss(); renderStats(); rebuildPreview(); onResize(); setNet(); renderRooms();
 setScreen('menu');
 connect();
 requestAnimationFrame(frame);

@@ -44,6 +44,21 @@
     wukong:     { name: 'Tôn Ngộ Không',        icon: '🐒', color: '#ffb030', drop: 'ruyi' },
     thuan:      { name: 'Anh Thuận',            icon: '👔', color: '#ff3a4a', drop: 'bosslaptop' },
   };
+  // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
+  const BOSS_INFO = {
+    demon: { desc: 'Quỷ khổng lồ cầm búa. Đòn đánh gây chảy máu và hút máu.', tip: 'Nhảy hoặc chạy ra khỏi vòng đỏ khi nó giơ búa.', melee: 'Đập búa quỷ',
+      skills: { ult: ['', 'Chấn động quanh người trong vùng rất rộng.'], slam: ['Địa chấn', 'Đập đất, hất văng người ở gần.'], meteor: ['Mưa thiên thạch', 'Thiên thạch rơi xuống các vòng cảnh báo.'], charge: ['Húc thẳng', 'Lao tới mục tiêu ở xa.'] } },
+    firedragon: { desc: 'Rồng khổng lồ biết bay, phun lửa. Đòn đánh gây bỏng và giảm tấn công.', tip: 'Đứng sau lưng khi rồng phun lửa.', melee: 'Cắn',
+      skills: { ult: ['', 'Mưa cầu lửa phủ khắp khu vực.'], breath: ['Phun lửa', 'Thổi lửa hình nón phía trước.'], dive: ['Bổ nhào', 'Bay lên rồi lao xuống chỗ mục tiêu.'], meteor: ['Cầu lửa', 'Gọi cầu lửa rơi quanh người chơi.'] } },
+    icedragon: { desc: 'Rồng băng giá. Mọi đòn đều làm chậm, một số đòn đóng băng.', tip: 'Đừng đứng gần: vòng băng giá phải nhảy mới né được.', melee: 'Cắn băng',
+      skills: { ult: ['', 'Đóng băng vùng rất rộng quanh rồng.'], breath: ['Hơi thở băng', 'Thổi băng hình nón, đóng băng người trúng.'], slam: ['Vòng băng giá', 'Sóng băng quanh thân.'], meteor: ['Mưa băng nhọn', 'Băng nhọn rơi từ trên trời.'] } },
+    warrior: { desc: 'Chiến binh tóc vàng cực nhanh. Đòn đánh giảm tấn công và tốc chạy.', tip: 'Khi nó biến mất, quay lại phía sau và giơ khiên.', melee: 'Liên hoàn quyền',
+      skills: { ult: ['', 'Chùm chưởng khổng lồ bắn thẳng, rất dài.'], beam: ['Chưởng năng lượng', 'Bắn một tia thẳng.'], blink: ['Dịch chuyển', 'Hiện ra sau lưng rồi đấm.'], kiblast: ['Loạt khí đạn', 'Bắn liên tiếp nhiều quả cầu.'] } },
+    wukong: { desc: 'Mỹ Hầu Vương với gậy như ý quét rộng. Làm chậm và tự hồi máu.', tip: 'Dọn phân thân trước, tránh bị vây.', melee: 'Gậy như ý',
+      skills: { ult: ['', 'Gậy khổng lồ giáng xuống nhiều điểm.'], clones: ['Phân thân', 'Gọi các bản sao đi đánh người chơi.'], slam: ['Quét vòng', 'Quét gậy quanh người.'], charge: ['Cân đẩu vân', 'Cưỡi mây lao tới.'] } },
+    thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa.', melee: 'Quật laptop',
+      skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
+  };
   const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan' };
 
   // Chế độ chơi + đội
@@ -525,5 +540,5 @@
     };
   }
 
-  return { SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

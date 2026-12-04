@@ -1,16 +1,16 @@
 // Trang phục cosplay: màu cơ bản (spec) và chi tiết gắn thêm (dress).
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
-import { M, G, put } from './gfx.js';
+import { M, G, put, headGeo } from './gfx.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
 // bộ công cụ gắn chi tiết: toạ độ như character.js (mặt trước là +Z)
 function kit(c) {
-  const { tp, body, hh, f, br } = c, fighter = c.fighter;
+  const { tp, body, hh, f, br, shape } = c, fighter = c.fighter;
   const sx = f ? 0.235 : 0.285;
   const k = {
-    sx, fighter, tp, body, hh, f, br, R: fighter.R, L: fighter.L, LR: fighter.LR, LL: fighter.LL,
+    sx, fighter, shape, tp, body, hh, f, br, R: fighter.R, L: fighter.L, LR: fighter.LR, LL: fighter.LL,
     box: (par, w, h, d, col, x, y, z, rx = 0, ry = 0, rz = 0, o = false) => put(par, M(G.box(w, h, d), col, { outline: o }), x, y, z, rx, ry, rz),
     sph: (par, r, col, x, y, z, o = true) => put(par, M(G.sph(r, 12, 9), col, { outline: o }), x, y, z),
     cone: (par, r, h, col, x, y, z, rx = 0, ry = 0, rz = 0, seg = 8) => put(par, M(G.cone(r, h, seg), col, { outline: true, ot: 1.1 }), x, y, z, rx, ry, rz),
@@ -22,7 +22,7 @@ function kit(c) {
     wrist: (col, y = -0.22, h = 0.12) => { for (const a of [fighter.L, fighter.R]) put(a.el, M(G.cyl(0.066, 0.062, h, 12), col, { outline: true }), 0, y, 0); },
     sleeve: (col, r = 0.092) => { for (const a of [fighter.L, fighter.R]) put(a.el, M(G.cyl(0.062, r, 0.22, 12), col, { outline: true }), 0, -0.13, 0); },
     pads: (col, r = 0.11) => { for (const s of [-1, 1]) put(tp, M(G.sph(r, 12, 9), col, { outline: true }), s * sx, 0.58, 0).scale.set(1.15, 0.75, 1); },
-    headband: (cloth, plate, tilt = 0) => { put(hh, M(G.tor(0.272, 0.034, 28), cloth, { outline: true, ot: 1.2 }), 0, 0.13, 0, Math.PI / 2, tilt, 0); if (plate) k.box(hh, 0.17, 0.08, 0.025, STEEL, 0, 0.13, 0.278, 0, 0, tilt, true); },
+    headband: (cloth, plate, tilt = 0) => { put(hh, M(G.tor(0.272, 0.034, 28), cloth, { outline: true, ot: 1.2 }), 0, 0.13, 0, Math.PI / 2, tilt, 0).scale.x = 0.955; if (plate) k.box(hh, 0.17, 0.08, 0.025, STEEL, 0, 0.13, 0.278, 0, 0, tilt, true); },
     katana: (grip, sheath, x = 0.21, y = 0.02, rx = -1.0) => { const g = new THREE.Group(); put(body, g, x, y, -0.02, rx, 0, 0.1); k.box(g, 0.035, 0.74, 0.05, sheath, 0, -0.3, 0, 0, 0, 0, true); k.cyl(g, 0.05, 0.05, 0.025, GOLD, 0, 0.08, 0); k.cyl(g, 0.024, 0.024, 0.24, grip, 0, 0.21, 0); },
     gear: () => { for (const s of [-1, 1]) { k.box(body, 0.07, 0.16, 0.42, '#8a929e', s * (br + 0.075), -0.14, -0.06, 0.18, 0, 0, true); k.cyl(body, 0.04, 0.04, 0.2, IRON, s * (br + 0.075), -0.02, -0.12, Math.PI / 2); } },
     haori: (col) => { for (const s of [-1, 1]) k.box(tp, 0.12, 0.62, 0.035, col, s * 0.13, 0.28, 0.128, 0, 0, s * 0.05, true); k.box(tp, 0.42, 0.64, 0.035, col, 0, 0.28, -0.138, 0, 0, 0, true); for (const s of [-1, 1]) k.box(body, 0.13, 0.42, 0.035, col, s * 0.14, -0.22, 0.118, 0, 0, s * 0.08, true); k.box(body, 0.42, 0.44, 0.035, col, 0, -0.22, -0.135, 0.08, 0, 0, true); k.sleeve(col); },
@@ -33,100 +33,146 @@ function kit(c) {
 
 const base = (top, pants, shoe, o = {}) => Object.assign({ top, sleeve: top, sleeveShort: false, pants, leg: pants, shin: null, shoe, skirt: null }, o);
 
-// vẽ khuôn mặt riêng lên canvas 256x256 (mỗi mặt chỉ vẽ một lần); zoom: nét mặt to hơn cho dễ nhận ra từ xa
+// Khuôn mặt vẽ riêng (theo tỉ lệ đo từ ảnh mẫu). Canvas 256x307, phủ xuống tận cằm.
+// toạ độ: trục giữa x = 128; ngang mắt y ≈ 124; chóp mũi y ≈ 185; miệng y ≈ 228
 const faceTex = {};
-function paintFace(key, zoom, draw) {
+function paintFace(key, draw) {
   if (faceTex[key]) return faceTex[key];
-  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 307;
   const g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
-  g.translate(128, 150); g.scale(zoom, zoom); g.translate(-128, -150);
-  const path = (pts, fill) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const path = (pts, fill) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : q.length === 6 ? g.bezierCurveTo(...q) : g.lineTo(...q); g.closePath(); g.fillStyle = fill; g.fill(); };
   const line = (col, w, a, q) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...q); g.stroke(); };
-  draw(g, path, line);
+  // vùng sáng / tối mờ dần (tạo khối cho mặt)
+  const soft = (x, y, rx, ry, rgb, a) => { g.save(); g.translate(x, y); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 1, 0, 0, rx); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); };
+  // lông mày: mảng màu + các sợi lông
+  let n = 7; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const brow = (s, a, q, w0, w1, rgb, alpha) => {
+    const at = (t) => [128 + s * ((1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * q[0] + t * t * q[2]), (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * q[1] + t * t * q[3]];
+    const top = [], bot = [];
+    for (let i = 0; i <= 14; i++) { const t = i / 14, p = at(t), w = (w0 + (w1 - w0) * t) / 2; top.push([p[0], p[1] - w]); bot.unshift([p[0], p[1] + w]); }
+    path(top.concat(bot), `rgba(${rgb},${alpha * 0.72})`);
+    for (let i = 0; i < 110; i++) { const t = rnd(), p = at(t), w = w0 + (w1 - w0) * t, y = p[1] + (rnd() - 0.5) * w * 1.25; line(`rgba(${rgb},${alpha})`, 1.1, [p[0], y + 1.5], [p[0] + s * 3, y - 1, p[0] + s * 6.5, y - 2 + t * 3]); }
+  };
+  // mắt: d = khoảng cách tới trục giữa, hw = nửa bề ngang, up/dn = độ mở mí trên/dưới, tilt = đuôi mắt xếch lên
+  const eye = (s, d, y, hw, up, dn, tilt, iris) => {
+    const X = (v) => 128 + s * (d + v);
+    const shapeEye = () => { g.beginPath(); g.moveTo(X(-hw), y + 2); g.bezierCurveTo(X(-hw * 0.5), y - up * 1.25, X(hw * 0.45), y - up * 1.3, X(hw), y - tilt); g.bezierCurveTo(X(hw * 0.5), y + dn * 1.2, X(-hw * 0.45), y + dn * 1.35, X(-hw), y + 2); g.closePath(); };
+    g.save(); shapeEye(); g.fillStyle = '#e6dcd7'; g.fill(); g.clip();
+    const r = (up + dn) * 0.64;
+    g.fillStyle = iris; g.beginPath(); g.arc(X(0), y - 0.5, r, 0, 7); g.fill();
+    g.fillStyle = '#0b0606'; g.beginPath(); g.arc(X(0), y - 0.5, r * 0.56, 0, 7); g.fill();
+    const sh = g.createLinearGradient(0, y - up, 0, y + 1); sh.addColorStop(0, 'rgba(45,22,18,0.65)'); sh.addColorStop(1, 'rgba(45,22,18,0)'); g.fillStyle = sh; g.fillRect(X(0) - hw - 4, y - up - 4, hw * 2 + 8, up + 5);
+    g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.arc(X(0) - 3, y - 2.5, 2, 0, 7); g.fill();
+    g.restore();
+    g.strokeStyle = '#21120f'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(X(-hw), y + 2); g.bezierCurveTo(X(-hw * 0.5), y - up * 1.25, X(hw * 0.45), y - up * 1.3, X(hw + 2), y - tilt - 0.5); g.stroke();
+    g.strokeStyle = 'rgba(105,60,50,0.6)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X(hw), y - tilt); g.bezierCurveTo(X(hw * 0.5), y + dn * 1.2, X(-hw * 0.45), y + dn * 1.35, X(-hw), y + 2); g.stroke();
+  };
+  const dots = (num, x, y, w, h, rgb, a) => { g.fillStyle = `rgba(${rgb},${a})`; for (let i = 0; i < num; i++) g.fillRect(x + rnd() * w, y + rnd() * h, 1.2, 1.5); };
+  g.translate(128, 124); g.scale(1.14, 1.06); g.translate(-128, -124); // nét mặt rộng vừa khuôn đầu
+  draw({ g, path, line, soft, brow, eye, dots, rnd });
   const t = faceTex[key] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 function addFace(k, tex) {
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.2735, 28, 20, Math.PI / 2 - 0.85, 1.7, Math.PI / 2 - 0.75, 1.5),
+  const face = new THREE.Mesh(headGeo(k.shape, 0.2738, 40, 34, Math.PI / 2 - 0.85, 1.7, Math.PI / 2 - 0.75, 1.8),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; k.hh.add(face);
 }
-// "Anh Huế": lông mày rậm hơi xếch, mũi to, môi dày, ria lún phún
-const hueFace = () => paintFace('hue', 1.13, (g, path, line) => {
+// mũi nổi 3D: sống mũi, chóp, hai cánh mũi và lỗ mũi. y: ngang cánh mũi, w: nửa bề ngang
+function nose3d(k, skin, y, w, r, z = 0.262) {
+  const hh = k.hh, S = (rad, x, py, pz) => put(hh, M(G.sph(rad, 12, 9), skin, { cast: false, soft: true }), x, py, pz);
+  put(hh, M(G.cap(r * 0.5, 0.062), skin, { cast: false, soft: true }), 0, y + 0.048, z - 0.006, -0.2);
+  S(r, 0, y + 0.007, z + 0.002).scale.set(1, 0.85, 0.95);
   for (const s of [-1, 1]) {
-    const X = (d) => 128 + s * d;
-    // lông mày rậm, đuôi hơi xếch
-    path([[X(17), 108], [X(40), 95, X(66), 97], [X(82), 105], [X(62), 106, X(40), 108], [X(28), 112, X(18), 117]], '#1b1413');
-    // mắt
-    path([[X(25), 130], [X(45), 114, X(70), 125], [X(50), 142, X(25), 130]], '#f1e9e4');
-    g.save(); g.clip(); g.fillStyle = '#35201a'; g.beginPath(); g.arc(X(46), 128, 9.5, 0, 7); g.fill(); g.fillStyle = '#0d0908'; g.beginPath(); g.arc(X(46), 128, 5, 0, 7); g.fill(); g.restore();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(46) - 3, 125, 2.2, 0, 7); g.fill();
-    line('#1d1210', 4.5, [X(24), 130], [X(45), 113, X(72), 124]);
-    line('rgba(95,52,40,0.55)', 2, [X(28), 120], [X(46), 108, X(68), 117]);
-    line('rgba(95,52,40,0.4)', 2, [X(29), 139], [X(46), 146, X(64), 137]);
-    // sống mũi, cánh mũi, lỗ mũi
-    line('rgba(110,62,46,0.3)', 3, [X(11), 124], [X(8), 148, X(12), 162]);
-    line('rgba(105,55,42,0.75)', 3.5, [X(17), 163], [X(27), 174, X(15), 180]);
-    g.fillStyle = 'rgba(75,35,28,0.8)'; g.beginPath(); g.ellipse(X(9), 180, 5, 2.6, s * 0.25, 0, 7); g.fill();
+    S(r * 0.7, s * w, y, z - 0.01).scale.set(1, 0.82, 0.9);
+    k.sph(hh, r * 0.3, '#5a2c22', s * w * 0.62, y - r * 0.6, z + 0.003, false).scale.set(1.35, 0.5, 0.8);
   }
-  line('rgba(105,55,42,0.55)', 2.5, [119, 180], [128, 186, 137, 180]);
-  // môi dày
-  path([[100, 203], [112, 192, 123, 195], [128, 198], [133, 195], [144, 192, 156, 203], [128, 206, 100, 203]], '#9c5552');
-  path([[101, 204], [128, 207, 155, 204], [146, 220, 128, 219], [110, 220, 101, 204]], '#b56a63');
-  line('#5e2c2c', 2.8, [99, 203], [128, 207, 157, 204]);
-  // ria mép và râu cằm lún phún
-  let n = 7; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  g.fillStyle = 'rgba(40,26,22,0.5)';
-  for (let i = 0; i < 90; i++) { const s = i % 2 ? 1 : -1, d = 5 + rnd() * 24; g.fillRect(128 + s * d, 186 + rnd() * 6 + d * 0.22, 1.4, 2); }
-  g.fillStyle = 'rgba(40,26,22,0.28)';
-  for (let i = 0; i < 80; i++) g.fillRect(105 + rnd() * 46, 227 + rnd() * 16, 1.4, 1.8);
+}
+// tai người: vành và lõm tai
+function ears(k, skin, inner, x, size, flare = 0) {
+  for (const s of [-1, 1]) {
+    const e = new THREE.Group(); put(k.hh, e, s * x, -0.016, -0.012, 0, s * flare, -s * 0.08);
+    put(e, M(G.sph(0.052 * size, 12, 9), skin, { outline: true, soft: true }), 0, 0, 0).scale.set(0.45, 1.3, 0.95);
+    k.sph(e, 0.028 * size, inner, s * 0.019 * size, -0.002, 0.006, false).scale.set(0.35, 1.35, 0.85);
+    k.sph(e, 0.013 * size, skin, s * 0.021 * size, -0.018 * size, 0.018 * size, false);
+  }
+}
+
+// "Anh Huế": mặt trái xoan hơi vuông, lông mày rậm ngang, mắt một mí sắc, mũi to, môi dày, ria lún phún
+const hueFace = () => paintFace('hue', ({ g, path, line, soft, brow, eye, dots }) => {
+  soft(128, 62, 62, 34, '255,214,188', 0.34); soft(128, 150, 13, 42, '255,214,188', 0.3);
+  for (const s of [-1, 1]) {
+    soft(128 + s * 58, 168, 30, 22, '190,85,70', 0.2); soft(128 + s * 78, 215, 30, 52, '90,45,35', 0.22);
+    soft(128 + s * 45, 114, 30, 18, '95,50,40', 0.3);
+    brow(s, [17, 105], [46, 88, 84, 99], 12.5, 4, '22,15,14', 0.95);
+    eye(s, 49, 125, 22, 9, 6.5, 5, '#331c14');
+    line('rgba(100,55,42,0.55)', 1.7, [128 + s * 28, 118], [128 + s * 50, 105, 128 + s * 73, 113]);
+    line('rgba(100,55,42,0.35)', 2, [128 + s * 29, 136], [128 + s * 49, 144, 128 + s * 68, 133]);
+    line('rgba(110,60,45,0.32)', 4, [128 + s * 13, 118], [128 + s * 9, 148, 128 + s * 15, 172]);
+    line('rgba(105,52,40,0.65)', 2.8, [128 + s * 27, 176], [128 + s * 35, 188, 128 + s * 24, 193]);
+    line('rgba(105,55,42,0.22)', 2.5, [128 + s * 34, 188], [128 + s * 45, 204, 128 + s * 43, 220]);
+  }
+  soft(128, 197, 22, 7, '95,45,35', 0.35);
+  line('rgba(120,65,50,0.35)', 2, [123, 200], [123, 208, 120, 217]); line('rgba(120,65,50,0.35)', 2, [133, 200], [133, 208, 136, 217]);
+  path([[92, 229], [104, 224, 114, 216, 122, 219], [128, 223], [134, 219], [142, 216, 152, 224, 164, 229], [128, 231, 92, 229]], '#9a5653');
+  path([[95, 230], [128, 233, 161, 230], [152, 248, 128, 248], [104, 248, 95, 230]], '#b56b65');
+  soft(122, 238, 15, 6, '255,205,195', 0.5);
+  line('#582a2a', 2.6, [92, 229], [128, 233, 164, 229]);
+  soft(128, 254, 28, 7, '80,40,32', 0.34); soft(128, 274, 30, 14, '255,212,188', 0.24);
+  dots(70, 96, 205, 28, 11, '40,28,24', 0.5); dots(70, 132, 205, 28, 11, '40,28,24', 0.5);
+  dots(70, 108, 262, 40, 20, '40,28,24', 0.3);
+  g.fillStyle = 'rgba(130,60,50,0.45)'; for (const [x, y] of [[184, 152], [191, 167], [72, 180]]) { g.beginPath(); g.arc(x, y, 1.8, 0, 7); g.fill(); }
 });
 function hueHead(k, skin) {
   const hh = k.hh, HAIR = '#17141a';
   addFace(k, hueFace());
-  k.sph(hh, 0.03, skin, 0, -0.062, 0.256, false).scale.set(1.3, 0.9, 0.75);
-  for (const s of [-1, 1]) { k.sph(hh, 0.062, skin, s * 0.278, -0.015, -0.005).scale.set(0.55, 1.2, 0.95); k.sph(hh, 0.03, '#a86e58', s * 0.31, -0.015, 0.008, false).scale.set(0.3, 1.2, 0.85); }
-  const cap = (col, r, ps, pl, th, rx = 0, o = true) => put(hh, M(new THREE.SphereGeometry(r, 28, 14, ps, pl, 0, th), col, { outline: o, ot: 1.03 }), 0, 0, 0, rx);
+  nose3d(k, skin, -0.094, 0.033, 0.029);
+  ears(k, skin, '#a86e58', 0.256, 1.12, 0.12);
+  const cap = (col, r, ps, pl, th, rx = 0, o = true) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), col, { outline: o, ot: 1.03 }), 0, 0, 0, rx);
   // tóc: mai cạo mờ chuyển dần từ đen sang màu da, phần trên cắt ngắn
   const mix = new THREE.Color();
   for (let i = 0; i < 7; i++) cap('#' + mix.set('#a8786a').lerp(new THREE.Color(HAIR), i / 7).getHexString(), 0.2745 + i * 0.0011, Math.PI - 0.3 + i * 0.01, Math.PI + 0.6 - i * 0.02, 1.72 - i * 0.095, 0, false);
   cap(HAIR, 0.283, Math.PI - 0.24, Math.PI + 0.48, 1.08);
   cap(HAIR, 0.291, 0, Math.PI * 2, 0.9, -0.08);
-  k.sph(hh, 0.2, HAIR, 0, 0.17, 0.0).scale.set(1.12, 0.72, 1.14);
+  k.sph(hh, 0.2, HAIR, 0, 0.18, -0.005).scale.set(1.08, 0.74, 1.12);
+  k.sph(hh, 0.1, HAIR, 0.045, 0.268, 0.11).scale.set(1.35, 0.62, 1); // mái vuốt phồng lệch một bên
   // tóc mái ngắn dựng nhẹ, chải về trước
-  for (let i = 0; i < 9; i++) { const t = (i - 4) / 4; k.cone(hh, 0.042, 0.1 - Math.abs(t) * 0.025, HAIR, t * 0.17, 0.238 - t * t * 0.04, 0.17 - t * t * 0.07, 1.15, 0, -t * 0.6, 5); }
+  for (let i = 0; i < 9; i++) { const t = (i - 4) / 4; k.cone(hh, 0.036, 0.095 - Math.abs(t) * 0.025, HAIR, t * 0.165, 0.245 - t * t * 0.05, 0.168 - t * t * 0.07, 0.75, 0, -t * 0.55 - 0.18, 5); }
   for (let i = 0; i < 14; i++) { const x = ((i % 5) - 2) * 0.072 + (i > 9 ? 0.036 : 0), z = 0.09 - Math.floor(i / 5) * 0.085; k.cone(hh, 0.048, 0.1, HAIR, x, 0.305 - x * x * 1.5 - z * z * 0.8, z, 0.55, 0, -x * 2, 5); }
 }
 
-// "Anh Quốc": mắt hẹp, lông mày nhạt, mũi tròn, cười mỉm, má phúng phính, nốt ruồi bên má trái
-const quocFace = () => paintFace('quoc', 1.1, (g, path, line) => {
+// "Anh Quốc": mặt tròn đầy, mắt hẹp cười, lông mày thưa, mũi tròn, môi hồng cười mỉm, nốt ruồi má trái
+const quocFace = () => paintFace('quoc', ({ g, path, line, soft, brow, eye }) => {
+  soft(128, 70, 66, 28, '255,220,200', 0.3); soft(128, 160, 15, 36, '255,222,205', 0.36); soft(128, 268, 28, 12, '255,218,200', 0.28);
   for (const s of [-1, 1]) {
-    const X = (d) => 128 + s * d;
-    const blush = g.createRadialGradient(X(60), 163, 2, X(60), 163, 30); blush.addColorStop(0, 'rgba(225,95,90,0.34)'); blush.addColorStop(1, 'rgba(225,95,90,0)');
-    g.fillStyle = blush; g.beginPath(); g.arc(X(60), 163, 30, 0, 7); g.fill();
-    line('rgba(40,28,26,0.62)', 4.5, [X(21), 107], [X(45), 99, X(73), 106]); // lông mày
-    path([[X(24), 130], [X(45), 117, X(72), 126], [X(50), 138, X(24), 130]], '#f0e4dd'); // mắt hẹp
-    g.save(); g.clip(); g.fillStyle = '#2a1915'; g.beginPath(); g.arc(X(46), 128, 8.5, 0, 7); g.fill(); g.restore();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(46) - 3, 126, 1.9, 0, 7); g.fill();
-    line('#241512', 4, [X(23), 130], [X(45), 116, X(74), 125]);
-    line('rgba(150,85,72,0.45)', 2, [X(26), 138], [X(47), 147, X(68), 135]); // bọng mắt
-    line('rgba(135,70,56,0.8)', 3.5, [X(17), 166], [X(29), 180, X(15), 185]); // cánh mũi
-    g.fillStyle = 'rgba(80,36,30,0.85)'; g.beginPath(); g.ellipse(X(10), 182, 5.5, 3.6, s * 0.3, 0, 7); g.fill();
-    line('rgba(150,80,66,0.55)', 2.5, [X(36), 196], [X(41), 203, X(37), 210]); // má lúm khi cười
+    soft(128 + s * 62, 170, 40, 32, '232,92,86', 0.34); soft(128 + s * 66, 162, 20, 15, '255,222,208', 0.3);
+    soft(128 + s * 88, 205, 24, 62, '125,60,50', 0.18);
+    brow(s, [22, 101], [47, 93, 80, 102], 7, 3.5, '48,32,28', 0.62);
+    soft(128 + s * 52, 115, 30, 11, '170,90,75', 0.24);
+    eye(s, 52, 126, 23, 6.5, 4.5, 3, '#2c1a13');
+    line('rgba(135,75,62,0.45)', 1.6, [128 + s * 30, 119], [128 + s * 52, 111, 128 + s * 76, 118]);
+    soft(128 + s * 52, 138, 22, 6, '255,215,200', 0.45);
+    line('rgba(145,80,68,0.45)', 1.8, [128 + s * 31, 139], [128 + s * 52, 148, 128 + s * 73, 134]);
+    line('rgba(135,70,56,0.2)', 4, [128 + s * 14, 130], [128 + s * 11, 150, 128 + s * 18, 170]);
+    line('rgba(135,62,52,0.68)', 2.8, [128 + s * 31, 171], [128 + s * 43, 187, 128 + s * 28, 193]);
+    line('rgba(150,75,62,0.45)', 2.4, [128 + s * 49, 209], [128 + s * 58, 220, 128 + s * 53, 232]); // má lúm
   }
-  line('rgba(135,70,56,0.5)', 2.5, [118, 183], [128, 189, 138, 183]);
-  // miệng cười mỉm, môi đầy
-  path([[96, 200], [112, 197, 123, 198], [128, 201], [133, 198], [144, 197, 160, 200], [128, 209, 96, 200]], '#bc686c');
-  path([[98, 201], [128, 210, 158, 201], [148, 221, 128, 220], [108, 221, 98, 201]], '#d4858a');
-  line('#7a353c', 2.8, [95, 199], [128, 211, 161, 199]);
-  line('rgba(150,85,72,0.4)', 2.5, [110, 237], [128, 243, 146, 237]); // cằm đầy
-  g.fillStyle = '#4a2c22'; g.beginPath(); g.arc(194, 170, 2.6, 0, 7); g.fill(); // nốt ruồi
+  soft(128, 197, 24, 7, '125,55,45', 0.3);
+  line('rgba(140,75,62,0.3)', 2, [123, 201], [123, 208, 119, 214]); line('rgba(140,75,62,0.3)', 2, [133, 201], [133, 208, 137, 214]);
+  path([[80, 219], [96, 220, 111, 211, 122, 214], [128, 217], [134, 214], [145, 211, 160, 220, 176, 219], [156, 229, 128, 229], [100, 229, 80, 219]], '#b96468');
+  path([[86, 223], [105, 230, 128, 230], [151, 230, 170, 223], [158, 247, 128, 247], [98, 247, 86, 223]], '#d4848a');
+  soft(121, 237, 18, 6, '255,220,218', 0.6);
+  line('#74333a', 2.6, [80, 218], [128, 240, 176, 218]);
+  line('rgba(120,55,48,0.55)', 2.4, [76, 213], [78, 220, 85, 222]); line('rgba(120,55,48,0.55)', 2.4, [180, 213], [178, 220, 171, 222]);
+  soft(128, 253, 30, 6, '120,60,50', 0.28);
+  line('rgba(150,85,72,0.42)', 2.4, [92, 286], [128, 299, 164, 286]); // nọng cằm
+  g.fillStyle = '#4a2a20'; for (const [x, y, r] of [[199, 174, 2.7], [76, 170, 1.4]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 });
 function quocHead(k, skin) {
   const hh = k.hh, HELM = '#2b2f38', HOOD = '#171c30', HAIR = '#17141a';
-  hh.scale.set(1.09, 1, 1.03); // mặt tròn, đầy
+  hh.scale.set(1.05, 1, 1.02); // mặt tròn, đầy
   addFace(k, quocFace());
-  k.sph(hh, 0.036, skin, 0, -0.068, 0.252, false).scale.set(1.45, 0.9, 0.7);
+  nose3d(k, skin, -0.094, 0.037, 0.03, 0.264);
   const cap = (col, r, ps, pl, ts, tl, rx = 0, o = true) => put(hh, M(new THREE.SphereGeometry(r, 28, 12, ps, pl, ts, tl), col, { outline: o, ot: 1.03, side: THREE.DoubleSide }), 0, 0, 0, rx);
   // tóc mái thưa lấp ló dưới mũ
   cap(HAIR, 0.279, 0, Math.PI * 2, 0, 1.05, 0, false);
@@ -144,42 +190,50 @@ function quocHead(k, skin) {
   k.box(hh, 0.05, 0.065, 0.03, '#3a404c', 0.235, -0.13, 0.13, 0, 0.6, 0.55, true);
 }
 
-// Boss "Anh Thuận": trán cao, tóc cua lấm tấm bạc, mày rậm cau, mắt sâu, mũi to, tai vểnh, râu lún phún
-const thuanFace = () => paintFace('thuan', 1.1, (g, path, line) => {
+// Boss "Anh Thuận": mặt dài xương, trán cao nhiều nếp, mày cau, mí sụp, mũi to, rãnh mũi má sâu, râu lún phún
+const thuanFace = () => paintFace('thuan', ({ g, path, line, soft, brow, eye, dots }) => {
+  soft(128, 38, 66, 34, '255,225,205', 0.4); soft(128, 66, 50, 16, '255,222,200', 0.28); soft(128, 150, 12, 40, '255,215,190', 0.34);
+  soft(128, 54, 58, 5, '120,65,50', 0.2);
+  line('rgba(112,62,48,0.45)', 1.8, [76, 66], [102, 58, 126, 65]); line('rgba(112,62,48,0.45)', 1.8, [130, 65], [154, 56, 182, 67]);
+  line('rgba(112,62,48,0.3)', 1.6, [88, 47], [128, 39, 168, 47]);
+  line('rgba(112,62,48,0.25)', 1.6, [96, 31], [128, 26, 160, 31]);
   for (const s of [-1, 1]) {
-    const X = (d) => 128 + s * d;
-    const shade = g.createRadialGradient(X(45), 124, 4, X(45), 124, 34); shade.addColorStop(0, 'rgba(70,40,34,0.42)'); shade.addColorStop(1, 'rgba(70,40,34,0)');
-    g.fillStyle = shade; g.beginPath(); g.arc(X(45), 124, 34, 0, 7); g.fill(); // hốc mắt sâu
-    path([[X(13), 116], [X(38), 96, X(68), 101], [X(80), 111], [X(60), 109, X(42), 111], [X(28), 116, X(17), 123]], '#261a17'); // mày rậm, cau
-    path([[X(26), 133], [X(45), 122, X(68), 130], [X(48), 141, X(26), 133]], '#e8dcd4');
-    g.save(); g.clip(); g.fillStyle = '#231410'; g.beginPath(); g.arc(X(45), 133, 8.5, 0, 7); g.fill(); g.restore();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(45) - 3, 130.5, 1.7, 0, 7); g.fill();
-    line('#1d100d', 4.5, [X(24), 133], [X(45), 120, X(72), 130]);
-    line('rgba(90,50,40,0.75)', 3, [X(24), 122], [X(48), 114, X(72), 123]); // mí sụp
-    line('rgba(90,50,40,0.5)', 2.5, [X(27), 144], [X(46), 153, X(68), 141]); // quầng dưới mắt
-    line('rgba(105,58,44,0.4)', 3, [X(10), 126], [X(9), 148, X(13), 163]); // sống mũi
-    line('rgba(100,52,40,0.85)', 4, [X(18), 164], [X(32), 179, X(16), 186]); // cánh mũi to
-    g.fillStyle = 'rgba(70,30,24,0.85)'; g.beginPath(); g.ellipse(X(11), 183, 5.5, 3, s * 0.3, 0, 7); g.fill();
-    line('rgba(100,56,42,0.7)', 3, [X(30), 176], [X(48), 192, X(41), 216]); // rãnh mũi má
-    line('rgba(90,50,40,0.55)', 2.5, [X(5), 112], [X(8), 101, X(4), 89]); // nếp cau giữa trán
+    soft(128 + s * 49, 116, 34, 24, '82,44,36', 0.42); // hốc mắt sâu
+    soft(128 + s * 56, 160, 26, 16, '255,208,184', 0.28); soft(128 + s * 66, 195, 25, 32, '85,42,32', 0.34); // gò má cao, má hóp
+    soft(128 + s * 86, 90, 20, 48, '95,52,42', 0.22);
+    soft(128 + s * 22, 84, 17, 9, '255,212,190', 0.35);
+    brow(s, [15, s < 0 ? 94 : 91], [46, 88, 84, 106], 9.5, 4.5, '42,29,26', 0.9);
+    line('rgba(95,48,36,0.7)', 2.6, [128 + s * 7, 100], [128 + s * 10, 88, 128 + s * 5, 76]); // nếp cau giữa trán
+    eye(s, 50, 123, 21, 6, 6, s < 0 ? -1 : 0, '#251610');
+    line('rgba(86,44,35,0.8)', 2.6, [128 + s * 27, 117], [128 + s * 54, 107, 128 + s * 77, 124]); // mí sụp đè đuôi mắt
+    line('rgba(95,50,40,0.55)', 2, [128 + s * 29, 135], [128 + s * 50, 145, 128 + s * 72, 130]);
+    soft(128 + s * 50, 140, 23, 8, '100,55,55', 0.3);
+    line('rgba(92,52,42,0.4)', 1.6, [128 + s * 36, 149], [128 + s * 56, 154, 128 + s * 74, 142]);
+    line('rgba(105,55,42,0.36)', 4.5, [128 + s * 12, 100], [128 + s * 9, 140, 128 + s * 17, 168]);
+    line('rgba(98,46,34,0.75)', 3, [128 + s * 33, 168], [128 + s * 47, 183, 128 + s * 30, 192]);
+    line('rgba(95,48,36,0.66)', 3, [128 + s * 39, 178], [128 + s * 58, 200, 128 + s * 52, 236]); // rãnh mũi má
+    soft(128 + s * 45, 192, 9, 22, '255,205,180', 0.22);
   }
-  line('rgba(105,58,44,0.38)', 2.5, [76, 74], [128, 63, 180, 74]); line('rgba(105,58,44,0.32)', 2.5, [86, 56], [128, 47, 170, 56]); // nếp trán
-  line('rgba(100,52,40,0.6)', 3, [116, 184], [128, 192, 140, 184]);
-  path([[101, 208], [113, 199, 123, 201], [128, 204], [133, 201], [143, 199, 155, 208], [128, 210, 101, 208]], '#8a4f4e');
-  path([[102, 209], [128, 211, 154, 209], [146, 222, 128, 221], [110, 222, 102, 209]], '#9c6062');
-  line('#4e2626', 3, [99, 212], [128, 204, 157, 212]); // miệng trề xuống
-  let n = 11; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  g.fillStyle = 'rgba(45,35,34,0.5)';
-  for (let i = 0; i < 170; i++) { const s = i % 2 ? 1 : -1, d = 4 + rnd() * 30; g.fillRect(128 + s * d, 190 + rnd() * 7 + d * 0.3, 1.3, 1.6); }
-  for (let i = 0; i < 160; i++) g.fillRect(94 + rnd() * 68, 227 + rnd() * 22, 1.3, 1.6);
+  soft(128, 195, 26, 7, '90,40,30', 0.35);
+  line('rgba(110,60,48,0.38)', 2, [122, 199], [122, 207, 118, 214]); line('rgba(110,60,48,0.38)', 2, [134, 199], [134, 207, 138, 214]);
+  path([[86, 229], [100, 225, 112, 213, 122, 216], [128, 220], [134, 216], [144, 213, 156, 225, 170, 229], [128, 227, 86, 229]], '#8b5350');
+  path([[89, 229], [128, 229, 167, 229], [156, 244, 128, 244], [100, 244, 89, 229]], '#9d6360');
+  soft(124, 236, 17, 5, '230,175,170', 0.45);
+  line('#4c2624', 2.8, [85, 232], [128, 222, 171, 232]); // môi mím, khoé trề xuống
+  line('rgba(100,52,40,0.45)', 2, [83, 231], [80, 238, 82, 244]); line('rgba(100,52,40,0.45)', 2, [173, 231], [176, 238, 174, 244]);
+  soft(128, 251, 28, 7, '80,38,30', 0.36); soft(128, 274, 30, 16, '255,208,184', 0.26);
+  soft(128, 206, 48, 12, '70,62,70', 0.2); soft(128, 280, 50, 24, '70,62,70', 0.2); // bóng râu
+  dots(150, 86, 199, 36, 16, '45,35,34', 0.55); dots(150, 134, 199, 36, 16, '45,35,34', 0.55);
+  dots(190, 94, 256, 68, 36, '45,35,34', 0.45); dots(50, 74, 232, 20, 36, '45,35,34', 0.35); dots(50, 162, 232, 20, 36, '45,35,34', 0.35);
+  g.fillStyle = 'rgba(95,52,42,0.7)'; g.beginPath(); g.arc(60, 148, 2.4, 0, 7); g.fill();
 });
 function thuanHead(k, skin) {
   const hh = k.hh, HAIR = '#1d1a1e';
-  hh.scale.set(0.97, 1.1, 1); // mặt dài
+  hh.scale.set(0.98, 1.06, 1); // mặt dài
   addFace(k, thuanFace());
-  k.sph(hh, 0.038, skin, 0, -0.07, 0.252, false).scale.set(1.35, 1, 0.78);
-  for (const s of [-1, 1]) { k.sph(hh, 0.082, skin, s * 0.288, -0.01, -0.005).scale.set(0.45, 1.3, 0.95); k.sph(hh, 0.04, '#9c6450', s * 0.325, -0.01, 0.01, false).scale.set(0.25, 1.3, 0.8); }
-  const cap = (col, r, ps, pl, th, rx = 0, o = false) => put(hh, M(new THREE.SphereGeometry(r, 30, 14, ps, pl, 0, th), col, { outline: o, ot: 1.025 }), 0, 0, 0, rx);
+  nose3d(k, skin, -0.09, 0.04, 0.032, 0.262);
+  ears(k, skin, '#9c6450', 0.256, 1.38, 0.3);
+  const cap = (col, r, ps, pl, th, rx = 0, o = false) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), col, { outline: o, ot: 1.025 }), 0, 0, 0, rx);
   // tóc cua: chân tóc lùi cao, hai bên cạo sát
   cap('#5a4a48', 0.2755, Math.PI - 0.28, Math.PI + 0.56, 1.75);
   cap('#37302f', 0.277, Math.PI - 0.26, Math.PI + 0.52, 1.42);
@@ -187,12 +241,12 @@ function thuanHead(k, skin) {
   for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.026; k.cone(hh, 0.016, 0.05 - Math.abs(i - 3) * 0.007, HAIR, x, 0.238 - x * x, 0.155 - x * x * 0.8, 2.1, 0, -x, 5); } // chỏm giữa trán
   for (let i = 0; i < 60; i++) { const a = i * 2.4, t = 0.12 + (i % 13) * 0.062; const x = Math.sin(a) * Math.sin(t) * 0.284, y = Math.cos(t) * 0.284, z = Math.cos(a) * Math.sin(t) * 0.284; k.sph(hh, 0.0065, i % 3 ? '#8a8890' : '#c9c8d0', x, y * Math.cos(0.5) + z * Math.sin(0.5), z * Math.cos(0.5) - y * Math.sin(0.5), false); }
   // mắt đỏ rực khi tung Ánh Nhìn Chết Người (bình thường ẩn)
-  k.fighter.glareEyes = [-1, 1].map((s) => { const e = new THREE.Mesh(G.sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff1828' })); e.position.set(s * 0.093, 0.012, 0.272); e.visible = false; hh.add(e); return e; });
+  k.fighter.glareEyes = [-1, 1].map((s) => { const e = new THREE.Mesh(G.sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff1828' })); e.position.set(s * 0.098, 0.012, 0.266); e.visible = false; hh.add(e); return e; });
 }
 
 export const COSTUMES = {
   bossthuan: {
-    spec: () => base('#262a38', '#262a38', '#121216', { skin: '#c79277', noHair: true, noFace: true }),
+    spec: () => base('#262a38', '#262a38', '#121216', { skin: '#c79277', noHair: true, noFace: true, head: 'thuan' }),
     dress(k) {
       thuanHead(k, '#c79277');
       const tri = (col, w, y0, y1, z0, z1) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-w, y0, z0, 0, y1, z1, w, y0, z0], 3)); g.computeVertexNormals(); put(k.tp, M(g, col, { side: THREE.DoubleSide }), 0, 0, 0); };
@@ -208,7 +262,7 @@ export const COSTUMES = {
   },
   /* ---------- Nhân vật riêng ---------- */
   anhhue: {
-    spec: () => base('#e9e6e1', '#2b3346', '#eceae6', { skin: '#cd9678', noHair: true, noFace: true }),
+    spec: () => base('#e9e6e1', '#2b3346', '#eceae6', { skin: '#cd9678', noHair: true, noFace: true, head: 'hue' }),
     dress(k) {
       const skin = '#cd9678', ZIP = '#aeaaa4';
       hueHead(k, skin);
@@ -231,7 +285,7 @@ export const COSTUMES = {
     },
   },
   anhquoc: {
-    spec: () => base('#1f2748', '#1c2038', '#15161c', { skin: '#e9ae90', noHair: true, noFace: true, scale: 1.04 }),
+    spec: () => base('#1f2748', '#1c2038', '#15161c', { skin: '#e9ae90', noHair: true, noFace: true, scale: 1.04, head: 'quoc' }),
     dress(k) {
       quocHead(k, '#e9ae90');
       // áo mưa: cổ cao, vạt dài, dây rút trước ngực
@@ -380,7 +434,7 @@ export const COSTUMES = {
       k.box(k.tp, 0.36, 0.42, 0.05, '#5a7a52', 0, 0.36, 0.118, 0, 0, 0, true); k.box(k.tp, 0.38, 0.42, 0.05, '#5a7a52', 0, 0.36, -0.118, 0, 0, 0, true);
       for (const s of [-1, 1]) k.box(k.tp, 0.12, 0.13, 0.03, '#4a6644', s * 0.095, 0.27, 0.155, 0, 0, 0, true);
       k.tor(k.tp, 0.1, 0.045, '#5a7a52', 0, 0.62, 0, Math.PI / 2); k.pads('#5a7a52', 0.095);
-      put(k.hh, new THREE.Mesh(new THREE.SphereGeometry(0.278, 20, 8, 0, Math.PI * 2, 1.58, 0.75), new THREE.MeshBasicMaterial({ color: '#22243a' })), 0, 0, 0);
+      put(k.hh, new THREE.Mesh(headGeo(k.shape, 0.28, 32, 10, 0, Math.PI * 2, 1.58, 0.75), new THREE.MeshBasicMaterial({ color: '#22243a' })), 0, 0, 0);
       k.headband('#2a3a6a', false); k.box(k.hh, 0.15, 0.1, 0.025, STEEL, -0.095, 0.045, 0.27, 0, -0.3, 0.5, true); k.box(k.hh, 0.3, 0.05, 0.03, '#2a3a6a', -0.02, 0.07, 0.262, 0, 0, 0.5);
       k.wrist('#4a4e66', -0.2, 0.14);
     },
