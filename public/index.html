@@ -48,6 +48,7 @@ input[type=range]{width:100%;accent-color:#ff6ac9}
 .mapc.cemetery{background:linear-gradient(135deg,rgba(30,20,60,.8),rgba(60,90,70,.4))}
 .mapc.park{background:linear-gradient(135deg,rgba(100,200,100,.4),rgba(110,190,255,.4))}
 .mapc.office{background:linear-gradient(135deg,rgba(90,120,180,.55),rgba(210,215,230,.3))}
+.mapc.desert{background:linear-gradient(135deg,rgba(255,200,110,.5),rgba(200,120,60,.4))}
 .mapc.tea{background:linear-gradient(135deg,rgba(255,170,90,.45),rgba(220,60,60,.35))}
 .btn{padding:11px 16px;border:none;border-radius:12px;font-weight:700;background:linear-gradient(135deg,#ff6ac9,#6a8dff);box-shadow:0 4px 16px rgba(106,141,255,.4)}
 .btn.alt{background:linear-gradient(135deg,#27c27a,#2f8fe0)}
@@ -308,18 +309,18 @@ body.touch .tm .hb{height:4px;margin-top:1px}
 
     <div class="tab" id="tab-weap" style="display:none">
       <div class="help" style="margin-top:0">🎲 <b>Không chọn trang bị trước trận.</b> Ai cũng vào trận <b>tay không</b>.<br>
-        🟨 <b>Rương vàng</b>: nhận 1 vũ khí ngẫu nhiên. Mang tối đa 2 vũ khí – nếu đã đủ 2, vũ khí <b>đang cầm</b> bị thay và <b>rơi xuống đất</b> (bấm <kbd>R</kbd> để nhặt lại).<br>
-        🟥 <b>Rương đỏ (thần thoại)</b>: nhận 1 kỹ năng đặc biệt. Có <b>2 ô kỹ năng</b>: <kbd>F</kbd> và <kbd>G</kbd> (đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây.<br>
-        🟦 <b>Rương chỉ số (xanh tím)</b>: tăng ngẫu nhiên 1 chỉ số: ❤️ Máu tối đa, ⚔️ Tấn công, 👟 Di chuyển, 🛡️ Phòng thủ.<br>
+        🟨 <b>Rương vàng</b>: nhận 1 vũ khí ngẫu nhiên. Mang tối đa 2 vũ khí – nếu đã đủ 2, vũ khí <b>đang cầm</b> bị thay và <b>rơi xuống đất</b> (bấm <kbd>E</kbd> để nhặt lại).<br>
+        🟥 <b>Rương đỏ (thần thoại)</b>: nhận 1 kỹ năng đặc biệt. Có <b>2 ô kỹ năng</b>: <kbd>C</kbd> và <kbd>V</kbd> (đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây.<br>
+        🟦 <b>Rương chỉ số (xanh tím)</b>: tăng ngẫu nhiên 1 chỉ số thêm 10% chỉ số gốc (❤️ Máu +50, ⚔️ Tấn công +3, 🛡️ Phòng thủ +3, 👟 Di chuyển +10%), không giới hạn. Chỉ số gốc: Máu 500 · Tấn công 30 · Phòng thủ 30.<br>
         🔸 <b>Đạn</b>: vũ khí tầm xa mới nhận có <b>5 lượt bắn</b>; nhặt <b>hộp đạn cam</b> để thêm 1–5 viên (tối đa 30). Hết đạn thì chỉ đập được bằng báng.<br>
         👹 <b>Boss</b> mỗi map một con, tự đi săn người gần nhất (sau 25 giây đầu trận). Đòn của boss gây hiệu ứng: 🩸 chảy máu, 🐌 làm chậm, 🧊 đóng băng, 🥀 giảm tấn công, 💚 boss hồi máu. <b>Tuyệt kỹ</b> trúng là mất <b>70% máu tối đa</b>. Hạ boss để nhặt vũ khí huyền thoại.<br>
-        🏍️ <b>Phương tiện</b> (xe máy, ô tô, ngựa, chó) đỗ ngẫu nhiên trên bản đồ – bấm <kbd>R</kbd> để lên/xuống.<br>
-        ✨ <b>Chiêu đặc biệt</b>: mỗi trang phục cosplay (tab Nhân vật) có 1 chiêu riêng, bấm <kbd>E</kbd>.</div>
+        🏍️ <b>Phương tiện</b> (xe máy, ô tô, ngựa, chó) đỗ ngẫu nhiên trên bản đồ – bấm <kbd>E</kbd> để lên/xuống.<br>
+        ✨ <b>Chiêu đặc biệt</b>: mỗi trang phục cosplay (tab Nhân vật) có 2 chiêu riêng, bấm <kbd>3</kbd> và <kbd>4</kbd>. Mọi nhân vật có <kbd>F</kbd> <b>uống bia</b>: giải choáng, đóng băng, làm chậm, thiêu đốt (hồi chiêu 20 giây).</div>
       <h4>Vũ khí có thể nhận từ rương vàng</h4>
       <div id="weapgrid"></div>
       <h4>Kỹ năng thần thoại (rương đỏ)</h4>
       <div id="skillgrid"></div>
-      <div class="help">🛡️ <b>Khiên</b> luôn có sẵn: giữ <kbd>Chuột phải</kbd> hoặc <kbd>Q</kbd> để đỡ (giảm 90% sát thương phía trước). Khiên có thanh năng lượng – nếu vỡ, bạn bị choáng 1.6 giây!</div>
+      <div class="help">🛡️ <b>Khiên</b> luôn có sẵn: giữ <kbd>Q</kbd> để đỡ (giảm 90% sát thương phía trước). Khiên có thanh năng lượng – nếu vỡ, bạn bị choáng 1.6 giây!</div>
     </div>
 
     <div class="tab" id="tab-play" style="display:none">
@@ -342,8 +343,8 @@ body.touch .tm .hb{height:4px;margin-top:1px}
       <div class="row" style="margin-top:10px"><input type="text" id="joincode" placeholder="Nhập mã phòng (4 số)" style="width:60%"><button class="btn small" id="btn-join">Vào phòng</button></div>
       <div class="help"><b>Điều khiển:</b><br>
         <kbd>W A S D</kbd> di chuyển · <kbd>Chuột</kbd> xoay camera · <kbd>Chuột trái</kbd> tấn công<br>
-        <kbd>Chuột phải</kbd>: <b>ngắm</b> (vũ khí tầm xa) / giơ khiên (cận chiến) · <kbd>Q</kbd> giơ khiên · <kbd>Space</kbd> nhảy · <kbd>Shift</kbd> lướt<br>
-        <kbd>1</kbd> <kbd>2</kbd>/<kbd>Tab</kbd>/lăn chuột: đổi vũ khí · <kbd>E</kbd> chiêu đặc biệt · <kbd>R</kbd> mở rương / nhặt / lên-xuống xe · <kbd>F</kbd> / <kbd>G</kbd> 2 ô kỹ năng thần thoại · <kbd>O</kbd> góc nhìn thứ nhất · <kbd>Esc</kbd> tạm dừng<br>
+        <kbd>Chuột phải</kbd> ngắm · <kbd>Q</kbd> giơ khiên · <kbd>Space</kbd> nhảy · <kbd>Shift</kbd> lướt<br>
+        <kbd>1</kbd> <kbd>2</kbd>/<kbd>Tab</kbd>/lăn chuột: đổi vũ khí · <kbd>3</kbd> <kbd>4</kbd> chiêu của nhân vật · <kbd>E</kbd> mở rương / nhặt / lên-xuống xe · <kbd>C</kbd> / <kbd>V</kbd> 2 ô kỹ năng thần thoại · <kbd>F</kbd> uống bia giải khống chế · <kbd>O</kbd> góc nhìn thứ nhất · <kbd>Esc</kbd> tạm dừng<br>
         Vào trận tay không – mở rương để có vũ khí. Mỗi người chỉ có <b>1 mạng</b>. Người sống sót cuối cùng chiến thắng!</div>
     </div>
   </div>
@@ -405,14 +406,14 @@ body.touch .tm .hb{height:4px;margin-top:1px}
     <div class="hb2 s"><i id="shfill"></i></div>
     <div id="dashbar"><div id="dashfill"></div></div>
   </div>
-  <div id="slots"><div class="sl sp" id="slsp"></div><div class="sl sp" id="slr" style="display:none"></div><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div class="sl sk" id="slsk"></div><div class="sl sk" id="slsk2"></div></div>
+  <div id="slots"><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div class="sl sp" id="slsp"></div><div class="sl sp" id="slr" style="display:none"></div><div class="sl sk" id="slsk"></div><div class="sl sk" id="slsk2"></div><div class="sl sp" id="slf"></div></div>
   <div id="touchui">
     <div id="joy"><div id="joyk"></div></div>
     <div id="ttop"><button data-key="KeyO">👁</button><button id="tfull">⛶</button><button id="tpause">⏸</button></div>
     <button class="tb" id="taim">🎯</button>
     <div id="tbtns">
-      <button class="tb" data-key="KeyR" style="grid-area:e">✋</button>
-      <button class="tb spb" data-key="KeyE" style="grid-area:sp">E</button>
+      <button class="tb" data-key="KeyE" style="grid-area:e">✋</button>
+      <button class="tb spb" data-key="Digit3" style="grid-area:sp">3</button>
       <button class="tb" data-hold="block" style="grid-area:blk">🛡️</button>
       <button class="tb" data-key="Space" style="grid-area:jmp">⤒</button>
       <button class="tb" data-key="ShiftLeft" style="grid-area:dsh">💨</button>
@@ -420,8 +421,8 @@ body.touch .tm .hb{height:4px;margin-top:1px}
     </div>
   </div>
   <div id="click2play"><b>Nhấp chuột vào màn hình để bắt đầu điều khiển</b><br>
-    <kbd>WASD</kbd> di chuyển · <kbd>Chuột trái</kbd> đánh · <kbd>Chuột phải</kbd> ngắm / khiên · <kbd>Q</kbd> khiên · <kbd>Shift</kbd> lướt · <kbd>Space</kbd> nhảy · <kbd>1</kbd>/<kbd>2</kbd> đổi vũ khí<br>
-    <kbd>E</kbd> chiêu đặc biệt · <kbd>R</kbd> mở rương / nhặt / lên-xuống xe · <kbd>F</kbd> / <kbd>G</kbd> kỹ năng thần thoại · <kbd>O</kbd> góc nhìn thứ nhất<br>
+    <kbd>WASD</kbd> di chuyển · <kbd>Chuột trái</kbd> đánh · <kbd>Chuột phải</kbd> ngắm · <kbd>Q</kbd> khiên · <kbd>Shift</kbd> lướt · <kbd>Space</kbd> nhảy · <kbd>1</kbd>/<kbd>2</kbd> vũ khí<br>
+    <kbd>3</kbd>/<kbd>4</kbd> chiêu nhân vật · <kbd>E</kbd> mở rương / nhặt / lên-xuống xe · <kbd>C</kbd>/<kbd>V</kbd> kỹ năng thần thoại · <kbd>F</kbd> uống bia · <kbd>O</kbd> góc nhìn thứ nhất<br>
     <b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng</div>
 </div>
 

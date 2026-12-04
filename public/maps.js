@@ -13,6 +13,7 @@ const THEMES = {
   cemetery: { top: '#05050c', hor: '#2c2148', fog: '#151429', near: 8, far: 68, hemi: ['#6f7fb8', '#17171f', 0.5], sun: ['#9fb2ff', 0.6, [-30, 45, -25]], ground: '#2b3a2c', tile: 5 },
   park:     { top: '#4fa8ff', hor: '#e1f4ff', fog: '#dff2ff', near: 55, far: 190, hemi: ['#ffffff', '#9ad37a', 0.5], sun: ['#fff6df', 0.8, [-30, 60, 25]], ground: '#78bf5a', tile: 6 },
   tea:      { top: '#6f95dc', hor: '#ffc98a', fog: '#ffd8a8', near: 30, far: 125, hemi: ['#ffe9d0', '#d9a56a', 0.55], sun: ['#ffcf94', 0.8, [35, 32, -30]], ground: '#c8c0b0', tile: 4 },
+  desert:   { top: '#3f97e8', hor: '#ffe2b0', fog: '#f6dcb0', near: 50, far: 170, hemi: ['#fff4e0', '#e0b070', 0.55], sun: ['#fff0d0', 0.9, [40, 60, 20]], ground: '#e3c07a', tile: 6 },
   office:   { top: '#c4d2e6', hor: '#eef2f8', fog: '#e4e9f1', near: 34, far: 140, hemi: ['#ffffff', '#9aa4b8', 0.62], sun: ['#ffffff', 0.55, [18, 46, 14]], ground: '#8d97a8', tile: 4 },
 };
 
@@ -45,6 +46,10 @@ function groundTexture(id, t) {
     if (id === 'office') { // thảm ô vuông
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(20,30,60,0.08)'; g.fillRect(i * 64, j * 64, 64, 64); }
       g.strokeStyle = 'rgba(40,48,70,0.3)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+    }
+    if (id === 'desert') { // gợn cát
+      g.strokeStyle = 'rgba(160,110,50,0.22)'; g.lineWidth = 2;
+      for (let i = 0; i < 14; i++) { const y0 = r() * h; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x / 22 + i) * 5); g.stroke(); }
     }
     if (id === 'street') { g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 40; i++) g.fillRect(r() * w, r() * h, 20, 2); }
   }, 400 / 8 / (t.tile / 4));
@@ -257,6 +262,46 @@ mk('angel', () => {
   put(g, m(G.box(0.12, 0.5, 0.12), c), 0.22, 1.7, 0.2, -0.8);
   return g;
 });
+// ---- sa mạc
+mk('cactus', (o) => {
+  const g = new THREE.Group(), H = o.h, c = '#4f9a4a';
+  put(g, M(G.cap(0.3, H - 0.6), c, { outline: true }), 0, H / 2, 0);
+  for (const [s, y, l] of [[1, H * 0.45, 0.7], [-1, H * 0.6, 0.55]]) { put(g, M(G.cap(0.17, 0.5), c, { outline: true }), s * 0.42, y, 0, 0, 0, s * Math.PI / 2); put(g, M(G.cap(0.17, l), c, { outline: true }), s * 0.66, y + l / 2 + 0.1, 0); }
+  put(g, m(G.sph(0.12, 8, 6), '#ff6a8a'), 0, H, 0);
+  return g;
+});
+mk('sandrock', (o) => {
+  const g = new THREE.Group();
+  const r = m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#c98a52'); r.scale.set(o.r, o.h * 0.6, o.r * 0.9); r.position.y = o.h * 0.3; g.add(r);
+  const r2 = m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#a86e3e'); r2.scale.set(o.r * 0.55, o.h * 0.4, o.r * 0.5); r2.position.set(o.r * 0.7, o.h * 0.15, o.r * 0.3); g.add(r2);
+  return g;
+});
+mk('ruincol', (o) => { // cột đá cổ gãy
+  const g = new THREE.Group(), H = o.h;
+  put(g, m(G.box(1.3, 0.35, 1.3), '#cdb58a'), 0, 0.17, 0); put(g, m(G.cyl(0.45, 0.5, H, 10), '#e0c99a'), 0, H / 2 + 0.3, 0, 0, 0, 0.04);
+  for (let i = 0; i < 4; i++) put(g, m(G.box(0.06, H * 0.9, 0.06), '#b89c6a'), Math.sin(i * 1.57) * 0.46, H / 2 + 0.3, Math.cos(i * 1.57) * 0.46);
+  put(g, m(G.box(0.7, 0.4, 0.5), '#d6bd8a'), 0.9, 0.2, 0.4, 0, 0.5, 0.2);
+  return g;
+});
+mk('obelisk', (o) => {
+  const g = new THREE.Group();
+  put(g, m(G.box(2.2, 0.6, 2.2), '#bfa070'), 0, 0.3, 0); put(g, m(G.cyl(0.55, 0.85, o.h - 1.2, 4), '#e6cf9a'), 0, (o.h - 1.2) / 2 + 0.6, 0, 0, Math.PI / 4, 0);
+  put(g, m(G.cone(0.6, 1.2, 4), '#ffd24a', { emissive: '#7a5a10' }), 0, o.h, 0, 0, Math.PI / 4, 0);
+  for (let i = 0; i < 4; i++) put(g, m(G.box(0.3, 0.3, 0.05), '#3ae0c0', { emissive: '#1a7a6a' }), Math.sin(i * 1.57) * 0.62, 3.2, Math.cos(i * 1.57) * 0.62, 0, i * 1.57, 0);
+  return g;
+});
+mk('skull', () => { // sọ bò
+  const g = new THREE.Group();
+  put(g, M(G.sph(0.32, 10, 8), '#f2ead8', { outline: true }), 0, 0.3, 0).scale.set(1, 0.8, 1.3);
+  for (const s of [-1, 1]) { put(g, M(G.cone(0.07, 0.6, 6), '#e8dcc0', { outline: true }), s * 0.45, 0.45, -0.1, 0, 0, -s * 1.1); put(g, m(G.sph(0.07, 6, 5), '#2a2018'), s * 0.13, 0.36, 0.3); }
+  return g;
+});
+mk('barrel', () => {
+  const g = new THREE.Group();
+  put(g, M(G.cyl(0.42, 0.42, 1.05, 12), '#8a5a2e', { outline: true }), 0, 0.53, 0);
+  for (const y of [0.18, 0.53, 0.88]) put(g, m(G.tor(0.425, 0.03, 14), '#3a3a40'), 0, y, 0, Math.PI / 2);
+  return g;
+});
 mk('deadtree', (o) => {
   const g = new THREE.Group(); const c = '#2a2018', H = o.h;
   put(g, m(G.cyl(0.22, 0.45, H * 0.6, 7), c), 0, H * 0.3, 0, 0, 0, 0.05);
@@ -362,6 +407,7 @@ mk('cooler', () => {
 
 /* --------------------------------------------------------------- Nhà */
 const STY = {
+  adobe:     { wall: '#d9a86a', roof: '#b9824a', floor: '#c99a62', trim: '#8a5a30', flat: true },
   meeting:   { wall: '#dfe6ef', roof: '#8a94a8', floor: '#6a7488', trim: '#3a5a8a', flat: true },
   cabin:     { wall: '#b88a5a', roof: '#8a3b2a', floor: '#a8794a', trim: '#6a4524' },
   shop:      { wall: '#e8d9b8', roof: '#555a66', floor: '#c9c1b2', trim: '#b3261e', flat: true },
@@ -394,11 +440,12 @@ mk('house', (o) => {
   const roofG = new THREE.Group(); roofG.position.y = h; g.add(roofG);
   if (st.flat) {
     const r1 = m(G.box(w + 0.8, 0.35, d + 0.8), st.roof); r1.position.y = 0.17; roofG.add(r1);
-    const sign = new THREE.Mesh(G.box(w * 0.7, 0.9, 0.2), new THREE.MeshToonMaterial({ color: st.trim, emissive: new THREE.Color('#401008'), gradientMap: gm })); sign.position.set(0, 0.9, d / 2 + 0.3); roofG.add(sign);
+    if (o.style !== 'adobe') { const sign = new THREE.Mesh(G.box(w * 0.7, 0.9, 0.2), new THREE.MeshToonMaterial({ color: st.trim, emissive: new THREE.Color('#401008'), gradientMap: gm })); sign.position.set(0, 0.9, d / 2 + 0.3); roofG.add(sign); }
+    else for (let i = -2; i <= 2; i++) B(trimMat, 0.16, 0.16, 1.0, i * (w / 5), -0.25, d / 2 + 0.4, 0, false); // đầu xà gỗ nhô ra
     if (o.style === 'meeting') { // biển tên phòng, không có mái hiên
       const tex = canvasTex(512, 64, (c, cw, ch) => { c.fillStyle = '#1f3a6a'; c.fillRect(0, 0, cw, ch); c.fillStyle = '#ffffff'; c.font = 'bold 44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PHÒNG HỌP', cw / 2, ch / 2 + 2); });
       const label = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.68, 0.82), new THREE.MeshBasicMaterial({ map: tex })); label.position.set(0, 0.9, d / 2 + 0.41); roofG.add(label);
-    } else for (let i = 0; i < 8; i++) B(i % 2 ? trimMat : wallMat, (w * 0.8) / 8, 0.1, 2.2, -w * 0.4 + ((i + 0.5) * w * 0.8) / 8, 3.35, d / 2 + 1.1, 0, false).rotation.x = 0.28;
+    } else if (o.style !== 'adobe') for (let i = 0; i < 8; i++) B(i % 2 ? trimMat : wallMat, (w * 0.8) / 8, 0.1, 2.2, -w * 0.4 + ((i + 0.5) * w * 0.8) / 8, 3.35, d / 2 + 1.1, 0, false).rotation.x = 0.28;
   } else {
     const rh = o.style === 'chapel' ? 3.0 : h * 0.6;
     const r1 = m(G.cone(0.7071, rh, 4), st.roof); r1.rotation.y = Math.PI / 4; r1.scale.set(w * 1.16, 1, d * 1.16); r1.position.y = rh / 2; roofG.add(r1);
@@ -453,6 +500,7 @@ export function makePickup(kind) {
     const hl = M(G.sph(0.08, 8, 6), '#ffd0d8', { emissive: '#ffb0c0', outline: false, cast: false }); hl.position.set(-0.13, 1.25, 0.25); g.add(hl);
     const ring = M(G.tor(0.75, 0.05, 28), '#ff4466', { emissive: '#ff2244', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
     beam('#ff3355', 7);
+    g.scale.setScalar(1.5); // cục máu to gấp 1,5 lần cho dễ thấy
     g.userData.update = (t) => { blood.position.y = 1.1 + Math.sin(t * 3) * 0.12; tip.position.y = blood.position.y + 0.45; hl.position.y = blood.position.y + 0.15; const sc = 1 + Math.sin(t * 6) * 0.05; blood.scale.set(sc, 1.1 / sc, sc); ring.scale.setScalar(1 + Math.sin(t * 4) * 0.08); blobs.forEach((b, i) => { const a = t * 2 + i * 2.09; b.position.set(Math.cos(a) * 0.65, 1.0 + Math.sin(t * 3 + i) * 0.2, Math.sin(a) * 0.65); }); };
   } else if (kind === 'ammo') { // hộp đạn cho vũ khí tầm xa
     const box = new THREE.Group(); g.add(box);
@@ -606,6 +654,14 @@ export function buildMap(scene, id) {
     const clouds = [];
     for (let i = 0; i < 9; i++) { const c = new THREE.Group(); for (let j = 0; j < 4; j++) put(c, new THREE.Mesh(G.sph(6 + rnd() * 5, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })), j * 7, rnd() * 2, rnd() * 4); c.position.set(-150 + i * 40, 70 + rnd() * 20, -120 + rnd() * 240); c.scale.y = 0.5; grp.add(c); clouds.push(c); }
     ups.push((t, dt) => { for (const c of clouds) { c.position.x += dt * 1.5; if (c.position.x > 200) c.position.x = -200; } });
+  } else if (id === 'desert') {
+    ringPosts('#8a5d34', '#c9a06a', 1.0, 6);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, d = half + 40 + rnd() * 30; const dn = put(grp, m(G.sph(1, 12, 8), i % 2 ? '#e8c27e' : '#dcb06a', { cast: false }), Math.sin(a) * d, -6, Math.cos(a) * d); dn.scale.set(30 + rnd() * 20, 14 + rnd() * 10, 22 + rnd() * 14); }
+    for (const [x, z, s] of [[-110, -150, 1], [-60, -170, 0.7], [140, -120, 0.85]]) { const p = put(grp, m(G.cone(30 * s, 34 * s, 4), '#e2c084', { cast: false }), x, 17 * s, z, 0, Math.PI / 4, 0); p.material = toon('#e2c084'); }
+    const sunD = new THREE.Mesh(new THREE.SphereGeometry(12, 20, 16), new THREE.MeshBasicMaterial({ color: '#fff6d0', fog: false })); sunD.position.set(120, 120, 60); grp.add(sunD);
+    // gió cát
+    const dust = []; for (let i = 0; i < 24; i++) { const mm = new THREE.Mesh(G.plane(16, 16), new THREE.MeshBasicMaterial({ color: '#f0d29a', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); mm.rotation.x = -Math.PI / 2; mm.position.set((rnd() * 2 - 1) * half, 0.4 + rnd() * 0.6, (rnd() * 2 - 1) * half); mm.userData.p = rnd() * 6; grp.add(mm); dust.push(mm); }
+    ups.push((t, dt) => { for (const mm of dust) { mm.position.x += dt * 2.2; if (mm.position.x > half) mm.position.x = -half; mm.material.opacity = 0.08 + Math.sin(t * 0.7 + mm.userData.p) * 0.04; } });
   } else if (id === 'tea') {
     // dãy nhà phố (mặt tiền màu sắc, biển hiệu)
     const colors = ['#e8c27a', '#7ab7d9', '#d98a7a', '#9ac47a', '#d9c07a', '#b79ad9'];

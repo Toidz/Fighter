@@ -432,6 +432,24 @@ function secretary(prop) {
 }
 
 export const COSTUMES = {
+  // K'Sante: da nâu sẫm, vai giáp vàng to, dây chéo ngực, thắt lưng ngọc lam, váy vải trắng, râu ngắn
+  ksante: {
+    spec: () => base('#5a3424', '#e9e0cc', '#3a2a1e', { skin: '#5a3424', sleeve: '#5a3424', sleeveShort: true, skirt: { c: '#efe6d2', r0: 0.19, r1: 0.27, h: 0.4, y: -0.16 } }),
+    dress(k) {
+      const GO = '#d9a63a', TE = '#3ae0c0';
+      for (const s of [-1, 1]) { // vai giáp vàng nhiều lớp
+        k.sph(k.tp, 0.15, GO, s * k.sx, 0.6, 0).scale.set(1.25, 0.7, 1.1);
+        k.sph(k.tp, 0.12, '#b07e22', s * (k.sx + 0.04), 0.53, 0).scale.set(1.2, 0.55, 1.05);
+        k.box(k.tp, 0.06, 0.5, 0.03, GO, s * 0.05, 0.36, 0.115, 0, 0, s * 0.55, true); // dây chéo
+      }
+      k.box(k.tp, 0.12, 0.12, 0.03, GO, 0, 0.42, 0.122, 0, 0, Math.PI / 4, true); k.sph(k.tp, 0.03, TE, 0, 0.42, 0.14, false);
+      k.belt(TE, 0.09, 0.05, 1.16); k.box(k.body, 0.1, 0.07, 0.02, GO, 0, 0.05, 0.14, 0, 0, 0, true);
+      k.box(k.body, 0.16, 0.36, 0.02, TE, 0, -0.17, 0.165, -0.05, 0, 0, true); // vạt trước
+      k.wrist(GO, -0.2, 0.12);
+      k.box(k.hh, 0.17, 0.07, 0.05, '#120e10', 0, -0.2, 0.2, 0.3, 0, 0, false); // râu
+      k.headband('#efe6d2', false);
+    },
+  },
   sec_pen: secretary('pen'), sec_book: secretary('book'), sec_bottle: secretary('bottle'),
   bossthuan: {
     spec: () => base('#262a38', '#262a38', '#121216', { skin: '#c79277', noHair: true, noFace: true, head: 'thuan' }),

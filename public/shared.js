@@ -5,7 +5,11 @@
   else root.SHARED = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   const C = {
-    HP: 100,
+    HP: 500,             // máu gốc
+    ATK: 30,             // tấn công gốc: sát thương × (tấn công / 30)
+    DEF: 30,             // phòng thủ gốc: sát thương nhận × 100 / (100 + phòng thủ)
+    DMGX: 5,             // hệ số sát thương (máu ×5 so với bản cũ nên sát thương cũng ×5)
+    BEER_CD: 20,         // giây hồi chiêu "Uống bia" (phím F)
     SHIELD: 60,
     BLOCK_ARC: 150,      // độ: khiên che được cung phía trước
     BLOCK_REDUCE: 0.9,   // giảm 90% sát thương khi đỡ
@@ -19,12 +23,13 @@
     AMMO_MAX: 30,        // số đạn tối đa mỗi vũ khí
   };
 
-  // Chỉ số nhân vật: rương chỉ số (xanh tím) cộng thêm ngẫu nhiên 1 chỉ số, có giới hạn
+  // Chỉ số nhân vật: gốc Máu 500 · Tấn công 30 · Phòng thủ 30. Rương chỉ số (xanh tím) cộng ngẫu nhiên 1 chỉ số
+  // thêm 10% chỉ số gốc, không giới hạn số lần nhặt
   const STATS = {
-    hp:  { name: 'Máu',       icon: '❤️', step: 25,   max: 100,  fmt: (v) => (100 + v) + '' },
-    atk: { name: 'Tấn công',  icon: '⚔️', step: 0.25, max: 1.0,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
-    spd: { name: 'Di chuyển', icon: '👟', step: 0.25, max: 0.5,  fmt: (v) => '+' + Math.round(v * 100) + '%' },
-    def: { name: 'Phòng thủ', icon: '🛡️', step: 0.25, max: 0.5,  fmt: (v) => Math.round(v * 100) + '%' },
+    hp:  { name: 'Máu',       icon: '❤️', step: 50,  fmt: (v) => (500 + v) + '' },
+    atk: { name: 'Tấn công',  icon: '⚔️', step: 3,   fmt: (v) => (30 + v) + '' },
+    spd: { name: 'Di chuyển', icon: '👟', step: 0.1, fmt: (v) => '+' + Math.round(v * 100) + '%' },
+    def: { name: 'Phòng thủ', icon: '🛡️', step: 3,   fmt: (v) => (30 + v) + '' },
   };
 
   // Phương tiện: lên/xuống bằng phím E
@@ -43,9 +48,12 @@
     warrior:    { name: 'Chiến Thần Kim Quang', icon: '⚡', color: '#ffd700', drop: 'goldgauntlet' },
     wukong:     { name: 'Tôn Ngộ Không',        icon: '🐒', color: '#ffb030', drop: 'ruyi' },
     thuan:      { name: 'Anh Thuận',            icon: '👔', color: '#ff3a4a', drop: 'bosslaptop' },
+    ksante:     { name: "K'Sante",              icon: '🛡️', color: '#3ae0c0', drop: 'ntofo' },
   };
   // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
   const BOSS_INFO = {
+    ksante: { desc: "Chiến binh Nazumah khổng lồ cầm đôi khiên đá Ntofo. Rất trâu, hay tạo giáp; khi Tất tay thì hoá sát thủ gây sát thương gấp 3.", tip: 'Khi K\'Sante gồng (khiên phát sáng) hãy né sang bên; lúc Tất tay hãy chạy xa hoặc giơ khiên, đó cũng là lúc nó mất giáp, đánh dễ hơn.', melee: 'Nện khiên Ntofo',
+      skills: { shielddash: ['Lướt khiên', 'Lướt tới mục tiêu và tạo lớp giáp chặn sát thương (12% máu) trong 4 giây.'], pathmaker: ['Mở đường', 'Gồng 1 giây (giảm 60% sát thương nhận) rồi lao tới đẩy văng mục tiêu và làm choáng 1,5 giây.'], allout: ['Tất tay', 'Đổi dạng từ đấu sĩ sang sát thủ trong 10 giây: gây sát thương gấp 3, chạy nhanh hơn nhưng nhận thêm 20% sát thương.'] } },
     demon: { desc: 'Quỷ khổng lồ cầm búa. Đòn đánh gây chảy máu và hút máu.', tip: 'Nhảy hoặc chạy ra khỏi vòng đỏ khi nó giơ búa.', melee: 'Đập búa quỷ',
       skills: { ult: ['', 'Chấn động quanh người trong vùng rất rộng.'], slam: ['Địa chấn', 'Đập đất, hất văng người ở gần.'], meteor: ['Mưa thiên thạch', 'Thiên thạch rơi xuống các vòng cảnh báo.'], charge: ['Húc thẳng', 'Lao tới mục tiêu ở xa.'] } },
     firedragon: { desc: 'Rồng khổng lồ biết bay, phun lửa. Đòn đánh gây bỏng và giảm tấn công.', tip: 'Đứng sau lưng khi rồng phun lửa.', melee: 'Cắn',
@@ -59,7 +67,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -132,6 +140,8 @@
                     desc: 'Bắn cầu lửa rồng nổ diện rộng.', proj: { k: 'fireball', speed: 32, life: 3.0, grav: 0, r: 0.55, count: 1, spread: 0, aoe: 3.0 } },
     icestaff:     { name: 'Trượng Băng Long', icon: '❄️', type: 'ranged', anim: 'shoot', dmg: 20, cd: 0.7, dur: 0.45, hit: 0.2, knock: 4, wt: 1.0, color: '#8ae8ff', noLoot: 1, legend: 1,
                     desc: 'Bắn cầu băng nổ diện rộng, làm chậm kẻ địch 1.5 giây.', proj: { k: 'iceball', speed: 36, life: 2.5, grav: 0, r: 0.5, count: 1, spread: 0, aoe: 2.4 } },
+    ntofo:        { name: 'Khiên Ntofo',     icon: '🛡️', type: 'melee', anim: 'thrust', dmg: 34, range: 2.9, arc: 120, cd: 0.6, dur: 0.5, hit: 0.5, knock: 14, wt: 1.0, color: '#3ae0c0', noLoot: 1, legend: 1,
+                    desc: "Khiên đá của K'Sante: nện cực mạnh, hất văng xa." },
     fist:    { name: 'Tay không', icon: '👊', type: 'melee', anim: 'thrust', dmg: 7, range: 1.9, arc: 70, cd: 0.40, dur: 0.38, hit: 0.47, knock: 2, wt: 1.05, color: '#ffffff', noLoot: 1, desc: 'Ô trống – hãy mở rương để có vũ khí.' },
   };
   for (const k in WEAPONS) {
@@ -284,6 +294,13 @@
     demongirl:    { name: 'Cước quỷ',              icon: '🦶', kind: 'rush', cd: 12, c: '#ff4a8a', range: 14, time: 320, mult: 4, knock: 20, desc: 'Lao tới tung cú đá quỷ: gấp 4 lần đòn vũ khí đang cầm.' },
   };
   for (const k in SECOND) SPECIALS[k].r = SECOND[k];
+  const SP_DMG = 1.3;
+  for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
+    if (!K) continue;
+    if (K.dmg) K.dmg = Math.round(K.dmg * SP_DMG);
+    if (K.endDmg) K.endDmg = Math.round(K.endDmg * SP_DMG);
+    K.desc = K.desc.replace(/hồi (\d+) máu/g, (s, n) => 'hồi ' + n * C.DMGX + ' máu');
+  }
   // quãng đường lướt / độ dài luồng: dừng trước tường và vật cản cao
   function lineLen(map, x, z, yaw, max) {
     const sx = Math.sin(yaw), sz = Math.cos(yaw);
@@ -313,6 +330,7 @@
     cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, bia mộ, nhà nguyện và hầm mộ cổ. Boss: 👹 Quỷ Vương.', half: 70, seed: 33 },
     park:     { name: 'Công viên',   icon: '⛲', desc: 'Đài phun nước, quán cà phê, 7 nhà nghỉ chân. Boss: 🧊 Rồng Băng.', half: 75, seed: 44 },
     tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
+    desert:   { name: 'Sa mạc',      icon: '🏜️', desc: "Cồn cát nóng bỏng, xương rồng, tàn tích đá cổ, 6 nhà đất. Boss: 🛡️ K'Sante.", half: 70, seed: 77 },
     office:   { name: 'Công ty',     icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -465,6 +483,14 @@
       scatter('watercooler', 8, 0.4, 0.4, 1.5, 1.5);
       scatter('printer', 8, 0.7, 0.7, 1.05, 1.05, { snap: true });
       scatter('officechair', 20, 0.4, 0.4, 0.55, 0.55);
+    } else if (id === 'desert') {
+      for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
+      houses('adobe', 6, 9, 8, 3.6, 16);
+      scatter('ruincol', 20, 0.6, 0.6, 2.5, 5.5);
+      scatter('cactus', 50, 0.45, 0.45, 2.2, 3.8);
+      scatter('sandrock', 30, 1.0, 2.2, 1.2, 2.6);
+      scatter('skull', 10, 0.55, 0.55, 0.7, 0.7);
+      scatter('barrel', 14, 0.5, 0.5, 1.1, 1.1);
     }
     // vị trí boss: chỗ trống gần trung tâm
     let boss = null;

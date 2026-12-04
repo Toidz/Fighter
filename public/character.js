@@ -454,6 +454,13 @@ export function buildWeapon(key) {
       P(G.sph(0.14, 10, 8), gem, 0, 1.6, 0.27, 0, 0, 0, { outline: false }).material = new THREE.MeshBasicMaterial({ color: gem, transparent: true, opacity: 0.3, depthWrite: false });
       break;
     }
+    case 'ntofo': // khiên đá Ntofo của K'Sante: tấm đá dày ôm cẳng tay, viền vàng, rãnh ngọc lam phát sáng
+      P(G.cyl(0.032, 0.032, 0.26, 8), '#5a3a20', 0, 0.02, 0.02, Math.PI / 2);
+      P(G.box(0.36, 0.86, 0.11), '#4a4f5a', 0, 0.12, -0.09);
+      for (const s of [-1, 1]) P(G.box(0.03, 0.88, 0.125), '#d9a63a', s * 0.18, 0.12, -0.09, 0, 0, 0, { outline: false });
+      for (const y of [-0.31, 0.55]) P(G.box(0.38, 0.04, 0.125), '#d9a63a', 0, y, -0.09, 0, 0, 0, { outline: false });
+      for (const y of [-0.12, 0.12, 0.36]) glow(G.box(0.12, 0.12, 0.02), '#3ae0c0', 0, y, -0.03, 0, 0, Math.PI / 4); // 3 viên ngọc hình thoi
+      break;
     case 'fist': break; // tay không
   }
   const w = new THREE.Group();
