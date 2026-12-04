@@ -49,9 +49,12 @@
     wukong:     { name: 'Tôn Ngộ Không',        icon: '🐒', color: '#ffb030', drop: 'ruyi' },
     thuan:      { name: 'Anh Thuận',            icon: '👔', color: '#ff3a4a', drop: 'bosslaptop' },
     ksante:     { name: "K'Sante",              icon: '🛡️', color: '#3ae0c0', drop: 'ntofo' },
+    emiu:       { name: 'Em Iu',                icon: '🌸', color: '#ff5a9a', drop: 'emsword' },
   };
   // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
   const BOSS_INFO = {
+    emiu: { desc: 'Nữ kiếm sĩ cao ráo, quyến rũ nhất khu rừng hoa: kính mát đen, môi đỏ, áo croptop hở eo, váy xoè. Cầm trường kiếm Hoa Anh Đào, ra đòn nhanh và biết tàng hình.', tip: 'Thấy vòng hồng dưới chân là cô ấy sắp nhảy tới – chạy ra khỏi vòng. Trúng Sát kiếm thì uống bia (F) ngay để giải. Khi cô ấy biến mất, đứng sát đồng đội và giơ khiên.', melee: 'Chém trường kiếm',
+      skills: { leapslash: ['Phi kiếm trảm', 'Nhảy tới mục tiêu rồi chém mạnh 2 nhát. Nếu hạ gục được mục tiêu, chiêu này hồi lại ngay.'], bladespin: ['Kiếm vũ xoay tròn', 'Xoay tròn chém liên tục quanh người trong 5 giây: chạy nhanh hơn và có giáp ảo chặn sát thương (10% máu).'], vanish: ['Ảo ảnh hoa đào', 'Tàng hình hoàn toàn trong 5 giây.'], deathmark: ['Sát kiếm', 'Chém phía trước: kẻ trúng bị ấn sát kiếm, mất 10% máu tối đa mỗi giây trong 4 giây (uống bia để giải).'] } },
     ksante: { desc: "Chiến binh Nazumah khổng lồ cầm đôi khiên đá Ntofo. Rất trâu, hay tạo giáp; khi Tất tay thì hoá sát thủ gây sát thương gấp 3.", tip: 'Khi K\'Sante gồng (khiên phát sáng) hãy né sang bên; lúc Tất tay hãy chạy xa hoặc giơ khiên, đó cũng là lúc nó mất giáp, đánh dễ hơn.', melee: 'Nện khiên Ntofo',
       skills: { shielddash: ['Lướt khiên', 'Lướt tới mục tiêu và tạo lớp giáp chặn sát thương (12% máu) trong 4 giây.'], pathmaker: ['Mở đường', 'Gồng 1 giây (giảm 60% sát thương nhận) rồi lao tới đẩy văng mục tiêu và làm choáng 1,5 giây.'], allout: ['Tất tay', 'Đổi dạng từ đấu sĩ sang sát thủ trong 10 giây: gây sát thương gấp 3, chạy nhanh hơn nhưng nhận thêm 20% sát thương.'] } },
     demon: { desc: 'Quỷ khổng lồ cầm búa. Đòn đánh gây chảy máu và hút máu.', tip: 'Nhảy hoặc chạy ra khỏi vòng đỏ khi nó giơ búa.', melee: 'Đập búa quỷ',
@@ -67,7 +70,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -142,6 +145,8 @@
                     desc: 'Bắn cầu băng nổ diện rộng, làm chậm kẻ địch 1.5 giây.', proj: { k: 'iceball', speed: 36, life: 2.5, grav: 0, r: 0.5, count: 1, spread: 0, aoe: 2.4 } },
     ntofo:        { name: 'Khiên Ntofo',     icon: '🛡️', type: 'melee', anim: 'thrust', dmg: 34, range: 2.9, arc: 120, cd: 0.6, dur: 0.5, hit: 0.5, knock: 14, wt: 1.0, color: '#3ae0c0', noLoot: 1, legend: 1,
                     desc: "Khiên đá của K'Sante: nện cực mạnh, hất văng xa." },
+    emsword:      { name: 'Kiếm Hoa Anh Đào', icon: '🌸', type: 'melee', anim: 'slash', dmg: 30, range: 3.6, arc: 150, cd: 0.5, dur: 0.42, hit: 0.45, knock: 8, wt: 1.08, color: '#ff7ab0', noLoot: 1, legend: 1,
+                    desc: 'Trường kiếm của Em Iu: lưỡi dài, chém rộng và rất nhanh, nhẹ tay nên chạy nhanh hơn.' },
     fist:    { name: 'Tay không', icon: '👊', type: 'melee', anim: 'thrust', dmg: 7, range: 1.9, arc: 70, cd: 0.40, dur: 0.38, hit: 0.47, knock: 2, wt: 1.05, color: '#ffffff', noLoot: 1, desc: 'Ô trống – hãy mở rương để có vũ khí.' },
   };
   for (const k in WEAPONS) {
@@ -172,6 +177,7 @@
     { id: 'anhdat', series: 'friends', name: 'Anh Đạt', icon: '💪', preset: { name: 'Anh Đạt', gender: 'm', hair: 'short', hairColor: '#0f0e13', accent: '#ff7a2a', eye: '#2a1812', acc: 'none' } },
     { id: 'anhtien', series: 'friends', name: 'Anh Tiền', icon: '🍶', preset: { name: 'Anh Tiền', gender: 'm', hair: 'short', hairColor: '#121014', accent: '#9aa0aa', eye: '#24160f', acc: 'none' } },
     { id: 'anhquoc', series: 'friends', name: 'Anh Quốc', icon: '🏋️', preset: { name: 'Anh Quốc', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#2c3a78', eye: '#2a1c18', acc: 'none' } },
+    { id: 'anhhoang', series: 'friends', name: 'Anh Hoàng', icon: '🏸', preset: { name: 'Anh Hoàng', gender: 'm', hair: 'short', hairColor: '#141217', accent: '#c8e632', eye: '#24160f', acc: 'none' } },
     { id: 'office',  name: 'Công sở',   icon: '👔' },
     { id: 'sailor',  name: 'Lính thủy', icon: '⚓' },
     { id: 'school',  name: 'Học sinh',  icon: '🎒' },
@@ -237,7 +243,10 @@
     anhtien:      { name: 'Bình rượu nổ',          icon: '🍶', kind: 'orb',  cd: 11, c: '#ff7a1a', speed: 19, life: 2.3, grav: 14, lob: 5, size: 1.1, shape: 'bottle', aoe: 4.2, dmg: 45, knock: 28, desc: 'Ném bình rượu bay vòng cung, vỡ ra nổ lửa rộng 4,2 m, hất văng mục tiêu ra xa.',
       r: { name: 'Chan đê!', icon: '📢', kind: 'nova', cd: 16, c: '#ff4a3a', delay: 320, r: 8, dmg: 10, knock: 5, eff: { stun: 2000 }, mobStun: 1, pose: ['scream', 1.15], shout: 'CHAN ĐÊ!!!', desc: 'Hét "Chan đê!" vang dội: mọi kẻ địch trong 8 m bị choáng 2 giây (boss choáng 1 giây).' } },
     anhquoc:      { name: 'Ném tạ',                icon: '🏋️', kind: 'orb',  cd: 12, c: '#ffa23a', speed: 18, life: 2.4, grav: 14, lob: 5, size: 1.25, shape: 'dumbbell', aoe: 3.8, dmg: 48, knock: 19, eff: { stun: 900 }, desc: 'Ném quả tạ nặng bay vòng cung, nổ rộng 3,8 m, hất văng và gây choáng.' },
-    scout:        { name: 'Hoá khổng lồ',          icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
+    // jump: bật nhảy lên trước khi ra đòn (vận tốc), at: ms từ lúc bấm tới lúc phóng đạn
+    anhhoang:     { name: 'Đập cầu sấm sét',       icon: '🏸', kind: 'orb',  cd: 10, c: '#c8e632', speed: 46, life: 0.75, size: 1, shape: 'shuttle', aoe: 2.4, dmg: 50, knock: 22, eff: { stun: 800 }, jump: 9, at: 330, pose: ['smashjump', 0.75], desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 2,4 m, hất văng và gây choáng.',
+      r: { name: 'Ném vợt', icon: '🎾', kind: 'orb', cd: 12, c: '#7ad8ff', speed: 25, life: 1.2, size: 1, shape: 'racket', pierce: 1, dmg: 40, knock: 10, eff: { slow: 2000 }, pose: ['throw', 0.5], desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2 giây.' } },
+    scout:        { name: 'Hoá khổng lồ',         icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
     redscarf:     { name: 'Trảm xoáy khăn đỏ',     icon: '🧣', kind: 'dash', cd: 11, c: '#ff4a5a', len: 12, w: 1.4, dmg: 42, knock: 9, eff: { bleed: 3000 }, desc: 'Lướt 12 m chém xuyên, gây chảy máu.' },
     bladecaptain: { name: 'Lốc kiếm cơ động',      icon: '🌪️', kind: 'dash', cd: 13, c: '#c8e8ff', len: 15, w: 1.8, dmg: 17, knock: 4, hits: 3, desc: 'Xoay như lốc lao 15 m, chém 3 lần liên tiếp.' },
     titanrage:    { name: 'Gầm thét địa chấn',     icon: '💥', kind: 'nova', cd: 14, c: '#ffb060', delay: 500, r: 7, dmg: 38, knock: 18, eff: { slow: 3000 }, desc: 'Giậm đất nổ tung bán kính 7 m, hất văng và làm chậm.' },
@@ -331,7 +340,8 @@
     park:     { name: 'Công viên',   icon: '⛲', desc: 'Đài phun nước, quán cà phê, 7 nhà nghỉ chân. Boss: 🧊 Rồng Băng.', half: 75, seed: 44 },
     tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
     desert:   { name: 'Sa mạc',      icon: '🏜️', desc: "Cồn cát nóng bỏng, xương rồng, tàn tích đá cổ, 6 nhà đất. Boss: 🛡️ K'Sante.", half: 70, seed: 77 },
-    office:   { name: 'Công ty',     icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
+    forest:   { name: 'Rừng hoa',    icon: '🌺', desc: 'Khu rừng rậm rạp, cây cổ thụ, anh đào, phượng tím và thảm hoa rực rỡ, 6 nhà gỗ. Boss: 🌸 Em Iu.', half: 70, seed: 88 },
+    office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
   function rng(seed) {
@@ -483,6 +493,18 @@
       scatter('watercooler', 8, 0.4, 0.4, 1.5, 1.5);
       scatter('printer', 8, 0.7, 0.7, 1.05, 1.05, { snap: true });
       scatter('officechair', 20, 0.4, 0.4, 0.55, 0.55);
+    } else if (id === 'forest') {
+      for (const [x, z, ry] of [[-26, -22, 0.4], [27, -25, 2.1], [-24, 27, 4.0], [25, 24, 5.3]]) fixed('ancient', x, z, 1.4, 12, ry);
+      fixed('flowerarch', 0, -15, 0, 3.4, 0, (o) => two({ ...o, ry: Math.PI / 2 }, 1.7, 0.3));
+      fixed('flowerarch', 0, 15, 0, 3.4, Math.PI, (o) => two({ ...o, ry: Math.PI / 2 }, 1.7, 0.3));
+      houses('cabin', 6, 9, 7, 3.4, 16);
+      scatter('tree', 46, 0.5, 0.5, 7, 10);
+      scatter('bloomtree', 40, 0.45, 0.45, 5.5, 8.5);
+      scatter('flowerbush', 34, 0.8, 1.1, 0.9, 1.2);
+      scatter('flowerbed', 10, 1.4, 1.4, 0.5, 0.5, { ring: 8 });
+      scatter('log', 12, 0.6, 0.6, 0.6, 0.6, { cols: (o) => two(o, 0.7, 0.45) });
+      scatter('mushroom', 14, 0.3, 0.3, 0.8, 1.3);
+      scatter('flowerpatch', 160, 0, 0, 1.2, 2.6);
     } else if (id === 'desert') {
       for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
       houses('adobe', 6, 9, 8, 3.6, 16);

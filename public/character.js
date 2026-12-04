@@ -454,13 +454,39 @@ export function buildWeapon(key) {
       P(G.sph(0.14, 10, 8), gem, 0, 1.6, 0.27, 0, 0, 0, { outline: false }).material = new THREE.MeshBasicMaterial({ color: gem, transparent: true, opacity: 0.3, depthWrite: false });
       break;
     }
-    case 'ntofo': // khiên đá Ntofo của K'Sante: tấm đá dày ôm cẳng tay, viền vàng, rãnh ngọc lam phát sáng
-      P(G.cyl(0.032, 0.032, 0.26, 8), '#5a3a20', 0, 0.02, 0.02, Math.PI / 2);
-      P(G.box(0.36, 0.86, 0.11), '#4a4f5a', 0, 0.12, -0.09);
-      for (const s of [-1, 1]) P(G.box(0.03, 0.88, 0.125), '#d9a63a', s * 0.18, 0.12, -0.09, 0, 0, 0, { outline: false });
-      for (const y of [-0.31, 0.55]) P(G.box(0.38, 0.04, 0.125), '#d9a63a', 0, y, -0.09, 0, 0, 0, { outline: false });
-      for (const y of [-0.12, 0.12, 0.36]) glow(G.box(0.12, 0.12, 0.02), '#3ae0c0', 0, y, -0.03, 0, 0, Math.PI / 4); // 3 viên ngọc hình thoi
+    case 'ntofo': { // khiên đá Ntofo của K'Sante: phiến đá đẽo góc cạnh thật dày ôm cẳng tay, viền vàng, gai vàng, rãnh ngọc lam phát sáng
+      const TE = '#3ae0c0', ST = '#4c525e', ST2 = '#363b45', GO = '#d9a63a';
+      P(G.cyl(0.036, 0.036, 0.3, 8), '#5a3a20', 0, 0.02, 0.02, Math.PI / 2); // tay nắm
+      for (const z of [-0.06, 0.1]) P(G.tor(0.04, 0.012, 8), GO, 0, 0.02, z, 0, 0, 0, { outline: false });
+      const slab = [[-0.22, -0.5], [0.22, -0.5], [0.31, -0.3], [0.29, 0.52], [0.16, 0.76], [-0.16, 0.76], [-0.29, 0.52], [-0.31, -0.3]];
+      SH(shapeGeo('ntofoRim', slab.map(([x, y]) => [x * 1.09, y * 1.06 + 0.008]), 0.1, 0.01), GO, 0, 0, -0.17, { ot: 1.04 }); // viền vàng phía sau
+      SH(shapeGeo('ntofo', slab, 0.13, 0.018), ST, 0, 0, -0.12, { ot: 1.03 }); // phiến đá chính
+      SH(shapeGeo('ntofoIn', slab.map(([x, y]) => [x * 0.72, y * 0.78 + 0.05]), 0.03, 0.006), ST2, 0, 0, -0.03, { outline: false }); // mặt đá khắc lõm
+      for (const s of [-1, 1]) { // đá sứt góc + gai vàng ở hai vai khiên + đinh tán
+        P(octa(0.07), ST2, s * 0.27, -0.42, -0.1, 0.4, 0.3, 0.2);
+        P(G.cone(0.05, 0.24, 6), GO, s * 0.26, 0.74, -0.1, 0, 0, -s * 0.55);
+        P(G.cone(0.035, 0.16, 6), GO, s * 0.33, 0.2, -0.1, 0, 0, -s * Math.PI / 2);
+        for (const y of [-0.36, 0.06, 0.48]) P(G.sph(0.026, 8, 6), GO, s * 0.25, y, -0.02, 0, 0, 0, { outline: false });
+      }
+      P(G.cone(0.06, 0.3, 6), GO, 0, 0.92, -0.1); // gai giữa đỉnh
+      P(G.box(0.5, 0.05, 0.16), GO, 0, -0.2, -0.1); P(G.box(0.46, 0.05, 0.16), GO, 0, 0.45, -0.1); // đai vàng ngang
+      // rãnh ngọc lam: đường dọc + 3 viên ngọc hình thoi lớn + hoa văn chữ V
+      glow(G.box(0.03, 0.95, 0.02), TE, 0, 0.13, -0.008);
+      for (const y of [-0.3, 0.13, 0.56]) { glow(G.box(0.15, 0.15, 0.03), TE, 0, y, 0.0, 0, 0, Math.PI / 4); P(G.box(0.2, 0.2, 0.02), GO, 0, y, -0.012, 0, 0, Math.PI / 4, { outline: false }); }
+      for (const s of [-1, 1]) for (const y of [-0.08, 0.34]) glow(G.box(0.15, 0.022, 0.02), TE, s * 0.1, y, -0.008, 0, 0, s * 0.6);
+      P(G.sph(0.26, 10, 8), TE, 0, 0.13, -0.02, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: TE, transparent: true, opacity: 0.1, depthWrite: false });
       break;
+    }
+    case 'emsword': { EDGE_FWD(); // Kiếm Hoa Anh Đào của Em Iu: lưỡi cong dài, cán quấn hồng, chắn kiếm hình hoa, sống lưỡi phát sáng hồng
+      wrap(-0.2, 0.12, 0.026, '#ff7ab0', '#2a1420'); P(G.sph(0.04, 10, 8), GOLD, 0, -0.24);
+      P(G.cyl(0.007, 0.007, 0.16, 4), '#ffd0e4', 0, -0.32, 0, 0, 0, 0.3, { outline: false }); P(G.sph(0.03, 8, 6), '#ff7ab0', 0.03, -0.4, 0, 0, 0, 0, { outline: false });
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; P(G.sph(0.055, 10, 8), '#ffb7d0', Math.sin(a) * 0.065, 0.145, Math.cos(a) * 0.065, 0, 0, 0, { ot: 1.1 }).scale.set(1, 0.4, 1); }
+      P(G.sph(0.03, 8, 6), GOLD, 0, 0.16, 0, 0, 0, 0, { outline: false, emissive: '#7a5a10' });
+      SH(shapeGeo('emblade', [[-0.034, 0], [-0.036, 0.9], ['q', -0.032, 1.38, 0.03, 1.62], ['q', 0.046, 1.3, 0.04, 0.9], [0.036, 0]], 0.012), '#eef2f8', 0, 0.18, 0, { ot: 1.03 });
+      glow(G.box(0.012, 1.25, 0.02), '#ff6aa8', -0.028, 0.78, 0);
+      for (let i = 0; i < 4; i++) glow(G.sph(0.022, 6, 5), '#ffd0e4', 0.005, 0.45 + i * 0.3, 0.012);
+      break;
+    }
     case 'fist': break; // tay không
   }
   const w = new THREE.Group();
@@ -553,6 +579,8 @@ const KEYS = {
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
   stomp: [[0, ...IDLE], [0.18, -2.5, 0.8, -0.4, 0, -0.22, 0, -2.5, 0.8, -0.4], [0.55, -2.2, 1.0, -0.3, 0, -0.3, 0, -2.2, 1.0, -0.3], [0.65, -0.35, 1.0, -0.4, 0, 0.45, 0.2, -0.35, 1.0, -0.4], [0.9, -0.35, 1.0, -0.4, 0, 0.4, 0.15, -0.35, 1.0, -0.4], [1, ...IDLE]],
   drink: [[0, ...IDLE], [0.22, -0.5, 0.2, -1.0, 0, -0.04, 0, -1.45, -0.6, -1.3], [0.42, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [0.8, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [1, ...IDLE]],
+  // bật nhảy đập cầu: tay trái chỉ lên cầu, tay phải vung vợt từ sau gáy rồi đập mạnh xuống
+  smashjump: [[0, ...IDLE], [0.3, -3.0, 0.35, -1.5, -0.55, -0.28, 0, -2.7, -0.25, -0.15], [0.4, -3.05, 0.3, -1.3, -0.6, -0.3, 0, -2.75, -0.25, -0.15], [0.48, -0.5, -0.35, -0.1, 0.85, 0.45, 0.25, -0.3, 0.15, -0.4], [0.78, -0.6, -0.3, -0.2, 0.6, 0.3, 0.15, -0.3, 0.15, -0.4], [1, ...IDLE]],
   throw: [[0, ...IDLE], [0.3, -2.3, 0.7, -1.6, -0.8, -0.1, 0, -0.1, 0.15, -0.3], [0.47, -1.3, -0.2, -0.2, 0.8, 0.2, 0.3, -0.1, 0.15, -0.3], [0.7, -1.0, 0, -0.4, 0.3, 0.1, 0.1, -0.1, 0.15, -0.3], [1, ...IDLE]],
 };
 function kf(keys, p) {

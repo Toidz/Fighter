@@ -1,7 +1,7 @@
 // Trang phục cosplay: màu cơ bản (spec) và chi tiết gắn thêm (dress).
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
-import { M, G, put, headGeo } from './gfx.js';
+import { M, G, put, headGeo, canvasTex } from './gfx.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -253,12 +253,15 @@ function datHead(k, skin) {
   k.box(hh, 0.07, 0.014, 0.014, GL, 0, 0.028, 0.302);
 }
 // nét cơ vẽ trên thân trần: rãnh ngực, 6 múi, cơ liên sườn, đường chữ V
-let torsoTex;
-function muscleTexture() {
-  if (torsoTex) return torsoTex;
+const torsoTex = {};
+function muscleTexture(rgb = '120,52,38', hi = '') {
+  if (torsoTex[rgb + hi]) return torsoTex[rgb + hi];
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d'); g.lineCap = 'round';
-  const line = (w, a, q, al = 0.6) => { g.strokeStyle = `rgba(120,52,38,${al})`; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...q); g.stroke(); };
+  const line = (w, a, q, al = 0.6) => {
+    if (hi) { g.strokeStyle = `rgba(${hi},${al * 0.55})`; g.lineWidth = w * 0.8; g.beginPath(); g.moveTo(a[0], a[1] - w * 0.9); g.quadraticCurveTo(q[0], q[1] - w * 0.9, q[2], q[3] - w * 0.9); g.stroke(); } // viền sáng phía trên rãnh cơ (da sẫm)
+    g.strokeStyle = `rgba(${rgb},${al})`; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...q); g.stroke();
+  };
   line(4, [128, 38], [126, 70, 128, 96]);
   for (const s of [-1, 1]) {
     const X = (d) => 128 + s * d;
@@ -271,13 +274,13 @@ function muscleTexture() {
   }
   line(4, [128, 104], [129, 165, 128, 224], 0.7);
   g.fillStyle = 'rgba(95,40,30,0.75)'; g.beginPath(); g.ellipse(128, 209, 3.2, 5, 0, 0, 7); g.fill();
-  torsoTex = new THREE.CanvasTexture(c); torsoTex.colorSpace = THREE.SRGBColorSpace; torsoTex.anisotropy = 4;
-  return torsoTex;
+  const t = torsoTex[rgb + hi] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
-function muscles(k, skin) {
-  const tr = 0.21, br = k.br, front = (y) => (br + (tr - br) * (y / 0.6)) * 0.64;
-  const m = (par, r, x, y, z, sx, sy, sz, outline = false) => { const o = put(par, M(G.sph(r, 16, 12), skin, { outline, ot: 1.07 }), x, y, z); o.scale.set(sx, sy, sz); return o; };
-  const skinLines = new THREE.Mesh(new THREE.CylinderGeometry(tr + 0.002, br + 0.002, 0.6, 32, 1, true, -1.3, 2.6), new THREE.MeshBasicMaterial({ map: muscleTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+function muscles(k, skin, o = {}) {
+  const tr = 0.21, br = k.br, front = (y) => (br + (tr - br) * (y / 0.6)) * 0.64, b = o.bulk || 1;
+  const m = (par, r, x, y, z, sx, sy, sz, outline = false) => { const q = put(par, M(G.sph(r * b, 16, 12), skin, { outline, ot: 1.07 }), x, y, z); q.scale.set(sx, sy, sz); return q; };
+  const skinLines = new THREE.Mesh(new THREE.CylinderGeometry(tr + 0.002, br + 0.002, 0.6, 32, 1, true, -1.3, 2.6), new THREE.MeshBasicMaterial({ map: muscleTexture(o.line, o.hi), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
   skinLines.scale.z = 0.64; skinLines.renderOrder = 2; put(k.tp, skinLines, 0, 0.3, 0);
   for (const s of [-1, 1]) {
     m(k.tp, 0.098, s * 0.084, 0.45, 0.092, 1.02, 0.66, 0.52); // cơ ngực
@@ -293,8 +296,57 @@ function muscles(k, skin) {
     m(a.el, 0.068, 0, -0.09, 0, 1.0, 1.5, 1.0, true); // cẳng tay
     m(a.hand, 0.072, 0, -0.005, 0, 1, 1, 1, true); // nắm đấm
   }
-  for (const l of [k.LL, k.LR]) k.sph(l.hip, 0.105, '#1b1b22', 0, -0.14, 0).scale.set(1, 1.5, 1);
-  put(k.tp, M(G.cyl(0.067, 0.08, 0.12, 12), skin, { outline: true }), 0, 0.635, 0); // cổ to
+  if (!o.noShorts) for (const l of [k.LL, k.LR]) k.sph(l.hip, 0.105, '#1b1b22', 0, -0.14, 0).scale.set(1, 1.5, 1);
+  put(k.tp, M(G.cyl(0.067 * b, 0.08 * b, 0.12, 12), skin, { outline: true }), 0, 0.635, 0); // cổ to
+}
+
+// K'Sante: hàm vuông, gò má cao, lông mày rậm thẳng hơi chau, mắt sắc ánh ngọc lam, môi dày, râu quai nón tỉa ngắn
+const ksanteFace = () => paintFace('ksante', ({ g, path, line, soft, brow, eye, dots }) => {
+  soft(128, 66, 62, 30, '160,105,80', 0.35); soft(128, 152, 12, 44, '170,112,86', 0.4); // trán + sống mũi sáng
+  for (const s of [-1, 1]) {
+    soft(128 + s * 58, 150, 30, 14, '175,118,90', 0.42); // gò má cao bắt sáng
+    soft(128 + s * 66, 196, 24, 40, '30,14,8', 0.4); // hõm má
+    soft(128 + s * 86, 220, 22, 56, '25,12,6', 0.35); // viền hàm
+    soft(128 + s * 47, 113, 30, 14, '20,10,6', 0.5); // hốc mắt sâu
+    brow(s, [14, 104], [44, 94, 82, 98], 13, 6, '10,7,6', 1); // lông mày rậm, chau nhẹ
+    eye(s, 49, 124, 21, 7, 5, 4, '#1fc8a8');
+    soft(128 + s * 49, 124, 13, 8, '58,224,192', 0.25); // mắt phát sáng ngọc lam
+    line('rgba(20,10,6,0.6)', 1.8, [128 + s * 29, 116], [128 + s * 50, 106, 128 + s * 72, 113]);
+    line('rgba(25,12,8,0.45)', 2, [128 + s * 30, 137], [128 + s * 50, 144, 128 + s * 69, 134]);
+    line('rgba(25,12,8,0.4)', 4.5, [128 + s * 14, 120], [128 + s * 11, 150, 128 + s * 17, 172]);
+    line('rgba(20,10,6,0.7)', 3, [128 + s * 30, 174], [128 + s * 42, 188, 128 + s * 28, 194]);
+    line('rgba(25,12,8,0.4)', 2.6, [128 + s * 36, 190], [128 + s * 48, 206, 128 + s * 46, 222]); // nếp mũi - má
+    // râu quai nón: dải lấm tấm dọc hàm
+    for (let i = 0; i < 8; i++) dots(60, 128 + s * (96 - i * 7) - (s < 0 ? 18 : 0), 190 + i * 12, 18, 14, '12,8,6', 0.55);
+  }
+  soft(128, 197, 26, 8, '20,10,6', 0.45);
+  line('rgba(25,12,8,0.4)', 2.2, [123, 202], [123, 209, 119, 216]); line('rgba(25,12,8,0.4)', 2.2, [133, 202], [133, 209, 137, 216]);
+  // ria mép tỉa gọn
+  path([[96, 218], [110, 208, 128, 211], [146, 208, 160, 218], [146, 215, 128, 216], [110, 215, 96, 218]], 'rgba(12,8,6,0.85)');
+  path([[95, 226], [106, 222, 116, 218, 123, 221], [128, 223], [133, 221], [140, 218, 150, 222, 161, 226], [140, 232, 128, 232], [116, 232, 95, 226]], '#3e2018');
+  path([[98, 228], [114, 233, 128, 233], [142, 233, 158, 228], [150, 247, 128, 248], [106, 247, 98, 228]], '#5a2e24');
+  soft(122, 238, 16, 5, '190,130,110', 0.45);
+  line('#1a0c08', 2.6, [95, 226], [128, 233, 161, 226]);
+  // chòm râu cằm
+  path([[104, 252], [116, 256, 128, 255], [140, 256, 152, 252], [154, 282, 128, 298], [102, 282, 104, 252]], 'rgba(12,8,6,0.88)');
+  dots(120, 96, 248, 64, 52, '10,6,4', 0.6);
+});
+function ksanteHead(k, skin) {
+  const hh = k.hh, HAIR = '#0e0a0c', GO = '#d9a63a', TE = '#3ae0c0';
+  addFace(k, ksanteFace());
+  nose3d(k, skin, -0.09, 0.044, 0.034, 0.264);
+  ears(k, skin, '#3a1e14', 0.266, 1.0, 0.05);
+  // đầu cạo hai bên (fade), tóc dựng vuông trên đỉnh, vạch cạo ngọc lam
+  const cap = (r, ps, pl, ts, tl, col) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, ts, tl), col, { outline: true, ot: 1.03 }), 0, 0, 0);
+  cap(0.276, 0, Math.PI * 2, 0, 1.05, '#1e1412');
+  const top = put(hh, M(G.cyl(0.19, 0.215, 0.16, 18), HAIR, { outline: true, ot: 1.04 }), 0, 0.27, -0.02); top.scale.z = 1.05;
+  put(hh, M(G.cyl(0.19, 0.19, 0.012, 18), '#1c1416', { outline: false }), 0, 0.352, -0.02).scale.z = 1.05;
+  for (const s of [-1, 1]) put(hh, M(G.box(0.006, 0.05, 0.16), TE, { emissive: TE, outline: false, cast: false }), s * 0.272, 0.09, -0.04, 0, 0, s * 0.18);
+  // râu quai nón 3D ôm hàm + chòm râu cằm
+  put(hh, M(headGeo(k.shape, 0.282, 32, 10, Math.PI / 2 - 1.25, 2.5, 2.08, 0.62), HAIR, { outline: true, ot: 1.02 }), 0, 0, 0);
+  k.sph(hh, 0.05, HAIR, 0, -0.245, 0.21).scale.set(1.2, 0.9, 0.8);
+  // khuyên tai vàng + hoa tai ngọc
+  for (const s of [-1, 1]) { put(hh, M(G.tor(0.024, 0.006, 12), GO), s * 0.282, -0.07, 0.0, 0, Math.PI / 2, 0); put(hh, M(G.sph(0.012, 8, 6), TE, { emissive: TE, outline: false }), s * 0.284, -0.095, 0); }
 }
 
 // "Anh Quốc": mặt tròn đầy, mắt hẹp cười, lông mày thưa, mũi tròn, môi hồng cười mỉm, nốt ruồi má trái
@@ -400,6 +452,135 @@ function thuanHead(k, skin) {
   k.fighter.glareEyes = [-1, 1].map((s) => { const e = new THREE.Mesh(G.sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff1828' })); e.position.set(s * 0.098, 0.012, 0.266); e.visible = false; hh.add(e); return e; });
 }
 
+// Boss "Em Iu": mặt thon trái xoan, kính mát mắt mèo gọng đen to, môi đỏ căng mọng, má hồng, cười mỉm
+const emiuFace = () => paintFace('emiu', ({ g, path, line, soft, brow }) => {
+  soft(128, 66, 60, 26, '255,236,224', 0.34); soft(128, 160, 12, 34, '255,236,224', 0.34); soft(128, 268, 24, 12, '255,232,220', 0.3);
+  for (const s of [-1, 1]) {
+    soft(128 + s * 62, 176, 34, 24, '255,120,140', 0.34); // má hồng
+    soft(128 + s * 84, 214, 20, 50, '170,100,85', 0.16);
+    brow(s, [22, 92], [48, 80, 84, 88], 6.5, 2.5, '74,42,30', 0.82); // mày mảnh cong
+    // kính mát mắt mèo: gọng đen bóng, đuôi kính vểnh lên
+    const lens = (grow) => [[128 + s * (15 - grow), 106 - grow], [128 + s * 48, 96 - grow * 1.2, 128 + s * (94 + grow), 94 - grow * 1.6], [128 + s * (90 + grow), 122, 128 + s * (82 + grow * 0.5), 136 + grow * 0.5], [128 + s * 58, 156 + grow, 128 + s * 34, 150 + grow], [128 + s * (16 - grow), 140 + grow * 0.4, 128 + s * (15 - grow), 106 - grow]];
+    path(lens(5), '#0b090c');
+    const gr = g.createLinearGradient(0, 98, 0, 152); gr.addColorStop(0, '#3a3640'); gr.addColorStop(0.55, '#16141a'); gr.addColorStop(1, '#2a2730');
+    path(lens(0), gr);
+    line('rgba(255,255,255,0.55)', 4, [128 + s * 30, 112], [128 + s * 42, 104, 128 + s * 56, 104]); // vệt phản sáng
+    line('rgba(255,255,255,0.22)', 7, [128 + s * 62, 140], [128 + s * 72, 134, 128 + s * 80, 124]);
+    g.fillStyle = '#e8e8ee'; for (const dy of [-6, 4]) { g.beginPath(); g.arc(128 + s * 88, 104 + dy, 1.8, 0, 7); g.fill(); } // 2 đinh bạc ở góc kính
+    soft(128 + s * 40, 162, 22, 6, '120,70,60', 0.18); // bóng kính trên má
+  }
+  path([[113, 108], [128, 104, 143, 108], [143, 115], [128, 111, 113, 115]], '#0b090c'); // cầu kính
+  soft(128, 194, 18, 6, '150,90,80', 0.24);
+  line('rgba(150,90,78,0.32)', 1.8, [123, 198], [122, 204, 119, 209]); line('rgba(150,90,78,0.32)', 1.8, [133, 198], [134, 204, 137, 209]);
+  // môi đỏ căng
+  path([[96, 226], [106, 222, 114, 214, 122, 216], [128, 220], [134, 216], [142, 214, 150, 222, 160, 226], [146, 229, 128, 228], [110, 229, 96, 226]], '#c41e2c');
+  path([[98, 227], [112, 231, 128, 231], [144, 231, 158, 227], [152, 247, 128, 249], [104, 247, 98, 227]], '#e0303a');
+  soft(122, 238, 14, 5, '255,190,190', 0.6); soft(124, 219, 8, 3, '255,170,170', 0.4);
+  line('#8a1420', 2.2, [96, 226], [128, 232, 160, 226]);
+  line('rgba(150,60,60,0.5)', 2, [94, 223], [92, 227, 95, 231]); line('rgba(150,60,60,0.5)', 2, [162, 223], [164, 227, 161, 231]); // khoé môi cười mỉm
+  soft(128, 256, 22, 6, '150,90,80', 0.22);
+});
+function emiuHead(k, skin) {
+  const hh = k.hh, HAIR = '#3a1c14', HI = '#7a3e24', HI2 = '#9a5a36';
+  addFace(k, emiuFace());
+  nose3d(k, skin, -0.088, 0.028, 0.025, 0.262);
+  const cap = (col, r, ps, pl, th, rx = 0) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), col, { outline: true, ot: 1.03 }), 0, 0, 0, rx);
+  // tóc dài nâu ánh đồng, rẽ ngôi giữa, ôm hai bên má, buông qua vai xuống ngực
+  cap(HAIR, 0.285, Math.PI - 0.5, Math.PI + 1.0, 1.95);
+  cap(HAIR, 0.291, 0, Math.PI * 2, 0.86, -0.1);
+  k.sph(hh, 0.2, HAIR, 0, 0.2, -0.02).scale.set(1.18, 0.78, 1.2);
+  for (const s of [-1, 1]) {
+    for (const [a, b, w, c] of [ // mái rẽ ngôi giữa vén sang hai bên trán
+      [[s * 0.01, 0.31, 0.1], [s * 0.15, 0.13, 0.262], 0.075, HAIR], [[s * 0.05, 0.31, 0.07], [s * 0.24, 0.07, 0.2], 0.08, HI],
+      [[s * 0.12, 0.27, 0.06], [s * 0.285, -0.02, 0.13], 0.07, HAIR],
+      // tóc ôm má, dài qua cằm xuống vai
+      [[s * 0.25, 0.12, 0.14], [s * 0.24, -0.38, 0.17], 0.075, HAIR], [[s * 0.27, 0.1, 0.08], [s * 0.3, -0.55, 0.12], 0.085, HI],
+      [[s * 0.29, 0.05, 0.0], [s * 0.33, -0.72, 0.08], 0.09, HAIR], [[s * 0.22, 0.0, 0.15], [s * 0.2, -0.62, 0.2], 0.06, HI2],
+      // phần tóc sau lưng
+      [[s * 0.2, 0.1, -0.16], [s * 0.26, -0.82, -0.2], 0.11, HAIR], [[s * 0.08, 0.15, -0.22], [s * 0.1, -0.9, -0.24], 0.12, HI], [[0, 0.15, -0.24], [0, -0.92, -0.26], 0.12, HAIR],
+    ]) lock(hh, c, a, b, w, 0.6);
+  }
+  for (const s of [-1, 1]) put(hh, M(G.tor(0.026, 0.006, 12), '#e7c24b'), s * 0.27, -0.1, 0.02, 0, Math.PI / 2, 0); // khuyên tai vòng vàng
+}
+
+// "Anh Hoàng": mặt tròn đầy, má bầu, mắt một mí híp cười, mày đen thẳng, mũi tròn, môi mỏng cười mỉm, da sáng
+const hoangFace = () => paintFace('hoang', ({ path, line, soft, brow, eye, dots }) => {
+  soft(128, 70, 62, 28, '255,232,214', 0.32); soft(128, 160, 14, 38, '255,232,216', 0.34); soft(128, 270, 26, 12, '255,228,210', 0.28);
+  for (const s of [-1, 1]) {
+    soft(128 + s * 62, 176, 40, 32, '236,120,110', 0.2); soft(128 + s * 64, 166, 20, 14, '255,232,218', 0.3);
+    soft(128 + s * 88, 210, 22, 58, '150,90,75', 0.16);
+    brow(s, [18, 100], [46, 92, 82, 98], 9, 4, '28,20,20', 0.88);
+    soft(128 + s * 50, 116, 28, 10, '170,110,95', 0.22);
+    eye(s, 50, 126, 21, 5.5, 4, 2.5, '#24160f');
+    line('rgba(140,85,72,0.5)', 1.6, [128 + s * 30, 119], [128 + s * 51, 112, 128 + s * 72, 120]);
+    line('rgba(150,92,80,0.4)', 1.8, [128 + s * 31, 137], [128 + s * 51, 146, 128 + s * 70, 135]);
+    line('rgba(140,80,66,0.22)', 4, [128 + s * 13, 128], [128 + s * 10, 150, 128 + s * 17, 170]);
+    line('rgba(135,70,58,0.6)', 2.6, [128 + s * 29, 172], [128 + s * 40, 186, 128 + s * 26, 192]);
+  }
+  soft(128, 196, 22, 7, '130,65,55', 0.28);
+  line('rgba(140,78,66,0.3)', 2, [123, 200], [123, 207, 119, 213]); line('rgba(140,78,66,0.3)', 2, [133, 200], [133, 207, 137, 213]);
+  path([[94, 224], [106, 222, 116, 216, 123, 218], [128, 221], [133, 218], [140, 216, 150, 222, 162, 223], [146, 229, 128, 229], [110, 229, 94, 224]], '#b8706a');
+  path([[97, 226], [112, 230, 128, 230], [144, 230, 159, 224], [150, 240, 128, 241], [106, 240, 97, 226]], '#cf8a82');
+  soft(124, 234, 14, 5, '255,220,214', 0.5);
+  line('#7a3a34', 2.4, [93, 222], [128, 235, 163, 221]); // cười mỉm
+  line('rgba(140,80,66,0.45)', 2, [90, 218], [89, 223, 93, 227]); line('rgba(140,80,66,0.45)', 2, [166, 217], [167, 222, 163, 226]);
+  soft(128, 252, 26, 6, '130,70,58', 0.24);
+  dots(30, 100, 206, 56, 8, '80,60,56', 0.18);
+});
+function hoangHead(k, skin) {
+  const hh = k.hh, HAIR = '#141217';
+  hh.scale.set(1.03, 1, 1.01); // mặt tròn đầy
+  addFace(k, hoangFace());
+  nose3d(k, skin, -0.092, 0.036, 0.031, 0.264);
+  ears(k, skin, '#d09a80', 0.262, 1.08, 0.14);
+  const cap = (r, ps, pl, th, rx = 0) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), HAIR, { outline: true, ot: 1.03 }), 0, 0, 0, rx);
+  // tóc đen dày, bồng trên đỉnh, mái dài chải lệch phủ trán
+  cap(0.284, Math.PI - 0.42, Math.PI + 0.84, 1.75);
+  cap(0.292, 0, Math.PI * 2, 0.95, -0.12);
+  cap(0.284, Math.PI * 1.5 - 1.15, 2.3, 2.2);
+  k.sph(hh, 0.21, HAIR, 0.01, 0.2, -0.01).scale.set(1.22, 0.82, 1.2);
+  for (const [x, y, z, r] of [[-0.1, 0.28, -0.04, 0.13], [0.11, 0.29, -0.02, 0.13], [0.0, 0.31, 0.06, 0.12], [0.0, 0.25, -0.17, 0.14], [-0.15, 0.24, 0.08, 0.1]]) k.sph(hh, r, HAIR, x, y, z).scale.set(1.15, 0.66, 1.1);
+  for (const [a, b, w] of [ // mái chải chéo sang phải người nhìn, phủ gần tới lông mày
+    [[0.1, 0.31, 0.1], [-0.02, 0.1, 0.275], 0.075], [[0.15, 0.3, 0.08], [0.07, 0.11, 0.27], 0.07], [[0.04, 0.31, 0.11], [-0.1, 0.105, 0.265], 0.075],
+    [[-0.04, 0.3, 0.1], [-0.18, 0.1, 0.235], 0.075], [[-0.12, 0.28, 0.08], [-0.25, 0.06, 0.17], 0.07], [[0.2, 0.27, 0.07], [0.165, 0.1, 0.235], 0.07],
+    [[0.23, 0.22, 0.04], [0.28, 0.0, 0.11], 0.06], [[-0.22, 0.2, 0.04], [-0.285, -0.02, 0.1], 0.06],
+    [[0.0, 0.3, 0.16], [0.03, 0.12, 0.282], 0.03], [[-0.08, 0.29, 0.15], [-0.07, 0.11, 0.276], 0.026],
+  ]) lock(hh, HAIR, a, b, w);
+  // kính gọng kim loại mảnh màu bạc, mắt kính hơi rộng
+  const GL = '#8a8e98';
+  for (const s of [-1, 1]) {
+    const g = new THREE.Group(); put(hh, g, s * 0.1, 0.004, 0.288, 0, s * 0.24, 0);
+    k.box(g, 0.14, 0.011, 0.01, '#3a3c44', 0, 0.044, 0); k.box(g, 0.13, 0.008, 0.008, GL, 0, -0.044, 0);
+    for (const e of [-1, 1]) k.box(g, 0.009, 0.09, 0.008, GL, e * 0.066, 0, 0);
+    put(g, new THREE.Mesh(G.plane(0.122, 0.082), new THREE.MeshBasicMaterial({ color: '#dff0ff', transparent: true, opacity: 0.14, depthWrite: false })), 0, 0, 0.002).renderOrder = 3;
+    const A = new THREE.Vector3(s * 0.166, 0.036, 0.27), B = new THREE.Vector3(s * 0.276, 0.02, 0.0), d = B.clone().sub(A);
+    const arm = k.box(hh, 0.008, 0.01, d.length(), GL, 0, 0, 0); arm.position.copy(A).addScaledVector(d, 0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize());
+  }
+  k.box(hh, 0.06, 0.009, 0.009, GL, 0, 0.03, 0.302);
+}
+// chữ "YONEX" trên áo
+let yonexTex;
+function yonexLogo() {
+  if (!yonexTex) yonexTex = canvasTex(256, 64, (g, w, h) => {
+    g.fillStyle = '#c8e632'; g.beginPath(); g.moveTo(10, 50); g.lineTo(28, 12); g.lineTo(44, 12); g.lineTo(26, 50); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff'; g.font = 'bold 46px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText('YONEX', 54, h / 2 + 2);
+  });
+  return yonexTex;
+}
+// vợt cầu lông (gốc ở chuôi cầm, mặt vợt hướng +Y)
+export function badmintonRacket(frame = '#1a3aa8', accent = '#c8e632') {
+  const g = new THREE.Group(), P = (geo, c, x, y, z, rx = 0, ry = 0, rz = 0, o = true) => put(g, M(geo, c, { outline: o, ot: 1.12 }), x, y, z, rx, ry, rz);
+  P(G.cyl(0.024, 0.026, 0.2, 10), '#f4f4f8', 0, 0, 0); P(G.cyl(0.028, 0.028, 0.02, 10), accent, 0, 0.1, 0, 0, 0, 0, false);
+  P(G.cyl(0.008, 0.008, 0.36, 6), '#2a2c34', 0, 0.28, 0);
+  P(G.cone(0.03, 0.06, 6), frame, 0, 0.46, 0, Math.PI);
+  const head = new THREE.Group(); put(g, head, 0, 0.62, 0); head.scale.set(0.78, 1, 1);
+  put(head, M(G.tor(0.15, 0.012, 24), frame, { outline: true, ot: 1.3 }), 0, 0, 0);
+  put(head, M(G.tor(0.15, 0.006, 24, Math.PI * 0.5), accent, { outline: false }), 0, 0, 0.004, 0, 0, Math.PI * 0.25);
+  const str = new THREE.MeshBasicMaterial({ color: '#f4f4f8', transparent: true, opacity: 0.55 });
+  for (let i = -4; i <= 4; i++) { const w = Math.sqrt(Math.max(0, 1 - (i / 4.6) ** 2)) * 0.29; const a = new THREE.Mesh(G.box(w, 0.003, 0.003), str); a.position.y = i * 0.032; head.add(a); const b = new THREE.Mesh(G.box(0.003, w, 0.003), str); b.position.x = i * 0.032; head.add(b); }
+  return g;
+}
+
 // Thư ký của Anh Thuận: sơ mi trắng xắn tay, chân váy bút chì đen, tất đen, giày cao gót đế đỏ, thẻ đeo cổ, tóc đen dài
 function secretary(prop) {
   return {
@@ -432,22 +613,73 @@ function secretary(prop) {
 }
 
 export const COSTUMES = {
-  // K'Sante: da nâu sẫm, vai giáp vàng to, dây chéo ngực, thắt lưng ngọc lam, váy vải trắng, râu ngắn
+  // K'Sante: cởi trần 6 múi cơ cuồn cuộn, giáp vai vàng nhiều lớp, đai chéo ngực, thắt lưng ngọc lam, khố trắng, quấn tay vàng
   ksante: {
-    spec: () => base('#5a3424', '#e9e0cc', '#3a2a1e', { skin: '#5a3424', sleeve: '#5a3424', sleeveShort: true, skirt: { c: '#efe6d2', r0: 0.19, r1: 0.27, h: 0.4, y: -0.16 } }),
+    spec: () => base('#6a3d27', '#efe6d2', '#3a2a1e', { skin: '#6a3d27', sleeve: '#6a3d27', sleeveShort: true, noHair: true, noFace: true, head: 'ksante', leg: '#6a3d27', shin: '#6a3d27',
+      skirt: { c: '#efe6d2', r0: 0.19, r1: 0.29, h: 0.42, y: -0.16 } }),
     dress(k) {
-      const GO = '#d9a63a', TE = '#3ae0c0';
-      for (const s of [-1, 1]) { // vai giáp vàng nhiều lớp
-        k.sph(k.tp, 0.15, GO, s * k.sx, 0.6, 0).scale.set(1.25, 0.7, 1.1);
-        k.sph(k.tp, 0.12, '#b07e22', s * (k.sx + 0.04), 0.53, 0).scale.set(1.2, 0.55, 1.05);
-        k.box(k.tp, 0.06, 0.5, 0.03, GO, s * 0.05, 0.36, 0.115, 0, 0, s * 0.55, true); // dây chéo
+      const skin = '#6a3d27', GO = '#d9a63a', GO2 = '#a87a1e', TE = '#3ae0c0', tp = k.tp;
+      ksanteHead(k, skin);
+      muscles(k, skin, { bulk: 1.3, line: '28,12,6', hi: '200,140,105', noShorts: true });
+      // cơ thêm cho dáng đô: cầu vai dày, ngực nở, bắp chân to
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.09, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.12, 0.64, -0.02).scale.set(1.5, 0.75, 1.1); // cơ thang
+        put((s < 0 ? k.LR : k.LL).knee, M(G.sph(0.085, 12, 9), skin, { outline: true }), 0, -0.13, -0.02).scale.set(1, 1.6, 1);
       }
-      k.box(k.tp, 0.12, 0.12, 0.03, GO, 0, 0.42, 0.122, 0, 0, Math.PI / 4, true); k.sph(k.tp, 0.03, TE, 0, 0.42, 0.14, false);
-      k.belt(TE, 0.09, 0.05, 1.16); k.box(k.body, 0.1, 0.07, 0.02, GO, 0, 0.05, 0.14, 0, 0, 0, true);
-      k.box(k.body, 0.16, 0.36, 0.02, TE, 0, -0.17, 0.165, -0.05, 0, 0, true); // vạt trước
-      k.wrist(GO, -0.2, 0.12);
-      k.box(k.hh, 0.17, 0.07, 0.05, '#120e10', 0, -0.2, 0.2, 0.3, 0, 0, false); // râu
-      k.headband('#efe6d2', false);
+      for (const s of [-1, 1]) { // giáp vai vàng 3 lớp + viền ngọc
+        const sh = (s < 0 ? k.R : k.L).sh;
+        put(sh, M(G.sph(0.17, 14, 10), GO, { outline: true }), 0, 0.06, 0).scale.set(1.15, 0.62, 1.12);
+        put(sh, M(G.sph(0.15, 14, 10), GO2, { outline: true }), 0, -0.01, 0).scale.set(1.2, 0.55, 1.1);
+        put(sh, M(G.tor(0.15, 0.012, 20), TE, { emissive: TE, outline: false }), 0, 0.02, 0, Math.PI / 2).scale.set(1.2, 1.1, 1);
+        put(sh, M(G.cone(0.035, 0.12, 6), GO, { outline: true }), 0, 0.15, 0, 0, 0, -s * 0.3);
+      }
+      // đai da chéo ngực + huy hiệu vàng
+      k.box(tp, 0.07, 0.7, 0.03, '#3a2216', 0.0, 0.33, 0.135, 0, 0, 0.72, true);
+      k.box(tp, 0.04, 0.68, 0.034, GO, 0.0, 0.33, 0.14, 0, 0, 0.72, false);
+      put(tp, M(G.cyl(0.055, 0.055, 0.03, 6), GO, { outline: true }), -0.07, 0.43, 0.16, Math.PI / 2); k.sph(tp, 0.025, TE, -0.07, 0.43, 0.18, false);
+      // thắt lưng ngọc lam + khoá vàng + vạt trước
+      k.belt(TE, 0.1, 0.05, 1.2); k.belt(GO, 0.025, 0.105, 1.22); k.belt(GO, 0.025, -0.005, 1.22);
+      k.box(k.body, 0.14, 0.1, 0.03, GO, 0, 0.05, 0.15, 0, 0, 0, true); k.sph(k.body, 0.03, TE, 0, 0.05, 0.17, false);
+      k.box(k.body, 0.18, 0.4, 0.02, TE, 0, -0.2, 0.175, -0.06, 0, 0, true);
+      k.box(k.body, 0.18, 0.04, 0.025, GO, 0, -0.38, 0.19, -0.06, 0, 0, false);
+      // vòng vàng bắp tay + quấn cẳng tay
+      for (const a of [k.L, k.R]) { put(a.sh, M(G.tor(0.088, 0.014, 16), GO), 0, -0.2, 0, Math.PI / 2); put(a.sh, M(G.tor(0.088, 0.008, 16), TE, { emissive: TE }), 0, -0.225, 0, Math.PI / 2); }
+      k.wrist(GO, -0.21, 0.13);
+      for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.07, 0.065, 0.14, 12), GO, { outline: true }), 0, -0.36, 0); // bảo vệ cổ chân
+    },
+  },
+  // Em Iu: dáng cao, croptop đen viền hồng khoe eo, váy xoè đỏ hồng ngắn, dây xích vàng ngang eo, giày cao gót
+  emiu: {
+    spec: () => base('#f6d2bc', '#c81e4a', '#16121a', { skin: '#f6d2bc', sleeve: '#f6d2bc', leg: '#f6d2bc', shin: '#f6d2bc', noHair: true, noFace: true, head: 'emiu', scale: 1.06,
+      skirt: { c: '#c81e4a', r0: 0.15, r1: 0.32, h: 0.4, y: -0.14 } }),
+    dress(k) {
+      const skin = '#f6d2bc', TOP = '#1a1218', PINK = '#ff6aa8', SK = '#c81e4a', GD = '#e7c24b', tp = k.tp;
+      emiuHead(k, skin);
+      const rAt = (y) => (k.br + (0.17 - k.br) * (y / 0.6)); // bán kính thân theo độ cao
+      // croptop ôm ngực, để hở eo và rốn
+      put(tp, M(G.cyl(rAt(0.56) + 0.01, rAt(0.36) + 0.01, 0.2, 18), TOP, { outline: true, ot: 1.04 }), 0, 0.46, 0).scale.z = 0.68;
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.084, 14, 10), TOP, { outline: true, ot: 1.05 }), s * 0.068, 0.445, 0.062).scale.set(1, 0.9, 0.95); // vòng 1
+        k.box(tp, 0.022, 0.14, 0.012, TOP, s * 0.085, 0.585, 0.06, -0.35, 0, s * 0.12); // dây áo
+        k.box(tp, 0.022, 0.12, 0.012, TOP, s * 0.085, 0.57, -0.07, 0.35, 0, s * 0.12);
+      }
+      put(tp, M(G.tor(rAt(0.36) + 0.012, 0.012, 24), PINK), 0, 0.36, 0, Math.PI / 2).scale.y = 0.69; // viền croptop
+      k.sph(tp, 0.012, PINK, 0, 0.42, 0.13, false);
+      k.sph(tp, 0.008, '#b07a68', 0, 0.2, rAt(0.2) * 0.64 + 0.003, false).scale.set(0.8, 1.4, 0.5); // rốn
+      // dây xích vàng ngang eo + mặt dây hồng
+      put(tp, M(G.tor(rAt(0.13) + 0.006, 0.005, 26), GD), 0, 0.13, 0, Math.PI / 2 + 0.08).scale.y = 0.68;
+      k.sph(tp, 0.014, PINK, 0, 0.105, rAt(0.11) * 0.66 + 0.01, false);
+      put(tp, M(G.tor(0.06, 0.012, 16), '#111014'), 0, 0.66, 0, Math.PI / 2); // vòng cổ choker
+      k.sph(tp, 0.014, GD, 0, 0.64, 0.06, false);
+      // hông nở, váy xoè có viền ren hồng
+      put(k.body, M(G.sph(0.16, 16, 12), SK, { outline: true, ot: 1.04 }), 0, -0.07, -0.005).scale.set(1.2, 0.72, 0.9);
+      put(k.body, M(G.sph(0.13, 14, 10), SK, { outline: true, ot: 1.04 }), 0, -0.1, -0.055).scale.set(1.25, 0.85, 0.95); // vòng 3
+      put(k.body, M(G.tor(0.318, 0.014, 30), PINK), 0, -0.335, 0, Math.PI / 2).scale.y = 0.9;
+      put(k.body, M(G.tor(0.16, 0.016, 24), '#8a1030'), 0, 0.055, 0, Math.PI / 2).scale.y = 0.75; // cạp váy
+      k.box(k.body, 0.03, 0.03, 0.02, GD, 0.1, 0.05, 0.12, 0, 0, Math.PI / 4);
+      // vòng tay, giày cao gót đen đế đỏ
+      put(k.L.hand, M(G.tor(0.06, 0.012, 14), GD), 0, 0.07, 0, Math.PI / 2);
+      for (const lg of [k.LL, k.LR]) { k.box(lg.knee, 0.03, 0.09, 0.03, '#16121a', 0, -0.44, -0.095, 0.15); k.box(lg.knee, 0.13, 0.01, 0.272, '#d0101a', 0, -0.482, 0.05); k.tor(lg.knee, 0.05, 0.008, '#16121a', 0, -0.36, 0, Math.PI / 2); }
     },
   },
   sec_pen: secretary('pen'), sec_book: secretary('book'), sec_bottle: secretary('bottle'),
@@ -514,6 +746,33 @@ export const COSTUMES = {
       const glass = (r0, r1, h, col, y, o) => put(cup, M(G.cyl(r0, r1, h, 12), col, o), 0, y, 0.075);
       glass(0.057, 0.047, 0.12, '#e0a21e', 0.025, { outline: true, ot: 1.07 }); glass(0.062, 0.058, 0.05, '#fff6dc', 0.11, { outline: true, ot: 1.07 });
       k.sph(cup, 0.028, '#fff6dc', 0.022, 0.14, 0.085, false);
+    },
+  },
+  // Anh Hoàng: đồ thể thao Yonex – áo xanh navy phối xanh chuối, cổ polo trắng, quần short, tất trắng, giày cầu lông, vợt cầm tay trái
+  anhhoang: {
+    spec: () => base('#1d2b6e', '#1d2b6e', '#f4f4f8', { skin: '#f0c8a8', sleeveShort: true, shin: '#f0c8a8', noHair: true, noFace: true, head: 'hoang' }),
+    dress(k) {
+      const skin = '#f0c8a8', LIME = '#c8e632', W = '#f4f4f8', NAVY = '#1d2b6e', tp = k.tp;
+      hoangHead(k, skin);
+      // cổ polo trắng + nẹp cúc
+      put(tp, M(new THREE.CylinderGeometry(0.1, 0.13, 0.07, 20, 1, true, 0.6, Math.PI * 2 - 1.2), W, { side: THREE.DoubleSide, outline: true }), 0, 0.625, -0.005);
+      for (const s of [-1, 1]) k.box(tp, 0.06, 0.075, 0.014, W, s * 0.06, 0.58, 0.142, -0.2, s * 0.3, -s * 0.38, true);
+      k.box(tp, 0.03, 0.14, 0.01, W, 0, 0.5, 0.14, -0.05); for (const y of [0.53, 0.47]) k.sph(tp, 0.009, NAVY, 0, y, 0.147, false);
+      // mảng xanh chuối hai bên sườn và vai, sọc trắng chéo
+      for (const s of [-1, 1]) {
+        k.box(tp, 0.03, 0.5, 0.2, LIME, s * 0.2, 0.3, 0, 0, 0, -s * 0.08);
+        k.box(tp, 0.14, 0.022, 0.012, W, s * 0.1, 0.25, 0.128, -0.04, 0, s * 0.35);
+        k.box(tp, 0.14, 0.022, 0.012, LIME, s * 0.11, 0.21, 0.126, -0.04, 0, s * 0.35);
+        put(s < 0 ? k.R.sh : k.L.sh, M(G.cyl(0.07, 0.072, 0.05, 12), LIME, { outline: true }), 0, -0.23, 0); // viền tay áo
+      }
+      const logo = new THREE.Mesh(G.plane(0.15, 0.0375), new THREE.MeshBasicMaterial({ map: yonexLogo(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      put(tp, logo, 0.045, 0.42, 0.134); logo.rotation.x = -0.05; logo.renderOrder = 2;
+      // quần short: viền xanh chuối, tất trắng cao cổ
+      for (const lg of [k.LL, k.LR]) { put(lg.hip, M(G.cyl(0.098, 0.105, 0.3, 14), NAVY, { outline: true }), 0, -0.14, 0); k.box(lg.hip, 0.02, 0.3, 0.2, LIME, 0, -0.14, 0); k.cyl(lg.knee, 0.07, 0.068, 0.16, W, 0, -0.34, 0); k.box(lg.knee, 0.135, 0.03, 0.275, LIME, 0, -0.47, 0.05); }
+      k.belt(NAVY, 0.06, 0.04, 1.1);
+      k.wrist(W, -0.24, 0.06); // băng cổ tay
+      // vợt cầu lông cầm tay trái
+      const r = badmintonRacket(); put(k.L.hand, r, 0, -0.02, 0.03, 0.3, 0, 0);
     },
   },
   anhquoc: {

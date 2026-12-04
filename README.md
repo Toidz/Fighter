@@ -45,6 +45,8 @@ Mở trình duyệt: <http://localhost:3000>
 - **Phím F – Uống bia 🍺** (mọi nhân vật, hồi chiêu 20 giây): giải choáng, đóng băng, làm chậm, thiêu đốt / chảy máu và giảm tấn công; dùng được ngay cả khi đang bị choáng.
 - **Cục máu** to gấp 1,5 lần cho dễ thấy, hồi 175 máu. Không còn thông báo chữ hiện giữa màn hình trong trận. Sức boss giảm (hệ số `power` 1,5).
 - **Map 🏜️ Sa mạc – Boss 🛡️ K'Sante** (giống tướng trong Liên Minh Huyền Thoại): *Lướt khiên* (lướt tới, tạo giáp chặn 12% máu trong 4 giây), *Mở đường* (gồng 1 giây giảm 60% sát thương nhận rồi lao tới đẩy văng + choáng 1,5 giây), *Tất tay* (đổi dạng đấu sĩ → sát thủ 10 giây: sát thương gấp 3, chạy nhanh hơn, nhận thêm 20% sát thương). Hạ được rơi *Khiên Ntofo*.
+- **Map 🌺 Rừng hoa – Boss 🌸 Em Iu** (cao, kính râm mắt mèo, tóc nâu dài ánh đồng, áo hở rốn + váy đỏ, cầm trường kiếm): *Nhảy chém* (nhảy tới mục tiêu chém mạnh 2 nhát, hạ được mục tiêu thì hồi chiêu ngay), *Xoay kiếm* (xoay tròn chém xung quanh 5 giây, chạy nhanh hơn, có giáp ảo 10% máu), *Tàng hình* 5 giây, *Sát kiếm* (chém hình quạt, kẻ trúng mất 10% máu tối đa mỗi giây trong 4 giây, hồi chiêu 10 giây; uống bia để giải). Map rừng nhiều cây cổ thụ, cây hoa tím/đỏ/vàng, bụi hoa, cổng hoa và cánh hoa rơi. Hạ được rơi *Kiếm Hoa Anh Đào*.
+- **Anh Hoàng** (đeo kính gọng bạc, mặc đồ thể thao Yonex, cầm vợt cầu lông): **E – Đập cầu sấm sét** nhảy lên đập quả cầu cực mạnh, nổ và choáng; **R – Ném vợt** ném vợt xoay xuyên qua nhiều kẻ địch, làm chậm.
 - **Thông tin boss:** ở tab Trận đấu (và phòng chờ) bấm **Xem thông tin** để xem mô hình 3D, chỉ số theo số người, kỹ năng và phần thưởng của từng boss.
 - **Máu đồng đội:** ở chế độ 2 đội / 4 đội, màn hình chơi có bảng máu của từng đồng đội.
 - **Map 🏢 Công ty – Boss 👔 Anh Thuận** (không có xe): *Ánh Nhìn Chết Người* (tuyệt kỹ, mất 50% máu tối đa, né khỏi vùng đỏ trước mặt boss), *ném màn hình laptop* (3 chiếc, nổ lan), *hét lớn* (choáng 2,2 giây trong 11 m, đỡ khiên hoặc chạy ra xa), *dịch chuyển áp sát* (10 giây/lần hiện ra sau lưng người chơi), *gọi 4 cô thư ký* (20 giây/lần; ném bút, sách, bình nước; máu, sức đánh, tốc chạy, phòng thủ = 1/4 sếp; cô nào có mặt từ 20 giây được hồi 30% máu mỗi khi sếp ra chiêu), hồi 2,5% máu mỗi lần đánh trúng người chơi và **giảm 50% sát thương từ vũ khí tầm xa**. Boss và quái giờ biết tìm đường vòng qua tường / ra cửa thay vì kẹt trong nhà. Hạ được sẽ rơi *Laptop của Sếp*.
@@ -112,6 +114,7 @@ Mở trình duyệt: <http://localhost:3000>
 | 🏋️ Anh Quốc | 3: Ném tạ / 4: Dậm tạ địa chấn | Quả tạ bay vòng cung, nổ rộng, hất văng, gây choáng / nện tạ nổ quanh mình 6,5 m, choáng. | 12s / 15s |
 | 💪 Anh Đạt | 3: Thiết quyền / 4: Giáng long cước | Lao tới đấm gấp 10 lần / nhảy tới đạp xuống gấp 5 lần đòn vũ khí đang cầm. | 10s / 14s |
 | 🍶 Anh Tiền | 3: Bình rượu nổ / 4: Chan đê! | Ném bình rượu nổ lửa rộng 4,2 m, hất văng / hét làm choáng mọi kẻ địch trong 8 m 2 giây (boss 1 giây). | 11s / 16s |
+| 🏸 Anh Hoàng | 3: Đập cầu sấm sét / 4: Ném vợt | Nhảy lên đập cầu nổ rộng 2,4 m, choáng 0,8 giây / vợt xoay bay xuyên mục tiêu, làm chậm 2 giây. | 10s / 12s |
 
 ## Điều khiển
 
@@ -143,9 +146,9 @@ public/shared.js   Dữ liệu dùng chung: vũ khí, map, va chạm (server và
 public/main.js     Client: menu, mạng, vòng lặp game, hiệu ứng
 public/character.js  Nhân vật anime, trang phục, mô hình 26 vũ khí, khung xương + animation
 public/vehicles.js   Mô hình phương tiện: xe máy, ô tô, ngựa, chó
-public/maps.js     7 bản đồ
+public/maps.js     8 bản đồ
 public/icons.js    Ảnh biểu tượng vũ khí chụp từ mô hình 3D
-public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, Anh Đạt, Anh Tiền, boss Anh Thuận
+public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, Anh Đạt, Anh Tiền, Anh Hoàng, boss Anh Thuận, boss Em Iu
 public/gfx.js      Vật liệu toon (cel-shading), viền đen
 ```
 

@@ -80,6 +80,9 @@ export const HEADS = {
   quoc:  { w: 1.02, jaw: 0.15, sq: 0.6, chin: 0.05, cheek: 0.045 },
   tien:  { w: 0.95, jaw: 0.21, sq: 0.95, chin: 0.09, cheek: 0.03 },
   dat:   { w: 0.985, jaw: 0.2, sq: 0.7, chin: 0.07, cheek: 0.026 },
+  hoang: { w: 0.97, jaw: 0.2, sq: 0.55, chin: 0.06, cheek: 0.038 },
+  emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },
+  ksante: { w: 0.99, jaw: 0.13, sq: 1.25, chin: 0.1, cheek: 0.022 },
   thuan: { w: 0.91, jaw: 0.19, sq: 1.3, chin: 0.15, cheek: -0.012 },
 };
 // giống SphereGeometry nhưng đã nặn theo khuôn đầu (dùng cho sọ, lớp mặt, tóc cạo sát, khẩu trang)

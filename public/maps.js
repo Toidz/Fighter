@@ -14,6 +14,7 @@ const THEMES = {
   park:     { top: '#4fa8ff', hor: '#e1f4ff', fog: '#dff2ff', near: 55, far: 190, hemi: ['#ffffff', '#9ad37a', 0.5], sun: ['#fff6df', 0.8, [-30, 60, 25]], ground: '#78bf5a', tile: 6 },
   tea:      { top: '#6f95dc', hor: '#ffc98a', fog: '#ffd8a8', near: 30, far: 125, hemi: ['#ffe9d0', '#d9a56a', 0.55], sun: ['#ffcf94', 0.8, [35, 32, -30]], ground: '#c8c0b0', tile: 4 },
   desert:   { top: '#3f97e8', hor: '#ffe2b0', fog: '#f6dcb0', near: 50, far: 170, hemi: ['#fff4e0', '#e0b070', 0.55], sun: ['#fff0d0', 0.9, [40, 60, 20]], ground: '#e3c07a', tile: 6 },
+  forest:   { top: '#4f9ef0', hor: '#e9f7dc', fog: '#d6eccb', near: 38, far: 150, hemi: ['#ffffff', '#6fb855', 0.55], sun: ['#fff2d8', 0.82, [-30, 60, 25]], ground: '#5aa845', tile: 6 },
   office:   { top: '#c4d2e6', hor: '#eef2f8', fog: '#e4e9f1', near: 34, far: 140, hemi: ['#ffffff', '#9aa4b8', 0.62], sun: ['#ffffff', 0.55, [18, 46, 14]], ground: '#8d97a8', tile: 4 },
 };
 
@@ -50,6 +51,11 @@ function groundTexture(id, t) {
     if (id === 'desert') { // gợn cát
       g.strokeStyle = 'rgba(160,110,50,0.22)'; g.lineWidth = 2;
       for (let i = 0; i < 14; i++) { const y0 = r() * h; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x / 22 + i) * 5); g.stroke(); }
+    }
+    if (id === 'forest') { // cỏ non + cánh hoa rụng lác đác
+      for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h; g.strokeStyle = r() < 0.5 ? 'rgba(40,110,30,0.45)' : 'rgba(150,215,90,0.4)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 4, y - 5 - r() * 5); g.stroke(); }
+      const pc = ['rgba(255,170,205,0.85)', 'rgba(255,255,255,0.8)', 'rgba(255,220,80,0.8)', 'rgba(190,140,255,0.8)'];
+      for (let i = 0; i < 70; i++) { g.fillStyle = pc[i % 4]; g.beginPath(); g.ellipse(r() * w, r() * h, 2.4, 1.4, r() * 3, 0, 7); g.fill(); }
     }
     if (id === 'street') { g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 40; i++) g.fillRect(r() * w, r() * h, 20, 2); }
   }, 400 / 8 / (t.tile / 4));
@@ -336,6 +342,61 @@ mk('tree', (o) => {
   const g = new THREE.Group(); const sakura = o.s === 1, c = sakura ? '#ffb7d0' : (o.s === 2 ? '#3f9a4a' : '#55b85a'), H = o.h;
   put(g, m(G.cyl(0.25, 0.4, H * 0.55, 8), '#7a5231'), 0, H * 0.275, 0);
   put(g, m(G.sph(2.0, 12, 9), c), 0, H * 0.7, 0); put(g, m(G.sph(1.5, 12, 9), c), 1.2, H * 0.62, 0.4); put(g, m(G.sph(1.4, 12, 9), c), -1.0, H * 0.6, -0.5);
+  return g;
+});
+// ---- rừng hoa
+const BLOOM = [['#b48cf0', '#9a6ae0', '#d8c2ff'], ['#ff5a3a', '#e8402a', '#ffb070'], ['#ffd23a', '#f2b81a', '#fff2a0'], ['#ffb7d0', '#ff8ab8', '#ffffff']]; // phượng tím, phượng vĩ, hoa vàng, anh đào
+mk('ancient', (o) => { // cây cổ thụ khổng lồ: rễ nổi, tán nhiều tầng điểm hoa hồng
+  const g = new THREE.Group(), H = o.h, BARK = '#6a4a30';
+  put(g, M(G.cyl(0.9, 1.5, H * 0.6, 10), BARK, { outline: true, ot: 1.03 }), 0, H * 0.3, 0);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + 0.3; put(g, m(G.cone(0.45, 2.2, 6), BARK), Math.sin(a) * 1.4, 0.5, Math.cos(a) * 1.4, Math.cos(a) * 1.2, 0, -Math.sin(a) * 1.2); }
+  for (const [x, z, rz] of [[1.2, 0.3, -0.9], [-1.1, -0.4, 0.95], [0.2, 1.1, 0]]) put(g, m(G.cyl(0.35, 0.5, 3.2, 7), BARK), x, H * 0.55, z, rz === 0 ? -0.9 : 0, 0, rz);
+  const leaf = ['#2f7f3a', '#3f9a44', '#4aa84e'];
+  for (const [x, y, z, r, c] of [[0, 0.78, 0, 4.2, 0], [3, 0.66, 0.6, 3.0, 1], [-2.8, 0.68, -0.8, 3.1, 2], [0.6, 0.7, 2.8, 2.8, 1], [-0.6, 0.72, -2.9, 2.8, 2], [0, 0.95, 0, 2.6, 2]]) put(g, m(G.sph(r, 12, 9), leaf[c]), x, H * y, z);
+  for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, d = 2 + rnd() * 2.6; put(g, m(G.sph(0.55 + rnd() * 0.4, 8, 6), i % 3 ? '#ffb7d0' : '#ffffff', { cast: false }), Math.sin(a) * d, H * (0.62 + rnd() * 0.3), Math.cos(a) * d); }
+  for (let i = 0; i < 5; i++) { const a = rnd() * 6.28; put(g, m(G.cyl(0.03, 0.03, 3 + rnd() * 2, 4), '#3a7a2a', { cast: false }), Math.sin(a) * 2.6, H * 0.5, Math.cos(a) * 2.6); } // dây leo
+  return g;
+});
+mk('bloomtree', (o) => { // cây hoa: phượng tím / phượng vĩ / hoa vàng
+  const g = new THREE.Group(), H = o.h, C = BLOOM[o.s % 3];
+  put(g, m(G.cyl(0.2, 0.34, H * 0.55, 8), '#5a3a26'), 0, H * 0.275, 0, 0, 0, 0.05);
+  for (const s of [-1, 1]) put(g, m(G.cyl(0.1, 0.16, H * 0.35, 6), '#5a3a26'), s * 0.5, H * 0.55, 0, 0, 0, -s * 0.6);
+  for (const [x, y, z, r, c] of [[0, 0.78, 0, 1.9, 0], [1.4, 0.68, 0.3, 1.4, 1], [-1.3, 0.7, -0.4, 1.4, 1], [0.2, 0.92, 0.6, 1.2, 2], [-0.4, 0.66, 1.2, 1.1, 0]]) put(g, m(G.sph(r, 10, 8), C[c]), x, H * y, z);
+  for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, d = rnd() * 2.2; put(g, m(G.box(0.16, 0.02, 0.12), C[2], { cast: false }), Math.sin(a) * d, 0.03, Math.cos(a) * d, 0, a); } // cánh hoa rụng
+  return g;
+});
+mk('flowerbush', (o) => { // bụi hoa hồng / cẩm tú cầu
+  const g = new THREE.Group(), R = o.r, c = [['#e8203a', '#ff5a6a'], ['#6aa0ff', '#a8c8ff'], ['#ff8ab8', '#ffffff'], ['#ffffff', '#ffe08a']][Math.floor(rnd() * 4)];
+  put(g, m(G.sph(R, 10, 8), '#2f8a3a'), 0, R * 0.7, 0).scale.y = 0.85;
+  put(g, m(G.sph(R * 0.7, 9, 7), '#3f9e44'), R * 0.6, R * 0.5, 0.2).scale.y = 0.8;
+  for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, e = rnd() * 1.1; put(g, m(G.sph(0.13 + rnd() * 0.06, 7, 5), c[i % 2], { cast: false }), Math.cos(a) * Math.cos(e) * R * 0.98, R * 0.7 + Math.sin(e) * R * 0.8, Math.sin(a) * Math.cos(e) * R * 0.98); }
+  return g;
+});
+mk('flowerarch', (o) => { // cổng vòm kết hoa
+  const g = new THREE.Group(), H = o.h;
+  for (const s of [-1, 1]) put(g, m(G.cyl(0.12, 0.14, H, 8), '#f4f0e8'), s * 1.7, H / 2, 0);
+  put(g, M(G.tor(1.7, 0.13, 24, Math.PI), '#f4f0e8', { outline: true }), 0, H, 0);
+  const cols = ['#ff8ab8', '#ffffff', '#ff5a7a', '#ffd23a', '#b48cf0'];
+  for (let i = 0; i <= 26; i++) {
+    const a = Math.PI * (1 - Math.min(1, Math.max(0, (i - 4) / 18))), x = i < 4 ? -1.7 : i > 22 ? 1.7 : Math.cos(a) * 1.7, y = i < 4 ? H * (i / 4) : i > 22 ? H * ((26 - i) / 4) : H + Math.sin(a) * 1.7;
+    put(g, m(G.sph(0.22, 8, 6), '#3f9a44', { cast: false }), x + (rnd() - 0.5) * 0.2, y, (rnd() - 0.5) * 0.3);
+    put(g, m(G.sph(0.14, 7, 5), cols[i % 5], { cast: false }), x + (rnd() - 0.5) * 0.3, y + 0.1, 0.18);
+  }
+  return g;
+});
+mk('log', () => { // khúc gỗ đổ có rêu
+  const g = new THREE.Group();
+  put(g, M(G.cyl(0.42, 0.45, 2.2, 10), '#6a4a30', { outline: true }), 0, 0.42, 0, Math.PI / 2);
+  for (const z of [-1.1, 1.1]) put(g, m(G.cyl(0.36, 0.36, 0.02, 10), '#c8a070'), 0, 0.42, z, Math.PI / 2);
+  for (let i = 0; i < 5; i++) put(g, m(G.sph(0.2, 7, 5), '#5aa040', { cast: false }), (rnd() - 0.5) * 0.4, 0.8, -0.9 + i * 0.45).scale.y = 0.5;
+  put(g, m(G.sph(0.09, 6, 5), '#ffffff', { cast: false }), 0.2, 0.86, 0.3); put(g, m(G.sph(0.09, 6, 5), '#ffd23a', { cast: false }), -0.15, 0.84, -0.4);
+  return g;
+});
+mk('mushroom', (o) => { // nấm đỏ chấm trắng
+  const g = new THREE.Group(), H = o.h;
+  put(g, M(G.cyl(0.12, 0.16, H, 8), '#f4ecdc', { outline: true }), 0, H / 2, 0);
+  const cap = put(g, M(G.sph(0.42, 12, 8), '#e8302a', { outline: true }), 0, H, 0); cap.scale.y = 0.6;
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28; put(g, m(G.sph(0.06, 6, 5), '#ffffff', { cast: false }), Math.sin(a) * 0.28, H + 0.15, Math.cos(a) * 0.28); }
   return g;
 });
 mk('bench', () => {
@@ -662,6 +723,42 @@ export function buildMap(scene, id) {
     // gió cát
     const dust = []; for (let i = 0; i < 24; i++) { const mm = new THREE.Mesh(G.plane(16, 16), new THREE.MeshBasicMaterial({ color: '#f0d29a', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); mm.rotation.x = -Math.PI / 2; mm.position.set((rnd() * 2 - 1) * half, 0.4 + rnd() * 0.6, (rnd() * 2 - 1) * half); mm.userData.p = rnd() * 6; grp.add(mm); dust.push(mm); }
     ups.push((t, dt) => { for (const mm of dust) { mm.position.x += dt * 2.2; if (mm.position.x > half) mm.position.x = -half; mm.material.opacity = 0.08 + Math.sin(t * 0.7 + mm.userData.p) * 0.04; } });
+  } else if (id === 'forest') {
+    ringPosts('#7a5232', '#9a6a40', 0.9, 5);
+    // tường cây rậm rạp bao quanh (2 lớp) + đồi xa
+    const leaf = ['#2f7f3a', '#3a8e40', '#4aa84e', '#ffb7d0', '#b48cf0'];
+    for (const [L, sz] of [[half + 3.5, 1], [half + 9, 1.4]]) for (let s = 0; s < 4; s++) {
+      const ry = s * Math.PI / 2;
+      for (let i = -L; i <= L; i += 3.4 * sz) {
+        const x = Math.sin(ry) * L + Math.cos(ry) * i, z = Math.cos(ry) * L - Math.sin(ry) * i, H = (6 + rnd() * 4) * sz;
+        put(grp, m(G.cyl(0.3 * sz, 0.45 * sz, H * 0.6, 6), '#5a3a26', { cast: false }), x, H * 0.3, z);
+        put(grp, m(G.sph(2.4 * sz, 8, 6), leaf[rnd() < 0.18 ? 3 + Math.floor(rnd() * 2) : Math.floor(rnd() * 3)], { cast: false }), x, H * 0.75, z);
+      }
+    }
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, d = half + 45 + rnd() * 25; const hl = put(grp, m(G.sph(1, 12, 8), i % 2 ? '#4f9a48' : '#62ad52', { cast: false }), Math.sin(a) * d, -4, Math.cos(a) * d); hl.scale.set(28 + rnd() * 16, 16 + rnd() * 10, 22 + rnd() * 10); }
+    const clouds = [];
+    for (let i = 0; i < 8; i++) { const c = new THREE.Group(); for (let j = 0; j < 4; j++) put(c, new THREE.Mesh(G.sph(6 + rnd() * 5, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })), j * 7, rnd() * 2, rnd() * 4); c.position.set(-150 + i * 42, 75 + rnd() * 20, -120 + rnd() * 240); c.scale.y = 0.5; grp.add(c); clouds.push(c); }
+    // thảm hoa dại: vẽ bằng InstancedMesh cho nhẹ (mỗi khóm 7 bông nhiều màu + lá)
+    const patches = map.obstacles.filter((o) => o.k === 'flowerpatch'), per = 7, cols = ['#ff5a8a', '#ffffff', '#ffd23a', '#b48cf0', '#ff8a3a', '#ff2a4a', '#7ab8ff'];
+    const heads = new THREE.InstancedMesh(G.sph(0.13, 7, 5), toon('#ffffff'), patches.length * per), mids = new THREE.InstancedMesh(G.sph(0.06, 5, 4), toon('#ffe14d'), patches.length * per), leaves = new THREE.InstancedMesh(G.sph(0.32, 7, 5), toon('#3f9a3a'), patches.length * 3);
+    const mx = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), lv = new THREE.Vector3(1, 0.45, 1), col = new THREE.Color();
+    patches.forEach((p, k) => {
+      const R = p.h, c0 = Math.floor(rnd() * cols.length);
+      for (let i = 0; i < per; i++) {
+        const a = rnd() * 6.28, d = Math.sqrt(rnd()) * R * 0.6, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, y = 0.3 + rnd() * 0.25;
+        mx.compose(new THREE.Vector3(x, y, z), q, one); heads.setMatrixAt(k * per + i, mx); heads.setColorAt(k * per + i, col.set(cols[(c0 + (i % 3 === 0 ? 1 : 0)) % cols.length]));
+        mx.compose(new THREE.Vector3(x, y + 0.06, z), q, one); mids.setMatrixAt(k * per + i, mx);
+      }
+      for (let i = 0; i < 3; i++) { const a = rnd() * 6.28, d = rnd() * R * 0.45; mx.compose(new THREE.Vector3(p.x + Math.sin(a) * d, 0.1, p.z + Math.cos(a) * d), q, lv); leaves.setMatrixAt(k * 3 + i, mx); }
+    });
+    for (const im of [heads, mids, leaves]) { im.castShadow = false; im.receiveShadow = true; grp.add(im); }
+    // cánh hoa bay lượn khắp rừng
+    const petals = [], pmat = ['#ffb7d0', '#ffffff', '#d8c2ff'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+    for (let i = 0; i < 90; i++) { const pt = new THREE.Mesh(G.plane(0.16, 0.1), pmat[i % 3]); pt.position.set((rnd() * 2 - 1) * half, rnd() * 12, (rnd() * 2 - 1) * half); pt.userData.p = rnd() * 6.28; pt.userData.v = 0.6 + rnd() * 0.8; grp.add(pt); petals.push(pt); }
+    ups.push((t, dt) => {
+      for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 200) c.position.x = -200; }
+      for (const pt of petals) { const u = pt.userData; pt.position.y -= dt * u.v; pt.position.x += Math.sin(t * 0.8 + u.p) * dt * 0.8 + dt * 0.5; pt.position.z += Math.cos(t * 0.6 + u.p) * dt * 0.5; pt.rotation.set(t * 2 + u.p, t * 1.3 + u.p, 0); if (pt.position.y < 0.05) { pt.position.y = 9 + rnd() * 4; pt.position.x = (rnd() * 2 - 1) * half; } if (pt.position.x > half) pt.position.x = -half; }
+    });
   } else if (id === 'tea') {
     // dãy nhà phố (mặt tiền màu sắc, biển hiệu)
     const colors = ['#e8c27a', '#7ab7d9', '#d98a7a', '#9ac47a', '#d9c07a', '#b79ad9'];
