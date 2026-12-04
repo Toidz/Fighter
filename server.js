@@ -196,7 +196,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { spCd: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { spCd: 0, rCd: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP });
 }
 
@@ -348,9 +348,11 @@ function handle(p, m) {
       if (r && r.state === 'playing' && p.alive && p.skills[sl] && now() >= r.goAt && now() >= p.freezeUntil - 150 && now() >= p.skillCd[sl] - 300) useSkill(r, p, m, sl);
       break;
     }
-    case 'sp': // chiêu đặc biệt của trang phục (phím E)
-      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.spCd - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
+    case 'sp': { // chiêu của trang phục: phím E, hoặc phím R (m.r = 1) nếu trang phục có chiêu thứ hai
+      const second = m.r === 1;
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (second ? p.rCd : p.spCd) - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg);
       break;
+    }
     case 'atk':
       if (r && r.state === 'playing' && p.alive) doAttack(r, p, m.s === 1 ? 1 : 0, +m.y || p.yaw, typeof m.p === 'number' && Number.isFinite(m.p) ? clamp(m.p, -1.4, 1.4) : undefined);
       break;
@@ -631,13 +633,54 @@ function useSkill(room, p, m, sl) {
 }
 
 /* --------------------------------------------- Chiêu đặc biệt của trang phục */
-function useSpecial(room, p, yaw) {
-  const id = p.profile.outfit, K = SPECIALS[id];
-  if (!K) return false;
+// chiêu "rush": chọn mục tiêu (ưu tiên mục tiêu client đã khoá), lao/nhảy tới rồi gây sát thương
+function useRush(room, p, id, K, yaw, second, want) {
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id;
-  p.spCd = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
+  let tg = null, best = Infinity;
+  for (const o of targets(room)) {
+    if (friendly(p, o) || invis(o, t)) continue;
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
+    if (d > K.range + (o.rad || 0) + 3 || (!K.leap && S.lineBlocked(map, p.x, p.z, o.x, o.z))) continue;
+    const da = Math.abs(angDiff(Math.atan2(dx, dz), yaw));
+    if (o.id === want) { tg = o; break; }
+    if (da < 1.15 && da * 8 + d < best) { best = da * 8 + d; tg = o; }
+  }
+  if (!tg) return false; // không có mục tiêu: không tính hồi chiêu
+  if (p.veh) dismount(room, p);
+  p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.lastAtkAt = t; p.nextAtk = t + K.time + 300;
+  const ox = p.x, oz = p.z; p.yaw = Math.atan2(tg.x - ox, tg.z - oz);
+  const w = WEAPONS[p.profile.weapons[p.slot || 0]] || WEAPONS.fist, dmg = w.dmg * K.mult; // chỉ số tấn công, hăng bia… được cộng trong damage()
+  bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), tg: tg.id });
+  let lx = tg.x, ly = tg.y, lz = tg.z;
+  room.actions.push({ at: t + K.time, fn: () => {
+    if (!p.alive) return;
+    const reach = tg.alive && Math.hypot(tg.x - ox, tg.z - oz) < K.range + (tg.rad || 0) + 6;
+    if (reach) { lx = tg.x; ly = tg.y; lz = tg.z; }
+    const dx = lx - ox, dz = lz - oz, d = Math.hypot(dx, dz) || 1;
+    if (p.bot) { p.x = lx - (dx / d) * 1.2; p.z = lz - (dz / d) * 1.2; S.resolveCircles(map, p, C.PLAYER_R); }
+    if (reach) damage(room, p, tg, dmg, dx / d, dz / d, K.knock, wk);
+    if (K.leap) { // đạp xuống: nổ sóng, kẻ đứng gần trúng lan
+      bcast(room, { t: 'boom', x: r2(lx), y: r2(ly), z: r2(lz), r: K.r, c: K.c, g: 1 });
+      areaHit(room, p, lx, ly + 0.6, lz, K.r, dmg, K.knock, wk, { skip: new Set([tg.id]) });
+    }
+  } });
+  return true;
+}
+// khoá vũ khí của chiêu trang phục: 'sp_<id>' (phím E) hoặc 'sp_<id>.r' (phím R)
+function spKey(wk) {
+  if (!wk || !wk.startsWith('sp_')) return null;
+  const k = wk.slice(3);
+  return k.endsWith('.r') ? (SPECIALS[k.slice(0, -2)] || {}).r || null : SPECIALS[k] || null;
+}
+function useSpecial(room, p, yaw, second, want) {
+  const id = p.profile.outfit; let K = SPECIALS[id];
+  if (K && second) K = K.r;
+  if (!K) return false;
+  if (K.kind === 'rush') return useRush(room, p, id, K, yaw, second, want);
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');
+  p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
-  const msg = { t: 'sp', id: p.id, o: id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
+  const msg = { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
   const later = (ms, fn) => room.actions.push({ at: now() + ms, fn: () => { if (p.alive) fn(); } });
   const heal = () => { if (K.heal) { p.hp = Math.min(p.maxHp, p.hp + K.heal); msg.hp = p.hp; } };
   const times = (n, first, every, fn) => { for (let i = 0; i < n; i++) later(first + i * every, fn); };
@@ -874,7 +917,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   let healed = 0;
   if (!tg.mob && !blocked && !(fx && fx.noEff)) {
     if (SLOW[wk]) eff.slow = SLOW[wk];
-    const spk = wk && wk.startsWith('sp_') ? SPECIALS[wk.slice(3)] : null;
+    const spk = spKey(wk);
     if (spk && spk.eff) Object.assign(eff, spk.eff);
     if (BT) Object.assign(eff, BT.eff);
     if (att.kind === 'clone') eff.slow = 1200;
@@ -888,6 +931,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (BT && BT.heal && att.alive) { healed = Math.min(att.maxHp - att.hp, Math.round(att.maxHp * BT.heal)); att.hp += healed; }
   }
   if (tg.mob) {
+    const spk = spKey(wk); // chiêu hét "Chan đê": choáng cả quái và boss (boss nửa thời gian)
+    if (spk && spk.mobStun && spk.eff && spk.eff.stun) tg.stunUntil = Math.max(tg.stunUntil || 0, t + spk.eff.stun * (tg.kind === 'boss' ? 0.5 : 1));
     const kf = tg.kind === 'boss' ? 0.12 : 0.7;
     tg.kx += dx * knock * kf; tg.kz += dz * knock * kf; tg.lastHitAt = t;
     if (tg.kind === 'boss' && room.players.has(by)) tg.aggro = by;
@@ -1161,7 +1206,8 @@ function tickMobs(room, dt, t, map) {
   for (const [id, m] of room.mobs) {
     if (!m.alive) { if (m.kind !== 'boss' && t - (m.deadAt || t) > 3000) room.mobs.delete(id); continue; }
     m.x += m.kx * dt; m.z += m.kz * dt; const e = Math.exp(-dt * 6); m.kx *= e; m.kz *= e;
-    if (m.kind === 'zombie' || m.kind === 'clone') zombieThink(room, m, dt, t);
+    if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
+    else if (m.kind === 'zombie' || m.kind === 'clone') zombieThink(room, m, dt, t);
     else bossThink(room, m, dt, t, map);
     if (m.alive) S.resolveCircles(map, m, m.rad);
   }

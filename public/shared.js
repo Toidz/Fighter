@@ -159,6 +159,8 @@
 
   const OUTFITS = [
     { id: 'anhhue', series: 'friends', name: 'Anh Huế', icon: '🍻', preset: { name: 'Anh Huế', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#c81f33', eye: '#35201a', acc: 'none' } },
+    { id: 'anhdat', series: 'friends', name: 'Anh Đạt', icon: '💪', preset: { name: 'Anh Đạt', gender: 'm', hair: 'short', hairColor: '#0f0e13', accent: '#ff7a2a', eye: '#2a1812', acc: 'none' } },
+    { id: 'anhtien', series: 'friends', name: 'Anh Tiền', icon: '🍶', preset: { name: 'Anh Tiền', gender: 'm', hair: 'short', hairColor: '#121014', accent: '#9aa0aa', eye: '#24160f', acc: 'none' } },
     { id: 'anhquoc', series: 'friends', name: 'Anh Quốc', icon: '🏋️', preset: { name: 'Anh Quốc', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#2c3a78', eye: '#2a1c18', acc: 'none' } },
     { id: 'office',  name: 'Công sở',   icon: '👔' },
     { id: 'sailor',  name: 'Lính thủy', icon: '⚓' },
@@ -218,7 +220,12 @@
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
   //       orb (phóng đạn đặc biệt) · strikes (sét đánh các địch gần) · buff (biến hình)
   const SPECIALS = {
+    // rush: lao / nhảy vào một mục tiêu; sát thương = mult × sát thương vũ khí đang cầm (đã tính chỉ số ⚔️ Tấn công). r: chiêu thứ hai (phím R)
+    anhdat:       { name: 'Thiết quyền',           icon: '🥊', kind: 'rush', cd: 10, c: '#ff7a2a', range: 18, time: 300, mult: 5, knock: 22, desc: 'Lao thẳng tới mục tiêu và tung một cú đấm cực mạnh: sát thương gấp 5 lần đòn đánh hiện tại.',
+                    r: { name: 'Giáng long cước',  icon: '🦶', kind: 'rush', cd: 14, c: '#ffd23a', range: 18, time: 650, mult: 5, knock: 18, leap: 5, r: 2.8, desc: 'Nhảy vọt tới mục tiêu và đạp mạnh xuống: sát thương gấp 5 lần đòn đánh hiện tại, kẻ đứng gần cũng bị trúng lan.' } },
     anhhue:       { name: 'Cạn ly',                icon: '🍺', kind: 'buff', cd: 20, c: '#ffc63a', dur: 8, atk: 0.5, def: 0.2, spd: 0.1, scale: 1, heal: 35, pose: ['drink', 1.3], label: '🍺 Hăng bia', desc: 'Uống cạn ly bia: hồi 35 máu; 8 giây +50% sát thương, giảm 20% sát thương nhận, chạy nhanh hơn 10%.' },
+    anhtien:      { name: 'Bình rượu nổ',          icon: '🍶', kind: 'orb',  cd: 11, c: '#ff7a1a', speed: 19, life: 2.3, grav: 14, lob: 5, size: 1.1, shape: 'bottle', aoe: 4.2, dmg: 45, knock: 28, desc: 'Ném bình rượu bay vòng cung, vỡ ra nổ lửa rộng 4,2 m, hất văng mục tiêu ra xa.',
+      r: { name: 'Chan đê!', icon: '📢', kind: 'nova', cd: 16, c: '#ff4a3a', delay: 320, r: 8, dmg: 10, knock: 5, eff: { stun: 2000 }, mobStun: 1, pose: ['scream', 1.15], shout: 'CHAN ĐÊ!!!', desc: 'Hét "Chan đê!" vang dội: mọi kẻ địch trong 8 m bị choáng 2 giây (boss choáng 1 giây).' } },
     anhquoc:      { name: 'Ném tạ',                icon: '🏋️', kind: 'orb',  cd: 12, c: '#ffa23a', speed: 18, life: 2.4, grav: 14, lob: 5, size: 1.25, shape: 'dumbbell', aoe: 3.8, dmg: 48, knock: 19, eff: { stun: 900 }, desc: 'Ném quả tạ nặng bay vòng cung, nổ rộng 3,8 m, hất văng và gây choáng.' },
     scout:        { name: 'Hoá khổng lồ',          icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
     redscarf:     { name: 'Trảm xoáy khăn đỏ',     icon: '🧣', kind: 'dash', cd: 11, c: '#ff4a5a', len: 12, w: 1.4, dmg: 42, knock: 9, eff: { bleed: 3000 }, desc: 'Lướt 12 m chém xuyên, gây chảy máu.' },

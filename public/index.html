@@ -272,6 +272,9 @@ body.touch .tm .hb{height:4px;margin-top:1px}
 .bi-sk.ult{border-left-color:#ff3a3a;background:rgba(255,40,50,.15)}.bi-sk.drop{border-left-color:#ffd75a}.bi-sk .wic{width:30px;height:26px}
 @media(max-width:700px) and (orientation:portrait){#bi-main{flex-direction:column}#bi-view{flex:0 0 36%}}
 @media(max-height:500px){#bossinfo{padding:4px}#bi-box{padding:8px;gap:6px}#bi-tabs .chip{padding:3px 8px;font-size:11px}#bi-body{font-size:12px}#bi-body h3{font-size:17px}#bi-view{flex-basis:34%}}
+/* nhân vật có thêm ô chiêu R (6 ô) */
+@media(max-width:1480px){body.hasr:not(.touch) #slots{bottom:78px}}
+.dmg.spn.shout{animation-duration:1.7s;font-size:34px;letter-spacing:1px;text-shadow:0 0 12px var(--c),0 3px 0 #000}
 </style>
 <script type="importmap">{"imports":{"three":"__THREE_URL__"}}</script>
 <script src="/shared.js"></script>
@@ -402,7 +405,7 @@ body.touch .tm .hb{height:4px;margin-top:1px}
     <div class="hb2 s"><i id="shfill"></i></div>
     <div id="dashbar"><div id="dashfill"></div></div>
   </div>
-  <div id="slots"><div class="sl sp" id="slsp"></div><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div class="sl sk" id="slsk"></div><div class="sl sk" id="slsk2"></div></div>
+  <div id="slots"><div class="sl sp" id="slsp"></div><div class="sl sp" id="slr" style="display:none"></div><div class="sl" id="sl0"></div><div class="sl" id="sl1"></div><div class="sl sk" id="slsk"></div><div class="sl sk" id="slsk2"></div></div>
   <div id="touchui">
     <div id="joy"><div id="joyk"></div></div>
     <div id="ttop"><button data-key="KeyO">👁</button><button id="tfull">⛶</button><button id="tpause">⏸</button></div>

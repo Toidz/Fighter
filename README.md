@@ -17,7 +17,7 @@ Mở trình duyệt: <http://localhost:3000>
 
 ## Cách chơi
 
-1. Tab **Nhân vật**: đặt tên, giới tính, **44 trang phục** (17 bộ thường, 2 nhân vật "Anh em" và 25 bộ cosplay có chiêu đặc biệt, chọn là đổi luôn tóc/màu cho hợp), **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
+1. Tab **Nhân vật**: đặt tên, giới tính, **46 trang phục** (17 bộ thường, 4 nhân vật "Anh em" và 25 bộ cosplay có chiêu đặc biệt, chọn là đổi luôn tóc/màu cho hợp), **16 kiểu tóc**, màu tóc/mắt/da, màu đồ, phụ kiện (kính, băng đô, tai mèo, khẩu trang, nón lá). Bảng bên phải là **trạng thái nhân vật** + nút thử đòn/khiên/chạy. Kéo chuột để xoay nhân vật.
 2. Tab **Kho vũ khí**: chỉ để xem **25 vũ khí** và **8 kỹ năng thần thoại** có thể nhận trong trận. **Không chọn trang bị trước trận** – ai cũng vào trận tay không.
 3. Tab **Trận đấu**: chọn địa điểm (Bãi biển, Khu phố, Nghĩa trang, Công viên, Quán trà đá), **chế độ chơi** (Solo / 2 đội / 4 đội), số người tối đa (2–12), rồi **Tạo phòng** (người khác vào bằng danh sách phòng hoặc mã 4 số) hoặc **Vào trận ngay với bot** để chơi một mình.
 4. Trong phòng chờ, chủ phòng đổi map, chế độ, số người, thêm/bớt bot rồi bấm **Bắt đầu**. Ở chế độ đội, bấm nút **Đội …** cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).
@@ -38,6 +38,8 @@ Mở trình duyệt: <http://localhost:3000>
 - Không còn thông báo khi nhặt đồ – ô vũ khí / kỹ năng / chỉ số trên HUD sẽ nháy sáng thay vào đó.
 - **Mỗi bản đồ có 1 boss riêng** canh giữa bản đồ: 🏖️ Bãi biển – 🐉 **Rồng Lửa** (phun lửa, bay lên bổ nhào, mưa cầu lửa; rơi Trượng Hỏa Long) · 🏙️ Khu phố – ⚡ **Chiến Thần Kim Quang** (chưởng năng lượng, dịch chuyển ra sau lưng đấm, loạt cầu năng lượng; rơi Găng Kim Quang) · 🌲 Công viên – 🧊 **Rồng Băng** (hơi thở băng, vòng băng giá, mưa băng nhọn – đều làm chậm; rơi Trượng Băng Long) · 🍵 Quán trà đá – 🐒 **Tôn Ngộ Không** (phân thân, Gậy Như Ý quét vòng, cân đẩu vân; rơi Gậy Như Ý) · ⚰️ Nghĩa trang – 👹 **Quỷ Vương**: máu = (600 + 320 × số người chơi) × 2, sát thương tăng 15% cho mỗi người chơi thêm (tối đa ×1.9) rồi × 2, chỉnh hệ số `power` trong bảng `BOSS` ở `server.js`, to gấp đôi, cầm **Búa Quỷ Vương**, có 3 kỹ năng riêng – **Đập đất** (vòng đỏ dưới chân, nhảy lên để né), **Mưa thiên thạch** (vòng cam dưới chân người chơi), **Lao tới** (vệt đỏ phía trước). Dưới 40% máu boss **nổi giận** (nhanh hơn, ra chiêu dày hơn). Hạ boss rơi **Búa Quỷ Vương 👹** (vũ khí huyền thoại: 75 sát thương, mỗi nhát tạo sóng lửa diện rộng) + 1 vũ khí hiếm + 1 rương thần thoại.
 - **Điện thoại:** nút **Ẩn menu / Hiện menu** ở màn hình chính và phòng chờ; vuốt để xoay nhân vật.
+- **Anh Đạt** (cởi trần 6 múi): **E – Thiết quyền** lao tới đấm, **R – Giáng long cước** nhảy tới đạp xuống; cả hai gây sát thương gấp 5 lần đòn của vũ khí đang cầm (cộng chỉ số ⚔️ Tấn công), tầm 18 m. Đứng gần rương/vũ khí/xe thì R vẫn là tương tác; có thể bấm thẳng ô R trên màn hình cảm ứng.
+- **Anh Tiền** (áo polo trắng, cầm bình rượu): **E – Bình rượu nổ** ném vòng cung, nổ lửa và hất văng mục tiêu; **R – Chan đê!** hét lớn làm choáng mọi kẻ địch trong 8 m (người chơi 2 giây, quái/boss cũng bị choáng).
 - **Thông tin boss:** ở tab Trận đấu (và phòng chờ) bấm **Xem thông tin** để xem mô hình 3D, chỉ số theo số người, kỹ năng và phần thưởng của từng boss.
 - **Máu đồng đội:** ở chế độ 2 đội / 4 đội, màn hình chơi có bảng máu của từng đồng đội.
 - **Map 🏢 Công ty – Boss 👔 Anh Thuận** (không có xe): *Ánh Nhìn Chết Người* (tuyệt kỹ, mất 50% máu tối đa, né khỏi vùng đỏ trước mặt boss), *ném màn hình laptop* (3 chiếc, nổ lan), *hét lớn* (choáng 2,2 giây trong 11 m, đỡ khiên hoặc chạy ra xa), và hồi 2,5% máu mỗi lần đánh trúng người chơi. Hạ được sẽ rơi *Laptop của Sếp*.
@@ -99,10 +101,12 @@ Mở trình duyệt: <http://localhost:3000>
 
 **🤝 Anh em**
 
-| Nhân vật | Chiêu (E) | Tác dụng | Hồi |
+| Nhân vật | Chiêu (E / R) | Tác dụng | Hồi |
 |---|---|---|---|
 | 🍻 Anh Huế | Cạn ly | Hồi 35 máu, 8 giây mạnh hơn, trâu hơn, nhanh hơn. | 20s |
 | 🏋️ Anh Quốc | Ném tạ | Quả tạ bay vòng cung, nổ rộng, hất văng, gây choáng. | 12s |
+| 💪 Anh Đạt | E: Thiết quyền / R: Giáng long cước | Lao tới đấm / nhảy tới đạp xuống, gấp 5 lần đòn vũ khí đang cầm. | 10s / 14s |
+| 🍶 Anh Tiền | E: Bình rượu nổ / R: Chan đê! | Ném bình rượu nổ lửa rộng 4,2 m, hất văng / hét làm choáng mọi kẻ địch trong 8 m 2 giây (boss 1 giây). | 11s / 16s |
 
 ## Điều khiển
 
@@ -135,7 +139,7 @@ public/character.js  Nhân vật anime, trang phục, mô hình 26 vũ khí, khu
 public/vehicles.js   Mô hình phương tiện: xe máy, ô tô, ngựa, chó
 public/maps.js     6 bản đồ
 public/icons.js    Ảnh biểu tượng vũ khí chụp từ mô hình 3D
-public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, boss Anh Thuận
+public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, Anh Đạt, Anh Tiền, boss Anh Thuận
 public/gfx.js      Vật liệu toon (cel-shading), viền đen
 ```
 
