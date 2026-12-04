@@ -1,4 +1,4 @@
-// Dựng 5 bản đồ: bãi biển, khu phố, nghĩa trang, công viên, quán trà đá.
+// Dựng 6 bản đồ: bãi biển, khu phố, nghĩa trang, công viên, quán trà đá, công ty.
 import * as THREE from 'three';
 import { toon, M, G, put, geo, canvasTex } from './gfx.js';
 
@@ -13,6 +13,7 @@ const THEMES = {
   cemetery: { top: '#05050c', hor: '#2c2148', fog: '#151429', near: 8, far: 68, hemi: ['#6f7fb8', '#17171f', 0.5], sun: ['#9fb2ff', 0.6, [-30, 45, -25]], ground: '#2b3a2c', tile: 5 },
   park:     { top: '#4fa8ff', hor: '#e1f4ff', fog: '#dff2ff', near: 55, far: 190, hemi: ['#ffffff', '#9ad37a', 0.5], sun: ['#fff6df', 0.8, [-30, 60, 25]], ground: '#78bf5a', tile: 6 },
   tea:      { top: '#6f95dc', hor: '#ffc98a', fog: '#ffd8a8', near: 30, far: 125, hemi: ['#ffe9d0', '#d9a56a', 0.55], sun: ['#ffcf94', 0.8, [35, 32, -30]], ground: '#c8c0b0', tile: 4 },
+  office:   { top: '#c4d2e6', hor: '#eef2f8', fog: '#e4e9f1', near: 34, far: 140, hemi: ['#ffffff', '#9aa4b8', 0.62], sun: ['#ffffff', 0.55, [18, 46, 14]], ground: '#8d97a8', tile: 4 },
 };
 
 function skyDome(t) {
@@ -40,6 +41,10 @@ function groundTexture(id, t) {
       g.strokeStyle = 'rgba(80,70,60,0.5)'; g.lineWidth = 3;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)'; g.fillRect(i * 64, j * 64, 64, 64); }
+    }
+    if (id === 'office') { // thảm ô vuông
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(20,30,60,0.08)'; g.fillRect(i * 64, j * 64, 64, 64); }
+      g.strokeStyle = 'rgba(40,48,70,0.3)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
     }
     if (id === 'street') { g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 40; i++) g.fillRect(r() * w, r() * h, 20, 2); }
   }, 400 / 8 / (t.tile / 4));
@@ -88,6 +93,70 @@ mk('umbrella', (o) => {
   put(g, m(G.cyl(0.04, 0.04, 2.5, 6), '#eeeeee'), 0, 1.25, 0, 0, 0, 0.12);
   put(g, m(G.cone(1.4, 0.6, 10), c), 0.15, 2.5, 0); put(g, m(G.cone(0.5, 0.28, 10), '#ffffff'), 0.15, 2.62, 0);
   put(g, m(G.box(1.2, 0.03, 1.8), c, { cast: false }), 1.3, 0.02, 0.4, 0, 0.4);
+  return g;
+});
+mk('desk', (o) => { // bàn làm việc đôi: màn hình, bàn phím, vách ngăn
+  const g = new THREE.Group();
+  put(g, m(G.box(2.5, 0.1, 1.15), '#d8b890'), 0, 0.86, 0);
+  for (const x of [-1.18, 0, 1.18]) put(g, m(G.box(0.09, 0.82, 1.05), '#5a6070'), x, 0.42, 0);
+  put(g, m(G.box(2.5, 0.5, 0.08), ['#4a78b8', '#5a9a7a', '#8a6aa8'][o.s % 3]), 0, 1.14, -0.56);
+  for (const x of [-0.62, 0.62]) {
+    put(g, m(G.box(0.09, 0.2, 0.07), '#2a2e38'), x, 1.0, -0.22);
+    put(g, m(G.box(0.8, 0.5, 0.06), '#22252e'), x, 1.32, -0.22);
+    put(g, m(G.box(0.72, 0.42, 0.012), '#9ad8ff', { emissive: '#2a6a90', cast: false }), x, 1.32, -0.183);
+    put(g, m(G.box(0.6, 0.035, 0.24), '#3a3f4a'), x, 0.93, 0.18);
+    put(g, m(G.cyl(0.07, 0.06, 0.15, 8), x > 0 ? '#e24b4b' : '#f4f4f4'), x + 0.45, 0.99, 0.2);
+  }
+  return g;
+});
+mk('officechair', (o) => {
+  const g = new THREE.Group(), c = ['#2a2f3e', '#7a2a34', '#23506a'][o.s % 3];
+  put(g, m(G.cyl(0.3, 0.32, 0.06, 6), '#3a3f4a'), 0, 0.05, 0); put(g, m(G.cyl(0.05, 0.05, 0.42, 6), '#8a92a0'), 0, 0.28, 0);
+  put(g, m(G.box(0.58, 0.12, 0.56), c), 0, 0.52, 0); put(g, m(G.box(0.54, 0.66, 0.1), c), 0, 0.96, -0.27);
+  return g;
+});
+mk('cabinet', (o) => {
+  const g = new THREE.Group();
+  put(g, m(G.box(1.2, 2.3, 0.65), '#b8bfcc'), 0, 1.15, 0);
+  for (let i = 0; i < 4; i++) { put(g, m(G.box(1.1, 0.03, 0.02), '#6a7282'), 0, 0.55 + i * 0.5, 0.33); put(g, m(G.box(0.24, 0.05, 0.03), '#3a3f4a'), 0, 0.36 + i * 0.5, 0.34); }
+  for (let i = 0; i < 4; i++) put(g, m(G.box(0.16, 0.34, 0.45), ['#e24b4b', '#ffb020', '#4ab0ff', '#4cc27a'][(i + o.s) % 4]), -0.4 + i * 0.24, 2.48, 0);
+  return g;
+});
+mk('rack', (o) => { // tủ máy chủ nhấp nháy đèn
+  const g = new THREE.Group();
+  put(g, m(G.box(1.15, 2.8, 0.85), '#1b1e27'), 0, 1.4, 0);
+  for (let i = 0; i < 7; i++) { put(g, m(G.box(0.98, 0.26, 0.03), '#2f3442'), 0, 0.35 + i * 0.36, 0.43); for (let j = 0; j < 4; j++) { const col = (i * 3 + j + o.s) % 5 === 0 ? '#ff5a4a' : (i + j) % 3 === 0 ? '#4ab0ff' : '#4cff7a'; put(g, m(G.box(0.05, 0.05, 0.02), col, { emissive: col, cast: false }), -0.32 + j * 0.11, 0.35 + i * 0.36, 0.455); } }
+  return g;
+});
+mk('sofa', (o) => {
+  const g = new THREE.Group(), c = ['#3a5a8a', '#c0563a', '#4a4f5c'][o.s % 3];
+  put(g, m(G.box(2.6, 0.42, 1.0), c), 0, 0.34, 0); put(g, m(G.box(2.6, 0.7, 0.26), c), 0, 0.8, -0.42);
+  for (const x of [-1.3, 1.3]) put(g, m(G.box(0.26, 0.5, 1.05), c), x, 0.55, 0);
+  for (const x of [-0.6, 0.6]) put(g, m(G.box(1.12, 0.14, 0.76), '#e8e4da'), x, 0.6, 0.08);
+  return g;
+});
+mk('plant', (o) => {
+  const g = new THREE.Group();
+  put(g, m(G.cyl(0.33, 0.24, 0.55, 10), ['#f4f4f4', '#c8764a', '#4a4f5c'][o.s % 3]), 0, 0.28, 0);
+  for (let i = 0; i < 7; i++) { const a = i * 0.9, l = put(g, m(G.sph(0.25, 8, 6), i % 2 ? '#3d9c52' : '#54b862'), Math.sin(a) * 0.2, 0.75 + i * 0.11, Math.cos(a) * 0.2); l.scale.set(0.8, 1.35, 0.8); }
+  return g;
+});
+mk('watercooler', () => {
+  const g = new THREE.Group();
+  put(g, m(G.box(0.56, 1.05, 0.5), '#e8ecf2'), 0, 0.53, 0); put(g, m(G.cyl(0.23, 0.23, 0.5, 12), '#6ac8ff', { opacity: 0.8 }), 0, 1.36, 0); put(g, m(G.cyl(0.08, 0.2, 0.1, 10), '#6ac8ff'), 0, 1.07, 0);
+  for (const x of [-0.1, 0.1]) put(g, m(G.box(0.07, 0.09, 0.06), x > 0 ? '#e24b4b' : '#2f78c9'), x, 0.8, 0.28);
+  return g;
+});
+mk('printer', () => {
+  const g = new THREE.Group();
+  put(g, m(G.box(1.15, 0.68, 0.8), '#5a6070'), 0, 0.36, 0); put(g, m(G.box(1.2, 0.32, 0.85), '#e4e7ee'), 0, 0.86, 0);
+  put(g, m(G.box(0.7, 0.025, 0.5), '#ffffff'), 0, 1.04, -0.05); put(g, m(G.box(0.3, 0.1, 0.03), '#4cff7a', { emissive: '#2a9a4a' }), 0.3, 0.9, 0.44);
+  return g;
+});
+mk('pillar', () => {
+  const g = new THREE.Group();
+  put(g, m(G.box(1.2, 9, 1.2), '#dfe3ea'), 0, 4.5, 0); put(g, m(G.box(1.36, 0.3, 1.36), '#3a5a8a'), 0, 0.15, 0); put(g, m(G.box(1.24, 0.16, 1.24), '#3a5a8a'), 0, 3.2, 0);
+  put(g, m(G.box(0.7, 0.9, 0.05), '#ffb020'), 0, 2.1, 0.62); put(g, m(G.box(0.55, 0.08, 0.03), '#3a2a10'), 0, 2.2, 0.66); put(g, m(G.box(0.4, 0.08, 0.03), '#3a2a10'), 0, 1.95, 0.66);
   return g;
 });
 mk('rock', (o) => {
@@ -293,6 +362,7 @@ mk('cooler', () => {
 
 /* --------------------------------------------------------------- Nhà */
 const STY = {
+  meeting:   { wall: '#dfe6ef', roof: '#8a94a8', floor: '#6a7488', trim: '#3a5a8a', flat: true },
   cabin:     { wall: '#b88a5a', roof: '#8a3b2a', floor: '#a8794a', trim: '#6a4524' },
   shop:      { wall: '#e8d9b8', roof: '#555a66', floor: '#c9c1b2', trim: '#b3261e', flat: true },
   chapel:    { wall: '#a8adb5', roof: '#4a4f5a', floor: '#8a8f98', trim: '#5a5f6a' },
@@ -325,7 +395,10 @@ mk('house', (o) => {
   if (st.flat) {
     const r1 = m(G.box(w + 0.8, 0.35, d + 0.8), st.roof); r1.position.y = 0.17; roofG.add(r1);
     const sign = new THREE.Mesh(G.box(w * 0.7, 0.9, 0.2), new THREE.MeshToonMaterial({ color: st.trim, emissive: new THREE.Color('#401008'), gradientMap: gm })); sign.position.set(0, 0.9, d / 2 + 0.3); roofG.add(sign);
-    for (let i = 0; i < 8; i++) B(i % 2 ? trimMat : wallMat, (w * 0.8) / 8, 0.1, 2.2, -w * 0.4 + ((i + 0.5) * w * 0.8) / 8, 3.35, d / 2 + 1.1, 0, false).rotation.x = 0.28;
+    if (o.style === 'meeting') { // biển tên phòng, không có mái hiên
+      const tex = canvasTex(512, 64, (c, cw, ch) => { c.fillStyle = '#1f3a6a'; c.fillRect(0, 0, cw, ch); c.fillStyle = '#ffffff'; c.font = 'bold 44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PHÒNG HỌP', cw / 2, ch / 2 + 2); });
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.68, 0.82), new THREE.MeshBasicMaterial({ map: tex })); label.position.set(0, 0.9, d / 2 + 0.41); roofG.add(label);
+    } else for (let i = 0; i < 8; i++) B(i % 2 ? trimMat : wallMat, (w * 0.8) / 8, 0.1, 2.2, -w * 0.4 + ((i + 0.5) * w * 0.8) / 8, 3.35, d / 2 + 1.1, 0, false).rotation.x = 0.28;
   } else {
     const rh = o.style === 'chapel' ? 3.0 : h * 0.6;
     const r1 = m(G.cone(0.7071, rh, 4), st.roof); r1.rotation.y = Math.PI / 4; r1.scale.set(w * 1.16, 1, d * 1.16); r1.position.y = rh / 2; roofG.add(r1);
@@ -335,7 +408,11 @@ mk('house', (o) => {
   // nội thất (không va chạm)
   const P = (gm2, c, x, y, z, ry = 0) => put(g, m(gm2, c), x, y, z, 0, ry, 0);
   P(G.sph(0.14, 8, 6), '#fff3c0', 0, h - 0.5, 0).material = toon('#fff3c0', { emissive: '#ffd860' });
-  if (o.style === 'cabin') {
+  if (o.style === 'meeting') { // phòng họp: bàn dài, ghế, màn chiếu
+    P(G.box(4.6, 0.12, 1.7), '#8a5d3a', 0, 0.8, -0.4); for (const x of [-1.8, 1.8]) P(G.box(0.16, 0.75, 1.2), '#3a3f4c', x, 0.4, -0.4);
+    for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) { P(G.box(0.6, 0.12, 0.6), '#2a2f3e', i * 1.45, 0.5, -0.4 + s * 1.35); P(G.box(0.6, 0.7, 0.1), '#2a2f3e', i * 1.45, 0.9, -0.4 + s * 1.65); }
+    P(G.box(4.2, 1.7, 0.08), '#f4f6fa', 0, 2.0, -d / 2 + 0.22); for (let i = 0; i < 5; i++) P(G.box(0.34, 0.25 + i * 0.2, 0.04), ['#e24b4b', '#ffb020', '#4ab0ff', '#4cc27a', '#8a6aff'][i], -1.2 + i * 0.6, 1.5 + i * 0.1, -d / 2 + 0.28);
+  } else if (o.style === 'cabin') {
     P(G.box(1.6, 0.4, 2.2), st.trim, -w / 2 + 1.2, 0.35, -d / 2 + 1.5); P(G.box(1.5, 0.2, 2.1), '#f4efe6', -w / 2 + 1.2, 0.65, -d / 2 + 1.5); P(G.box(1.1, 0.14, 0.5), '#d94a4a', -w / 2 + 1.2, 0.8, -d / 2 + 0.7);
     P(G.cyl(0.55, 0.55, 0.08, 12), '#c9915c', w / 2 - 1.8, 0.8, -d / 2 + 1.6); P(G.cyl(0.08, 0.08, 0.7, 6), st.trim, w / 2 - 1.8, 0.4, -d / 2 + 1.6);
     P(G.cyl(0.25, 0.22, 0.45, 8), '#7a4a2a', w / 2 - 2.8, 0.35, -d / 2 + 1.6); P(G.box(0.5, 1.8, 2.4), st.trim, w / 2 - 0.5, 1.0, 0.5);
@@ -564,6 +641,33 @@ export function buildMap(scene, id) {
     }
     ups.push((t) => { lant.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.4 + i) * 0.1; }); });
     ringPosts('#8c6a40', '#8c6a40', 0.6, 7);
+  }
+
+  if (id === 'office') {
+    // tường bao có dải cửa kính nhìn ra thành phố
+    const L = half + 0.8;
+    for (let s = 0; s < 4; s++) {
+      const ry = s * Math.PI / 2, wall = new THREE.Group(); wall.position.set(Math.sin(ry) * L, 0, Math.cos(ry) * L); wall.rotation.y = ry + Math.PI; grp.add(wall);
+      put(wall, m(G.box(L * 2 + 0.6, 1.2, 0.5), '#d5dbe6', { cast: false }), 0, 0.6, 0); put(wall, m(G.box(L * 2 + 0.6, 1.4, 0.5), '#d5dbe6', { cast: false }), 0, 6.7, 0);
+      put(wall, m(G.box(L * 2, 4.8, 0.08), '#9ad0ff', { opacity: 0.28, cast: false }), 0, 3.6, -0.05);
+      put(wall, m(G.box(L * 2, 0.14, 0.14), '#3a5a8a', { cast: false }), 0, 3.6, 0.1);
+      for (let x = -L; x <= L + 0.1; x += L / 8) put(wall, m(G.box(0.34, 6.2, 0.6), '#aab4c6', { cast: false }), x, 3.1, 0);
+    }
+    buildingRing(half + 16, 5, 16, 34);
+    // lối đi giữa văn phòng
+    decal(5, half * 2, '#5a6478', 0, 0, 0.015); decal(half * 2, 5, '#5a6478', 0, 0, 0.016);
+    for (const o of [-2.6, 2.6]) { decal(0.14, half * 2, '#ffc83a', o, 0, 0.022); decal(half * 2, 0.14, '#ffc83a', 0, o, 0.023); }
+    // bảng hiệu công ty và khẩu hiệu
+    const board = (text, sub, bg, w, x, z, ry) => {
+      const tex = canvasTex(1024, 256, (g, cw, ch) => { g.fillStyle = bg; g.fillRect(0, 0, cw, ch); g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.strokeRect(10, 10, cw - 20, ch - 20); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 104px sans-serif'; g.fillText(text, cw / 2, ch * 0.4); g.font = 'bold 48px sans-serif'; g.fillStyle = '#ffe9a0'; g.fillText(sub, cw / 2, ch * 0.75); });
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: tex })); sg.position.set(x, 5.2, z); sg.rotation.y = ry; grp.add(sg);
+    };
+    board('CÔNG TY', 'Phòng làm việc của Sếp Thuận', '#1f3a6a', 14, 0, -half - 0.4, 0);
+    board('DEADLINE', 'Hôm nay phải xong!', '#a8222e', 11, 0, half + 0.4, Math.PI);
+    board('HỌP GẤP', 'Tất cả vào phòng họp', '#1f5a4a', 11, -half - 0.4, 0, Math.PI / 2);
+    board('KPI', 'Không đạt – không về', '#6a3a8a', 11, half + 0.4, 0, -Math.PI / 2);
+    // đèn trần treo cao
+    for (let x = -36; x <= 36; x += 18) for (let z = -36; z <= 36; z += 18) { put(grp, m(G.box(3.2, 0.14, 0.8), '#ffffff', { emissive: '#d8e4ff', cast: false }), x, 10.5, z); put(grp, m(G.box(0.04, 2.5, 0.04), '#8a92a0', { cast: false }), x, 11.8, z); }
   }
 
   // vật thể

@@ -42,8 +42,9 @@
     icedragon:  { name: 'Rồng Băng',            icon: '🧊', color: '#7ad8ff', drop: 'icestaff' },
     warrior:    { name: 'Chiến Thần Kim Quang', icon: '⚡', color: '#ffd700', drop: 'goldgauntlet' },
     wukong:     { name: 'Tôn Ngộ Không',        icon: '🐒', color: '#ffb030', drop: 'ruyi' },
+    thuan:      { name: 'Anh Thuận',            icon: '👔', color: '#ff3a4a', drop: 'bosslaptop' },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -106,6 +107,8 @@
     demonhammer: { name: 'Búa Quỷ Vương', icon: '👹', type: 'melee', anim: 'smash', dmg: 50, range: 3.5, arc: 170, cd: 1.15, dur: 1.0, hit: 0.56, knock: 16, wt: 0.95, color: '#ff4a2a', noLoot: 1, legend: 1, quake: 3.4,
                    desc: 'Vũ khí huyền thoại của boss: mỗi nhát đập tạo sóng lửa diện rộng.' },
     // vũ khí huyền thoại của các boss khác (chỉ rơi khi hạ boss)
+    bosslaptop:   { name: 'Laptop của Sếp',  icon: '💻', type: 'melee', anim: 'smash', dmg: 36, range: 3.0, arc: 130, cd: 0.8, dur: 0.7, hit: 0.56, knock: 12, wt: 1.02, color: '#7ad8ff', noLoot: 1, legend: 1,
+                    desc: 'Vũ khí của Anh Thuận: đập laptop cực nhanh, hất văng mạnh.' },
     ruyi:         { name: 'Gậy Như Ý',       icon: '🐒', type: 'melee', anim: 'sweep', dmg: 30, range: 5.0, arc: 220, cd: 1.0, dur: 0.85, hit: 0.52, knock: 12, wt: 1.0, color: '#ffcc33', noLoot: 1, legend: 1,
                     desc: 'Gậy thần của Tôn Ngộ Không: tầm quét 5 m gần như vòng tròn.' },
     goldgauntlet: { name: 'Găng Kim Quang',  icon: '✊', type: 'melee', anim: 'thrust', dmg: 26, range: 2.6, arc: 80, cd: 0.42, dur: 0.38, hit: 0.47, knock: 9, wt: 1.08, color: '#ffd700', noLoot: 1, legend: 1,
@@ -140,7 +143,8 @@
   };
 
   const OUTFITS = [
-    { id: 'anhhue',  name: 'Anh Huế',   icon: '🍻', preset: { name: 'Anh Huế', gender: 'm', hair: 'short', hairColor: '#17141a', skin: '#ffdcc2', accent: '#c81f33', eye: '#35201a', acc: 'none' } },
+    { id: 'anhhue', series: 'friends', name: 'Anh Huế', icon: '🍻', preset: { name: 'Anh Huế', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#c81f33', eye: '#35201a', acc: 'none' } },
+    { id: 'anhquoc', series: 'friends', name: 'Anh Quốc', icon: '🏋️', preset: { name: 'Anh Quốc', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#2c3a78', eye: '#2a1c18', acc: 'none' } },
     { id: 'office',  name: 'Công sở',   icon: '👔' },
     { id: 'sailor',  name: 'Lính thủy', icon: '⚓' },
     { id: 'school',  name: 'Học sinh',  icon: '🎒' },
@@ -188,6 +192,7 @@
 // nhóm trang phục trong menu
   const SERIES = {
     basic:  'Thường',
+    friends: '🤝 Anh em',
     aot:    '🗼 Trinh sát diệt khổng lồ',
     dragon: '🐉 Võ sĩ khí công',
     pirate: '🏴‍☠️ Băng hải tặc',
@@ -198,6 +203,8 @@
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
   //       orb (phóng đạn đặc biệt) · strikes (sét đánh các địch gần) · buff (biến hình)
   const SPECIALS = {
+    anhhue:       { name: 'Cạn ly',                icon: '🍺', kind: 'buff', cd: 20, c: '#ffc63a', dur: 8, atk: 0.5, def: 0.2, spd: 0.1, scale: 1, heal: 35, pose: ['drink', 1.3], label: '🍺 Hăng bia', desc: 'Uống cạn ly bia: hồi 35 máu; 8 giây +50% sát thương, giảm 20% sát thương nhận, chạy nhanh hơn 10%.' },
+    anhquoc:      { name: 'Ném tạ',                icon: '🏋️', kind: 'orb',  cd: 12, c: '#ffa23a', speed: 18, life: 2.4, grav: 14, lob: 5, size: 1.25, shape: 'dumbbell', aoe: 3.8, dmg: 48, knock: 19, eff: { stun: 900 }, desc: 'Ném quả tạ nặng bay vòng cung, nổ rộng 3,8 m, hất văng và gây choáng.' },
     scout:        { name: 'Hoá khổng lồ',          icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
     redscarf:     { name: 'Trảm xoáy khăn đỏ',     icon: '🧣', kind: 'dash', cd: 11, c: '#ff4a5a', len: 12, w: 1.4, dmg: 42, knock: 9, eff: { bleed: 3000 }, desc: 'Lướt 12 m chém xuyên, gây chảy máu.' },
     bladecaptain: { name: 'Lốc kiếm cơ động',      icon: '🌪️', kind: 'dash', cd: 13, c: '#c8e8ff', len: 15, w: 1.8, dmg: 17, knock: 4, hits: 3, desc: 'Xoay như lốc lao 15 m, chém 3 lần liên tiếp.' },
@@ -253,6 +260,7 @@
     cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, bia mộ, nhà nguyện và hầm mộ cổ. Boss: 👹 Quỷ Vương.', half: 70, seed: 33 },
     park:     { name: 'Công viên',   icon: '⛲', desc: 'Đài phun nước, quán cà phê, 7 nhà nghỉ chân. Boss: 🧊 Rồng Băng.', half: 75, seed: 44 },
     tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
+    office:   { name: 'Công ty',     icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
   function rng(seed) {
@@ -393,6 +401,17 @@
       scatter('bike', 22, 1.1, 1.1, 1.1, 1.1, { cols: (o) => two(o, 0.55, 0.5) });
       scatter('cooler', 10, 0.6, 0.6, 0.8, 0.8);
       scatter('crate', 14, 0.6, 0.6, 0.7, 0.7);
+    } else if (id === 'office') {
+      for (const px of [-15, 15]) for (const pz of [-15, 15]) fixed('pillar', px, pz, 0.8, 9, 0);
+      houses('meeting', 5, 10, 8, 3.4, 18);
+      scatter('desk', 38, 1.5, 1.5, 0.95, 0.95, { snap: true, ring: 8, cols: (o) => [{ x: o.x + Math.cos(o.ry) * 0.6, z: o.z - Math.sin(o.ry) * 0.6, r: 0.62, h: o.h }, { x: o.x - Math.cos(o.ry) * 0.6, z: o.z + Math.sin(o.ry) * 0.6, r: 0.62, h: o.h }] });
+      scatter('cabinet', 12, 0.7, 0.7, 2.3, 2.3, { snap: true, ring: 9 });
+      scatter('rack', 10, 0.75, 0.75, 2.8, 2.8, { snap: true, ring: 10 });
+      scatter('sofa', 7, 1.4, 1.4, 0.7, 0.7, { snap: true, ring: 9, cols: (o) => two(o, 0.01, 0.9) });
+      scatter('plant', 20, 0.45, 0.45, 1.4, 1.4);
+      scatter('watercooler', 8, 0.4, 0.4, 1.5, 1.5);
+      scatter('printer', 8, 0.7, 0.7, 1.05, 1.05, { snap: true });
+      scatter('officechair', 20, 0.4, 0.4, 0.55, 0.55);
     }
     // vị trí boss: chỗ trống gần trung tâm
     let boss = null;
@@ -415,9 +434,9 @@
     place('item', 16, 9, 6, 6);      // rương chỉ số (xanh tím)
     place('hp', 13, 12, 0, 6);       // cục máu
     place('ammo', 20, 8, 0, 6);      // hộp đạn cho vũ khí tầm xa
-    // chỗ đỗ phương tiện (loại xe được server chọn ngẫu nhiên mỗi trận)
+    // chỗ đỗ phương tiện (loại xe được server chọn ngẫu nhiên mỗi trận); trong văn phòng không có xe
     const vspots = [];
-    for (let tr = 0; vspots.length < 14 && tr < 1200; tr++) {
+    for (let tr = 0; id !== 'office' && vspots.length < 14 && tr < 1200; tr++) {
       const x = (R() * 2 - 1) * (half - 8), z = (R() * 2 - 1) * (half - 8);
       if (!free(x, z, 2.4) || vspots.some((v) => Math.hypot(v[0] - x, v[1] - z) < 14)) continue;
       if (pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 3)) continue;

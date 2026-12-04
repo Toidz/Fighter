@@ -174,6 +174,13 @@ const BOSS_TYPES = {
       { k: 'slam', cd: 7000, max: 8, r: 7.5, dmg: 26, knock: 16, warn: 800, c: '#ffcc33' },                         // gậy như ý quét vòng
       { k: 'charge', cd: 8000, min: 7, max: 22, los: 1, dmg: 28, knock: 15, warn: 500, dur: 600, speed: 24, c: '#fff4c0', cloud: 1 }, // cân đẩu vân
     ] },
+  thuan: { hp: 560, rad: 0.85, h: 4.1, speed: 5.0, melee: { dmg: 24, range: 3.4, arc: 130, knock: 10, at: 390, cd: 1100, w: 'bosslaptop' },
+    eff: {}, heal: 0.025, // cứ đánh trúng người chơi là hồi máu
+    skills: [
+      { k: 'glare', id: 'ult', ult: 'Ánh Nhìn Chết Người', pct: 0.5, max: 22, los: 1, len: 24, arc: 46, knock: 4, warn: 1800, c: '#ff1020' }, // mất 50% máu
+      { k: 'laptop', cd: 6000, max: 28, los: 1, n: 3, spread: 0.2, dmg: 26, knock: 10, warn: 550, c: '#7ad8ff' },                          // ném màn hình laptop
+      { k: 'scream', cd: 12000, max: 10, r: 11, stun: 2200, dmg: 12, knock: 3, warn: 900, c: '#ffb020' },                                  // hét làm bất động
+    ] },
 };
 const CLONE = { hp: 120, rad: 0.5, h: 2.2, speed: 5.6, life: 20000, melee: { dmg: 14, range: 2.6, arc: 130, knock: 6 } };
 const KI = { k: 'kiball', speed: 34, life: 2.2, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 2.2 };
@@ -376,7 +383,7 @@ function addBot(room) {
   const name = BOT_NAMES.find((n) => !used.has(n + ' (bot)')) || 'Bot';
   const b = {
     id: nextPid++, conn: null, bot: true, room, team: -1, profile: S.cleanProfile({
-      name: name + ' (bot)', gender: Math.random() < 0.5 ? 'f' : 'm', outfit: rand(S.OUTFITS.filter((o) => o.id !== 'anhhue')).id, hair: rand(S.HAIRS).id,
+      name: name + ' (bot)', gender: Math.random() < 0.5 ? 'f' : 'm', outfit: rand(S.OUTFITS.filter((o) => o.series !== 'friends')).id, hair: rand(S.HAIRS).id,
       hairColor: rand(HAIR_COLORS), accent: rand(['#2f4a8a', '#a83a3a', '#2f8a5a', '#7a3aa8', '#2b2b3a', '#d08a2a']),
       eye: rand(['#3aa0ff', '#ff6a8a', '#3adf8a', '#ffd23a', '#b06aff']), acc: rand(S.ACCS).id, weapons: FISTS(),
     }),
@@ -675,7 +682,7 @@ function useSpecial(room, p, yaw) {
       });
       break;
     case 'orb':
-      later(150, () => fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.45 * K.size + (K.shape === 'slash' ? 0.35 : 0), count: K.count || 1, spread: K.spread || 0, aoe: K.aoe || 0, c: K.c, shape: K.shape || '', size: K.size, pierce: K.pierce || 0 }, K.dmg, K.knock, wk, K.speed * K.life));
+      later(150, () => fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: K.grav || 0, lob: K.lob || 0, r: 0.45 * K.size + (K.shape === 'slash' ? 0.35 : 0), count: K.count || 1, spread: K.spread || 0, aoe: K.aoe || 0, c: K.c, shape: K.shape || '', size: K.size, pierce: K.pierce || 0 }, K.dmg, K.knock, wk, K.speed * K.life));
       break;
     case 'strikes': {
       const list = targets(room).filter((o) => !friendly(p, o) && !invis(o, t) && Math.hypot(o.x - p.x, o.z - p.z) < K.range)
@@ -869,10 +876,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (SLOW[wk]) eff.slow = SLOW[wk];
     const spk = wk && wk.startsWith('sp_') ? SPECIALS[wk.slice(3)] : null;
     if (spk && spk.eff) Object.assign(eff, spk.eff);
-    if (eff.stun) { tg.stunUntil = Math.max(tg.stunUntil, t + eff.stun); tg.flags &= ~C.F_BLOCK; }
     if (BT) Object.assign(eff, BT.eff);
     if (att.kind === 'clone') eff.slow = 1200;
     if (fx && fx.eff) Object.assign(eff, fx.eff);
+    if (eff.stun) { tg.stunUntil = Math.max(tg.stunUntil, t + eff.stun); tg.flags &= ~C.F_BLOCK; }
     if (eff.freeze && t < tg.freezeImm) delete eff.freeze;
     if (eff.slow) tg.slowUntil = t + eff.slow;
     if (eff.weak) tg.weakUntil = t + eff.weak;
@@ -978,10 +985,10 @@ const isDragon = (m) => m.bt === 'firedragon' || m.bt === 'icedragon';
 function bossSkill(room, m, K, tg, want, t, map, wk) {
   const T = BOSS_TYPES[m.bt];
   // tuyệt kỹ: sát thương chuẩn theo % máu, mỗi mục tiêu chỉ dính 1 lần
-  const eff = K.freeze ? { freeze: K.freeze } : undefined;
-  const fx = K.ult ? { pct: ULT.pct, once: new Set(), eff } : eff ? { eff } : undefined;
+  const eff = K.freeze ? { freeze: K.freeze } : K.stun ? { stun: K.stun } : undefined;
+  const fx = K.ult ? { pct: K.pct || ULT.pct, once: new Set(), eff } : eff ? { eff } : undefined;
   const dmg = K.ult ? ULT.mobDmg : K.dmg;
-  if (K.ult) bcast(room, { t: 'ult', id: m.id, name: K.ult });
+  if (K.ult) bcast(room, { t: 'ult', id: m.id, name: K.ult, pct: Math.round((K.pct || ULT.pct) * 100) });
   switch (K.k) {
     case 'slam': { // vòng sát thương quanh boss (nhảy lên để né)
       m.charge = null; m.busyUntil = t + K.warn + 350; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 400);
@@ -1008,13 +1015,34 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(K.speed * K.dur / 1000), d: K.warn / 1000, c: K.c, cloud: K.cloud || 0 });
       return true;
     }
-    case 'breath': { // phun lửa / hơi thở băng hình nón
-      m.yaw = want; m.busyUntil = t + K.warn + 700;
-      bcast(room, { t: 'matk', id: m.id, w: 'breath' });
-      bcast(room, { t: 'bsk', id: m.id, k: 'breath', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, arc: K.arc, d: K.warn / 1000, c: K.c });
+    case 'laptop': { // ném loạt màn hình laptop theo đường vòng cung
+      m.yaw = want; m.busyUntil = t + K.warn + 350; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 600);
+      bcast(room, { t: 'bsk', id: m.id, k: 'laptop', d: K.warn / 1000 });
       room.actions.push({ at: t + K.warn, fn: () => {
         if (!m.alive) return;
-        bcast(room, { t: 'bskx', id: m.id, k: 'breath', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), len: K.len, arc: K.arc, c: K.c });
+        const y = tg.alive ? Math.atan2(tg.x - m.x, tg.z - m.z) : m.yaw; m.yaw = y;
+        fireWeapon(room, m, y, { k: 'sp', speed: 22, life: 2.6, grav: 10, r: 0.6, count: K.n + (m.enraged ? 2 : 0), spread: K.spread, aoe: 2.4, c: K.c, shape: 'laptop', size: 1.3 }, K.dmg, K.knock, wk, K.max);
+      } });
+      return true;
+    }
+    case 'scream': { // hét lớn: ai trong vùng bị bất động (nhảy không né được, đỡ khiên hoặc chạy ra xa)
+      m.charge = null; m.busyUntil = t + K.warn + 600; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 300);
+      bcast(room, { t: 'bsk', id: m.id, k: 'scream', x: r2(m.x), z: r2(m.z), r: K.r, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'scream', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
+        areaHit(room, m, m.x, 1.5, m.z, K.r, dmg, K.knock, wk, { fx });
+      } });
+      return true;
+    }
+    case 'glare': // ánh nhìn chết người: vùng hình nón phía trước mắt
+    case 'breath': { // phun lửa / hơi thở băng hình nón
+      m.yaw = want; m.busyUntil = t + K.warn + 700;
+      if (K.k === 'breath') bcast(room, { t: 'matk', id: m.id, w: 'breath' });
+      bcast(room, { t: 'bsk', id: m.id, k: K.k, x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, arc: K.arc, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: K.k, x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), len: K.len, arc: K.arc, c: K.c });
         coneHit(room, m, m.x, m.z, m.yaw, K.len, K.arc, dmg, K.knock, wk, fx);
       } });
       return true;

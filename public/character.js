@@ -326,6 +326,12 @@ export function buildWeapon(key) {
       P(G.cone(0.08, 0.3, 4), STEEL, 0, 1.42, 0, 0, Math.PI / 4); P(G.sph(0.05, 8, 6), '#ff8a4a', 0, 1.12, 0.17, 0, 0, 0, { outline: false, emissive: '#a03010' });
       break;
     }
+    case 'bosslaptop': // Laptop của Sếp: cầm cạnh máy, màn hình sáng
+      P(G.box(0.46, 0.4, 0.035), '#8a94a6', 0, 0.29, -0.015); P(G.box(0.46, 0.4, 0.025), '#2f3542', 0, 0.29, 0.028);
+      P(G.box(0.4, 0.33, 0.008), '#7ad8ff', 0, 0.29, 0.045, 0, 0, 0, { outline: false, emissive: '#2a80c0' });
+      for (let i = 0; i < 3; i++) P(G.box(0.26 - i * 0.05, 0.022, 0.006), '#ffffff', -0.04, 0.38 - i * 0.07, 0.052, 0, 0, 0, { outline: false });
+      P(G.sph(0.03, 8, 6), '#d8dce8', 0, 0.29, -0.036, 0, 0, 0, { outline: false });
+      break;
     case 'demonhammer': { EDGE_FWD(); // Búa Quỷ Vương: đầu búa đen-đỏ có vết dung nham phát sáng, gai và đầu lâu
       P(G.cyl(0.04, 0.048, 1.4, 10), '#2a1418', 0, 0.5); wrap(-0.18, 0.18, 0.05, '#4a0a10', GOLD); P(G.cone(0.06, 0.22, 6), '#2a1418', 0, -0.3, 0, Math.PI);
       for (let i = 0; i < 3; i++) P(G.tor(0.05, 0.012, 10), IRON, 0, 0.35 + i * 0.25, 0, Math.PI / 2, 0, 0, { outline: false });
@@ -529,6 +535,9 @@ const KEYS = {
   shoot: [[0, -0.9, 0.1, -0.5, 0, 0, 0, -1.3, -0.3, -0.4], [0.1, -1.75, 0.05, -0.05, 0, -0.12, -0.05, -1.3, -0.3, -0.4], [0.35, -1.5, 0.1, -0.1, 0, 0, 0, -1.3, -0.3, -0.4], [1, -0.9, 0.1, -0.5, 0, 0, 0, -1.3, -0.3, -0.4]],
   bow: [[0, -0.5, 0.2, -1.0, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.55, -1.5, 0.9, -2.4, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.67, -1.5, 1.0, -1.7, -0.35, 0, 0, -1.55, 0.25, -0.05], [1, -0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5]],
   kame: [[0, ...IDLE], [0.35, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.62, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.72, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [0.95, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
+  glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
+  scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
+  drink: [[0, ...IDLE], [0.22, -0.5, 0.2, -1.0, 0, -0.04, 0, -1.45, -0.6, -1.3], [0.42, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [0.8, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [1, ...IDLE]],
   throw: [[0, ...IDLE], [0.3, -2.3, 0.7, -1.6, -0.8, -0.1, 0, -0.1, 0.15, -0.3], [0.47, -1.3, -0.2, -0.2, 0.8, 0.2, 0.3, -0.1, 0.15, -0.3], [0.7, -1.0, 0, -0.4, 0.3, 0.1, 0.1, -0.1, 0.15, -0.3], [1, ...IDLE]],
 };
 function kf(keys, p) {
@@ -552,6 +561,7 @@ IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế 
 export class Fighter {
   constructor(profile) {
     this.profile = S.cleanProfile(profile);
+    if (profile && profile.bossLook) this.profile.outfit = profile.bossLook; // ngoại hình riêng của boss (người chơi không chọn được)
     this.group = new THREE.Group();
     this.time = Math.random() * 10; this.phase = 0; this.blockT = 0;
     this.atk = null; this.hurtT = 0; this.stunT = 0; this.dead = false; this.deadT = 0; this.swapT = 0; this.dashT = 0;
@@ -617,6 +627,7 @@ export class Fighter {
       const k = O.skirt, sk = M(G.cyl(k.r0, k.r1, k.h, 18, true), k.c, { outline: false, side: THREE.DoubleSide });
       put(body, sk, 0, k.y !== undefined ? k.y : -0.1 - k.h / 2 + 0.14, 0).scale.z = 0.9;
     }
+    this.upright = null; // vật cầm tay luôn dựng đứng (cốc bia)
     if (COSTUMES[p.outfit]) dressCostume(p.outfit, { fighter: this, tp, body, hh, f, br }, p);
     else this.dress(p, O, tp, body, hh, f, tr, br);
 
@@ -892,6 +903,11 @@ export class Fighter {
 
     this.R.sh.rotation.set(cur.arx, 0, -cur.arz); this.R.el.rotation.x = cur.are;
     this.L.sh.rotation.set(cur.alx, 0, cur.alz); this.L.el.rotation.x = cur.ale;
+    if (this.upright) {
+      const A = this.atk, sip = A && A.kind === 'drink' ? Math.max(0, Math.sin(Math.min(1, A.t / A.dur) * Math.PI)) : 0;
+      this.upright.quaternion.copy(this.L.sh.quaternion).multiply(this.L.el.quaternion).invert(); this.upright.rotateX(-sip * 1.1);
+      this.upright.visible = !this.shield.visible;
+    }
     this.LR.hip.rotation.x = cur.lrx; this.LR.knee.rotation.x = cur.lrk;
     this.LL.hip.rotation.x = cur.llx; this.LL.knee.rotation.x = cur.llk;
     this.torsoPivot.rotation.set(cur.tx, cur.ty, 0);
