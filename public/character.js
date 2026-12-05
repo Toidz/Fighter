@@ -38,6 +38,8 @@ const FACE_STYLE = {
   demongirl: { eye: 'round', mouth: 'neutral' },
   toji: { eye: 'sharp', brow: 'flat', mouth: 'smirk', marks: ['lipscar'], iris: 0.9 },
 };
+// thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
+for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
 const faceCache = new Map();
 function faceTexture(p) {
   const st = FACE_STYLE[p.outfit] || {}, marks = st.marks || [];
@@ -60,6 +62,7 @@ function faceTexture(p) {
       else if (E === 'wide') { up *= 1.35; dn *= 1.25; tilt *= 0.6; ir *= 1.15; }
       ir *= st.iris || 1;
       const X = (d) => cx + sx * d; // d > 0: phía đuôi mắt
+      if (marks.includes('shadow')) { soft(X(6), cy - 12, 36, '196,40,96', 0.42); soft(X(hw * 0.7), cy - 16, 20, '120,20,70', 0.35); } // phấn mắt
       const leftSide = sx > 0; // nửa ảnh bên phải = mắt trái của nhân vật
       if (leftSide && marks.includes('scarL')) { // Kiếm sĩ tam đao: mắt trái nhắm, sẹo dọc
         stroke('#2a1616', 3.2, [[X(-hw), cy + 2], [X(0), cy + 7, X(hw), cy + 1]]);
@@ -96,6 +99,7 @@ function faceTexture(p) {
       if (marks.includes('bags')) stroke('rgba(90,60,80,0.55)', 2.2, [[X(-hw * 0.6), cy + dn + 7], [X(0), cy + dn + 12, X(hw * 0.7), cy + dn + 5]]);
       // lông mày
       const brow = p.brows === 0 ? 'none' : st.brow || 'base', bc = darker(p.hairColor, 0.7);
+      if (marks.includes('wing')) { g.fillStyle = '#140a12'; g.beginPath(); g.moveTo(X(hw * 0.6), cy - tilt - up * 0.45); g.quadraticCurveTo(X(hw + 10), cy - tilt - 6, X(hw + 20), cy - tilt - 15); g.quadraticCurveTo(X(hw + 6), cy - tilt + 2, X(hw * 0.7), cy - tilt + 2); g.fill(); } // kẻ mắt đuôi mèo
       const by = cy - up - (f ? 22 : 18) + (E === 'sharp' || E === 'narrow' ? 6 : 0);
       g.fillStyle = bc;
       if (brow === 'base' || brow === 'flat' || brow === 'thick') {
@@ -133,12 +137,18 @@ function faceTexture(p) {
         g.strokeStyle = '#8a2f40'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(107, 206); g.quadraticCurveTo(128, 214, 149, 206); g.stroke();
         soft(124, 214, 5, '255,255,255', 0.6);
       } else { stroke('#7a3a38', 4, [[104, 203], [128, 218, 152, 203]]); }
+    } else if (mo === 'redlips') { // môi đỏ căng mọng: môi trên hình cánh cung, môi dưới dày, bóng sáng
+      g.fillStyle = '#b0081e'; g.beginPath(); g.moveTo(104, 207); g.quadraticCurveTo(114, 196, 123, 199); g.quadraticCurveTo(128, 202, 133, 199); g.quadraticCurveTo(142, 196, 152, 207); g.quadraticCurveTo(128, 211, 104, 207); g.fill();
+      g.fillStyle = '#d8142e'; g.beginPath(); g.moveTo(105, 208); g.quadraticCurveTo(128, 212, 151, 208); g.quadraticCurveTo(144, 226, 128, 227); g.quadraticCurveTo(112, 226, 105, 208); g.fill();
+      stroke('#6a0614', 2.2, [[103, 207], [128, 213, 153, 207]]);
+      soft(121, 217, 7, '255,255,255', 0.75); soft(136, 202, 4, '255,220,220', 0.5);
     } else if (mo === 'neutral') {
       stroke('#7a3a38', 3.4, [[112, 209], [128, 211, 144, 209]]);
     } else {
       g.strokeStyle = '#7a3a38'; g.lineWidth = 4; g.beginPath(); g.moveTo(105, 207); g.quadraticCurveTo(128, 214, 152, 204); g.stroke();
       g.strokeStyle = 'rgba(150,80,70,0.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(117, 220); g.quadraticCurveTo(128, 223, 139, 219); g.stroke();
     }
+    if (marks.includes('mole')) { g.fillStyle = '#3a1a1a'; g.beginPath(); g.arc(152, 192, 2.6, 0, 7); g.fill(); } // nốt ruồi duyên
     if (marks.includes('lipscar')) { stroke('#b87a6a', 3, [[138, 190], [142, 205, 140, 224]]); stroke('rgba(255,220,200,0.6)', 1.2, [[139, 192], [143, 205, 141, 222]]); } // sẹo khoé miệng (Toji)
   });
   faceCache.set(key, tex);

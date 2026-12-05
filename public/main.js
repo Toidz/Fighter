@@ -438,9 +438,9 @@ function renderStats() {
   let h = `<h3>${esc(p.name)}</h3><div class="sub">${p.gender === 'f' ? '♀ Nữ' : '♂ Nam'} · ${ou.icon} ${esc(ou.name)}</div>`;
   h += '<div class="sub" style="margin:6px 0 2px">Chỉ số gốc – tăng bằng <b style="color:#7ad8ff">rương chỉ số</b> trong trận</div>';
   const bh = S.baseHp(p), ba = S.baseAtk(p); // nhân vật nguyên tác: máu / tấn công gốc cao hơn
-  h += bar(ST.hp.icon + ' ' + ST.hp.name, bh, Math.max(C.HP * 2, bh), 'hp', bh + ' (+' + ST.hp.step + '/rương)')
-    + bar(ST.atk.icon + ' ' + ST.atk.name, ba, Math.max(C.ATK * 2, ba), 'dm', ba + ' (+' + ST.atk.step + '/rương)')
-    + bar(ST.def.icon + ' ' + ST.def.name, C.DEF, C.DEF * 2, 'rg', C.DEF + ' (+' + ST.def.step + '/rương)')
+  h += bar(ST.hp.icon + ' ' + ST.hp.name, bh, Math.max(C.HP * 2, bh), 'hp', bh + ' (+10%/rương)')
+    + bar(ST.atk.icon + ' ' + ST.atk.name, ba, Math.max(C.ATK * 2, ba), 'dm', ba + ' (+10%/rương)')
+    + bar(ST.def.icon + ' ' + ST.def.name, C.DEF, C.DEF * 2, 'rg', C.DEF + ' (+10%/rương)')
     + bar(ST.spd.icon + ' ' + ST.spd.name, C.SPEED, C.SPEED * 2, 'sp', C.SPEED.toFixed(1) + ' (+10%/rương, tối đa +50%)')
     + bar('🛡️ Khiên', C.SHIELD, 100, 'sh');
   const sp = SPS[p.outfit];
@@ -639,7 +639,7 @@ function addMob(m) {
   if (boss && (bt === 'firedragon' || bt === 'icedragon')) f = new Dragon(bt === 'icedragon' ? 'ice' : 'fire');
   else if (boss) { f = new Fighter(BOSS_PROFILES()[bt] || BOSS_PROFILE); decorateBoss(f, bt); }
   else if (clone) { f = new Fighter(WUKONG_PROFILE); decorateMonkey(f, 1.15); }
-  else if (sec) f = new Fighter(SEC_PROFILE(m.sw));
+  else if (sec) { f = new Fighter(SEC_PROFILE(m.sw)); const b = f.baseScale; f.group.scale.set(b, b * 1.1, b); } // thư ký: dáng cao, chân dài
   else { f = new Fighter(ZOMBIE_PROFILE); f.idleVec = ZOMBIE_IDLE; }
   f.group.position.set(m.x, 0, m.z);
   game.scene.add(f.group);
@@ -1343,6 +1343,7 @@ function gameMsg(m) {
       p.st = m.st; p.mh = m.mh; p.hp = m.hp;
       burst(p.x, p.y + 1.2, p.z, '#7ad8ff', 18, 5, 0.7, 0.12, -1);
       if (p === g.me) { sfx.pick(); flashHud('st-' + m.k); updateHud(); }
+      if (m.inc) dmgText(p.x, p.y + 2.6, p.z, '+' + m.inc + ' ' + ST[m.k].icon + ' ' + ST[m.k].name, 'bheal'); // +10% chỉ số hiện tại
       break;
     }
     case 'ride': onRide(m); break;

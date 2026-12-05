@@ -24,7 +24,7 @@
   };
 
   // Chỉ số nhân vật: gốc Máu 500 · Tấn công 30 · Phòng thủ 30. Rương chỉ số (xanh tím) cộng ngẫu nhiên 1 chỉ số
-  // thêm 10% chỉ số gốc, không giới hạn số lần nhặt
+  // thêm 10% chỉ số hiện tại (máu/tấn công/phòng thủ; tốc chạy +10%, tối đa +50%), không giới hạn số lần nhặt
   const STATS = {
     hp:  { name: 'Máu',       icon: '❤️', step: 50,  fmt: (v) => (500 + v) + '' },
     atk: { name: 'Tấn công',  icon: '⚔️', step: 3,   fmt: (v) => (30 + v) + '' },
@@ -447,7 +447,7 @@
     toji: 'tojidagger',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
-  const SIG_STATS = { hp: 10000, atk: 70 };
+  const SIG_STATS = { hp: 7000, atk: 100 };
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
   const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
   const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);

@@ -584,8 +584,8 @@ export function badmintonRacket(frame = '#1a3aa8', accent = '#c8e632') {
 // Thư ký của Anh Thuận: sơ mi trắng xắn tay, chân váy bút chì đen, tất đen, giày cao gót đế đỏ, thẻ đeo cổ, tóc đen dài
 function secretary(prop) {
   return {
-    spec: () => base('#fbfbfd', '#121216', '#0c0c10', { sleeve: '#fbfbfd', sleeveShort: true, leg: '#3c2e36', shin: '#3c2e36', skin: '#ffe3d2', scale: 1.04,
-      skirt: { c: '#121216', r0: 0.17, r1: 0.2, h: 0.36, y: -0.13 } }),
+    // dáng cao (scale 1.12, kéo dài thêm theo chiều dọc ở main.js), eo thon, váy bút chì ôm hông nở
+    spec: () => base('#fbfbfd', '#121216', '#0c0c10', { sleeve: '#fbfbfd', sleeveShort: true, leg: '#3c2e36', shin: '#3c2e36', skin: '#ffe3d2', scale: 1.12 }),
     dress(k) {
       const skin = '#ffe3d2', W = '#fbfbfd', tp = k.tp;
       const tri = (col, w, y0, y1, z0, z1) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-w, y0, z0, 0, y1, z1, w, y0, z0], 3)); g.computeVertexNormals(); put(tp, M(g, col, { side: THREE.DoubleSide }), 0, 0, 0); };
@@ -593,11 +593,19 @@ function secretary(prop) {
       for (const s of [-1, 1]) k.box(tp, 0.075, 0.075, 0.016, W, s * 0.06, 0.585, 0.128, -0.25, s * 0.3, -s * 0.5, true); // cổ sơ mi
       for (const y of [0.44, 0.36, 0.28, 0.2]) k.sph(tp, 0.011, '#d8d8e0', 0, y, 0.131, false); // hàng cúc
       for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.062, 0.068, 0.07, 12), W, { outline: true }), 0, -0.03, 0); // tay áo xắn
-      // dây đeo thẻ + thẻ nhân viên
-      put(tp, M(new THREE.TorusGeometry(0.105, 0.009, 6, 24, Math.PI * 1.1), '#1a1a22'), 0, 0.62, 0.02, Math.PI / 2 + 0.5, 0, Math.PI * 0.95);
-      for (const s of [-1, 1]) k.box(tp, 0.012, 0.2, 0.01, '#1a1a22', s * 0.05, 0.5, 0.135, -0.05, 0, s * 0.2);
-      k.box(tp, 0.075, 0.1, 0.01, '#1a1a22', 0, 0.36, 0.142, -0.05, 0, 0, true); k.box(tp, 0.058, 0.07, 0.012, '#f4f4f8', 0, 0.363, 0.145, -0.05); k.box(tp, 0.03, 0.025, 0.013, '#5a8ad8', 0, 0.38, 0.146, -0.05);
-      k.belt('#121216', 0.05, 0.03, 1.12);
+      // vòng một đầy đặn: hai khối ngực căng dưới áo sơ mi, đường chiết eo
+      for (const s of [-1, 1]) put(tp, M(G.sph(0.095, 16, 12), W, { outline: true, ot: 1.04 }), s * 0.07, 0.41, 0.088).scale.set(1, 0.92, 1);
+      k.box(tp, 0.006, 0.05, 0.012, '#d8d8e0', 0, 0.4, 0.172); // khe áo giữa ngực
+      // eo thắt bằng thắt lưng bản nhỏ, vòng ba nở: hông rộng + mông tròn dưới váy bút chì
+      k.belt('#121216', 0.05, 0.03, 1.02);
+      k.box(k.body, 0.05, 0.035, 0.02, '#e7c24b', 0, 0.03, 0.117); // khoá thắt lưng vàng
+      // váy bút chì dáng đồng hồ cát: thắt ở eo, nở ở hông rồi ôm dần xuống gối
+      const prof = [[0.128, 0.07], [0.17, 0.02], [0.215, -0.07], [0.232, -0.15], [0.22, -0.26], [0.195, -0.36], [0.18, -0.4]].reverse().map(([r, y]) => new THREE.Vector2(r, y)); // từ dưới lên: pháp tuyến quay ra ngoài
+      put(k.body, M(new THREE.LatheGeometry(prof, 22), '#121216', { outline: true, ot: 1.03 }), 0, 0, 0).scale.z = 0.84;
+      for (const s of [-1, 1]) put(k.body, M(G.sph(0.115, 14, 10), '#121216', { outline: false }), s * 0.08, -0.13, -0.085).scale.set(1, 0.95, 0.9); // mông tròn (chìm một phần vào váy)
+      k.box(k.body, 0.012, 0.12, 0.012, '#121216', 0, -0.34, -0.17); // xẻ tà sau
+      // thẻ nhân viên kẹp bên hông
+      k.box(k.body, 0.06, 0.08, 0.01, '#1a1a22', 0.15, -0.06, 0.15, 0, 0.75, 0, true); k.box(k.body, 0.046, 0.055, 0.012, '#f4f4f8', 0.152, -0.058, 0.153, 0, 0.75); k.box(k.body, 0.024, 0.02, 0.013, '#5a8ad8', 0.154, -0.045, 0.154, 0, 0.75);
       // vòng tay vàng, khuyên tai
       put(k.L.hand, M(G.tor(0.062, 0.012, 14), '#e7c24b'), 0, 0.07, 0, Math.PI / 2);
       for (const s of [-1, 1]) k.sph(k.hh, 0.016, '#e7c24b', s * 0.262, -0.06, 0, false);

@@ -126,8 +126,8 @@ const STAT_KEYS = Object.keys(STATS);
 const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
-// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu / tấn công / phòng thủ = tổng chỉ số người chơi × mul
-const BOSS = { power: 1.5, mul: 5, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
+// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu / tấn công / phòng thủ = tổng chỉ số người chơi trong map × hệ số tương ứng
+const BOSS = { power: 1.5, hpMul: 3, atkMul: 3, defMul: 5, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
 // Tuyệt kỹ (ult): sát thương chuẩn = ULT.pct máu tối đa của người chơi (bỏ qua khiên đỡ, phòng thủ, giáp xe)
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
@@ -680,12 +680,15 @@ function giveSkill(room, p) {
   bcast(room, { t: 'skset', id: p.id, s: sl, k: p.skills[sl] });
 }
 // rương chỉ số: cộng ngẫu nhiên 1 chỉ số chưa đạt tối đa
+const STAT_PCT = 0.1; // rương chỉ số: +10% chỉ số hiện tại
 function giveStat(room, p) {
   const k = rand(STAT_KEYS.filter((s) => !(STATS[s].max && p.st[s] >= STATS[s].max - 1e-6))), d = STATS[k]; // tốc chạy tối đa +50%
   if (d.max) { p.st[k] = Math.min(d.max, Math.round((p.st[k] + d.step) * 1000) / 1000); bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp }); return; }
-  p.st[k] = Math.round((p.st[k] + d.step) * 1000) / 1000;
-  if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + d.step); }
-  bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp });
+  // máu / tấn công / phòng thủ: +10% chỉ số hiện tại (gốc của nhân vật + phần đã cộng từ rương)
+  const cur = (k === 'hp' ? S.baseHp(p) : k === 'atk' ? S.baseAtk(p) : C.DEF) + p.st[k], inc = Math.max(1, Math.round(cur * STAT_PCT));
+  p.st[k] += inc;
+  if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + inc); }
+  bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp, inc });
 }
 
 /* ------------------------------------------------------ Kỹ năng (phím F) */
@@ -934,11 +937,11 @@ const spawnZombie = (room, owner, x, z, yaw) => spawnMinion(room, owner, 'zombie
 function spawnBoss(room, x, z, nPlayers) {
   const bt = S.BOSS_BY_MAP[room.map] || 'demon', T = BOSS_TYPES[bt];
   const t = room.goAt, n = Math.max(1, nPlayers);
-  // chỉ số boss = tổng chỉ số của mọi người chơi trong phòng (kể cả bot) × BOSS.mul: máu, tấn công, phòng thủ
+  // chỉ số boss = tổng chỉ số của mọi người chơi trong phòng (kể cả bot) × BOSS.hpMul / atkMul / defMul: máu, tấn công, phòng thủ
   const ps = [...room.players.values()], sum = (f) => ps.reduce((s, p) => s + f(p), 0);
-  const hp = sum((p) => p.maxHp || C.HP) * BOSS.mul;
-  const atk = Math.max(C.ATK, sum((p) => S.baseAtk(p) + ((p.st && p.st.atk) || 0)) * BOSS.mul);
-  const def = sum((p) => C.DEF + ((p.st && p.st.def) || 0)) * BOSS.mul;
+  const hp = sum((p) => p.maxHp || C.HP) * BOSS.hpMul;
+  const atk = Math.max(C.ATK, sum((p) => S.baseAtk(p) + ((p.st && p.st.atk) || 0)) * BOSS.atkMul);
+  const def = sum((p) => C.DEF + ((p.st && p.st.def) || 0)) * BOSS.defMul;
   const next = {}; T.skills.forEach((K, i) => { next[K.id || K.k] = t + (K.ult ? ULT.first : K.first || i * 2500); });
   const m = { id: nextPid++, mob: true, kind: 'boss', bt, name: S.BOSSES[bt].name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
     atk, def, dmgMul: atk / C.ATK, rad: T.rad, h: T.h, alive: true, home: { x, z }, nextAtk: t, next,
