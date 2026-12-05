@@ -42,6 +42,10 @@ Mở trình duyệt: <http://localhost:3000>
 - **Anh Đạt** (cởi trần 6 múi): **E – Thiết quyền** lao tới đấm gấp 10 lần, **R – Giáng long cước** nhảy tới đạp xuống gấp 5 lần đòn của vũ khí đang cầm (cộng chỉ số ⚔️ Tấn công), tầm 18 m. Đứng gần rương/vũ khí/xe thì R vẫn là tương tác; có thể bấm thẳng ô R trên màn hình cảm ứng.
 - **Anh Tiền** (áo polo trắng, cầm bình rượu): **E – Bình rượu nổ** ném vòng cung, nổ lửa và hất văng mục tiêu; **R – Chan đê!** hét lớn làm choáng mọi kẻ địch trong 8 m (người chơi 2 giây, quái/boss cũng bị choáng).
 - **Chiêu nhân vật – phím 3 và 4:** Anh em và cả 25 bộ cosplay anime đều có 2 chiêu (trang phục thường không có). Các chiêu này mạnh hơn 30% so với trước; kỹ năng thần thoại nhặt trên map (C / V) cũng mạnh hơn: Cầu lửa 55, Kamehameha 75, xác sống đánh 14.
+- **Biến hình Saiyan – phím T (kỹ năng ẩn)** cho 🥋 Võ sĩ cam và 👑 Hoàng tử Saiyan: gồng hét 1 giây rồi lên dạng mới – Siêu Saiyan 2 → Siêu Saiyan 3 (tóc dài) → Siêu Saiyan God (tóc đỏ) → Siêu Saiyan Blue (tóc xanh). Mỗi dạng **+10% máu tối đa, tấn công, phòng thủ và tốc chạy** (cộng dồn, dạng Blue +40%), có hào quang và tia điện quanh người. Bấm T ở dạng Blue để trở về thường; chết thì mất biến hình. Hồi 2,5 giây giữa 2 lần biến. Trên điện thoại có ô T.
+- **Nhân vật mới 👑 Hoàng tử Saiyan** (bộ bó xanh, giáp trắng quai vàng, tóc dựng như lửa): 3 – *Pháo Galick* (chưởng tím 38 m), 4 – *Final Flash* (gồng 1,3 giây, chưởng vàng khổng lồ 50 m).
+- **Nâng cấp chiêu thức theo nguyên tác:** mọi chiêu nhân vật mạnh thêm (hệ số sát thương 1,3 → 1,5) và nhiều chiêu được chỉnh cho giống bản gốc (Gatling 8 đấm, Chidori choáng lâu hơn, Rasen shuriken nổ 6 m, Hắc hoả thiêu 9 giây, Luyện ngục 9 m…). Chưởng của nhóm 🐉 Võ sĩ khí công to, dài và hất văng mạnh hơn hẳn, có vòng xoắn, rãnh cháy và nổ lớn cuối luồng chưởng; Kamehameha ở rương đỏ cũng mạnh hơn (95 sát thương, 38 m).
+- **Sửa lỗi:** chiêu nổ quanh người / gọi sét của các nhân vật có chiêu thứ hai (Khổng lồ cuồng nộ, Nữ khổng lồ pha lê, Hoa tiêu sấm sét, Nữ y nhẫn, Kiếm sĩ đầu heo, Thiếu nữ quỷ) trước đây không gây sát thương.
 - **Phím F – Uống bia 🍺** (mọi nhân vật, hồi chiêu 20 giây): giải choáng, đóng băng, làm chậm, thiêu đốt / chảy máu và giảm tấn công; dùng được ngay cả khi đang bị choáng.
 - **Cục máu** to gấp 1,5 lần cho dễ thấy, hồi 175 máu. Không còn thông báo chữ hiện giữa màn hình trong trận. Sức boss giảm (hệ số `power` 1,5).
 - **Map 🏜️ Sa mạc – Boss 🛡️ K'Sante** (giống tướng trong Liên Minh Huyền Thoại): *Lướt khiên* (lướt tới, tạo giáp chặn 12% máu trong 4 giây), *Mở đường* (gồng 1 giây giảm 60% sát thương nhận rồi lao tới đẩy văng + choáng 1,5 giây), *Tất tay* (đổi dạng đấu sĩ → sát thủ 10 giây: sát thương gấp 3, chạy nhanh hơn, nhận thêm 20% sát thương). Hạ được rơi *Khiên Ntofo*.
@@ -58,63 +62,64 @@ Mở trình duyệt: <http://localhost:3000>
 
 **🗼 Trinh sát diệt khổng lồ**
 
-| Trang phục | Chiêu (E) | Tác dụng | Hồi |
+| Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🪽 Lính trinh sát | Hoá khổng lồ | Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu. | 24s |
-| 🧣 Nữ binh khăn đỏ | Trảm xoáy khăn đỏ | Lướt 12 m chém xuyên, gây chảy máu. | 11s |
-| 🌪️ Đội trưởng song kiếm | Lốc kiếm cơ động | Xoay như lốc lao 15 m, chém 3 lần liên tiếp. | 13s |
-| 👊 Khổng lồ cuồng nộ | Gầm thét địa chấn | Giậm đất nổ tung bán kính 7 m, hất văng và làm chậm. | 14s |
-| 💎 Nữ khổng lồ pha lê | Kết tinh phản kích | Bọc tinh thể miễn sát thương 2.5 giây và nổ mảnh pha lê. | 18s |
+| 🪽 Lính trinh sát | 3: Hoá khổng lồ / 4: Cơ động lập thể | Biến thành Titan 9 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 225 máu. / Bắn móc thiết bị cơ động, lướt vút 18 m chém xuyên. | 24s / 11s |
+| 🧣 Nữ binh khăn đỏ | 3: Trảm xoáy khăn đỏ / 4: Vũ điệu song kiếm | Lướt 14 m chém xuyên, gây chảy máu. / Xoay người chém 4 vòng quanh mình, gây chảy máu. | 11s / 13s |
+| 🌪️ Đội trưởng song kiếm | 3: Lốc kiếm cơ động / 4: Trảm gáy chớp nhoáng | Xoay như lốc lao 15 m, chém 4 lần liên tiếp. / Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 5 lần đòn vũ khí đang cầm. | 13s / 12s |
+| 👊 Khổng lồ cuồng nộ | 3: Gầm thét địa chấn / 4: Quyền khổng lồ | Giậm đất nổ tung bán kính 8,5 m, hất văng và làm chậm. / Một cú đấm khổng lồ phía trước, hất văng cực mạnh. | 14s / 13s |
+| 💎 Nữ khổng lồ pha lê | 3: Kết tinh phản kích / 4: Tiếng thét gọi bầy | Bọc tinh thể miễn sát thương 3 giây và nổ mảnh pha lê. / Thét chói tai: kẻ địch trong 10 m bị choáng 1,6 giây. | 18s / 17s |
 
 **🐉 Võ sĩ khí công**
 
-| Trang phục | Chiêu (E) | Tác dụng | Hồi |
+| Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🥋 Võ sĩ cam | Sóng khí công | Gồng khí rồi phóng luồng sóng xanh dài 30 m. | 14s |
-| 🟢 Chiến binh da xanh | Tia khoan xoắn ốc | Gồng lâu, tia mảnh cực xa 42 m, sát thương rất lớn. | 15s |
-| 🐈 Thần mèo huỷ diệt | Cầu huỷ diệt | Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m. | 18s |
-| 🟠 Tiểu võ tăng | Đĩa khí cắt | Đĩa năng lượng xuyên qua mọi kẻ địch, gây chảy máu. | 10s |
-| 📘 Võ sinh áo tím | Chưởng hai tay bùng nổ | Gồng 1 giây, phóng luồng chưởng siêu rộng. | 17s |
+| 🥋 Võ sĩ cam | 3: Kamehameha / 4: Quả cầu nguyên khí | Ka… me… ha… me… HA! Gồng khí rồi phóng luồng chưởng xanh khổng lồ dài 40 m, hất văng cực mạnh. / Gom năng lượng vạn vật thành quả cầu nguyên khí khổng lồ, nổ cực rộng 9 m. | 14s / 22s |
+| 🟢 Chiến binh da xanh | 3: Tia khoan xoắn ốc / 4: Lưới đạn địa ngục | Gồng lâu, tia khoan xoắn ốc cực xa 55 m, xuyên mọi kẻ địch, sát thương rất lớn. / Bắn loạt đạn khí vây quanh, nổ cùng lúc tại 8 điểm trong 20 m. | 15s / 16s |
+| 🐈 Thần mèo huỷ diệt | 3: Cầu huỷ diệt / 4: Huỷ diệt | Ném quả cầu huỷ diệt khổng lồ bay chậm, nổ rộng 6,5 m. / Chỉ tay huỷ diệt: tia mảnh 24 m, làm đối thủ yếu đi 6 giây. | 18s / 18s |
+| 🟠 Tiểu võ tăng | 3: Đĩa khí cắt / 4: Thái dương quyền | Đĩa khí sắc lẹm cỡ lớn xuyên qua mọi kẻ địch, gây chảy máu. / Loé sáng chói mắt: kẻ địch trong 11 m bị choáng 2 giây. | 10s / 16s |
+| 👑 Hoàng tử Saiyan | 3: Pháo Galick / 4: Final Flash | Gồng khí tím rồi bắn Pháo Galick: luồng chưởng dài 38 m, hất văng cực mạnh. / Dang hai tay gồng 1,3 giây rồi phóng luồng chưởng vàng khổng lồ dài 50 m, rộng gần 7 m – chiêu mạnh nhất của Hoàng tử. | 13s / 24s |
+| 📘 Võ sinh áo tím | 3: Chưởng hai tay bùng nổ / 4: Ma Xuyên Pháo | Gồng 1 giây, phóng luồng chưởng siêu rộng dài 36 m. / Hai tay đưa lên trán phóng luồng khí vàng Masenko dài 34 m. | 17s / 12s |
 
 **🏴‍☠️ Băng hải tặc**
 
-| Trang phục | Chiêu (E) | Tác dụng | Hồi |
+| Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 👒 Hải tặc mũ rơm | Đấm cao su liên hoàn | Cánh tay co giãn đấm 5 phát liên tiếp, tầm 8 m. | 11s |
-| ⚔️ Kiếm sĩ tam đao | Tam kiếm cuồng phong | Phóng 3 luồng kiếm khí xuyên qua kẻ địch. | 12s |
-| 🦌 Bác sĩ tuần lộc | Quái thú hoá | Biến thành quái thú 9 giây: trâu hơn, đánh mạnh, hồi 45 máu. | 22s |
-| 🌩️ Hoa tiêu sấm sét | Sấm sét giáng trời | Gọi sét đánh tối đa 4 kẻ địch trong 22 m, làm choáng. | 14s |
-| 🔥 Đầu bếp cước lửa | Cước hoả diệm | Cú đá rực lửa lao 10 m, hất văng và gây bỏng. | 11s |
+| 👒 Hải tặc mũ rơm | 3: Đấm cao su liên hoàn / 4: Bazooka cao su | Gatling: cánh tay co giãn đấm 8 phát liên tiếp, tầm 8 m. / Hai tay co giãn đẩy mạnh, hất văng kẻ địch cực xa. | 11s / 13s |
+| ⚔️ Kiếm sĩ tam đao | 3: Tam kiếm cuồng phong / 4: Tam thiên thế giới | Phóng 3 luồng kiếm khí lớn xuyên qua kẻ địch. / Xoay ba thanh kiếm rồi lướt 16 m, chém chảy máu. | 12s / 15s |
+| 🦌 Bác sĩ tuần lộc | 3: Quái thú hoá / 4: Thuốc Rumble | Biến thành quái thú 9 giây: trâu hơn, đánh mạnh +70%, hồi 300 máu. / Nuốt viên Rumble: hồi 275 máu và húc văng kẻ ở gần. | 22s / 18s |
+| 🌩️ Hoa tiêu sấm sét | 3: Sấm sét giáng trời / 4: Lốc xoáy thời tiết | Gọi sét đánh tối đa 6 kẻ địch trong 22 m, làm choáng. / Gậy thời tiết tạo lốc xoáy quanh mình 8,5 m, làm chậm. | 14s / 15s |
+| 🔥 Đầu bếp cước lửa | 3: Cước hoả diệm / 4: Cước xoáy quỷ lửa | Cú đá rực lửa lao 10 m, hất văng và gây bỏng. / Chân rực lửa xoáy 4 vòng quanh người, gây bỏng. | 11s / 14s |
 
 **🍥 Làng nhẫn giả**
 
-| Trang phục | Chiêu (E) | Tác dụng | Hồi |
+| Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🦊 Ninja áo cam | Cầu xoáy lốc | Lao tới ấn cầu xoáy, nổ ở điểm đến và hất văng. | 13s |
-| ⚡ Nhẫn giả lôi kiếm | Lôi kiếm xuyên tâm | Lướt 13 m mang điện, làm choáng kẻ trúng đòn. | 13s |
-| 🐦 Nhẫn giả mây đỏ | Hắc hoả | Ngọn lửa đen nổ lan, thiêu đốt 7 giây. | 14s |
-| 🌸 Nữ y nhẫn | Quyền phá địa | Đấm vỡ mặt đất quanh mình và hồi 30 máu. | 14s |
-| 📕 Nhẫn giả tóc bạc | Lôi thiết trảm | Lướt cực xa 16 m, làm đối thủ giảm tấn công. | 12s |
+| 🦊 Ninja áo cam | 3: Cầu xoáy lốc / 4: Phong độn: Rasen shuriken | Lao tới ấn cầu xoáy, nổ ở điểm đến và hất văng. / Ném phi tiêu gió xoắn ốc, nổ lốc rộng 6 m. | 13s / 16s |
+| ⚡ Nhẫn giả lôi kiếm | 3: Lôi kiếm xuyên tâm / 4: Hoả cầu hào hoả | Chidori: lướt 13 m mang điện, làm choáng 1,2 giây. / Phun quả cầu lửa lớn, nổ rộng 4,8 m và gây bỏng. | 13s / 13s |
+| 🐦 Nhẫn giả mây đỏ | 3: Hắc hoả / 4: Nguyệt độc | Ngọn lửa đen nổ lan, thiêu đốt 9 giây. / Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây. | 14s / 18s |
+| 🌸 Nữ y nhẫn | 3: Quyền phá địa / 4: Y thuật hồi sinh | Đấm vỡ mặt đất quanh mình 7 m và hồi 150 máu. / Chữa thương tức thì: hồi 400 máu. | 14s / 20s |
+| 📕 Nhẫn giả tóc bạc | 3: Lôi thiết trảm / 4: Thuỷ long đạn | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Gọi rồng nước phun thẳng 22 m, làm chậm. | 12s / 15s |
 
 **👺 Kiếm sĩ diệt quỷ**
 
-| Trang phục | Chiêu (E) | Tác dụng | Hồi |
+| Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🌊 Kiếm sĩ thuỷ | Thuỷ kiếm xoay vòng | Vòng nước chém quét rộng, làm chậm. | 11s |
-| 🐗 Kiếm sĩ đầu heo | Nanh thú loạn trảm | Song kiếm chém loạn 4 nhịp quanh người, gây chảy máu. | 12s |
-| 🌟 Kiếm sĩ lôi | Nhất thiểm lôi quang | Thủ thế rồi chớp 19 m, chém một đường chí mạng. | 14s |
-| 🔆 Viêm trụ | Viêm hổ bộc phá | Lao tới như hổ lửa, quét rộng và thiêu đốt. | 15s |
-| 🎋 Thiếu nữ quỷ | Huyết viêm bùng nổ | Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu. | 15s |
+| 🌊 Kiếm sĩ thuỷ | 3: Thuỷ kiếm xoay vòng / 4: Nhật vũ thần lạc | Vòng nước chém quét rộng, làm chậm. / Vũ điệu thần lửa: lướt 12 m chém rực lửa. | 11s / 14s |
+| 🐗 Kiếm sĩ đầu heo | 3: Nanh thú loạn trảm / 4: Đột kích heo rừng | Song kiếm chém loạn 5 nhịp quanh người, gây chảy máu. / Lao thẳng vào mục tiêu trong 14 m: gấp 4,5 lần đòn vũ khí đang cầm. | 12s / 12s |
+| 🌟 Kiếm sĩ lôi | 3: Nhất thiểm lôi quang / 4: Lôi thất liên | Thủ thế rồi chớp 24 m, chém một đường chí mạng. / Chớp sấm liên hoàn đánh 7 điểm quanh kẻ địch trong 16 m. | 14s / 16s |
+| 🔆 Viêm trụ | 3: Viêm hổ bộc phá / 4: Cửu thức: Luyện ngục | Lao tới như hổ lửa, quét rộng và thiêu đốt. / Bùng nổ lửa luyện ngục bán kính 9 m. | 15s / 18s |
+| 🎋 Thiếu nữ quỷ | 3: Huyết viêm bùng nổ / 4: Cước quỷ | Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 225 máu. / Lao tới tung cú đá quỷ: gấp 5 lần đòn vũ khí đang cầm. | 15s / 12s |
 
 **🤝 Anh em**
 
 | Nhân vật | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🍻 Anh Huế | 3: Cạn ly / 4: Một trăm phần trăm! | Hồi đầy 100% máu, 8 giây mạnh hơn, trâu hơn, nhanh hơn / hắt bia phía trước làm chậm và yếu đi. | 20s / 14s |
-| 🏋️ Anh Quốc | 3: Ném tạ / 4: Dậm tạ địa chấn | Quả tạ bay vòng cung, nổ rộng, hất văng, gây choáng / nện tạ nổ quanh mình 6,5 m, choáng. | 12s / 15s |
-| 💪 Anh Đạt | 3: Thiết quyền / 4: Giáng long cước | Lao tới đấm gấp 10 lần / nhảy tới đạp xuống gấp 5 lần đòn vũ khí đang cầm. | 10s / 14s |
-| 🍶 Anh Tiền | 3: Bình rượu nổ / 4: Chan đê! | Ném bình rượu nổ lửa rộng 4,2 m, hất văng / hét làm choáng mọi kẻ địch trong 8 m 2 giây (boss 1 giây). | 11s / 16s |
-| 🏸 Anh Hoàng | 3: Đập cầu sấm sét / 4: Ném vợt | Nhảy lên đập cầu nổ rộng 2,4 m, choáng 0,8 giây / vợt xoay bay xuyên mục tiêu, làm chậm 2 giây. | 10s / 12s |
+| 🍻 Anh Huế | 3: Cạn ly / 4: Một trăm phần trăm! | Hồi đầy 100% máu, 10 giây mạnh hơn, trâu hơn, nhanh hơn / hắt bia phía trước làm chậm và yếu đi. | 20s / 14s |
+| 🏋️ Anh Quốc | 3: Ném tạ / 4: Dậm tạ địa chấn | Quả tạ bay vòng cung, nổ rộng, hất văng, gây choáng / nện tạ nổ quanh mình 7,5 m, choáng. | 12s / 15s |
+| 💪 Anh Đạt | 3: Thiết quyền / 4: Giáng long cước | Lao tới đấm gấp 12 lần / nhảy tới đạp xuống gấp 6 lần đòn vũ khí đang cầm. | 10s / 14s |
+| 🍶 Anh Tiền | 3: Bình rượu nổ / 4: Chan đê! | Ném bình rượu nổ lửa rộng 5 m, hất văng / hét làm choáng mọi kẻ địch trong 9 m 2,5 giây (boss 1,25 giây). | 11s / 16s |
+| 🏸 Anh Hoàng | 3: Đập cầu sấm sét / 4: Ném vợt | Nhảy lên đập cầu nổ rộng 3 m, choáng 0,8 giây / vợt xoay bay xuyên mục tiêu, làm chậm 2,5 giây. | 10s / 12s |
 
 ## Điều khiển
 
@@ -133,6 +138,7 @@ Mở trình duyệt: <http://localhost:3000>
 | E | Mở rương vũ khí / nhặt vũ khí dưới đất / lên – xuống phương tiện |
 | C / V | Dùng kỹ năng thần thoại ô 1 / ô 2 |
 | F | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
+| T | (ẩn) Biến hình Saiyan – chỉ Võ sĩ cam và Hoàng tử Saiyan |
 | Esc | Tạm dừng |
 
 **Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.

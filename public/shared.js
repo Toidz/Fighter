@@ -169,7 +169,7 @@
     blink:    { name: 'Dịch chuyển',        icon: '✨', color: '#d08aff', desc: 'Dịch chuyển tức thời 11 m theo hướng nhìn.' },
     speed:    { name: 'Chạy nhanh',         icon: '⚡', color: '#ffe14d', desc: 'Tăng 80% tốc độ chạy trong 4 giây.' },
     god:      { name: 'Khiên bất bại',      icon: '💠', color: '#ffe07a', desc: 'Miễn nhiễm mọi đòn tấn công trong 5 giây.' },
-    kame:     { name: 'Chưởng Kamehameha',  icon: '🌊', color: '#5ad8ff', desc: 'Gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu dài 32 m.' },
+    kame:     { name: 'Chưởng Kamehameha',  icon: '🌊', color: '#5ad8ff', desc: 'Gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu khổng lồ dài 38 m, hất văng cực mạnh.' },
   };
 
   const OUTFITS = [
@@ -205,6 +205,7 @@
     { id: 'namek', series: 'dragon', name: 'Chiến binh da xanh', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'catgod', series: 'dragon', name: 'Thần mèo huỷ diệt', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
     { id: 'monk', series: 'dragon', name: 'Tiểu võ tăng', icon: '🟠', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#2a3a8a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'prince', series: 'dragon', name: 'Hoàng tử Saiyan', icon: '👑', preset: { hair: 'flame', hairColor: '#17151d', accent: '#2a3a9a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'scholar', series: 'dragon', name: 'Võ sinh áo tím', icon: '📘', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#c8302a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'strawhat', series: 'pirate', name: 'Hải tặc mũ rơm', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'threeblade', series: 'pirate', name: 'Kiếm sĩ tam đao', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
@@ -256,6 +257,7 @@
     catgod:       { name: 'Cầu huỷ diệt',          icon: '🟣', kind: 'orb',  cd: 18, c: '#b04aff', speed: 15, life: 2.6, size: 1.5, aoe: 5.2, dmg: 55, knock: 17, desc: 'Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m.' },
     monk:         { name: 'Đĩa khí cắt',           icon: '🥏', kind: 'orb',  cd: 10, c: '#ffe14d', speed: 34, life: 1.4, size: 1, shape: 'disc', pierce: 1, dmg: 36, knock: 6, eff: { bleed: 3000 }, desc: 'Đĩa năng lượng xuyên qua mọi kẻ địch, gây chảy máu.' },
     scholar:      { name: 'Chưởng hai tay bùng nổ', icon: '🟡', kind: 'beam', cd: 17, c: '#ffe96a', charge: 1000, len: 28, w: 2.4, dmg: 50, knock: 18, desc: 'Gồng 1 giây, phóng luồng chưởng siêu rộng.' },
+    prince:       { name: 'Pháo Galick',           icon: '🟣', kind: 'beam', cd: 13, c: '#b45aff', charge: 650, len: 38, w: 1.9, dmg: 72, knock: 26, ki: 1, desc: 'Gồng khí tím rồi bắn Pháo Galick: luồng chưởng dài 38 m, hất văng cực mạnh.' },
     strawhat:     { name: 'Đấm cao su liên hoàn',  icon: '👊', kind: 'cone', cd: 11, c: '#ff9a7a', delay: 150, len: 8, arc: 50, dmg: 12, knock: 4, hits: 5, every: 120, desc: 'Cánh tay co giãn đấm 5 phát liên tiếp, tầm 8 m.' },
     threeblade:   { name: 'Tam kiếm cuồng phong',  icon: '🌿', kind: 'orb',  cd: 12, c: '#7affb0', speed: 26, life: 0.9, size: 1, shape: 'slash', pierce: 1, count: 3, spread: 0.24, dmg: 24, knock: 9, desc: 'Phóng 3 luồng kiếm khí xuyên qua kẻ địch.' },
     reindeer:     { name: 'Quái thú hoá',          icon: '🦌', kind: 'buff', cd: 22, c: '#ee8aa0', dur: 9, atk: 0.5, def: 0.45, spd: 0.2, scale: 1.75, heal: 45, desc: 'Biến thành quái thú 9 giây: trâu hơn, đánh mạnh, hồi 45 máu.' },
@@ -286,6 +288,7 @@
     catgod:       { name: 'Huỷ diệt',              icon: '☠️', kind: 'beam', cd: 18, c: '#d08aff', charge: 500, len: 20, w: 0.8, dmg: 58, knock: 8, eff: { weak: 5000 }, desc: 'Chỉ tay huỷ diệt: tia mảnh 20 m, làm đối thủ yếu đi 5 giây.' },
     monk:         { name: 'Thái dương quyền',      icon: '☀️', kind: 'nova', cd: 16, c: '#fff6a0', delay: 200, r: 10, dmg: 6, knock: 2, eff: { stun: 1600 }, mobStun: 1, desc: 'Loé sáng chói mắt: kẻ địch trong 10 m bị choáng 1,6 giây.' },
     scholar:      { name: 'Ma Xuyên Pháo',         icon: '🟨', kind: 'beam', cd: 12, c: '#ffe96a', charge: 450, len: 26, w: 1.2, dmg: 40, knock: 12, desc: 'Hai tay đưa lên trán phóng luồng khí vàng 26 m.' },
+    prince:       { name: 'Final Flash',           icon: '💛', kind: 'beam', cd: 24, c: '#fff27a', charge: 1300, len: 50, w: 3.4, dmg: 115, knock: 34, ki: 2, desc: 'Dang hai tay gồng 1,3 giây rồi phóng luồng chưởng vàng khổng lồ dài 50 m, rộng gần 7 m – chiêu mạnh nhất của Hoàng tử.' },
     strawhat:     { name: 'Bazooka cao su',        icon: '💥', kind: 'cone', cd: 13, c: '#ff9a7a', delay: 350, len: 7, arc: 45, dmg: 50, knock: 26, desc: 'Hai tay co giãn đẩy mạnh, hất văng kẻ địch cực xa.' },
     threeblade:   { name: 'Tam thiên thế giới',    icon: '🌀', kind: 'dash', cd: 15, c: '#7affb0', charge: 300, len: 14, w: 1.6, dmg: 50, knock: 10, eff: { bleed: 3000 }, desc: 'Xoay ba thanh kiếm rồi lướt 14 m, chém chảy máu.' },
     reindeer:     { name: 'Thuốc Rumble',          icon: '💊', kind: 'nova', cd: 18, c: '#ee8aa0', delay: 250, r: 4.5, dmg: 16, knock: 10, heal: 40, desc: 'Nuốt viên Rumble: hồi 40 máu và húc văng kẻ ở gần.' },
@@ -302,8 +305,61 @@
     flamepillar:  { name: 'Cửu thức: Luyện ngục', icon: '🔆', kind: 'nova', cd: 18, c: '#ff5a10', delay: 600, r: 7.5, dmg: 48, knock: 18, eff: { bleed: 4000 }, desc: 'Bùng nổ lửa luyện ngục bán kính 7,5 m.' },
     demongirl:    { name: 'Cước quỷ',              icon: '🦶', kind: 'rush', cd: 12, c: '#ff4a8a', range: 14, time: 320, mult: 4, knock: 20, desc: 'Lao tới tung cú đá quỷ: gấp 4 lần đòn vũ khí đang cầm.' },
   };
-  for (const k in SECOND) SPECIALS[k].r = SECOND[k];
-  const SP_DMG = 1.3;
+  // bán kính chiêu lưu ở K.rad (K.r của chiêu phím 3 là chiêu thứ hai – phím 4)
+  const radOf = (K) => { if (K && typeof K.r === 'number') K.rad = K.r; };
+  for (const k in SPECIALS) { radOf(SPECIALS[k]); radOf(SPECIALS[k].r); }
+  for (const k in SECOND) { radOf(SECOND[k]); SPECIALS[k].r = SECOND[k]; }
+  // Nâng cấp chiêu thức theo nguyên tác: [chiêu phím 3, chiêu phím 4] – ghi đè thông số (và mô tả)
+  const UPGRADE = {
+    anhdat:       [{ mult: 12, knock: 30, desc: 'Lao thẳng tới mục tiêu và tung một cú đấm cực đau: sát thương gấp 12 lần đòn đánh hiện tại.' },
+                   { mult: 6, rad: 3.5, desc: 'Nhảy vọt tới mục tiêu và đạp mạnh xuống: sát thương gấp 6 lần đòn đánh hiện tại, kẻ đứng trong 3,5 m cũng bị trúng lan.' }],
+    anhhue:       [{ dur: 10, atk: 0.6, desc: 'Uống cạn ly bia: hồi đầy 100% máu; 10 giây +60% sát thương, giảm 20% sát thương nhận, chạy nhanh hơn 10%.' },
+                   { len: 8.5, arc: 100, dmg: 38, desc: 'Hắt cả cốc bia về phía trước 8,5 m: kẻ trúng say khướt, chậm chạp và yếu đi.' }],
+    anhtien:      [{ aoe: 5, dmg: 55, desc: 'Ném bình rượu bay vòng cung, vỡ ra nổ lửa rộng 5 m, hất văng mục tiêu ra xa.' },
+                   { rad: 9, eff: { stun: 2500 }, desc: 'Hét "Chan đê!" vang dội: mọi kẻ địch trong 9 m bị choáng 2,5 giây (boss choáng 1,25 giây).' }],
+    anhquoc:      [{ aoe: 4.5, dmg: 58, eff: { stun: 1200 }, desc: 'Ném quả tạ nặng bay vòng cung, nổ rộng 4,5 m, hất văng và gây choáng 1,2 giây.' },
+                   { rad: 7.5, dmg: 44, eff: { stun: 1300 }, desc: 'Nện quả tạ xuống đất: nổ rộng 7,5 m quanh mình, hất văng và gây choáng 1,3 giây.' }],
+    anhhoang:     [{ aoe: 3, dmg: 62, desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 3 m, hất văng và gây choáng.' },
+                   { dmg: 50, eff: { slow: 2500 }, desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2,5 giây.' }],
+    scout:        [{ atk: 1.0, def: 0.5, heal: 45, desc: 'Biến thành Titan 9 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 45 máu.' },
+                   { len: 18, dmg: 42, desc: 'Bắn móc thiết bị cơ động, lướt vút 18 m chém xuyên.' }],
+    redscarf:     [{ dmg: 52, len: 14, desc: 'Lướt 14 m chém xuyên, gây chảy máu.' }, { hits: 4, desc: 'Xoay người chém 4 vòng quanh mình, gây chảy máu.' }],
+    bladecaptain: [{ hits: 4, dmg: 19, desc: 'Xoay như lốc lao 15 m, chém 4 lần liên tiếp.' }, { mult: 5, desc: 'Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 5 lần đòn vũ khí đang cầm.' }],
+    titanrage:    [{ rad: 8.5, dmg: 46, knock: 22, desc: 'Giậm đất nổ tung bán kính 8,5 m, hất văng và làm chậm.' }, { dmg: 64, knock: 28, len: 6.5 }],
+    titanfemale:  [{ god: 3000, dmg: 40, desc: 'Bọc tinh thể miễn sát thương 3 giây và nổ mảnh pha lê.' },
+                   { eff: { stun: 1600 }, rad: 10, desc: 'Thét chói tai: kẻ địch trong 10 m bị choáng 1,6 giây.' }],
+    // ---- Võ sĩ khí công: chưởng to, dài, lực hất cực mạnh (ki: luồng chưởng hoành tráng hơn)
+    orangegi:     [{ name: 'Kamehameha', charge: 750, len: 40, w: 2.0, dmg: 70, knock: 28, ki: 1, desc: 'Ka… me… ha… me… HA! Gồng khí rồi phóng luồng chưởng xanh khổng lồ dài 40 m, hất văng cực mạnh.' },
+                   { size: 3, aoe: 9, dmg: 110, knock: 32, desc: 'Gom năng lượng vạn vật thành quả cầu nguyên khí khổng lồ, nổ cực rộng 9 m.' }],
+    namek:        [{ len: 55, w: 0.8, dmg: 88, knock: 16, ki: 1, desc: 'Gồng lâu, tia khoan xoắn ốc cực xa 55 m, xuyên mọi kẻ địch, sát thương rất lớn.' },
+                   { n: 8, dmg: 34, desc: 'Bắn loạt đạn khí vây quanh, nổ cùng lúc tại 8 điểm trong 20 m.' }],
+    catgod:       [{ size: 2, aoe: 6.5, dmg: 76, knock: 22, desc: 'Ném quả cầu huỷ diệt khổng lồ bay chậm, nổ rộng 6,5 m.' },
+                   { len: 24, dmg: 80, eff: { weak: 6000 }, ki: 1, desc: 'Chỉ tay huỷ diệt: tia mảnh 24 m, làm đối thủ yếu đi 6 giây.' }],
+    monk:         [{ size: 1.35, dmg: 50, desc: 'Đĩa khí sắc lẹm cỡ lớn xuyên qua mọi kẻ địch, gây chảy máu.' },
+                   { rad: 11, eff: { stun: 2000 }, desc: 'Loé sáng chói mắt: kẻ địch trong 11 m bị choáng 2 giây.' }],
+    scholar:      [{ len: 36, w: 3.2, dmg: 76, knock: 28, ki: 2, desc: 'Gồng 1 giây, phóng luồng chưởng siêu rộng dài 36 m.' },
+                   { len: 34, w: 1.7, dmg: 58, knock: 20, ki: 1, desc: 'Hai tay đưa lên trán phóng luồng khí vàng Masenko dài 34 m.' }],
+    // ---- Hải tặc
+    strawhat:     [{ hits: 8, every: 90, desc: 'Gatling: cánh tay co giãn đấm 8 phát liên tiếp, tầm 8 m.' }, { dmg: 62, knock: 32 }],
+    threeblade:   [{ dmg: 30, size: 1.3, desc: 'Phóng 3 luồng kiếm khí lớn xuyên qua kẻ địch.' }, { dmg: 60, len: 16, desc: 'Xoay ba thanh kiếm rồi lướt 16 m, chém chảy máu.' }],
+    reindeer:     [{ atk: 0.7, def: 0.5, heal: 60, desc: 'Biến thành quái thú 9 giây: trâu hơn, đánh mạnh +70%, hồi 60 máu.' }, { heal: 55, dmg: 22, desc: 'Nuốt viên Rumble: hồi 55 máu và húc văng kẻ ở gần.' }],
+    navigator:    [{ n: 6, dmg: 38, desc: 'Gọi sét đánh tối đa 6 kẻ địch trong 22 m, làm choáng.' }, { rad: 8.5, dmg: 24, desc: 'Gậy thời tiết tạo lốc xoáy quanh mình 8,5 m, làm chậm.' }],
+    cook:         [{ dmg: 48, knock: 20 }, { hits: 4, desc: 'Chân rực lửa xoáy 4 vòng quanh người, gây bỏng.' }],
+    // ---- Nhẫn giả
+    foxninja:     [{ endR: 4.4, endDmg: 46, endKnock: 24 }, { aoe: 6, dmg: 58, size: 1.8, desc: 'Ném phi tiêu gió xoắn ốc, nổ lốc rộng 6 m.' }],
+    avenger:      [{ dmg: 50, eff: { stun: 1200 }, desc: 'Chidori: lướt 13 m mang điện, làm choáng 1,2 giây.' }, { dmg: 50, aoe: 4.8, size: 2, desc: 'Phun quả cầu lửa lớn, nổ rộng 4,8 m và gây bỏng.' }],
+    crowcloak:    [{ dmg: 34, eff: { bleed: 9000 }, desc: 'Ngọn lửa đen nổ lan, thiêu đốt 9 giây.' }, { eff: { stun: 2500 }, desc: 'Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây.' }],
+    medic:        [{ rad: 7, dmg: 44, desc: 'Đấm vỡ mặt đất quanh mình 7 m và hồi 30 máu.' }, { heal: 80, desc: 'Chữa thương tức thì: hồi 80 máu.' }],
+    copyninja:    [{ dmg: 54, eff: { weak: 4000, stun: 500 }, desc: 'Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công.' }, { dmg: 54, w: 2.2 }],
+    // ---- Diệt quỷ
+    waterblade:   [{ dmg: 48 }, { dmg: 56 }],
+    boar:         [{ hits: 5, desc: 'Song kiếm chém loạn 5 nhịp quanh người, gây chảy máu.' }, { mult: 4.5, desc: 'Lao thẳng vào mục tiêu trong 14 m: gấp 4,5 lần đòn vũ khí đang cầm.' }],
+    thunder:      [{ len: 24, dmg: 60, desc: 'Thủ thế rồi chớp 24 m, chém một đường chí mạng.' }, { n: 7, desc: 'Chớp sấm liên hoàn đánh 7 điểm quanh kẻ địch trong 16 m.' }],
+    flamepillar:  [{ dmg: 54, w: 2.8 }, { rad: 9, dmg: 60, desc: 'Bùng nổ lửa luyện ngục bán kính 9 m.' }],
+    demongirl:    [{ dmg: 36, heal: 45, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 45 máu.' }, { mult: 5, desc: 'Lao tới tung cú đá quỷ: gấp 5 lần đòn vũ khí đang cầm.' }],
+  };
+  for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
+  const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
     if (K.dmg) K.dmg = Math.round(K.dmg * SP_DMG);
@@ -321,12 +377,29 @@
     return max;
   }
 
+  // Biến hình Saiyan (phím T, ẩn): mỗi lần bấm lên 1 dạng, mỗi dạng +10% máu tối đa, tấn công, phòng thủ, tốc chạy
+  // (cộng dồn: dạng cuối +40%). Bấm thêm lần nữa ở dạng cuối để trở về thường.
+  const SAIYAN = {
+    outfits: { orangegi: 1, prince: 1 },
+    charge: 1000,  // ms gồng hét trước khi biến hình
+    cd: 2.5,       // giây giữa 2 lần biến hình
+    per: 0.1,      // +10% mỗi dạng
+    forms: [
+      { name: 'Thường' },
+      { name: 'Siêu Saiyan 2',    short: 'SSJ2',  hair: '#ffe14d', aura: '#ffe14d', spark: '#bfe8ff', eye: '#2ad0c0' },
+      { name: 'Siêu Saiyan 3',    short: 'SSJ3',  hair: '#ffd23a', aura: '#ffd23a', spark: '#bfe8ff', eye: '#2ad0c0', style: 'ss3', brows: 0 },
+      { name: 'Siêu Saiyan God',  short: 'God',   hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1 },
+      { name: 'Siêu Saiyan Blue', short: 'Blue',  hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff' },
+    ],
+  };
+  const formMul = (o) => 1 + ((o && o.form) || 0) * SAIYAN.per;
+
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
     { id: 'twin', name: 'Hai bím' }, { id: 'pony', name: 'Đuôi ngựa' }, { id: 'bob', name: 'Bob' },
     { id: 'buns', name: 'Hai búi' }, { id: 'braid', name: 'Tết dài' }, { id: 'topknot', name: 'Búi samurai' }, { id: 'wolf', name: 'Wolf cut' },
     { id: 'curly', name: 'Xoăn' }, { id: 'mohawk', name: 'Mohican' }, { id: 'hime', name: 'Công chúa' }, { id: 'sidepony', name: 'Đuôi lệch' },
-    { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' },
+    { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' }, { id: 'flame', name: 'Lửa dựng' },
   ];
   const ACCS = [
     { id: 'none', name: 'Không' }, { id: 'glasses', name: 'Kính' }, { id: 'headband', name: 'Băng đô' },
@@ -626,5 +699,5 @@
     };
   }
 
-  return { BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { SAIYAN, formMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

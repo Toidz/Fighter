@@ -847,6 +847,16 @@ export const COSTUMES = {
       k.cyl(k.tp, 0.062, 0.062, 0.015, WHITE, -0.09, 0.4, 0.136, Math.PI / 2, 0, 0, false); k.wrist('#2a3a8a');
     },
   },
+  prince: { // Hoàng tử Saiyan: bộ bó xanh, giáp ngực trắng quai vàng, găng + ủng trắng
+    spec: () => base('#2a3a9a', '#2a3a9a', WHITE, { shin: WHITE }),
+    dress(k) {
+      k.cyl(k.tp, 0.228, 0.19, 0.44, WHITE, 0, 0.36, 0).scale.z = 0.72;
+      k.cyl(k.tp, 0.2, 0.2, 0.05, '#d8dce8', 0, 0.15, 0, 0, 0, 0, false).scale.z = 0.74;
+      for (const s of [-1, 1]) { k.box(k.tp, 0.13, 0.05, 0.3, '#e8c43a', s * 0.21, 0.58, 0, 0, 0, -s * 0.35, true); k.box(k.tp, 0.05, 0.2, 0.02, '#e8c43a', s * 0.12, 0.48, 0.16, 0, 0, s * 0.25); }
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.07, 0.062, 0.15, 12), WHITE, { outline: true }), 0, -0.23, 0); k.sph(a.hand, 0.064, WHITE, 0, 0, 0); }
+      for (const g of [k.LR, k.LL]) k.box(g.knee, 0.14, 0.07, 0.09, '#e8c43a', 0, -0.4, 0.15, 0, 0, 0, true);
+    },
+  },
   scholar: {
     spec: (p) => base('#5a3a9a', '#5a3a9a', '#7a4a2a', { sleeve: p.skin, shin: '#5a3a9a' }),
     dress(k) {

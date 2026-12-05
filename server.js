@@ -102,7 +102,7 @@ httpServer.on('upgrade', (req, socket) => {
 
 
 /* ------------------------------------------------------------- Game state */
-const { C, WEAPONS, SKILLS, SPECIALS, STATS, VEHICLES, MODES } = S;
+const { C, WEAPONS, SKILLS, SPECIALS, STATS, VEHICLES, MODES, SAIYAN } = S;
 const players = new Map();
 const rooms = new Map();
 let nextPid = 1;
@@ -213,7 +213,7 @@ const KI = { k: 'kiball', speed: 34, life: 2.2, grav: 0, r: 0.6, count: 1, sprea
 const SLOW = { icestaff: 1500 }; // vũ khí làm chậm (ms)
 const ZOMBIE = { count: 7, hp: 35, rad: 0.42, h: 1.8, speed: 4.7, life: 16000, melee: { dmg: 14, range: 1.6, arc: 110, knock: 3 } };
 const FIREBALL = { k: 'fireball', speed: 30, life: 1.8, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 3.4 };
-const KAME = { len: 32, width: 1.3, dmg: 75, knock: 14, charge: 700 };
+const KAME = { len: 38, width: 1.8, dmg: 95, knock: 22, charge: 700 }; // Kamehameha (rương đỏ): mạnh hơn, to hơn
 
 function send(p, obj) { if (p.conn) p.conn.send(JSON.stringify(obj)); }
 function bcast(room, obj, except) {
@@ -223,7 +223,7 @@ function bcast(room, obj, except) {
 
 function freshState(p) {
   Object.assign(p, { spCd: 0, rCd: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
-    markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP });
+    markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
 /* ------------------------------------------------------------------ Đội */
@@ -379,6 +379,9 @@ function handle(p, m) {
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (second ? p.rCd : p.spCd) - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg);
       break;
     }
+    case 'tf': // T (ẩn): biến hình Saiyan – chỉ Võ sĩ cam và Hoàng tử Saiyan
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (p.tfCd || 0) - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) transform(r, p);
+      break;
     case 'beer': // F: uống bia – giải choáng, đóng băng, làm chậm, thiêu đốt (chảy máu), giảm tấn công
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (p.beerCd || 0) - 300) {
         p.beerCd = now() + C.BEER_CD * 1000;
@@ -594,7 +597,7 @@ function giveSkill(room, p) {
 function giveStat(room, p) {
   const k = rand(STAT_KEYS), d = STATS[k];
   p.st[k] = Math.round((p.st[k] + d.step) * 1000) / 1000;
-  if (k === 'hp') { p.maxHp = C.HP + p.st.hp; p.hp = Math.min(p.maxHp, p.hp + d.step); }
+  if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + d.step); }
   bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp });
 }
 
@@ -640,7 +643,7 @@ function useSkill(room, p, m, sl) {
       room.actions.push({ at: t + KAME.charge, fn: () => {
         if (!p.alive) return;
         const len = beamLen(map, p.x, p.z, yaw, KAME.len);
-        bcast(room, { t: 'kamex', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), len: r2(len) });
+        bcast(room, { t: 'kamex', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), len: r2(len), w: KAME.width, ki: 1 });
         beamHit(room, p, p.x, p.y, p.z, yaw, len, KAME.width, KAME.dmg, KAME.knock, 'kame');
       } });
       break;
@@ -689,8 +692,8 @@ function useRush(room, p, id, K, yaw, second, want) {
     if (p.bot) { p.x = lx - (dx / d) * 1.2; p.z = lz - (dz / d) * 1.2; S.resolveCircles(map, p, C.PLAYER_R); }
     if (reach) damage(room, p, tg, dmg, dx / d, dz / d, K.knock, wk);
     if (K.leap) { // đạp xuống: nổ sóng, kẻ đứng gần trúng lan
-      bcast(room, { t: 'boom', x: r2(lx), y: r2(ly), z: r2(lz), r: K.r, c: K.c, g: 1 });
-      areaHit(room, p, lx, ly + 0.6, lz, K.r, dmg, K.knock, wk, { skip: new Set([tg.id]) });
+      bcast(room, { t: 'boom', x: r2(lx), y: r2(ly), z: r2(lz), r: K.rad, c: K.c, g: 1 });
+      areaHit(room, p, lx, ly + 0.6, lz, K.rad, dmg, K.knock, wk, { skip: new Set([tg.id]) });
     }
   } });
   return true;
@@ -700,6 +703,22 @@ function spKey(wk) {
   if (!wk || !wk.startsWith('sp_')) return null;
   const k = wk.slice(3);
   return k.endsWith('.r') ? (SPECIALS[k.slice(0, -2)] || {}).r || null : SPECIALS[k] || null;
+}
+// Biến hình Saiyan: gồng hét SAIYAN.charge ms rồi lên dạng kế tiếp (dạng cuối → về thường). Mỗi dạng +10% chỉ số
+function maxHpOf(p) { return Math.round((C.HP + p.st.hp) * S.formMul(p)); }
+function transform(room, p) {
+  if (!SAIYAN.outfits[p.profile.outfit]) return false;
+  const t = now(), next = (p.form || 0) >= SAIYAN.forms.length - 1 ? 0 : (p.form || 0) + 1;
+  p.tfCd = t + SAIYAN.cd * 1000 + SAIYAN.charge; p.invisUntil = 0; p.nextAtk = Math.max(p.nextAtk || 0, t + SAIYAN.charge);
+  if (p.veh) dismount(room, p);
+  bcast(room, { t: 'tfs', id: p.id, f: next, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
+  room.actions.push({ at: t + SAIYAN.charge, fn: () => {
+    if (!p.alive) return;
+    const old = p.maxHp; p.form = next; p.maxHp = maxHpOf(p);
+    p.hp = p.maxHp > old ? p.hp + (p.maxHp - old) : Math.min(p.hp, p.maxHp);
+    bcast(room, { t: 'tf', id: p.id, f: next, mh: p.maxHp, hp: Math.ceil(p.hp), x: r2(p.x), y: r2(p.y), z: r2(p.z) });
+  } });
+  return true;
 }
 function useSpecial(room, p, yaw, second, want) {
   const id = p.profile.outfit; let K = SPECIALS[id];
@@ -721,7 +740,7 @@ function useSpecial(room, p, yaw, second, want) {
       p.nextAtk = t + K.charge + 200;
       later(K.charge, () => {
         const len = S.lineLen(map, p.x, p.z, yaw, K.len);
-        bcast(room, { t: 'kamex', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), len: r2(len), c: K.c, w: K.w });
+        bcast(room, { t: 'kamex', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), len: r2(len), c: K.c, w: K.w, ki: K.ki || 0 });
         beamHit(room, p, p.x, p.y, p.z, yaw, len, K.w, K.dmg, K.knock, wk);
       });
       break;
@@ -742,8 +761,8 @@ function useSpecial(room, p, yaw, second, want) {
       if (K.god) p.godUntil = t + K.god;
       heal();
       times(K.hits || 1, K.delay, K.every || 0, () => {
-        bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.r, c: K.c, g: 1 });
-        areaHit(room, p, p.x, p.y + 0.6, p.z, K.r, K.dmg, K.knock, wk);
+        bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.rad, c: K.c, g: 1 });
+        areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, K.dmg, K.knock, wk);
       });
       break;
     case 'cone':
@@ -764,7 +783,7 @@ function useSpecial(room, p, yaw, second, want) {
       const pts = list.map((o) => [r2(o.x), r2(o.z)]);
       while (pts.length < K.n) { const a = yaw + (Math.random() - 0.5) * 1.4, d = 5 + Math.random() * 9; pts.push([r2(p.x + Math.sin(a) * d), r2(p.z + Math.cos(a) * d)]); }
       msg.pts = pts;
-      later(K.delay, () => { for (const [x, z] of pts) explode(room, p, x, 0.5, z, K.r, K.dmg, K.knock, wk, K.c); });
+      later(K.delay, () => { for (const [x, z] of pts) explode(room, p, x, 0.5, z, K.rad, K.dmg, K.knock, wk, K.c); });
       break;
     }
   }
@@ -917,6 +936,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (pure) dmg = fx.pct ? tg.maxHp * fx.pct : dmg;
   else {
     dmg *= C.DMGX * (att.st ? (C.ATK + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1);
+    if (att.form) dmg *= S.formMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng
+    if (tg.form) dmg /= S.formMul(tg);   // …và +10% phòng thủ mỗi dạng
     if (att.alloutUntil > now()) dmg *= att.alloutMult || 1; // K'Sante Tất tay
     if (tg.alloutUntil > now()) dmg *= 1.2;
     if (tg.drUntil > now()) dmg *= 1 - (tg.dr || 0);
@@ -986,6 +1007,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
       if (tg.kind === 'boss') { room.bossKiller = by; bossDefeated(room, tg); checkEnd(room); }
     } else {
       if (tg.veh) dismount(room, tg);
+      tg.form = 0; // chết thì mất trạng thái biến hình
       bcast(room, { t: 'dead', id: tg.id, by, w: wk });
       dropAll(room, tg);
       checkEnd(room);
@@ -1629,7 +1651,7 @@ function botThink(room, b, dt, map) {
   if (tg) { mx += fz * ai.strafe * 0.45; mz -= fx * ai.strafe * 0.45; }
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
-  const speed = 4.4 * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (1 + b.st.spd) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
+  const speed = 4.4 * S.formMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (1 + b.st.spd) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);
@@ -1651,9 +1673,11 @@ function botThink(room, b, dt, map) {
     else if (k === 'god') use = b.hp < b.maxHp * 0.5 && bd < 12;
     if (use) { useSkill(room, b, { y: b.yaw }, sl); break; }
   }
+  // bot Saiyan: thấy địch thì lần lượt biến hình lên tới dạng cuối
+  if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < SAIYAN.forms.length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
   const SP = SPECIALS[b.profile.outfit];
   if (SP && t >= b.spCd && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
-    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' ? SP.len : SP.kind === 'nova' ? SP.r - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
+    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' ? SP.len : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
     if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);

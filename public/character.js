@@ -10,7 +10,7 @@ const darker = (c, f = 0.7) => '#' + col(c).multiplyScalar(f).getHexString();
 /* ---------------------------------------------------------------- Mặt anime */
 const faceCache = new Map();
 function faceTexture(p) {
-  const key = [p.gender, p.eye, p.hairColor].join('|');
+  const key = [p.gender, p.eye, p.hairColor, p.brows === 0 ? 0 : 1].join('|');
   if (faceCache.has(key)) return faceCache.get(key);
   const f = p.gender === 'f';
   const tex = canvasTex(256, 256, (g) => {
@@ -37,7 +37,7 @@ function faceTexture(p) {
       g.strokeStyle = 'rgba(120,70,75,0.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(-hw * 0.65), cy - up * 0.95); g.quadraticCurveTo(X(0), cy - up - 13, X(hw * 0.85), cy - up * 0.82); g.stroke();
       g.strokeStyle = 'rgba(70,40,50,0.7)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(hw * 0.85), cy + 2); g.quadraticCurveTo(X(hw * 0.35), cy + dn * 0.95, X(-hw * 0.25), cy + dn * 0.86); g.stroke();
       // lông mày thon dần
-      g.fillStyle = darker(p.hairColor, 0.7); g.beginPath();
+      g.fillStyle = p.brows === 0 ? 'rgba(0,0,0,0)' : darker(p.hairColor, 0.7); g.beginPath(); // Siêu Saiyan 3: không lông mày
       const by = cy - up - (f ? 22 : 18);
       g.moveTo(X(-hw * 0.9), by + (f ? 5 : 6)); g.quadraticCurveTo(X(hw * 0.25), by - (f ? 9 : 7), X(hw + 7), by + (f ? 3 : -1));
       g.quadraticCurveTo(X(hw * 0.2), by - (f ? 3 : -1), X(-hw * 0.85), by + (f ? 9 : 14)); g.closePath(); g.fill();
@@ -81,7 +81,31 @@ function buildHair(p, head) {
     const m = hm(g, v.x * (R - 0.01), v.y * (R - 0.01), v.z * (R - 0.01));
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
   };
+  const out = (g, d, h) => { // chùm tóc nhô hẳn ra ngoài (gốc nằm trên da đầu)
+    const v = new THREE.Vector3(...d).normalize(), k = R - 0.03 + h / 2;
+    const m = hm(g, v.x * k, v.y * k, v.z * k);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+    return m;
+  };
   switch (p.hair) {
+    case 'flame': // dựng ngược như ngọn lửa, chóp tóc nhọn trên trán (Hoàng tử Saiyan)
+      back(1.45);
+      hm(G.cone(0.09, 0.16, 5), 0, 0.2, 0.235, Math.PI + 0.55, 0, 0).scale.z = 0.5;
+      for (const [x, z, h] of [[0, 0.05, 0.62], [0.22, 0.05, 0.5], [-0.22, 0.05, 0.5], [0.12, -0.25, 0.56], [-0.12, -0.25, 0.56], [0.36, -0.15, 0.4], [-0.36, -0.15, 0.4], [0, -0.45, 0.48], [0.3, 0.25, 0.36], [-0.3, 0.25, 0.36]])
+        out(G.cone(0.115, h, 6), [x, 1, z], h);
+      for (const s of [-1, 1]) hm(G.cone(0.06, 0.16, 5), s * 0.26, 0.04, 0.12, 0, 0, s * 2.6);
+      break;
+    case 'ssj': // Siêu Saiyan: dựng thẳng, nhọn và dài hơn
+      back(1.6); bangs(3, 0.24);
+      [[0, 1, 0.15, 0.52], [0.5, 1, 0.05, 0.46], [-0.5, 1, 0.05, 0.46], [0.2, 1, -0.5, 0.5], [-0.2, 1, -0.5, 0.5], [0.8, 0.8, -0.3, 0.4], [-0.8, 0.8, -0.3, 0.4], [1, 0.5, 0.1, 0.32], [-1, 0.5, 0.1, 0.32], [0, 0.7, -1, 0.42], [0.35, 0.9, 0.6, 0.36], [-0.35, 0.9, 0.6, 0.36]]
+        .forEach(([x, y, z, h]) => out(G.cone(0.105, h, 6), [x, y, z], h));
+      break;
+    case 'ss3': // Siêu Saiyan 3: bờm dài chấm thắt lưng
+      back(2.0); bangs(3, 0.26);
+      [[0, 1, 0.1, 0.5], [0.55, 1, -0.05, 0.42], [-0.55, 1, -0.05, 0.42], [0.9, 0.6, -0.2, 0.36], [-0.9, 0.6, -0.2, 0.36]].forEach(([x, y, z, h]) => out(G.cone(0.12, h, 6), [x, y, z], h));
+      [[0, -0.35, -1, 1.25, 0.2], [0.35, -0.5, -1, 1.1, 0.17], [-0.35, -0.5, -1, 1.1, 0.17], [0.65, -0.55, -0.8, 0.9, 0.14], [-0.65, -0.55, -0.8, 0.9, 0.14], [0.15, -0.2, -1, 1.35, 0.15], [-0.15, -0.2, -1, 1.35, 0.15]]
+        .forEach(([x, y, z, h, r]) => out(G.cone(r, h, 6), [x, y, z], h));
+      break;
     case 'spiky':
       back(1.7); bangs(5, 0.26);
       [[0, 1, 0.2], [0.6, 1, 0.1], [-0.6, 1, 0.1], [0, 1, -0.6], [0.8, 0.7, -0.5], [-0.8, 0.7, -0.5], [1, 0.4, 0], [-1, 0.4, 0], [0.4, 0.8, 0.7], [-0.4, 0.8, 0.7]].forEach((d) => dir(G.cone(0.1, 0.34, 6), d));
@@ -637,11 +661,12 @@ export class Fighter {
     if (!O.noFace) {
       const face = new THREE.Mesh(headGeo(shape, 0.2735, 28, 22, Math.PI / 2 - 0.85, 1.7, Math.PI / 2 - 0.75, 1.5),
         new THREE.MeshBasicMaterial({ map: faceTexture(p), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-      face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; hh.add(face);
+      face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; hh.add(face); this.face = face;
       put(hh, M(G.sph(0.019, 10, 8), skin, { cast: false, soft: true }), 0, -0.068, 0.257).scale.set(0.8, 0.8, 0.85); // chóp mũi
     }
     for (const s of [-1, 1]) put(hh, M(G.sph(0.045, 10, 8), skin, { outline: true, soft: true }), s * 0.27 * HW, -0.02, -0.005).scale.set(0.6, 1.2, 0.9);
-    if (!O.noHair) buildHair(p, hh);
+    this.hairG = new THREE.Group(); hh.add(this.hairG); this.hairP = p; this.form = 0;
+    if (!O.noHair) buildHair(p, this.hairG);
     const accP = p.outfit === 'ninja' && p.acc === 'none' ? { ...p, acc: 'ninjamask' } : p;
     buildAcc(accP, hh);
 
@@ -867,6 +892,31 @@ export class Fighter {
     }
   }
 
+  // biến hình Saiyan: đổi màu / kiểu tóc, màu mắt, lông mày và hào quang quanh người
+  setForm(f) {
+    const F = S.SAIYAN.forms[f] || S.SAIYAN.forms[0], P = this.hairP;
+    this.form = f;
+    const base = P.hair, style = f ? (F.style || (F.slim || base === 'flame' ? base : 'ssj')) : base;
+    const hp = f ? { ...P, hair: style, hairColor: F.hair } : P;
+    for (const c of [...this.hairG.children]) this.hairG.remove(c);
+    buildHair(hp, this.hairG);
+    if (this.face) {
+      this.face.material.map = faceTexture(f ? { ...P, eye: F.eye || P.eye, hairColor: F.hair, brows: F.brows } : P);
+      this.face.material.needsUpdate = true;
+    }
+    if (!this.aura) {
+      // hào quang hình ngọn lửa (tròn ở thân, vuốt nhọn lên đỉnh đầu)
+      const prof = [[0.3, 0], [0.62, 0.25], [0.78, 0.8], [0.74, 1.5], [0.55, 2.15], [0.28, 2.7], [0.05, 3.15]].map(([x, y]) => new THREE.Vector2(x, y));
+      const geo = new THREE.LatheGeometry(prof, 22);
+      const mk = (sx, sy, o) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.userData.s = [sx, sy]; m.position.y = -0.05; return m; };
+      this.aura = new THREE.Group(); this.aura.add(mk(1, 1, 0.13), mk(0.78, 1.12, 0.11), mk(1.2, 0.8, 0.08));
+      this.group.add(this.aura);
+    }
+    this.aura.visible = f > 0;
+    if (f) for (const m of this.aura.children) m.material.color.set(F.aura);
+    this.slim = F.slim ? 1 : 0;
+  }
+
   equip(wkey) {
     const W = S.WEAPONS[wkey];
     if (this.wobj && this.wobj.parent) this.wobj.parent.remove(this.wobj);
@@ -974,6 +1024,10 @@ export class Fighter {
     this.stars.visible = this.stunT > 0; if (this.stars.visible) this.stars.rotation.y += dt * 4;
     this.ring.visible = !this.dead;
 
+    if (this.aura && this.aura.visible) { // hào quang bốc lên
+      this.aura.visible = !this.dead;
+      this.aura.children.forEach((m, i) => { const u = this.time * (6 + i * 2.3), [sx, sy] = m.userData.s; m.scale.set(sx * (1 + Math.sin(u) * 0.07), sy * (1 + Math.sin(u * 1.7 + i) * 0.12), sx * (1 + Math.cos(u) * 0.07)); m.rotation.y += dt * (i % 2 ? -3 : 3); m.material.opacity = [0.13, 0.11, 0.08][i] * (0.7 + Math.sin(u * 2.3) * 0.3) * (this.slim ? 0.65 : 1); });
+    }
     // ngã khi chết
     if (this.dead) {
       this.deadT += dt;
