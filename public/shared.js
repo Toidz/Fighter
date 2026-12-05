@@ -151,8 +151,8 @@
     medicglove:  { name: 'Găng quyền phá địa', icon: '🌸', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.38, hit: 0.46, knock: 10, wt: 1.05, color: '#ff8aa8', noLoot: 1, sig: 1, glove: 1, desc: 'Găng đen tụ chakra: một cú đấm đủ vỡ đá.' },
     hoofglove:   { name: 'Móng guốc',          icon: '🦌', type: 'melee', anim: 'thrust', dmg: 20, range: 2.3, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 8,  wt: 1.06, color: '#ee8aa0', noLoot: 1, sig: 1, glove: 1, desc: 'Móng guốc cứng của tuần lộc: đấm nhanh.' },
     // vũ khí của Toji: dao găm trang bị sẵn khi vào trận (không có trong rương) + 3 vũ khí hiếm trong rương vàng
-    tojidagger: { name: 'Dao găm chú cụ', icon: '🔪', type: 'melee', anim: 'thrust', dmg: 34, range: 2.6, arc: 90, cd: 0.38, dur: 0.36, hit: 0.46, knock: 4, wt: 1.1, color: '#7affc8', noLoot: 1,
-                  desc: 'Dao găm chú cụ Toji luôn mang theo: đâm cực nhanh, sát thương lớn, nhẹ tay nên chạy nhanh hơn. Toji được trang bị sẵn khi vào trận.' },
+    tojidagger: { name: 'Đao xích Thiên Nghịch', icon: '⛓️', type: 'melee', anim: 'slash', dmg: 34, range: 3.1, arc: 130, cd: 0.42, dur: 0.4, hit: 0.46, knock: 6, wt: 1.1, color: '#a040ff', noLoot: 1, sig: 1, heavy: 1,
+                  desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
                   desc: 'Đoản mâu vô hiệu hoá chú thuật: đâm XUYÊN mọi khiên bất bại, giáp và màn chắn của boss.' },
     playcloud:  { name: 'Du Vân', icon: '🪭', type: 'melee', anim: 'sweep', dmg: 36, range: 4.0, arc: 210, cd: 0.95, dur: 0.85, hit: 0.52, knock: 15, wt: 0.98, color: '#ff5a4a', rare: 1,
@@ -446,8 +446,11 @@
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
     toji: 'tojidagger',
   };
-  // nhân vật nguyên tác không nhặt được vũ khí: bù lại +20% máu tối đa, +15% sát thương
-  const SIG_BONUS = { hp: 0.2, atk: 0.15 };
+  // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
+  const SIG_STATS = { hp: 2000, atk: 100 };
+  const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
+  const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
+  const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);
   // sức mạnh nội tại của nhân vật nguyên tác. Hiệu ứng "khi đánh" chỉ kích hoạt bằng đòn của vũ khí đặc trưng.
   //  burn/bleed: gây bỏng/chảy máu (ms) · slow: làm chậm (ms) · stunCh+stun: tỉ lệ choáng · combo: đòn thứ n liên tiếp gây bỏng comboBurn
   //  boss: +% sát thương lên quái/boss · crit: tỉ lệ chí mạng x1.8 · low+lowAtk: máu dưới low thì +lowAtk sát thương
@@ -835,5 +838,5 @@
     };
   }
 
-  return { SIG_WEAPON, SIG_BONUS, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

@@ -67,7 +67,7 @@ Mở trình duyệt: <http://localhost:3000>
 ## 🐍 Toji – Sát thủ thiên dữ (nhóm 🌀 Chú thuật hồi chiến)
 
 - Dáng cơ bắp, áo thun đen bó sát, quần dài ống rộng, chú linh "con sâu" quấn quanh người, sẹo khoé miệng. Kiểu tóc mới: **Tóc Toji** và **Bổ mái** (chọn được cho mọi nhân vật).
-- Vào trận được **trang bị sẵn Dao găm chú cụ** (đâm nhanh, sát thương lớn, nhẹ tay).
+- Vào trận được **trang bị sẵn Đao xích Thiên Nghịch** (đao chú cụ, chuôi nối sợi xích dài): chém rộng, sát thương lớn, vệt chém tím 3 lớp kèm sóng tím quét đất.
 - Phím **3 – Ám sát sau lưng** (hồi 10 giây): dịch chuyển ra ngay sau lưng mục tiêu trong 22 m, chém gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60); mục tiêu bị **câm lặng + đứng im 5 giây** (không di chuyển, không dùng chiêu; boss 2,5 giây), Toji **miễn nhiễm mọi sát thương 3 giây**.
 - Phím **4 – Thân thể bất phàm**: dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp **5 lần** rồi mới hồi chiêu 12 giây (ô chiêu hiện số lượt còn lại).
 - Vũ khí mới (hiếm, rương vàng): **Thiên Nghịch Mâu** (xuyên khiên bất bại, giáp, màn chắn Vô Hạ Hạn), **Du Vân** (tam tiết côn quét 210°, hất văng mạnh), **Thích Hồn Đao** (bỏ qua phòng thủ và khiên đỡ).
@@ -83,7 +83,7 @@ Mở trình duyệt: <http://localhost:3000>
 
 ## Trang phục cosplay và chiêu đặc biệt
 
-**🎒 Vũ khí đặc trưng:** mỗi nhân vật nguyên tác vào trận đã cầm sẵn vũ khí của mình ở ô 1. Họ **không nhặt được vũ khí, không mở được rương vũ khí**, vũ khí đặc trưng không rơi ra khi chết; bù lại được **+20% máu tối đa** (600 thay vì 500) và **+15% sát thương** (chỉnh ở `SIG_BONUS` trong `public/shared.js`). Rương chỉ số / kỹ năng / hộp đạn vẫn dùng bình thường:
+**🎒 Vũ khí đặc trưng:** mỗi nhân vật nguyên tác vào trận đã cầm sẵn vũ khí của mình ở ô 1. Họ **không nhặt được vũ khí, rương vũ khí bị ẩn** (không thấy trên bản đồ lẫn bản đồ nhỏ), vũ khí đặc trưng không rơi ra khi chết; bù lại chỉ số gốc **máu 2000** (thường 500) và **tấn công 100** (thường 30, tức sát thương gấp ~3,3) (chỉnh ở `SIG_STATS` trong `public/shared.js`). Rương chỉ số / kỹ năng / hộp đạn vẫn dùng bình thường:
 
 | Nhóm | Vũ khí |
 |---|---|
@@ -92,7 +92,9 @@ Mở trình duyệt: <http://localhost:3000>
 | 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** · Nami: **Gậy thời tiết** · Chopper: **Móng guốc** |
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** · Sakura: **Găng quyền phá địa** |
 | 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Inosuke: song đao răng cưa · Nezuko: **Găng quyền phá địa** |
-| 🌀 Chú thuật | Toji: **Dao găm chú cụ** |
+| 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** |
+
+Đòn đánh thường bằng vũ khí đặc trưng có hiệu ứng riêng theo màu vũ khí: kiếm/gậy chém ra 2 lớp vệt năng lượng (lõi trắng, viền màu) kèm tia lửa; găng đấm ra vòng sóng xung kích; kunai/kiếm đâm ra vệt sáng dài.
 
 **🌟 Sức mạnh nội tại** (hiệu ứng khi đánh chỉ kích hoạt bằng vũ khí đặc trưng; chữ hiện trên đầu khi kích hoạt; chỉnh ở bảng `PASSIVE` trong `public/shared.js`):
 

@@ -641,12 +641,17 @@ export function buildWeapon(key) {
       for (let i = 0; i < 4; i++) glow(G.sph(0.022, 6, 5), '#ffd0e4', 0.005, 0.45 + i * 0.3, 0.012);
       break;
     }
-    case 'tojidagger': { EDGE_FWD(); // Dao găm chú cụ của Toji: lưỡi ngắn bản rộng, sống răng cưa, chuôi quấn đen, vòng chặn bạc
-      wrap(-0.13, 0.1, 0.026, '#1d1b22', '#7a7f8a'); P(G.sph(0.034, 10, 8), IRON, 0, -0.16);
-      P(G.box(0.15, 0.03, 0.06), '#9aa0aa', 0, 0.12); P(G.sph(0.022, 8, 6), '#7affc8', 0, 0.12, 0.032, 0, 0, 0, { outline: false, emissive: '#2a8a6a' });
-      SH(shapeGeo('tjdagger', [[-0.045, 0], [-0.05, 0.3], ['q', -0.035, 0.44, 0.0, 0.5], ['q', 0.05, 0.36, 0.045, 0.2], [0.04, 0]], 0.012), '#e4e8ee', 0, 0.14, 0, { ot: 1.04 });
-      for (let i = 0; i < 4; i++) P(G.cone(0.014, 0.03, 4), '#c8ccd4', -0.05, 0.2 + i * 0.06, 0, 0, 0, Math.PI / 2, { outline: false });
-      glow(G.box(0.008, 0.3, 0.016), '#7affc8', 0.012, 0.32, 0);
+    case 'tojidagger': { EDGE_FWD(); // Đao xích của Toji: lưỡi đao thẳng bản rộng ánh tím, chắn có móc ngược, chuôi quấn đen nối sợi xích dài buông thõng
+      wrap(-0.2, 0.1, 0.026, '#1d1b22', '#6a4a9a'); P(G.cyl(0.034, 0.03, 0.05, 10), IRON, 0, -0.23);
+      P(G.tor(0.04, 0.011, 10), '#9aa0aa', 0, -0.29, 0, 0, Math.PI / 2, 0, { outline: false }); // khoen nối xích
+      P(G.box(0.2, 0.035, 0.065), '#3a3048', 0, 0.12);
+      SH(shapeGeo('tjhook', [[0, 0], [0.03, 0.02], ['q', 0.1, 0.08, 0.08, 0.2], ['q', 0.06, 0.09, 0.0, 0.05]], 0.012), '#c8c0e0', 0.09, 0.12, 0, { ot: 1.04 }); // móc ngược
+      SH(shapeGeo('tjblade', [[-0.048, 0], [-0.05, 0.72], ['q', -0.04, 0.86, 0.0, 0.94], ['q', 0.05, 0.8, 0.048, 0.6], [0.046, 0]], 0.013), '#d4c4f4', 0, 0.14, 0, { ot: 1.035 });
+      glow(G.box(0.022, 0.76, 0.03), '#a040ff', -0.03, 0.52, 0); glow(G.box(0.01, 0.62, 0.03), '#e0b8ff', 0.022, 0.46, 0);
+      // sợi xích: các mắt xích xoay xen kẽ dọc theo đường cong buông xuống từ chuôi
+      const ch = new THREE.CatmullRomCurve3([[0, -0.3, 0], [0.04, -0.55, -0.06], [0.1, -0.8, -0.02], [0.06, -1.02, 0.1], [-0.06, -1.12, 0.16], [-0.16, -1.04, 0.08], [-0.2, -0.86, -0.04]].map((v) => new THREE.Vector3(...v)));
+      const N = 22; for (let k = 1; k <= N; k++) { const u = k / N, pt = ch.getPointAt(u), tn = ch.getTangentAt(u); const l = P(G.tor(0.03, 0.012, 6, 10), k % 2 ? '#9aa0b0' : '#70768a', pt.x, pt.y, pt.z, 0, 0, 0, { outline: false }); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tn); if (k % 2) l.rotateOnAxis(new THREE.Vector3(0, 0, 1), Math.PI / 2); l.scale.set(1, 1.6, 1); }
+      P(G.cone(0.035, 0.09, 6), IRON, -0.2, -0.84, -0.04, 0, 0, 0.3); // quả nặng cuối xích
       break;
     }
     case 'invspear': { grip = [Math.PI / 2 + 0.1, 0, 0]; // Thiên Nghịch Mâu: đoản mâu lưỡi đôi cong ngược, cán ngắn, dây xích dài

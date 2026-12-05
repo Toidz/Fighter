@@ -534,7 +534,7 @@ function startGame(room) {
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
     const sig = S.SIG_WEAPON[p.profile.outfit]; // nhân vật cosplay: vào trận đã cầm vũ khí đặc trưng ở ô 1
     if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
-    p.dmgMul = sig ? 1 + S.SIG_BONUS.atk : 1; p.maxHp = maxHpOf(p); // nhân vật nguyên tác: trâu hơn, đánh mạnh hơn
+    p.dmgMul = 1; p.maxHp = maxHpOf(p); // nhân vật nguyên tác: máu 2000, tấn công 100 (SIG_STATS)
     let sx, sz, sy;
     if (n) { // cả đội xuất phát cạnh nhau
       const sp = map.spawns[(base + Math.round(p.team * map.spawns.length / n)) % map.spawns.length];
@@ -833,7 +833,7 @@ function spKey(wk) {
 }
 // Biến hình Saiyan: gồng hét SAIYAN.charge ms rồi lên dạng kế tiếp (dạng cuối → về thường). Mỗi dạng +10% chỉ số
 const isSig = (p) => !!(p.profile && S.SIG_WEAPON[p.profile.outfit]); // nhân vật nguyên tác: không nhặt vũ khí
-function maxHpOf(p) { return Math.round((C.HP + p.st.hp) * S.formMul(p) * (isSig(p) ? 1 + S.SIG_BONUS.hp : 1)); }
+function maxHpOf(p) { return Math.round((S.baseHp(p) + p.st.hp) * S.formMul(p)); }
 function transform(room, p) {
   if (!SAIYAN.outfits[p.profile.outfit] || silenced(p)) return false;
   const t = now(), FS = S.formsOf(p.profile.outfit), next = (p.form || 0) >= FS.length - 1 ? 0 : (p.form || 0) + 1;
@@ -1070,7 +1070,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
   if (pure) dmg = fx.pct ? tg.maxHp * fx.pct : dmg;
   else {
-    dmg *= C.DMGX * (att.st ? (C.ATK + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1);
+    dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1);
     if (att.form) dmg *= S.formMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng
     if (tg.form) dmg /= S.formMul(tg);   // …và +10% phòng thủ mỗi dạng
     if (att.alloutUntil > now()) dmg *= att.alloutMult || 1; // K'Sante Tất tay
