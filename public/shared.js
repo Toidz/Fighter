@@ -133,6 +133,13 @@
 
     // tay không: vũ khí mặc định khi ô trống
     // vũ khí của boss – chỉ rơi ra khi hạ Quỷ Vương
+    // vũ khí của Toji (hiếm trong rương vàng)
+    invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
+                  desc: 'Đoản mâu vô hiệu hoá chú thuật: đâm XUYÊN mọi khiên bất bại, giáp và màn chắn của boss.' },
+    playcloud:  { name: 'Du Vân', icon: '🪭', type: 'melee', anim: 'sweep', dmg: 36, range: 4.0, arc: 210, cd: 0.95, dur: 0.85, hit: 0.52, knock: 15, wt: 0.98, color: '#ff5a4a', rare: 1,
+                  desc: 'Tam tiết côn đỏ: quét vòng rộng 210°, lực đánh thuần tuý cực mạnh, hất văng xa.' },
+    splitsoul:  { name: 'Thích Hồn Đao', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 25, range: 3.2, arc: 120, cd: 0.45, dur: 0.42, hit: 0.46, knock: 5, wt: 1.06, color: '#7affc8', rare: 1,
+                  desc: 'Thanh đao chém thẳng vào linh hồn: BỎ QUA phòng thủ và khiên đỡ của đối thủ.' },
     demonhammer: { name: 'Búa Quỷ Vương', icon: '👹', type: 'melee', anim: 'smash', dmg: 50, range: 3.5, arc: 170, cd: 1.15, dur: 1.0, hit: 0.56, knock: 16, wt: 0.95, color: '#ff4a2a', noLoot: 1, legend: 1, quake: 3.4,
                    desc: 'Vũ khí huyền thoại của boss: mỗi nhát đập tạo sóng lửa diện rộng.' },
     // vũ khí huyền thoại của các boss khác (chỉ rơi khi hạ boss)
@@ -226,6 +233,7 @@
     { id: 'boar', series: 'slayer', name: 'Kiếm sĩ đầu heo', icon: '🐗', preset: { hair: 'short', hairColor: '#2a3a5a', accent: '#3a4a7a', eye: '#3adf8a', gender: 'm' } },
     { id: 'thunder', series: 'slayer', name: 'Kiếm sĩ lôi', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
     { id: 'flamepillar', series: 'slayer', name: 'Viêm trụ', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
+    { id: 'toji', series: 'jujutsu', name: 'Toji – Sát thủ thiên dữ', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
 // nhóm trang phục trong menu
@@ -237,6 +245,7 @@
     pirate: '🏴‍☠️ Băng hải tặc',
     ninja:  '🍥 Làng nhẫn giả',
     slayer: '👺 Kiếm sĩ diệt quỷ',
+    jujutsu: '🌀 Chú thuật hồi chiến',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -277,6 +286,8 @@
     boar:         { name: 'Nanh thú loạn trảm',    icon: '🐗', kind: 'nova', cd: 12, c: '#b8d8ff', delay: 150, r: 4.4, dmg: 13, knock: 3, hits: 4, every: 150, eff: { bleed: 3000 }, desc: 'Song kiếm chém loạn 4 nhịp quanh người, gây chảy máu.' },
     thunder:      { name: 'Nhất thiểm lôi quang',  icon: '🌟', kind: 'dash', cd: 14, c: '#ffe84a', charge: 450, len: 19, w: 1.2, dmg: 48, knock: 8, eff: { stun: 600 }, desc: 'Thủ thế rồi chớp 19 m, chém một đường chí mạng.' },
     flamepillar:  { name: 'Viêm hổ bộc phá',       icon: '🐯', kind: 'dash', cd: 15, c: '#ff5a10', charge: 350, len: 14, w: 2.4, dmg: 44, knock: 15, eff: { bleed: 4000 }, desc: 'Lao tới như hổ lửa, quét rộng và thiêu đốt.' },
+    // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
+    toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 7, min: 60, knock: 10, eff: { silence: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát chí mạng (gấp 7 lần đòn vũ khí đang cầm, tối thiểu 60), khiến mục tiêu bị CÂM LẶNG 5 giây: không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss bị câm lặng 2,5 giây).' },
     demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
   };
   // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
@@ -308,6 +319,7 @@
     boar:         { name: 'Đột kích heo rừng',     icon: '🐗', kind: 'rush', cd: 12, c: '#b8d8ff', range: 14, time: 330, mult: 3.5, knock: 18, desc: 'Lao thẳng vào mục tiêu trong 14 m: gấp 3,5 lần đòn vũ khí đang cầm.' },
     thunder:      { name: 'Lôi thất liên',         icon: '⚡', kind: 'strikes', cd: 16, c: '#ffe84a', n: 6, range: 16, r: 2, delay: 500, dmg: 24, knock: 5, eff: { stun: 500 }, desc: 'Chớp sấm liên hoàn đánh 6 điểm quanh kẻ địch trong 16 m.' },
     flamepillar:  { name: 'Cửu thức: Luyện ngục', icon: '🔆', kind: 'nova', cd: 18, c: '#ff5a10', delay: 600, r: 7.5, dmg: 48, knock: 18, eff: { bleed: 4000 }, desc: 'Bùng nổ lửa luyện ngục bán kính 7,5 m.' },
+    toji:         { name: 'Thân thể bất phàm',     icon: '💨', kind: 'blink', cd: 12, c: '#c8ffe8', charges: 5, dist: 11, desc: 'Thiên dữ chú phược: cơ thể vượt giới hạn con người – dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp được 5 lần rồi mới hồi chiêu 12 giây.' },
     demongirl:    { name: 'Cước quỷ',              icon: '🦶', kind: 'rush', cd: 12, c: '#ff4a8a', range: 14, time: 320, mult: 4, knock: 20, desc: 'Lao tới tung cú đá quỷ: gấp 4 lần đòn vũ khí đang cầm.' },
   };
   // bán kính chiêu lưu ở K.rad (K.r của chiêu phím 3 là chiêu thứ hai – phím 4)
@@ -345,11 +357,18 @@
     scholar:      [{ len: 36, w: 3.2, dmg: 76, knock: 28, ki: 2, desc: 'Gồng 1 giây, phóng luồng chưởng siêu rộng dài 36 m.' },
                    { len: 34, w: 1.7, dmg: 58, knock: 20, ki: 1, desc: 'Hai tay đưa lên trán phóng luồng khí vàng Masenko dài 34 m.' }],
     // ---- Hải tặc
-    strawhat:     [{ hits: 8, every: 90, desc: 'Gatling: cánh tay co giãn đấm 8 phát liên tiếp, tầm 8 m.' }, { dmg: 62, knock: 32 }],
-    threeblade:   [{ dmg: 30, size: 1.3, desc: 'Phóng 3 luồng kiếm khí lớn xuyên qua kẻ địch.' }, { dmg: 60, len: 16, desc: 'Xoay ba thanh kiếm rồi lướt 16 m, chém chảy máu.' }],
-    reindeer:     [{ atk: 0.7, def: 0.5, heal: 60, desc: 'Biến thành quái thú 9 giây: trâu hơn, đánh mạnh +70%, hồi 60 máu.' }, { heal: 55, dmg: 22, desc: 'Nuốt viên Rumble: hồi 55 máu và húc văng kẻ ở gần.' }],
-    navigator:    [{ n: 6, dmg: 38, desc: 'Gọi sét đánh tối đa 6 kẻ địch trong 22 m, làm choáng.' }, { rad: 8.5, dmg: 24, desc: 'Gậy thời tiết tạo lốc xoáy quanh mình 8,5 m, làm chậm.' }],
-    cook:         [{ dmg: 48, knock: 20 }, { hits: 4, desc: 'Chân rực lửa xoáy 4 vòng quanh người, gây bỏng.' }],
+    strawhat:     [{ hits: 9, every: 85, dmg: 20, len: 10, desc: 'Gatling: cánh tay co giãn đấm 9 phát liên tiếp, tầm 10 m.' },
+                   { dmg: 88, knock: 36, len: 8.5, arc: 55, desc: 'Bazooka: hai tay co giãn đẩy mạnh tầm 8,5 m, hất văng kẻ địch cực xa.' }],
+    // Kiếm sĩ tam đao: lướt chém trúng mọi kẻ trên đường lướt · dịch chuyển tới chém 5 nhát
+    threeblade:   [{ name: 'Sư tử ca ca', icon: '🦁', kind: 'dash', charge: 250, len: 17, w: 1.9, dmg: 92, knock: 12, eff: { bleed: 3000 }, cd: 10,
+                     desc: 'Tra kiếm thủ thế rồi lướt 17 m: MỌI kẻ địch trên đường lướt nhận sát thương cực lớn và chảy máu.' },
+                   { name: 'Cửu kiếm Ashura', icon: '👹', kind: 'rush', blink: 1, cd: 14, range: 18, time: 150, hits: 5, every: 150, mult: 2.4, min: 26, knock: 3, eff: null,
+                     desc: 'Dịch chuyển tới sát mục tiêu trong 18 m rồi chém liền 5 nhát (mỗi nhát gấp 2,4 lần đòn vũ khí đang cầm, tối thiểu 26).' }],
+    reindeer:     [{ atk: 0.9, def: 0.55, heal: 80, spd: 0.25, desc: 'Biến thành quái thú 9 giây: đánh mạnh +90%, giảm 55% sát thương nhận, chạy nhanh hơn, hồi 80 máu.' },
+                   { heal: 75, dmg: 34, rad: 5.5, knock: 14, desc: 'Nuốt viên Rumble: hồi 75 máu và húc văng kẻ địch trong 5,5 m.' }],
+    navigator:    [{ n: 7, dmg: 52, eff: { stun: 1200 }, desc: 'Gọi sét đánh tối đa 7 kẻ địch trong 22 m, làm choáng 1,2 giây.' },
+                   { rad: 9.5, dmg: 34, eff: { slow: 4000 }, desc: 'Gậy thời tiết tạo lốc xoáy quanh mình 9,5 m, làm chậm 4 giây.' }],
+    cook:         [{ dmg: 66, knock: 24, len: 13, desc: 'Cú đá rực lửa lao 13 m, hất văng và gây bỏng.' }, { hits: 5, dmg: 22, rad: 5, desc: 'Chân rực lửa xoáy 5 vòng quanh người 5 m, gây bỏng.' }],
     // ---- Nhẫn giả
     foxninja:     [{ endR: 4.4, endDmg: 46, endKnock: 24 }, { aoe: 6, dmg: 58, size: 1.8, desc: 'Ném phi tiêu gió xoắn ốc, nổ lốc rộng 6 m.' }],
     avenger:      [{ dmg: 50, eff: { stun: 1200 }, desc: 'Chidori: lướt 13 m mang điện, làm choáng 1,2 giây.' }, { dmg: 50, aoe: 4.8, size: 2, desc: 'Phun quả cầu lửa lớn, nổ rộng 4,8 m và gây bỏng.' }],
@@ -407,6 +426,7 @@
     { id: 'buns', name: 'Hai búi' }, { id: 'braid', name: 'Tết dài' }, { id: 'topknot', name: 'Búi samurai' }, { id: 'wolf', name: 'Wolf cut' },
     { id: 'curly', name: 'Xoăn' }, { id: 'mohawk', name: 'Mohican' }, { id: 'hime', name: 'Công chúa' }, { id: 'sidepony', name: 'Đuôi lệch' },
     { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' }, { id: 'flame', name: 'Lửa dựng' }, { id: 'ssj', name: 'Dựng cao' },
+    { id: 'curtain', name: 'Bổ mái' }, { id: 'toji', name: 'Tóc Toji' },
   ];
   const ACCS = [
     { id: 'none', name: 'Không' }, { id: 'glasses', name: 'Kính' }, { id: 'headband', name: 'Băng đô' },

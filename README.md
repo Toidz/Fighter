@@ -60,6 +60,14 @@ Mở trình duyệt: <http://localhost:3000>
 - **Tuyệt kỹ boss** (lần đầu sau 15 giây, hồi 24 giây; có chữ báo trên màn hình và vùng cảnh báo): trúng mất **70% máu tối đa**, bỏ qua khiên đỡ, phòng thủ và giáp xe (Khiên bất bại vẫn chặn được). 👹 Diệt Thế Chấn (nhảy để né) · 🐉 Thiên Hỏa Diệt Thế · 🧊 Kỷ Băng Hà (nhảy để né, đóng băng) · ⚡ Chưởng Tối Thượng · 🐒 Định Hải Thần Châm.
 - **Hiệu ứng từ đòn boss** (đỡ bằng khiên thì không dính): 👹 chảy máu + boss hồi máu · 🐉 chảy máu + giảm tấn công · 🧊 làm chậm, hơi thở/vòng băng còn đóng băng · ⚡ giảm tấn công + giảm tốc chạy · 🐒 làm chậm + boss hồi máu. Chảy máu: 4 máu/giây. Giảm tấn công: còn 60% sát thương.
 
+## 🐍 Toji – Sát thủ thiên dữ (nhóm 🌀 Chú thuật hồi chiến)
+
+- Dáng cơ bắp, áo thun đen bó sát, quần dài ống rộng, chú linh "con sâu" quấn quanh người, sẹo khoé miệng. Kiểu tóc mới: **Tóc Toji** và **Bổ mái** (chọn được cho mọi nhân vật).
+- Phím **3 – Ám sát sau lưng** (hồi 10 giây): dịch chuyển ra ngay sau lưng mục tiêu trong 22 m, chém gấp 7 lần đòn vũ khí đang cầm (tối thiểu 60) và **câm lặng 5 giây** – không dùng được chiêu nhân vật, kỹ năng thần thoại, biến hình (boss: 2,5 giây, không ra chiêu).
+- Phím **4 – Thân thể bất phàm**: dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp **5 lần** rồi mới hồi chiêu 12 giây (ô chiêu hiện số lượt còn lại).
+- Vũ khí mới (hiếm, rương vàng): **Thiên Nghịch Mâu** (xuyên khiên bất bại, giáp, màn chắn Vô Hạ Hạn), **Du Vân** (tam tiết côn quét 210°, hất văng mạnh), **Thích Hồn Đao** (bỏ qua phòng thủ và khiên đỡ).
+- Băng hải tặc được nâng cấp; Kiếm sĩ tam đao: phím 3 *Sư tử ca ca* (lướt 17 m, mọi kẻ trên đường lướt nhận sát thương lớn), phím 4 *Cửu kiếm Ashura* (dịch chuyển tới chém 5 nhát).
+
 ## 🏆 Điện vinh danh (bảng xếp hạng diệt boss)
 
 - Nút vàng **🏆 ĐIỆN VINH DANH · DIỆT BOSS** ở menu chính và phòng chờ (hoặc mở thẳng bằng link `/#vinhdanh`).

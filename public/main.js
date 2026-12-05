@@ -1415,6 +1415,8 @@ function onHit(m) {
   if (m.mk > 0) { st.markT = m.mk; dmgText(hx, hy + 1.3, hz, '🗡️ SÁT KIẾM', 'me'); burst(hx, hy, hz, '#8a0a20', 24, 6, 0.8, 0.14, 6); }
   if (m.bh > 0) { const a = ent(m.a); if (a) { burst(a.x, a.y + 2.5, a.z, '#5aff8a', 20, 4, 0.9, 0.18, -2); dmgText(a.x, a.y + 4, a.z, '+' + m.bh, 'bheal'); } }
   if (m.u) { dmgText(hx, hy + 1.3, hz, '💀 TUYỆT KỸ', 'me'); burst(hx, hy, hz, '#ff2020', 30, 9, 0.9, 0.18, 4); }
+  if (m.si > 0) { st.silT = Math.max(st.silT || 0, m.si); dmgText(hx, hy + 1.5, hz, '🔇 CÂM LẶNG ' + m.si + 's', 'me'); burst(hx, hy + 0.9, hz, '#7affc8', 18, 4, 0.7, 0.12, -2); if (v === g.me) toast('🔇 Bạn bị câm lặng ' + m.si + ' giây!'); }
+  if (m.nf) dmgText(hx, hy + 1.1, hz, '🔱 VÔ HIỆU HOÁ', 'blk');
   if (m.es > 0) { v.fighter.stun(m.es); st.stunT = Math.max(st.stunT || 0, m.es); burst(hx, hy + 0.8, hz, '#ffe14d', 10, 3, 0.5, 0.1, 0); }
   if (m.st > 0) { v.fighter.stun(m.st); if (v === g.me) { g.L.stunT = m.st; toast('💫 Vỡ khiên! Choáng ' + m.st + 's'); } }
   if (v === g.me) {
@@ -1474,7 +1476,7 @@ function updateLocal(dt) {
   const frozen = performance.now() < g.cdEnd;
   L.cd = Math.max(0, L.cd - dt); L.dashCd = Math.max(0, L.dashCd - dt); L.dashT = Math.max(0, L.dashT - dt);
   L.stunT = Math.max(0, L.stunT - dt); L.swapT = Math.max(0, L.swapT - dt); L.aimT = Math.max(0, L.aimT - dt);
-  L.skCd[0] = Math.max(0, L.skCd[0] - dt); L.skCd[1] = Math.max(0, L.skCd[1] - dt); L.spCd = Math.max(0, L.spCd - dt); L.rCd = Math.max(0, L.rCd - dt); L.beerCd = Math.max(0, (L.beerCd || 0) - dt); L.buffT = Math.max(0, L.buffT - dt); L.godT = Math.max(0, L.godT - dt); L.slowT = Math.max(0, (L.slowT || 0) - dt); L.freezeT = Math.max(0, (L.freezeT || 0) - dt); L.bleedT = Math.max(0, (L.bleedT || 0) - dt); L.markT = Math.max(0, (L.markT || 0) - dt); L.weakT = Math.max(0, (L.weakT || 0) - dt); L.speedT = Math.max(0, L.speedT - dt); L.invisT = Math.max(0, L.invisT - dt); L.chargeT = Math.max(0, L.chargeT - dt); L.tfCd = Math.max(0, (L.tfCd || 0) - dt);
+  L.skCd[0] = Math.max(0, L.skCd[0] - dt); L.skCd[1] = Math.max(0, L.skCd[1] - dt); L.spCd = Math.max(0, L.spCd - dt); L.rCd = Math.max(0, L.rCd - dt); L.silT = Math.max(0, (L.silT || 0) - dt); L.blinkGap = Math.max(0, (L.blinkGap || 0) - dt); L.beerCd = Math.max(0, (L.beerCd || 0) - dt); L.buffT = Math.max(0, L.buffT - dt); L.godT = Math.max(0, L.godT - dt); L.slowT = Math.max(0, (L.slowT || 0) - dt); L.freezeT = Math.max(0, (L.freezeT || 0) - dt); L.bleedT = Math.max(0, (L.bleedT || 0) - dt); L.markT = Math.max(0, (L.markT || 0) - dt); L.weakT = Math.max(0, (L.weakT || 0) - dt); L.speedT = Math.max(0, L.speedT - dt); L.invisT = Math.max(0, L.invisT - dt); L.chargeT = Math.max(0, L.chargeT - dt); L.tfCd = Math.max(0, (L.tfCd || 0) - dt);
   const can = me.alive && !frozen && !g.over && L.stunT <= 0 && !(L.freezeT > 0) && locked();
   const wpn = weaponOf(me, L.slot);
   const vObj = L.veh ? g.veh.get(L.veh) : null, V = vObj ? VEH[vObj.k] : null;
@@ -1569,6 +1571,7 @@ function aimShot() {
 // kỹ năng thần thoại – ô 0 = phím F, ô 1 = phím G
 function trySkill(sl) {
   const g = game, L = g.L, me = g.me, k = g.skills[sl];
+  if (k && me && me.alive) { if ((game.L.silT || 0) > 0) { toast('🔇 Đang bị câm lặng ' + game.L.silT.toFixed(1) + 's – không dùng được chiêu!'); return; } }
   if (!k || !me || !me.alive || L.skCd[sl] > 0 || L.stunT > 0 || L.freezeT > 0 || performance.now() < g.cdEnd || g.over) {
     if (k && L.skCd[sl] > 0) toast('⏳ Kỹ năng hồi chiêu: ' + L.skCd[sl].toFixed(1) + 's');
     else if (!k && me && me.alive) toast('🔒 Ô ' + (sl ? 'G' : 'F') + ' chưa có kỹ năng – hãy mở rương đỏ (thần thoại)!');
@@ -1640,6 +1643,7 @@ function rushTarget(K) {
 function tryRush(second) {
   const g = game, L = g.L, me = g.me; if (!me || !me.alive || g.over || performance.now() < g.cdEnd) return;
   const base = SPS[me.profile.outfit], K = base && (second ? base.r : base); if (!K) return;
+  if ((game.L.silT || 0) > 0) { toast('🔇 Đang bị câm lặng ' + game.L.silT.toFixed(1) + 's – không dùng được chiêu!'); return; }
   const cd = second ? L.rCd : L.spCd;
   if (cd > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
   if (L.stunT > 0 || L.freezeT > 0 || L.rush) return;
@@ -1649,16 +1653,32 @@ function tryRush(second) {
   if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
   L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK; L.dashT = 0;
   L.yaw = me.yaw = Math.atan2(o.x - L.x, o.z - L.z);
-  L.rush = { tg: o.id, t: 0, dur: K.time / 1000, sx: L.x, sy: L.y, sz: L.z, tx: o.x, ty: o.y, tz: o.z, yaw: L.yaw, leap: K.leap || 0 };
+  if (K.blink) { // hiện ra ngay sau lưng mục tiêu
+    const b = behindPos(o, 0.9); blinkFx(L.x, L.y, L.z); L.x = b.x; L.z = b.z; L.y = S.groundAt(g.map, b.x, b.z, o.y + 0.5); blinkFx(L.x, L.y, L.z); sfx.blink();
+    L.yaw = me.yaw = Math.atan2(o.x - L.x, o.z - L.z); me.x = L.x; me.z = L.z;
+  }
+  L.rush = { tg: o.id, t: 0, dur: (K.time + ((K.hits || 1) - 1) * (K.every || 0)) / 1000, sx: L.x, sy: L.y, sz: L.z, tx: o.x, ty: o.y, tz: o.z, yaw: L.yaw, leap: K.leap || 0, blink: K.blink || 0 };
   sendState(true);
   send({ t: 'sp', r: second ? 1 : 0, tg: o.id, y: +L.yaw.toFixed(3) });
   updateHud();
 }
 // tự di chuyển trong lúc lao / nhảy, bám theo mục tiêu
+function behindPos(o, gap) { // điểm ngay sau lưng o (theo hướng o đang nhìn)
+  const yaw = o.yaw || 0, d = gap + (o.k === 'boss' ? 1.6 : C.PLAYER_R), h = game.map.half - 1;
+  const b = { x: Math.max(-h, Math.min(h, o.x - Math.sin(yaw) * d)), z: Math.max(-h, Math.min(h, o.z - Math.cos(yaw) * d)) };
+  S.resolveCircles(game.map, b, C.PLAYER_R); return b;
+}
 function moveRush(dt) {
   const g = game, L = g.L, R = L.rush;
   if (!g.me.alive || L.freezeT > 0) { L.rush = null; return; }
   const o = ent(R.tg);
+  if (R.blink) { // đứng sau lưng mục tiêu mà chém (bám theo nếu nó di chuyển)
+    R.t += dt; L.vx = L.vz = L.kx = L.kz = 0;
+    if (o && o.alive && Math.hypot(o.x - L.x, o.z - L.z) > 2.6 + (o.k === 'boss' ? 1.6 : 0) && Math.hypot(o.x - L.x, o.z - L.z) < 9) { const b = behindPos(o, 0.9); L.x = b.x; L.z = b.z; }
+    if (o) R.yaw = Math.atan2(o.x - L.x, o.z - L.z);
+    if (R.t >= R.dur) { L.rush = null; sendState(true); }
+    return;
+  }
   if (o && o.alive) { R.tx = o.x; R.ty = o.y; R.tz = o.z; }
   R.t += dt;
   const u = Math.min(1, R.t / R.dur), e = R.leap ? u : u * u * (3 - 2 * u);
@@ -1677,6 +1697,7 @@ function onRush(m, p, K) {
   const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 45;
   if (near) spName(m.x, m.y + 2.9, m.z, K);
   groundRing(m.x, m.y, m.z, K.c, 2.2, 0.5); burst(m.x, m.y + 0.4, m.z, '#ffffff', 16, 6, 0.5, 0.14, 3);
+  if (K.blink) { onBlinkStrike(m, p, K, near); return; }
   p.fighter.playAnim(K.leap ? 'stomp' : 'superpunch', K.time / 1000 + (K.leap ? 0.4 : 0.36));
   const o = ent(m.tg);
   if (K.leap && o) warnDisk(o.x, o.z, K.rad, K.time / 1000, K.c);
@@ -1694,11 +1715,51 @@ function onRush(m, p, K) {
     if (close) { sfx.smash(); sfx.boom(0.8); g.shake = Math.max(g.shake, p === g.me ? 0.8 : 0.4); }
   });
 }
+// dịch chuyển ra sau lưng mục tiêu rồi chém (Toji: 1 nhát câm lặng · Kiếm sĩ tam đao: 5 nhát)
+function onBlinkStrike(m, p, K, near) {
+  const g = game, n = K.hits || 1;
+  if (p !== g.me) { blinkFx(m.x, m.y, m.z); const o = ent(m.tg); if (o) { const b = behindPos(o, 0.9); blinkFx(b.x, o.y, b.z); p.x = p.tx = b.x; p.z = p.tz = b.z; } if (near) sfx.blink(); }
+  for (let i = 0; i < n; i++) later((K.time + i * (K.every || 0)) / 1000 - 0.12, () => {
+    if (!game) return;
+    p.fighter.playAnim(i % 2 ? 'sweep' : 'slash', Math.max(0.3, (K.every || 300) / 1000 + 0.12));
+    later(0.12, () => {
+      const t = ent(m.tg); if (!game || !t) return;
+      const yaw = Math.atan2(t.x - p.x, t.z - p.z), hy = t.y + (t.k === 'boss' ? 1.4 : 0);
+      for (let j = 0; j < 3; j++) crescent(t.x, hy, t.z, yaw + (j - 1) * 0.5 + i * 1.1, j === 1 ? '#ffffff' : K.c, 2.4, 150, (i % 2 ? 0.8 : -0.8) + (j - 1) * 0.25, 0.3);
+      burst(t.x, hy + 1.1, t.z, '#ffffff', 16, 8, 0.4, 0.13, 0); burst(t.x, hy + 1.1, t.z, K.c, 12, 6, 0.5, 0.13, 0);
+      if (Math.hypot(t.x - g.L.x, t.z - g.L.z) < 40) { sfx.swing(); if (i === n - 1) { sfx.smash(); g.shake = Math.max(g.shake, p === g.me ? 0.6 : 0.3); } }
+    });
+  });
+}
+// Thân thể bất phàm: dịch chuyển nhiều lần liên tiếp (đếm lượt ở L.spCh / L.rCh)
+function tryBlinkSp(K, second) {
+  const g = game, L = g.L, me = g.me; if (!me || !me.alive || g.over || performance.now() < g.cdEnd) return;
+  if ((game.L.silT || 0) > 0) { toast('🔇 Đang bị câm lặng ' + game.L.silT.toFixed(1) + 's – không dùng được chiêu!'); return; }
+  const ck = second ? 'rCh' : 'spCh', cdk = second ? 'rCd' : 'spCd';
+  if (L[cdk] > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + L[cdk].toFixed(1) + 's'); return; }
+  if (L.stunT > 0 || L.freezeT > 0 || L.rush || (L.blinkGap || 0) > 0) return;
+  if (!(L[ck] > 0)) L[ck] = K.charges;
+  if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
+  const [nx, nz] = S.blinkDest(g.map, L.x, L.z, camYaw, K.dist);
+  blinkFx(L.x, L.y, L.z); afterimage(me, L.x, L.y, L.z, L.yaw, K.c);
+  L.x = nx; L.z = nz; L.vx = L.vz = L.kx = L.kz = 0; L.y = S.groundAt(g.map, nx, nz, L.y + 0.5); L.yaw = me.yaw = camYaw; blinkFx(nx, L.y, nz); sfx.blink();
+  L[ck]--; L.blinkGap = 0.16; L.invisT = 0;
+  if (L[ck] <= 0) L[cdk] = K.cd;
+  send({ t: 'sp', r: second ? 1 : 0, y: +camYaw.toFixed(3), x2: +nx.toFixed(2), z2: +nz.toFixed(2) });
+  me.x = L.x; me.z = L.z; sendState(true); updateHud();
+}
+// bóng mờ để lại ở chỗ cũ khi dịch chuyển
+function afterimage(p, x, y, z, yaw, c) {
+  const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.45, depthWrite: false });
+  for (const [w, h, py] of [[0.42, 0.62, 1.25], [0.3, 0.3, 1.78], [0.34, 0.85, 0.45]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), mat); b.position.y = py; grp.add(b); }
+  grp.position.set(x, y, z); grp.rotation.y = yaw; addFx(grp, 0.45, (u) => { mat.opacity = 0.45 * (1 - u); grp.scale.set(1 + u * 0.3, 1, 1 + u * 0.3); });
+}
 /* ---------- Biến hình Saiyan (phím T, ẩn) ---------- */
 const SY = S.SAIYAN;
 function tryTransform() {
   const g = game, L = g.L, me = g.me; if (!me || !me.alive || g.over || performance.now() < g.cdEnd) return;
   if (!SY.outfits[me.profile.outfit]) return; // kỹ năng ẩn: nhân vật khác bấm T không có gì xảy ra
+  if ((game.L.silT || 0) > 0) { toast('🔇 Đang bị câm lặng ' + game.L.silT.toFixed(1) + 's – không dùng được chiêu!'); return; }
   if ((L.tfCd || 0) > 0) { toast('⏳ Biến hình hồi chiêu: ' + L.tfCd.toFixed(1) + 's'); return; }
   if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return;
   L.tfCd = SY.cd + SY.charge / 1000; L.chargeT = SY.charge / 1000; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
@@ -1747,6 +1808,7 @@ function trySpecial(second) {
   const g = game, L = g.L, me = g.me; if (!me || !me.alive || g.over || performance.now() < g.cdEnd) return;
   const base = SPS[me.profile.outfit], K = second ? base && base.r : base;
   if (K && K.kind === 'rush') { tryRush(!!second); return; }
+  if (K && K.kind === 'blink') { tryBlinkSp(K, !!second); return; }
   if (!K) { toast('👕 Trang phục này không có chiêu đặc biệt – hãy chọn trang phục cosplay.'); return; }
   const cd = second ? L.rCd : L.spCd;
   if (cd > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
@@ -1776,6 +1838,11 @@ function trySpecial(second) {
 function onSpecial(m) {
   const g = game, p = g.players.get(m.id), K = m.r ? (SPS[m.o] || {}).r : SPS[m.o]; if (!p || !K) return;
   if (K.kind === 'rush') { onRush(m, p, K); return; }
+  if (K.kind === 'blink') { // Thân thể bất phàm
+    if (p !== g.me) { blinkFx(m.x, m.y, m.z); afterimage(p, m.x, m.y, m.z, m.yaw, K.c); blinkFx(m.x2, m.y, m.z2); p.x = p.tx = m.x2; p.z = p.tz = m.z2; if (Math.hypot(m.x2 - g.L.x, m.z2 - g.L.z) < 40) sfx.blink(); }
+    else { g.L[m.r ? 'rCh' : 'spCh'] = m.n; if (m.n <= 0) g.L[m.r ? 'rCd' : 'spCd'] = Math.max(g.L[m.r ? 'rCd' : 'spCd'], K.cd - 0.3); }
+    return;
+  }
   const dist = Math.hypot(m.x - g.L.x, m.z - g.L.z), near = dist < 45;
   if (p === g.me) { if (m.hp) p.hp = m.hp; }
   if (m.hp) { p.hp = m.hp; burst(m.x, m.y + 1.2, m.z, '#6aff9a', 18, 4, 0.9, 0.14, -2); }
@@ -2099,7 +2166,7 @@ function updateHud() {
       if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>4</kbd><span>${K.icon}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
       el.classList.toggle('ready', cd <= 0);
       el.lastChild.style.height = Math.min(100, (cd / K.cd) * 100) + '%';
-      el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : '';
+      el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : K.charges ? '×' + (L.rCh > 0 ? L.rCh : K.charges) : '';
     } }
   { const el = $('slt'), on = !!SY.outfits[me.profile.outfit], cd = L.tfCd || 0; // T: biến hình Saiyan (chỉ hiện với nhân vật Saiyan)
     el.style.display = on ? 'flex' : 'none';
@@ -2125,6 +2192,7 @@ function updateHud() {
   if (L.markT > 0 && L.bleedT > 0) bf.push('🗡️ Sát kiếm: −10% máu/giây ' + L.bleedT.toFixed(1) + 's – bấm F uống bia!');
   else if (L.bleedT > 0) bf.push('🩸 Chảy máu ' + L.bleedT.toFixed(1) + 's');
   if (L.weakT > 0) bf.push('🥀 Giảm tấn công ' + L.weakT.toFixed(1) + 's');
+  if (L.silT > 0) bf.push('🔇 Câm lặng ' + L.silT.toFixed(1) + 's');
   if (view.fp) bf.push('👁 Góc nhìn thứ nhất (O)');
   $('buffs').textContent = bf.join('  ·  ');
   $('invisfx').style.opacity = L.invisT > 0 ? 1 : 0;

@@ -23,8 +23,8 @@ function kit(c) {
     sleeve: (col, r = 0.092) => { for (const a of [fighter.L, fighter.R]) put(a.el, M(G.cyl(0.062, r, 0.22, 12), col, { outline: true }), 0, -0.13, 0); },
     pads: (col, r = 0.11) => { for (const s of [-1, 1]) put(tp, M(G.sph(r, 12, 9), col, { outline: true }), s * sx, 0.58, 0).scale.set(1.15, 0.75, 1); },
     headband: (cloth, plate, tilt = 0) => { put(hh, M(G.tor(0.272, 0.034, 28), cloth, { outline: true, ot: 1.2 }), 0, 0.13, 0, Math.PI / 2, tilt, 0).scale.x = 0.955; if (plate) k.box(hh, 0.17, 0.08, 0.025, STEEL, 0, 0.13, 0.278, 0, 0, tilt, true); },
-    katana: (grip, sheath, x = 0.21, y = 0.02, rx = -1.0) => { const g = new THREE.Group(); put(body, g, x, y, -0.02, rx, 0, 0.1); k.box(g, 0.035, 0.74, 0.05, sheath, 0, -0.3, 0, 0, 0, 0, true); k.cyl(g, 0.05, 0.05, 0.025, GOLD, 0, 0.08, 0); k.cyl(g, 0.024, 0.024, 0.24, grip, 0, 0.21, 0); },
-    gear: () => { for (const s of [-1, 1]) { k.box(body, 0.07, 0.16, 0.42, '#8a929e', s * (br + 0.075), -0.14, -0.06, 0.18, 0, 0, true); k.cyl(body, 0.04, 0.04, 0.2, IRON, s * (br + 0.075), -0.02, -0.12, Math.PI / 2); } },
+    katana: (grip, sheath, x = 0.21, y = 0.04, rx = 1.05, z = 0.02, rz = -0.1) => { const g = new THREE.Group(); put(body, g, x, y, z, rx, 0, rz); k.box(g, 0.035, 0.74, 0.05, sheath, 0, -0.3, 0, 0, 0, 0, true); k.cyl(g, 0.05, 0.05, 0.025, GOLD, 0, 0.08, 0); k.cyl(g, 0.024, 0.024, 0.24, grip, 0, 0.21, 0); },
+    gear: () => { for (const s of [-1, 1]) { k.box(body, 0.065, 0.15, 0.46, '#8a929e', s * (br + 0.085), -0.22, -0.1, -0.42, 0, 0, true); k.box(body, 0.072, 0.02, 0.4, '#5a626e', s * (br + 0.085), -0.16, -0.08, -0.42); k.cyl(body, 0.04, 0.04, 0.2, IRON, s * 0.06, 0.02, -0.16, 0, 0, Math.PI / 2); } },
     haori: (col) => { for (const s of [-1, 1]) k.box(tp, 0.12, 0.62, 0.035, col, s * 0.13, 0.28, 0.128, 0, 0, s * 0.05, true); k.box(tp, 0.42, 0.64, 0.035, col, 0, 0.28, -0.138, 0, 0, 0, true); for (const s of [-1, 1]) k.box(body, 0.13, 0.42, 0.035, col, s * 0.14, -0.22, 0.118, 0, 0, s * 0.08, true); k.box(body, 0.42, 0.44, 0.035, col, 0, -0.22, -0.135, 0.08, 0, 0, true); k.sleeve(col); },
     spikes: (col, n, r, len, y = 0.2, back = true) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; if (!back && Math.cos(a) < -0.2) continue; k.cone(hh, r, len, col, Math.sin(a) * 0.2, y, Math.cos(a) * 0.17 - 0.03, Math.cos(a) * 0.7 - 0.15, 0, -Math.sin(a) * 0.8, 5); } },
   };
@@ -921,7 +921,7 @@ export const COSTUMES = {
       k.tor(k.tp, 0.095, 0.04, '#2a3a6a', 0, 0.62, 0, Math.PI / 2); k.box(k.tp, 0.11, 0.24, 0.022, '#d9a888', 0, 0.52, 0.126, 0, 0, 0);
       k.tor(k.body, k.br * 1.28, 0.045, '#7a4ac0', 0, 0.05, 0, Math.PI / 2).scale.y = 0.72; k.tor(k.body, 0.08, 0.032, '#7a4ac0', 0, 0.06, -0.19);
       k.skirt('#2a2a4a', 0.18, 0.25, 0.3, -0.14); k.wrist('#2a2a4a', -0.2, 0.16); k.headband('#2a3a6a', true);
-      k.katana('#7a4ac0', '#d8d8e0', -0.05, 0.08, -1.45);
+      k.katana('#7a4ac0', '#d8d8e0', -0.2, 0.02, 0, -0.19, Math.PI / 2 - 0.22);
     },
   },
   crowcloak: {
@@ -976,7 +976,7 @@ export const COSTUMES = {
       for (const s of [-1, 1]) { k.sph(k.hh, 0.025, '#4a2a2a', s * 0.045, -0.07, 0.398, false); k.cone(k.hh, 0.03, 0.17, '#f4ecd8', s * 0.16, -0.11, 0.31, 0.45, 0, -s * 0.45, 6); k.sph(k.hh, 0.052, WHITE, s * 0.14, 0.09, 0.265); k.sph(k.hh, 0.028, '#2a8aa8', s * 0.14, 0.09, 0.31, false); k.cone(k.hh, 0.11, 0.26, '#6a5a50', s * 0.23, 0.32, -0.02, 0, 0, -s * 0.55, 5); }
       for (const s of [-1, 1]) k.sph(k.tp, 0.095, p.skin, s * 0.08, 0.45, 0.06).scale.set(1, 0.65, 0.75);
       for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.cone(k.body, 0.065, 0.2, '#9a8a7a', Math.sin(a) * (k.br + 0.03), -0.08, Math.cos(a) * (k.br + 0.0) * 0.8, Math.PI + Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25, 5); }
-      k.wrist('#9a8a7a', -0.23, 0.08); k.katana('#8a8a92', '#b8c0cc', 0.2, 0.0, -1.0); k.katana('#8a8a92', '#b8c0cc', -0.2, 0.0, -1.0);
+      k.wrist('#9a8a7a', -0.23, 0.08); k.katana('#8a8a92', '#b8c0cc', 0.2, 0.02, 1.05); k.katana('#8a8a92', '#b8c0cc', -0.2, 0.02, 1.05, 0.02, 0.1);
     },
   },
   thunder: {
@@ -995,6 +995,51 @@ export const COSTUMES = {
       for (const s of [-1, 1]) k.cone(k.body, 0.05, 0.2, '#f0501a', s * 0.15, -0.33, 0.142, 0, 0, 0, 4).scale.z = 0.25;
       k.belt(WHITE, 0.08, 0.05, 1.2); k.katana(RED, '#8a1a1a');
       k.spikes('#f5c02a', 12, 0.07, 0.3, 0.16, false); for (const s of [-1, 1]) { k.cone(k.hh, 0.075, 0.45, '#f5c02a', s * 0.27, -0.12, 0.03, Math.PI, 0, s * 0.2, 5); k.cone(k.hh, 0.045, 0.2, '#e8401a', s * 0.3, -0.33, 0.03, Math.PI, 0, s * 0.2, 5); k.cone(k.hh, 0.03, 0.2, '#e8401a', s * 0.1, 0.34, 0.08, 0.2, 0, -s * 0.4, 5); }
+    },
+  },
+  /* ---------- Chú thuật hồi chiến ---------- */
+  // Toji: dáng cơ bắp cuồn cuộn, áo thun đen bó sát cộc tay, quần dài ống rộng màu kem, giày đen; chú linh "con sâu" quấn quanh người
+  toji: {
+    spec: (p) => base('#19181e', '#d9d3c4', '#141418', { skin: p.skin, sleeveShort: true, scale: 1.1 }),
+    dress(k, p) {
+      const SH = '#19181e', SH2 = '#26252d', skin = p.skin, PA = '#d9d3c4', tp = k.tp;
+      const m = (par, r, col, x, y, z, sx, sy, sz, o = false) => { const q = put(par, M(G.sph(r, 16, 12), col, { outline: o, ot: 1.06 }), x, y, z); q.scale.set(sx, sy, sz); return q; };
+      // cơ bắp hằn qua lớp áo bó: ngực nở, xô rộng, cầu vai dày, 6 múi
+      for (const s of [-1, 1]) {
+        m(tp, 0.104, SH, s * 0.086, 0.45, 0.088, 1.06, 0.68, 0.56);
+        m(tp, 0.092, SH, s * 0.165, 0.36, -0.02, 0.66, 1.6, 0.9);
+        m(tp, 0.066, SH, s * 0.085, 0.6, -0.005, 1.65, 0.7, 1.05);
+        m(tp, 0.078, SH, s * 0.07, 0.42, -0.09, 0.95, 1.5, 0.5);
+        for (const y of [0.27, 0.19, 0.11]) m(tp, 0.038, SH2, s * 0.04, y, (k.br + (0.21 - k.br) * (y / 0.6)) * 0.64 - 0.014, 0.95, 0.75, 0.5);
+      }
+      for (const a of [k.L, k.R]) {
+        m(a.sh, 0.108, SH, 0, -0.01, 0, 1.05, 1.06, 1.02, true); // vai trong tay áo
+        put(a.sh, M(G.cyl(0.095, 0.098, 0.05, 14), SH2, { outline: true }), 0, -0.1, 0); // viền tay áo bó
+        m(a.sh, 0.082, skin, 0, -0.18, 0.01, 1.0, 1.45, 1.05, true); // bắp tay
+        m(a.el, 0.07, skin, 0, -0.09, 0, 1.0, 1.5, 1.0, true); // cẳng tay
+        m(a.hand, 0.072, skin, 0, -0.005, 0, 1, 1, 1, true);
+      }
+      put(tp, M(G.cyl(0.07, 0.085, 0.12, 12), skin, { outline: true }), 0, 0.635, 0); // cổ to
+      put(tp, M(G.tor(0.085, 0.014, 16), SH2), 0, 0.6, 0, Math.PI / 2); // cổ áo tròn
+      // quần ống rộng, gấu túm, dây lưng
+      k.belt('#2a2830', 0.05, 0.06, 1.16);
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.cyl(0.115, 0.12, 0.42, 14), PA, { outline: true }), 0, -0.2, 0);
+        put(lg.knee, M(G.cyl(0.118, 0.1, 0.36, 14), PA, { outline: true }), 0, -0.17, 0);
+        put(lg.knee, M(G.cyl(0.085, 0.08, 0.06, 14), '#c4bdac', { outline: true }), 0, -0.37, 0);
+        k.box(lg.hip, 0.01, 0.36, 0.012, '#c4bdac', 0, -0.2, 0.118);
+      }
+      // chú linh con sâu: quấn chéo quanh thân, đầu tựa trên vai phải
+      const W1 = '#8f8199', W2 = '#6e6178';
+      for (let i = 0; i <= 30; i++) {
+        const th = (i / 30) * Math.PI * 2.0 + 0.4, x = Math.cos(th) * 0.245, z = Math.sin(th) * 0.165, y = 0.3 + Math.cos(th) * 0.16;
+        k.sph(tp, 0.045 - (i > 26 ? (i - 26) * 0.006 : 0), i % 3 ? W1 : W2, x, y, z, true).scale.set(1, 0.9, 1);
+      }
+      const hx = Math.cos(0.4) * 0.245 - 0.04, hz = Math.sin(0.4) * 0.165 + 0.03;
+      const hd = new THREE.Group(); put(tp, hd, -hx, 0.58, hz * 0.6);
+      k.sph(hd, 0.075, W1, 0, 0, 0, true).scale.set(1, 0.85, 1.15);
+      for (const s of [-1, 1]) { k.sph(hd, 0.016, '#f4e86a', s * 0.035, 0.025, 0.07, false); k.sph(hd, 0.007, '#141016', s * 0.035, 0.025, 0.084, false); }
+      k.box(hd, 0.08, 0.01, 0.02, '#3a2a3a', 0, -0.025, 0.083);
     },
   },
   demongirl: {
