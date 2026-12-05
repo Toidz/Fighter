@@ -854,6 +854,7 @@ IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế 
 
 /* ---------------------------------------------------------------- Fighter */
 export class Fighter {
+  static GUARD = [-1.45, -0.55, -1.75]; // thế thủ tay bắt chéo: [nâng vai, khép vào giữa, gập khuỷu]
   constructor(profile) {
     this.profile = S.cleanProfile(profile);
     if (profile && profile.bossLook) this.profile.outfit = profile.bossLook; // ngoại hình riêng của boss (người chơi không chọn được)
@@ -912,6 +913,7 @@ export class Fighter {
     };
     this.R = mkArm('R'); this.L = mkArm('L');
     this.shield = buildShield(a); this.shield.visible = false; this.L.hand.add(this.shield);
+    this.noShield = !!S.SIG_WEAPON[this.profile.outfit]; // nhân vật nguyên tác đỡ đòn bằng thế thủ tay, không có khiên
 
     // chân
     const mkLeg = (s) => {
@@ -1204,7 +1206,13 @@ export class Fighter {
       if (!this.atk) { arx = alx = -0.95; are = ale = -0.45; arz = alz = 0.12; }
     }
     if (c.dash && !c.ride) { tx = 0.55; lrx = -1.0; llx = 0.9; lrk = 0.2; llk = 0.3; arx = 0.8; alx = 0.8; are = -0.3; ale = -0.3; }
-    if (this.blockT > 0.05) {
+    if (this.blockT > 0.05 && this.noShield) { // nhân vật nguyên tác: không dùng khiên – hai tay bắt chéo che trước mặt
+      const b = this.blockT, G2 = Fighter.GUARD;
+      alx += (G2[0] - alx) * b; alz += (G2[1] - alz) * b; ale += (G2[2] - ale) * b;
+      arx += (G2[0] - arx) * b; arz += (G2[1] - arz) * b; are += (G2[2] - are) * b;
+      tx += 0.14 * b; by -= 0.1 * b; hx += 0.12 * b;
+      if (sp < 0.05) { lrx += -0.35 * b; lrk += 0.55 * b; llx += 0.3 * b; llk += 0.45 * b; }
+    } else if (this.blockT > 0.05) {
       const b = this.blockT;
       alx += (-1.5 - alx) * b; alz += (-0.35 - alz) * b; ale += (-0.05 - ale) * b;
       arx += (-0.7 - arx) * b; are += (-1.5 - are) * b;
@@ -1248,7 +1256,7 @@ export class Fighter {
     this.body.position.z = cur.lz * 0.45;
 
     // khiên + vũ khí tay trái (cung) ẩn khi đỡ
-    this.shield.visible = this.blockT > 0.2;
+    this.shield.visible = this.blockT > 0.2 && !this.noShield;
     if (this.W && this.W.hand === 'L' && this.wobj) this.wobj.visible = this.blockT < 0.2;
     this.stars.visible = this.stunT > 0; if (this.stars.visible) this.stars.rotation.y += dt * 4;
     this.ring.visible = !this.dead;
