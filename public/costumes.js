@@ -1050,6 +1050,21 @@ export const COSTUMES = {
       k.box(hd, 0.08, 0.01, 0.02, '#3a2a3a', 0, -0.025, 0.083);
     },
   },
+  // Gojo Satoru (đã tháo bịt mắt): cởi trần 6 múi, người cao ráo săn chắc, quần dài đồng phục cao chuyên đen ống suông, thắt lưng, giày đen
+  satoru: {
+    spec: (p) => base(p.skin, '#16182a', '#0c0c12', { skin: p.skin, sleeve: p.skin, scale: 1.12 }),
+    dress(k, p) {
+      const skin = p.skin, PA = '#16182a', PA2 = '#23263c';
+      muscles(k, skin, { bulk: 1.05, line: '150,80,66', noShorts: true });
+      // quần dài ống suông, gấu phủ giày, đường ly, cạp cao + thắt lưng đen khoá bạc
+      k.belt('#0c0c14', 0.05, 0.065, 1.14); k.box(k.body, 0.05, 0.04, 0.014, '#c8ccd8', 0, 0.04, 0.142, 0, 0, 0, true);
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.cyl(0.112, 0.116, 0.42, 14), PA, { outline: true }), 0, -0.2, 0);
+        put(lg.knee, M(G.cyl(0.114, 0.112, 0.4, 14), PA, { outline: true }), 0, -0.2, 0);
+        k.box(lg.hip, 0.008, 0.38, 0.01, PA2, 0, -0.2, 0.116); k.box(lg.knee, 0.008, 0.36, 0.01, PA2, 0, -0.2, 0.114);
+      }
+    },
+  },
   demongirl: {
     spec: () => base('#f2a8bc', '#f2a8bc', '#c9a06a', { shin: '#2a2a34', skirt: { c: '#f2a8bc', r0: 0.17, r1: 0.3, h: 0.5, y: -0.24 } }),
     dress(k, p) {

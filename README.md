@@ -54,7 +54,7 @@ Mở trình duyệt: <http://localhost:3000>
 - **Sửa lỗi:** chiêu nổ quanh người / gọi sét của các nhân vật có chiêu thứ hai (Khổng lồ cuồng nộ, Nữ khổng lồ pha lê, Hoa tiêu sấm sét, Nữ y nhẫn, Kiếm sĩ đầu heo, Thiếu nữ quỷ) trước đây không gây sát thương.
 - **Phím F – Uống bia 🍺** (mọi nhân vật, hồi chiêu 20 giây): giải choáng, đóng băng, làm chậm, thiêu đốt / chảy máu và giảm tấn công; dùng được ngay cả khi đang bị choáng.
 - **Cục máu** to gấp 1,5 lần cho dễ thấy, hồi 175 máu. Không còn thông báo chữ hiện giữa màn hình trong trận. Sức boss giảm (hệ số `power` 1,5).
-- **Map 🏜️ Sa mạc – Boss 🛡️ K'Sante** (giống tướng trong Liên Minh Huyền Thoại): *Lướt khiên* (lướt tới, tạo giáp chặn 12% máu trong 4 giây), *Mở đường* (gồng 1 giây giảm 60% sát thương nhận rồi lao tới đẩy văng + choáng 1,5 giây), *Tất tay* (đổi dạng đấu sĩ → sát thủ 10 giây: sát thương gấp 3, chạy nhanh hơn, nhận thêm 20% sát thương). Hạ được rơi *Khiên Ntofo*.
+- **Map 🏜️ Sa mạc – Boss 🛡️ K'Sante** (giống tướng trong Liên Minh Huyền Thoại): *Lướt khiên* (lướt tới, tạo giáp chặn 12% máu trong 4 giây), *Mở đường* (gồng 1 giây giảm 60% sát thương nhận rồi lao tới đẩy văng + choáng 1,5 giây), *Tất tay* (đổi dạng đấu sĩ → sát thủ 10 giây: sát thương gấp 3, chạy nhanh hơn, nhận thêm 20% sát thương). *Khô máu* (máu dưới 50%: đập 2 khiên Ntofo xuống đất tạo sóng chấn bán kính 7 hất văng người chơi, đá vỡ lộ ra 2 lưỡi đao vàng – gấp đôi sát thương tới cuối trận, hào quang đỏ máu). Hạ được rơi *Khiên Ntofo*.
 - **Map 🌺 Rừng hoa – Boss 🌸 Kẻ Hủy Diệt Giấc Mơ** (cao, kính râm mắt mèo, tóc nâu dài ánh đồng, áo hở rốn + váy đỏ, cầm trường kiếm): *Nhảy chém* (nhảy tới mục tiêu chém mạnh 2 nhát, hạ được mục tiêu thì hồi chiêu ngay), *Xoay kiếm* (xoay tròn chém xung quanh 5 giây, chạy nhanh hơn, có giáp ảo 10% máu), *Tàng hình* 5 giây, *Sát kiếm* (chém hình quạt, kẻ trúng mất 10% máu tối đa mỗi giây trong 4 giây, hồi chiêu 10 giây; uống bia để giải). Map rừng nhiều cây cổ thụ, cây hoa tím/đỏ/vàng, bụi hoa, cổng hoa và cánh hoa rơi. Hạ được rơi *Kiếm Hoa Anh Đào*.
 - **Anh Hoàng** (đeo kính gọng bạc, mặc đồ thể thao Yonex, cầm vợt cầu lông): **E – Đập cầu sấm sét** nhảy lên đập quả cầu cực mạnh, nổ và choáng; **R – Ném vợt** ném vợt xoay xuyên qua nhiều kẻ địch, làm chậm.
 - **Thông tin boss:** ở tab Trận đấu (và phòng chờ) bấm **Xem thông tin** để xem mô hình 3D, chỉ số theo số người, kỹ năng và phần thưởng của từng boss.
@@ -72,6 +72,14 @@ Mở trình duyệt: <http://localhost:3000>
 - Phím **4 – Thân thể bất phàm**: dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp **5 lần** rồi mới hồi chiêu 12 giây (ô chiêu hiện số lượt còn lại).
 - Vũ khí mới (hiếm, rương vàng): **Thiên Nghịch Mâu** (xuyên khiên bất bại, giáp, màn chắn Vô Hạ Hạn), **Du Vân** (tam tiết côn quét 210°, hất văng mạnh), **Thích Hồn Đao** (bỏ qua phòng thủ và khiên đỡ).
 - Băng hải tặc được nâng cấp; Kiếm sĩ tam đao: phím 3 *Sư tử ca ca* (lướt 17 m, mọi kẻ trên đường lướt nhận sát thương lớn), phím 4 *Cửu kiếm Ashura* (dịch chuyển tới chém 5 nhát).
+
+## ♾️ Gojo Satoru – Kẻ mạnh nhất (nhóm 🌀 Chú thuật hồi chiến)
+
+- Ngoại hình lúc đã **tháo bịt mắt**: tóc trắng bồng xù (kiểu tóc mới **Tóc Gojo**), mắt xanh băng **Lục Nhãn** phát sáng có mi trắng, **cười điên dại** nhe hai hàm răng; **cởi trần 6 múi**, quần dài đen ống suông, thắt lưng khoá bạc.
+- Vào trận với **Quyền Vô Hạ Hạn** (đánh tay không: đấm nhanh, hất văng rất xa).
+- Phím **3 – Hư thức: Tử** (hồi 20 giây): gồng 1,1 giây, hai quả cầu xanh "Thương" và đỏ "Hách" hợp nhất. Sau đó bắn ra **khối cầu tím khổng lồ** bay thẳng **xuyên toàn bản đồ**: xuyên tường, vật cản và mọi kẻ địch trên đường đi. Trúng là nhận sát thương cực lớn và bị hất văng. Đường bay được báo trước bằng vạch tím.
+- Phím **4 – Vô lượng không xứ** (hồi 30 giây): bành trướng lãnh địa, vòm đen đầy sao trùm **10 m** quanh Gojo. **Mọi đối tượng** bên trong (người chơi, quái, cả boss) bị **đứng yên hoàn toàn 7 giây**. Chiêu tất trúng nên không đỡ được.
+- Nội tại **Vô Hạ Hạn**: 20% mọi đòn đánh không chạm tới được Gojo (né hoàn toàn).
 
 ## 🏆 Điện vinh danh (bảng xếp hạng diệt boss)
 
@@ -92,7 +100,7 @@ Mở trình duyệt: <http://localhost:3000>
 | 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** · Nami: **Gậy thời tiết** · Chopper: **Móng guốc** |
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** · Sakura: **Quyền phá địa** |
 | 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Inosuke: song đao răng cưa · Nezuko: **Quyền phá địa** |
-| 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** |
+| 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) |
 
 Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Beerus, Luffy, Sanji, Chopper, Sakura, Nezuko, 2 Titan) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
 
@@ -116,6 +124,7 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Bee
 | Titan Eren / Titan nữ | Titan Eren: hồi 1,5% máu mỗi giây · Titan nữ: nhận ít hơn 15% sát thương |
 | Piccolo / Krillin / Gohan / Beerus | Piccolo: hồi 1% máu mỗi giây · Krillin: đòn đấm xuyên khiên · Gohan: máu dưới 40% thì +20% sát thương · Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
+| Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
 | Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken, Siêu Vegeta và 3 dạng Gear (xem phần biến hình) |
 
 Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi, Gohan ✌️ Ma Xuyên Pháo) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.

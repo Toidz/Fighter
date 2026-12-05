@@ -37,6 +37,7 @@ const FACE_STYLE = {
   flamepillar: { eye: 'wide', brow: 'forked', mouth: 'grin', pupil: 'dot' },
   demongirl: { eye: 'round', mouth: 'neutral' },
   toji: { eye: 'sharp', brow: 'flat', mouth: 'smirk', marks: ['lipscar'], iris: 0.9 },
+  satoru: { eye: 'wide', brow: 'base', mouth: 'maniac', pupil: 'sixeyes', marks: ['lashes'], iris: 1.12 },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
@@ -81,6 +82,12 @@ function faceTexture(p) {
           g.strokeStyle = '#1a0a0a'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(cx, cy, ir * 0.58, ir * 0.66, 0, 0, 7); g.stroke();
           g.fillStyle = '#10080a'; g.beginPath(); g.arc(cx, cy, ir * 0.22, 0, 7); g.fill();
           for (let i = 0; i < 3; i++) { const a = i * 2.094 - 1.57, tx = cx + Math.cos(a) * ir * 0.58, ty = cy + Math.sin(a) * ir * 0.66; g.beginPath(); g.arc(tx, ty, ir * 0.15, 0, 7); g.fill(); stroke('#10080a', 2, [[tx, ty], [tx + Math.cos(a + 1.6) * ir * 0.3, ty + Math.sin(a + 1.6) * ir * 0.3]]); }
+        } else if (st.pupil === 'sixeyes') { // Lục Nhãn: tròng xanh băng phát sáng, đồng tử bé, vân tia và đốm sao
+          const rg = g.createRadialGradient(cx, cy, 1, cx, cy, ir * 1.1); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.25, '#c8f6ff'); rg.addColorStop(0.6, p.eye); rg.addColorStop(1, '#1a6ab8');
+          g.fillStyle = rg; g.beginPath(); g.ellipse(cx, cy, ir, ir * 1.14, 0, 0, 7); g.fill();
+          g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; g.beginPath(); g.moveTo(cx + Math.cos(a) * ir * 0.3, cy + Math.sin(a) * ir * 0.34); g.lineTo(cx + Math.cos(a) * ir * 0.9, cy + Math.sin(a) * ir); g.stroke(); }
+          g.fillStyle = '#0a2a4a'; g.beginPath(); g.ellipse(cx, cy, ir * 0.17, ir * 0.22, 0, 0, 7); g.fill();
+          g.fillStyle = '#ffffff'; for (const [dx, dy, r] of [[0.5, -0.1, 1.6], [-0.2, 0.55, 1.3], [-0.55, 0.15, 1.1]]) { g.beginPath(); g.arc(cx + dx * ir, cy + dy * ir, r, 0, 7); g.fill(); }
         } else {
           const pr = st.pupil === 'dot' ? 0.2 : 0.42;
           g.fillStyle = '#10101a'; g.beginPath(); g.ellipse(cx, cy, ir * pr, ir * (pr + 0.13), 0, 0, 7); g.fill();
@@ -94,6 +101,7 @@ function faceTexture(p) {
         g.lineTo(X(hw + 1), cy - tilt + 2); g.bezierCurveTo(X(hw * 0.4), cy - up * 0.86, X(-hw * 0.65), cy - up * 0.78, X(-hw), cy + 6); g.closePath(); g.fill();
         if (E !== 'sharp' && E !== 'narrow') { g.strokeStyle = 'rgba(120,70,75,0.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(-hw * 0.65), cy - up * 0.95); g.quadraticCurveTo(X(0), cy - up - 13, X(hw * 0.85), cy - up * 0.82); g.stroke(); }
         g.strokeStyle = 'rgba(70,40,50,0.7)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(hw * 0.85), cy + 2); g.quadraticCurveTo(X(hw * 0.35), cy + dn * 0.95, X(-hw * 0.25), cy + dn * 0.86); g.stroke();
+        if (marks.includes('lashes')) { soft(cx, cy, 34, '120,220,255', 0.28); stroke(darker(p.hairColor, 0.82), 3, [[X(hw - 2), cy - tilt - 3], [X(hw + 10), cy - tilt - 9]]); stroke(darker(p.hairColor, 0.82), 2.4, [[X(hw * 0.5), cy - up - 1], [X(hw * 0.6), cy - up - 9]]); } // mi trắng dài, mắt toả sáng
         if (leftSide && marks.includes('kakashi')) { stroke('#7a2a2a', 3.5, [[cx + 4, cy - 46], [cx + 1, cy, cx + 3, cy + 38]]); }
       }
       if (marks.includes('bags')) stroke('rgba(90,60,80,0.55)', 2.2, [[X(-hw * 0.6), cy + dn + 7], [X(0), cy + dn + 12, X(hw * 0.7), cy + dn + 5]]);
@@ -126,6 +134,20 @@ function faceTexture(p) {
       g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(103, 203); g.quadraticCurveTo(128, 211, 153, 203); g.quadraticCurveTo(128, 216, 103, 203); g.fill();
       g.fillStyle = '#e86a7a'; g.beginPath(); g.ellipse(128, 222, 13, 5, 0, 0, 7); g.fill();
       stroke('#5a1a20', 2.6, [[98, 200], [128, 209, 158, 200]]);
+    } else if (mo === 'maniac') { // cười điên dại: miệng ngoác cực rộng, khoé miệng kéo vút lên tận má, hai hàm răng nhe ra, lưỡi thè
+      const top = (x) => 196 - Math.pow((x - 128) / 48, 2) * 16 + Math.pow((x - 128) / 48, 4) * 0; // mép trên cong lên ở hai khoé
+      g.fillStyle = '#2a050c'; g.beginPath(); g.moveTo(78, 178); g.quadraticCurveTo(100, 200, 128, 201); g.quadraticCurveTo(156, 200, 178, 178); g.quadraticCurveTo(168, 246, 128, 250); g.quadraticCurveTo(88, 246, 78, 178); g.fill();
+      g.save(); g.beginPath(); g.moveTo(78, 178); g.quadraticCurveTo(100, 200, 128, 201); g.quadraticCurveTo(156, 200, 178, 178); g.quadraticCurveTo(168, 246, 128, 250); g.quadraticCurveTo(88, 246, 78, 178); g.clip();
+      g.fillStyle = '#c8404e'; g.beginPath(); g.ellipse(132, 242, 24, 11, 0.1, 0, 7); g.fill(); // lưỡi
+      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(76, 176); g.quadraticCurveTo(100, 199, 128, 200); g.quadraticCurveTo(156, 199, 180, 176); g.lineTo(180, 186); g.quadraticCurveTo(128, 222, 76, 186); g.closePath(); g.fill(); // hàm trên
+      g.beginPath(); g.moveTo(92, 236); g.quadraticCurveTo(128, 222, 164, 236); g.lineTo(164, 252); g.lineTo(92, 252); g.closePath(); g.fill(); // hàm dưới
+      g.strokeStyle = 'rgba(90,40,50,0.55)'; g.lineWidth = 1.6;
+      for (let x = 90; x <= 166; x += 11) { g.beginPath(); g.moveTo(x, 186 + Math.abs(x - 128) * -0.2); g.lineTo(x + 1, 207 - Math.abs(x - 128) * 0.35); g.stroke(); g.beginPath(); g.moveTo(x + 4, 228 + Math.abs(x - 128) * 0.1); g.lineTo(x + 4, 240); g.stroke(); }
+      for (const sx of [-1, 1]) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(128 + sx * 30, 204); g.lineTo(128 + sx * 35, 215); g.lineTo(128 + sx * 40, 203); g.fill(); } // răng nanh
+      g.restore();
+      stroke('#2a050c', 3.2, [[74, 174], [100, 201, 128, 202], [156, 201, 182, 174]]);
+      for (const sx of [-1, 1]) { stroke('#2a050c', 2.6, [[128 + sx * 54, 176], [128 + sx * 58, 170]]); stroke('rgba(140,70,60,0.6)', 2.4, [[128 + sx * 56, 186], [128 + sx * 60, 204, 128 + sx * 52, 220]]); } // khoé miệng hếch + nếp cười
+      soft(128, 160, 70, '255,120,140', 0.1);
     } else if (mo === 'smirk') { // nhếch mép
       stroke('#6a3030', 3.6, [[108, 210], [130, 212, 150, 200]]); stroke('rgba(150,80,70,0.45)', 2.5, [[146, 197], [152, 201, 150, 206]]);
     } else if (mo === 'frown') {
@@ -312,6 +334,14 @@ function buildHair(p, head) {
       for (const [x, len, rz] of [[-0.035, 0.15, 0.18], [0.03, 0.13, -0.25], [0.1, 0.12, -0.4], [-0.11, 0.13, 0.42]]) hm(G.cone(0.035, len, 5), x, 0.075 - len * 0.25, 0.272, Math.PI - 0.12, 0, rz, 1.1).scale.z = 0.5;
       for (const s of [-1, 0, 1]) hm(G.cone(0.07, 0.2, 5), s * 0.11, -0.2, -0.22, Math.PI + 0.45, 0, s * 0.25);
       for (const s of [-1, 1]) hm(G.cone(0.06, 0.19, 5), s * 0.262, -0.07, 0.07, Math.PI, 0, s * 0.12);
+      break;
+    case 'gojo': // Gojo tháo bịt mắt: tóc trắng bồng xù, chỏm dựng nhẹ ra sau, mái lởm chởm rủ xuống trán, vài lọn rơi giữa hai mắt
+      back(1.85); bangs(8, 0.24);
+      for (const [x, y, z, h, r] of [[0, 1, 0.2, 0.26, 0.11], [0.45, 0.9, 0.15, 0.22, 0.1], [-0.45, 0.9, 0.15, 0.22, 0.1], [0.25, 0.85, -0.45, 0.24, 0.11], [-0.25, 0.85, -0.45, 0.24, 0.11], [0, 0.6, -0.8, 0.22, 0.11],
+        [0.8, 0.55, -0.2, 0.18, 0.09], [-0.8, 0.55, -0.2, 0.18, 0.09], [0.55, 0.45, -0.65, 0.18, 0.09], [-0.55, 0.45, -0.65, 0.18, 0.09], [0.95, 0.25, 0.15, 0.14, 0.08], [-0.95, 0.25, 0.15, 0.14, 0.08]]) out(G.cone(r, h, 6), [x, y, z], h);
+      for (const [x, len, rz] of [[-0.02, 0.2, 0.1], [0.05, 0.17, -0.22], [0.13, 0.15, -0.45], [-0.12, 0.16, 0.4], [0.2, 0.12, -0.6], [-0.2, 0.12, 0.6]]) hm(G.cone(0.04, len, 5), x, 0.08 - len * 0.25, 0.272, Math.PI - 0.1, 0, rz, 1.1).scale.z = 0.5; // lọn mái rủ
+      for (const s of [-1, 1]) hm(G.cone(0.065, 0.2, 5), s * 0.262, -0.06, 0.06, Math.PI, 0, s * 0.15); // tóc mai
+      for (const s of [-1, 0, 1]) hm(G.cone(0.07, 0.17, 5), s * 0.12, -0.18, -0.22, Math.PI + 0.5, 0, s * 0.3); // gáy
       break;
     default: // short
       back(1.75); bangs(7, 0.21);
@@ -641,6 +671,16 @@ export function buildWeapon(key) {
       P(G.sph(0.26, 10, 8), TE, 0, 0.13, -0.02, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: TE, transparent: true, opacity: 0.1, depthWrite: false });
       break;
     }
+    case 'ntofoblade': { EDGE_FWD(); // K'Sante Khô máu: đá Ntofo vỡ lộ ra lưỡi đao vàng – tay cầm ngang kiểu tonfa, lưỡi dài viền ngọc lam, gai ngược ôm cẳng tay
+      const GO = '#e7b94b', TE = '#3ae0c0';
+      P(G.cyl(0.036, 0.036, 0.26, 8), '#3a2216', 0, 0, 0.0, Math.PI / 2); for (const z of [-0.09, 0.09]) P(G.tor(0.04, 0.012, 8), GO, 0, 0, z, 0, 0, 0, { outline: false });
+      P(G.box(0.12, 0.16, 0.1), '#2a2e36', 0, 0.06, -0.08); glow(G.box(0.06, 0.06, 0.02), TE, 0, 0.06, -0.025, 0, 0, Math.PI / 4);
+      SH(shapeGeo('ksblade', [[-0.06, 0], [-0.07, 0.6], ['q', -0.06, 0.92, 0.04, 1.08], ['q', 0.04, 0.8, 0.07, 0.55], [0.06, 0]], 0.03), GO, 0, 0.12, -0.08, { ot: 1.035 });
+      glow(G.box(0.016, 0.78, 0.034), TE, -0.04, 0.55, -0.08); glow(G.box(0.01, 0.5, 0.034), '#c8fff0', 0.035, 0.45, -0.08);
+      SH(shapeGeo('ksspike', [[-0.045, 0], [0, -0.38], [0.045, 0]], 0.026), GO, 0, -0.02, -0.08, { ot: 1.04 }); // gai ngược dọc cẳng tay
+      for (const y of [0.3, 0.55, 0.8]) P(G.sph(0.022, 8, 6), TE, 0.0, y, -0.045, 0, 0, 0, { outline: false, emissive: TE });
+      break;
+    }
     case 'emsword': { EDGE_FWD(); // Kiếm Hoa Anh Đào của Kẻ Hủy Diệt Giấc Mơ: lưỡi cong dài, cán quấn hồng, chắn kiếm hình hoa, sống lưỡi phát sáng hồng
       wrap(-0.2, 0.12, 0.026, '#ff7ab0', '#2a1420'); P(G.sph(0.04, 10, 8), GOLD, 0, -0.24);
       P(G.cyl(0.007, 0.007, 0.16, 4), '#ffd0e4', 0, -0.32, 0, 0, 0, 0.3, { outline: false }); P(G.sph(0.03, 8, 6), '#ff7ab0', 0.03, -0.4, 0, 0, 0, 0, { outline: false });
@@ -736,7 +776,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'fist': break; // tay không
   }

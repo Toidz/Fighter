@@ -174,6 +174,8 @@
                     desc: 'Bắn cầu băng nổ diện rộng, làm chậm kẻ địch 1.5 giây.', proj: { k: 'iceball', speed: 36, life: 2.5, grav: 0, r: 0.5, count: 1, spread: 0, aoe: 2.4 } },
     ntofo:        { name: 'Khiên Ntofo',     icon: '🛡️', type: 'melee', anim: 'thrust', dmg: 34, range: 2.9, arc: 120, cd: 0.6, dur: 0.5, hit: 0.5, knock: 14, wt: 1.0, color: '#3ae0c0', noLoot: 1, legend: 1,
                     desc: "Khiên đá của K'Sante: nện cực mạnh, hất văng xa." },
+    infinityhand: { name: 'Quyền Vô Hạ Hạn',   icon: '♾️', type: 'melee', anim: 'thrust', dmg: 30, range: 3.0, arc: 100, cd: 0.4, dur: 0.36, hit: 0.47, knock: 18, wt: 1.1, color: '#7ab8ff', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Nắm đấm trần bọc Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa. Gojo được trang bị sẵn khi vào trận.' },
     infinityfist: { name: 'Găng Vô Hạ Hạn',  icon: '🌀', type: 'melee', anim: 'thrust', dmg: 30, range: 3.0, arc: 100, cd: 0.4, dur: 0.36, hit: 0.47, knock: 18, wt: 1.1, color: '#7ab8ff', noLoot: 1, legend: 1,
                     desc: 'Găng chứa sức mạnh Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa, nhẹ tay nên chạy nhanh hơn.' },
     emsword:      { name: 'Kiếm Hoa Anh Đào', icon: '🌸', type: 'melee', anim: 'slash', dmg: 30, range: 3.6, arc: 150, cd: 0.5, dur: 0.42, hit: 0.45, knock: 8, wt: 1.08, color: '#ff7ab0', noLoot: 1, legend: 1,
@@ -253,6 +255,7 @@
     { id: 'thunder', series: 'slayer', name: 'Kiếm sĩ lôi', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
     { id: 'flamepillar', series: 'slayer', name: 'Viêm trụ', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
     { id: 'toji', series: 'jujutsu', name: 'Toji – Sát thủ thiên dữ', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
+    { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru – Kẻ mạnh nhất', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
 // nhóm trang phục trong menu
@@ -307,6 +310,9 @@
     flamepillar:  { name: 'Viêm hổ bộc phá',       icon: '🐯', kind: 'dash', cd: 15, c: '#ff5a10', charge: 350, len: 14, w: 2.4, dmg: 44, knock: 15, eff: { bleed: 4000 }, desc: 'Lao tới như hổ lửa, quét rộng và thiêu đốt.' },
     // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
     toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
+    // ghost: xuyên tường, vật cản, bay hết bản đồ · hitR: bán kính trúng đòn · at: ms gồng trước khi bắn
+    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 5, hitR: 2.6, shape: 'hollow', pierce: 1, ghost: 1, dmg: 130, knock: 30, pose: ['kame', 1.5],
+                    desc: 'Hợp nhất cầu xanh "Thương" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
     demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
   };
   // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
@@ -339,6 +345,9 @@
     thunder:      { name: 'Lôi thất liên',         icon: '⚡', kind: 'strikes', cd: 16, c: '#ffe84a', n: 6, range: 16, r: 2, delay: 500, dmg: 24, knock: 5, eff: { stun: 500 }, desc: 'Chớp sấm liên hoàn đánh 6 điểm quanh kẻ địch trong 16 m.' },
     flamepillar:  { name: 'Cửu thức: Luyện ngục', icon: '🔆', kind: 'nova', cd: 18, c: '#ff5a10', delay: 600, r: 7.5, dmg: 48, knock: 18, eff: { bleed: 4000 }, desc: 'Bùng nổ lửa luyện ngục bán kính 7,5 m.' },
     toji:         { name: 'Thân thể bất phàm',     icon: '💨', kind: 'blink', cd: 12, c: '#c8ffe8', charges: 5, dist: 11, desc: 'Thiên dữ chú phược: cơ thể vượt giới hạn con người – dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp được 5 lần rồi mới hồi chiêu 12 giây.' },
+    // sure: tất trúng – không đỡ được · full: boss cũng bị khoá đủ thời gian
+    satoru:       { name: 'Vô lượng không xứ',     icon: '🌌', kind: 'nova', cd: 30, c: '#bfe8ff', delay: 600, r: 10, dmg: 20, knock: 0, eff: { stun: 7000 }, mobStun: 1, sure: 1, full: 1, pose: ['kame', 1.1],
+                    desc: 'Bành trướng lãnh địa: vòm vô tận trùm 10 m quanh Gojo. MỌI đối tượng bên trong (người chơi, quái, cả boss) bị nhồi thông tin vô hạn – ĐỨNG YÊN hoàn toàn 7 giây, không né, không đỡ được.' },
     demongirl:    { name: 'Cước quỷ',              icon: '🦶', kind: 'rush', cd: 12, c: '#ff4a8a', range: 14, time: 320, mult: 4, knock: 20, desc: 'Lao tới tung cú đá quỷ: gấp 4 lần đòn vũ khí đang cầm.' },
   };
   // bán kính chiêu lưu ở K.rad (K.r của chiêu phím 3 là chiêu thứ hai – phím 4)
@@ -408,7 +417,7 @@
     orangegi: ['🐢', '🔴'], namek: ['🌀', '☄️'], catgod: ['🪐', '☠️'], monk: ['🥏', '☀️'], prince: ['💪', '🌟'], scholar: ['🔆', '✌️'],
     strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], reindeer: ['🦌', '💊'], navigator: ['🌩️', '🌪️'], cook: ['🦵', '🔥'],
     foxninja: ['🌀', '💠'], avenger: ['⚡', '🔥'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
-    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '💨'],
+    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '💨'], satoru: ['🟣', '🌌'],
   };
   // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
   SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'buff', cd: 15, c: '#ff2a2a', dur: 10, atk: 0.2, def: 0, spd: 0.2, hpCost: 0.1, aura: '#ff2a2a', label: '🔴 Kaioken',
@@ -444,7 +453,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger',
+    toji: 'tojidagger', satoru: 'infinityhand',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -482,6 +491,7 @@
     monk:         { pierce: 1, txt: 'Đòn đấm xuyên khiên đỡ' },
     scholar:      { low: 0.4, lowAtk: 0.2, txt: 'Cơn giận tiềm ẩn: máu dưới 40% thì +20% sát thương' },
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
+    satoru:       { dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
   };
   const SAIYAN = {
@@ -526,7 +536,7 @@
     { id: 'buns', name: 'Hai búi' }, { id: 'braid', name: 'Tết dài' }, { id: 'topknot', name: 'Búi samurai' }, { id: 'wolf', name: 'Wolf cut' },
     { id: 'curly', name: 'Xoăn' }, { id: 'mohawk', name: 'Mohican' }, { id: 'hime', name: 'Công chúa' }, { id: 'sidepony', name: 'Đuôi lệch' },
     { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' }, { id: 'flame', name: 'Lửa dựng' }, { id: 'ssj', name: 'Dựng cao' },
-    { id: 'curtain', name: 'Bổ mái' }, { id: 'toji', name: 'Tóc Toji' },
+    { id: 'curtain', name: 'Bổ mái' }, { id: 'toji', name: 'Tóc Toji' }, { id: 'gojo', name: 'Tóc Gojo' },
   ];
   const ACCS = [
     { id: 'none', name: 'Không' }, { id: 'glasses', name: 'Kính' }, { id: 'headband', name: 'Băng đô' },
