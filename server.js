@@ -126,8 +126,8 @@ const STAT_KEYS = Object.keys(STATS);
 const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
-// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu = tổng máu tối đa người chơi × hpMul; sát thương theo power và số người
-const BOSS = { power: 1.5, hpMul: 10, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
+// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu / tấn công / phòng thủ = tổng chỉ số người chơi × mul
+const BOSS = { power: 1.5, mul: 5, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
 // Tuyệt kỹ (ult): sát thương chuẩn = ULT.pct máu tối đa của người chơi (bỏ qua khiên đỡ, phòng thủ, giáp xe)
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
@@ -934,11 +934,14 @@ const spawnZombie = (room, owner, x, z, yaw) => spawnMinion(room, owner, 'zombie
 function spawnBoss(room, x, z, nPlayers) {
   const bt = S.BOSS_BY_MAP[room.map] || 'demon', T = BOSS_TYPES[bt];
   const t = room.goAt, n = Math.max(1, nPlayers);
-  // máu boss = tổng máu tối đa của mọi người chơi trong phòng (kể cả bot) × BOSS.hpMul
-  const hp = [...room.players.values()].reduce((s, p) => s + (p.maxHp || C.HP), 0) * BOSS.hpMul;
+  // chỉ số boss = tổng chỉ số của mọi người chơi trong phòng (kể cả bot) × BOSS.mul: máu, tấn công, phòng thủ
+  const ps = [...room.players.values()], sum = (f) => ps.reduce((s, p) => s + f(p), 0);
+  const hp = sum((p) => p.maxHp || C.HP) * BOSS.mul;
+  const atk = Math.max(C.ATK, sum((p) => S.baseAtk(p) + ((p.st && p.st.atk) || 0)) * BOSS.mul);
+  const def = sum((p) => C.DEF + ((p.st && p.st.def) || 0)) * BOSS.mul;
   const next = {}; T.skills.forEach((K, i) => { next[K.id || K.k] = t + (K.ult ? ULT.first : K.first || i * 2500); });
   const m = { id: nextPid++, mob: true, kind: 'boss', bt, name: S.BOSSES[bt].name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
-    dmgMul: Math.min(1.9, 1 + BOSS.dmgPer * (n - 1)) * BOSS.power, rad: T.rad, h: T.h, alive: true, home: { x, z }, nextAtk: t, next,
+    atk, def, dmgMul: atk / C.ATK, rad: T.rad, h: T.h, alive: true, home: { x, z }, nextAtk: t, next,
     charge: null, dive: null, busyUntil: 0, kx: 0, kz: 0, lastHitAt: 0, lastAtkAt: 0, enraged: false, aggro: 0, rangedDef: T.rangedDef || 0, spawnAt: t, dmgBy: {} };
   room.mobs.set(m.id, m);
 }
@@ -1081,6 +1084,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
     if (tg.buffUntil > now()) dmg *= 1 - tg.buff.def;
     if (tg.st && !soul) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
+    if (tg.kind === 'boss' && tg.def && !soul) dmg *= 100 / (100 + tg.def); // phòng thủ boss theo tổng phòng thủ người chơi
     if (tg.rangedDef && WEAPONS[wk] && WEAPONS[wk].type === 'ranged') dmg *= 1 - tg.rangedDef; // giáp chống đạn (Anh Thuận, thư ký)
     if (tg.veh) { const v = room.veh.get(tg.veh); if (v && VEHICLES[v.k].armor) dmg *= 1 - VEHICLES[v.k].armor; }
     if (PA && PA.lowAtk && att.hp < att.maxHp * PA.low) dmg *= 1 + PA.lowAtk; // Zoro, Gohan: máu thấp đánh mạnh hơn
