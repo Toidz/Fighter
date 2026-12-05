@@ -127,7 +127,7 @@ const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
 // ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu / tấn công / phòng thủ = tổng chỉ số người chơi trong map × hệ số tương ứng
-const BOSS = { power: 1.5, hpMul: 3, atkMul: 3, defMul: 3, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
+const BOSS = { power: 1.5, hpMul: 3, atkMul: 1.5, defMul: 1, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
 // Tuyệt kỹ (ult): sát thương chuẩn = ULT.pct máu tối đa của người chơi (bỏ qua khiên đỡ, phòng thủ, giáp xe)
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
