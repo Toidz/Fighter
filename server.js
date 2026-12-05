@@ -126,8 +126,8 @@ const STAT_KEYS = Object.keys(STATS);
 const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
-// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Sức mạnh = (hp + hpPer × số người) × power
-const BOSS = { power: 1.5, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
+// ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu = tổng máu tối đa người chơi × hpMul; sát thương theo power và số người
+const BOSS = { power: 1.5, hpMul: 10, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
 // Tuyệt kỹ (ult): sát thương chuẩn = ULT.pct máu tối đa của người chơi (bỏ qua khiên đỡ, phòng thủ, giáp xe)
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
@@ -934,7 +934,8 @@ const spawnZombie = (room, owner, x, z, yaw) => spawnMinion(room, owner, 'zombie
 function spawnBoss(room, x, z, nPlayers) {
   const bt = S.BOSS_BY_MAP[room.map] || 'demon', T = BOSS_TYPES[bt];
   const t = room.goAt, n = Math.max(1, nPlayers);
-  const hp = (T.hp + BOSS.hpPer * n) * BOSS.power * C.DMGX;
+  // máu boss = tổng máu tối đa của mọi người chơi trong phòng (kể cả bot) × BOSS.hpMul
+  const hp = [...room.players.values()].reduce((s, p) => s + (p.maxHp || C.HP), 0) * BOSS.hpMul;
   const next = {}; T.skills.forEach((K, i) => { next[K.id || K.k] = t + (K.ult ? ULT.first : K.first || i * 2500); });
   const m = { id: nextPid++, mob: true, kind: 'boss', bt, name: S.BOSSES[bt].name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
     dmgMul: Math.min(1.9, 1 + BOSS.dmgPer * (n - 1)) * BOSS.power, rad: T.rad, h: T.h, alive: true, home: { x, z }, nextAtk: t, next,

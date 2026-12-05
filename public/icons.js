@@ -44,7 +44,7 @@ function render(key) {
 export function weaponIcon(key) {
   const w = S.WEAPONS[key];
   if (!w) return '';
-  if (key === 'fist') return w.icon;
+  if (key === 'fist' || w.glove) return w.icon; // tay không: dùng emoji
   if (!cache.has(key)) { try { cache.set(key, render(key)); } catch (e) { console.warn(e); cache.set(key, ''); } }
   const url = cache.get(key);
   return url ? `<img class="wic" src="${url}" alt="">` : w.icon;

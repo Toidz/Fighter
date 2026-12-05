@@ -142,13 +142,13 @@
     odmblades:   { name: 'Song kiếm cơ động',  icon: '🗡️', type: 'melee', anim: 'slash',  dmg: 15, range: 2.8, arc: 140, cd: 0.32, dur: 0.32, hit: 0.45, knock: 3,  wt: 1.08, color: '#cfe4ff', noLoot: 1, sig: 1, desc: 'Lưỡi kiếm mảnh của thiết bị cơ động lập thể: chém liên hồi.' },
     ninjakunai:  { name: 'Kunai nhẫn giả',     icon: '🍥', type: 'melee', anim: 'thrust', dmg: 17, range: 2.3, arc: 80,  cd: 0.3,  dur: 0.3,  hit: 0.45, knock: 3,  wt: 1.1,  color: '#e0e0ff', noLoot: 1, sig: 1, desc: 'Kunai cầm tay: đâm cực nhanh, nhẹ người chạy nhanh hơn.' },
     climatact:   { name: 'Gậy thời tiết',      icon: '🌩️', type: 'melee', anim: 'sweep',  dmg: 20, range: 3.6, arc: 170, cd: 0.6,  dur: 0.55, hit: 0.5,  knock: 6,  wt: 1.04, color: '#5ac8ff', noLoot: 1, sig: 1, desc: 'Gậy ba khúc xanh trắng của hoa tiêu: quét rộng, tầm xa.' },
-    kigauntlet:  { name: 'Găng khí công',      icon: '🥋', type: 'melee', anim: 'thrust', dmg: 20, range: 2.4, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 7,  wt: 1.07, color: '#5ad8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Găng tay võ sĩ tụ khí: đấm nhanh, hất văng.' },
-    saiyanglove: { name: 'Găng Saiyan',        icon: '🧤', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ffe96a', noLoot: 1, sig: 1, glove: 1, desc: 'Găng trắng của chiến binh Saiyan: đấm nặng tay.' },
+    kigauntlet:  { name: 'Quyền khí công',     icon: '🥋', type: 'melee', anim: 'thrust', dmg: 20, range: 2.4, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 7,  wt: 1.07, color: '#5ad8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm tay không tụ khí: đấm nhanh, hất văng.' },
+    saiyanglove: { name: 'Quyền Saiyan',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ffe96a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm của chiến binh Saiyan: đấm nặng tay.' },
     hakifist:    { name: 'Nắm đấm Haki',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 21, range: 2.6, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 9,  wt: 1.06, color: '#ff5a4a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm phủ Haki vũ trang đen bóng, tay cao su vươn xa hơn.' },
     blackleg:    { name: 'Hắc cước',           icon: '🦵', type: 'melee', anim: 'thrust', dmg: 22, range: 2.5, arc: 90,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ff7a1a', noLoot: 1, sig: 1, glove: 1, desc: 'Cước pháp của đầu bếp: đòn nhanh, rực lửa.' },
     titanfist:   { name: 'Quyền khổng lồ',     icon: '🤜', type: 'melee', anim: 'smash',  dmg: 32, range: 2.7, arc: 120, cd: 0.85, dur: 0.8,  hit: 0.58, knock: 12, wt: 0.95, color: '#ffb060', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm của Titan: chậm nhưng cực nặng.' },
     crystalfist: { name: 'Quyền pha lê',       icon: '💎', type: 'melee', anim: 'thrust', dmg: 23, range: 2.5, arc: 80,  cd: 0.42, dur: 0.4,  hit: 0.46, knock: 9,  wt: 1.03, color: '#a8f0ff', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm bọc pha lê cứng: đấm chắc, hất văng.' },
-    medicglove:  { name: 'Găng quyền phá địa', icon: '🌸', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.38, hit: 0.46, knock: 10, wt: 1.05, color: '#ff8aa8', noLoot: 1, sig: 1, glove: 1, desc: 'Găng đen tụ chakra: một cú đấm đủ vỡ đá.' },
+    medicglove:  { name: 'Quyền phá địa',      icon: '🌸', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.38, hit: 0.46, knock: 10, wt: 1.05, color: '#ff8aa8', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm tụ chakra: một cú đấm đủ vỡ đá.' },
     hoofglove:   { name: 'Móng guốc',          icon: '🦌', type: 'melee', anim: 'thrust', dmg: 20, range: 2.3, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 8,  wt: 1.06, color: '#ee8aa0', noLoot: 1, sig: 1, glove: 1, desc: 'Móng guốc cứng của tuần lộc: đấm nhanh.' },
     // vũ khí của Toji: dao găm trang bị sẵn khi vào trận (không có trong rương) + 3 vũ khí hiếm trong rương vàng
     tojidagger: { name: 'Đao xích Thiên Nghịch', icon: '⛓️', type: 'melee', anim: 'slash', dmg: 34, range: 3.1, arc: 130, cd: 0.42, dur: 0.4, hit: 0.46, knock: 6, wt: 1.1, color: '#a040ff', noLoot: 1, sig: 1, heavy: 1,
@@ -447,7 +447,7 @@
     toji: 'tojidagger',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
-  const SIG_STATS = { hp: 2000, atk: 100 };
+  const SIG_STATS = { hp: 10000, atk: 70 };
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
   const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
   const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);

@@ -726,32 +726,8 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': {
-      // găng ôm nắm tay: [màu găng, màu cổ găng, phát sáng, màu khớp, màu hào quang]
-      const K = {
-        kigauntlet:  ['#2a3a8a', '#ff8a1a', '#0a1240', '#ffd24a', '#5ad8ff'],
-        saiyanglove: ['#f4f4f0', '#e8e8e0', '#30302a', '#d8d8d0', '#ffe96a'],
-        hakifist:    ['#121216', '#c8201a', '#200a2a', '#3a3a46', '#ff3a3a'],
-        blackleg:    ['#1a1a1e', '#2a2a30', '#300a00', '#3a3a40', '#ff7a1a'],
-        titanfist:   ['#d89a78', '#b87a5a', '#3a1a10', '#f0c0a0', '#ffb060'],
-        crystalfist: ['#c8f4ff', '#e0d8c8', '#2a6a8a', '#ffffff', '#a8f0ff'],
-        medicglove:  ['#1a1a22', '#ff8aa8', '#1a0a14', '#3a3a46', '#ff8aa8'],
-        hoofglove:   ['#5a3a20', '#ee8aa0', '#1a0a00', '#3a2414', '#ee8aa0'],
-      }[key];
-      const big = key === 'titanfist' ? 1.35 : 1;
-      P(G.sph(0.088 * big, 12, 10), K[0], 0, 0.02, 0, 0, 0, 0, { emissive: K[2] }).scale.set(1, 1.1, 1.2);
-      P(G.cyl(0.072 * big, 0.082 * big, 0.17, 12), K[1], 0, -0.1);
-      if (key === 'hoofglove') { P(G.box(0.12, 0.05, 0.08), K[3], 0, 0.1, 0.05); P(G.box(0.012, 0.055, 0.085), '#1a0a00', 0, 0.1, 0.05, 0, 0, 0, { outline: false }); }
-      else for (const x of [-0.045, -0.015, 0.015, 0.045]) P(G.box(0.024 * big, 0.03, 0.05), K[3], x * big, 0.06, 0.07 * big, 0, 0, 0, { outline: false });
-      if (key === 'kigauntlet') { P(G.tor(0.078, 0.014, 12), '#ff8a1a', 0, -0.03, 0, Math.PI / 2, 0, 0, { outline: false }); glow(G.sph(0.03, 8, 6), K[4], 0, 0.0, 0.1); }
-      if (key === 'saiyanglove') { P(G.cyl(0.09, 0.08, 0.05, 12), '#ffffff', 0, -0.17); glow(G.tor(0.1, 0.01, 16), K[4], 0, 0.02, 0, Math.PI / 2); }
-      if (key === 'hakifist') { glow(G.tor(0.105, 0.008, 16), K[4], 0, 0.02, 0, Math.PI / 2); for (let i = 0; i < 3; i++) glow(G.box(0.008, 0.06, 0.008), '#ff3a3a', -0.06 + i * 0.06, 0.12, 0.05, 0, 0, (i - 1) * 0.6); }
-      if (key === 'blackleg') for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; glow(G.cone(0.025, 0.09, 5), i % 2 ? '#ffb02a' : '#ff5a10', Math.sin(a) * 0.08, 0.1, Math.cos(a) * 0.08, 0, 0, 0); }
-      if (key === 'titanfist') { P(G.box(0.05, 0.02, 0.18), '#8a5a40', 0.05, 0.1, 0, 0, 0, 0.3, { outline: false }); glow(G.sph(0.03, 8, 6), '#ffd0a0', 0, -0.02, 0.12); }
-      if (key === 'crystalfist') for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; P(octa(0.04), '#a8f0ff', Math.sin(a) * 0.09, 0.03 + (i % 2) * 0.05, Math.cos(a) * 0.09, 0.4, a, 0, { outline: false, emissive: '#2a8aa8' }); }
-      if (key === 'medicglove') { P(G.cyl(0.085, 0.085, 0.04, 12), '#ff8aa8', 0, -0.17); glow(G.sph(0.028, 8, 6), '#7affb0', 0, 0.0, 0.1); }
-      break;
-    }
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove':
+      break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'fist': break; // tay không
   }
   const w = new THREE.Group();

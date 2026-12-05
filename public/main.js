@@ -2027,11 +2027,11 @@ function updateGame(dt) {
     const big = on ? bk.scale || 1 : 1;
     // Kaioken: hào quang đỏ hình ngọn lửa bùng cháy quanh người
     const aura = on && bk.aura && f.group.visible;
-    if (aura && !f.aura) {
-      f.aura = new THREE.Group(); f.group.add(f.aura);
-      for (const [w, h, o] of [[1, 1, 0.22], [0.78, 0.88, 0.34]]) { const pts = [[0.28, 0], [0.62, 0.35], [0.74, 0.95], [0.6, 1.6], [0.36, 2.15], [0.12, 2.55], [0, 2.75]].map(([x, y]) => new THREE.Vector2(x * w, y * h)); const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 18), new THREE.MeshBasicMaterial({ color: bk.aura, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.position.y = -0.05; f.aura.add(m); }
+    if (aura && !f.kaio) {
+      f.kaio = new THREE.Group(); f.group.add(f.kaio);
+      for (const [w, h, o] of [[1, 1, 0.22], [0.78, 0.88, 0.34]]) { const pts = [[0.28, 0], [0.62, 0.35], [0.74, 0.95], [0.6, 1.6], [0.36, 2.15], [0.12, 2.55], [0, 2.75]].map(([x, y]) => new THREE.Vector2(x * w, y * h)); const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 18), new THREE.MeshBasicMaterial({ color: bk.aura, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.position.y = -0.05; f.kaio.add(m); }
     }
-    if (f.aura) { f.aura.visible = !!aura; if (aura) { f.aura.rotation.y += dt * 5; const k = 1 + Math.sin(g.t * 22) * 0.06; f.aura.scale.set(k, 1 + Math.sin(g.t * 17) * 0.08, k); f.aura.children.forEach((c, i) => { c.material.opacity = (i ? 0.34 : 0.22) + Math.sin(g.t * 30 + i) * 0.08; }); } }
+    if (f.kaio) { f.kaio.visible = !!aura; if (aura) { f.kaio.rotation.y += dt * 5; const k = 1 + Math.sin(g.t * 22) * 0.06; f.kaio.scale.set(k, 1 + Math.sin(g.t * 17) * 0.08, k); f.kaio.children.forEach((c, i) => { c.material.opacity = (i ? 0.34 : 0.22) + Math.sin(g.t * 30 + i) * 0.08; }); } }
     if (aura && Math.random() < dt * 30) burst(p.x + (Math.random() - 0.5) * 0.8, p.y + 0.2 + Math.random() * 2, p.z + (Math.random() - 0.5) * 0.8, Math.random() < 0.3 ? '#ffd0c0' : bk.aura, 1, 1.4, 0.45, 0.12, -6);
     f.buffS = (f.buffS || 1) + (big - (f.buffS || 1)) * Math.min(1, dt * 7);
     // to + vạm vỡ: chiêu cường hoá (bulk) và dạng biến hình (Gear 4, Ultra Ego…)
@@ -2199,6 +2199,8 @@ function updateHud() {
   $('hpfill').style.width = Math.max(0, (me.hp / mh) * 100) + '%'; $('hptxt').textContent = Math.max(0, Math.round(me.hp)) + ' / ' + mh;
   const st = me.st || { hp: 0, atk: 0, spd: 0, def: 0 };
   for (const k in ST) { const el = $('st-' + k); if (el) el.lastChild.textContent = ST[k].fmt(st[k] || 0); }
+  // máu / tấn công theo chỉ số gốc thật của nhân vật (nhân vật nguyên tác cao hơn) – khớp với thanh máu
+  $('st-hp').lastChild.textContent = mh; $('st-atk').lastChild.textContent = S.baseAtk(me) + (st.atk || 0);
   $('shfill').style.width = Math.max(0, (me.sh / C.SHIELD) * 100) + '%'; $('shfill').classList.toggle('broken', L.broken);
   [0, 1].forEach((i) => {
     const w = W[me.profile.weapons[i]], el = $('sl' + i);
