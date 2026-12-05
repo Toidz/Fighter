@@ -26,7 +26,7 @@ function render(key) {
     holder.rotation.set(0.15, -0.3, 0.4);
   } else { // vũ khí dài: đặt chéo
     if (key === 'bow' || key === 'firestaff' || key === 'icestaff') inner.rotation.y = Math.PI / 2;
-    holder.rotation.z = key === 'goldgauntlet' || key === 'infinityfist' ? 0 : -Math.PI / 4;
+    holder.rotation.z = key === 'goldgauntlet' || key === 'infinityfist' || (S.WEAPONS[key] && S.WEAPONS[key].glove) ? 0 : -Math.PI / 4;
   }
   scene.add(holder);
   holder.updateMatrixWorld(true);

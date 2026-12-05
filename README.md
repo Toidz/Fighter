@@ -44,7 +44,11 @@ Mở trình duyệt: <http://localhost:3000>
 - **Chiêu nhân vật – phím 3 và 4:** Anh em và cả 25 bộ cosplay anime đều có 2 chiêu (trang phục thường không có). Các chiêu này mạnh hơn 30% so với trước; kỹ năng thần thoại nhặt trên map (C / V) cũng mạnh hơn: Cầu lửa 55, Kamehameha 75, xác sống đánh 14.
 - **Map 🌀 Chú thuật hồi chiến – Boss Gojo Satoru** (trường cao chuyên lúc hoàng hôn: chùa mái cong, 4 cổng torii, đèn lồng đá, rừng tre, anh đào, cọc bùa chú): *Vô Hạ Hạn* (màn chắn 5 giây giảm 85% sát thương nhận, đẩy văng kẻ đứng sát), *Thương* (quả cầu xanh hút mọi người trong 7 m vào giữa rồi nổ), *Hách* (quả cầu đỏ nổ hất văng cực xa), *Hư Thức: Tử* (khối cầu tím quét thẳng 44 m xuyên vật cản); tuyệt kỹ *Vô Lượng Không Xứ* (vòm đen 15 m: mất 40% máu tối đa + choáng 3 giây, chạy ra khỏi vòng để né). **Bị hạ lần đầu Gojo hồi sinh với 50% máu** rồi khoá 1 người chơi bất kỳ và bắn Hư Thức: Tử – trúng mất 70% máu tối đa. Hạ hẳn được rơi *Găng Vô Hạ Hạn*.
 - **Rương chỉ số** (xanh tím) trên mọi map nhiều gấp 1,5 (16 → 24). **Tốc chạy từ chỉ số tối đa +50%** (tính cả rương lẫn biến hình Saiyan); đủ +50% thì rương chỉ số không ra tốc chạy nữa.
-- **Biến hình Saiyan – phím T (kỹ năng ẩn)** cho 🥋 Võ sĩ cam và 👑 Hoàng tử Saiyan: gồng hét 1 giây rồi lên dạng mới – Siêu Saiyan 2 → Siêu Saiyan 3 (tóc dài) → Siêu Saiyan God (tóc đỏ) → Siêu Saiyan Blue (tóc xanh). Mỗi dạng **+10% máu tối đa, tấn công, phòng thủ và tốc chạy** (cộng dồn, dạng Blue +40%), có hào quang và tia điện quanh người. Bấm T ở dạng Blue để trở về thường; chết thì mất biến hình. Hồi 2,5 giây giữa 2 lần biến. Trên điện thoại có ô T.
+- **Biến hình – phím T (kỹ năng ẩn)**: gồng hét 1 giây rồi lên dạng mới, mỗi dạng **+10% máu tối đa, tấn công, phòng thủ và tốc chạy** (cộng dồn), có hào quang quanh người, tóc đổi theo nguyên tác:
+  - 🥋 Goku: Siêu Saiyan 2 (tóc dựng, 1 lọn mái) → Siêu Saiyan 3 (bờm dài, không lông mày) → God (tóc đỏ) → Blue (tóc xanh).
+  - 👑 Vegeta: Siêu Saiyan 2 (lửa vàng dựng cao) → God (đỏ) → Blue (xanh) → Bản ngã tối thượng (tím, vạm vỡ hơn).
+  - 👒 Luffy: Gear 2 (bốc hơi nước hồng) → Gear 4 Boundman (to, cơ bắp, hơi nước cam) → Gear 5 Nika (tóc trắng bồng như mây).
+  Bấm T ở dạng cuối để trở về thường; chết thì mất biến hình. Hồi 2,5 giây giữa 2 lần biến. Trên điện thoại có ô T.
 - **Nhân vật mới 👑 Hoàng tử Saiyan** (bộ bó xanh, giáp trắng quai vàng, tóc dựng như lửa): 3 – *Pháo Galick* (chưởng tím 38 m), 4 – *Final Flash* (gồng 1,3 giây, chưởng vàng khổng lồ 50 m).
 - **Nâng cấp chiêu thức theo nguyên tác:** mọi chiêu nhân vật mạnh thêm (hệ số sát thương 1,3 → 1,5) và nhiều chiêu được chỉnh cho giống bản gốc (Gatling 8 đấm, Chidori choáng lâu hơn, Rasen shuriken nổ 6 m, Hắc hoả thiêu 9 giây, Luyện ngục 9 m…). Chưởng của nhóm 🐉 Võ sĩ khí công to, dài và hất văng mạnh hơn hẳn, có vòng xoắn, rãnh cháy và nổ lớn cuối luồng chưởng; Kamehameha ở rương đỏ cũng mạnh hơn (95 sát thương, 38 m).
 - **Sửa lỗi:** chiêu nổ quanh người / gọi sét của các nhân vật có chiêu thứ hai (Khổng lồ cuồng nộ, Nữ khổng lồ pha lê, Hoa tiêu sấm sét, Nữ y nhẫn, Kiếm sĩ đầu heo, Thiếu nữ quỷ) trước đây không gây sát thương.
@@ -63,7 +67,8 @@ Mở trình duyệt: <http://localhost:3000>
 ## 🐍 Toji – Sát thủ thiên dữ (nhóm 🌀 Chú thuật hồi chiến)
 
 - Dáng cơ bắp, áo thun đen bó sát, quần dài ống rộng, chú linh "con sâu" quấn quanh người, sẹo khoé miệng. Kiểu tóc mới: **Tóc Toji** và **Bổ mái** (chọn được cho mọi nhân vật).
-- Phím **3 – Ám sát sau lưng** (hồi 10 giây): dịch chuyển ra ngay sau lưng mục tiêu trong 22 m, chém gấp 7 lần đòn vũ khí đang cầm (tối thiểu 60) và **câm lặng 5 giây** – không dùng được chiêu nhân vật, kỹ năng thần thoại, biến hình (boss: 2,5 giây, không ra chiêu).
+- Vào trận được **trang bị sẵn Dao găm chú cụ** (đâm nhanh, sát thương lớn, nhẹ tay).
+- Phím **3 – Ám sát sau lưng** (hồi 10 giây): dịch chuyển ra ngay sau lưng mục tiêu trong 22 m, chém gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60); mục tiêu bị **câm lặng + đứng im 5 giây** (không di chuyển, không dùng chiêu; boss 2,5 giây), Toji **miễn nhiễm mọi sát thương 3 giây**.
 - Phím **4 – Thân thể bất phàm**: dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp **5 lần** rồi mới hồi chiêu 12 giây (ô chiêu hiện số lượt còn lại).
 - Vũ khí mới (hiếm, rương vàng): **Thiên Nghịch Mâu** (xuyên khiên bất bại, giáp, màn chắn Vô Hạ Hạn), **Du Vân** (tam tiết côn quét 210°, hất văng mạnh), **Thích Hồn Đao** (bỏ qua phòng thủ và khiên đỡ).
 - Băng hải tặc được nâng cấp; Kiếm sĩ tam đao: phím 3 *Sư tử ca ca* (lướt 17 m, mọi kẻ trên đường lướt nhận sát thương lớn), phím 4 *Cửu kiếm Ashura* (dịch chuyển tới chém 5 nhát).
@@ -77,6 +82,39 @@ Mở trình duyệt: <http://localhost:3000>
 - Dữ liệu lưu ở `data/hall.json` (đổi bằng biến môi trường `HALL_FILE`). Lưu ý: gói Render miễn phí không có ổ đĩa lưu lâu dài, bảng sẽ trống lại sau mỗi lần deploy/khởi động lại – muốn giữ thì gắn Persistent Disk và trỏ `HALL_FILE` vào đó.
 
 ## Trang phục cosplay và chiêu đặc biệt
+
+**🎒 Vũ khí đặc trưng:** mỗi nhân vật nguyên tác vào trận đã cầm sẵn vũ khí của mình ở ô 1. Họ **không nhặt được vũ khí, không mở được rương vũ khí**, vũ khí đặc trưng không rơi ra khi chết; bù lại được **+20% máu tối đa** (600 thay vì 500) và **+15% sát thương** (chỉnh ở `SIG_BONUS` trong `public/shared.js`). Rương chỉ số / kỹ năng / hộp đạn vẫn dùng bình thường:
+
+| Nhóm | Vũ khí |
+|---|---|
+| 🗼 Diệt khổng lồ | Eren, Mikasa, Levi: **Song kiếm cơ động** · Titan Eren: **Quyền khổng lồ** · Titan nữ: **Quyền pha lê** |
+| 🐉 Bảy viên ngọc | Goku, Piccolo, Krillin, Gohan: **Găng khí công** · Vegeta, Beerus: **Găng Saiyan** |
+| 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** · Nami: **Gậy thời tiết** · Chopper: **Móng guốc** |
+| 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** · Sakura: **Găng quyền phá địa** |
+| 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Inosuke: song đao răng cưa · Nezuko: **Găng quyền phá địa** |
+| 🌀 Chú thuật | Toji: **Dao găm chú cụ** |
+
+**🌟 Sức mạnh nội tại** (hiệu ứng khi đánh chỉ kích hoạt bằng vũ khí đặc trưng; chữ hiện trên đầu khi kích hoạt; chỉnh ở bảng `PASSIVE` trong `public/shared.js`):
+
+| Nhân vật | Nội tại |
+|---|---|
+| Tanjiro | Đòn chém thứ 3 liên tiếp (trong 2 giây) thành **Hinokami**, gây bỏng 3 giây; +30% sát thương lên quái/boss |
+| Zenitsu | 20% mỗi đòn gây choáng 0,5 giây |
+| Rengoku | Mọi nhát chém gây bỏng 3 giây |
+| Inosuke | Song đao gây chảy máu 3 giây |
+| Nezuko | Hồi 1% máu tối đa mỗi giây |
+| Zoro | Máu dưới 50% thì +20% sát thương |
+| Sanji / Nami / Chopper | Sanji: +10% tốc chạy, đòn gây bỏng 2,5 giây · Nami: 20% gọi sét choáng 0,45 giây · Chopper: mỗi đòn trúng hồi 3% máu |
+| Naruto | Cửu Vĩ: máu dưới 30% thì hồi 2% máu mỗi giây |
+| Sasuke / Itachi / Kakashi | Sasuke: làm chậm 1,5 giây · Itachi: đánh dấu 4 giây, mục tiêu nhận thêm 15% sát thương từ mọi nguồn · Kakashi: 15% né hoàn toàn mọi đòn |
+| Sakura | Hất văng gấp đôi, hồi 1% máu mỗi giây |
+| Eren / Mikasa / Levi | Lướt hồi nhanh hơn 40%; Levi thêm 15% chí mạng (x1,8) |
+| Titan Eren / Titan nữ | Titan Eren: hồi 1,5% máu mỗi giây · Titan nữ: nhận ít hơn 15% sát thương |
+| Piccolo / Krillin / Gohan / Beerus | Piccolo: hồi 1% máu mỗi giây · Krillin: đòn đấm xuyên khiên · Gohan: máu dưới 40% thì +20% sát thương · Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
+| Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
+| Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken, Siêu Vegeta và 3 dạng Gear (xem phần biến hình) |
+
+Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi, Gohan ✌️ Ma Xuyên Pháo) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.
 
 **🗼 Trinh sát diệt khổng lồ**
 
@@ -92,11 +130,11 @@ Mở trình duyệt: <http://localhost:3000>
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🥋 Võ sĩ cam | 3: Kamehameha / 4: Quả cầu nguyên khí | Ka… me… ha… me… HA! Gồng khí rồi phóng luồng chưởng xanh khổng lồ dài 40 m, hất văng cực mạnh. / Gom năng lượng vạn vật thành quả cầu nguyên khí khổng lồ, nổ cực rộng 9 m. | 14s / 22s |
+| 🥋 Võ sĩ cam | 3: Kamehameha / 4: Kaioken | Ka… me… ha… me… HA! Gồng khí rồi phóng luồng chưởng xanh khổng lồ dài 40 m, hất văng cực mạnh. / Đốt 10% máu tối đa, bùng hào quang đỏ 10 giây: +20% tấn công, +20% tốc chạy. | 14s / 15s |
 | 🟢 Chiến binh da xanh | 3: Tia khoan xoắn ốc / 4: Lưới đạn địa ngục | Gồng lâu, tia khoan xoắn ốc cực xa 55 m, xuyên mọi kẻ địch, sát thương rất lớn. / Bắn loạt đạn khí vây quanh, nổ cùng lúc tại 8 điểm trong 20 m. | 15s / 16s |
 | 🐈 Thần mèo huỷ diệt | 3: Cầu huỷ diệt / 4: Huỷ diệt | Ném quả cầu huỷ diệt khổng lồ bay chậm, nổ rộng 6,5 m. / Chỉ tay huỷ diệt: tia mảnh 24 m, làm đối thủ yếu đi 6 giây. | 18s / 18s |
 | 🟠 Tiểu võ tăng | 3: Đĩa khí cắt / 4: Thái dương quyền | Đĩa khí sắc lẹm cỡ lớn xuyên qua mọi kẻ địch, gây chảy máu. / Loé sáng chói mắt: kẻ địch trong 11 m bị choáng 2 giây. | 10s / 16s |
-| 👑 Hoàng tử Saiyan | 3: Pháo Galick / 4: Final Flash | Gồng khí tím rồi bắn Pháo Galick: luồng chưởng dài 38 m, hất văng cực mạnh. / Dang hai tay gồng 1,3 giây rồi phóng luồng chưởng vàng khổng lồ dài 50 m, rộng gần 7 m – chiêu mạnh nhất của Hoàng tử. | 13s / 24s |
+| 👑 Hoàng tử Saiyan | 3: Siêu Vegeta / 4: Final Flash | Cường hoá 12 giây: người to và cơ bắp hơn, +10% tấn công, phòng thủ, tốc chạy, hồi 10% máu. / Dang hai tay gồng 1,3 giây rồi phóng luồng chưởng vàng khổng lồ dài 50 m, rộng gần 7 m – chiêu mạnh nhất của Hoàng tử. | 18s / 24s |
 | 📘 Võ sinh áo tím | 3: Chưởng hai tay bùng nổ / 4: Ma Xuyên Pháo | Gồng 1 giây, phóng luồng chưởng siêu rộng dài 36 m. / Hai tay đưa lên trán phóng luồng khí vàng Masenko dài 34 m. | 17s / 12s |
 
 **🏴‍☠️ Băng hải tặc**
@@ -104,7 +142,7 @@ Mở trình duyệt: <http://localhost:3000>
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
 | 👒 Hải tặc mũ rơm | 3: Đấm cao su liên hoàn / 4: Bazooka cao su | Gatling: cánh tay co giãn đấm 8 phát liên tiếp, tầm 8 m. / Hai tay co giãn đẩy mạnh, hất văng kẻ địch cực xa. | 11s / 13s |
-| ⚔️ Kiếm sĩ tam đao | 3: Tam kiếm cuồng phong / 4: Tam thiên thế giới | Phóng 3 luồng kiếm khí lớn xuyên qua kẻ địch. / Xoay ba thanh kiếm rồi lướt 16 m, chém chảy máu. | 12s / 15s |
+| ⚔️ Kiếm sĩ tam đao | 3: Sư tử ca ca / 4: Cửu kiếm Ashura | Lướt 17 m, mọi kẻ trên đường nhận sát thương lớn và chảy máu. / Dịch chuyển tới mục tiêu trong 18 m và chém liền 5 nhát. | 10s / 14s |
 | 🦌 Bác sĩ tuần lộc | 3: Quái thú hoá / 4: Thuốc Rumble | Biến thành quái thú 9 giây: trâu hơn, đánh mạnh +70%, hồi 300 máu. / Nuốt viên Rumble: hồi 275 máu và húc văng kẻ ở gần. | 22s / 18s |
 | 🌩️ Hoa tiêu sấm sét | 3: Sấm sét giáng trời / 4: Lốc xoáy thời tiết | Gọi sét đánh tối đa 6 kẻ địch trong 22 m, làm choáng. / Gậy thời tiết tạo lốc xoáy quanh mình 8,5 m, làm chậm. | 14s / 15s |
 | 🔥 Đầu bếp cước lửa | 3: Cước hoả diệm / 4: Cước xoáy quỷ lửa | Cú đá rực lửa lao 10 m, hất văng và gây bỏng. / Chân rực lửa xoáy 4 vòng quanh người, gây bỏng. | 11s / 14s |
@@ -156,7 +194,7 @@ Mở trình duyệt: <http://localhost:3000>
 | E | Mở rương vũ khí / nhặt vũ khí dưới đất / lên – xuống phương tiện |
 | C / V | Dùng kỹ năng thần thoại ô 1 / ô 2 |
 | F | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
-| T | (ẩn) Biến hình Saiyan – chỉ Võ sĩ cam và Hoàng tử Saiyan |
+| T | (ẩn) Biến hình – Goku, Vegeta (Saiyan) và Luffy (Gear) |
 | Esc | Tạm dừng |
 
 **Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.

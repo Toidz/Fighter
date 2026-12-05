@@ -173,12 +173,31 @@ function buildHair(p, head) {
     return m;
   };
   switch (p.hair) {
-    case 'flame': // dựng ngược như ngọn lửa, chóp tóc nhọn trên trán (Hoàng tử Saiyan)
+    case 'flame': case 'flame2': { // Vegeta: chân tóc chữ M (chỏm nhọn giữa trán, hói hai bên thái dương), tóc dựng đứng thành một khối lửa cao
+      const k = p.hair === 'flame2' ? 1.22 : 1; // SSJ2 / Ultra Ego: dựng cao và nhọn hơn
       back(1.45);
-      hm(G.cone(0.09, 0.16, 5), 0, 0.2, 0.235, Math.PI + 0.55, 0, 0).scale.z = 0.5;
-      for (const [x, z, h] of [[0, 0.05, 0.62], [0.22, 0.05, 0.5], [-0.22, 0.05, 0.5], [0.12, -0.25, 0.56], [-0.12, -0.25, 0.56], [0.36, -0.15, 0.4], [-0.36, -0.15, 0.4], [0, -0.45, 0.48], [0.3, 0.25, 0.36], [-0.3, 0.25, 0.36]])
-        out(G.cone(0.115, h, 6), [x, 1, z], h);
-      for (const s of [-1, 1]) hm(G.cone(0.06, 0.16, 5), s * 0.26, 0.04, 0.12, 0, 0, s * 2.6);
+      hm(G.cone(0.085, 0.19, 5), 0, 0.19, 0.24, Math.PI + 0.5, 0, 0).scale.z = 0.5; // chỏm nhọn giữa trán
+      for (const [x, z, h, r] of [[0, 0.05, 0.72, 0.14], [0.22, 0.15, 0.6, 0.12], [-0.22, 0.15, 0.6, 0.12], [0.45, 0, 0.54, 0.12], [-0.45, 0, 0.54, 0.12], [0.16, -0.32, 0.66, 0.13], [-0.16, -0.32, 0.66, 0.13],
+        [0.6, -0.3, 0.46, 0.11], [-0.6, -0.3, 0.46, 0.11], [0, -0.6, 0.56, 0.13], [0.36, -0.65, 0.46, 0.11], [-0.36, -0.65, 0.46, 0.11], [0, 0.4, 0.5, 0.11], [0.75, 0.1, 0.36, 0.1], [-0.75, 0.1, 0.36, 0.1]])
+        out(G.cone(r, h * k, 6), [x, 1, z], h * k);
+      if (k > 1) for (const [x, z] of [[0.3, 0.2], [-0.3, 0.2], [0.5, -0.5], [-0.5, -0.5]]) out(G.cone(0.08, 0.36, 6), [x, 1, z], 0.36);
+      for (const s of [-1, 1]) hm(G.cone(0.06, 0.16, 5), s * 0.27, 0.02, 0.1, 0, 0, s * 2.6); // tóc mai
+      break;
+    }
+    case 'ssj2': // Goku SSJ2: tóc dựng thẳng đứng, cứng và nhọn hơn, chỉ còn đúng 1 lọn mái rủ xuống trán
+      back(1.55);
+      [[0, 1, 0.1, 0.6], [0.4, 1, 0.1, 0.52], [-0.4, 1, 0.1, 0.52], [0.18, 1, -0.4, 0.58], [-0.18, 1, -0.4, 0.58], [0.7, 0.85, -0.2, 0.46], [-0.7, 0.85, -0.2, 0.46], [0.95, 0.55, 0.15, 0.34], [-0.95, 0.55, 0.15, 0.34], [0, 0.8, -0.9, 0.48], [0.45, 0.7, -0.8, 0.42], [-0.45, 0.7, -0.8, 0.42], [0.3, 1, 0.55, 0.4], [-0.3, 1, 0.55, 0.4]]
+        .forEach(([x, y, z, h]) => out(G.cone(0.1, h, 6), [x, y, z], h));
+      hm(G.cone(0.045, 0.24, 5), -0.06, 0.12, 0.28, Math.PI - 0.25, 0, -0.35).scale.z = 0.5; // lọn mái tia chớp
+      hm(G.cone(0.035, 0.12, 5), -0.1, 0.0, 0.3, Math.PI - 0.2, 0, 0.5).scale.z = 0.5;
+      break;
+    case 'nika': // Luffy Gear 5: tóc trắng bồng bềnh vút lên như mây lửa
+      back(1.7);
+      for (const [x, y, z, h, r] of [[0, 1, 0.15, 0.62, 0.16], [0.5, 1, 0.05, 0.56, 0.15], [-0.5, 1, 0.05, 0.56, 0.15], [0.2, 1, -0.45, 0.6, 0.16], [-0.2, 1, -0.45, 0.6, 0.16], [0.85, 0.7, -0.2, 0.46, 0.13], [-0.85, 0.7, -0.2, 0.46, 0.13], [0, 0.6, -1, 0.5, 0.15], [0.55, 0.5, -0.8, 0.42, 0.13], [-0.55, 0.5, -0.8, 0.42, 0.13], [1, 0.3, 0.2, 0.32, 0.1], [-1, 0.3, 0.2, 0.32, 0.1]]) {
+        const m = out(G.cone(r, h, 7), [x, y, z], h); m.rotation.z += Math.sin(x * 7) * 0.25; // lọn tóc uốn lượn
+      }
+      for (const [x, y, z] of [[0.2, 0.33, 0.1], [-0.2, 0.33, 0.1], [0, 0.36, -0.12], [0.26, 0.24, -0.2], [-0.26, 0.24, -0.2]]) hm(G.sph(0.11, 10, 8), x, y, z);
+      bangs(5, 0.26);
       break;
     case 'ssj': // Siêu Saiyan: dựng thẳng, nhọn và dài hơn
       back(1.6); bangs(3, 0.24);
@@ -191,9 +210,13 @@ function buildHair(p, head) {
       [[0, -0.35, -1, 1.25, 0.2], [0.35, -0.5, -1, 1.1, 0.17], [-0.35, -0.5, -1, 1.1, 0.17], [0.65, -0.55, -0.8, 0.9, 0.14], [-0.65, -0.55, -0.8, 0.9, 0.14], [0.15, -0.2, -1, 1.35, 0.15], [-0.15, -0.2, -1, 1.35, 0.15]]
         .forEach(([x, y, z, h, r]) => out(G.cone(r, h, 6), [x, y, z], h));
       break;
-    case 'spiky':
-      back(1.7); bangs(5, 0.26);
-      [[0, 1, 0.2], [0.6, 1, 0.1], [-0.6, 1, 0.1], [0, 1, -0.6], [0.8, 0.7, -0.5], [-0.8, 0.7, -0.5], [1, 0.4, 0], [-1, 0.4, 0], [0.4, 0.8, 0.7], [-0.4, 0.8, 0.7]].forEach((d) => dir(G.cone(0.1, 0.34, 6), d));
+    case 'spiky': // Goku: chùm tóc nhọn to xoè ra hai bên và ra sau, 4 lọn mái dày rủ trước trán (lọn lớn lệch trái)
+      back(1.7);
+      [[0.15, 1, 0.3, 0.42, 0.12], [-0.55, 0.95, 0.2, 0.5, 0.13], [0.55, 0.95, 0.2, 0.5, 0.13], [-1, 0.5, 0.05, 0.5, 0.13], [1, 0.5, 0.05, 0.5, 0.13], [-0.95, 0.1, -0.3, 0.42, 0.12], [0.95, 0.1, -0.3, 0.42, 0.12],
+        [0, 0.75, -0.8, 0.46, 0.13], [-0.55, 0.55, -0.8, 0.44, 0.12], [0.55, 0.55, -0.8, 0.44, 0.12], [0, 0.15, -1, 0.4, 0.12], [-0.4, -0.1, -0.9, 0.34, 0.1], [0.4, -0.1, -0.9, 0.34, 0.1]]
+        .forEach(([x, y, z, h, r]) => out(G.cone(r, h, 6), [x, y, z], h).scale.z = 0.75);
+      for (const [x, len, rz, r] of [[-0.09, 0.26, 0.25, 0.07], [0.06, 0.2, -0.3, 0.06], [-0.19, 0.17, 0.7, 0.055], [0.17, 0.15, -0.75, 0.05]])
+        hm(G.cone(r, len, 6), x, 0.17 - len * 0.25, 0.25, Math.PI - 0.4, 0, rz).scale.z = 0.5;
       break;
     case 'long':
       back(2.3); bangs(7, 0.22);
@@ -618,6 +641,14 @@ export function buildWeapon(key) {
       for (let i = 0; i < 4; i++) glow(G.sph(0.022, 6, 5), '#ffd0e4', 0.005, 0.45 + i * 0.3, 0.012);
       break;
     }
+    case 'tojidagger': { EDGE_FWD(); // Dao găm chú cụ của Toji: lưỡi ngắn bản rộng, sống răng cưa, chuôi quấn đen, vòng chặn bạc
+      wrap(-0.13, 0.1, 0.026, '#1d1b22', '#7a7f8a'); P(G.sph(0.034, 10, 8), IRON, 0, -0.16);
+      P(G.box(0.15, 0.03, 0.06), '#9aa0aa', 0, 0.12); P(G.sph(0.022, 8, 6), '#7affc8', 0, 0.12, 0.032, 0, 0, 0, { outline: false, emissive: '#2a8a6a' });
+      SH(shapeGeo('tjdagger', [[-0.045, 0], [-0.05, 0.3], ['q', -0.035, 0.44, 0.0, 0.5], ['q', 0.05, 0.36, 0.045, 0.2], [0.04, 0]], 0.012), '#e4e8ee', 0, 0.14, 0, { ot: 1.04 });
+      for (let i = 0; i < 4; i++) P(G.cone(0.014, 0.03, 4), '#c8ccd4', -0.05, 0.2 + i * 0.06, 0, 0, 0, Math.PI / 2, { outline: false });
+      glow(G.box(0.008, 0.3, 0.016), '#7affc8', 0.012, 0.32, 0);
+      break;
+    }
     case 'invspear': { grip = [Math.PI / 2 + 0.1, 0, 0]; // Thiên Nghịch Mâu: đoản mâu lưỡi đôi cong ngược, cán ngắn, dây xích dài
       wrap(-0.14, 0.14, 0.026, '#3a2e4a', '#b8a0ff'); P(G.cyl(0.035, 0.03, 0.05, 10), IRON, 0, -0.17);
       for (let i = 0; i < 6; i++) P(G.tor(0.022, 0.007, 8), '#9aa0aa', 0.02 * Math.sin(i), -0.22 - i * 0.045, 0, i % 2 ? Math.PI / 2 : 0, 0, 0, { outline: false });
@@ -642,6 +673,78 @@ export function buildWeapon(key) {
       P(G.cyl(0.075, 0.075, 0.022, 16), '#1d1b22', 0, 0.14); P(G.tor(0.075, 0.01, 16), GOLD, 0, 0.14, 0, Math.PI / 2, 0, 0, { outline: false });
       SH(shapeGeo('soulblade', [[-0.03, 0], [-0.032, 1.05], ['q', -0.028, 1.2, 0.03, 1.28], ['q', 0.036, 1.1, 0.034, 0.9], [0.032, 0]], 0.011), '#e8f4f0', 0, 0.16, 0, { ot: 1.03 });
       glow(G.box(0.008, 1.0, 0.016), '#7affc8', -0.022, 0.65, 0);
+      break;
+    }
+    // ---- vũ khí đặc trưng của nhân vật cosplay ----
+    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': { EDGE_FWD();
+      // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
+      const K = {
+        enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
+        kusanagi:     ['#1a1a1c', '#7a4ac0', '#d8d8e0', '#e8eef8', '#8ab8ff', 'none', 0.0],
+        nichirin:     ['#1a2a3a', '#2a7a5a', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
+        thunderblade: ['#e8a01a', '#fff4c0', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
+        flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
+      }[key];
+      wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
+      if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }
+      else if (K[5] === 'square') { P(G.box(0.15, 0.024, 0.15), K[2], 0, 0.14); for (const sx of [-1, 1]) for (const sz of [-1, 1]) P(G.box(0.03, 0.026, 0.03), '#3a3a3a', sx * 0.05, 0.14, sz * 0.05, 0, 0, 0, { outline: false }); }
+      else if (K[5] === 'flame') { P(G.cyl(0.075, 0.075, 0.024, 12), K[2], 0, 0.14, 0, 0, 0, 0, { emissive: '#8a2a00' }); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; P(G.cone(0.03, 0.08, 5), '#ffb02a', Math.sin(a) * 0.08, 0.14, Math.cos(a) * 0.08, Math.cos(a) * 1.4, 0, -Math.sin(a) * 1.4, { outline: false, emissive: '#c05a00' }); } }
+      else P(G.cyl(0.032, 0.032, 0.04, 10), K[2], 0, 0.14);
+      P(G.cyl(0.03, 0.03, 0.03, 10), GOLD, 0, 0.165);
+      const cv = K[6];
+      SH(shapeGeo('kt_' + key, [[-0.03, 0], [-0.032 - cv, 0.95], ['q', -0.03 - cv, 1.14, 0.032, 1.24], ['q', 0.036 - cv * 0.5, 1.05, 0.032 - cv * 0.3, 0.7], [0.032, 0]], 0.011), K[3], 0, 0.18, 0, { ot: 1.03 });
+      glow(G.box(0.008, 0.95, 0.016), K[4], -0.02, 0.66, 0);
+      if (key === 'enma') { P(G.box(0.07, 1.0, 0.05), '#b04aff', 0, 0.68, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#b04aff', transparent: true, opacity: 0.22, depthWrite: false }); for (let i = 0; i < 5; i++) glow(G.sph(0.02, 6, 5), '#d08aff', 0.01, 0.35 + i * 0.2, 0.012); P(G.tor(0.04, 0.008, 8), '#b04aff', 0, -0.32, 0, 0, 0, 0, { outline: false, emissive: '#6a1aa0' }); }
+      if (key === 'thunderblade') for (let i = 0; i < 4; i++) glow(G.box(0.05, 0.012, 0.018), '#ffe84a', 0.0, 0.4 + i * 0.22, 0.004, 0, 0, i % 2 ? 0.7 : -0.7);
+      if (key === 'flameblade') for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.07, 5), '#ffb02a', 0.03, 0.35 + i * 0.22, 0, 0, 0, -0.8);
+      if (key === 'nichirin') P(G.box(0.02, 0.9, 0.02), '#2a6aa8', 0.018, 0.62, 0, 0, 0, 0, { outline: false });
+      break;
+    }
+    case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
+      P(G.box(0.07, 0.24, 0.09), '#5a5e66', 0, -0.02); P(G.box(0.03, 0.12, 0.03), '#2a2c30', 0.045, -0.02, 0.0);
+      P(G.box(0.08, 0.05, 0.1), '#8a8e96', 0, 0.12); P(G.cyl(0.012, 0.012, 0.16, 6), '#2a2c30', 0, -0.06, 0.07, Math.PI / 2);
+      P(G.box(0.05, 1.1, 0.012), '#dde6f0', 0, 0.7, 0, 0, 0, 0, { ot: 1.03 });
+      P(G.cone(0.025, 0.08, 4), '#dde6f0', 0.0, 1.29, 0, 0, Math.PI / 4, 0, { outline: false });
+      for (let i = 0; i < 6; i++) P(G.box(0.052, 0.004, 0.014), '#8a96a8', 0, 0.3 + i * 0.16, 0, 0, 0, -0.3, { outline: false });
+      break;
+    }
+    case 'ninjakunai': { // kunai cầm tay to hơn, vòng cuối chuôi, quấn vải trắng
+      wrap(-0.08, 0.1, 0.024, '#e8e0d0', '#3a3a4a'); P(G.tor(0.05, 0.013, 12), IRON, 0, -0.14, 0);
+      SH(shapeGeo('nkunai', [[-0.035, 0], [-0.075, 0.22], [0, 0.55], [0.075, 0.22], [0.035, 0]], 0.014, 0.007), '#5a5e6a', 0, 0.11);
+      P(G.box(0.012, 0.38, 0.03), '#c8ccd8', 0, 0.3, 0, 0, 0, 0, { outline: false });
+      break;
+    }
+    case 'climatact': { grip = [Math.PI / 2 + 0.05, 0, 0]; // gậy ba khúc xanh lam, đầu tròn, mây sấm
+      for (let i = 0; i < 3; i++) { P(G.cyl(0.03, 0.03, 0.42, 10), i % 2 ? '#e8f4ff' : '#3a8ad8', 0, -0.2 + i * 0.44); P(G.cyl(0.036, 0.036, 0.04, 10), IRON, 0, 0.02 + i * 0.44); }
+      P(G.sph(0.06, 10, 8), '#3a8ad8', 0, 1.12); glow(G.sph(0.035, 8, 6), '#7ae8ff', 0, 1.2, 0);
+      P(G.sph(0.08, 10, 8), '#5a6a8a', 0.12, 1.32, 0, 0, 0, 0, { outline: false }).scale.set(1.4, 0.7, 1);
+      glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
+      break;
+    }
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': {
+      // găng ôm nắm tay: [màu găng, màu cổ găng, phát sáng, màu khớp, màu hào quang]
+      const K = {
+        kigauntlet:  ['#2a3a8a', '#ff8a1a', '#0a1240', '#ffd24a', '#5ad8ff'],
+        saiyanglove: ['#f4f4f0', '#e8e8e0', '#30302a', '#d8d8d0', '#ffe96a'],
+        hakifist:    ['#121216', '#c8201a', '#200a2a', '#3a3a46', '#ff3a3a'],
+        blackleg:    ['#1a1a1e', '#2a2a30', '#300a00', '#3a3a40', '#ff7a1a'],
+        titanfist:   ['#d89a78', '#b87a5a', '#3a1a10', '#f0c0a0', '#ffb060'],
+        crystalfist: ['#c8f4ff', '#e0d8c8', '#2a6a8a', '#ffffff', '#a8f0ff'],
+        medicglove:  ['#1a1a22', '#ff8aa8', '#1a0a14', '#3a3a46', '#ff8aa8'],
+        hoofglove:   ['#5a3a20', '#ee8aa0', '#1a0a00', '#3a2414', '#ee8aa0'],
+      }[key];
+      const big = key === 'titanfist' ? 1.35 : 1;
+      P(G.sph(0.088 * big, 12, 10), K[0], 0, 0.02, 0, 0, 0, 0, { emissive: K[2] }).scale.set(1, 1.1, 1.2);
+      P(G.cyl(0.072 * big, 0.082 * big, 0.17, 12), K[1], 0, -0.1);
+      if (key === 'hoofglove') { P(G.box(0.12, 0.05, 0.08), K[3], 0, 0.1, 0.05); P(G.box(0.012, 0.055, 0.085), '#1a0a00', 0, 0.1, 0.05, 0, 0, 0, { outline: false }); }
+      else for (const x of [-0.045, -0.015, 0.015, 0.045]) P(G.box(0.024 * big, 0.03, 0.05), K[3], x * big, 0.06, 0.07 * big, 0, 0, 0, { outline: false });
+      if (key === 'kigauntlet') { P(G.tor(0.078, 0.014, 12), '#ff8a1a', 0, -0.03, 0, Math.PI / 2, 0, 0, { outline: false }); glow(G.sph(0.03, 8, 6), K[4], 0, 0.0, 0.1); }
+      if (key === 'saiyanglove') { P(G.cyl(0.09, 0.08, 0.05, 12), '#ffffff', 0, -0.17); glow(G.tor(0.1, 0.01, 16), K[4], 0, 0.02, 0, Math.PI / 2); }
+      if (key === 'hakifist') { glow(G.tor(0.105, 0.008, 16), K[4], 0, 0.02, 0, Math.PI / 2); for (let i = 0; i < 3; i++) glow(G.box(0.008, 0.06, 0.008), '#ff3a3a', -0.06 + i * 0.06, 0.12, 0.05, 0, 0, (i - 1) * 0.6); }
+      if (key === 'blackleg') for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; glow(G.cone(0.025, 0.09, 5), i % 2 ? '#ffb02a' : '#ff5a10', Math.sin(a) * 0.08, 0.1, Math.cos(a) * 0.08, 0, 0, 0); }
+      if (key === 'titanfist') { P(G.box(0.05, 0.02, 0.18), '#8a5a40', 0.05, 0.1, 0, 0, 0, 0.3, { outline: false }); glow(G.sph(0.03, 8, 6), '#ffd0a0', 0, -0.02, 0.12); }
+      if (key === 'crystalfist') for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; P(octa(0.04), '#a8f0ff', Math.sin(a) * 0.09, 0.03 + (i % 2) * 0.05, Math.cos(a) * 0.09, 0.4, a, 0, { outline: false, emissive: '#2a8aa8' }); }
+      if (key === 'medicglove') { P(G.cyl(0.085, 0.085, 0.04, 12), '#ff8aa8', 0, -0.17); glow(G.sph(0.028, 8, 6), '#7affb0', 0, 0.0, 0.1); }
       break;
     }
     case 'fist': break; // tay không
@@ -755,6 +858,7 @@ const IDLE_BY = { gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5,
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
 IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = IDLE_BY.infinityfist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
+for (const k in S.WEAPONS) if (S.WEAPONS[k].glove) IDLE_BY[k] = IDLE_BY.goldgauntlet; // găng: thủ thế đấm
 IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế đấm
 
 /* ---------------------------------------------------------------- Fighter */
@@ -1028,14 +1132,14 @@ export class Fighter {
 
   // biến hình Saiyan: đổi màu / kiểu tóc, màu mắt, lông mày và hào quang quanh người
   setForm(f) {
-    const F = S.SAIYAN.forms[f] || S.SAIYAN.forms[0], P = this.hairP;
+    const FS = S.formsOf(this.profile.outfit), F = FS[f] || FS[0], P = this.hairP;
     this.form = f;
-    const base = P.hair, style = f ? (F.style || (F.slim || base === 'flame' ? base : 'ssj')) : base;
-    const hp = f ? { ...P, hair: style, hairColor: F.hair } : P;
+    const base = P.hair, style = f ? (F.style === 'base' ? base : F.style || (F.slim || base === 'flame' ? base : 'ssj')) : base;
+    const hp = f ? { ...P, hair: style, hairColor: F.hair || P.hairColor } : P;
     for (const c of [...this.hairG.children]) this.hairG.remove(c);
     buildHair(hp, this.hairG);
     if (this.face) {
-      this.face.material.map = faceTexture(f ? { ...P, eye: F.eye || P.eye, hairColor: F.hair, brows: F.brows } : P);
+      this.face.material.map = faceTexture(f ? { ...P, eye: F.eye || P.eye, hairColor: F.hair || P.hairColor, brows: F.brows } : P);
       this.face.material.needsUpdate = true;
     }
     if (!this.aura) {

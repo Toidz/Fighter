@@ -302,7 +302,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
@@ -532,6 +532,9 @@ function startGame(room) {
   room.pk = map.pickups.map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
   for (const p of room.players.values()) {
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
+    const sig = S.SIG_WEAPON[p.profile.outfit]; // nhân vật cosplay: vào trận đã cầm vũ khí đặc trưng ở ô 1
+    if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
+    p.dmgMul = sig ? 1 + S.SIG_BONUS.atk : 1; p.maxHp = maxHpOf(p); // nhân vật nguyên tác: trâu hơn, đánh mạnh hơn
     let sx, sz, sy;
     if (n) { // cả đội xuất phát cạnh nhau
       const sp = map.spawns[(base + Math.round(p.team * map.spawns.length / n)) % map.spawns.length];
@@ -539,9 +542,9 @@ function startGame(room) {
       const off = (j % 2 ? 1 : -1) * Math.ceil((j - 1) / 2) * 2.4;
       sy = sp[2]; sx = sp[0] + Math.cos(sy) * off; sz = sp[1] - Math.sin(sy) * off;
     } else { const sp = map.spawns[order[i++ % order.length]]; sx = sp[0]; sz = sp[1]; sy = sp[2]; }
-    Object.assign(p, { x: sx, y: 0, z: sz, yaw: sy, sp: 0, flags: 0, slot: 0, hp: C.HP, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false });
+    Object.assign(p, { x: sx, y: 0, z: sz, yaw: sy, sp: 0, flags: 0, slot: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false });
     S.resolveCircles(map, p, C.PLAYER_R);
-    list.push({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw) });
+    list.push({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), mh: p.maxHp });
   }
   if (map.boss) spawnBoss(room, map.boss[0], map.boss[1], room.players.size);
   let vid = 0;
@@ -622,7 +625,7 @@ function addDrop(room, wk, x, z, ammo) {
   bcast(room, { t: 'drop', id: d.id, w: d.w, x: d.x, z: d.z, a: d.a });
 }
 function dropAll(room, p) {
-  p.profile.weapons.forEach((wk, i) => { if (wk !== 'fist') addDrop(room, wk, p.x + (i ? 0.8 : -0.8), p.z + (Math.random() - 0.5), p.ammo[i]); });
+  p.profile.weapons.forEach((wk, i) => { if (wk !== 'fist' && !WEAPONS[wk].sig) addDrop(room, wk, p.x + (i ? 0.8 : -0.8), p.z + (Math.random() - 0.5), p.ammo[i]); });
 }
 // nhận vũ khí: ưu tiên ô trống; nếu đủ 2 vũ khí thì thay vũ khí đang cầm, vũ khí cũ rơi xuống đất
 function give(room, p, wk, ammo) {
@@ -642,11 +645,13 @@ function nearestChest(room, p, maxD) {
   return best ? { pk: best, d: bd } : null;
 }
 function openChest(room, p, pk) {
+  if (isSig(p)) return;
   pk.on = false; pk.at = now() + 30000;
   bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 1 });
   give(room, p, rollWeapon());
 }
 function pickupDrop(room, p, maxD) {
+  if (isSig(p)) return false;
   let best = null, bd = maxD;
   for (const d of room.drops.values()) { const dd = Math.hypot(d.x - p.x, d.z - p.z); if (dd < bd) { bd = dd; best = d; } }
   if (!best) return false;
@@ -767,6 +772,7 @@ function useRush(room, p, id, K, yaw, second, want) {
   const ox = p.x, oz = p.z; p.yaw = Math.atan2(tg.x - ox, tg.z - oz);
   const w = WEAPONS[p.profile.weapons[p.slot || 0]] || WEAPONS.fist, dmg = Math.max(w.dmg * K.mult, K.min || 0); // chỉ số tấn công, hăng bia… được cộng trong damage()
   bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), tg: tg.id });
+  if (K.god) p.godUntil = Math.max(p.godUntil || 0, t + K.god); // Toji: miễn nhiễm mọi sát thương
   if (K.blink) return blinkStrike(room, p, tg, K, dmg, wk, map), true;
   let lx = tg.x, ly = tg.y, lz = tg.z;
   room.actions.push({ at: t + K.time, fn: () => {
@@ -826,10 +832,11 @@ function spKey(wk) {
   return k.endsWith('.r') ? (SPECIALS[k.slice(0, -2)] || {}).r || null : SPECIALS[k] || null;
 }
 // Biến hình Saiyan: gồng hét SAIYAN.charge ms rồi lên dạng kế tiếp (dạng cuối → về thường). Mỗi dạng +10% chỉ số
-function maxHpOf(p) { return Math.round((C.HP + p.st.hp) * S.formMul(p)); }
+const isSig = (p) => !!(p.profile && S.SIG_WEAPON[p.profile.outfit]); // nhân vật nguyên tác: không nhặt vũ khí
+function maxHpOf(p) { return Math.round((C.HP + p.st.hp) * S.formMul(p) * (isSig(p) ? 1 + S.SIG_BONUS.hp : 1)); }
 function transform(room, p) {
   if (!SAIYAN.outfits[p.profile.outfit] || silenced(p)) return false;
-  const t = now(), next = (p.form || 0) >= SAIYAN.forms.length - 1 ? 0 : (p.form || 0) + 1;
+  const t = now(), FS = S.formsOf(p.profile.outfit), next = (p.form || 0) >= FS.length - 1 ? 0 : (p.form || 0) + 1;
   p.tfCd = t + SAIYAN.cd * 1000 + SAIYAN.charge; p.invisUntil = 0; p.nextAtk = Math.max(p.nextAtk || 0, t + SAIYAN.charge);
   if (p.veh) dismount(room, p);
   bcast(room, { t: 'tfs', id: p.id, f: next, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
@@ -857,6 +864,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   switch (K.kind) {
     case 'buff':
       p.buff = K; p.buffUntil = t + K.dur * 1000; heal();
+      if (K.hpCost) { p.hp = Math.max(1, p.hp - p.maxHp * K.hpCost); msg.hp = Math.ceil(p.hp); } // Kaioken: đốt máu
       break;
     case 'beam':
       p.nextAtk = t + K.charge + 200;
@@ -1055,6 +1063,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const pure = !!(fx && (fx.tr || (fx.pct && !tg.mob)));
   const nullify = wk === 'invspear', soul = wk === 'splitsoul';
   if (tg.godUntil > now() && !nullify) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk }); return; }
+  // sức mạnh nội tại của nhân vật nguyên tác (PA: người đánh, PT: người nhận; wHit: đòn của vũ khí đặc trưng)
+  const PA = !att.mob && att.profile ? S.PASSIVE[att.profile.outfit] : null, PT = !tg.mob && tg.profile ? S.PASSIVE[tg.profile.outfit] : null;
+  const wHit = !!(PA && wk === S.SIG_WEAPON[att.profile.outfit]), ps = [];
+  if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '👁️ NÉ' }); return; } // Sharingan
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
   if (pure) dmg = fx.pct ? tg.maxHp * fx.pct : dmg;
   else {
@@ -1070,11 +1082,18 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (tg.st && !soul) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
     if (tg.rangedDef && WEAPONS[wk] && WEAPONS[wk].type === 'ranged') dmg *= 1 - tg.rangedDef; // giáp chống đạn (Anh Thuận, thư ký)
     if (tg.veh) { const v = room.veh.get(tg.veh); if (v && VEHICLES[v.k].armor) dmg *= 1 - VEHICLES[v.k].armor; }
+    if (PA && PA.lowAtk && att.hp < att.maxHp * PA.low) dmg *= 1 + PA.lowAtk; // Zoro, Gohan: máu thấp đánh mạnh hơn
+    if (wHit && PA.boss && tg.mob) dmg *= 1 + PA.boss;                         // Tanjiro: diệt quỷ
+    if (wHit && PA.crit && Math.random() < PA.crit) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); } // Levi
+    if (PT && PT.dr) dmg *= 1 - PT.dr;                                          // Titan nữ: da pha lê
+    if (PT && PT.spDr && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= 1 - PT.spDr; // Toji: thiên dữ chú phược
+    if (tg.pmarkUntil > now()) dmg *= 1.15;                                     // bị Itachi đánh dấu
   }
+  if (wHit && PA.knockMul) knock *= PA.knockMul; // Sakura: hất văng gấp đôi
   dmg = Math.max(1, Math.round(dmg));
   let blocked = false, final = dmg, stun = 0;
   const t = now();
-  if (!pure && !soul && !tg.mob && (tg.flags & C.F_BLOCK) && t >= tg.stunUntil && !tg.shieldBroken) {
+  if (!pure && !soul && !(wHit && PA.pierce) && !tg.mob && (tg.flags & C.F_BLOCK) && t >= tg.stunUntil && !tg.shieldBroken) {
     const toAtt = Math.atan2(-dx, -dz);
     if (Math.abs(angDiff(toAtt, tg.yaw)) <= (C.BLOCK_ARC * Math.PI) / 360) blocked = true;
   }
@@ -1092,6 +1111,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     const ab = Math.min(tg.armor, final); tg.armor -= ab; final -= ab;
     if (tg.armor <= 0) bcast(room, { t: 'bsk', id: tg.id, k: 'armorbreak' });
   }
+  if (wHit && PA.hakaiCh && !blocked && Math.random() < PA.hakaiCh) { final += Math.round(tg.hp * (tg.kind === 'boss' ? 0.02 : PA.hakai)); ps.push('☠️ HỦY DIỆT'); } // Beerus
   if (tg.kind === 'boss') { // ghi sát thương từng người lên boss (cho bảng vinh danh)
     const src = att.owner || att.id;
     if (room.players.has(src)) { tg.dmgBy = tg.dmgBy || {}; tg.dmgBy[src] = (tg.dmgBy[src] || 0) + Math.min(final, tg.hp); }
@@ -1103,6 +1123,17 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const BT = att.kind === 'boss' ? BOSS_TYPES[att.bt] : null;
   const eff = {};
   let healed = 0;
+  const pe = {}; // hiệu ứng nội tại khi đánh trúng bằng vũ khí đặc trưng
+  if (wHit && !blocked) {
+    if (PA.burn) { pe.bleed = PA.burn; ps.push('🔥 BỎNG'); }
+    if (PA.bleed) pe.bleed = PA.bleed;
+    if (PA.slow) pe.slow = PA.slow;
+    if (PA.stunCh && Math.random() < PA.stunCh) { pe.stun = PA.stun; ps.push(PA.zap ? '🌩️ SÉT ĐÁNH' : '⚡ CHOÁNG'); }
+    if (PA.combo) { att.comboN = (t - (att.comboAt || 0) < 2000 ? att.comboN || 0 : 0) + 1; att.comboAt = t; if (att.comboN % PA.combo === 0) { pe.bleed = PA.comboBurn; ps.push('🔥 HINOKAMI'); } }
+    if (PA.mark) { if (!(tg.pmarkUntil > t)) ps.push('🎯 ĐÁNH DẤU'); tg.pmarkUntil = t + PA.mark; }
+    if (PA.steal && att.alive) { const h = Math.min(att.maxHp - att.hp, Math.round(att.maxHp * PA.steal)); att.hp += h; healed += h; }
+    if (tg.mob && pe.stun) tg.stunUntil = Math.max(tg.stunUntil || 0, t + pe.stun * (tg.kind === 'boss' ? 0.5 : 1));
+  }
   if (!tg.mob && !blocked && !(fx && fx.noEff)) {
     if (SLOW[wk]) eff.slow = SLOW[wk];
     const spk = spKey(wk);
@@ -1110,12 +1141,14 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (BT) Object.assign(eff, BT.eff);
     if (att.kind === 'clone') eff.slow = 1200;
     if (fx && fx.eff) Object.assign(eff, fx.eff);
+    Object.assign(eff, pe);
     if (eff.stun) { tg.stunUntil = Math.max(tg.stunUntil, t + eff.stun); tg.flags &= ~C.F_BLOCK; }
     if (eff.freeze && t < tg.freezeImm) delete eff.freeze;
     if (eff.mark) { eff.bleed = Math.max(eff.bleed || 0, eff.mark); tg.markUntil = t + eff.mark; } // sát kiếm: chảy máu nặng theo % máu
     if (eff.slow) tg.slowUntil = t + eff.slow;
     if (eff.weak) tg.weakUntil = t + eff.weak;
     if (eff.silence) tg.silenceUntil = Math.max(tg.silenceUntil || 0, t + eff.silence);
+    if (eff.root) { tg.rootUntil = Math.max(tg.rootUntil || 0, t + eff.root); if (tg.veh) dismount(room, tg); }
     if (eff.freeze) { tg.freezeUntil = t + eff.freeze; tg.freezeImm = t + eff.freeze + 5000; tg.flags &= ~C.F_BLOCK; }
     if (eff.bleed) { if (!(tg.bleedUntil > t)) tg.bleedNext = t + BLEED.every; tg.bleedUntil = t + eff.bleed; tg.bleedBy = att.id; }
     if (BT && BT.heal && att.alive) { healed = Math.min(att.maxHp - att.hp, Math.round(att.maxHp * BT.heal)); att.hp += healed; }
@@ -1123,12 +1156,13 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.mob) {
     const spk = spKey(wk); // chiêu hét "Chan đê": choáng cả quái và boss (boss nửa thời gian)
     if (spk && spk.eff && spk.eff.silence) { const ms = spk.eff.silence * (tg.kind === 'boss' ? 0.5 : 1); tg.silenceUntil = Math.max(tg.silenceUntil || 0, t + ms); eff.silence = ms; }
+    if (spk && spk.eff && spk.eff.root) { const ms = spk.eff.root * (tg.kind === 'boss' ? 0.5 : 1); tg.stunUntil = Math.max(tg.stunUntil || 0, t + ms); eff.root = ms; }
     if (spk && spk.mobStun && spk.eff && spk.eff.stun) tg.stunUntil = Math.max(tg.stunUntil || 0, t + spk.eff.stun * (tg.kind === 'boss' ? 0.5 : 1));
     const kf = tg.kind === 'boss' ? 0.12 : 0.7;
     tg.kx += dx * knock * kf; tg.kz += dz * knock * kf; tg.lastHitAt = t;
     if (tg.kind === 'boss' && room.players.has(by)) tg.aggro = by;
   }
-  bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: (eff.slow || 0) / 1000, fr: (eff.freeze || 0) / 1000, wn: (eff.weak || 0) / 1000, bl: (eff.bleed || 0) / 1000, bh: healed, u: fx && fx.pct ? 1 : 0, es: (eff.stun || 0) / 1000, mk: (eff.mark || 0) / 1000, si: (eff.silence || 0) / 1000, nf: nullify && (tg.godUntil > t || tg.drUntil > t || tg.armorUntil > t) ? 1 : 0 });
+  bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: (eff.slow || 0) / 1000, fr: (eff.freeze || 0) / 1000, wn: (eff.weak || 0) / 1000, bl: (eff.bleed || 0) / 1000, bh: healed, ah: healed ? Math.ceil(att.hp) : undefined, u: fx && fx.pct ? 1 : 0, es: (eff.stun || 0) / 1000, mk: (eff.mark || 0) / 1000, si: (eff.silence || 0) / 1000, rt: (eff.root || 0) / 1000, ps: ps.length ? ps.join(' ') : undefined, nf: nullify && (tg.godUntil > t || tg.drUntil > t || tg.armorUntil > t) ? 1 : 0 });
   if (tg.hp <= 0) {
     tg.alive = false;
     if (tg.mob) {
@@ -1768,6 +1802,11 @@ function tickRoom(room, dt) {
       else p.bleedNext = 0;
       if (!p.alive) continue;
     }
+    const PR = room.state === 'playing' && S.PASSIVE[p.profile.outfit]; // hồi máu nội tại mỗi giây
+    if (PR && PR.regen && t >= (p.rgNext || 0)) {
+      p.rgNext = t + 1000;
+      if (p.hp < p.maxHp && (!PR.regenLow || p.hp < p.maxHp * PR.regenLow)) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * PR.regen); bcast(room, { t: 'rg', id: p.id, hp: Math.ceil(p.hp) }); }
+    }
     if (!(p.flags & C.F_BLOCK)) p.shield = Math.min(C.SHIELD, p.shield + dt * 9);
     else p.shield = Math.min(C.SHIELD, p.shield + dt * 2);
     if (p.shieldBroken && p.shield >= 22) p.shieldBroken = false;
@@ -1857,7 +1896,7 @@ function botThink(room, b, dt, map) {
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
   const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
-  if (l > 0.01) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
+  if (l > 0.01 && !(b.rootUntil > t)) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);
   b.sp = l > 0.01 ? Math.min(1.6, speed / C.SPEED + 0.2) : 0;
@@ -1879,7 +1918,7 @@ function botThink(room, b, dt, map) {
     if (use) { useSkill(room, b, { y: b.yaw }, sl); break; }
   }
   // bot Saiyan: thấy địch thì lần lượt biến hình lên tới dạng cuối
-  if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < SAIYAN.forms.length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
+  if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < S.formsOf(b.profile.outfit).length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
   const SP = SPECIALS[b.profile.outfit];
   if (SP && t >= b.spCd && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
     const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' ? SP.len : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;

@@ -133,7 +133,26 @@
 
     // tay không: vũ khí mặc định khi ô trống
     // vũ khí của boss – chỉ rơi ra khi hạ Quỷ Vương
-    // vũ khí của Toji (hiếm trong rương vàng)
+    // ---- vũ khí đặc trưng của nhân vật cosplay: trang bị sẵn ở ô 1 khi vào trận (không có trong rương) – xem SIG_WEAPON
+    enma:        { name: 'Ma kiếm Enma',       icon: '🟣', type: 'melee', anim: 'slash',  dmg: 27, range: 3.2, arc: 130, cd: 0.5,  dur: 0.46, hit: 0.46, knock: 6,  wt: 1.0,  color: '#b04aff', noLoot: 1, sig: 1, desc: 'Ma kiếm tím hút khí lực người cầm: chém rộng, sát thương lớn.' },
+    kusanagi:    { name: 'Kiếm Kusanagi',      icon: '⚡', type: 'melee', anim: 'thrust', dmg: 23, range: 3.1, arc: 70,  cd: 0.42, dur: 0.4,  hit: 0.46, knock: 5,  wt: 1.05, color: '#8ab8ff', noLoot: 1, sig: 1, desc: 'Thanh kiếm thẳng tẩm lôi độn: đâm nhanh và xa.' },
+    nichirin:    { name: 'Nhật luân đao đen',  icon: '🌊', type: 'melee', anim: 'slash',  dmg: 23, range: 3.0, arc: 125, cd: 0.46, dur: 0.44, hit: 0.46, knock: 5,  wt: 1.0,  color: '#4ab8ff', noLoot: 1, sig: 1, desc: 'Nhật luân đao lưỡi đen, chắn kiếm ô vuông.' },
+    thunderblade:{ name: 'Nhật luân đao lôi',  icon: '🌩️', type: 'melee', anim: 'slash',  dmg: 22, range: 3.0, arc: 110, cd: 0.4,  dur: 0.38, hit: 0.45, knock: 5,  wt: 1.06, color: '#ffe84a', noLoot: 1, sig: 1, desc: 'Lưỡi đao vằn tia chớp vàng: chém cực nhanh.' },
+    flameblade:  { name: 'Nhật luân đao viêm', icon: '🔥', type: 'melee', anim: 'sweep',  dmg: 28, range: 3.2, arc: 160, cd: 0.6,  dur: 0.56, hit: 0.5,  knock: 7,  wt: 0.98, color: '#ff5a10', noLoot: 1, sig: 1, desc: 'Lưỡi đao đỏ rực, chắn kiếm hình ngọn lửa: quét rộng.' },
+    odmblades:   { name: 'Song kiếm cơ động',  icon: '🗡️', type: 'melee', anim: 'slash',  dmg: 15, range: 2.8, arc: 140, cd: 0.32, dur: 0.32, hit: 0.45, knock: 3,  wt: 1.08, color: '#cfe4ff', noLoot: 1, sig: 1, desc: 'Lưỡi kiếm mảnh của thiết bị cơ động lập thể: chém liên hồi.' },
+    ninjakunai:  { name: 'Kunai nhẫn giả',     icon: '🍥', type: 'melee', anim: 'thrust', dmg: 17, range: 2.3, arc: 80,  cd: 0.3,  dur: 0.3,  hit: 0.45, knock: 3,  wt: 1.1,  color: '#e0e0ff', noLoot: 1, sig: 1, desc: 'Kunai cầm tay: đâm cực nhanh, nhẹ người chạy nhanh hơn.' },
+    climatact:   { name: 'Gậy thời tiết',      icon: '🌩️', type: 'melee', anim: 'sweep',  dmg: 20, range: 3.6, arc: 170, cd: 0.6,  dur: 0.55, hit: 0.5,  knock: 6,  wt: 1.04, color: '#5ac8ff', noLoot: 1, sig: 1, desc: 'Gậy ba khúc xanh trắng của hoa tiêu: quét rộng, tầm xa.' },
+    kigauntlet:  { name: 'Găng khí công',      icon: '🥋', type: 'melee', anim: 'thrust', dmg: 20, range: 2.4, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 7,  wt: 1.07, color: '#5ad8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Găng tay võ sĩ tụ khí: đấm nhanh, hất văng.' },
+    saiyanglove: { name: 'Găng Saiyan',        icon: '🧤', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ffe96a', noLoot: 1, sig: 1, glove: 1, desc: 'Găng trắng của chiến binh Saiyan: đấm nặng tay.' },
+    hakifist:    { name: 'Nắm đấm Haki',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 21, range: 2.6, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 9,  wt: 1.06, color: '#ff5a4a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm phủ Haki vũ trang đen bóng, tay cao su vươn xa hơn.' },
+    blackleg:    { name: 'Hắc cước',           icon: '🦵', type: 'melee', anim: 'thrust', dmg: 22, range: 2.5, arc: 90,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ff7a1a', noLoot: 1, sig: 1, glove: 1, desc: 'Cước pháp của đầu bếp: đòn nhanh, rực lửa.' },
+    titanfist:   { name: 'Quyền khổng lồ',     icon: '🤜', type: 'melee', anim: 'smash',  dmg: 32, range: 2.7, arc: 120, cd: 0.85, dur: 0.8,  hit: 0.58, knock: 12, wt: 0.95, color: '#ffb060', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm của Titan: chậm nhưng cực nặng.' },
+    crystalfist: { name: 'Quyền pha lê',       icon: '💎', type: 'melee', anim: 'thrust', dmg: 23, range: 2.5, arc: 80,  cd: 0.42, dur: 0.4,  hit: 0.46, knock: 9,  wt: 1.03, color: '#a8f0ff', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm bọc pha lê cứng: đấm chắc, hất văng.' },
+    medicglove:  { name: 'Găng quyền phá địa', icon: '🌸', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.38, hit: 0.46, knock: 10, wt: 1.05, color: '#ff8aa8', noLoot: 1, sig: 1, glove: 1, desc: 'Găng đen tụ chakra: một cú đấm đủ vỡ đá.' },
+    hoofglove:   { name: 'Móng guốc',          icon: '🦌', type: 'melee', anim: 'thrust', dmg: 20, range: 2.3, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 8,  wt: 1.06, color: '#ee8aa0', noLoot: 1, sig: 1, glove: 1, desc: 'Móng guốc cứng của tuần lộc: đấm nhanh.' },
+    // vũ khí của Toji: dao găm trang bị sẵn khi vào trận (không có trong rương) + 3 vũ khí hiếm trong rương vàng
+    tojidagger: { name: 'Dao găm chú cụ', icon: '🔪', type: 'melee', anim: 'thrust', dmg: 34, range: 2.6, arc: 90, cd: 0.38, dur: 0.36, hit: 0.46, knock: 4, wt: 1.1, color: '#7affc8', noLoot: 1,
+                  desc: 'Dao găm chú cụ Toji luôn mang theo: đâm cực nhanh, sát thương lớn, nhẹ tay nên chạy nhanh hơn. Toji được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
                   desc: 'Đoản mâu vô hiệu hoá chú thuật: đâm XUYÊN mọi khiên bất bại, giáp và màn chắn của boss.' },
     playcloud:  { name: 'Du Vân', icon: '🪭', type: 'melee', anim: 'sweep', dmg: 36, range: 4.0, arc: 210, cd: 0.95, dur: 0.85, hit: 0.52, knock: 15, wt: 0.98, color: '#ff5a4a', rare: 1,
@@ -287,7 +306,7 @@
     thunder:      { name: 'Nhất thiểm lôi quang',  icon: '🌟', kind: 'dash', cd: 14, c: '#ffe84a', charge: 450, len: 19, w: 1.2, dmg: 48, knock: 8, eff: { stun: 600 }, desc: 'Thủ thế rồi chớp 19 m, chém một đường chí mạng.' },
     flamepillar:  { name: 'Viêm hổ bộc phá',       icon: '🐯', kind: 'dash', cd: 15, c: '#ff5a10', charge: 350, len: 14, w: 2.4, dmg: 44, knock: 15, eff: { bleed: 4000 }, desc: 'Lao tới như hổ lửa, quét rộng và thiêu đốt.' },
     // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
-    toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 7, min: 60, knock: 10, eff: { silence: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát chí mạng (gấp 7 lần đòn vũ khí đang cầm, tối thiểu 60), khiến mục tiêu bị CÂM LẶNG 5 giây: không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss bị câm lặng 2,5 giây).' },
+    toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
     demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
   };
   // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
@@ -383,6 +402,21 @@
     demongirl:    [{ dmg: 36, heal: 45, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 45 máu.' }, { mult: 5, desc: 'Lao tới tung cú đá quỷ: gấp 5 lần đòn vũ khí đang cầm.' }],
   };
   for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
+  // icon chiêu thức theo nguyên tác: [phím 3, phím 4]
+  const SKILL_ICON = {
+    scout: ['⚡', '🪝'], redscarf: ['🧣', '⚔️'], bladecaptain: ['🌪️', '🩸'], titanrage: ['🗯️', '🤜'], titanfemale: ['💎', '📢'],
+    orangegi: ['🐢', '🔴'], namek: ['🌀', '☄️'], catgod: ['🪐', '☠️'], monk: ['🥏', '☀️'], prince: ['💪', '🌟'], scholar: ['🔆', '✌️'],
+    strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], reindeer: ['🦌', '💊'], navigator: ['🌩️', '🌪️'], cook: ['🦵', '🔥'],
+    foxninja: ['🌀', '💠'], avenger: ['⚡', '🔥'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
+    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '💨'],
+  };
+  // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
+  SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'buff', cd: 15, c: '#ff2a2a', dur: 10, atk: 0.2, def: 0, spd: 0.2, hpCost: 0.1, aura: '#ff2a2a', label: '🔴 Kaioken',
+    desc: 'Đốt 10% máu tối đa, bùng hào quang đỏ 10 giây: +20% tấn công, +20% tốc chạy.' };
+  // Vegeta phím 3: Siêu Vegeta – cường hoá toàn bộ chỉ số +10%, người to và cơ bắp hơn
+  SPECIALS.prince = Object.assign({ r: SPECIALS.prince.r }, { name: 'Siêu Vegeta', icon: '💪', kind: 'buff', cd: 18, c: '#ffd23a', dur: 12, atk: 0.1, def: 0.1, spd: 0.1, healPct: 0.1, scale: 1.12, bulk: 1.22, label: '💪 Siêu Vegeta',
+    desc: 'Dồn khí cường hoá cơ thể 12 giây: người to và cơ bắp hơn, +10% tấn công, phòng thủ, tốc chạy, hồi 10% máu.' });
+  for (const k in SKILL_ICON) { if (SPECIALS[k]) SPECIALS[k].icon = SKILL_ICON[k][0]; if (SPECIALS[k] && SPECIALS[k].r) SPECIALS[k].r.icon = SKILL_ICON[k][1]; }
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
@@ -403,22 +437,85 @@
 
   // Biến hình Saiyan (phím T, ẩn): mỗi lần bấm lên 1 dạng, mỗi dạng +10% máu tối đa, tấn công, phòng thủ, tốc chạy
   // (cộng dồn: dạng cuối +40%). Bấm thêm lần nữa ở dạng cuối để trở về thường.
+  // vũ khí đặc trưng: mỗi nhân vật cosplay vào trận đã cầm sẵn ở ô 1
+  const SIG_WEAPON = {
+    scout: 'odmblades', redscarf: 'odmblades', bladecaptain: 'odmblades', titanrage: 'titanfist', titanfemale: 'crystalfist',
+    orangegi: 'kigauntlet', namek: 'kigauntlet', catgod: 'saiyanglove', monk: 'kigauntlet', prince: 'saiyanglove', scholar: 'kigauntlet',
+    strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
+    foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
+    waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
+    toji: 'tojidagger',
+  };
+  // nhân vật nguyên tác không nhặt được vũ khí: bù lại +20% máu tối đa, +15% sát thương
+  const SIG_BONUS = { hp: 0.2, atk: 0.15 };
+  // sức mạnh nội tại của nhân vật nguyên tác. Hiệu ứng "khi đánh" chỉ kích hoạt bằng đòn của vũ khí đặc trưng.
+  //  burn/bleed: gây bỏng/chảy máu (ms) · slow: làm chậm (ms) · stunCh+stun: tỉ lệ choáng · combo: đòn thứ n liên tiếp gây bỏng comboBurn
+  //  boss: +% sát thương lên quái/boss · crit: tỉ lệ chí mạng x1.8 · low+lowAtk: máu dưới low thì +lowAtk sát thương
+  //  regen: hồi % máu tối đa mỗi giây (regenLow: chỉ khi máu dưới mức đó) · steal: mỗi đòn trúng hồi % máu tối đa
+  //  dodge: tỉ lệ né hoàn toàn · dr: giảm % mọi sát thương nhận · spDr: giảm % sát thương từ chiêu đặc biệt
+  //  knockMul: hệ số hất văng · pierce: đòn xuyên khiên · hakaiCh+hakai: tỉ lệ trừ thêm % máu hiện tại · mark: đánh dấu (ms, +15% sát thương nhận)
+  //  spd: +% tốc chạy · dashCd: hệ số hồi lướt
+  const PASSIVE = {
+    waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
+    thunder:      { stunCh: 0.2, stun: 500, txt: '20% mỗi đòn chém gây choáng 0,5 giây' },
+    flamepillar:  { burn: 3000, txt: 'Mọi nhát chém đều gây bỏng 3 giây' },
+    boar:         { bleed: 3000, txt: 'Song đao răng cưa gây chảy máu 3 giây' },
+    demongirl:    { regen: 0.01, txt: 'Sức hồi phục của quỷ: hồi 1% máu mỗi giây' },
+    threeblade:   { low: 0.5, lowAtk: 0.2, txt: 'Enma hút khí: máu dưới 50% thì +20% sát thương' },
+    cook:         { spd: 0.1, burn: 2500, txt: '+10% tốc chạy, cước rực lửa gây bỏng 2,5 giây' },
+    navigator:    { stunCh: 0.2, stun: 450, zap: 1, txt: '20% mỗi đòn gọi sét gây choáng 0,45 giây' },
+    reindeer:     { steal: 0.03, txt: 'Bác sĩ: mỗi đòn trúng hồi 3% máu' },
+    foxninja:     { regen: 0.02, regenLow: 0.3, txt: 'Cửu Vĩ: máu dưới 30% thì hồi 2% máu mỗi giây' },
+    avenger:      { slow: 1500, txt: 'Kusanagi tẩm lôi: đòn đâm làm chậm 1,5 giây' },
+    crowcloak:    { mark: 4000, txt: 'Kunai đánh dấu mục tiêu 4 giây: nhận thêm 15% sát thương từ mọi nguồn' },
+    copyninja:    { dodge: 0.15, txt: 'Sharingan: 15% né hoàn toàn mọi đòn' },
+    medic:        { knockMul: 2, regen: 0.01, txt: 'Hất văng gấp đôi, Bách hào: hồi 1% máu mỗi giây' },
+    scout:        { dashCd: 0.6, txt: 'Thiết bị cơ động: lướt hồi nhanh hơn 40%' },
+    redscarf:     { dashCd: 0.6, txt: 'Thiết bị cơ động: lướt hồi nhanh hơn 40%' },
+    bladecaptain: { dashCd: 0.6, crit: 0.15, txt: 'Lướt hồi nhanh hơn 40%, 15% chí mạng (x1,8 sát thương)' },
+    titanrage:    { regen: 0.015, txt: 'Tái sinh Titan: hồi 1,5% máu mỗi giây' },
+    titanfemale:  { dr: 0.15, txt: 'Da pha lê: nhận ít hơn 15% sát thương' },
+    namek:        { regen: 0.01, txt: 'Tái sinh người Namek: hồi 1% máu mỗi giây' },
+    monk:         { pierce: 1, txt: 'Đòn đấm xuyên khiên đỡ' },
+    scholar:      { low: 0.4, lowAtk: 0.2, txt: 'Cơn giận tiềm ẩn: máu dưới 40% thì +20% sát thương' },
+    catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
+    toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
+  };
   const SAIYAN = {
-    outfits: { orangegi: 1, prince: 1 },
+    outfits: { orangegi: 1, prince: 1, strawhat: 1 }, // phím T: Goku, Vegeta (Saiyan) và Luffy (Gear)
     charge: 1000,  // ms gồng hét trước khi biến hình
     cd: 2.5,       // giây giữa 2 lần biến hình
     per: 0.1,      // +10% mỗi dạng
     forms: [
       { name: 'Thường' },
-      { name: 'Siêu Saiyan 2',    short: 'SSJ2',  hair: '#ffe14d', aura: '#ffe14d', spark: '#bfe8ff', eye: '#2ad0c0' },
+      // Goku: tóc dựng thẳng có 1 lọn mái rủ → bờm dài không lông mày → tóc thường màu đỏ, người mảnh → dựng thẳng màu xanh
+      { name: 'Siêu Saiyan 2',    short: 'SSJ2',  hair: '#ffe14d', aura: '#ffe14d', spark: '#bfe8ff', eye: '#2ad0c0', style: 'ssj2' },
       { name: 'Siêu Saiyan 3',    short: 'SSJ3',  hair: '#ffd23a', aura: '#ffd23a', spark: '#bfe8ff', eye: '#2ad0c0', style: 'ss3', brows: 0 },
-      { name: 'Siêu Saiyan God',  short: 'God',   hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1 },
-      { name: 'Siêu Saiyan Blue', short: 'Blue',  hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff' },
+      { name: 'Siêu Saiyan God',  short: 'God',   hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1, style: 'spiky' },
+      { name: 'Siêu Saiyan Blue', short: 'Blue',  hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'ssj' },
     ],
+    byOutfit: {
+      // Vegeta: luôn giữ chỏm tóc lửa chữ M, chỉ đổi màu; SSJ2 dựng cao hơn
+      prince: [
+        { name: 'Thường' },
+        { name: 'Siêu Saiyan 2',    short: 'SSJ2', hair: '#ffe14d', aura: '#ffe14d', spark: '#bfe8ff', eye: '#2ad0c0', style: 'flame2' },
+        { name: 'Siêu Saiyan God',  short: 'God',  hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1, style: 'flame' },
+        { name: 'Siêu Saiyan Blue', short: 'Blue', hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'flame' },
+        { name: 'Bản ngã tối thượng', short: 'Ego', hair: '#8a3ad8', aura: '#a040ff', spark: '#ff7ad8', eye: '#d040c8', style: 'flame2', bulk: 1.12 },
+      ],
+      // Luffy: Gear 2 (hơi nước hồng) → Gear 4 Boundman (to, cơ bắp, hơi nước cam) → Gear 5 Nika (tóc trắng bồng như mây)
+      strawhat: [
+        { name: 'Thường' },
+        { name: 'Gear 2', short: 'G2', aura: '#ff8aa8', steam: '#ffc0d0', style: 'base', verb: 'GEAR SECOND' },
+        { name: 'Gear 4 – Boundman', short: 'G4', aura: '#ff6a2a', steam: '#ffb08a', style: 'base', bulk: 1.3, scale: 1.12, verb: 'GEAR FOURTH' },
+        { name: 'Gear 5 – Nika', short: 'G5', hair: '#f4f4f0', aura: '#ffffff', spark: '#ffffff', eye: '#d82a2a', style: 'nika', scale: 1.05, verb: 'GEAR FIFTH' },
+      ],
+    },
   };
+  const formsOf = (outfit) => SAIYAN.byOutfit[outfit] || SAIYAN.forms;
   const formMul = (o) => 1 + ((o && o.form) || 0) * SAIYAN.per;
   // hệ số tốc chạy từ chỉ số (rương + biến hình): tối đa +50%
-  const spdMul = (o) => 1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + ((o && o.form) || 0) * SAIYAN.per);
+  const spdMul = (o) => (1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + ((o && o.form) || 0) * SAIYAN.per)) * (1 + (((o && o.profile && PASSIVE[o.profile.outfit]) || {}).spd || 0));
 
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
@@ -738,5 +835,5 @@
     };
   }
 
-  return { SAIYAN, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { SIG_WEAPON, SIG_BONUS, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });
