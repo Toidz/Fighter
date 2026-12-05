@@ -15,6 +15,7 @@ const THEMES = {
   tea:      { top: '#6f95dc', hor: '#ffc98a', fog: '#ffd8a8', near: 30, far: 125, hemi: ['#ffe9d0', '#d9a56a', 0.55], sun: ['#ffcf94', 0.8, [35, 32, -30]], ground: '#c8c0b0', tile: 4 },
   desert:   { top: '#3f97e8', hor: '#ffe2b0', fog: '#f6dcb0', near: 50, far: 170, hemi: ['#fff4e0', '#e0b070', 0.55], sun: ['#fff0d0', 0.9, [40, 60, 20]], ground: '#e3c07a', tile: 6 },
   forest:   { top: '#4f9ef0', hor: '#e9f7dc', fog: '#d6eccb', near: 38, far: 150, hemi: ['#ffffff', '#6fb855', 0.55], sun: ['#fff2d8', 0.82, [-30, 60, 25]], ground: '#5aa845', tile: 6 },
+  jujutsu:  { top: '#2a1f5a', hor: '#ff9a6a', fog: '#c88aa0', near: 34, far: 140, hemi: ['#ffd8c8', '#5a4a6a', 0.6], sun: ['#ffb080', 0.75, [-40, 30, -30]], ground: '#8a8478', tile: 5 },
   office:   { top: '#c4d2e6', hor: '#eef2f8', fog: '#e4e9f1', near: 34, far: 140, hemi: ['#ffffff', '#9aa4b8', 0.62], sun: ['#ffffff', 0.55, [18, 46, 14]], ground: '#8d97a8', tile: 4 },
 };
 
@@ -43,6 +44,11 @@ function groundTexture(id, t) {
       g.strokeStyle = 'rgba(80,70,60,0.5)'; g.lineWidth = 3;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)'; g.fillRect(i * 64, j * 64, 64, 64); }
+    }
+    if (id === 'jujutsu') { // sân sỏi + đá lát
+      for (let i = 0; i < 500; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(40,30,30,0.14)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(60,50,50,0.25)'; g.lineWidth = 2;
+      for (let i = 0; i < 10; i++) { const x = r() * w, y = r() * h, s = 18 + r() * 20; g.strokeRect(x, y, s, s * 0.7); }
     }
     if (id === 'office') { // thảm ô vuông
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(20,30,60,0.08)'; g.fillRect(i * 64, j * 64, 64, 64); }
@@ -338,6 +344,51 @@ mk('fountain', () => {
   put(g, m(G.sph(0.25, 10, 8), '#e8edf3'), 0, 2.15, 0);
   return g;
 });
+// ---- chú thuật hồi chiến
+mk('torii', (o) => { // cổng torii đỏ son, xà đen cong
+  const g = new THREE.Group(), H = o.h, RED = '#c8281e';
+  for (const s of [-1, 1]) { put(g, M(G.cyl(0.28, 0.34, H, 12), RED, { outline: true }), s * 2.3, H / 2, 0); put(g, m(G.cyl(0.42, 0.42, 0.5, 12), '#1a1414'), s * 2.3, 0.25, 0); }
+  put(g, M(G.box(5.6, 0.32, 0.4), RED, { outline: true }), 0, H * 0.78, 0);
+  put(g, M(G.box(6.6, 0.36, 0.55), '#1a1414', { outline: true }), 0, H + 0.1, 0);
+  for (const s of [-1, 1]) put(g, m(G.box(0.8, 0.3, 0.56), '#1a1414'), s * 3.3, H + 0.22, 0, 0, 0, s * 0.25);
+  put(g, M(G.box(0.3, H * 0.2, 0.3), RED, { outline: true }), 0, H * 0.9, 0);
+  put(g, m(G.box(0.7, 0.5, 0.1), '#1a1414'), 0, H * 0.9, 0.2); // biển gỗ
+  return g;
+});
+mk('stonelantern', () => { // đèn lồng đá tōrō
+  const g = new THREE.Group(), S1 = '#9a968c', S2 = '#7a766c';
+  put(g, m(G.box(0.9, 0.25, 0.9), S2), 0, 0.12, 0); put(g, m(G.cyl(0.16, 0.2, 1.0, 8), S1), 0, 0.75, 0);
+  put(g, m(G.box(0.8, 0.18, 0.8), S2), 0, 1.3, 0); put(g, m(G.box(0.55, 0.45, 0.55), S1), 0, 1.6, 0);
+  put(g, m(G.box(0.3, 0.25, 0.57), '#ffcf6a', { emissive: '#ff9a2a', cast: false }), 0, 1.6, 0);
+  put(g, m(G.cone(0.72, 0.45, 4), S2), 0, 2.05, 0, 0, Math.PI / 4); put(g, m(G.sph(0.1, 8, 6), S1), 0, 2.32, 0);
+  return g;
+});
+mk('sakura', (o) => { // anh đào
+  const g = new THREE.Group(), H = o.h, C = ['#ffc8dc', '#ffb0cc', '#fff0f6'];
+  put(g, m(G.cyl(0.18, 0.3, H * 0.55, 8), '#4a3030'), 0, H * 0.275, 0, 0, 0, 0.06);
+  for (const s of [-1, 1]) put(g, m(G.cyl(0.08, 0.14, H * 0.35, 6), '#4a3030'), s * 0.5, H * 0.55, 0, 0, 0, -s * 0.6);
+  for (const [x, y, z, r, c] of [[0, 0.8, 0, 1.8, 0], [1.3, 0.68, 0.3, 1.3, 1], [-1.3, 0.7, -0.4, 1.4, 2], [0.2, 0.92, 0.6, 1.1, 1], [-0.4, 0.66, 1.2, 1.0, 0]]) put(g, m(G.sph(r, 10, 8), C[c]), x, H * y, z);
+  for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, d = rnd() * 2.2; put(g, m(G.box(0.14, 0.02, 0.1), '#ffd0e0', { cast: false }), Math.sin(a) * d, 0.03, Math.cos(a) * d, 0, a); }
+  return g;
+});
+mk('bamboo', (o) => { // khóm tre
+  const g = new THREE.Group(), H = o.h;
+  for (let i = 0; i < 7; i++) {
+    const a = rnd() * 6.28, d = rnd() * 0.7, h = H * (0.7 + rnd() * 0.3), x = Math.sin(a) * d, z = Math.cos(a) * d, tilt = (rnd() - 0.5) * 0.12;
+    put(g, m(G.cyl(0.07, 0.08, h, 6), i % 2 ? '#6aa040' : '#7ab84a'), x, h / 2, z, tilt, 0, tilt);
+    for (let k = 1; k < 5; k++) put(g, m(G.cyl(0.085, 0.085, 0.04, 6), '#4a7a2a', { cast: false }), x + tilt * h * k / 5, h * k / 5, z + tilt * h * k / 5);
+    for (let k = 0; k < 3; k++) put(g, m(G.cone(0.35, 1.2, 4), '#4f9a3a', { cast: false }), x + tilt * h, h * (0.75 + k * 0.1), z + tilt * h, 1.2, rnd() * 6, 0).scale.z = 0.2;
+  }
+  return g;
+});
+mk('talisman', (o) => { // cọc gỗ dán bùa chú (kết giới)
+  const g = new THREE.Group();
+  put(g, M(G.box(0.22, o.h, 0.22), '#5a3a26', { outline: true }), 0, o.h / 2, 0);
+  for (let i = 0; i < 3; i++) put(g, m(G.box(0.16, 0.42, 0.02), '#f4ecd0', { cast: false }), 0, o.h * 0.4 + i * 0.5, 0.125, 0, 0, (i - 1) * 0.15);
+  for (let i = 0; i < 3; i++) put(g, m(G.box(0.05, 0.3, 0.025), '#b8201a', { cast: false }), 0, o.h * 0.4 + i * 0.5, 0.13);
+  put(g, m(G.tor(0.2, 0.03, 10), '#e8e0c8'), 0, o.h * 0.85, 0, Math.PI / 2); // dây thừng shimenawa
+  return g;
+});
 mk('tree', (o) => {
   const g = new THREE.Group(); const sakura = o.s === 1, c = sakura ? '#ffb7d0' : (o.s === 2 ? '#3f9a4a' : '#55b85a'), H = o.h;
   put(g, m(G.cyl(0.25, 0.4, H * 0.55, 8), '#7a5231'), 0, H * 0.275, 0);
@@ -474,6 +525,7 @@ const STY = {
   shop:      { wall: '#e8d9b8', roof: '#555a66', floor: '#c9c1b2', trim: '#b3261e', flat: true },
   chapel:    { wall: '#a8adb5', roof: '#4a4f5a', floor: '#8a8f98', trim: '#5a5f6a' },
   pavilion:  { wall: '#f0e6d0', roof: '#3d8a6a', floor: '#c9b08a', trim: '#8a5d34' },
+  temple:    { wall: '#f2ead8', roof: '#2a2a33', floor: '#8a6a4a', trim: '#7a2a1e' },
   townhouse: { wall: '#e8c27a', roof: '#c0502a', floor: '#b89a70', trim: '#7a4a2a' },
 };
 mk('house', (o) => {
@@ -511,6 +563,12 @@ mk('house', (o) => {
     const rh = o.style === 'chapel' ? 3.0 : h * 0.6;
     const r1 = m(G.cone(0.7071, rh, 4), st.roof); r1.rotation.y = Math.PI / 4; r1.scale.set(w * 1.16, 1, d * 1.16); r1.position.y = rh / 2; roofG.add(r1);
     if (o.style === 'chapel') { roofG.add(put(new THREE.Group(), m(G.box(0.2, 1.4, 0.2), '#d8d8e0'), 0, rh + 0.5, 0)); roofG.add(put(new THREE.Group(), m(G.box(0.8, 0.2, 0.2), '#d8d8e0'), 0, rh + 0.8, 0)); }
+    else if (o.style === 'temple') { // mái chùa: diềm đỏ, đầu đao cong vút, nóc có hoa văn
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(roofG, m(G.cone(0.25, 1.4, 5), st.roof), sx * w * 0.58, 0.35, sz * d * 0.58, sz * 0.9, 0, -sx * 0.9);
+      put(roofG, m(G.box(w * 0.7, 0.35, 0.35), st.roof), 0, rh - 0.05, 0); put(roofG, m(G.box(0.5, 0.5, 0.5), '#c8a040'), 0, rh + 0.2, 0, 0, Math.PI / 4);
+      B(trimMat, w + 0.6, 0.3, d + 0.6, 0, h - 0.1, 0, 0, false);
+      for (const sx of [-1, 1]) B(trimMat, 0.35, h, 0.35, sx * (w / 2 + 0.3), h / 2, d / 2 + 0.3, 0, false);
+    }
     else if (o.style !== 'pavilion') put(roofG, m(G.box(0.8, 1.6, 0.8), '#8a8f98'), w * 0.25, rh * 0.5, -d * 0.18);
   }
   // nội thất (không va chạm)
@@ -715,6 +773,29 @@ export function buildMap(scene, id) {
     const clouds = [];
     for (let i = 0; i < 9; i++) { const c = new THREE.Group(); for (let j = 0; j < 4; j++) put(c, new THREE.Mesh(G.sph(6 + rnd() * 5, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })), j * 7, rnd() * 2, rnd() * 4); c.position.set(-150 + i * 40, 70 + rnd() * 20, -120 + rnd() * 240); c.scale.y = 0.5; grp.add(c); clouds.push(c); }
     ups.push((t, dt) => { for (const c of clouds) { c.position.x += dt * 1.5; if (c.position.x > 200) c.position.x = -200; } });
+  } else if (id === 'jujutsu') {
+    // tường rào gỗ đỏ + mái ngói bao quanh, núi xa và mặt trời hoàng hôn
+    const L = half + 1.2;
+    for (let s = 0; s < 4; s++) {
+      const ry = s * Math.PI / 2;
+      put(grp, m(G.box(L * 2, 2.6, 0.5), '#e8dcc4', { cast: false }), Math.sin(ry) * L, 1.3, Math.cos(ry) * L, 0, ry, 0);
+      put(grp, m(G.box(L * 2 + 0.6, 0.35, 1.2), '#2a2a33', { cast: false }), Math.sin(ry) * L, 2.75, Math.cos(ry) * L, 0, ry, 0);
+      for (let i = -L; i <= L; i += 6) put(grp, m(G.box(0.35, 2.6, 0.6), '#8a2a1e', { cast: false }), Math.sin(ry) * L + Math.cos(ry) * i, 1.3, Math.cos(ry) * L - Math.sin(ry) * i);
+    }
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, d = half + 60 + rnd() * 30; const mt = put(grp, m(G.cone(1, 1, 6), i % 2 ? '#4a3a5a' : '#5a4a6a', { cast: false }), Math.sin(a) * d, 0, Math.cos(a) * d); mt.scale.set(30 + rnd() * 20, 40 + rnd() * 30, 30 + rnd() * 20); mt.position.y = mt.scale.y / 2 - 6; }
+    for (let i = 0; i < 10; i++) { const a = rnd() * 6.28, d = half + 25 + rnd() * 20; put(grp, m(G.cyl(0.6, 1.0, 20, 6), '#3a3040', { cast: false }), Math.sin(a) * d, 10, Math.cos(a) * d); put(grp, m(G.cone(5, 3, 4), '#2a2a33', { cast: false }), Math.sin(a) * d, 20.5, Math.cos(a) * d, 0, Math.PI / 4); } // tháp chùa xa
+    const sunM = new THREE.Mesh(new THREE.SphereGeometry(14, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffb070', fog: false })); sunM.position.set(-150, 40, -180); grp.add(sunM);
+    // lối đá lát chữ thập dẫn tới 4 cổng torii
+    decal(3.4, 60, '#a8a296', 0, 0, 0.02); decal(60, 3.4, '#a8a296', 0, 0, 0.022);
+    for (let i = -28; i <= 28; i += 2) { decal(3.0, 0.08, '#6a665c', 0, i, 0.03); decal(0.08, 3.0, '#6a665c', i, 0, 0.032); }
+    // cánh anh đào rơi + đom đóm chú lực
+    const petals = [], pmat = ['#ffc8dc', '#ffffff'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+    for (let i = 0; i < 80; i++) { const pt = new THREE.Mesh(G.plane(0.15, 0.1), pmat[i % 2]); pt.position.set((rnd() * 2 - 1) * half, rnd() * 12, (rnd() * 2 - 1) * half); pt.userData.p = rnd() * 6.28; pt.userData.v = 0.5 + rnd() * 0.7; grp.add(pt); petals.push(pt); }
+    const wisps = []; for (let i = 0; i < 30; i++) { const w = new THREE.Mesh(G.sph(0.09, 6, 5), new THREE.MeshBasicMaterial({ color: i % 3 ? '#9a7aff' : '#7ab8ff', transparent: true, opacity: 0.8 })); w.position.set((rnd() * 2 - 1) * half, 1 + rnd() * 4, (rnd() * 2 - 1) * half); w.userData.p = rnd() * 6.28; grp.add(w); wisps.push(w); }
+    ups.push((t, dt) => {
+      for (const pt of petals) { const u = pt.userData; pt.position.y -= dt * u.v; pt.position.x += Math.sin(t * 0.8 + u.p) * dt * 0.8 + dt * 0.4; pt.rotation.set(t * 2 + u.p, t * 1.3 + u.p, 0); if (pt.position.y < 0.05) { pt.position.y = 9 + rnd() * 4; pt.position.x = (rnd() * 2 - 1) * half; } if (pt.position.x > half) pt.position.x = -half; }
+      for (const w of wisps) { const u = w.userData.p; w.position.y += Math.sin(t * 1.5 + u) * dt * 0.5; w.position.x += Math.cos(t * 0.7 + u) * dt * 0.4; w.material.opacity = 0.5 + Math.sin(t * 3 + u) * 0.3; }
+    });
   } else if (id === 'desert') {
     ringPosts('#8a5d34', '#c9a06a', 1.0, 6);
     for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, d = half + 40 + rnd() * 30; const dn = put(grp, m(G.sph(1, 12, 8), i % 2 ? '#e8c27e' : '#dcb06a', { cast: false }), Math.sin(a) * d, -6, Math.cos(a) * d); dn.scale.set(30 + rnd() * 20, 14 + rnd() * 10, 22 + rnd() * 14); }
@@ -829,7 +910,7 @@ export function buildMap(scene, id) {
     const fn = OBJ[o.k]; if (!fn) continue;
     const g = fn(o); g.position.set(o.x, 0, o.z); g.rotation.y = o.ry; grp.add(g);
     if (o.k === 'house') houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, op: 1, ...g.userData });
-    if (o.k === 'lantern' && lights < 3) { const pl = new THREE.PointLight('#ffa040', 9 * Math.PI, 18, 2); pl.position.set(o.x, 3, o.z); grp.add(pl); lights++; }
+    if ((o.k === 'lantern' || o.k === 'stonelantern') && lights < 3) { const pl = new THREE.PointLight('#ffa040', 9 * Math.PI, 18, 2); pl.position.set(o.x, 3, o.z); grp.add(pl); lights++; }
     if (o.k === 'lamp' && id === 'street' && lights < 4 && lights % 1 === 0) { const pl = new THREE.PointLight('#ffd68a', 14 * Math.PI, 24, 2); pl.position.set(o.x + 0.8 * Math.cos(o.ry), 4.8, o.z - 0.8 * Math.sin(o.ry)); grp.add(pl); lights++; }
     if (o.k === 'fountain') {
       const drops = []; for (let i = 0; i < 16; i++) { const d = put(grp, m(G.sph(0.09, 6, 5), '#bfe6ff', { emissive: '#6aa8d0', cast: false }), o.x, 2, o.z); d.userData.a = (i / 16) * Math.PI * 2; d.userData.p = rnd(); drops.push(d); }

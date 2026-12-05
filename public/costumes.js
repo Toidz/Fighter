@@ -683,6 +683,20 @@ export const COSTUMES = {
     },
   },
   sec_pen: secretary('pen'), sec_book: secretary('book'), sec_bottle: secretary('bottle'),
+  // Gojo Satoru: đồng phục cao chuyên đen cổ đứng, cúc xoắn vàng, bịt mắt đen, tóc trắng dựng
+  gojo: {
+    spec: () => base('#181a26', '#181a26', '#0c0c12', { skin: '#f6dccb' }),
+    dress(k) {
+      const U = '#181a26';
+      k.cyl(k.tp, 0.115, 0.13, 0.2, U, 0, 0.68, 0); // cổ áo đứng cao
+      k.tor(k.tp, 0.03, 0.012, '#e7b94b', 0.0, 0.66, 0.128, 0, 0, 0); // cúc xoắn vàng
+      k.box(k.tp, 0.012, 0.5, 0.012, '#2a2d3c', 0.03, 0.36, 0.137);
+      for (let i = 0; i < 4; i++) k.sph(k.tp, 0.014, '#2a2d3c', 0.05, 0.52 - i * 0.12, 0.137, false);
+      k.belt('#10111a', 0.06, 0.04, 1.12); k.skirt(U, 0.17, 0.2, 0.16, -0.06);
+      k.cyl(k.hh, 0.29, 0.29, 0.11, '#0e0e14', 0, 0.03, 0.0); // bịt mắt đen
+      k.box(k.hh, 0.1, 0.06, 0.03, '#0e0e14', 0, 0.03, -0.3, 0.2, 0, 0, true); // nút buộc sau gáy
+    },
+  },
   bossthuan: {
     spec: () => base('#262a38', '#262a38', '#121216', { skin: '#c79277', noHair: true, noFace: true, head: 'thuan' }),
     dress(k) {

@@ -28,7 +28,7 @@
   const STATS = {
     hp:  { name: 'Máu',       icon: '❤️', step: 50,  fmt: (v) => (500 + v) + '' },
     atk: { name: 'Tấn công',  icon: '⚔️', step: 3,   fmt: (v) => (30 + v) + '' },
-    spd: { name: 'Di chuyển', icon: '👟', step: 0.1, fmt: (v) => '+' + Math.round(v * 100) + '%' },
+    spd: { name: 'Di chuyển', icon: '👟', step: 0.1, max: 0.5, fmt: (v) => '+' + Math.round(v * 100) + '%' + (v >= 0.5 - 1e-6 ? ' (tối đa)' : '') }, // tối đa +50%
     def: { name: 'Phòng thủ', icon: '🛡️', step: 3,   fmt: (v) => (30 + v) + '' },
   };
 
@@ -50,9 +50,12 @@
     thuan:      { name: 'Anh Thuận',            icon: '👔', color: '#ff3a4a', drop: 'bosslaptop' },
     ksante:     { name: "K'Sante",              icon: '🛡️', color: '#3ae0c0', drop: 'ntofo' },
     emiu:       { name: 'Em Iu',                icon: '🌸', color: '#ff5a9a', drop: 'emsword' },
+    gojo:       { name: 'Gojo Satoru',          icon: '🌀', color: '#7ab8ff', drop: 'infinityfist' },
   };
   // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
   const BOSS_INFO = {
+    gojo: { desc: 'Chú thuật sư mạnh nhất: tóc trắng dựng, bịt mắt đen, đồng phục cao chuyên. Đánh tay không, sở hữu Vô Hạ Hạn và Lục Nhãn. Khi bị hạ lần đầu sẽ dùng Thuật thức đảo chuyển hồi sinh (50% máu) rồi bắn Hư Thức: Tử vào một người bất kỳ – mất 70% máu.', tip: 'Lúc có màn chắn Vô Hạ Hạn đừng đánh cận chiến. Thấy quả cầu xanh thì chạy ra xa ngay kẻo bị hút vào. Lãnh địa (vòm đen) phải chạy ra khỏi vòng trước khi khép lại. Khi Gojo hồi sinh, ai bị khoá mục tiêu hãy bật Khiên bất bại hoặc chuẩn bị bình máu.', melee: 'Liên hoàn quyền',
+      skills: { ult: ['', 'Bành trướng lãnh địa: Vô Lượng Không Xứ – vòm đen trùm vùng rất rộng, ai bên trong bị choáng 3 giây và mất 40% máu tối đa.'], infinity: ['Vô Hạ Hạn', 'Màn chắn vô cực 5 giây: giảm 85% sát thương nhận và liên tục đẩy văng kẻ đứng sát.'], blue: ['Thuật thức thuận chuyển: Thương', 'Quả cầu xanh xuất hiện chỗ mục tiêu, hút mọi người trong 7 m vào giữa rồi nổ.'], red: ['Thuật thức đảo chuyển: Hách', 'Bắn quả cầu đỏ nổ rộng 4,5 m, hất văng cực xa.'], purple: ['Hư Thức: Tử', 'Hợp nhất Thương và Hách thành khối cầu tím khổng lồ quét thẳng 44 m, xuyên mọi vật cản.'] } },
     emiu: { desc: 'Nữ kiếm sĩ cao ráo, quyến rũ nhất khu rừng hoa: kính mát đen, môi đỏ, áo croptop hở eo, váy xoè. Cầm trường kiếm Hoa Anh Đào, ra đòn nhanh và biết tàng hình.', tip: 'Thấy vòng hồng dưới chân là cô ấy sắp nhảy tới – chạy ra khỏi vòng. Trúng Sát kiếm thì uống bia (F) ngay để giải. Khi cô ấy biến mất, đứng sát đồng đội và giơ khiên.', melee: 'Chém trường kiếm',
       skills: { leapslash: ['Phi kiếm trảm', 'Nhảy tới mục tiêu rồi chém mạnh 2 nhát. Nếu hạ gục được mục tiêu, chiêu này hồi lại ngay.'], bladespin: ['Kiếm vũ xoay tròn', 'Xoay tròn chém liên tục quanh người trong 5 giây: chạy nhanh hơn và có giáp ảo chặn sát thương (10% máu).'], vanish: ['Ảo ảnh hoa đào', 'Tàng hình hoàn toàn trong 5 giây.'], deathmark: ['Sát kiếm', 'Chém phía trước: kẻ trúng bị ấn sát kiếm, mất 10% máu tối đa mỗi giây trong 4 giây (uống bia để giải).'] } },
     ksante: { desc: "Chiến binh Nazumah khổng lồ cầm đôi khiên đá Ntofo. Rất trâu, hay tạo giáp; khi Tất tay thì hoá sát thủ gây sát thương gấp 3.", tip: 'Khi K\'Sante gồng (khiên phát sáng) hãy né sang bên; lúc Tất tay hãy chạy xa hoặc giơ khiên, đó cũng là lúc nó mất giáp, đánh dễ hơn.', melee: 'Nện khiên Ntofo',
@@ -70,7 +73,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -145,6 +148,8 @@
                     desc: 'Bắn cầu băng nổ diện rộng, làm chậm kẻ địch 1.5 giây.', proj: { k: 'iceball', speed: 36, life: 2.5, grav: 0, r: 0.5, count: 1, spread: 0, aoe: 2.4 } },
     ntofo:        { name: 'Khiên Ntofo',     icon: '🛡️', type: 'melee', anim: 'thrust', dmg: 34, range: 2.9, arc: 120, cd: 0.6, dur: 0.5, hit: 0.5, knock: 14, wt: 1.0, color: '#3ae0c0', noLoot: 1, legend: 1,
                     desc: "Khiên đá của K'Sante: nện cực mạnh, hất văng xa." },
+    infinityfist: { name: 'Găng Vô Hạ Hạn',  icon: '🌀', type: 'melee', anim: 'thrust', dmg: 30, range: 3.0, arc: 100, cd: 0.4, dur: 0.36, hit: 0.47, knock: 18, wt: 1.1, color: '#7ab8ff', noLoot: 1, legend: 1,
+                    desc: 'Găng chứa sức mạnh Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa, nhẹ tay nên chạy nhanh hơn.' },
     emsword:      { name: 'Kiếm Hoa Anh Đào', icon: '🌸', type: 'melee', anim: 'slash', dmg: 30, range: 3.6, arc: 150, cd: 0.5, dur: 0.42, hit: 0.45, knock: 8, wt: 1.08, color: '#ff7ab0', noLoot: 1, legend: 1,
                     desc: 'Trường kiếm của Em Iu: lưỡi dài, chém rộng và rất nhanh, nhẹ tay nên chạy nhanh hơn.' },
     fist:    { name: 'Tay không', icon: '👊', type: 'melee', anim: 'thrust', dmg: 7, range: 1.9, arc: 70, cd: 0.40, dur: 0.38, hit: 0.47, knock: 2, wt: 1.05, color: '#ffffff', noLoot: 1, desc: 'Ô trống – hãy mở rương để có vũ khí.' },
@@ -393,13 +398,15 @@
     ],
   };
   const formMul = (o) => 1 + ((o && o.form) || 0) * SAIYAN.per;
+  // hệ số tốc chạy từ chỉ số (rương + biến hình): tối đa +50%
+  const spdMul = (o) => 1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + ((o && o.form) || 0) * SAIYAN.per);
 
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
     { id: 'twin', name: 'Hai bím' }, { id: 'pony', name: 'Đuôi ngựa' }, { id: 'bob', name: 'Bob' },
     { id: 'buns', name: 'Hai búi' }, { id: 'braid', name: 'Tết dài' }, { id: 'topknot', name: 'Búi samurai' }, { id: 'wolf', name: 'Wolf cut' },
     { id: 'curly', name: 'Xoăn' }, { id: 'mohawk', name: 'Mohican' }, { id: 'hime', name: 'Công chúa' }, { id: 'sidepony', name: 'Đuôi lệch' },
-    { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' }, { id: 'flame', name: 'Lửa dựng' },
+    { id: 'afro', name: 'Afro' }, { id: 'undercut', name: 'Undercut' }, { id: 'flame', name: 'Lửa dựng' }, { id: 'ssj', name: 'Dựng cao' },
   ];
   const ACCS = [
     { id: 'none', name: 'Không' }, { id: 'glasses', name: 'Kính' }, { id: 'headband', name: 'Băng đô' },
@@ -414,6 +421,7 @@
     tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
     desert:   { name: 'Sa mạc',      icon: '🏜️', desc: "Cồn cát nóng bỏng, xương rồng, tàn tích đá cổ, 6 nhà đất. Boss: 🛡️ K'Sante.", half: 70, seed: 77 },
     forest:   { name: 'Rừng hoa',    icon: '🌺', desc: 'Khu rừng rậm rạp, cây cổ thụ, anh đào, phượng tím và thảm hoa rực rỡ, 6 nhà gỗ. Boss: 🌸 Em Iu.', half: 70, seed: 88 },
+    jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -578,6 +586,17 @@
       scatter('log', 12, 0.6, 0.6, 0.6, 0.6, { cols: (o) => two(o, 0.7, 0.45) });
       scatter('mushroom', 14, 0.3, 0.3, 0.8, 1.3);
       scatter('flowerpatch', 160, 0, 0, 1.2, 2.6);
+    } else if (id === 'jujutsu') {
+      const gate = (o) => two({ ...o, ry: o.ry + Math.PI / 2 }, 2.3, 0.4);
+      fixed('torii', 0, -20, 0, 6, 0, gate); fixed('torii', 0, 20, 0, 6, Math.PI, gate); fixed('torii', -20, 0, 0, 6, Math.PI / 2, gate); fixed('torii', 20, 0, 0, 6, -Math.PI / 2, gate);
+      for (const [x, z] of [[-6, -14], [6, -14], [-6, 14], [6, 14], [-14, -6], [-14, 6], [14, -6], [14, 6]]) fixed('stonelantern', x, z, 0.5, 2.2, 0);
+      houses('temple', 6, 10, 8, 3.8, 18);
+      scatter('sakura', 34, 0.45, 0.45, 5.5, 8);
+      scatter('bamboo', 26, 0.9, 0.9, 7, 10);
+      scatter('tree', 16, 0.5, 0.5, 7, 9);
+      scatter('stonelantern', 14, 0.5, 0.5, 2.2, 2.2, { ring: 22 });
+      scatter('sandrock', 16, 0.9, 1.6, 1.0, 1.8);
+      scatter('talisman', 10, 0.35, 0.35, 2.4, 2.4, { ring: 10 });
     } else if (id === 'desert') {
       for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
       houses('adobe', 6, 9, 8, 3.6, 16);
@@ -605,7 +624,7 @@
     };
     place('mythic', 5, 18, 10, 8);   // rương thần thoại (đỏ)
     place('chest', 26, 9, 6, 6);     // rương vũ khí (vàng)
-    place('item', 16, 9, 6, 6);      // rương chỉ số (xanh tím)
+    place('item', 24, 8, 6, 6);      // rương chỉ số (xanh tím) – nhiều gấp 1,5
     place('hp', 13, 12, 0, 6);       // cục máu
     place('ammo', 20, 8, 0, 6);      // hộp đạn cho vũ khí tầm xa
     // chỗ đỗ phương tiện (loại xe được server chọn ngẫu nhiên mỗi trận); trong văn phòng không có xe
@@ -699,5 +718,5 @@
     };
   }
 
-  return { SAIYAN, formMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { SAIYAN, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

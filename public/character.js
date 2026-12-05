@@ -462,6 +462,12 @@ export function buildWeapon(key) {
       grip = [Math.PI / 2 + 0.05, 0, 0];
       break;
     }
+    case 'infinityfist': // Găng Vô Hạ Hạn: găng đen, quả cầu xanh – đỏ – tím xoay quanh nắm tay
+      P(G.sph(0.085, 12, 10), '#1a1c2a', 0, 0.02, 0, 0, 0, 0, { emissive: '#0a0a20' }).scale.set(1, 1.1, 1.2);
+      P(G.cyl(0.07, 0.08, 0.16, 12), '#22263a', 0, -0.1);
+      glow(G.tor(0.11, 0.012, 16), '#7ab8ff', 0, 0.02, 0, Math.PI / 2);
+      glow(G.sph(0.035, 8, 6), '#3a8aff', 0.11, 0.06, 0.02); glow(G.sph(0.035, 8, 6), '#ff2a3a', -0.11, 0.06, 0.02); glow(G.sph(0.04, 8, 6), '#b05aff', 0, 0.02, 0.1);
+      break;
     case 'goldgauntlet': // găng năng lượng ôm nắm tay
       P(G.sph(0.085, 12, 10), '#ffd700', 0, 0.02, 0, 0, 0, 0, { emissive: '#a07a00' }).scale.set(1, 1.1, 1.2);
       P(G.cyl(0.07, 0.08, 0.16, 12), '#c8a020', 0, -0.1);
@@ -621,7 +627,7 @@ function kf(keys, p) {
 const IDLE_BY = { gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
-IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
+IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = IDLE_BY.infinityfist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
 IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế đấm
 
 /* ---------------------------------------------------------------- Fighter */

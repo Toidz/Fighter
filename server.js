@@ -215,6 +215,17 @@ const ZOMBIE = { count: 7, hp: 35, rad: 0.42, h: 1.8, speed: 4.7, life: 16000, m
 const FIREBALL = { k: 'fireball', speed: 30, life: 1.8, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 3.4 };
 const KAME = { len: 38, width: 1.8, dmg: 95, knock: 22, charge: 700 }; // Kamehameha (rương đỏ): mạnh hơn, to hơn
 
+// Gojo Satoru: Vô Hạ Hạn, Thương (hút), Hách (đẩy), Hư Thức: Tử; tuyệt kỹ Vô Lượng Không Xứ; bị hạ lần đầu thì hồi sinh và bắn Tử
+BOSS_TYPES.gojo = { hp: 600, rad: 0.85, h: 4.2, speed: 5.5, melee: { dmg: 24, range: 3.2, arc: 140, knock: 13, at: 200, cd: 780, w: 'infinityfist' },
+  eff: {},
+  revive: { hp: 0.5, delay: 1800, warn: 1600, pct: 0.7, width: 2.8, c: '#a04aff' }, // hồi sinh 50% máu, khoá 1 người bất kỳ, trúng mất 70% máu
+  skills: [
+    { k: 'domain', id: 'ult', ult: 'Vô Lượng Không Xứ', pct: 0.4, max: 15, r: 15, knock: 2, warn: 2000, stun: 3000, c: '#8a6aff' },
+    { k: 'infinity', first: 7000, cd: 16000, max: 30, dur: 5000, dr: 0.85, r: 3.4, dmg: 6, knock: 18, every: 600, c: '#bfe8ff' },
+    { k: 'blue', cd: 9000, max: 24, warn: 700, r: 7, ticks: 6, every: 220, dmg: 6, pull: 11, endR: 3.6, endDmg: 28, endKnock: 6, c: '#3a8aff' },
+    { k: 'red', cd: 7000, max: 30, los: 1, warn: 600, dmg: 40, knock: 34, aoe: 4.5, c: '#ff2a3a' },
+    { k: 'purple', first: 12000, cd: 15000, max: 40, warn: 1500, len: 44, width: 2.6, dmg: 60, knock: 22, c: '#a04aff' },
+  ] };
 function send(p, obj) { if (p.conn) p.conn.send(JSON.stringify(obj)); }
 function bcast(room, obj, except) {
   const s = JSON.stringify(obj);
@@ -595,7 +606,8 @@ function giveSkill(room, p) {
 }
 // rương chỉ số: cộng ngẫu nhiên 1 chỉ số chưa đạt tối đa
 function giveStat(room, p) {
-  const k = rand(STAT_KEYS), d = STATS[k];
+  const k = rand(STAT_KEYS.filter((s) => !(STATS[s].max && p.st[s] >= STATS[s].max - 1e-6))), d = STATS[k]; // tốc chạy tối đa +50%
+  if (d.max) { p.st[k] = Math.min(d.max, Math.round((p.st[k] + d.step) * 1000) / 1000); bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp }); return; }
   p.st[k] = Math.round((p.st[k] + d.step) * 1000) / 1000;
   if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + d.step); }
   bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp });
@@ -970,6 +982,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (tg.armor <= 0) bcast(room, { t: 'bsk', id: tg.id, k: 'armorbreak' });
   }
   tg.hp = Math.max(0, tg.hp - final);
+  if (tg.hp <= 0 && tg.kind === 'boss' && !tg.revived && BOSS_TYPES[tg.bt] && BOSS_TYPES[tg.bt].revive) bossRevive(room, tg); // Gojo: hồi sinh 1 lần
   const by = att.owner || att.id;
   // hiệu ứng lên người chơi: boss (và phân thân) có hiệu ứng riêng; đỡ được bằng khiên thì không dính
   const BT = att.kind === 'boss' ? BOSS_TYPES[att.bt] : null;
@@ -1015,6 +1028,30 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   }
 }
 
+// Thuật thức đảo chuyển: hồi sinh rồi khoá 1 người chơi bất kỳ và bắn Hư Thức: Tử (mất 70% máu tối đa)
+function bossRevive(room, m) {
+  const t = now(), R = BOSS_TYPES[m.bt].revive, wk = 'boss_' + m.bt;
+  m.revived = true; m.hp = m.maxHp * R.hp; m.godUntil = t + R.delay + R.warn + 400; m.busyUntil = t + R.delay + R.warn + 500;
+  m.charge = m.leap = m.dive = null; m.drUntil = 0; m.enraged = true;
+  bcast(room, { t: 'bsk', id: m.id, k: 'revive', x: r2(m.x), z: r2(m.z), d: R.delay / 1000, hp: Math.ceil(m.hp) });
+  bcast(room, { t: 'benrage', id: m.id });
+  room.actions.push({ at: t + R.delay, fn: () => {
+    if (!m.alive) return;
+    const list = [...room.players.values()].filter((p) => p.alive);
+    if (!list.length) return;
+    const tg = rand(list);
+    bcast(room, { t: 'ult', id: m.id, name: 'Hư Thức: Tử', pct: Math.round(R.pct * 100) });
+    bcast(room, { t: 'bsk', id: m.id, k: 'purplelock', tg: tg.id, d: R.warn / 1000, c: R.c });
+    room.actions.push({ at: now() + R.warn, fn: () => {
+      if (!m.alive || !tg.alive) return;
+      const yaw = Math.atan2(tg.x - m.x, tg.z - m.z), len = Math.hypot(tg.x - m.x, tg.z - m.z) + 6; m.yaw = yaw;
+      bcast(room, { t: 'kamex', id: m.id, x: r2(m.x), y: r2(m.y + 0.6), z: r2(m.z), yaw: r2(yaw), len: r2(len), c: R.c, w: R.width, ki: 2, orb: 1 });
+      const once = new Set();
+      damage(room, m, tg, ULT.mobDmg, Math.sin(yaw), Math.cos(yaw), 22, wk, { pct: R.pct, once }); // mục tiêu bị khoá luôn trúng
+      beamHit(room, m, m.x, m.y, m.z, yaw, len, R.width, ULT.mobDmg, 22, wk, { pct: R.pct, once });
+    } });
+  } });
+}
 function bossDefeated(room, m) {
   for (const o of room.mobs.values()) if (o.kind === 'sec' && o.owner === m.id && o.alive) { o.alive = false; o.deadAt = now(); bcast(room, { t: 'mdead', id: o.id, by: 0 }); } // sếp gục, thư ký bỏ chạy
   // phần thưởng: vũ khí huyền thoại của boss + 1 vũ khí hiếm + 1 rương thần thoại (không hồi lại)
@@ -1342,6 +1379,57 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       } });
       return true;
     }
+    case 'domain': { // Gojo: bành trướng lãnh địa – vòm đen khép lại, ai bên trong bị choáng + mất % máu (chạy ra khỏi vòng để né)
+      m.charge = null; m.busyUntil = t + K.warn + 700; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 500);
+      bcast(room, { t: 'bsk', id: m.id, k: 'domain', x: r2(m.x), z: r2(m.z), r: K.r, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'domain', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
+        areaHit(room, m, m.x, 1.5, m.z, K.r, dmg, K.knock, wk, { fx, maxY: 6 });
+      } });
+      return true;
+    }
+    case 'infinity': { // Vô Hạ Hạn: giảm sát thương nhận + đẩy văng kẻ đứng sát
+      m.dr = K.dr; m.drUntil = t + K.dur; m.busyUntil = t + 400;
+      bcast(room, { t: 'bsk', id: m.id, k: 'infinity', d: K.dur / 1000, r: K.r, c: K.c });
+      for (let at = 300; at < K.dur; at += K.every) room.actions.push({ at: t + at, fn: () => { if (m.alive && m.drUntil > now()) areaHit(room, m, m.x, m.y + 1.2, m.z, K.r, K.dmg, K.knock, wk); } });
+      return true;
+    }
+    case 'blue': { // Thương: quả cầu xanh tại chỗ mục tiêu, hút người xung quanh vào giữa rồi nổ
+      const cx = tg.x, cz = tg.z; m.yaw = want; m.busyUntil = t + K.warn + 300;
+      bcast(room, { t: 'bsk', id: m.id, k: 'blue', x: r2(cx), z: r2(cz), r: K.r, d: K.warn / 1000, a: (K.ticks * K.every) / 1000, c: K.c });
+      for (let i = 0; i < K.ticks; i++) room.actions.push({ at: t + K.warn + i * K.every, fn: () => {
+        if (!m.alive) return;
+        for (const o of targets(room)) {
+          if (friendly(m, o)) continue;
+          const dx = cx - o.x, dz = cz - o.z, d = Math.hypot(dx, dz);
+          if (d > K.r || d < 0.6) continue;
+          damage(room, m, o, K.dmg, dx / d, dz / d, K.pull * Math.min(1, d / 3), wk);
+        }
+      } });
+      room.actions.push({ at: t + K.warn + K.ticks * K.every, fn: () => { if (m.alive) explode(room, m, cx, 1, cz, K.endR, K.endDmg, K.endKnock, wk, K.c); } });
+      return true;
+    }
+    case 'red': { // Hách: búng quả cầu đỏ nổ đẩy văng cực mạnh
+      m.yaw = want; m.busyUntil = t + K.warn + 300; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 500);
+      bcast(room, { t: 'bsk', id: m.id, k: 'red', d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        const y = tg.alive ? Math.atan2(tg.x - m.x, tg.z - m.z) : m.yaw; m.yaw = y;
+        fireWeapon(room, m, y, { k: 'sp', speed: 34, life: 1.2, grav: 0, r: 0.8, count: 1, spread: 0, aoe: K.aoe, c: K.c, shape: '', size: 1.7 }, K.dmg, K.knock, wk, K.max + 6);
+      } });
+      return true;
+    }
+    case 'purple': { // Hư Thức: Tử – khối cầu tím khổng lồ quét thẳng, xuyên mọi vật cản
+      m.yaw = want; m.busyUntil = t + K.warn + 600; m.beamUntil = t + K.warn;
+      bcast(room, { t: 'bsk', id: m.id, k: 'purple', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, w: K.width, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'kamex', id: m.id, x: r2(m.x), y: r2(m.y + 0.6), z: r2(m.z), yaw: r2(want), len: K.len, c: K.c, w: K.width, ki: 2, orb: 1 });
+        beamHit(room, m, m.x, m.y, m.z, want, K.len, K.width, dmg, K.knock, wk, fx);
+      } });
+      return true;
+    }
     case 'secretaries': { // gọi thư ký (thay những cô đã gục)
       const have = [...room.mobs.values()].filter((o) => o.alive && o.kind === 'sec' && o.owner === m.id).map((o) => o.slot);
       if (have.length >= K.n) return false;
@@ -1651,7 +1739,7 @@ function botThink(room, b, dt, map) {
   if (tg) { mx += fz * ai.strafe * 0.45; mz -= fx * ai.strafe * 0.45; }
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
-  const speed = 4.4 * S.formMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (1 + b.st.spd) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
+  const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);
