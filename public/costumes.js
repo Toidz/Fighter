@@ -1065,6 +1065,72 @@ export const COSTUMES = {
       }
     },
   },
+  /* ---------- Quái vật số 8 ---------- */
+  // Kafka (dạng người): bộ giáp chiến đấu Lực lượng Phòng vệ – áo liền thân xanh than, giáp ngực, vai, gối, đường dẫn năng lượng xanh sáng
+  kaiju8: {
+    spec: () => base('#1b2230', '#1b2230', '#0e1116', { scale: 1.06 }),
+    dress(k) {
+      const PL = '#2e3a4e', LN = '#3ad0ff', tp = k.tp;
+      k.box(tp, 0.36, 0.24, 0.05, PL, 0, 0.44, 0.122, 0, 0, 0, true); // giáp ngực
+      k.box(tp, 0.26, 0.16, 0.04, PL, 0, 0.17, 0.118, 0, 0, 0, true); // giáp bụng
+      for (const s2 of [-1, 1]) { k.box(tp, 0.012, 0.22, 0.012, LN, s2 * 0.12, 0.44, 0.15); k.box(tp, 0.012, 0.42, 0.012, LN, s2 * 0.16, 0.3, -0.13); }
+      k.box(tp, 0.1, 0.03, 0.012, LN, 0, 0.53, 0.15);
+      put(tp, M(G.cyl(0.085, 0.1, 0.1, 14), '#1b2230', { outline: true }), 0, 0.63, 0); // cổ áo cao
+      k.pads(PL, 0.12);
+      for (const a2 of [k.L, k.R]) { k.box(a2.sh, 0.012, 0.26, 0.012, LN, 0, -0.17, 0.062); k.box(a2.el, 0.012, 0.22, 0.012, LN, 0, -0.14, 0.055); put(a2.el, M(G.cyl(0.064, 0.06, 0.1, 12), PL, { outline: true }), 0, -0.24, 0); }
+      for (const lg of [k.LL, k.LR]) { k.box(lg.hip, 0.012, 0.36, 0.012, LN, 0, -0.22, 0.093); put(lg.knee, M(G.sph(0.08, 12, 9), PL, { outline: true }), 0, -0.02, 0.05).scale.set(1, 1, 0.7); k.box(lg.knee, 0.012, 0.3, 0.012, LN, 0, -0.22, 0.078); }
+      k.belt('#10141c', 0.06, 0.05, 1.14); k.box(k.body, 0.07, 0.05, 0.016, LN, 0, 0.05, 0.142, 0, 0, 0, true);
+      k.box(k.body, 0.08, 0.1, 0.06, PL, 0.17, -0.04, 0.04, 0, 0, 0, true); // túi đai
+    },
+  },
+  // Quái vật số 8: thân đen sẫm cơ bắp như giáp, các mảng giáp xám, đường gân sáng nhạt; đầu sọ không mắt rõ, hàm răng lộ ra cả hàm
+  kaiju8form: {
+    spec: () => base('#1d2125', '#1d2125', '#1d2125'),
+    dress(k) {
+      const D = '#1d2125', P = '#3a4249', P2 = '#4a535b', LN = '#a9c4cc', T = '#ecebe2', tp = k.tp, hh = k.hh;
+      const m = (par, r, col, x, y, z, sx, sy, sz, o = true) => { const q = put(par, M(G.sph(r, 16, 12), col, { outline: o, ot: 1.05 }), x, y, z); q.scale.set(sx, sy, sz); return q; };
+      // thân: lồng ngực nở, eo thon, cơ ngực và 8 múi như giáp
+      put(tp, M(G.cyl(0.27, 0.19, 0.62, 18), D, { outline: true, ot: 1.04 }), 0, 0.3, 0).scale.z = 0.7;
+      for (const s2 of [-1, 1]) {
+        m(tp, 0.12, P, s2 * 0.1, 0.45, 0.11, 1.05, 0.7, 0.55); // ngực
+        m(tp, 0.1, D, s2 * 0.2, 0.36, -0.02, 0.7, 1.5, 0.9); // xô
+        m(tp, 0.085, P, s2 * 0.1, 0.6, -0.01, 1.7, 0.7, 1.1); // cầu vai
+        for (const [i, y] of [0.3, 0.22, 0.14, 0.06].entries()) m(tp, 0.042, i % 2 ? P2 : P, s2 * 0.045, y, 0.16 - i * 0.012, 1, 0.8, 0.5, false); // múi bụng
+        k.box(tp, 0.01, 0.3, 0.01, LN, s2 * 0.15, 0.32, 0.17, 0, 0, s2 * 0.35); // gân sáng chữ V
+      }
+      for (let i = 0; i < 6; i++) k.cone(tp, 0.04, 0.12, P2, 0, 0.62 - i * 0.1, -0.17, -1.9, 0, 0, 5); // gai sống lưng
+      put(k.body, M(G.cyl(0.2, 0.17, 0.24, 16), D, { outline: true }), 0, -0.02, 0).scale.z = 0.78;
+      put(tp, M(G.cyl(0.085, 0.11, 0.14, 12), D, { outline: true }), 0, 0.64, 0); // cổ to
+      // tay: vai u, bắp tay, cẳng tay có giáp, bàn tay vuốt
+      for (const a2 of [k.L, k.R]) {
+        m(a2.sh, 0.13, D, 0, 0, 0, 1.05, 1, 1); m(a2.sh, 0.12, P, 0, 0.04, 0, 1.15, 0.6, 1.1);
+        put(a2.sh, M(G.cyl(0.09, 0.08, 0.3, 12), D, { outline: true }), 0, -0.17, 0); m(a2.sh, 0.08, P2, 0, -0.16, 0.04, 0.9, 1.3, 0.7, false);
+        put(a2.el, M(G.cyl(0.085, 0.07, 0.3, 12), D, { outline: true }), 0, -0.15, 0);
+        for (let i = 0; i < 3; i++) k.box(a2.el, 0.13, 0.03, 0.1, P, 0, -0.06 - i * 0.08, 0.02, 0.2, 0, 0, true);
+        m(a2.hand, 0.085, D, 0, -0.01, 0, 1, 1, 1);
+        for (let i = -1; i <= 1; i++) k.cone(a2.hand, 0.018, 0.09, T, i * 0.035, -0.08, 0.05, Math.PI + 0.5, 0, 0, 5);
+      }
+      // chân: đùi to, gối giáp, bàn chân vuốt
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.cyl(0.12, 0.095, 0.46, 12), D, { outline: true }), 0, -0.22, 0); m(lg.hip, 0.09, P, 0, -0.2, 0.06, 0.9, 1.6, 0.6, false);
+        put(lg.knee, M(G.cyl(0.095, 0.075, 0.42, 12), D, { outline: true }), 0, -0.21, 0); m(lg.knee, 0.075, P2, 0, -0.01, 0.06, 1, 1, 0.8);
+        k.box(lg.knee, 0.16, 0.09, 0.3, D, 0, -0.45, 0.06, 0, 0, 0, true);
+        for (let i = -1; i <= 1; i++) k.cone(lg.knee, 0.022, 0.08, T, i * 0.05, -0.46, 0.24, Math.PI / 2, 0, 0, 5);
+      }
+      // đầu: sọ đen nhỏ gọn trên thân đồ sộ, gờ mày nhô, hốc mắt sâu loé xanh, hàm răng trắng lộ ra như nụ cười sọ người, mào xương ngửa ra sau
+      m(hh, 0.215, D, 0, -0.01, 0.01, 1, 1.15, 1.08);
+      k.box(hh, 0.3, 0.045, 0.07, P, 0, 0.075, 0.19, -0.35, 0, 0, true); // gờ mày
+      for (let i = 0; i < 4; i++) k.cone(hh, 0.045 - i * 0.007, 0.18, P2, 0, 0.2 - i * 0.065, -0.1 - i * 0.05, -2.2, 0, 0, 5); // mào sau gáy
+      for (const s2 of [-1, 1]) {
+        m(hh, 0.05, '#06080a', s2 * 0.08, 0.02, 0.215, 1.25, 0.8, 0.5, false); // hốc mắt
+        put(hh, M(G.sph(0.02, 8, 6), '#bff4ff', { emissive: '#7ae8ff', cast: false }), s2 * 0.08, 0.02, 0.236);
+        k.box(hh, 0.01, 0.13, 0.01, LN, s2 * 0.15, -0.06, 0.18, 0, 0, s2 * 0.35); // gân má
+      }
+      k.box(hh, 0.25, 0.1, 0.05, '#08090b', 0, -0.105, 0.2); // khoang miệng
+      k.box(hh, 0.27, 0.016, 0.03, P, 0, -0.05, 0.222); k.box(hh, 0.25, 0.016, 0.03, P, 0, -0.16, 0.215); // lợi hàm
+      for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.033, z = 0.232 - Math.abs(i - 3) * 0.006; k.box(hh, 0.025, 0.045, 0.015, T, x, -0.078, z); k.box(hh, 0.025, 0.04, 0.015, T, x, -0.135, z - 0.004); }
+    },
+  },
   demongirl: {
     spec: () => base('#f2a8bc', '#f2a8bc', '#c9a06a', { shin: '#2a2a34', skirt: { c: '#f2a8bc', r0: 0.17, r1: 0.3, h: 0.5, y: -0.24 } }),
     dress(k, p) {

@@ -174,6 +174,8 @@
                     desc: 'Bắn cầu băng nổ diện rộng, làm chậm kẻ địch 1.5 giây.', proj: { k: 'iceball', speed: 36, life: 2.5, grav: 0, r: 0.5, count: 1, spread: 0, aoe: 2.4 } },
     ntofo:        { name: 'Khiên Ntofo',     icon: '🛡️', type: 'melee', anim: 'thrust', dmg: 34, range: 2.9, arc: 120, cd: 0.6, dur: 0.5, hit: 0.5, knock: 14, wt: 1.0, color: '#3ae0c0', noLoot: 1, legend: 1,
                     desc: "Khiên đá của K'Sante: nện cực mạnh, hất văng xa." },
+    kaijufist:    { name: 'Quyền quái vật',     icon: '👊', type: 'melee', anim: 'thrust', dmg: 28, range: 2.6, arc: 90, cd: 0.42, dur: 0.38, hit: 0.46, knock: 14, wt: 1.06, color: '#7ae8ff', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Nắm đấm của Quái vật số 8: một cú đấm đủ sức hạ gục quái thú cỡ lớn. Kafka được trang bị sẵn khi vào trận.' },
     infinityhand: { name: 'Quyền Vô Hạ Hạn',   icon: '♾️', type: 'melee', anim: 'thrust', dmg: 30, range: 3.0, arc: 100, cd: 0.4, dur: 0.36, hit: 0.47, knock: 18, wt: 1.1, color: '#7ab8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm trần bọc Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa. Gojo được trang bị sẵn khi vào trận.' },
     infinityfist: { name: 'Găng Vô Hạ Hạn',  icon: '🌀', type: 'melee', anim: 'thrust', dmg: 30, range: 3.0, arc: 100, cd: 0.4, dur: 0.36, hit: 0.47, knock: 18, wt: 1.1, color: '#7ab8ff', noLoot: 1, legend: 1,
@@ -256,6 +258,7 @@
     { id: 'flamepillar', series: 'slayer', name: 'Viêm trụ', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
     { id: 'toji', series: 'jujutsu', name: 'Toji – Sát thủ thiên dữ', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru – Kẻ mạnh nhất', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
+    { id: 'kaiju8', series: 'kaiju', name: 'Kafka – Quái vật số 8', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
 // nhóm trang phục trong menu
@@ -268,6 +271,7 @@
     ninja:  '🍥 Làng nhẫn giả',
     slayer: '👺 Kiếm sĩ diệt quỷ',
     jujutsu: '🌀 Chú thuật hồi chiến',
+    kaiju:  '🦖 Quái vật số 8',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -311,8 +315,9 @@
     // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
     toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
     // ghost: xuyên tường, vật cản, bay hết bản đồ · hitR: bán kính trúng đòn · at: ms gồng trước khi bắn
-    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 5, hitR: 2.6, shape: 'hollow', pierce: 1, ghost: 1, dmg: 130, knock: 30, pose: ['kame', 1.5],
+    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 6.5, hitR: 3.4, shape: 'hollow', pierce: 1, ghost: 1, dmg: 130, knock: 30, pose: ['kame', 1.5],
                     desc: 'Hợp nhất cầu xanh "Thương" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
+    kaiju8:       { name: 'Biến thân', icon: '👹', kind: 'buff', cd: 25, c: '#7ae8ff', dur: 15, atk: 0, def: 0, spd: 0 },
     demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
   };
   // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
@@ -416,8 +421,8 @@
     scout: ['⚡', '🪝'], redscarf: ['🧣', '⚔️'], bladecaptain: ['🌪️', '🩸'], titanrage: ['🗯️', '🤜'], titanfemale: ['💎', '📢'],
     orangegi: ['🐢', '🔴'], namek: ['🌀', '☄️'], catgod: ['🪐', '☠️'], monk: ['🥏', '☀️'], prince: ['💪', '🌟'], scholar: ['🔆', '✌️'],
     strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], reindeer: ['🦌', '💊'], navigator: ['🌩️', '🌪️'], cook: ['🦵', '🔥'],
-    foxninja: ['🌀', '💠'], avenger: ['⚡', '🔥'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
-    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '💨'], satoru: ['🟣', '🌌'],
+    foxninja: ['🌀', '💠'], avenger: ['⚡', '🐉'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
+    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '💨'], satoru: ['🟣', '🌌'], kaiju8: ['👹', '💥'],
   };
   // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
   SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'buff', cd: 15, c: '#ff2a2a', dur: 10, atk: 0.2, def: 0, spd: 0.2, hpCost: 0.1, aura: '#ff2a2a', label: '🔴 Kaioken',
@@ -425,6 +430,22 @@
   // Vegeta phím 3: Siêu Vegeta – cường hoá toàn bộ chỉ số +10%, người to và cơ bắp hơn
   SPECIALS.prince = Object.assign({ r: SPECIALS.prince.r }, { name: 'Siêu Vegeta', icon: '💪', kind: 'buff', cd: 18, c: '#ffd23a', dur: 12, atk: 0.1, def: 0.1, spd: 0.1, healPct: 0.1, scale: 1.12, bulk: 1.22, label: '💪 Siêu Vegeta',
     desc: 'Dồn khí cường hoá cơ thể 12 giây: người to và cơ bắp hơn, +10% tấn công, phòng thủ, tốc chạy, hồi 10% máu.' });
+  // ---- Naruto: phím 3 Rasengan – gồng quả cầu xoáy trên tay rồi lướt tới ấn vào đối thủ · phím 4 Phong độn: Rasen shuriken – gồng rồi ném phi tiêu gió khổng lồ
+  SPECIALS.foxninja = { name: 'Rasengan', icon: '🌀', kind: 'dash', cd: 12, c: '#5ab8ff', charge: 550, len: 11, w: 1.4, dmg: 22, knock: 5, endR: 5, endDmg: 64, endKnock: 30, endFx: 'rasengan', pose: ['rasengan', 0.95],
+    desc: 'Gồng quả cầu xoáy Rasengan trên lòng bàn tay rồi lướt 11 m ấn thẳng vào đối thủ: quả cầu nổ xoáy rộng 5 m, hất văng cực mạnh.',
+    r: { name: 'Phong độn: Rasen shuriken', icon: '💠', kind: 'orb', cd: 20, c: '#bfeaff', at: 1100, speed: 21, life: 1.9, size: 3.4, hitR: 1.6, shape: 'rasenshuriken', aoe: 8, dmg: 105, knock: 24, eff: { bleed: 4000 }, pose: ['raise', 1.25],
+      desc: 'Giơ cao tay gồng 1,1 giây tụ phi tiêu gió khổng lồ rít lên chói tai rồi ném đi: chạm đích bùng thành quả cầu gió rộng 8 m, hàng ngàn lưỡi gió cắt nát mọi thứ (chảy máu 4 giây).' } };
+  // ---- Sasuke: phím 3 Chidori – tia sét ríu rít trên tay, lướt đâm xuyên · phím 4 Kirin – rồng sét từ mây giông giáng xuống
+  SPECIALS.avenger = { name: 'Chidori', icon: '⚡', kind: 'dash', cd: 12, c: '#8ad8ff', charge: 650, len: 15, w: 1.2, dmg: 60, knock: 9, eff: { stun: 1200 }, chidori: 1, pose: ['chidori', 1.05],
+    desc: 'Dồn chakra lôi vào tay phải – tiếng ngàn chim ríu rít – rồi lướt 15 m đâm xuyên mọi kẻ trên đường: sát thương lớn, choáng 1,2 giây.',
+    r: { name: 'Kirin', icon: '🐉', kind: 'strikes', cd: 22, c: '#bfe8ff', n: 1, range: 26, r: 6.5, rad: 6.5, delay: 1500, dmg: 115, knock: 14, eff: { stun: 1500 }, kirin: 1, pose: ['raise', 1.6],
+      desc: 'Giơ tay gọi mây giông, khoá kẻ địch gần nhất trong 26 m: sau 1,5 giây rồng sét Kirin giáng thẳng xuống, nổ rộng 6,5 m, sát thương cực lớn và choáng 1,5 giây.' } };
+  // ---- Kafka (Quái vật số 8): phím 3 biến thân thành quái vật – sóng chấn bùng nổ · phím 4 giải phóng sức mạnh +100% tấn công 5 giây
+  // morph: dựng mô hình khác thay thân người · burst: nổ quanh người lúc dùng · stack: buff riêng, cộng dồn với biến thân
+  SPECIALS.kaiju8 = { name: 'Biến thân: Quái vật số 8', icon: '👹', kind: 'buff', cd: 26, c: '#7ae8ff', dur: 15, atk: 0.6, def: 0.4, spd: 0.2, scale: 1.24, healPct: 0.15, morph: 'kaiju8form', burst: { r: 6, dmg: 45, knock: 24 }, label: '👹 Quái vật số 8', pose: ['scream', 1.0],
+    desc: 'Sức mạnh bùng nổ: cơ thể nứt toác hoá thành Quái vật số 8 trong 15 giây – sóng chấn hất văng mọi kẻ trong 6 m, hồi 15% máu; +60% tấn công, giảm 40% sát thương nhận, chạy nhanh hơn 20%, to lớn hơn.',
+    r: { name: 'Giải phóng sức mạnh', icon: '💥', kind: 'buff', stack: 1, cd: 16, c: '#ff7a2a', dur: 5, atk: 1.0, def: 0, spd: 0, label: '💥 Sức mạnh +100%',
+      desc: 'Dồn toàn lực vào cơ bắp: +100% sát thương tấn công trong 5 giây (cộng dồn với dạng quái vật).' } };
   for (const k in SKILL_ICON) { if (SPECIALS[k]) SPECIALS[k].icon = SKILL_ICON[k][0]; if (SPECIALS[k] && SPECIALS[k].r) SPECIALS[k].r.icon = SKILL_ICON[k][1]; }
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
@@ -453,7 +474,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -491,6 +512,7 @@
     monk:         { pierce: 1, txt: 'Đòn đấm xuyên khiên đỡ' },
     scholar:      { low: 0.4, lowAtk: 0.2, txt: 'Cơn giận tiềm ẩn: máu dưới 40% thì +20% sát thương' },
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
+    kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     satoru:       { dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
   };

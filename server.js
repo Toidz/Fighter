@@ -304,7 +304,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
@@ -516,7 +516,7 @@ function addBot(room) {
   balanceTeam(room, b);
 }
 
-function mobInfo(m) { return { id: m.id, k: m.kind, bt: m.bt || '', sw: m.sw || '', o: m.owner || 0, x: r2(m.x), z: r2(m.z), hp: Math.ceil(m.hp), max: m.maxHp, km: m.khomau ? 1 : 0 }; }
+function mobInfo(m) { return { id: m.id, k: m.kind, bt: m.bt || '', sw: m.sw || '', o: m.owner || 0, x: r2(m.x), z: r2(m.z), hp: Math.ceil(m.hp), max: m.maxHp, km: m.khomau ? 1 : 0, atk: m.kind === 'boss' ? Math.round(m.atk) : undefined, def: m.kind === 'boss' ? Math.round(m.def || 0) : undefined }; }
 const vehInfo = (v) => ({ id: v.id, k: v.k, x: r2(v.x), z: r2(v.z), yaw: r2(v.yaw), rider: v.rider });
 
 function startGame(room) {
@@ -868,7 +868,9 @@ function useSpecial(room, p, yaw, second, want, m) {
   const times = (n, first, every, fn) => { for (let i = 0; i < n; i++) later(first + i * every, fn); };
   switch (K.kind) {
     case 'buff':
+      if (K.stack) { p.pow = K.atk; p.powUntil = t + K.dur * 1000; break; } // buff riêng (Kafka: +100% tấn công), cộng dồn với biến thân
       p.buff = K; p.buffUntil = t + K.dur * 1000; heal();
+      if (K.burst) { bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.burst.r, c: K.c, g: 1 }); areaHit(room, p, p.x, p.y + 0.6, p.z, K.burst.r, K.burst.dmg, K.burst.knock, wk); } // Quái vật số 8: sóng chấn khi biến thân
       if (K.hpCost) { p.hp = Math.max(1, p.hp - p.maxHp * K.hpCost); msg.hp = Math.ceil(p.hp); } // Kaioken: đốt máu
       break;
     case 'beam':
@@ -885,7 +887,7 @@ function useSpecial(room, p, yaw, second, want, m) {
         const ex = x + Math.sin(yaw) * len, ez = z + Math.cos(yaw) * len;
         bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, k: 'dash', x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), len: r2(len) });
         times(K.hits || 1, 90, 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
-        if (K.endR) later(260, () => explode(room, p, ex, y + 0.8, ez, K.endR, K.endDmg, K.endKnock, wk, K.c));
+        if (K.endR) later(260, () => explode(room, p, ex, y + 0.8, ez, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined));
         if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
       };
       p.nextAtk = t + (K.charge || 0) + 450;
@@ -1042,7 +1044,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
     else if (best) { const tt = best.d / P.speed; vy = best.dy / tt + 0.5 * P.grav * tt; }
     else vy = P.lob || (P.grav ? 2.2 : 0);
     if (P.ghost) vy = 0; // Hư thức: Tử – bay thẳng ngang, không rơi
-    const pr = { ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0 };
+    const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0 };
     room.projs.push(pr);
     bcast(room, { t: 'proj', c: P.c, sh: P.shape, sz: P.size, id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
   }
@@ -1062,7 +1064,7 @@ function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
   }
 }
 function explode(room, att, x, y, z, r, dmg, knock, wk, color, opt) {
-  bcast(room, { t: 'boom', x: r2(x), y: r2(Math.max(0, y)), z: r2(z), r, c: color || '' });
+  bcast(room, { t: 'boom', x: r2(x), y: r2(Math.max(0, y)), z: r2(z), r, c: color || '', fx: (opt && opt.vfx) || undefined });
   areaHit(room, att, x, y, z, r, dmg, knock, wk, opt);
 }
 
@@ -1089,6 +1091,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (tg.drUntil > now() && !nullify) dmg *= 1 - (tg.dr || 0);
     if (att.weakUntil > now()) dmg *= WEAK_MUL;
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
+    if (att.powUntil > now()) dmg *= 1 + att.pow;
     if (tg.buffUntil > now()) dmg *= 1 - tg.buff.def;
     if (tg.st && !soul) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
     if (tg.kind === 'boss' && tg.def && !soul) dmg *= 100 / (100 + tg.def); // phòng thủ boss theo tổng phòng thủ người chơi
@@ -1856,7 +1859,7 @@ function tickRoom(room, dt) {
       }
       if (removed) {
         bcast(room, { t: 'projx', id: pr.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), hit: hitTg || pr.aoe ? 1 : 0 });
-        if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : pr.c);
+        if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : pr.c, pr.sh === 'rasenshuriken' ? { vfx: 'rasenshuriken' } : undefined);
         else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); }
       } else keep.push(pr);
     }

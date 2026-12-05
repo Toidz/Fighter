@@ -75,11 +75,25 @@ Mở trình duyệt: <http://localhost:3000>
 
 ## ♾️ Gojo Satoru – Kẻ mạnh nhất (nhóm 🌀 Chú thuật hồi chiến)
 
-- Ngoại hình lúc đã **tháo bịt mắt**: tóc trắng bồng xù (kiểu tóc mới **Tóc Gojo**), mắt xanh băng **Lục Nhãn** phát sáng có mi trắng, **cười điên dại** nhe hai hàm răng; **cởi trần 6 múi**, quần dài đen ống suông, thắt lưng khoá bạc.
+- Ngoại hình lúc đã **tháo bịt mắt**: tóc trắng bồng xù (kiểu tóc mới **Tóc Gojo**), mắt xanh băng **Lục Nhãn** phát sáng có mi trắng, nụ cười tự tin ngạo nghễ; **cởi trần 6 múi**, quần dài đen ống suông, thắt lưng khoá bạc.
 - Vào trận với **Quyền Vô Hạ Hạn** (đánh tay không: đấm nhanh, hất văng rất xa).
-- Phím **3 – Hư thức: Tử** (hồi 20 giây): gồng 1,1 giây, hai quả cầu xanh "Thương" và đỏ "Hách" hợp nhất. Sau đó bắn ra **khối cầu tím khổng lồ** bay thẳng **xuyên toàn bản đồ**: xuyên tường, vật cản và mọi kẻ địch trên đường đi. Trúng là nhận sát thương cực lớn và bị hất văng. Đường bay được báo trước bằng vạch tím.
+- Phím **3 – Hư thức: Tử** (hồi 20 giây): gồng 1,1 giây, hai quả cầu xanh "Thương" và đỏ "Hách" hợp nhất. Sau đó bắn ra **khối cầu tím khổng lồ** (to gấp 1,3 lần, toé sét tím quanh mình) bay thẳng **xuyên toàn bản đồ**: xuyên tường, vật cản và mọi kẻ địch trên đường đi. Trúng là nhận sát thương cực lớn và bị hất văng. Đường bay được báo trước bằng vạch tím.
 - Phím **4 – Vô lượng không xứ** (hồi 30 giây): bành trướng lãnh địa, vòm đen đầy sao trùm **10 m** quanh Gojo. **Mọi đối tượng** bên trong (người chơi, quái, cả boss) bị **đứng yên hoàn toàn 7 giây**. Chiêu tất trúng nên không đỡ được.
 - Nội tại **Vô Hạ Hạn**: 20% mọi đòn đánh không chạm tới được Gojo (né hoàn toàn).
+
+## 👹 Kafka – Quái vật số 8 (nhóm 🦖 Quái vật số 8)
+
+- Vào trận ở **dạng người**, mặc bộ giáp chiến đấu của Lực lượng Phòng vệ (áo liền thân xanh than, đường dẫn năng lượng xanh sáng), đánh bằng **Quyền quái vật** (tay không).
+- Phím **3 – Biến thân: Quái vật số 8** (hồi 26 giây): sức mạnh bùng nổ, sóng chấn hất văng mọi kẻ trong 6 m, hồi 15% máu. Kafka hoá thành **Quái vật số 8** trong 15 giây: thân đen sẫm như giáp, sọ quái vật lộ hàm răng, mắt loé xanh, gai sống lưng; người to hơn, +60% tấn công, giảm 40% sát thương nhận, chạy nhanh hơn 20%.
+- Phím **4 – Giải phóng sức mạnh** (hồi 16 giây): **+100% sát thương tấn công trong 5 giây**, lửa cam bốc quanh người, cộng dồn với dạng quái vật.
+- Nội tại: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5.
+
+## ✨ Hiệu ứng đánh thường & giao diện
+
+- Đòn đánh thường của mọi nhân vật anime có vệt năng lượng **màu riêng theo nhân vật** (3 lớp như Toji), kèm hiệu ứng theo nguyên tác: sét (Zenitsu, Sasuke, Kakashi, Nami), lửa (Rengoku, Sanji), nước xoáy (Tanjiro), bá khí đen đỏ (Luffy), khí công (Goku, Vegeta…), vô hạn tím (Gojo, Beerus), quái thú (Kafka). Đòn chém của Toji giữ nguyên.
+- Lưỡi katana (Tanjiro, Zenitsu, Rengoku, Zoro) cầm đúng chiều: mép sắc quay ra trước.
+- **Bảng chỉ số boss** ở góc phải màn hình: máu, tấn công, phòng thủ, % giảm sát thương nhận, trạng thái Cuồng nộ / Khô máu.
+- Bỏ dòng nhắc "E Xuống xe" khi đang lái xe.
 
 ## 🏆 Điện vinh danh (bảng xếp hạng diệt boss)
 
@@ -101,6 +115,7 @@ Mở trình duyệt: <http://localhost:3000>
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** · Sakura: **Quyền phá địa** |
 | 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Inosuke: song đao răng cưa · Nezuko: **Quyền phá địa** |
 | 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) |
+| 🦖 Quái vật số 8 | Kafka: **Quyền quái vật** (tay không) |
 
 Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Beerus, Luffy, Sanji, Chopper, Sakura, Nezuko, 2 Titan) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
 
@@ -125,6 +140,7 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Bee
 | Piccolo / Krillin / Gohan / Beerus | Piccolo: hồi 1% máu mỗi giây · Krillin: đòn đấm xuyên khiên · Gohan: máu dưới 40% thì +20% sát thương · Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
 | Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
+| Kafka | Hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5 |
 | Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken, Siêu Vegeta và 3 dạng Gear (xem phần biến hình) |
 
 Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi, Gohan ✌️ Ma Xuyên Pháo) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.
@@ -164,8 +180,8 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🦊 Ninja áo cam | 3: Cầu xoáy lốc / 4: Phong độn: Rasen shuriken | Lao tới ấn cầu xoáy, nổ ở điểm đến và hất văng. / Ném phi tiêu gió xoắn ốc, nổ lốc rộng 6 m. | 13s / 16s |
-| ⚡ Nhẫn giả lôi kiếm | 3: Lôi kiếm xuyên tâm / 4: Hoả cầu hào hoả | Chidori: lướt 13 m mang điện, làm choáng 1,2 giây. / Phun quả cầu lửa lớn, nổ rộng 4,8 m và gây bỏng. | 13s / 13s |
+| 🦊 Ninja áo cam | 3: Rasengan / 4: Phong độn: Rasen shuriken | Gồng quả cầu xoáy trên lòng bàn tay rồi lướt 11 m ấn vào đối thủ, nổ xoáy rộng 5 m. / Giơ tay gồng 1,1 giây tụ phi tiêu gió khổng lồ rồi ném, chạm đích bùng thành quả cầu gió rộng 8 m (chảy máu 4 giây). |
+| ⚡ Nhẫn giả lôi kiếm | 3: Chidori / 4: Kirin | Tay phải toé sét ríu rít tiếng ngàn chim, lướt 15 m đâm xuyên, choáng 1,2 giây. / Gọi mây giông, khoá kẻ địch gần nhất trong 26 m: rồng sét giáng xuống nổ rộng 6,5 m, choáng 1,5 giây. |
 | 🐦 Nhẫn giả mây đỏ | 3: Hắc hoả / 4: Nguyệt độc | Ngọn lửa đen nổ lan, thiêu đốt 9 giây. / Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây. | 14s / 18s |
 | 🌸 Nữ y nhẫn | 3: Quyền phá địa / 4: Y thuật hồi sinh | Đấm vỡ mặt đất quanh mình 7 m và hồi 150 máu. / Chữa thương tức thì: hồi 400 máu. | 14s / 20s |
 | 📕 Nhẫn giả tóc bạc | 3: Lôi thiết trảm / 4: Thuỷ long đạn | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Gọi rồng nước phun thẳng 22 m, làm chậm. | 12s / 15s |

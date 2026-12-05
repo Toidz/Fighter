@@ -37,6 +37,7 @@ const FACE_STYLE = {
   flamepillar: { eye: 'wide', brow: 'forked', mouth: 'grin', pupil: 'dot' },
   demongirl: { eye: 'round', mouth: 'neutral' },
   toji: { eye: 'sharp', brow: 'flat', mouth: 'smirk', marks: ['lipscar'], iris: 0.9 },
+  kaiju8: { eye: 'round', brow: 'thick', mouth: 'grin', marks: ['bags'] },
   satoru: { eye: 'wide', brow: 'base', mouth: 'maniac', pupil: 'sixeyes', marks: ['lashes'], iris: 1.12 },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
@@ -134,20 +135,12 @@ function faceTexture(p) {
       g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(103, 203); g.quadraticCurveTo(128, 211, 153, 203); g.quadraticCurveTo(128, 216, 103, 203); g.fill();
       g.fillStyle = '#e86a7a'; g.beginPath(); g.ellipse(128, 222, 13, 5, 0, 0, 7); g.fill();
       stroke('#5a1a20', 2.6, [[98, 200], [128, 209, 158, 200]]);
-    } else if (mo === 'maniac') { // cười điên dại: miệng ngoác cực rộng, khoé miệng kéo vút lên tận má, hai hàm răng nhe ra, lưỡi thè
-      const top = (x) => 196 - Math.pow((x - 128) / 48, 2) * 16 + Math.pow((x - 128) / 48, 4) * 0; // mép trên cong lên ở hai khoé
-      g.fillStyle = '#2a050c'; g.beginPath(); g.moveTo(78, 178); g.quadraticCurveTo(100, 200, 128, 201); g.quadraticCurveTo(156, 200, 178, 178); g.quadraticCurveTo(168, 246, 128, 250); g.quadraticCurveTo(88, 246, 78, 178); g.fill();
-      g.save(); g.beginPath(); g.moveTo(78, 178); g.quadraticCurveTo(100, 200, 128, 201); g.quadraticCurveTo(156, 200, 178, 178); g.quadraticCurveTo(168, 246, 128, 250); g.quadraticCurveTo(88, 246, 78, 178); g.clip();
-      g.fillStyle = '#c8404e'; g.beginPath(); g.ellipse(132, 242, 24, 11, 0.1, 0, 7); g.fill(); // lưỡi
-      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(76, 176); g.quadraticCurveTo(100, 199, 128, 200); g.quadraticCurveTo(156, 199, 180, 176); g.lineTo(180, 186); g.quadraticCurveTo(128, 222, 76, 186); g.closePath(); g.fill(); // hàm trên
-      g.beginPath(); g.moveTo(92, 236); g.quadraticCurveTo(128, 222, 164, 236); g.lineTo(164, 252); g.lineTo(92, 252); g.closePath(); g.fill(); // hàm dưới
-      g.strokeStyle = 'rgba(90,40,50,0.55)'; g.lineWidth = 1.6;
-      for (let x = 90; x <= 166; x += 11) { g.beginPath(); g.moveTo(x, 186 + Math.abs(x - 128) * -0.2); g.lineTo(x + 1, 207 - Math.abs(x - 128) * 0.35); g.stroke(); g.beginPath(); g.moveTo(x + 4, 228 + Math.abs(x - 128) * 0.1); g.lineTo(x + 4, 240); g.stroke(); }
-      for (const sx of [-1, 1]) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(128 + sx * 30, 204); g.lineTo(128 + sx * 35, 215); g.lineTo(128 + sx * 40, 203); g.fill(); } // răng nanh
-      g.restore();
-      stroke('#2a050c', 3.2, [[74, 174], [100, 201, 128, 202], [156, 201, 182, 174]]);
-      for (const sx of [-1, 1]) { stroke('#2a050c', 2.6, [[128 + sx * 54, 176], [128 + sx * 58, 170]]); stroke('rgba(140,70,60,0.6)', 2.4, [[128 + sx * 56, 186], [128 + sx * 60, 204, 128 + sx * 52, 220]]); } // khoé miệng hếch + nếp cười
-      soft(128, 160, 70, '255,120,140', 0.1);
+    } else if (mo === 'maniac') { // Gojo: cười tự tin ngạo nghễ – miệng cong rộng lệch một bên, lộ hàm răng trên, khoé miệng nhếch lên
+      g.fillStyle = '#5a1a24'; g.beginPath(); g.moveTo(100, 199); g.quadraticCurveTo(130, 209, 160, 194); g.quadraticCurveTo(140, 228, 124, 226); g.quadraticCurveTo(106, 222, 100, 199); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(102, 200); g.quadraticCurveTo(130, 209, 158, 195); g.quadraticCurveTo(132, 216, 102, 200); g.fill(); // hàm răng trên
+      g.fillStyle = '#e8808c'; g.beginPath(); g.ellipse(128, 220, 9, 3, 0, 0, 7); g.fill();
+      stroke('#5a1a24', 2.6, [[97, 198], [130, 209, 163, 191]]);
+      stroke('rgba(140,70,60,0.45)', 2, [[163, 189], [168, 194, 165, 200]]); // nếp nhếch mép bên phải
     } else if (mo === 'smirk') { // nhếch mép
       stroke('#6a3030', 3.6, [[108, 210], [130, 212, 150, 200]]); stroke('rgba(150,80,70,0.45)', 2.5, [[146, 197], [152, 201, 150, 206]]);
     } else if (mo === 'frown') {
@@ -747,12 +740,13 @@ export function buildWeapon(key) {
       else P(G.cyl(0.032, 0.032, 0.04, 10), K[2], 0, 0.14);
       P(G.cyl(0.03, 0.03, 0.03, 10), GOLD, 0, 0.165);
       const cv = K[6];
-      SH(shapeGeo('kt_' + key, [[-0.03, 0], [-0.032 - cv, 0.95], ['q', -0.03 - cv, 1.14, 0.032, 1.24], ['q', 0.036 - cv * 0.5, 1.05, 0.032 - cv * 0.3, 0.7], [0.032, 0]], 0.011), K[3], 0, 0.18, 0, { ot: 1.03 });
-      glow(G.box(0.008, 0.95, 0.016), K[4], -0.02, 0.66, 0);
+      // mép sắc (phía lồi, +x) quay ra trước khi cầm, sống kiếm cong vào trong
+      SH(shapeGeo('kt_' + key, [[0.03, 0], [0.032 + cv, 0.95], ['q', 0.03 + cv, 1.14, -0.032, 1.24], ['q', -0.036 + cv * 0.5, 1.05, -0.032 + cv * 0.3, 0.7], [-0.032, 0]], 0.011), K[3], 0, 0.18, 0, { ot: 1.03 });
+      glow(G.box(0.008, 0.95, 0.016), K[4], 0.02, 0.66, 0);
       if (key === 'enma') { P(G.box(0.07, 1.0, 0.05), '#b04aff', 0, 0.68, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#b04aff', transparent: true, opacity: 0.22, depthWrite: false }); for (let i = 0; i < 5; i++) glow(G.sph(0.02, 6, 5), '#d08aff', 0.01, 0.35 + i * 0.2, 0.012); P(G.tor(0.04, 0.008, 8), '#b04aff', 0, -0.32, 0, 0, 0, 0, { outline: false, emissive: '#6a1aa0' }); }
       if (key === 'thunderblade') for (let i = 0; i < 4; i++) glow(G.box(0.05, 0.012, 0.018), '#ffe84a', 0.0, 0.4 + i * 0.22, 0.004, 0, 0, i % 2 ? 0.7 : -0.7);
-      if (key === 'flameblade') for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.07, 5), '#ffb02a', 0.03, 0.35 + i * 0.22, 0, 0, 0, -0.8);
-      if (key === 'nichirin') P(G.box(0.02, 0.9, 0.02), '#2a6aa8', 0.018, 0.62, 0, 0, 0, 0, { outline: false });
+      if (key === 'flameblade') for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.07, 5), '#ffb02a', -0.03, 0.35 + i * 0.22, 0, 0, 0, 0.8);
+      if (key === 'nichirin') P(G.box(0.02, 0.9, 0.02), '#2a6aa8', -0.018, 0.62, 0, 0, 0, 0, { outline: false });
       break;
     }
     case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
@@ -776,7 +770,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'fist': break; // tay không
   }
@@ -873,6 +867,12 @@ const KEYS = {
   // bật nhảy đập cầu: tay trái chỉ lên cầu, tay phải vung vợt từ sau gáy rồi đập mạnh xuống
   smashjump: [[0, ...IDLE], [0.3, -3.0, 0.35, -1.5, -0.55, -0.28, 0, -2.7, -0.25, -0.15], [0.4, -3.05, 0.3, -1.3, -0.6, -0.3, 0, -2.75, -0.25, -0.15], [0.48, -0.5, -0.35, -0.1, 0.85, 0.45, 0.25, -0.3, 0.15, -0.4], [0.78, -0.6, -0.3, -0.2, 0.6, 0.3, 0.15, -0.3, 0.15, -0.4], [1, ...IDLE]],
   throw: [[0, ...IDLE], [0.3, -2.3, 0.7, -1.6, -0.8, -0.1, 0, -0.1, 0.15, -0.3], [0.47, -1.3, -0.2, -0.2, 0.8, 0.2, 0.3, -0.1, 0.15, -0.3], [0.7, -1.0, 0, -0.4, 0.3, 0.1, 0.1, -0.1, 0.15, -0.3], [1, ...IDLE]],
+  // Rasengan: tay phải ngửa ra trước ngực, tay trái úp trên tụ cầu xoáy → lao tới ấn thẳng
+  rasengan: [[0, ...IDLE], [0.2, -1.25, 0.1, -0.9, -0.35, 0.12, 0, -1.15, -0.55, -1.15], [0.62, -1.25, 0.1, -0.9, -0.35, 0.12, 0, -1.15, -0.55, -1.15], [0.74, -1.62, -0.05, 0, 0.6, 0.32, 0.5, -0.6, 0.3, -0.4], [0.92, -1.62, -0.05, 0, 0.6, 0.32, 0.5, -0.6, 0.3, -0.4], [1, ...IDLE]],
+  // Chidori: khom người, tay phải chúc xuống ra sau toé sét, tay trái nắm cổ tay phải → lao tới đâm
+  chidori: [[0, ...IDLE], [0.2, 0.45, 0.35, -0.5, -0.55, 0.35, 0, -0.85, -0.75, -1.25], [0.6, 0.45, 0.35, -0.5, -0.55, 0.35, 0, -0.85, -0.75, -1.25], [0.72, -1.62, -0.05, 0, 0.6, 0.35, 0.5, -0.6, 0.3, -0.4], [0.92, -1.62, -0.05, 0, 0.6, 0.35, 0.5, -0.6, 0.3, -0.4], [1, ...IDLE]],
+  // giơ thẳng tay phải lên trời (tụ Rasen shuriken / gọi mây giông) rồi vung xuống
+  raise: [[0, ...IDLE], [0.15, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.8, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.9, -1.2, -0.25, -0.2, 0.7, 0.28, 0.3, -0.2, 0.2, -0.4], [1, ...IDLE]],
 };
 function kf(keys, p) {
   if (p <= keys[0][0]) return keys[0].slice(1);
@@ -1186,6 +1186,22 @@ export class Fighter {
     this.aura.visible = f > 0;
     if (f) for (const m of this.aura.children) m.material.color.set(F.aura);
     this.slim = F.slim ? 1 : 0;
+  }
+
+  // đổi mô hình (Quái vật số 8): dựng bộ mesh của dạng mới một lần, sau đó chỉ bật / tắt qua lại với thân người
+  setMorph(id) {
+    this.morphId = id || null;
+    if (id && !this.morphSets) this.morphSets = {};
+    if (id && !this.morphSets[id]) {
+      const before = new Set(); this.body.traverse((o) => before.add(o));
+      dressCostume(id, { fighter: this, tp: this.torsoPivot, body: this.body, hh: this.headC, f: false, br: 0.16, shape: this.headShape }, this.profile);
+      const keep = new Set(); for (const r of [this.shield, this.wobj]) if (r) r.traverse((o) => keep.add(o));
+      const added = []; this.body.traverse((o) => { if (o.isMesh && !before.has(o)) added.push(o); });
+      if (!this.baseMeshes) { this.baseMeshes = []; for (const o of before) if (o.isMesh && !keep.has(o)) this.baseMeshes.push(o); }
+      this.morphSets[id] = added;
+    }
+    if (this.baseMeshes) for (const o of this.baseMeshes) o.visible = !id;
+    if (this.morphSets) for (const k in this.morphSets) for (const o of this.morphSets[k]) o.visible = k === id;
   }
 
   equip(wkey) {
