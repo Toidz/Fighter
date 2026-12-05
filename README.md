@@ -51,7 +51,7 @@ Mở trình duyệt: <http://localhost:3000>
 - **Phím F – Uống bia 🍺** (mọi nhân vật, hồi chiêu 20 giây): giải choáng, đóng băng, làm chậm, thiêu đốt / chảy máu và giảm tấn công; dùng được ngay cả khi đang bị choáng.
 - **Cục máu** to gấp 1,5 lần cho dễ thấy, hồi 175 máu. Không còn thông báo chữ hiện giữa màn hình trong trận. Sức boss giảm (hệ số `power` 1,5).
 - **Map 🏜️ Sa mạc – Boss 🛡️ K'Sante** (giống tướng trong Liên Minh Huyền Thoại): *Lướt khiên* (lướt tới, tạo giáp chặn 12% máu trong 4 giây), *Mở đường* (gồng 1 giây giảm 60% sát thương nhận rồi lao tới đẩy văng + choáng 1,5 giây), *Tất tay* (đổi dạng đấu sĩ → sát thủ 10 giây: sát thương gấp 3, chạy nhanh hơn, nhận thêm 20% sát thương). Hạ được rơi *Khiên Ntofo*.
-- **Map 🌺 Rừng hoa – Boss 🌸 Em Iu** (cao, kính râm mắt mèo, tóc nâu dài ánh đồng, áo hở rốn + váy đỏ, cầm trường kiếm): *Nhảy chém* (nhảy tới mục tiêu chém mạnh 2 nhát, hạ được mục tiêu thì hồi chiêu ngay), *Xoay kiếm* (xoay tròn chém xung quanh 5 giây, chạy nhanh hơn, có giáp ảo 10% máu), *Tàng hình* 5 giây, *Sát kiếm* (chém hình quạt, kẻ trúng mất 10% máu tối đa mỗi giây trong 4 giây, hồi chiêu 10 giây; uống bia để giải). Map rừng nhiều cây cổ thụ, cây hoa tím/đỏ/vàng, bụi hoa, cổng hoa và cánh hoa rơi. Hạ được rơi *Kiếm Hoa Anh Đào*.
+- **Map 🌺 Rừng hoa – Boss 🌸 Kẻ Hủy Diệt Giấc Mơ** (cao, kính râm mắt mèo, tóc nâu dài ánh đồng, áo hở rốn + váy đỏ, cầm trường kiếm): *Nhảy chém* (nhảy tới mục tiêu chém mạnh 2 nhát, hạ được mục tiêu thì hồi chiêu ngay), *Xoay kiếm* (xoay tròn chém xung quanh 5 giây, chạy nhanh hơn, có giáp ảo 10% máu), *Tàng hình* 5 giây, *Sát kiếm* (chém hình quạt, kẻ trúng mất 10% máu tối đa mỗi giây trong 4 giây, hồi chiêu 10 giây; uống bia để giải). Map rừng nhiều cây cổ thụ, cây hoa tím/đỏ/vàng, bụi hoa, cổng hoa và cánh hoa rơi. Hạ được rơi *Kiếm Hoa Anh Đào*.
 - **Anh Hoàng** (đeo kính gọng bạc, mặc đồ thể thao Yonex, cầm vợt cầu lông): **E – Đập cầu sấm sét** nhảy lên đập quả cầu cực mạnh, nổ và choáng; **R – Ném vợt** ném vợt xoay xuyên qua nhiều kẻ địch, làm chậm.
 - **Thông tin boss:** ở tab Trận đấu (và phòng chờ) bấm **Xem thông tin** để xem mô hình 3D, chỉ số theo số người, kỹ năng và phần thưởng của từng boss.
 - **Máu đồng đội:** ở chế độ 2 đội / 4 đội, màn hình chơi có bảng máu của từng đồng đội.
@@ -59,6 +59,14 @@ Mở trình duyệt: <http://localhost:3000>
 - **Boss tự săn mồi:** 25 giây đầu trận boss chỉ đánh kẻ lại gần (18 m) hoặc đã đánh nó; sau đó nó tự đi tìm **mục tiêu gần nhất** khắp bản đồ.
 - **Tuyệt kỹ boss** (lần đầu sau 15 giây, hồi 24 giây; có chữ báo trên màn hình và vùng cảnh báo): trúng mất **70% máu tối đa**, bỏ qua khiên đỡ, phòng thủ và giáp xe (Khiên bất bại vẫn chặn được). 👹 Diệt Thế Chấn (nhảy để né) · 🐉 Thiên Hỏa Diệt Thế · 🧊 Kỷ Băng Hà (nhảy để né, đóng băng) · ⚡ Chưởng Tối Thượng · 🐒 Định Hải Thần Châm.
 - **Hiệu ứng từ đòn boss** (đỡ bằng khiên thì không dính): 👹 chảy máu + boss hồi máu · 🐉 chảy máu + giảm tấn công · 🧊 làm chậm, hơi thở/vòng băng còn đóng băng · ⚡ giảm tấn công + giảm tốc chạy · 🐒 làm chậm + boss hồi máu. Chảy máu: 4 máu/giây. Giảm tấn công: còn 60% sát thương.
+
+## 🏆 Điện vinh danh (bảng xếp hạng diệt boss)
+
+- Nút vàng **🏆 ĐIỆN VINH DANH · DIỆT BOSS** ở menu chính và phòng chờ (hoặc mở thẳng bằng link `/#vinhdanh`).
+- Người ra **đòn kết liễu** boss được ghi 1 lần diệt (+100 điểm); ai cùng gây sát thương lên boss được ghi **hỗ trợ** (+25 điểm); cứ 500 sát thương lên boss +1 điểm. Nếu bot kết liễu, công được trao cho người chơi gây nhiều sát thương nhất. Bot không được ghi danh.
+- 3 mục: **Bảng xếp hạng** (bục vinh quang top 3 + top 50, huy hiệu từng boss đã hạ), **Kỷ lục từng boss** (người hạ nhanh nhất, "khắc tinh" hạ nhiều nhất), **Chiến công gần đây**.
+- Khi có người hạ boss, **mọi người đang online** đều thấy banner vinh danh (pháo giấy, kèn), kèm thời gian hạ, thứ hạng, kỷ lục mới / người đầu tiên hạ boss đó.
+- Dữ liệu lưu ở `data/hall.json` (đổi bằng biến môi trường `HALL_FILE`). Lưu ý: gói Render miễn phí không có ổ đĩa lưu lâu dài, bảng sẽ trống lại sau mỗi lần deploy/khởi động lại – muốn giữ thì gắn Persistent Disk và trỏ `HALL_FILE` vào đó.
 
 ## Trang phục cosplay và chiêu đặc biệt
 
@@ -156,7 +164,7 @@ public/character.js  Nhân vật anime, trang phục, mô hình 26 vũ khí, khu
 public/vehicles.js   Mô hình phương tiện: xe máy, ô tô, ngựa, chó
 public/maps.js     8 bản đồ
 public/icons.js    Ảnh biểu tượng vũ khí chụp từ mô hình 3D
-public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, Anh Đạt, Anh Tiền, Anh Hoàng, boss Anh Thuận, boss Em Iu
+public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, Anh Đạt, Anh Tiền, Anh Hoàng, boss Anh Thuận, boss Kẻ Hủy Diệt Giấc Mơ
 public/gfx.js      Vật liệu toon (cel-shading), viền đen
 ```
 

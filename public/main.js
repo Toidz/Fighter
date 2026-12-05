@@ -26,7 +26,7 @@ const WUKONG_PROFILE = { name: 'Tôn Ngộ Không', gender: 'm', outfit: 'samura
 // thư ký của Anh Thuận: sw = đồ cầm tay (pen | book | bottle)
 const SEC_PROFILE = (sw) => ({ name: 'Thư ký', gender: 'f', outfit: 'office', bossLook: 'sec_' + (sw || 'pen'), hair: 'long', hairColor: '#130f16', skin: '#ffe3d2', eye: '#3a2216', accent: '#d81b3a', acc: 'none', weapons: ['fist', 'fist'] });
 const KSANTE_PROFILE = { name: "K'Sante", gender: 'm', outfit: 'office', bossLook: 'ksante', hair: 'short', hairColor: '#120e10', skin: '#6a3d27', eye: '#3ae0c0', accent: '#3ae0c0', acc: 'none', weapons: ['ntofo', 'ntofo'] };
-const EMIU_PROFILE = { name: 'Em Iu', gender: 'f', outfit: 'office', bossLook: 'emiu', hair: 'long', hairColor: '#3a1c14', skin: '#f6d2bc', eye: '#2a1610', accent: '#ff5a9a', acc: 'none', weapons: ['emsword', 'emsword'] };
+const EMIU_PROFILE = { name: 'Kẻ Hủy Diệt Giấc Mơ', gender: 'f', outfit: 'office', bossLook: 'emiu', hair: 'long', hairColor: '#3a1c14', skin: '#f6d2bc', eye: '#2a1610', accent: '#ff5a9a', acc: 'none', weapons: ['emsword', 'emsword'] };
 const GOJO_PROFILE = { name: 'Gojo Satoru', gender: 'm', outfit: 'office', bossLook: 'gojo', hair: 'ssj', hairColor: '#f2f4fa', skin: '#f6dccb', eye: '#5ac8ff', accent: '#7ab8ff', acc: 'none', weapons: ['infinityfist', 'infinityfist'] };
 const BOSS_PROFILES = () => ({ warrior: WARRIOR_PROFILE, wukong: WUKONG_PROFILE, thuan: THUAN_PROFILE, ksante: KSANTE_PROFILE, emiu: EMIU_PROFILE, gojo: GOJO_PROFILE });
 const THUAN_PROFILE = { name: 'Anh Thuận', gender: 'm', outfit: 'office', bossLook: 'bossthuan', hair: 'short', hairColor: '#1b181c', skin: '#c79277', eye: '#2a1a14', accent: '#c8102a', acc: 'none', weapons: ['bosslaptop', 'bosslaptop'] };
@@ -118,12 +118,112 @@ function send(o) { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.strin
 function connect() {
   const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   net.ws = ws;
-  ws.onopen = () => { net.ok = true; setNet(); };
+  ws.onopen = () => { net.ok = true; setNet(); if (hallView.open) send({ t: 'hall' }); };
   ws.onclose = () => { net.ok = false; setNet(); if (game) { toast('Mất kết nối server.'); exitGame(); setScreen('menu'); } setTimeout(connect, 2000); };
   ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } onMsg(m); };
 }
 function setNet() { const n = $('net'); n.textContent = net.ok ? '🟢 Đã kết nối server' : '🔴 Mất kết nối – đang thử lại…'; n.className = net.ok ? 'ok' : 'bad'; }
 function toast(t) { if (game) return; /* trong trận: tắt thông báo trên màn hình */ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3200); }
+
+/* ============================================================ Điện vinh danh: bảng xếp hạng diệt boss */
+let hallData = null;
+const hallView = { open: false, tab: 'rank' };
+const fmtTime = (ms) => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const timeAgo = (t) => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? 'vừa xong' : s < 3600 ? Math.floor(s / 60) + ' phút trước' : s < 86400 ? Math.floor(s / 3600) + ' giờ trước' : Math.floor(s / 86400) + ' ngày trước'; };
+const isMe = (name) => profile && String(name).trim().toLowerCase() === String(profile.name).trim().toLowerCase();
+const bossBadges = (bosses) => Object.keys(BS).filter((k) => bosses && bosses[k]).map((k) => `<span class="bdg" style="--c:${BS[k].color}" title="${esc(BS[k].name)}">${BS[k].icon}<i>×${bosses[k]}</i></span>`).join('');
+function openHall() {
+  hallView.open = true; $('hall').classList.add('show');
+  if (!$('hall-sparks').childElementCount) {
+    let h = '';
+    for (let i = 0; i < 40; i++) h += `<i class="spark" style="left:${(Math.random() * 100).toFixed(1)}%;--dx:${Math.round(Math.random() * 120 - 60)}px;animation-duration:${(6 + Math.random() * 8).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s;transform:scale(${(0.5 + Math.random()).toFixed(2)})"></i>`;
+    $('hall-sparks').innerHTML = h;
+  }
+  renderHall(); send({ t: 'hall' });
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.07), i * 90));
+}
+function closeHall() { hallView.open = false; $('hall').classList.remove('show'); }
+function renderHall() {
+  if (!hallView.open) return;
+  document.querySelectorAll('#hall-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.h === hallView.tab));
+  const d = hallData;
+  if (!d) { $('hall-stats').innerHTML = ''; $('hall-body').innerHTML = '<div class="hempty"><b>⏳</b>Đang mở cửa Điện Vinh Danh…</div>'; return; }
+  const nRec = Object.keys(d.records || {}).length;
+  $('hall-stats').innerHTML = `<div><b>${d.total}</b><small>💀 Boss đã gục</small></div><div><b>${d.players}</b><small>⚔️ Dũng sĩ được ghi danh</small></div><div><b>${nRec}/${Object.keys(BS).length}</b><small>👹 Boss đã bị chinh phục</small></div>`;
+  let h = '';
+  if (hallView.tab === 'rank') {
+    if (!d.top.length) h = '<div class="hempty"><b>🏯</b>Điện vinh danh vẫn còn trống…<br>Hãy là người <b style="display:inline;font-size:inherit;color:#ffd75a">đầu tiên</b> hạ gục một boss để khắc tên mình lên đây!</div>';
+    else {
+      const pod = (e, i) => {
+        const cls = 'pod p' + (i + 1) + (e && isMe(e.name) ? ' me' : '') + (e ? '' : ' empty');
+        const medal = ['🥇', '🥈', '🥉'][i];
+        if (!e) return `<div class="${cls}"><div class="medal">${medal}</div><div class="pname">— còn trống —</div><div class="pk">&nbsp;</div><div class="badges"></div><div class="base">${i + 1}</div></div>`;
+        return `<div class="${cls}">${i === 0 ? '<div style="font-size:30px;margin-bottom:-8px;filter:drop-shadow(0 0 8px #ffb020)">👑</div>' : ''}<div class="medal">${medal}</div><div class="pwrap"><div class="pname" title="${esc(e.name)}">${esc(e.name)}</div></div>
+          <div class="pk"><b>${e.kills}</b> boss · ${e.assists} hỗ trợ</div><div class="badges">${bossBadges(e.bosses)}</div><div class="base">${i + 1}</div></div>`;
+      };
+      h += `<div class="podium">${pod(d.top[1], 1)}${pod(d.top[0], 0)}${pod(d.top[2], 2)}</div>`;
+      h += '<div class="hlist"><div class="hrow hd"><span>Hạng</span><span>Dũng sĩ</span><span class="hbd">Boss đã hạ</span><span class="hv">Diệt</span><span class="hv">Hỗ trợ</span><span class="hv hsc">Điểm</span></div>';
+      d.top.forEach((e, i) => {
+        const rk = i < 3 ? ['🥇', '🥈', '🥉'][i] : '#' + (i + 1);
+        h += `<div class="hrow${isMe(e.name) ? ' me' : ''}" style="animation-delay:${Math.min(i, 20) * 0.03}s"><span class="hr">${rk}</span><span class="hn" title="${esc(e.name)}">${esc(e.name)}</span>
+          <span class="hbd">${bossBadges(e.bosses)}</span><span class="hv">${e.kills}<small>boss</small></span><span class="hv">${e.assists}<small>lần</small></span><span class="hv hsc">${e.score}<small>điểm</small></span></div>`;
+      });
+      h += '</div><div style="text-align:center;font-size:11px;color:#b9a;margin-top:10px">Người ra đòn kết liễu được ghi <b>1 lần diệt boss</b> (+100 điểm) · người cùng gây sát thương lên boss được ghi <b>hỗ trợ</b> (+25 điểm) · cứ 500 sát thương lên boss +1 điểm. Ghi danh theo tên nhân vật.</div>';
+    }
+  } else if (hallView.tab === 'rec') {
+    h = '<div class="hrecs">';
+    for (const k of Object.keys(BS)) {
+      const B = BS[k], r = (d.records || {})[k];
+      let top = null; for (const e of d.top) if (e.bosses && e.bosses[k] && (!top || e.bosses[k] > top.bosses[k])) top = e;
+      const map = Object.keys(S.BOSS_BY_MAP).find((m) => S.BOSS_BY_MAP[m] === k), M_ = map && S.MAPS[map];
+      h += `<div class="hrec${r ? '' : ' none'}" style="--c:${B.color}"><span class="bi">${B.icon}</span><b class="bn">${esc(B.name)}</b><small>${M_ ? M_.icon + ' ' + esc(M_.name) : ''}</small>
+        <div class="rl"><span>⏱️ Hạ nhanh nhất</span>${r ? `<b title="${esc(r.name)}">${esc(r.name)} · ${fmtTime(r.ms)}</b>` : '<span>chưa ai hạ được</span>'}</div>
+        <div class="rl"><span>🗡️ Khắc tinh</span>${top ? `<b title="${esc(top.name)}">${esc(top.name)} · ×${top.bosses[k]}</b>` : '<span>—</span>'}</div></div>`;
+    }
+    h += '</div>';
+  } else {
+    if (!d.recent.length) h = '<div class="hempty"><b>📜</b>Chưa có chiến công nào được ghi lại.</div>';
+    else {
+      h = '<div class="hfeed">';
+      d.recent.forEach((r, i) => {
+        const B = BS[r.bt] || BS.demon, M_ = S.MAPS[r.map];
+        h += `<div class="hf" style="--c:${B.color};animation-delay:${i * 0.04}s"><span class="bi">${B.icon}</span><div><b>${esc(r.name)}</b> đã tiêu diệt <em>${esc(B.name)}</em>
+          <small>${M_ ? M_.icon + ' ' + esc(M_.name) + ' · ' : ''}⏱️ ${fmtTime(r.ms)}${r.assists && r.assists.length ? ' · hỗ trợ: ' + r.assists.map(esc).join(', ') : ''}</small></div><time>${timeAgo(r.at)}</time></div>`;
+      });
+      h += '</div>';
+    }
+  }
+  $('hall-body').innerHTML = h;
+}
+// Banner vinh danh toàn server khi có người hạ boss
+function showSlay(m) {
+  const B = BS[m.bt] || BS.demon, M_ = S.MAPS[m.map], me = m.pid === net.id;
+  const el = $('slay'), inner = el.querySelector('.sl-in');
+  el.style.setProperty('--c', B.color);
+  const chips = [];
+  if (m.first) chips.push('<span class="hot">🌟 NGƯỜI ĐẦU TIÊN HẠ BOSS NÀY</span>');
+  else if (m.record) chips.push('<span class="hot">⚡ KỶ LỤC MỚI</span>');
+  chips.push(`<span>⏱️ ${fmtTime(m.ms)}</span>`, `<span>🏆 Hạng #${m.rank}</span>`, `<span>💀 ${m.kills} boss</span>`);
+  if (M_) chips.push(`<span>${M_.icon} ${esc(M_.name)}</span>`);
+  inner.innerHTML = `<div class="sl-tag">⚔️ ${me ? 'BẠN ĐƯỢC VINH DANH' : 'VINH DANH DŨNG SĨ'} ⚔️</div><div class="sl-name"><span class="gold">${esc(m.name)}</span></div>
+    <div class="sl-what">đã tiêu diệt <em>${B.icon} ${esc(B.name.toUpperCase())}</em></div><div class="sl-chips">${chips.join('')}</div>
+    ${m.assists && m.assists.length ? `<div class="sl-as">🤝 Cùng chiến đấu: ${m.assists.map(esc).join(', ')}</div>` : ''}`;
+  el.classList.remove('show'); inner.style.animation = 'none'; el.querySelector('.sl-rays').style.animation = 'none';
+  void el.offsetWidth; inner.style.animation = ''; el.querySelector('.sl-rays').style.animation = '';
+  el.classList.add('show');
+  clearTimeout(showSlay.t); showSlay.t = setTimeout(() => el.classList.remove('show'), 6500);
+  // pháo giấy
+  const cols = ['#ffd75a', '#ff5a9a', '#7ad0ff', '#8aff9a', '#ffffff', B.color];
+  const n = me ? 140 : 80;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    const dur = 2.6 + Math.random() * 2.6;
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % cols.length]};--dx:${Math.round(Math.random() * 200 - 100)}px;--r:${Math.round(Math.random() * 1440 - 720)}deg;animation-duration:${dur}s;animation-delay:${Math.random() * 0.9}s;border-radius:${Math.random() < 0.4 ? '50%' : '2px'};width:${6 + Math.random() * 6}px`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), (dur + 1) * 1000);
+  }
+  // kèn chiến thắng
+  [[392, 0], [523, 140], [659, 280], [784, 420], [659, 620], [784, 760], [1046, 900]].forEach(([f, d]) => setTimeout(() => { tone(f, d === 900 ? 0.8 : 0.22, 'sawtooth', 0.05); tone(f / 2, d === 900 ? 0.8 : 0.22, 'triangle', 0.07); }, d));
+}
 
 function onMsg(m) {
   switch (m.t) {
@@ -135,6 +235,8 @@ function onMsg(m) {
     case 'left': room = null; if (game) exitGame(); setScreen('menu'); break;
     case 'lobby': if (game) exitGame(); setScreen('lobby'); break;
     case 'start': startGame(m); break;
+    case 'hall': hallData = m; renderHall(); break;
+    case 'slay': showSlay(m); if (hallView.open) send({ t: 'hall' }); break;
     default: if (game) gameMsg(m);
   }
 }
@@ -342,7 +444,7 @@ function renderStats() {
     + bar('🛡️ Khiên', C.SHIELD, 100, 'sh');
   const sp = SPS[p.outfit];
   h += sp ? `<div class="wt spbox"><b>${sp.icon} Chiêu đặc biệt (phím 3): ${esc(sp.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.desc)} Hồi chiêu ${sp.cd}s.</div>${sp.r ? `<b style="display:block;margin-top:8px">${sp.r.icon} Chiêu thứ hai (phím 4): ${esc(sp.r.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.r.desc)} Hồi chiêu ${sp.r.cd}s.</div>` : ''}</div>` : '<div class="wt"><div class="sub">Trang phục thường không có chiêu đặc biệt. Chọn trang phục cosplay để dùng phím 3 / 4.</div></div>';
-  h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Mở <b style="color:#ffd75a">rương vàng</b> để nhận vũ khí ngẫu nhiên, <b style="color:#ff6a6a">rương đỏ</b> để nhận kỹ năng thần thoại (phím C / V). Phím <b>F</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Em Iu, 🌀 Gojo Satoru.</div></div>`;
+  h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Mở <b style="color:#ffd75a">rương vàng</b> để nhận vũ khí ngẫu nhiên, <b style="color:#ff6a6a">rương đỏ</b> để nhận kỹ năng thần thoại (phím C / V). Phím <b>F</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Kẻ Hủy Diệt Giấc Mơ, 🌀 Gojo Satoru.</div></div>`;
   el.innerHTML = h;
 }
 function renderRooms() {
@@ -413,6 +515,11 @@ function wireMenu() {
   $('btn-quick').onclick = () => { audio(); send({ t: 'create', name: nm(), map: sel.map, mode: $('modesel').value, max: Math.max(2, +$('maxp').value), profile, quick: true, bots: +$('botn').value }); };
   $('btn-join').onclick = () => { const c = $('joincode').value.trim(); if (c) send({ t: 'join', room: c, profile }); };
   $('btn-refresh').onclick = () => send({ t: 'list' });
+  $('btn-hall').onclick = $('lb-hall').onclick = () => { audio(); openHall(); };
+  $('hall-close').onclick = closeHall;
+  $('hall').onclick = (e) => { if (e.target === $('hall')) closeHall(); };
+  document.querySelectorAll('#hall-tabs button').forEach((b) => { b.onclick = () => { hallView.tab = b.dataset.h; renderHall(); }; });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' && hallView.open) closeHall(); });
   $('pv-atk1').onclick = () => { pFighter.playAttack('fist'); };
   $('pv-block').onclick = () => { pvState.block = !pvState.block; $('pv-block').classList.toggle('on', pvState.block); };
   $('pv-run').onclick = () => { pvState.run = !pvState.run; $('pv-run').classList.toggle('on', pvState.run); };
@@ -510,7 +617,7 @@ function decorateBoss(f, bt) {
   } else if (bt === 'ksante') { // K'Sante: to lớn, khiên Ntofo cả hai tay, hào quang ngọc lam
     f.group.scale.set(1.86, 1.74, 1.86); addAura(f, '#3ae0c0', 0.1); // người bè ngang, đô con
     f.L.hand.add(buildWeapon('ntofo'));
-  } else if (bt === 'emiu') { // Em Iu: dáng cao (kéo dài người), hào quang hồng nhạt
+  } else if (bt === 'emiu') { // Kẻ Hủy Diệt Giấc Mơ: dáng cao (kéo dài người), hào quang hồng nhạt
     f.group.scale.set(1.6, 1.86, 1.6); addAura(f, '#ff8ac0', 0.08);
   } else if (bt === 'gojo') { // Gojo: cao ráo, hào quang xanh trắng nhạt
     f.group.scale.set(1.62, 1.92, 1.62); addAura(f, '#bfe8ff', 0.07);
@@ -837,7 +944,7 @@ function bossSkillFx(m) {
       later(m.d, () => { if (!game || !b.fighter) return; f.group.scale.setScalar(base); if (f.aura) { f.aura.material.color.set('#3ae0c0'); f.aura.material.opacity = 0.1; } });
     }
     g.shake = Math.max(g.shake, 0.4);
-  } else if (m.k === 'leapslash') { // Em Iu: nhảy vọt tới mục tiêu (vòng hồng ở chỗ đáp)
+  } else if (m.k === 'leapslash') { // Kẻ Hủy Diệt Giấc Mơ: nhảy vọt tới mục tiêu (vòng hồng ở chỗ đáp)
     warnDisk(m.x, m.z, m.r, m.d, c);
     if (b) { b.fighter.playAnim('chop', m.d + 0.35); burst(b.x, 0.4, b.z, '#ffb7d0', 24, 6, 0.8, 0.14, 3); burst(b.x, 0.3, b.z, '#ffffff', 10, 4, 0.5, 0.12, 4); }
     if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50) sfx.jump();
@@ -934,7 +1041,7 @@ function purpleCharge(b, d) {
     if (Math.random() < 0.4) burst(grp.position.x, grp.position.y, grp.position.z, merged ? '#b05aff' : Math.random() < 0.5 ? '#3a8aff' : '#ff2a3a', 1, 2, 0.4, 0.12, 0);
   });
 }
-// Em Iu: nhát chém trường kiếm (Phi kiếm trảm 2 nhát / Sát kiếm)
+// Kẻ Hủy Diệt Giấc Mơ: nhát chém trường kiếm (Phi kiếm trảm 2 nhát / Sát kiếm)
 function swordFx(m) {
   const g = game, b = g.mobs.get(m.id), mark = m.k === 'deathmark', c = m.c || '#ff5a9a', R = m.r || m.len || 4;
   if (b) b.fighter.playAnim(m.n === 2 ? 'sweep' : 'slash', 0.42);
@@ -1821,7 +1928,7 @@ function updateGame(dt) {
     if (o.alive) updateRemote(o, dt);
     const f = o.fighter;
     f.group.position.set(o.x, o.y, o.z); f.group.rotation.y = o.yaw;
-    if (o.spinT > 0) { // Em Iu xoay tròn chém
+    if (o.spinT > 0) { // Kẻ Hủy Diệt Giấc Mơ xoay tròn chém
       o.spinT -= dt; f.group.rotation.y = o.yaw + g.t * 16;
       if (Math.random() < dt * 9 && !(o.invisT > 0)) crescent(o.x, 0, o.z, g.t * 16, Math.random() < 0.5 ? '#ff6aa8' : '#ffffff', 3.4, 140, (Math.random() - 0.5) * 0.8, 0.22, 1.6 + Math.random() * 1.4);
     }
@@ -2200,5 +2307,6 @@ function frame(now) {
 buildMenu(); wireMenu(); wireBoss(); renderStats(); rebuildPreview(); onResize(); setNet(); renderRooms();
 setScreen('menu');
 connect();
+if (location.hash === '#vinhdanh') openHall(); // link mở thẳng Điện vinh danh
 requestAnimationFrame(frame);
 window.__brawl = { get game() { return game; } };

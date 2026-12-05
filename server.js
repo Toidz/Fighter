@@ -198,7 +198,7 @@ BOSS_TYPES.ksante = { hp: 620, rad: 0.95, h: 3.7, speed: 5.0, melee: { dmg: 24, 
     { k: 'pathmaker', cd: 10000, max: 13, los: 1, warn: 1000, dur: 380, speed: 24, dmg: 30, knock: 26, stun: 1500, dr: 0.6, c: '#3ae0c0' }, // gồng rồi đẩy văng + choáng
     { k: 'shielddash', cd: 7000, min: 3, max: 14, los: 1, warn: 150, dur: 300, speed: 26, dmg: 16, knock: 8, armor: 0.12, armorDur: 4000, c: '#ffd24a' }, // lướt tạo giáp
   ] };
-// Em Iu: kiếm sĩ nhanh nhẹn – nhảy chém 2 nhát (hạ gục thì hồi chiêu ngay), xoay kiếm có giáp ảo, tàng hình, sát kiếm
+// Kẻ Hủy Diệt Giấc Mơ (emiu): kiếm sĩ nhanh nhẹn – nhảy chém 2 nhát (hạ gục thì hồi chiêu ngay), xoay kiếm có giáp ảo, tàng hình, sát kiếm
 BOSS_TYPES.emiu = { hp: 580, rad: 0.8, h: 4.3, speed: 5.4, melee: { dmg: 22, range: 3.8, arc: 160, knock: 8, at: 190, cd: 850, w: 'emsword' },
   eff: {},
   skills: [
@@ -226,6 +226,75 @@ BOSS_TYPES.gojo = { hp: 600, rad: 0.85, h: 4.2, speed: 5.5, melee: { dmg: 24, ra
     { k: 'red', cd: 7000, max: 30, los: 1, warn: 600, dmg: 40, knock: 34, aoe: 4.5, c: '#ff2a3a' },
     { k: 'purple', first: 12000, cd: 15000, max: 40, warn: 1500, len: 44, width: 2.6, dmg: 60, knock: 22, c: '#a04aff' },
   ] };
+/* ------------------------------------------------ Bảng vinh danh: người chơi tiêu diệt boss (lưu ra file) */
+const HALL_FILE = process.env.HALL_FILE || path.join(__dirname, 'data', 'hall.json');
+let hall = { players: {}, records: {}, recent: [], total: 0 };
+try {
+  const d = JSON.parse(fs.readFileSync(HALL_FILE, 'utf8'));
+  if (d && typeof d === 'object' && d.players) hall = Object.assign(hall, d);
+} catch (e) { /* chưa có file: bắt đầu bảng trống */ }
+let hallTimer = null;
+function saveHall() {
+  if (hallTimer) return;
+  hallTimer = setTimeout(() => {
+    hallTimer = null;
+    const tmp = HALL_FILE + '.tmp';
+    fs.mkdir(path.dirname(HALL_FILE), { recursive: true }, () => {
+      fs.writeFile(tmp, JSON.stringify(hall), (err) => { if (err) return console.error('hall save', err.message); fs.rename(tmp, HALL_FILE, () => {}); });
+    });
+  }, 800);
+}
+const hallKey = (name) => String(name || '').trim().toLowerCase().slice(0, 32);
+function hallEntry(name) {
+  const k = hallKey(name);
+  const e = hall.players[k] || (hall.players[k] = { name, kills: 0, assists: 0, dmg: 0, bosses: {}, first: Date.now(), last: 0 });
+  e.name = name; // giữ cách viết mới nhất
+  return e;
+}
+const hallScore = (e) => e.kills * 100 + e.assists * 25 + Math.floor(e.dmg / 500);
+function hallRanked() {
+  return Object.values(hall.players).sort((a, b) => b.kills - a.kills || hallScore(b) - hallScore(a) || a.first - b.first);
+}
+function hallInfo() {
+  const list = hallRanked();
+  return { t: 'hall', total: hall.total, players: list.length, recent: hall.recent.slice(0, 15), records: hall.records,
+    top: list.slice(0, 50).map((e) => ({ name: e.name, kills: e.kills, assists: e.assists, dmg: Math.round(e.dmg), score: hallScore(e), bosses: e.bosses, last: e.last })) };
+}
+// Boss gục: người ra đòn kết liễu được ghi công (nếu là bot thì nhường cho người gây nhiều sát thương nhất), còn lại là hỗ trợ
+function recordBossKill(room, m, by) {
+  const humans = (id) => { const p = room.players.get(id); return p && !p.bot ? p : null; };
+  const dmgBy = m.dmgBy || {};
+  let killer = humans(by);
+  if (!killer) {
+    const best = Object.keys(dmgBy).map(Number).filter((id) => humans(id)).sort((a, b) => dmgBy[b] - dmgBy[a])[0];
+    killer = best ? humans(best) : null;
+  }
+  if (!killer) return;
+  const t = Date.now(), ms = Math.max(0, now() - (m.spawnAt || room.goAt || now()));
+  const kname = killer.profile.name;
+  const ke = hallEntry(kname);
+  ke.kills++; ke.bosses[m.bt] = (ke.bosses[m.bt] || 0) + 1; ke.last = t; ke.dmg += dmgBy[killer.id] || 0;
+  const assists = [];
+  for (const id of Object.keys(dmgBy)) {
+    const p = humans(Number(id));
+    if (!p || p === killer || hallKey(p.profile.name) === hallKey(kname)) continue;
+    const e = hallEntry(p.profile.name); e.assists++; e.dmg += dmgBy[id]; e.last = t;
+    assists.push(p.profile.name);
+  }
+  hall.total++;
+  const prev = hall.records[m.bt];
+  const firstEver = !prev;
+  const record = !prev || ms < prev.ms;
+  if (record) hall.records[m.bt] = { name: kname, ms, at: t };
+  hall.recent.unshift({ name: kname, bt: m.bt, map: room.map, ms, at: t, assists: assists.slice(0, 5) });
+  hall.recent.length = Math.min(hall.recent.length, 30);
+  saveHall();
+  const rank = hallRanked().findIndex((e) => e === ke) + 1;
+  // thông báo vinh danh tới MỌI người đang online (cả người đang ở sảnh)
+  const s = JSON.stringify({ t: 'slay', name: kname, pid: killer.id, bt: m.bt, map: room.map, ms, rank, kills: ke.kills, assists, record: record ? 1 : 0, first: firstEver ? 1 : 0 });
+  for (const p of players.values()) if (!p.bot && p.conn) p.conn.send(s);
+}
+
 function send(p, obj) { if (p.conn) p.conn.send(JSON.stringify(obj)); }
 function bcast(room, obj, except) {
   const s = JSON.stringify(obj);
@@ -284,6 +353,7 @@ function handle(p, m) {
   const r = p.room;
   switch (m.t) {
     case 'list': send(p, { t: 'rooms', list: roomList() }); break;
+    case 'hall': send(p, hallInfo()); break;
     case 'create': {
       if (r) leaveRoom(p);
       const id = String(1000 + Math.floor(Math.random() * 9000));
@@ -820,7 +890,7 @@ function spawnBoss(room, x, z, nPlayers) {
   const next = {}; T.skills.forEach((K, i) => { next[K.id || K.k] = t + (K.ult ? ULT.first : K.first || i * 2500); });
   const m = { id: nextPid++, mob: true, kind: 'boss', bt, name: S.BOSSES[bt].name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
     dmgMul: Math.min(1.9, 1 + BOSS.dmgPer * (n - 1)) * BOSS.power, rad: T.rad, h: T.h, alive: true, home: { x, z }, nextAtk: t, next,
-    charge: null, dive: null, busyUntil: 0, kx: 0, kz: 0, lastHitAt: 0, lastAtkAt: 0, enraged: false, aggro: 0, rangedDef: T.rangedDef || 0 };
+    charge: null, dive: null, busyUntil: 0, kx: 0, kz: 0, lastHitAt: 0, lastAtkAt: 0, enraged: false, aggro: 0, rangedDef: T.rangedDef || 0, spawnAt: t, dmgBy: {} };
   room.mobs.set(m.id, m);
 }
 
@@ -981,6 +1051,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     const ab = Math.min(tg.armor, final); tg.armor -= ab; final -= ab;
     if (tg.armor <= 0) bcast(room, { t: 'bsk', id: tg.id, k: 'armorbreak' });
   }
+  if (tg.kind === 'boss') { // ghi sát thương từng người lên boss (cho bảng vinh danh)
+    const src = att.owner || att.id;
+    if (room.players.has(src)) { tg.dmgBy = tg.dmgBy || {}; tg.dmgBy[src] = (tg.dmgBy[src] || 0) + Math.min(final, tg.hp); }
+  }
   tg.hp = Math.max(0, tg.hp - final);
   if (tg.hp <= 0 && tg.kind === 'boss' && !tg.revived && BOSS_TYPES[tg.bt] && BOSS_TYPES[tg.bt].revive) bossRevive(room, tg); // Gojo: hồi sinh 1 lần
   const by = att.owner || att.id;
@@ -1017,7 +1091,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (tg.mob) {
       tg.deadAt = t;
       bcast(room, { t: 'mdead', id: tg.id, by, w: wk });
-      if (tg.kind === 'boss') { room.bossKiller = by; bossDefeated(room, tg); checkEnd(room); }
+      if (tg.kind === 'boss') { room.bossKiller = by; recordBossKill(room, tg, by); bossDefeated(room, tg); checkEnd(room); }
     } else {
       if (tg.veh) dismount(room, tg);
       tg.form = 0; // chết thì mất trạng thái biến hình
@@ -1349,7 +1423,7 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       bcast(room, { t: 'bsk', id: m.id, k: 'allout', d: K.dur / 1000, c: K.c });
       return true;
     }
-    case 'leapslash': { // Em Iu: nhảy vọt tới mục tiêu rồi chém 2 nhát
+    case 'leapslash': { // Kẻ Hủy Diệt Giấc Mơ: nhảy vọt tới mục tiêu rồi chém 2 nhát
       const pos = { x: tg.x, y: 0, z: tg.z }, d0 = Math.hypot(tg.x - m.x, tg.z - m.z) || 1;
       pos.x -= ((tg.x - m.x) / d0) * 1.4; pos.z -= ((tg.z - m.z) / d0) * 1.4; // đáp ngay trước mặt mục tiêu
       S.resolveCircles(map, pos, m.rad); m.charge = null; m.path = null;
@@ -1469,7 +1543,7 @@ function bossThink(room, m, dt, t, map) {
     }
     return;
   }
-  if (m.leap) { // Em Iu: đang nhảy vọt tới mục tiêu
+  if (m.leap) { // Kẻ Hủy Diệt Giấc Mơ: đang nhảy vọt tới mục tiêu
     const d = m.leap, K = d.K, u = Math.min(1, (t - d.start) / (d.end - d.start));
     m.x = d.fx + (d.tx - d.fx) * u; m.z = d.fz + (d.tz - d.fz) * u; m.y = Math.sin(u * Math.PI) * 5; m.sp = 1.2;
     m.yaw = Math.atan2(d.tx - d.fx, d.tz - d.fz);

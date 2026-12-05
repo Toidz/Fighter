@@ -278,6 +278,111 @@ body.touch .tm .hb{height:4px;margin-top:1px}
 /* nhân vật có thêm ô chiêu R (6 ô) */
 @media(max-width:1480px){body.hasr:not(.touch) #slots{bottom:78px}}
 .dmg.spn.shout{animation-duration:1.7s;font-size:34px;letter-spacing:1px;text-shadow:0 0 12px var(--c),0 3px 0 #000}
+/* ===================== BẢNG VINH DANH DIỆT BOSS ===================== */
+.gold{background:linear-gradient(100deg,#8a5a10 0%,#ffd75a 20%,#fff6c8 32%,#ffc83a 45%,#b8781a 60%,#ffe58a 78%,#a8701a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldshine 3.2s linear infinite}
+@keyframes goldshine{from{background-position:100% 0}to{background-position:-150% 0}}
+.hallbtn{position:relative;overflow:hidden;width:100%;margin-top:10px;padding:11px 14px;border-radius:14px;border:1px solid #ffd75a;font-weight:900;font-size:15px;letter-spacing:1px;color:#2a1600;
+  background:linear-gradient(135deg,#ffe58a,#ffb020 45%,#ff7a1a);box-shadow:0 0 18px rgba(255,190,40,.55),inset 0 1px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.5);animation:hbglow 1.8s ease-in-out infinite alternate}
+.hallbtn:after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:sweep 2.6s ease-in-out infinite}
+.hallbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+@keyframes hbglow{from{box-shadow:0 0 10px rgba(255,190,40,.45),inset 0 1px 0 rgba(255,255,255,.7)}to{box-shadow:0 0 26px rgba(255,170,30,.9),inset 0 1px 0 rgba(255,255,255,.7)}}
+@keyframes sweep{0%{left:-60%}60%,100%{left:130%}}
+#hall{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:12px;overflow:hidden;
+  background:radial-gradient(900px 600px at 50% 18%,rgba(255,190,60,.28),transparent 60%),radial-gradient(circle at 50% 50%,#2a1238 0%,#0b0616 75%)}
+#hall.show{display:flex;animation:hallin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes hallin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+#hall-rays{position:absolute;left:50%;top:14%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;pointer-events:none;opacity:.22;
+  background:repeating-conic-gradient(from 0deg,rgba(255,215,90,.9) 0deg 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#hall-sparks{position:absolute;inset:0;pointer-events:none}
+.spark{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffe58a;box-shadow:0 0 8px 2px #ffb020;animation:sparkup linear infinite}
+@keyframes sparkup{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}100%{transform:translateY(-105vh) translateX(var(--dx));opacity:0}}
+#hall-box{position:relative;width:min(1060px,100%);height:min(760px,100%);display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:22px;
+  background:linear-gradient(170deg,rgba(60,30,10,.82),rgba(20,10,30,.92) 40%,rgba(10,6,22,.95));border:2px solid rgba(255,205,90,.75);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 60px rgba(255,170,40,.35),inset 0 0 50px rgba(255,180,50,.12)}
+#hall-box:before,#hall-box:after{content:'❖';position:absolute;top:8px;font-size:18px;color:#ffd75a;text-shadow:0 0 10px #ffb020}
+#hall-box:before{left:14px}#hall-box:after{right:14px}
+#hall-head{text-align:center;position:relative}
+#hall-head .crown{font-size:44px;line-height:1;filter:drop-shadow(0 0 14px #ffb020);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+#hall-head h1{font-size:40px;font-weight:900;letter-spacing:6px;line-height:1.1;filter:drop-shadow(0 3px 0 #3a1a00) drop-shadow(0 0 18px rgba(255,170,40,.6))}
+#hall-head .sub{color:#ffdca0;font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.85}
+#hall-close{position:absolute;right:0;top:0}
+#hall-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#hall-stats div{min-width:130px;padding:6px 14px;border-radius:12px;text-align:center;background:rgba(255,200,80,.08);border:1px solid rgba(255,205,90,.35)}
+#hall-stats b{display:block;font-size:22px;color:#ffe58a;text-shadow:0 0 10px rgba(255,170,40,.7)}#hall-stats small{font-size:11px;color:#e8c890;letter-spacing:1px;text-transform:uppercase}
+#hall-tabs{display:flex;justify-content:center;gap:8px}
+#hall-tabs button{padding:7px 16px;border-radius:99px;border:1px solid rgba(255,205,90,.45);background:rgba(255,200,80,.06);font-weight:700;font-size:13px;color:#ffe9b8}
+#hall-tabs button.on{background:linear-gradient(135deg,#ffe58a,#ffaa20);color:#2a1600;box-shadow:0 0 14px rgba(255,180,40,.6)}
+#hall-body{flex:1;overflow:auto;min-height:0;padding:4px 6px}
+#hall-body::-webkit-scrollbar{width:6px}#hall-body::-webkit-scrollbar-thumb{background:rgba(255,205,90,.4);border-radius:9px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:6px 0 16px;min-height:250px}
+.pod{width:200px;display:flex;flex-direction:column;align-items:center;text-align:center;animation:podin .7s cubic-bezier(.2,1.4,.4,1) backwards}
+.pod.p1{animation-delay:.25s}.pod.p2{animation-delay:.1s}.pod.p3{animation-delay:.4s}
+@keyframes podin{from{opacity:0;transform:translateY(40px) scale(.8)}}
+.pod .medal{font-size:40px;filter:drop-shadow(0 0 10px var(--c))}
+.pod.p1 .medal{font-size:56px;animation:bob 2s ease-in-out infinite}
+.pod .pname{font-size:18px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.pod.p1 .pname{font-size:24px}
+.pod .pk{font-size:13px;color:#ffe2b0;margin:2px 0 6px}.pod .pk b{color:#fff;font-size:16px}
+.pod .badges{min-height:22px;margin-bottom:6px}
+.pod .base{width:100%;border-radius:14px 14px 4px 4px;display:grid;place-items:center;font-size:44px;font-weight:900;color:rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(255,255,255,.4);
+  background:linear-gradient(180deg,var(--c),var(--d));box-shadow:0 0 30px var(--g),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -10px 20px rgba(0,0,0,.25)}
+.pod.p1 .base{height:130px}.pod.p2 .base{height:96px}.pod.p3 .base{height:72px}
+.pod.p1{--c:#ffe27a;--d:#c88a10;--g:rgba(255,200,60,.7)}.pod.p2{--c:#eef2ff;--d:#8a94b0;--g:rgba(200,215,255,.45)}.pod.p3{--c:#ffb87a;--d:#9a4a1a;--g:rgba(255,140,60,.45)}
+.pod.p1 .pname{background:linear-gradient(100deg,#8a5a10,#ffd75a 25%,#fffbe0 40%,#ffc83a 55%,#b8781a 75%,#ffe58a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldshine 3s linear infinite}
+.pod.p1 .pwrap{filter:drop-shadow(0 0 8px rgba(255,190,40,.7));max-width:100%}
+.pod.me .pname:after,.hrow.me .hn:after{content:' (bạn)';font-size:11px;color:#7ad0ff;-webkit-text-fill-color:#7ad0ff}
+.pod.empty{opacity:.35}
+.bdg{display:inline-flex;align-items:center;gap:1px;font-size:13px;padding:1px 6px;margin:1px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--c,#888)}
+.bdg i{font-style:normal;font-size:10px;font-weight:800;color:#fff}
+.hlist{display:flex;flex-direction:column;gap:5px}
+.hrow{display:grid;grid-template-columns:54px 1fr auto 70px 70px 80px;gap:10px;align-items:center;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);animation:rowin .4s ease-out backwards}
+@keyframes rowin{from{opacity:0;transform:translateX(-20px)}}
+.hrow.hd{background:none;border:none;font-size:11px;color:#e8c890;letter-spacing:1px;text-transform:uppercase;padding-top:0;padding-bottom:0;animation:none}
+.hrow .hr{font-weight:900;font-size:18px;color:#ffd75a;text-align:center}
+.hrow .hn{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .hv{text-align:right;font-weight:800}.hrow .hv small{display:block;font-size:10px;color:#b9a;font-weight:600}
+.hrow.me{border-color:#7ad0ff;background:rgba(122,208,255,.12);box-shadow:0 0 12px rgba(122,208,255,.3)}
+.hrecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.hrec{position:relative;overflow:hidden;padding:12px;border-radius:14px;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(0,0,0,.35));box-shadow:0 0 16px color-mix(in srgb,var(--c) 30%,transparent)}
+.hrec .bi{font-size:34px;float:left;margin-right:10px;filter:drop-shadow(0 0 8px var(--c))}
+.hrec b.bn{display:block;font-size:15px;font-weight:900;color:#fff;text-shadow:0 0 8px var(--c)}
+.hrec small{display:block;font-size:11px;color:#d8c8b8;margin-top:2px}
+.hrec .rl{clear:both;margin-top:8px;font-size:12px;display:flex;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.3)}
+.hrec .rl b{color:#ffe58a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrec.none{opacity:.55;filter:grayscale(.5)}
+.hfeed{display:flex;flex-direction:column;gap:6px}
+.hf{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border-left:3px solid var(--c);animation:rowin .4s ease-out backwards}
+.hf .bi{font-size:26px}.hf div{flex:1;min-width:0}.hf small{display:block;color:#c8b8a8;font-size:11px}.hf b{color:#ffe58a}.hf em{font-style:normal;color:var(--c);font-weight:800}
+.hf time{font-size:11px;color:#a99;white-space:nowrap}
+.hempty{text-align:center;padding:40px 10px;color:#e8c890;font-size:15px;line-height:1.8}
+.hempty b{font-size:40px;display:block}
+@media(max-width:700px),(max-height:520px){#hall-head h1{font-size:24px;letter-spacing:3px}#hall-head .crown{font-size:28px}#hall-stats div{min-width:90px;padding:3px 8px}#hall-stats b{font-size:16px}
+  .podium{min-height:180px;gap:6px}.pod{width:31%}.pod.p1 .base{height:80px}.pod.p2 .base{height:60px}.pod.p3 .base{height:44px}.pod .base{font-size:28px}.pod .pname{font-size:14px}.pod.p1 .pname{font-size:16px}.pod .medal{font-size:28px}.pod.p1 .medal{font-size:36px}
+  .hrow{grid-template-columns:36px 1fr 54px 54px;font-size:12px}.hrow .hbd,.hrow .hsc{display:none}#hall-box{padding:10px}}
+/* ---- Banner vinh danh khi có người hạ boss ---- */
+#slay{position:fixed;left:0;right:0;top:9%;z-index:75;display:none;flex-direction:column;align-items:center;pointer-events:none;text-align:center}
+#slay.show{display:flex}
+#slay .sl-rays{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;opacity:.55;background:repeating-conic-gradient(from 0deg,var(--c) 0deg 4deg,transparent 4deg 14deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%);animation:spin 14s linear infinite,raysin 6.5s ease-out forwards}
+@keyframes raysin{0%{opacity:0;transform:scale(.2)}10%{opacity:.55}80%{opacity:.45}100%{opacity:0}}
+#slay .sl-in{position:relative;padding:14px 46px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(40,18,4,.88),rgba(12,6,20,.9));border:2px solid #ffd75a;
+  box-shadow:0 0 50px rgba(255,180,40,.65),0 0 0 6px rgba(255,215,90,.12),inset 0 0 30px rgba(255,180,50,.2);animation:slayin 6.5s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes slayin{0%{opacity:0;transform:scale(2.4) rotate(-3deg);filter:blur(6px)}8%{opacity:1;transform:scale(1);filter:none}12%{transform:scale(1.04)}16%{transform:scale(1)}88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-20px)}}
+#slay .sl-tag{font-size:13px;font-weight:900;letter-spacing:8px;color:#ffe9b8;text-shadow:0 0 10px #ff9a20}
+#slay .sl-name{font-size:52px;font-weight:900;line-height:1.1;letter-spacing:1px;max-width:86vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;filter:drop-shadow(0 3px 0 #3a1a00) drop-shadow(0 0 16px rgba(255,170,40,.9))}
+#slay .sl-name span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#slay .sl-what{font-size:18px;font-weight:700;color:#fff;margin-top:2px}
+#slay .sl-what em{font-style:normal;font-weight:900;color:var(--c);text-shadow:0 0 12px var(--c),0 2px 0 #000;letter-spacing:1px}
+#slay .sl-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#slay .sl-chips span{padding:3px 11px;border-radius:99px;font-size:13px;font-weight:800;background:rgba(255,215,90,.14);border:1px solid rgba(255,215,90,.5);color:#ffe9b8}
+#slay .sl-chips span.hot{background:linear-gradient(135deg,#ff3a6a,#ffb020);border-color:#fff;color:#fff;animation:pulse .5s infinite alternate}
+#slay .sl-as{font-size:12px;color:#d8c8b8;margin-top:6px}
+.confetti{position:fixed;top:-20px;z-index:74;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) translateX(var(--dx)) rotate(var(--r));opacity:.2}}
+body.touch #slay{top:4%}body.touch #slay .sl-name{font-size:30px}body.touch #slay .sl-in{padding:8px 22px}body.touch #slay .sl-what{font-size:13px}
+#lb-hall{margin-top:0}
 </style>
 <script type="importmap">{"imports":{"three":"__THREE_URL__"}}</script>
 <script src="/shared.js"></script>
@@ -291,6 +396,7 @@ body.touch .tm .hb{height:4px;margin-top:1px}
 <div id="menu">
   <div id="panelL" class="panel">
     <div class="logo">ANIME BRAWL<small>3D · Online</small></div>
+    <button type="button" class="hallbtn" id="btn-hall">🏆 ĐIỆN VINH DANH · DIỆT BOSS 🏆</button>
     <div class="tabs">
       <button class="on" data-tab="char">👤 Nhân vật</button>
       <button data-tab="weap">📦 Kho vũ khí</button>
@@ -370,6 +476,7 @@ body.touch .tm .hb{height:4px;margin-top:1px}
     <div id="lb-players"></div>
     <div style="font-size:12px;color:#a9b1ff">Chế độ đội: bấm nút <b>Đội …</b> cạnh tên mình để đổi đội (chủ phòng đổi được đội cho bot).</div>
     <button type="button" class="btn small ghost" id="lb-boss">👹 Xem thông tin boss của map</button>
+    <button type="button" class="hallbtn" id="lb-hall">🏆 ĐIỆN VINH DANH · DIỆT BOSS 🏆</button>
     <div id="lb-host">
       <label style="font-size:13px">Địa điểm:&nbsp;<select id="lb-map"></select></label>
       <label style="font-size:13px">Chế độ:&nbsp;<select id="lb-mode"></select></label>
@@ -437,6 +544,21 @@ body.touch .tm .hb{height:4px;margin-top:1px}
     <div id="bi-main"><div id="bi-view"><canvas id="bi-canvas"></canvas><button type="button" class="chip" id="bi-zoom">🔍 Cận mặt</button></div><div id="bi-body"></div></div>
   </div>
 </div>
+<div id="hall">
+  <div id="hall-rays"></div><div id="hall-sparks"></div>
+  <div id="hall-box">
+    <div id="hall-head">
+      <div class="crown">👑</div>
+      <h1><span class="gold">ĐIỆN VINH DANH</span></h1>
+      <div class="sub">⚔️ Những chiến binh đã tiêu diệt boss ⚔️</div>
+      <button type="button" class="btn small ghost" id="hall-close">✕ Đóng</button>
+    </div>
+    <div id="hall-stats"></div>
+    <div id="hall-tabs"><button data-h="rank" class="on">🏆 Bảng xếp hạng</button><button data-h="rec">⏱️ Kỷ lục từng boss</button><button data-h="feed">📜 Chiến công gần đây</button></div>
+    <div id="hall-body"></div>
+  </div>
+</div>
+<div id="slay"><div class="sl-rays"></div><div class="sl-in"></div></div>
 <div id="toast"></div>
 <div id="rotate"><div style="font-size:60px">📱↻</div><b>Hãy xoay ngang điện thoại để chơi</b><small style="color:#a9b1ff">Nửa trái màn hình: kéo để di chuyển · nửa phải: vuốt để xoay camera</small></div>
 

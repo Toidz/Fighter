@@ -452,7 +452,7 @@ function thuanHead(k, skin) {
   k.fighter.glareEyes = [-1, 1].map((s) => { const e = new THREE.Mesh(G.sph(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff1828' })); e.position.set(s * 0.098, 0.012, 0.266); e.visible = false; hh.add(e); return e; });
 }
 
-// Boss "Em Iu": mặt thon trái xoan, kính mát mắt mèo gọng đen to, môi đỏ căng mọng, má hồng, cười mỉm
+// Boss "Kẻ Hủy Diệt Giấc Mơ": mặt thon trái xoan, kính mát mắt mèo gọng đen to, môi đỏ căng mọng, má hồng, cười mỉm
 const emiuFace = () => paintFace('emiu', ({ g, path, line, soft, brow }) => {
   soft(128, 66, 60, 26, '255,236,224', 0.34); soft(128, 160, 12, 34, '255,236,224', 0.34); soft(128, 268, 24, 12, '255,232,220', 0.3);
   for (const s of [-1, 1]) {
@@ -648,7 +648,7 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.07, 0.065, 0.14, 12), GO, { outline: true }), 0, -0.36, 0); // bảo vệ cổ chân
     },
   },
-  // Em Iu: dáng cao, croptop đen viền hồng khoe eo, váy xoè đỏ hồng ngắn, dây xích vàng ngang eo, giày cao gót
+  // Kẻ Hủy Diệt Giấc Mơ: dáng cao, croptop đen viền hồng khoe eo, váy xoè đỏ hồng ngắn, dây xích vàng ngang eo, giày cao gót
   emiu: {
     spec: () => base('#f6d2bc', '#c81e4a', '#16121a', { skin: '#f6d2bc', sleeve: '#f6d2bc', leg: '#f6d2bc', shin: '#f6d2bc', noHair: true, noFace: true, head: 'emiu', scale: 1.06,
       skirt: { c: '#c81e4a', r0: 0.15, r1: 0.32, h: 0.4, y: -0.14 } }),

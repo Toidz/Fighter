@@ -507,7 +507,7 @@ export function buildWeapon(key) {
       P(G.sph(0.26, 10, 8), TE, 0, 0.13, -0.02, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: TE, transparent: true, opacity: 0.1, depthWrite: false });
       break;
     }
-    case 'emsword': { EDGE_FWD(); // Kiếm Hoa Anh Đào của Em Iu: lưỡi cong dài, cán quấn hồng, chắn kiếm hình hoa, sống lưỡi phát sáng hồng
+    case 'emsword': { EDGE_FWD(); // Kiếm Hoa Anh Đào của Kẻ Hủy Diệt Giấc Mơ: lưỡi cong dài, cán quấn hồng, chắn kiếm hình hoa, sống lưỡi phát sáng hồng
       wrap(-0.2, 0.12, 0.026, '#ff7ab0', '#2a1420'); P(G.sph(0.04, 10, 8), GOLD, 0, -0.24);
       P(G.cyl(0.007, 0.007, 0.16, 4), '#ffd0e4', 0, -0.32, 0, 0, 0, 0.3, { outline: false }); P(G.sph(0.03, 8, 6), '#ff7ab0', 0.03, -0.4, 0, 0, 0, 0, { outline: false });
       for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; P(G.sph(0.055, 10, 8), '#ffb7d0', Math.sin(a) * 0.065, 0.145, Math.cos(a) * 0.065, 0, 0, 0, { ot: 1.1 }).scale.set(1, 0.4, 1); }
