@@ -1309,14 +1309,28 @@ function bigBoomFx(m) {
 }
 // Gojo: cầu xanh (tay trái) và cầu đỏ (tay phải) xoay quanh rồi hợp nhất thành khối tím
 function purpleCharge(b, d) {
-  const mk = (col) => new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
-  const blue = mk('#3a8aff'), red = mk('#ff2a3a'), pur = mk('#b05aff'), grp = new THREE.Group(); grp.add(blue, red, pur);
+  // quả cầu đặc: viền tối + lớp màu đậm + lõi sáng + quầng sáng mờ (vẽ ngoài vào trong cho rõ nét)
+  const orb = (r, rimC, cols, halo) => {
+    const o = new THREE.Group();
+    o.add(new THREE.Mesh(new THREE.SphereGeometry(r * 1.07, 20, 14), new THREE.MeshBasicMaterial({ color: rimC, side: THREE.BackSide })));
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(r * 1.45, 20, 14), new THREE.MeshBasicMaterial({ color: halo, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })); hm.renderOrder = 1; o.add(hm);
+    cols.forEach(([f, c, op], i) => { const q = new THREE.Mesh(new THREE.SphereGeometry(r * f, 20, 14), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false })); q.renderOrder = 2 + i; o.add(q); });
+    return o;
+  };
+  const blue = orb(0.42, '#020a30', [[1, '#0a3ae0', 0.95], [0.7, '#3a8aff', 0.9], [0.38, '#e8f4ff', 1]], '#3a8aff');
+  const red = orb(0.42, '#300206', [[1, '#c00010', 0.95], [0.7, '#ff2a3a', 0.9], [0.38, '#fff0f0', 1]], '#ff2a3a');
+  const pur = orb(0.5, '#12002a', [[1, '#4a08b0', 0.95], [0.78, '#8a2aff', 0.9], [0.55, '#c880ff', 0.9], [0.32, '#ffffff', 1]], '#9a3aff');
+  const grp = new THREE.Group(); grp.add(blue, red, pur);
+  const M0 = 0.86; // thời điểm hai cầu chạm nhau: gộp xong là bắn ngay
   addFx(grp, d, (u) => {
-    const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw), sx = Math.cos(b.yaw), sz = -Math.sin(b.yaw), sep = 1.6 * (1 - Math.min(1, u * 1.4));
+    const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw), sx = Math.cos(b.yaw), sz = -Math.sin(b.yaw), k = Math.min(1, u / M0), sep = 1.6 * (1 - k * k);
     grp.position.set(b.x + fx * 1.4, b.y + 2.6, b.z + fz * 1.4);
     blue.position.set(sx * sep, Math.sin(u * 30) * 0.1, sz * sep); red.position.set(-sx * sep, -Math.sin(u * 30) * 0.1, -sz * sep);
-    const merged = u > 0.7; blue.visible = red.visible = !merged; pur.visible = u > 0.55; pur.scale.setScalar(merged ? 1 + (u - 0.7) * 6 : 0.6);
-    if (Math.random() < 0.4) burst(grp.position.x, grp.position.y, grp.position.z, merged ? '#b05aff' : Math.random() < 0.5 ? '#3a8aff' : '#ff2a3a', 1, 2, 0.4, 0.12, 0);
+    const pulse = 1 + Math.sin(u * 60) * 0.06; blue.scale.setScalar(pulse); red.scale.setScalar(pulse);
+    const merged = u >= M0; blue.visible = red.visible = !merged; pur.visible = merged;
+    if (merged) pur.scale.setScalar(1 + (u - M0) / (1 - M0) * 1.6);
+    if (merged && !grp.userData.flash) { grp.userData.flash = 1; burst(grp.position.x, grp.position.y, grp.position.z, '#ffffff', 24, 8, 0.4, 0.16, 0); burst(grp.position.x, grp.position.y, grp.position.z, '#b05aff', 20, 6, 0.5, 0.16, 0); }
+    if (Math.random() < 0.5) burst(grp.position.x, grp.position.y, grp.position.z, merged ? '#b05aff' : Math.random() < 0.5 ? '#3a8aff' : '#ff2a3a', 1, 2, 0.4, 0.12, 0);
   });
 }
 // Kẻ Hủy Diệt Giấc Mơ: nhát chém trường kiếm (Phi kiếm trảm 2 nhát / Sát kiếm)
