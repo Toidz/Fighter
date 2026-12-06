@@ -917,10 +917,16 @@ function useSpecial(room, p, yaw, second, want, m) {
       break;
     case 'dash': {
       const go = () => {
-        const x = p.x, z = p.z, y = p.y, len = S.lineLen(map, x, z, yaw, K.len);
+        const x = p.x, z = p.z, y = p.y; let len = S.lineLen(map, x, z, yaw, K.len);
+        if (K.frenzy) { // Cuồng loạn: dừng ngay trước kẻ địch gần hướng lướt nhất
+          let best = Infinity;
+          for (const o of targets(room)) { if (friendly(p, o) || invis(o, now())) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < K.len + 2 && d < best && Math.abs(angDiff(Math.atan2(o.x - x, o.z - z), yaw)) < 0.6) best = d; }
+          if (best < Infinity) len = Math.min(len, Math.max(0, best - 1));
+        }
         const ex = x + Math.sin(yaw) * len, ez = z + Math.cos(yaw) * len;
         bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, k: 'dash', x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), len: r2(len) });
-        times(K.hits || 1, 90, 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
+        if (K.frenzy) times(K.frenzy, 240, K.every || 110, () => areaHit(room, p, ex, y + 0.8, ez, K.frR, K.dmg, K.knock, wk, { flat: 1 })); // Toji Cuồng loạn: chém liên hoàn ở điểm đến
+        else times(K.hits || 1, 90, 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
         if (K.endR) later(260, () => explode(room, p, ex, y + 0.8, ez, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined));
         if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
       };
@@ -1092,7 +1098,7 @@ function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
     if (opt && opt.maxY !== undefined && tg.y > opt.maxY) continue;
     const dx = tg.x - x, dz = tg.z - z, d = Math.hypot(dx, dz);
     if (d > r + (tg.rad || C.PLAYER_R) || Math.abs(tg.y + 0.9 - y) > r + 1.2) continue;
-    const f = 1 - 0.5 * Math.min(1, d / r);
+    const f = opt && opt.flat ? 1 : 1 - 0.5 * Math.min(1, d / r);
     const fx = opt && opt.fx;
     damage(room, att, tg, fx && fx.pct ? dmg : Math.round(dmg * f), dx / (d || 1), dz / (d || 1), knock, wk, fx);
   }

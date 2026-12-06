@@ -2141,6 +2141,16 @@ function trySpecial(second) {
   const cd = second ? L.rCd : L.spCd;
   if (cd > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
   if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return;
+  let fz = null; // Cuồng loạn (Toji): tự quay về kẻ địch gần hướng nhìn nhất, lướt dừng ngay trước nó
+  if (K.frenzy) {
+    let bd = Infinity;
+    for (const o of [...g.players.values(), ...g.mobs.values()]) {
+      if (!o.alive || o === me || isAlly(o) || (o.mob && o.owner === net.id) || (!o.mob && (o.flags & C.F_INVIS)) || o.invisT > 0) continue;
+      const d = Math.hypot(o.x - L.x, o.z - L.z); let da = Math.atan2(o.x - L.x, o.z - L.z) - camYaw; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+      if (d < K.len + 1.5 && da < 0.9 && d < bd) { bd = d; fz = o; }
+    }
+    if (fz) camYaw = Math.atan2(fz.x - L.x, fz.z - L.z);
+  }
   if (second) L.rCd = K.cd; else L.spCd = K.cd;
   L.yaw = me.yaw = camYaw; L.aimT = 1; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
   if (L.veh && (K.kind === 'dash' || K.kind === 'buff')) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
@@ -2155,7 +2165,8 @@ function trySpecial(second) {
     const yaw = camYaw;
     const go = () => {
       if (!me.alive || L.freezeT > 0) return;
-      const len = S.lineLen(g.map, L.x, L.z, yaw, K.len), dur = 0.24;
+      let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); const dur = 0.24;
+      if (fz) len = Math.min(len, Math.max(0, Math.hypot(fz.x - L.x, fz.z - L.z) - 1));
       L.dashT = dur; L.dvx = Math.sin(yaw) * len / dur; L.dvz = Math.cos(yaw) * len / dur;
     };
     if (K.charge) later(K.charge / 1000, go); else go();
@@ -2217,7 +2228,19 @@ function onSpecialHit(m) {
     addFx(pv, 0.5, (u) => { mat.opacity = 0.6 * (1 - u); trail.scale.set(1 - u * 0.7, 1, 1 - u * 0.7); });
     for (let i = 0; i <= len; i += 1) { burst(m.x + fx * i, m.y + 1.1, m.z + fz * i, i % 2 ? K.c : '#ffffff', 2, 3, 0.55, 0.13, 0); if (K.hits && i % 3 < 1) later(i / len * 0.3, () => crescent(m.x + fx * i, m.y, m.z + fz * i, m.yaw + i, K.c, 2.2, 300, (i % 2 ? 0.7 : -0.7), 0.3)); }
     if (/avenger|copyninja|thunder/.test(m.o)) zigzag(m.x, m.y + 1.2, m.z, m.x + fx * len, m.z + fz * len, K.c);
-    crescent(m.x + fx * len, m.y, m.z + fz * len, m.yaw, K.c, 2.4, 160, 0.5, 0.35);
+    if (K.frenzy) { // Toji Cuồng loạn: tới nơi là chém loạn xạ liên hoàn, mỗi nhát một góc khác nhau
+      const ex = m.x + fx * len, ez = m.z + fz * len;
+      for (let i = 0; i < K.frenzy; i++) later((240 + i * (K.every || 110)) / 1000, () => {
+        if (!game) return;
+        const pp = game.players.get(m.id); if (pp) pp.fighter.playAnim(['slash', 'sweep', 'chop', 'slash', 'sweep'][i % 5], 0.2);
+        const a = m.yaw + (Math.random() - 0.5) * 2.4, tilt = (i % 2 ? 1 : -1) * (0.4 + Math.random() * 0.9);
+        crescent(ex, m.y, ez, a, i % 2 ? '#ffffff' : K.c, K.frR * (0.85 + Math.random() * 0.3), 230, tilt, 0.26, 0.9 + Math.random() * 0.8);
+        crescent(ex, m.y, ez, a + 0.5, '#4a1a8a', K.frR * 0.7, 160, -tilt, 0.22, 1.2);
+        burst(ex, m.y + 1.2, ez, i % 2 ? '#e0c8ff' : K.c, 10, 7, 0.35, 0.12, 2);
+        if (near) { sfx.swing(); noise(0.12, 0.18, 3000 + i * 300); }
+        if (i === K.frenzy - 1) { groundRing(ex, m.y, ez, K.c, K.frR * 1.2, 0.5); if (Math.hypot(ex - game.L.x, ez - game.L.z) < 12) game.shake = Math.max(game.shake, 0.4); }
+      });
+    } else crescent(m.x + fx * len, m.y, m.z + fz * len, m.yaw, K.c, 2.4, 160, 0.5, 0.35);
     if (near) { sfx.swing(); noise(0.35, 0.2, 2600); }
   } else if (m.k === 'cone') {
     if (m.o === 'strawhat') { // cánh tay co giãn

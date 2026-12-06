@@ -315,7 +315,7 @@
     // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
     toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
     // ghost: xuyên tường, vật cản, bay hết bản đồ · hitR: bán kính trúng đòn · at: ms gồng trước khi bắn
-    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 13, hitR: 6.8, shape: 'hollow', pierce: 1, ghost: 1, dmg: 293, knock: 30, pose: ['kame', 1.5],
+    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 13, hitR: 6.8, shape: 'hollow', pierce: 1, ghost: 1, dmg: 234, knock: 30, pose: ['kame', 1.5],
                     desc: 'Hợp nhất cầu xanh "Thương" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
     kaiju8:       { name: 'Biến thân', icon: '👹', kind: 'buff', cd: 25, c: '#7ae8ff', dur: 15, atk: 0, def: 0, spd: 0 },
     demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
@@ -349,7 +349,9 @@
     boar:         { name: 'Đột kích heo rừng',     icon: '🐗', kind: 'rush', cd: 12, c: '#b8d8ff', range: 14, time: 330, mult: 3.5, knock: 18, desc: 'Lao thẳng vào mục tiêu trong 14 m: gấp 3,5 lần đòn vũ khí đang cầm.' },
     thunder:      { name: 'Lôi thất liên',         icon: '⚡', kind: 'strikes', cd: 16, c: '#ffe84a', n: 6, range: 16, r: 2, delay: 500, dmg: 24, knock: 5, eff: { stun: 500 }, desc: 'Chớp sấm liên hoàn đánh 6 điểm quanh kẻ địch trong 16 m.' },
     flamepillar:  { name: 'Cửu thức: Luyện ngục', icon: '🔆', kind: 'nova', cd: 18, c: '#ff5a10', delay: 600, r: 7.5, dmg: 48, knock: 18, eff: { bleed: 4000 }, desc: 'Bùng nổ lửa luyện ngục bán kính 7,5 m.' },
-    toji:         { name: 'Thân thể bất phàm',     icon: '💨', kind: 'blink', cd: 12, c: '#c8ffe8', charges: 5, dist: 11, desc: 'Thiên dữ chú phược: cơ thể vượt giới hạn con người – dịch chuyển tức thời 11 m theo hướng nhìn, dùng liên tiếp được 5 lần rồi mới hồi chiêu 12 giây.' },
+    // frenzy: lướt tới rồi chém liên hoàn N nhát quanh điểm đến (bán kính frR, cách nhau every ms)
+    toji:         { name: 'Cuồng loạn',            icon: '⚔️', kind: 'dash', cd: 12, c: '#b07aff', len: 12, w: 1.4, dmg: 22, knock: 2, frenzy: 5, frR: 3.4, every: 110, pose: ['thrust', 0.3],
+                    desc: 'Lao vút 12 m tới kẻ địch rồi chém điên cuồng liên hoàn 5 nhát quanh điểm đến (rộng 3,4 m): mỗi nhát gây sát thương lớn, kẻ trúng bị dồn ép không kịp thoát.' },
     // sure: tất trúng – không đỡ được · full: boss cũng bị khoá đủ thời gian
     satoru:       { name: 'Vô lượng không xứ',     icon: '🌌', kind: 'nova', cd: 30, c: '#bfe8ff', delay: 600, r: 10, dmg: 20, knock: 0, eff: { stun: 7000 }, mobStun: 1, sure: 1, full: 1, pose: ['kame', 1.1],
                     desc: 'Bành trướng lãnh địa: vòm vô tận trùm 10 m quanh Gojo. MỌI đối tượng bên trong (người chơi, quái, cả boss) bị nhồi thông tin vô hạn – ĐỨNG YÊN hoàn toàn 7 giây, không né, không đỡ được.' },
@@ -422,7 +424,7 @@
     orangegi: ['🐢', '🔴'], namek: ['🌀', '☄️'], catgod: ['🪐', '☠️'], monk: ['🥏', '☀️'], prince: ['💪', '🌟'], scholar: ['🔆', '✌️'],
     strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], reindeer: ['🦌', '💊'], navigator: ['🌩️', '🌪️'], cook: ['🦵', '🔥'],
     foxninja: ['🌀', '💠'], avenger: ['⚡', '🐉'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
-    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '💨'], satoru: ['🟣', '🌌'], kaiju8: ['👹', '💥'],
+    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '🌌'], kaiju8: ['👹', '💥'],
   };
   // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
   SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'buff', cd: 15, c: '#ff2a2a', dur: 10, atk: 0.2, def: 0, spd: 0.2, hpCost: 0.1, aura: '#ff2a2a', label: '🔴 Kaioken',
