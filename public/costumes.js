@@ -1084,6 +1084,66 @@ export const COSTUMES = {
     },
   },
   // Quái vật số 8: thân đen sẫm cơ bắp như giáp, các mảng giáp xám, đường gân sáng nhạt; đầu sọ không mắt rõ, hàm răng lộ ra cả hàm
+  // K'Sante Tất tay (dạng sát thủ): áo khoác đỏ đô hoạ tiết thoi vàng, cuộn dây vàng quanh vai, khăn xanh, huy chương vàng trước ngực,
+  // tạp dề tím hoa văn, quần xanh đen, giáp gối + ủng vàng đồng, cẳng tay bọc găng vàng to bản (giữ nguyên đầu)
+  ksallout: {
+    spec: () => base('#7a1e2e', '#1e2038', '#9a6a22'),
+    dress(k) {
+      const SK = '#6a3d27', MR = '#7a1a2c', MR2 = '#5a1220', GO = '#d9a63a', GO2 = '#a8741e', BR = '#8a5a1c', BL = '#2a4aa8', PU = '#5a3c8c', PU2 = '#7a5ab0', NV = '#1e2038', TE = '#3ae0c0';
+      const tp = k.tp, body = k.body;
+      const S = (par, r, col, x, y, z, sx, sy, sz, o = true) => { const q = put(par, M(G.sph(r, 16, 12), col, { outline: o, ot: 1.05 }), x, y, z); q.scale.set(sx, sy, sz); return q; };
+      const dia = (par, w, col, x, y, z, ry = 0, rx = 0) => put(par, M(G.box(w, w, 0.012), col, { outline: false }), x, y, z, rx, ry, Math.PI / 4);
+      // thân: cổ + áo khoác đỏ đô dày, vạt mở trước ngực
+      put(tp, M(G.cyl(0.07, 0.08, 0.14, 10), SK, { outline: true }), 0, 0.64, 0);
+      const R0 = 0.29, R1 = 0.23, ZS = 0.74;
+      put(tp, M(G.cyl(R0, R1, 0.64, 20), MR, { outline: true, ot: 1.04 }), 0, 0.3, 0).scale.z = ZS;
+      k.box(tp, 0.1, 0.5, 0.02, '#3a1a22', 0, 0.33, R0 * ZS - 0.01); // khe áo mở
+      // hoạ tiết thoi vàng quanh áo (hàng trên + hàng dưới)
+      for (const [y, rr] of [[0.47, 0.285], [0.14, 0.245]]) for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2; if (Math.abs(Math.sin(a)) < 0.3 && Math.cos(a) > 0) continue; // chừa khe áo
+        dia(tp, 0.075, GO, Math.sin(a) * rr, y, Math.cos(a) * rr * ZS + 0.004, a); dia(tp, 0.035, MR2, Math.sin(a) * (rr + 0.004), y, Math.cos(a) * (rr + 0.004) * ZS + 0.006, a);
+      }
+      // cầu vai đỏ đô phồng + cuộn dây vàng to quanh vai và cổ
+      for (const sd of [-1, 1]) S(tp, 0.15, MR, sd * 0.3, 0.55, 0, 1.15, 0.95, 1.05);
+      for (const [r, y, t] of [[0.27, 0.6, 0.045], [0.235, 0.66, 0.035]]) put(tp, M(G.tor(r, t, 10, 30), y > 0.62 ? GO2 : GO, { outline: true, ot: 1.08 }), 0, y, 0.01, Math.PI / 2).scale.set(1.1, 0.8, 1);
+      // khăn xanh quấn cổ, đuôi khăn buông trước ngực
+      put(tp, M(G.tor(0.12, 0.05, 10, 22), BL, { outline: true }), 0, 0.64, 0.02, Math.PI / 2 - 0.25);
+      k.box(tp, 0.12, 0.26, 0.04, BL, -0.02, 0.48, 0.2, 0.2, 0, 0.12, true);
+      // huy chương vàng: 1 lớn giữa ngực, 2 nhỏ hai bên, đeo bằng dây vàng
+      const coin = (x, y, z, r) => { const c = put(tp, M(G.cyl(r, r, 0.035, 18), GO, { outline: true, ot: 1.1 }), x, y, z, Math.PI / 2); put(tp, M(G.cyl(r * 0.7, r * 0.7, 0.04, 16), GO2, { outline: false }), x, y, z + 0.003, Math.PI / 2); put(tp, M(G.tor(r * 0.45, r * 0.08, 6, 16), GO, { outline: false }), x, y, z + 0.024); return c; };
+      coin(0.12, 0.42, 0.22, 0.085); coin(-0.15, 0.44, 0.21, 0.06); coin(0.2, 0.26, 0.19, 0.05);
+      k.box(tp, 0.018, 0.2, 0.018, GO, 0.08, 0.53, 0.21, 0, 0, 0.5); k.box(tp, 0.018, 0.16, 0.018, GO, -0.11, 0.53, 0.2, 0, 0, -0.5);
+      // đai lưng vàng + tạp dề tím hoa văn thoi trước và sau
+      k.belt(GO2, 0.09, 0.05, 1.55); k.belt(GO, 0.03, 0.1, 1.58);
+      k.box(body, 0.16, 0.08, 0.04, GO, 0, 0.06, 0.2, 0, 0, 0, true); k.sph(body, 0.028, TE, 0, 0.06, 0.225, false);
+      for (const sd of [1, -1]) {
+        const z = sd * 0.2, ap = put(body, M(G.box(0.42, 0.62, 0.025), PU, { outline: true, ot: 1.04 }), 0, -0.27, z, sd * 0.1);
+        for (const [x, y] of [[0, -0.12], [-0.11, -0.3], [0.11, -0.3], [0, -0.48]]) dia(body, 0.11, sd > 0 ? '#c8304a' : PU2, x, y, z + sd * (0.02 - y * 0.1), 0, sd * 0.1);
+        k.box(body, 0.42, 0.03, 0.03, GO, 0, -0.57, z + sd * 0.06, sd * 0.1); void ap;
+      }
+      put(body, M(G.cyl(0.21, 0.21, 0.22, 16), NV, { outline: true, ot: 1.05 }), 0, -0.04, 0).scale.z = 0.78; // hông
+      // tay: bắp tay áo đỏ đô phồng + hoạ tiết thoi, cẳng tay găng vàng đồng to bản, nắm đấm bọc vàng
+      for (const A of [k.R, k.L]) {
+        put(A.sh, M(G.cap(0.105, 0.2), MR, { outline: true, ot: 1.06 }), 0, -0.15, 0);
+        for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; dia(A.sh, 0.06, GO, Math.sin(a) * 0.106, -0.16, Math.cos(a) * 0.106, a); }
+        put(A.sh, M(G.tor(0.1, 0.022, 8, 20), GO, { outline: true }), 0, -0.28, 0, Math.PI / 2);
+        put(A.el, M(G.cyl(0.135, 0.1, 0.32, 14), GO, { outline: true, ot: 1.05 }), 0, -0.15, 0);
+        for (const y of [-0.04, -0.15, -0.26]) put(A.el, M(G.tor(0.125 + y * 0.1, 0.018, 6, 18), BR, { outline: false }), 0, y, 0, Math.PI / 2);
+        put(A.el, M(G.box(0.07, 0.07, 0.03), TE, { outline: false, emissive: TE }), 0, -0.15, 0.125, 0, 0, Math.PI / 4);
+        S(A.hand, 0.1, GO2, 0, 0, 0, 1, 1, 1.1);
+      }
+      // chân: quần xanh đen, giáp gối vàng, ủng vàng đồng to
+      for (const L of [k.LR, k.LL]) {
+        put(L.hip, M(G.cap(0.1, 0.3), NV, { outline: true, ot: 1.06 }), 0, -0.22, 0);
+        put(L.knee, M(G.cap(0.085, 0.3), NV, { outline: true, ot: 1.06 }), 0, -0.2, 0);
+        S(L.knee, 0.1, GO, 0, 0.0, 0.05, 1, 0.9, 0.9); S(L.knee, 0.06, GO2, 0, 0.0, 0.12, 1, 0.8, 0.5, false);
+        put(L.knee, M(G.cyl(0.1, 0.12, 0.2, 14), GO, { outline: true }), 0, -0.34, 0.0);
+        put(L.knee, M(G.tor(0.11, 0.018, 6, 18), BR, { outline: false }), 0, -0.26, 0, Math.PI / 2);
+        k.box(L.knee, 0.17, 0.1, 0.32, GO2, 0, -0.45, 0.05, 0, 0, 0, true);
+        k.box(L.knee, 0.12, 0.06, 0.1, GO, 0, -0.41, 0.19, -0.4, 0, 0, true);
+      }
+    },
+  },
   kaiju8form: {
     spec: () => base('#1d2125', '#1d2125', '#1d2125'),
     dress(k) {

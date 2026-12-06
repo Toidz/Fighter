@@ -666,12 +666,16 @@ function decorateBoss(f, bt) {
   }
 }
 // K'Sante Khô máu: 2 khiên Ntofo thành 2 lưỡi đao vàng, hào quang đỏ thẫm, to hơn
-function ksanteBlades(o) {
-  const f = o.fighter; if (o.khomau) return; o.khomau = true;
+function ksanteArms(o) { // vũ khí 2 tay theo dạng: Tất tay → đao cong, Khô máu → đao vàng, thường → khiên Ntofo
+  const f = o.fighter, key = o.allout ? 'ksallblade' : o.khomau ? 'ntofoblade' : 'ntofo';
   if (f.wobj && f.wobj.parent) f.wobj.parent.remove(f.wobj);
   if (f.lShield && f.lShield.parent) f.lShield.parent.remove(f.lShield);
-  f.wobj = buildWeapon('ntofoblade'); f.R.hand.add(f.wobj);
-  f.lShield = buildWeapon('ntofoblade'); f.L.hand.add(f.lShield);
+  f.wobj = buildWeapon(key); f.R.hand.add(f.wobj);
+  f.lShield = buildWeapon(key); f.L.hand.add(f.lShield);
+}
+function ksanteBlades(o) {
+  const f = o.fighter; if (o.khomau) return; o.khomau = true;
+  ksanteArms(o);
   f.group.scale.multiplyScalar(1.08);
   if (f.aura) { f.aura.material.color.set('#c0101a'); f.aura.material.opacity = 0.3; }
 }
@@ -1066,13 +1070,15 @@ function bossSkillFx(m) {
     }
   } else if (m.k === 'armorbreak') {
     if (b) { b.armorGen = (b.armorGen || 0) + 1; burst(b.x, b.y + 2.4, b.z, '#ffd24a', 30, 7, 0.7, 0.16, 3); sfx.block(); }
-  } else if (m.k === 'allout') { // Tất tay: hào quang đỏ, to hơn, khiên vỡ thành găng
+  } else if (m.k === 'allout') { // Tất tay: đổi sang bộ áo khoác đỏ đô + găng vàng, cầm 2 đao cong ánh cầu vồng, hào quang đỏ
     if (b) {
-      const f = b.fighter, base = f.group.scale.x; f.group.scale.setScalar(base * 1.08);
+      const f = b.fighter, base = f.group.scale.clone(); f.group.scale.multiplyScalar(1.08);
+      const km = b.khomau, gen = b.alloutGen = (b.alloutGen || 0) + 1; b.allout = true; ksanteArms(b); f.setMorph('ksallout', true);
+      burst(b.x, 1.6, b.z, '#4c525e', 30, 7, 0.9, 0.22, 8); burst(b.x, 1.6, b.z, '#ff6aa8', 16, 6, 0.7, 0.12, 2); // khiên đá vỡ ra lộ đao
       if (f.aura) { f.aura.material.color.set('#ff3a2a'); f.aura.material.opacity = 0.28; }
       burst(b.x, 2.5, b.z, '#ff4a3a', 50, 9, 1.0, 0.18, -1); burst(b.x, 2.5, b.z, '#ffd24a', 30, 7, 0.8, 0.14, 2); sfx.roar();
       if (Math.hypot(b.x - g.L.x, b.z - g.L.z) < 70) spName(b.x, 6.2, b.z, { icon: '⚔️', name: 'TẤT TAY!', c: '#ff4a3a' });
-      later(m.d, () => { if (!game || !b.fighter) return; f.group.scale.setScalar(base); if (f.aura && !b.khomau) { f.aura.material.color.set('#3ae0c0'); f.aura.material.opacity = 0.1; } });
+      later(m.d, () => { if (!game || !b.fighter || b.alloutGen !== gen) return; b.allout = false; f.setMorph(null); ksanteArms(b); f.group.scale.copy(base); if (b.khomau && !km) f.group.scale.multiplyScalar(1.08); if (f.aura && !b.khomau) { f.aura.material.color.set('#3ae0c0'); f.aura.material.opacity = 0.1; } });
     }
     g.shake = Math.max(g.shake, 0.4);
   } else if (m.k === 'khomau') { // K'Sante Khô máu: giơ 2 khiên đập xuống đất, đá vỡ tung lộ ra 2 lưỡi đao vàng
@@ -1415,10 +1421,14 @@ function spMesh(m) {
     const sh = rasenShuriken(s * 0.5); g.add(sh); g.userData.trail = '#eaf8ff';
     g.userData.tick = (dt) => { sh.userData.blades.rotation.y += dt * 30; sh.userData.spin.rotation.x += dt * 15; };
   } else if (m.sh === 'hollow') { // Hư thức: Tử – khối cầu tím khổng lồ, lõi trắng, vòng xanh – đỏ xoắn quanh, quét sạch mọi thứ trên đường bay
-    const add = (r, col, op) => { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(q); return q; };
-    add(0.35 * s, '#ffffff', 1); const h1 = add(0.42 * s, '#b05aff', 0.75), h2 = add(0.58 * s, '#7a2aff', 0.28);
+    // lớp đặc (không cộng sáng) cho khối cầu đậm màu, viền rõ; chỉ lớp hào quang ngoài cùng mới cộng sáng
+    // các lớp vẽ từ ngoài vào trong (renderOrder) để lõi trắng sáng rực giữa khối tím đậm
+    const add = (r, col, op, ro, glow) => { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 22), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending })); q.renderOrder = ro; g.add(q); return q; };
+    const rim = new THREE.Mesh(new THREE.SphereGeometry(0.47 * s, 32, 22), new THREE.MeshBasicMaterial({ color: '#12002a', side: THREE.BackSide })); g.add(rim); // viền tối sắc nét quanh khối cầu
+    const h2 = add(0.62 * s, '#6a18e0', 0.16, 1, true), h1 = add(0.53 * s, '#9a3aff', 0.3, 2, true);
+    add(0.44 * s, '#4a08b0', 0.92, 3); add(0.36 * s, '#8a2aff', 0.85, 4); add(0.27 * s, '#c880ff', 0.85, 5); add(0.17 * s, '#ffffff', 1, 6);
     const spin = new THREE.Group(); g.add(spin);
-    for (const [col, rx, rz] of [['#3a8aff', 0.3, 0], ['#ff2a3a', -0.5, 1.2], ['#e8d0ff', 1.3, 0.6]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.5 * s, 0.035 * s, 6, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); t.rotation.set(rx, 0, rz); spin.add(t); }
+    for (const [col, rx, rz] of [['#2a6aff', 0.3, 0], ['#ff1a2a', -0.5, 1.2], ['#f0e0ff', 1.3, 0.6]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.5 * s, 0.03 * s, 8, 56), new THREE.MeshBasicMaterial({ color: col })); t.rotation.set(rx, 0, rz); spin.add(t); }
     g.userData.pulse = [h1, h2]; g.userData.trail = '#b05aff';
     g.userData.tick = (dt, pr) => {
       spin.rotation.x += dt * 7; spin.rotation.y += dt * 11;

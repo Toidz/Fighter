@@ -674,6 +674,19 @@ export function buildWeapon(key) {
       for (const y of [0.3, 0.55, 0.8]) P(G.sph(0.022, 8, 6), TE, 0.0, y, -0.045, 0, 0, 0, { outline: false, emissive: TE });
       break;
     }
+    case 'ksallblade': { EDGE_FWD(); // K'Sante Tất tay: đao cong dài lưỡi thép sẫm, mép lưỡi ánh cầu vồng (hồng – cam – ngọc lam), chuôi vàng ngọc
+      const GO = '#e7b94b', TE = '#3ae0c0';
+      wrap(-0.13, 0.11, 0.034, '#2a3a44', GO); P(G.sph(0.045, 10, 8), GO, 0, -0.16); glow(G.box(0.05, 0.05, 0.05), TE, 0, -0.16, 0.03, 0, 0, Math.PI / 4);
+      SH(shapeGeo('ksallguard', [[-0.12, 0], ['q', 0, 0.06, 0.12, 0], [0.1, 0.06], ['q', 0, 0.1, -0.1, 0.06]], 0.06), GO, 0, 0.12, 0);
+      // lưỡi cong như lưỡi liềm dài, cong về phía sống
+      SH(shapeGeo('ksallblade', [[-0.05, 0], ['q', -0.09, 0.7, 0.12, 1.35], ['q', 0.2, 1.45, 0.16, 1.25], ['q', 0.06, 0.62, 0.07, 0]], 0.022), '#6a7a90', 0, 0.16, 0, { ot: 1.03 });
+      const edge = tubeGeo('ksalledge', [[0.07, 0.17, 0], [0.08, 0.5, 0], [0.105, 0.85, 0], [0.15, 1.15, 0], [0.19, 1.38, 0]], 0.024);
+      P(edge, '#ff6aa8', 0, 0, 0.012, 0, 0, 0, { outline: false, emissive: '#ff6aa8', cast: false });
+      P(edge, TE, 0, 0, -0.012, 0, 0, 0, { outline: false, emissive: TE, cast: false });
+      glow(G.box(0.012, 0.55, 0.03), '#ffb84a', 0.05, 0.55, 0, 0, 0, -0.06); glow(G.box(0.01, 0.35, 0.03), '#c8fff0', 0.1, 1.0, 0, 0, 0, -0.25);
+      for (const y of [0.35, 0.7]) P(G.sph(0.022, 8, 6), GO, -0.01, y, 0, 0, 0, 0, { outline: false });
+      break;
+    }
     case 'emsword': { EDGE_FWD(); // Kiếm Hoa Anh Đào của Kẻ Hủy Diệt Giấc Mơ: lưỡi cong dài, cán quấn hồng, chắn kiếm hình hoa, sống lưỡi phát sáng hồng
       wrap(-0.2, 0.12, 0.026, '#ff7ab0', '#2a1420'); P(G.sph(0.04, 10, 8), GOLD, 0, -0.24);
       P(G.cyl(0.007, 0.007, 0.16, 4), '#ffd0e4', 0, -0.32, 0, 0, 0, 0.3, { outline: false }); P(G.sph(0.03, 8, 6), '#ff7ab0', 0.03, -0.4, 0, 0, 0, 0, { outline: false });
@@ -1189,13 +1202,14 @@ export class Fighter {
   }
 
   // đổi mô hình (Quái vật số 8): dựng bộ mesh của dạng mới một lần, sau đó chỉ bật / tắt qua lại với thân người
-  setMorph(id) {
+  // keepHead: chỉ thay thân, giữ nguyên đầu (K'Sante Tất tay)
+  setMorph(id, keepHead) {
     this.morphId = id || null;
     if (id && !this.morphSets) this.morphSets = {};
     if (id && !this.morphSets[id]) {
       const before = new Set(); this.body.traverse((o) => before.add(o));
       dressCostume(id, { fighter: this, tp: this.torsoPivot, body: this.body, hh: this.headC, f: false, br: 0.16, shape: this.headShape }, this.profile);
-      const keep = new Set(); for (const r of [this.shield, this.wobj]) if (r) r.traverse((o) => keep.add(o));
+      const keep = new Set(); for (const r of [this.shield, this.wobj, this.lShield, keepHead ? this.head : null]) if (r) r.traverse((o) => keep.add(o));
       const added = []; this.body.traverse((o) => { if (o.isMesh && !before.has(o)) added.push(o); });
       if (!this.baseMeshes) { this.baseMeshes = []; for (const o of before) if (o.isMesh && !keep.has(o)) this.baseMeshes.push(o); }
       this.morphSets[id] = added;
