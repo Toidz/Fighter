@@ -232,6 +232,12 @@ body.touch #ult b{font-size:20px}
 .ohead{grid-column:1/-1;margin-top:8px;font-size:12px;font-weight:800;color:#ffd75a;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:3px}
 .ocard b{font-size:11px;text-align:center;line-height:1.2}
 .spbox b{color:#ffd75a}
+.demobtn{margin-top:6px;padding:4px 10px;font-size:12px;font-weight:800;border-radius:8px;border:1px solid #ffd75a;background:rgba(255,215,90,.14);color:#ffe9a8;cursor:pointer}
+.demobtn:hover{background:rgba(255,215,90,.3)}
+#demobar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:40;display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(10,10,30,.78);border:1px solid rgba(255,215,90,.5);border-radius:14px;padding:8px 12px;font-size:13px;max-width:94vw}
+#demobar b{color:#ffd75a}
+#demobar button{padding:6px 12px;font-size:13px;font-weight:800;border-radius:9px;border:1px solid #ffd75a;background:rgba(255,215,90,.16);color:#fff;cursor:pointer}
+#demobar button.exit{border-color:#ff6a6a;background:rgba(255,80,80,.2)}
 .sl.sp{border-color:var(--c,#777)}
 .sl.sp.ready{box-shadow:0 0 18px var(--c,#777);background:rgba(60,40,10,.6)}
 /* 5 ô dưới: thu nhỏ để không đè thanh máu; màn hẹp thì đẩy lên trên */
@@ -541,6 +547,8 @@ body.touch #slay{top:4%}body.touch #slay .sl-name{font-size:30px}body.touch #sla
     <kbd>3</kbd>/<kbd>4</kbd> chiêu nhân vật · <kbd>E</kbd> mở rương / nhặt / lên-xuống xe · <kbd>C</kbd>/<kbd>V</kbd> kỹ năng thần thoại · <kbd>F</kbd> uống bia · <kbd>O</kbd> góc nhìn thứ nhất<br>
     <b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng</div>
 </div>
+
+<div id="demobar"><span>🎬 <b>DEMO CHIÊU THỨC</b> – hình nhân không bao giờ gục, hồi chiêu nhanh</span><span id="demobtns"></span><button type="button" class="exit" id="demo-exit">✕ Thoát demo</button></div>
 
 <div id="pause"><div style="font-size:40px;font-weight:900">⏸ Tạm dừng</div>
   <button class="btn" id="btn-resume">Tiếp tục</button><button class="btn ghost" id="btn-quit">Rời trận (bạn sẽ thua)</button></div>

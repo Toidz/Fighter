@@ -339,7 +339,7 @@ function newPlayer(socket) {
 }
 
 function roomList() {
-  return [...rooms.values()].map((r) => ({ id: r.id, name: r.name, map: r.map, mode: r.mode, max: r.max, n: r.players.size, state: r.state }));
+  return [...rooms.values()].filter((r) => !r.demo).map((r) => ({ id: r.id, name: r.name, map: r.map, mode: r.mode, max: r.max, n: r.players.size, state: r.state }));
 }
 function pushRoomList() {
   const s = JSON.stringify({ t: 'rooms', list: roomList() });
@@ -373,6 +373,17 @@ function handle(p, m) {
         for (let i = 0; i < want; i++) addBot(room);
         startGame(room);
       }
+      break;
+    }
+    case 'demo': { // xem demo chiêu thức ở màn chọn nhân vật: phòng riêng, chỉ có mình + 2 hình nhân đứng yên
+      if (r) leaveRoom(p);
+      p.profile = S.cleanProfile(m.profile);
+      const id = 'demo' + nextPid++;
+      const room = { id, demo: true, name: 'Demo', map: 'beach', mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
+        mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000 };
+      rooms.set(id, room);
+      p.room = room; p.team = -1; room.players.set(p.id, p);
+      startDemo(room, p);
       break;
     }
     case 'join': {
@@ -460,6 +471,7 @@ function handle(p, m) {
     case 'sp': { // chiêu của trang phục: phím E, hoặc phím R (m.r = 1) nếu trang phục có chiêu thứ hai
       const second = m.r === 1;
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (second ? p.rCd : p.spCd) - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
+      if (r && r.demo) { p.spCd = Math.min(p.spCd, now() + DEMO_CD); p.rCd = Math.min(p.rCd, now() + DEMO_CD); p.spCh = p.rCh = 0; } // demo: hồi chiêu nhanh
       break;
     }
     case 'tf': // T (ẩn): biến hình Saiyan – chỉ Võ sĩ cam và Hoàng tử Saiyan
@@ -556,6 +568,28 @@ function startGame(room) {
   pushRoomList();
 }
 
+// Phòng demo: nhân vật đứng trước 2 hình nhân (bot đứng yên, không chết), không boss, không rương, không đếm ngược
+const DEMO_CD = 1200;
+function startDemo(room, p) {
+  room.state = 'playing'; room.goAt = now() + 300; room.pk = [];
+  const map = S.genMap(room.map), [bx, bz] = map.boss || [0, 0], list = [];
+  const place = (q, x, z, yaw, mh) => {
+    Object.assign(q, { x, y: 0, z, yaw, sp: 0, flags: C.F_GROUND, slot: 0, hp: mh, maxHp: mh, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false, dmgMul: 1 });
+    S.resolveCircles(map, q, C.PLAYER_R); q.home = { x: q.x, z: q.z };
+    list.push({ id: q.id, name: q.profile.name, profile: q.profile, bot: q.bot, team: -1, x: r2(q.x), z: r2(q.z), yaw: r2(q.yaw), mh: q.maxHp });
+  };
+  p.profile.weapons = FISTS(); freshState(p);
+  const sig = S.SIG_WEAPON[p.profile.outfit];
+  if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
+  place(p, bx, bz + 9, Math.PI, maxHpOf(p));
+  [[-2.2, 0.5, '#c8303a'], [3, -3.5, '#2f6ad0']].forEach(([ox, oz, ac]) => {
+    const b = { id: nextPid++, conn: null, bot: true, dummy: true, room, team: -1, profile: S.cleanProfile({ name: '🎯 Hình nhân', gender: 'm', outfit: 'sailor', hair: 'short', hairColor: '#3a3a44', accent: ac, weapons: FISTS() }),
+      nextAtk: 0, lastAtkAt: 0, ai: { strafe: 1, strafeT: 0, react: 0, blockUntil: 0 } };
+    freshState(b); room.players.set(b.id, b);
+    place(b, bx + ox, bz + oz, 0, 3000);
+  });
+  bcast(room, { t: 'start', map: room.map, mode: room.mode, players: list, countdown: 0, demo: 1, pk: [], mobs: [], veh: [] });
+}
 function endGame(room, msg) {
   room.state = 'ended'; room.resetAt = now() + 7000;
   bcast(room, { t: 'end', ...msg });
@@ -564,7 +598,7 @@ function endGame(room, msg) {
 // Có boss: trận chỉ kết thúc khi boss bị hạ (người kết liễu / đội của họ thắng),
 // hoặc khi mọi người chơi đều đã chết (boss thắng). Không có boss: người/đội sống sót cuối cùng thắng.
 function checkEnd(room) {
-  if (room.state !== 'playing') return;
+  if (room.state !== 'playing' || room.demo) return;
   const alive = [...room.players.values()].filter((p) => p.alive);
   const boss = [...room.mobs.values()].find((m) => m.kind === 'boss');
   const sides = new Set(alive.map((p) => (p.team >= 0 ? 't' + p.team : 'p' + p.id)));
@@ -1133,6 +1167,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (room.players.has(src)) { tg.dmgBy = tg.dmgBy || {}; tg.dmgBy[src] = (tg.dmgBy[src] || 0) + Math.min(final, tg.hp); }
   }
   tg.hp = Math.max(0, tg.hp - final);
+  if (tg.dummy) { tg.lastHurt = now(); if (tg.hp <= 0) tg.hp = tg.maxHp; } // hình nhân demo: không bao giờ gục, đứng yên 3 giây thì hồi đầy máu
   if (tg.hp <= 0 && tg.kind === 'boss' && !tg.revived && BOSS_TYPES[tg.bt] && BOSS_TYPES[tg.bt].revive) bossRevive(room, tg); // Gojo: hồi sinh 1 lần
   const by = att.owner || att.id;
   // hiệu ứng lên người chơi: boss (và phân thân) có hiệu ứng riêng; đỡ được bằng khiên thì không dính
@@ -1810,7 +1845,14 @@ function tickRoom(room, dt) {
     }
   }
 
-  if (room.state === 'playing' && t >= room.goAt) for (const p of room.players.values()) if (p.bot && p.alive) botThink(room, p, dt, map);
+  if (room.state === 'playing' && t >= room.goAt) for (const p of room.players.values()) if (p.bot && p.alive) {
+    if (p.dummy) { // hình nhân: đứng yên, từ từ trở về chỗ cũ
+      p.sp = 0; p.flags = C.F_GROUND; p.vy = 0; p.y = 0; p.x += (p.home.x - p.x) * Math.min(1, dt * 1.5); p.z += (p.home.z - p.z) * Math.min(1, dt * 1.5);
+      if (t - (p.lastHurt || 0) > 3000 && p.hp < p.maxHp) p.hp = p.maxHp;
+      continue;
+    }
+    botThink(room, p, dt, map);
+  }
   if (room.state === 'playing') tickMobs(room, dt, t, map);
 
   for (const p of room.players.values()) {

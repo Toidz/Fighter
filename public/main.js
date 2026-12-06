@@ -444,11 +444,41 @@ function renderStats() {
     + bar(ST.spd.icon + ' ' + ST.spd.name, C.SPEED, C.SPEED * 2, 'sp', C.SPEED.toFixed(1) + ' (+10%/rương, tối đa +50%)')
     + bar('🛡️ Khiên', C.SHIELD, 100, 'sh');
   const sp = SPS[p.outfit];
-  h += sp ? `<div class="wt spbox"><b>${sp.icon} Chiêu đặc biệt (phím 3): ${esc(sp.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.desc)} Hồi chiêu ${sp.cd}s.</div>${sp.r ? `<b style="display:block;margin-top:8px">${sp.r.icon} Chiêu thứ hai (phím 4): ${esc(sp.r.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.r.desc)} Hồi chiêu ${sp.r.cd}s.</div>` : ''}</div>` : '<div class="wt"><div class="sub">Trang phục thường không có chiêu đặc biệt. Chọn trang phục cosplay để dùng phím 3 / 4.</div></div>';
+  const dbtn = (k) => `<button type="button" class="demobtn" data-demo="${k}">▶ Xem demo</button>`;
+  h += sp ? `<div class="wt spbox"><b>${sp.icon} Chiêu đặc biệt (phím 3): ${esc(sp.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.desc)} Hồi chiêu ${sp.cd}s.</div>${dbtn(0)}${sp.r ? `<b style="display:block;margin-top:8px">${sp.r.icon} Chiêu thứ hai (phím 4): ${esc(sp.r.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.r.desc)} Hồi chiêu ${sp.r.cd}s.</div>${dbtn(1)}` : ''}</div>` : '<div class="wt"><div class="sub">Trang phục thường không có chiêu đặc biệt. Chọn trang phục cosplay để dùng phím 3 / 4.</div></div>';
   const sigW = S.SIG_WEAPON[p.outfit], PS = S.PASSIVE[p.outfit];
   if (sigW) h += `<div class="wt spbox"><b>🎒 Vũ khí đặc trưng: ${esc(S.WEAPONS[sigW].name)}</b><div class="sub" style="margin-top:4px">Vào trận cầm sẵn, không nhặt được vũ khí khác. Máu gốc ${S.SIG_STATS.hp}, tấn công gốc ${S.SIG_STATS.atk}.${PS ? '<br>🌟 <b>Nội tại:</b> ' + esc(PS.txt) : ''}</div></div>`;
   else h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Mở <b style="color:#ffd75a">rương vàng</b> để nhận vũ khí ngẫu nhiên, <b style="color:#ff6a6a">rương đỏ</b> để nhận kỹ năng thần thoại (phím C / V). Phím <b>F</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Kẻ Hủy Diệt Giấc Mơ, 🌀 Gojo Satoru.</div></div>`;
   el.innerHTML = h;
+  el.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = () => openDemo(+b.dataset.demo); });
+}
+// Xem demo chiêu: server mở phòng riêng (mình + 2 hình nhân), vào trận là tự tung chiêu vào hình nhân
+let demoWant = 0;
+function openDemo(k) {
+  audio();
+  if (!net.ok) { toast('🔴 Chưa kết nối server – chưa xem demo được.'); return; }
+  demoWant = k; send({ t: 'demo', profile });
+}
+function castDemo(second) {
+  const g = game; if (!g || !g.demo || !g.me || !g.me.alive) return;
+  const L = g.L; let tg = null, bd = Infinity;
+  for (const p of g.players.values()) { if (p === g.me) continue; const d = Math.hypot(p.x - L.x, p.z - L.z); if (d < bd) { bd = d; tg = p; } }
+  if (tg) { camYaw = Math.atan2(tg.x - L.x, tg.z - L.z); camElev = 0.32; }
+  L.spCd = L.rCd = 0; L.stunT = L.freezeT = L.chargeT = 0;
+  trySpecial(!!second);
+}
+function setupDemo() {
+  const g = game, sp = g && g.me && SPS[g.me.profile.outfit], bar = $('demobar');
+  bar.style.display = g && g.demo ? 'flex' : 'none';
+  if (!g || !g.demo) return;
+  $('click2play').style.display = 'none';
+  const bt = $('demobtns'); bt.innerHTML = '';
+  if (sp) [sp, sp.r].forEach((K, i) => {
+    if (!K) return;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = `${K.icon} ${K.name} (phím ${i + 3})`;
+    b.onclick = (e) => { e.stopPropagation(); castDemo(i); }; bt.appendChild(b);
+  });
+  later(0.9, () => castDemo(demoWant)); // server mở trận sau 0,3 giây
 }
 function renderRooms() {
   const el = $('roomlist'); if (!el) return;
@@ -527,6 +557,7 @@ function wireMenu() {
   $('pv-block').onclick = () => { pvState.block = !pvState.block; $('pv-block').classList.toggle('on', pvState.block); };
   $('pv-run').onclick = () => { pvState.run = !pvState.run; $('pv-run').classList.toggle('on', pvState.run); };
   $('btn-leave').onclick = () => send({ t: 'leave' });
+  $('demo-exit').onclick = (e) => { e.stopPropagation(); send({ t: 'leave' }); };
   $('btn-addbot').onclick = () => send({ t: 'addbot' });
   $('btn-rmbot').onclick = () => send({ t: 'rmbot' });
   $('btn-start').onclick = () => { audio(); send({ t: 'start' }); };
@@ -558,7 +589,7 @@ function startGame(m) {
   const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 700);
   game = {
     scene, cam, mapObj, map: S.genMap(m.map), mapId: m.map, players: new Map(), mobs: new Map(), drops: new Map(), veh: new Map(), projs: new Map(), mode: m.mode || 'solo', fxs: [], parts: [], timers: [], t: 0,
-    cdEnd: performance.now() + 3500, lastCount: 4, over: false, shake: 0, specId: 0, lastSend: 0, flash: 0, dmgEls: [], skills: [null, null], ammo: [0, 0], emptyT: 0, nearDrop: null,
+    demo: !!m.demo, cdEnd: performance.now() + (m.demo ? 0 : 3500), lastCount: m.demo ? 0 : 4, over: false, shake: 0, specId: 0, lastSend: 0, flash: 0, dmgEls: [], skills: [null, null], ammo: [0, 0], emptyT: 0, nearDrop: null,
     L: { spCd: 0, rCd: 0, beerCd: 0, rush: null, buffT: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, yaw: 0, grounded: true, cd: 0, dashCd: 0, dashT: 0, dvx: 0, dvz: 0, stunT: 0, swapT: 0, slot: 0, aimT: 0, blocking: false, broken: false, sp: 0, skCd: [0, 0], speedT: 0, invisT: 0, godT: 0, veh: 0, aiming: false, chargeT: 0 },
   };
   $('tags').innerHTML = ''; $('killfeed').innerHTML = ''; $('bossbar').style.display = 'none'; $('bossst').style.display = 'none'; $('hint').style.display = 'none'; $('ult').classList.remove('show');
@@ -575,6 +606,7 @@ function startGame(m) {
   setScreen('game'); onResize(); updateHud();
   $('result').style.display = 'none'; $('pause').style.display = 'none';
   $('click2play').style.display = touch.on ? 'none' : 'block';
+  setupDemo();
 }
 function addPlayer(p) {
   const f = new Fighter(p.profile);
@@ -782,7 +814,7 @@ function exitGame() {
   game.scene.traverse((o) => { if (o.geometry && o.userData.own) o.geometry.dispose(); });
   $('tags').innerHTML = ''; $('hint').style.display = 'none'; $('bossbar').style.display = 'none'; $('bossst').style.display = 'none'; $('invisfx').style.opacity = 0;
   document.querySelectorAll('.dmg').forEach((e) => e.remove());
-  game = null; if (document.pointerLockElement) document.exitPointerLock();
+  game = null; if (document.pointerLockElement) document.exitPointerLock(); $('demobar').style.display = 'none';
 }
 function later(sec, fn) { game.timers.push({ t: sec, fn }); }
 
@@ -1396,7 +1428,7 @@ function spMesh(m) {
         const a = Math.random() * 6.28, e = (Math.random() - 0.5) * 2.4, r0 = 0.45 * s, r1 = r0 + 1 + Math.random() * 2.2;
         zigzag3(pr.x + Math.cos(a) * r0, pr.y + Math.sin(e) * r0, pr.z + Math.sin(a) * r0, pr.x + Math.cos(a) * r1, Math.max(0.1, pr.y + Math.sin(e) * r1), pr.z + Math.sin(a) * r1, Math.random() < 0.3 ? '#ffffff' : Math.random() < 0.5 ? '#b05aff' : '#7a2aff');
       }
-      const d = Math.hypot(pr.x - game.L.x, pr.z - game.L.z); if (d < 18) game.shake = Math.max(game.shake, 0.35 * (1 - d / 18));
+      const d = Math.hypot(pr.x - game.L.x, pr.z - game.L.z), R = 3 * s; if (d < R) game.shake = Math.max(game.shake, 0.4 * (1 - d / R));
     };
   } else if (m.sh === 'laptop') { // màn hình laptop xoay tít
     const spin = new THREE.Group(), d = new THREE.Group(); d.scale.setScalar(s); d.rotation.x = 0.35; spin.add(d); g.add(spin);
@@ -1557,7 +1589,6 @@ function gameMsg(m) {
       p.st = m.st; p.mh = m.mh; p.hp = m.hp;
       burst(p.x, p.y + 1.2, p.z, '#7ad8ff', 18, 5, 0.7, 0.12, -1);
       if (p === g.me) { sfx.pick(); flashHud('st-' + m.k); updateHud(); }
-      if (m.inc) dmgText(p.x, p.y + 2.6, p.z, '+' + m.inc + ' ' + ST[m.k].icon + ' ' + ST[m.k].name, 'bheal'); // +10% chỉ số hiện tại
       break;
     }
     case 'ride': onRide(m); break;
@@ -2216,6 +2247,7 @@ function updateGame(dt) {
   else if (g.lastCount !== 0) { g.lastCount = 0; c.textContent = 'CHIẾN!'; sfx.go(); setTimeout(() => (c.style.display = 'none'), 900); }
   // timers
   for (let i = g.timers.length - 1; i >= 0; i--) { const t = g.timers[i]; t.t -= dt; if (t.t <= 0) { g.timers.splice(i, 1); try { t.fn(); } catch (e) { console.error(e); } if (!game) return; } }
+  if (g.demo) { g.L.spCd = Math.min(g.L.spCd, 1.2); g.L.rCd = Math.min(g.L.rCd, 1.2); } // demo: hồi chiêu nhanh
   updateLocal(dt);
   const fpOn = view.fp && g.me && g.me.alive;
   for (const p of g.players.values()) {
@@ -2578,7 +2610,7 @@ addEventListener('wheel', (e) => { if (game && game.me && document.pointerLockEl
 document.addEventListener('pointerlockchange', () => {
   if (!game) return;
   const locked = document.pointerLockElement === canvas;
-  $('click2play').style.display = locked || game.over ? 'none' : 'block';
+  $('click2play').style.display = locked || game.over || game.demo ? 'none' : 'block';
   if (locked) { $('pause').style.display = 'none'; return; }
   // thoát khoá chuột (ESC / alt-tab) → hiện menu tạm dừng
   setTimeout(() => { if (game && document.pointerLockElement !== canvas && !game.over) $('pause').style.display = 'flex'; }, 80);
