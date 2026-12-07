@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 import { Fighter, buildWeapon } from './character.js';
 import { buildMap, makePickup } from './maps.js';
-import { M, G, put } from './gfx.js';
+import { M, G, put, GFX, MAT, setGfx } from './gfx.js';
+import { setRenderer, makePost } from './realism.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildVehicle } from './vehicles.js';
 import { Dragon } from './bosses.js';
 import { weaponIcon } from './icons.js';
@@ -52,6 +54,8 @@ if (touch.on) document.body.classList.add('touch');
 const locked = () => touch.on || document.pointerLockElement === canvas;
 renderer.setPixelRatio(Math.min(devicePixelRatio, touch.on ? 1.5 : 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+if (GFX.real) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.62; }
+setRenderer(renderer);
 
 const pScene = new THREE.Scene();
 const pCam = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
@@ -60,8 +64,9 @@ pScene.add(new THREE.HemisphereLight('#ffffff', '#8a7aa8', 0.6 * Math.PI));
 const pKey = new THREE.DirectionalLight('#fff4e0', 0.8 * Math.PI); pKey.position.set(3, 5, 4); pKey.castShadow = true; pKey.shadow.mapSize.set(1024, 1024);
 Object.assign(pKey.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); pKey.shadow.camera.updateProjectionMatrix(); pScene.add(pKey);
 const pRim = new THREE.DirectionalLight('#7ab8ff', 0.7 * Math.PI); pRim.position.set(-4, 3, -3); pScene.add(pRim);
+if (GFX.real) { const pm = new THREE.PMREMGenerator(renderer); pScene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
 const podium = new THREE.Group(); pScene.add(podium);
-put(podium, new THREE.Mesh(G.cyl(1.25, 1.35, 0.14, 40), new THREE.MeshToonMaterial({ color: '#2a2f55' })), 0, -0.07, 0).receiveShadow = true;
+put(podium, new THREE.Mesh(G.cyl(1.25, 1.35, 0.14, 40), MAT({ color: '#2a2f55' })), 0, -0.07, 0).receiveShadow = true;
 const pRing = put(podium, new THREE.Mesh(G.tor(1.2, 0.03, 48), new THREE.MeshBasicMaterial({ color: '#ff7ad9' })), 0, 0.01, 0, Math.PI / 2);
 const pivot = new THREE.Group(); pScene.add(pivot);
 let pFighter = null, pvState = { run: false, block: false, yaw: 0.35, drag: false };
@@ -75,7 +80,7 @@ function onResize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h);
   pCam.aspect = w / h; pCam.updateProjectionMatrix();
-  if (game) { game.cam.aspect = w / h; game.cam.updateProjectionMatrix(); }
+  if (game) { game.cam.aspect = w / h; game.cam.updateProjectionMatrix(); if (game.post) game.post.setSize(w, h); }
 }
 addEventListener('resize', onResize);
 
@@ -610,6 +615,7 @@ function startGame(m) {
     L: { spCd: 0, rCd: 0, beerCd: 0, rush: null, buffT: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, yaw: 0, grounded: true, cd: 0, dashCd: 0, dashT: 0, dvx: 0, dvz: 0, stunT: 0, swapT: 0, slot: 0, aimT: 0, blocking: false, broken: false, sp: 0, skCd: [0, 0], speedT: 0, invisT: 0, godT: 0, veh: 0, aiming: false, chargeT: 0 },
   };
   $('tags').innerHTML = ''; $('killfeed').innerHTML = ''; $('bossbar').style.display = 'none'; $('bossst').style.display = 'none'; $('hint').style.display = 'none'; $('ult').classList.remove('show');
+  game.post = GFX.real ? makePost(scene, cam) : null; // hậu kỳ chân thực
   game.pk = new Map();
   for (const k of (m.pk || [])) addPk(k);
   for (const p of m.players) addPlayer(p);
@@ -2775,7 +2781,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (game && screen === 'game') {
     try { updateGame(dt); } catch (e) { console.error(e); }
-    renderer.render(game.scene, game.cam);
+    if (game.post) game.post.render(); else renderer.render(game.scene, game.cam);
   } else {
     pivot.rotation.y = pvState.yaw; if (!pvState.drag) pvState.yaw += dt * 0.35;
     if (pFighter) pFighter.update(dt, { speed: pvState.run ? 1 : 0, grounded: true, blocking: pvState.block });
@@ -2786,6 +2792,7 @@ function frame(now) {
 }
 
 /* ============================================================ Khởi động */
+{ const sel = $('gfxsel'); if (sel) { sel.value = GFX.q; sel.onchange = () => setGfx(sel.value); } }
 buildMenu(); wireMenu(); wireBoss(); renderStats(); rebuildPreview(); onResize(); setNet(); renderRooms();
 setScreen('menu');
 connect();

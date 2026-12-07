@@ -1,6 +1,8 @@
 // Ảnh biểu tượng vũ khí: chụp từ chính mô hình 3D nên ô HUD luôn đúng với vũ khí đang cầm.
 import * as THREE from 'three';
 import { buildWeapon } from './character.js';
+import { GFX } from './gfx.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const S = window.SHARED, SIZE = 128;
 const cache = new Map();
@@ -13,6 +15,7 @@ function setup() {
   scene.add(new THREE.HemisphereLight('#ffffff', '#8a7aa8', 0.85 * Math.PI));
   const d = new THREE.DirectionalLight('#ffffff', 0.9 * Math.PI); d.position.set(2, 3, 5); scene.add(d);
   cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
+  if (GFX.real) { const pm = new THREE.PMREMGenerator(rd); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
 }
 
 function render(key) {

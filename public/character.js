@@ -1,6 +1,31 @@
 // Nhân vật anime dựng bằng hình khối + cel-shading, khung xương thủ tục và animation theo từng vũ khí.
 import * as THREE from 'three';
-import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
+import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS, GFX, geo } from './gfx.js';
+import { genPBR, fbm } from './realism.js';
+
+/* ---------- đồ hoạ Cao: chất liệu & hình khối người thật hơn ---------- */
+const RC = {};
+const rcOnce = (k, f) => RC[k] || (RC[k] = f());
+const weave = () => rcOnce('weave', () => genPBR(128, (u, v, x, y) => { // vân vải dệt chéo
+  const w = ((x >> 1) + (y >> 1)) % 2 ? 0.8 : 0.35, n = fbm(u, v, 16, 2, 3), c = 225 + w * 20 + n * 10; // dệt chéo mịn
+  return [c, c, c, 255, w * 0.6 + n * 0.4];
+}, 0.9).normalMap);
+const strands = () => rcOnce('strand', () => genPBR(128, (u, v, x) => { const s = Math.abs(Math.sin((u * 40 + fbm(u, v, 4, 2, 7) * 3) * Math.PI)); return [255, 255, 255, 255, s]; }, 2.5).normalMap);
+const hexOf = (c) => '#' + new THREE.Color(c).getHexString();
+function skinMat(c) {
+  return rcOnce('sk' + hexOf(c), () => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9a86'), sheenRoughness: 0.55, emissive: new THREE.Color(c).multiplyScalar(0.06) }));
+}
+function hairMat(c) {
+  return rcOnce('hr' + hexOf(c), () => { const nm = strands(); return new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.4, sheen: 0.9, sheenColor: new THREE.Color(c).lerp(new THREE.Color('#ffffff'), 0.45), sheenRoughness: 0.35, normalMap: nm, normalScale: new THREE.Vector2(0.6, 0.6) }); });
+}
+function clothMat(m) {
+  return rcOnce('cl' + m.uuid, () => { const nm = weave(); const c = m.clone(); c.normalMap = nm; c.normalScale = new THREE.Vector2(0.22, 0.22); nm.repeat.set(3, 3); c.roughness = Math.max(m.roughness, 0.82); return c; });
+}
+// thân người: tiện tròn theo dáng hông – eo – ngực – vai thay cho ống trụ
+const torsoGeo = (tr, br, f) => geo('torso' + tr + br + f, () => {
+  const P = [[0.001, -0.3], [br * 0.98, -0.3], [br * 1.04, -0.22], [br * 0.97 * (f ? 0.9 : 1), -0.06], [tr * (f ? 0.92 : 0.98), 0.1], [tr * (f ? 1.04 : 1.06), 0.2], [tr, 0.27], [tr * 0.72, 0.3], [0.06, 0.31], [0.001, 0.31]];
+  return new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), 36);
+});
 import { COSTUMES, dressCostume } from './costumes.js';
 
 const S = window.SHARED;
@@ -931,12 +956,12 @@ export class Fighter {
 
     const tr = f ? 0.17 : 0.21, br = f ? 0.125 : 0.16, sx = f ? 0.235 : 0.285, lx = f ? 0.1 : 0.115;
     // thân
-    const torso = M(G.cyl(tr, br, 0.6, 16), O.top, { outline: true, ot: 1.05 }); torso.scale.z = 0.64; put(tp, torso, 0, 0.3, 0);
+    const torso = M(GFX.real ? torsoGeo(tr, br, f) : G.cyl(tr, br, 0.6, 16), O.top, { outline: true, ot: 1.05 }); torso.scale.z = 0.64; put(tp, torso, 0, 0.3, 0);
     put(body, M(G.cyl(br * 1.02, br * 1.02, 0.2, 14), O.pants, { outline: true, ot: 1.05 }), 0, -0.02, 0).scale.z = 0.7;
     put(tp, M(G.cyl(0.05, 0.055, 0.12, 8), skin, { outline: true }), 0, 0.64, 0);
     // đầu
     const hp = this.head = new THREE.Group(); put(tp, hp, 0, 0.7, 0);
-    hp.scale.setScalar(0.94); // đầu nhỏ hơn một chút cho cân người
+    hp.scale.setScalar(GFX.real ? 0.87 : 0.94); // đầu nhỏ hơn cho cân người (đồ hoạ Cao: tỉ lệ thật hơn)
     const shape = this.headShape = O.head || (f ? 'f' : 'm'), HW = HEADS[shape].w;
     const skull = M(headGeo(shape, 0.27), skin, { outline: true, ot: 1.04, soft: true }); skull.scale.set(1, 1.04, 0.98); put(hp, skull, 0, 0.27, 0);
     const hh = new THREE.Group(); hp.add(hh); hh.position.y = 0.27; this.headC = hh; // tâm đầu
@@ -960,8 +985,14 @@ export class Fighter {
       put(sh, M(G.cap(0.058, 0.2), O.sleeve, { outline: true, ot: 1.1 }), 0, -0.17, 0);
       const el = new THREE.Group(); put(sh, el, 0, -0.31, 0);
       put(el, M(G.cap(0.05, 0.18), O.sleeveShort ? skin : O.sleeve, { outline: true, ot: 1.1 }), 0, -0.14, 0);
+      if (GFX.real) put(el, M(G.sph(0.055, 10, 8), O.sleeveShort ? skin : O.sleeve), 0, 0, 0); // khuỷu tay liền mạch
       const hand = new THREE.Group(); put(el, hand, 0, -0.3, 0);
-      put(hand, M(G.sph(0.058, 10, 8), skin, { outline: true }), 0, 0, 0);
+      if (!GFX.real) put(hand, M(G.sph(0.058, 10, 8), skin, { outline: true }), 0, 0, 0);
+      else { // nắm tay: lòng bàn tay, 4 ngón gập, ngón cái
+        put(hand, M(G.sph(0.05, 10, 8), skin), 0, 0.008, 0).scale.set(0.95, 1.05, 1.05);
+        for (let i = 0; i < 4; i++) put(hand, M(G.cap(0.0135, 0.034), skin), (i - 1.5) * 0.026, -0.036, 0.03, 1.2, 0, 0);
+        put(hand, M(G.cap(0.015, 0.03), skin), s * -0.045, -0.005, 0.03, 0.6, 0, s * 0.6);
+      }
       return { sh, el, hand };
     };
     this.R = mkArm('R'); this.L = mkArm('L');
@@ -974,7 +1005,13 @@ export class Fighter {
       put(hip, M(G.cap(f ? 0.078 : 0.088, 0.3), O.leg, { outline: true, ot: 1.08 }), 0, -0.22, 0);
       const knee = new THREE.Group(); put(hip, knee, 0, -0.45, 0);
       put(knee, M(G.cap(f ? 0.064 : 0.072, 0.3), O.shin || O.leg, { outline: true, ot: 1.08 }), 0, -0.22, 0);
-      put(knee, M(G.box(0.13, 0.08, 0.27), O.shoe, { outline: true }), 0, -0.44, 0.05);
+      if (!GFX.real) put(knee, M(G.box(0.13, 0.08, 0.27), O.shoe, { outline: true }), 0, -0.44, 0.05);
+      else { // giày: mũi tròn, đế dày, cổ giày
+        put(knee, M(G.sph(f ? 0.066 : 0.074, 10, 8), O.leg), 0, 0, 0); // đầu gối liền mạch
+        put(knee, M(G.cap(0.062, 0.15), O.shoe), 0, -0.425, 0.06, Math.PI / 2, 0, 0).scale.set(1.05, 1, 0.68);
+        put(knee, M(G.box(0.13, 0.025, 0.27), '#2a2a2e'), 0, -0.468, 0.06);
+        put(knee, M(G.cyl(f ? 0.066 : 0.074, f ? 0.07 : 0.078, 0.06, 12), O.shoe), 0, -0.39, 0.0);
+      }
       return { hip, knee };
     };
     this.LR = mkLeg(-1); this.LL = mkLeg(1);
@@ -993,6 +1030,23 @@ export class Fighter {
     this.stars = new THREE.Group(); this.stars.visible = false; this.stars.position.y = 2.45;
     for (let i = 0; i < 3; i++) this.stars.add(put(new THREE.Group(), M(G.sph(0.07, 6, 5), '#ffe14d', { emissive: '#aa8800', cast: false }), Math.cos(i * 2.1) * 0.4, 0, Math.sin(i * 2.1) * 0.4));
     root.add(this.stars);
+    if (GFX.real) this.realify(p);
+  }
+
+  // đồ hoạ Cao: thay vật liệu theo loại – da (ấm, hơi bóng), tóc (óng, có sợi), vải (vân dệt, nhám)
+  realify(p) {
+    const skin = hexOf(p.skin), hairC = hexOf(p.hairColor || '#000'), skip = new Set([this.face, this.ring]);
+    this.stars.traverse((o) => skip.add(o));
+    const inHair = new Set(); this.hairG.traverse((o) => inHair.add(o));
+    this.group.traverse((o) => {
+      if (!o.isMesh || skip.has(o) || !o.material || !o.material.isMeshStandardMaterial || o.material.isMeshPhysicalMaterial) return;
+      const m = o.material, c = '#' + m.color.getHexString();
+      if (m.emissive && m.emissive.getHex() !== 0 && c !== skin) return; // vật phát sáng giữ nguyên
+      if (m.metalness > 0.5 || m.transparent || m.map) return;            // kim loại, kính, vật có texture riêng
+      if (c === skin) o.material = skinMat(skin);
+      else if (inHair.has(o) || c === hairC) o.material = hairMat(c);
+      else o.material = clothMat(m);
+    });
   }
 
   dress(p, O, tp, body, hh, f, tr, br) {

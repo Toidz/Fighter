@@ -12,6 +12,7 @@ const S = require('./public/shared.js');
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const PUB = path.join(__dirname, 'public');
 const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const THREE_ADDONS = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 /* ------------------------------------------------------------------ HTTP */
@@ -25,7 +26,7 @@ const httpServer = http.createServer((req, res) => {
     if (url === '/index.html') {
       // nếu có three.module.js đặt trong public/lib thì chạy offline, ngược lại dùng CDN
       const local = fs.existsSync(path.join(PUB, 'lib', 'three.module.js'));
-      data = Buffer.from(data.toString().replace('__THREE_URL__', local ? '/lib/three.module.js' : THREE_CDN));
+      data = Buffer.from(data.toString().replace('__THREE_URL__', local ? '/lib/three.module.js' : THREE_CDN).replace('__THREE_ADDONS__', local ? '/lib/addons/' : THREE_ADDONS));
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(data);

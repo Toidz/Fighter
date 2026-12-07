@@ -1,6 +1,17 @@
 // Dựng 6 bản đồ: bãi biển, khu phố, nghĩa trang, công viên, quán trà đá, công ty.
 import * as THREE from 'three';
-import { toon, M, G, put, geo, canvasTex } from './gfx.js';
+import { toon, M, G, put, geo, canvasTex, MAT, GFX } from './gfx.js';
+import { realSky, realGround, realGrass } from './realism.js';
+import { realTree, realPalm, realDeadTree, realCactus, realRock, realCar, houseMats, boxUV } from './realobj.js';
+// đồ hoạ Cao: thay mô hình khối bằng mô hình chi tiết
+const REAL = {
+  tree: (o) => realTree(o, o.s === 1 ? ['#ffc0d8', '#ff9ec4', '#ffe0ec'] : o.s === 2 ? ['#2f6f2a', '#3d8a34', '#4f9a3a'] : ['#3f7f2e', '#5a9a3a', '#6fae44'], '#6a4a34', o.s === 1 ? '#ffd0e0' : null),
+  sakura: (o) => realTree(o, ['#ffc8dc', '#ffb0cc', '#fff0f6'], '#4a3030', '#ffd0e0'),
+  bloomtree: (o) => realTree(o, BLOOM[o.s % 3], '#5a3a26', BLOOM[o.s % 3][2]),
+  palm: realPalm, deadtree: realDeadTree, cactus: realCactus,
+  rock: (o) => realRock(o, '#8a8f98'), sandrock: (o) => realRock(o, '#c98a52'),
+  car: (o) => realCar(['#b02a2a', '#1f4fa8', '#d8a92a', '#e8e8ee', '#1f7a4a', '#5a2a9a'][(o.s * 2 + Math.floor(o.ry)) % 6]),
+};
 
 const S = window.SHARED;
 const m = (g, c, o = {}) => M(g, c, { outline: false, ...o });
@@ -85,7 +96,7 @@ function windowTex(kind) {
 function building(w, h, d, kind, tint) {
   const t = windowTex(kind).clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(w / 8)), Math.max(1, Math.round(h / 12)));
   const g = new THREE.Group();
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshToonMaterial({ map: t, color: tint || '#ffffff', gradientMap: toon('#fff').gradientMap }));
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), MAT({ map: t, color: tint || '#ffffff', gradientMap: toon('#fff').gradientMap }));
   mesh.position.y = h / 2; mesh.castShadow = false; g.add(mesh);
   put(g, m(G.box(w + 0.6, 0.6, d + 0.6), '#555a66'), 0, h + 0.3, 0);
   return g;
@@ -531,10 +542,12 @@ const STY = {
 mk('house', (o) => {
   const st = STY[o.style] || STY.cabin, w = o.w, d = o.d, h = o.h, g = new THREE.Group();
   const gm = toon('#fff').gradientMap;
-  const mat = (c, extra = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: gm, transparent: true, opacity: 1, ...extra });
-  const wallMat = mat(st.wall), trimMat = mat(st.trim), glassMat = mat('#9fd8ff', { emissive: new THREE.Color('#335577') });
+  const mat = (c, extra = {}) => MAT({ color: c, gradientMap: gm, transparent: true, opacity: 1, ...extra });
+  const RM = GFX.real ? houseMats(o.style, st) : null; // đồ hoạ Cao: tường gạch / vữa / ván gỗ, mái ngói có texture
+  const wallMat = RM ? RM.wall : mat(st.wall), trimMat = RM ? RM.trim : mat(st.trim);
+  const glassMat = RM ? new THREE.MeshPhysicalMaterial({ color: '#7fa8c8', metalness: 0.1, roughness: 0.04, transparent: true, opacity: 0.88, envMapIntensity: 1.6 }) : mat('#9fd8ff', { emissive: new THREE.Color('#335577') });
   const fade = [{ m: wallMat, base: 1 }, { m: trimMat, base: 1 }, { m: glassMat, base: 0.9 }];
-  const B = (mt, bw, bh, bd, x, y, z, ry = 0, cast = true) => { const mm = new THREE.Mesh(G.box(bw, bh, bd), mt); mm.position.set(x, y, z); mm.rotation.y = ry; mm.castShadow = cast; mm.receiveShadow = true; g.add(mm); return mm; };
+  const B = (mt, bw, bh, bd, x, y, z, ry = 0, cast = true) => { const mm = new THREE.Mesh(RM ? boxUV(bw, bh, bd) : G.box(bw, bh, bd), mt); mm.position.set(x, y, z); mm.rotation.y = ry; mm.castShadow = cast; mm.receiveShadow = true; g.add(mm); return mm; };
   put(g, m(G.box(w + 0.2, 0.14, d + 0.2), st.floor, { cast: false }), 0, 0.07, 0).receiveShadow = true;
   // tường (chừa cửa chính rộng 2.6m ở mặt +Z)
   B(wallMat, w, h, 0.3, 0, h / 2, -d / 2); B(wallMat, 0.3, h, d, -w / 2, h / 2, 0); B(wallMat, 0.3, h, d, w / 2, h / 2, 0);
@@ -552,8 +565,8 @@ mk('house', (o) => {
   // mái
   const roofG = new THREE.Group(); roofG.position.y = h; g.add(roofG);
   if (st.flat) {
-    const r1 = m(G.box(w + 0.8, 0.35, d + 0.8), st.roof); r1.position.y = 0.17; roofG.add(r1);
-    if (o.style !== 'adobe') { const sign = new THREE.Mesh(G.box(w * 0.7, 0.9, 0.2), new THREE.MeshToonMaterial({ color: st.trim, emissive: new THREE.Color('#401008'), gradientMap: gm })); sign.position.set(0, 0.9, d / 2 + 0.3); roofG.add(sign); }
+    const r1 = m(G.box(w + 0.8, 0.35, d + 0.8), st.roof); r1.position.y = 0.17; roofG.add(r1); if (RM) r1.material = RM.roof;
+    if (o.style !== 'adobe') { const sign = new THREE.Mesh(G.box(w * 0.7, 0.9, 0.2), MAT({ color: st.trim, emissive: new THREE.Color('#401008'), gradientMap: gm })); sign.position.set(0, 0.9, d / 2 + 0.3); roofG.add(sign); }
     else for (let i = -2; i <= 2; i++) B(trimMat, 0.16, 0.16, 1.0, i * (w / 5), -0.25, d / 2 + 0.4, 0, false); // đầu xà gỗ nhô ra
     if (o.style === 'meeting') { // biển tên phòng, không có mái hiên
       const tex = canvasTex(512, 64, (c, cw, ch) => { c.fillStyle = '#1f3a6a'; c.fillRect(0, 0, cw, ch); c.fillStyle = '#ffffff'; c.font = 'bold 44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PHÒNG HỌP', cw / 2, ch / 2 + 2); });
@@ -561,7 +574,7 @@ mk('house', (o) => {
     } else if (o.style !== 'adobe') for (let i = 0; i < 8; i++) B(i % 2 ? trimMat : wallMat, (w * 0.8) / 8, 0.1, 2.2, -w * 0.4 + ((i + 0.5) * w * 0.8) / 8, 3.35, d / 2 + 1.1, 0, false).rotation.x = 0.28;
   } else {
     const rh = o.style === 'chapel' ? 3.0 : h * 0.6;
-    const r1 = m(G.cone(0.7071, rh, 4), st.roof); r1.rotation.y = Math.PI / 4; r1.scale.set(w * 1.16, 1, d * 1.16); r1.position.y = rh / 2; roofG.add(r1);
+    const r1 = m(G.cone(0.7071, rh, 4), st.roof); r1.rotation.y = Math.PI / 4; r1.scale.set(w * 1.16, 1, d * 1.16); r1.position.y = rh / 2; roofG.add(r1); if (RM) r1.material = RM.roof;
     if (o.style === 'chapel') { roofG.add(put(new THREE.Group(), m(G.box(0.2, 1.4, 0.2), '#d8d8e0'), 0, rh + 0.5, 0)); roofG.add(put(new THREE.Group(), m(G.box(0.8, 0.2, 0.2), '#d8d8e0'), 0, rh + 0.8, 0)); }
     else if (o.style === 'temple') { // mái chùa: diềm đỏ, đầu đao cong vút, nóc có hoa văn
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(roofG, m(G.cone(0.25, 1.4, 5), st.roof), sx * w * 0.58, 0.35, sz * d * 0.58, sz * 0.9, 0, -sx * 0.9);
@@ -675,14 +688,17 @@ export function buildMap(scene, id) {
   const grp = new THREE.Group(); scene.add(grp);
   const ups = [];
   scene.background = new THREE.Color(T.fog);
-  scene.fog = new THREE.Fog(T.fog, T.near, T.far);
-  grp.add(skyDome(T));
+  scene.fog = new THREE.Fog(T.fog, T.near * (GFX.real ? 1.6 : 1), T.far * (GFX.real ? 1.5 : 1));
+  const dome = skyDome(T);
+  // chân thực: bầu trời vật lý (ban ngày) + ánh sáng môi trường phản chiếu lên vật liệu
+  const physSky = GFX.real && realSky(scene, grp, id, T, dome);
+  if (!physSky) grp.add(dome);
 
   // ánh sáng
-  grp.add(new THREE.HemisphereLight(T.hemi[0], T.hemi[1], T.hemi[2] * Math.PI));
-  const sun = new THREE.DirectionalLight(T.sun[0], T.sun[1] * Math.PI);
+  grp.add(new THREE.HemisphereLight(T.hemi[0], T.hemi[1], T.hemi[2] * Math.PI * (GFX.real ? 0.6 : 1)));
+  const sun = new THREE.DirectionalLight(T.sun[0], T.sun[1] * Math.PI * (GFX.real ? 2.6 : 1));
   sun.position.set(...T.sun[2]); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(GFX.real ? 4096 : 2048, GFX.real ? 4096 : 2048);
   const sc = sun.shadow.camera; const e = 46; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 5; sc.far = 160; sc.updateProjectionMatrix();
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
   grp.add(sun); grp.add(sun.target);
@@ -690,9 +706,11 @@ export function buildMap(scene, id) {
   follow(0, 0);
 
   // mặt đất
-  const gt = groundTexture(id, T);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshToonMaterial({ map: gt, gradientMap: toon('#fff').gradientMap }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; grp.add(ground);
+  let ground;
+  if (GFX.real) ground = realGround(id); // texture đất / cỏ / cát / nhựa đường tự sinh có độ gồ ghề
+  else { ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), MAT({ map: groundTexture(id, T), gradientMap: toon('#fff').gradientMap })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; }
+  grp.add(ground);
+  if (GFX.real && (id === 'park' || id === 'cemetery')) realGrass(grp, map, id, ups);
 
   const decal = (w, d, c, x, z, y = 0.02, ry = 0, o = {}) => { const mm = new THREE.Mesh(G.box(w, 0.04, d), toon(c, o)); mm.position.set(x, y, z); mm.rotation.y = ry; mm.receiveShadow = true; grp.add(mm); return mm; };
   const ringPosts = (post, rail, h, step) => { // hàng rào bao quanh
@@ -723,7 +741,7 @@ export function buildMap(scene, id) {
 
   if (id === 'beach') {
     // biển + sóng bọt
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(500, 200), new THREE.MeshToonMaterial({ color: '#2aa6e0', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.93 }));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(500, 200), MAT({ color: '#2aa6e0', gradientMap: toon('#fff').gradientMap, transparent: true, opacity: 0.93 }));
     sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.0, half + 8 + 100); grp.add(sea);
     decal(500, 8, '#c9b07a', 0, half + 3, 0.015);
     const foam = decal(500, 0.6, '#ffffff', 0, half + 7, 0.03, 0, { opacity: 0.85 });
@@ -907,7 +925,7 @@ export function buildMap(scene, id) {
   // vật thể
   const houses = [];
   for (const o of map.obstacles) {
-    const fn = OBJ[o.k]; if (!fn) continue;
+    const fn = (GFX.real && REAL[o.k]) || OBJ[o.k]; if (!fn) continue;
     const g = fn(o); g.position.set(o.x, 0, o.z); g.rotation.y = o.ry; grp.add(g);
     if (o.k === 'house') houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, op: 1, ...g.userData });
     if ((o.k === 'lantern' || o.k === 'stonelantern') && lights < 3) { const pl = new THREE.PointLight('#ffa040', 9 * Math.PI, 18, 2); pl.position.set(o.x, 3, o.z); grp.add(pl); lights++; }
