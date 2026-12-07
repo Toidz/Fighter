@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { toon, M, G, put, geo, canvasTex, MAT, GFX } from './gfx.js';
 import { realSky, realGround, realGrass } from './realism.js';
-import { realTree, realPalm, realDeadTree, realCactus, realRock, realCar, houseMats, boxUV } from './realobj.js';
+import { realTree, realPalm, realDeadTree, realCactus, realRock, realCar, houseMats, boxUV, realCrate, realBarrel, realBench, realLamp, realBin, realDumpster, realGrave, realPickupMats } from './realobj.js';
 // đồ hoạ Cao: thay mô hình khối bằng mô hình chi tiết
 const REAL = {
   tree: (o) => realTree(o, o.s === 1 ? ['#ffc0d8', '#ff9ec4', '#ffe0ec'] : o.s === 2 ? ['#2f6f2a', '#3d8a34', '#4f9a3a'] : ['#3f7f2e', '#5a9a3a', '#6fae44'], '#6a4a34', o.s === 1 ? '#ffd0e0' : null),
@@ -10,6 +10,7 @@ const REAL = {
   bloomtree: (o) => realTree(o, BLOOM[o.s % 3], '#5a3a26', BLOOM[o.s % 3][2]),
   palm: realPalm, deadtree: realDeadTree, cactus: realCactus,
   rock: (o) => realRock(o, '#8a8f98'), sandrock: (o) => realRock(o, '#c98a52'),
+  crate: realCrate, barrel: realBarrel, bench: realBench, lamp: realLamp, bin: realBin, dumpster: realDumpster, grave: realGrave,
   car: (o) => realCar(['#b02a2a', '#1f4fa8', '#d8a92a', '#e8e8ee', '#1f7a4a', '#5a2a9a'][(o.s * 2 + Math.floor(o.ry)) % 6]),
 };
 
@@ -632,6 +633,7 @@ export function makePickup(kind) {
     const hl = M(G.sph(0.08, 8, 6), '#ffd0d8', { emissive: '#ffb0c0', outline: false, cast: false }); hl.position.set(-0.13, 1.25, 0.25); g.add(hl);
     const ring = M(G.tor(0.75, 0.05, 28), '#ff4466', { emissive: '#ff2244', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
     beam('#ff3355', 7);
+    if (GFX.real) realPickupMats(g, { liquid: '#e0183c' });
     g.scale.setScalar(1.5); // cục máu to gấp 1,5 lần cho dễ thấy
     g.userData.update = (t) => { blood.position.y = 1.1 + Math.sin(t * 3) * 0.12; tip.position.y = blood.position.y + 0.45; hl.position.y = blood.position.y + 0.15; const sc = 1 + Math.sin(t * 6) * 0.05; blood.scale.set(sc, 1.1 / sc, sc); ring.scale.setScalar(1 + Math.sin(t * 4) * 0.08); blobs.forEach((b, i) => { const a = t * 2 + i * 2.09; b.position.set(Math.cos(a) * 0.65, 1.0 + Math.sin(t * 3 + i) * 0.2, Math.sin(a) * 0.65); }); };
   } else if (kind === 'ammo') { // hộp đạn cho vũ khí tầm xa
@@ -645,6 +647,7 @@ export function makePickup(kind) {
     }
     const ring = M(G.tor(0.68, 0.045, 28), '#ffa020', { emissive: '#c07000', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
     beam('#ffa020', 3.5);
+    if (GFX.real) realPickupMats(g, { paint: '#4f6b3a' });
     g.userData.update = (t) => { box.position.y = 0.68 + Math.sin(t * 2.6) * 0.09; box.rotation.y = t * 1.2; ring.scale.setScalar(1 + Math.sin(t * 4) * 0.07); };
   } else {
     // rương thường (vàng) hoặc rương thần thoại (đỏ)
@@ -672,6 +675,7 @@ export function makePickup(kind) {
       gem.add(M(G.box(0.11, 0.36, 0.11), '#7af0ff', { emissive: '#3ab0e0', outline: true, ot: 1.12, cast: false }));
       g.add(gem); g.scale.setScalar(0.92);
     }
+    if (GFX.real) realPickupMats(g, { wood1: K.body, wood2: K.lid, wood3: K.top, metal1: K.band, metal2: K.lock });
     const sp = []; for (let i = 0; i < (my ? 6 : 4); i++) { const c = M(G.cone(0.07, 0.2, 4), K.sp, { emissive: K.spE, outline: false, cast: false }); g.add(c); sp.push(c); }
     g.userData.update = (t) => {
       ring.scale.setScalar(1 + Math.sin(t * 3) * 0.06);

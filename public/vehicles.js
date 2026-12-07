@@ -1,6 +1,7 @@
 // Phương tiện: xe máy, ô tô, ngựa, chó. Hướng tiến = +Z. userData.update(dt, tốc độ m/s) để quay bánh / chạy chân.
 import * as THREE from 'three';
-import { M, G, put } from './gfx.js';
+import { M, G, put, GFX } from './gfx.js';
+import { realWheel, realConvertible, realVehicleMats } from './realobj.js';
 
 const PAL = {
   moto: ['#d43a3a', '#2a7ad4', '#f0c030', '#2ab06a', '#30303a'],
@@ -17,9 +18,12 @@ export function buildVehicle(k, seed = 0) {
   let head = null, tail = null;
   const wheel = (x, y, z, r, w) => {
     const pv = new THREE.Group(); pv.position.set(x, y, z); g.add(pv);
-    P(G.cyl(r, r, w, 18), '#1e1e24', 0, 0, 0, 0, 0, Math.PI / 2, { parent: pv });
-    P(G.cyl(r * 0.6, r * 0.6, w + 0.02, 12), '#b8c0cc', 0, 0, 0, 0, 0, Math.PI / 2, { parent: pv, outline: false });
-    for (let i = 0; i < 3; i++) P(G.box(w + 0.03, r * 1.1, 0.04), '#6a707a', 0, 0, 0, (i / 3) * Math.PI, 0, 0, { parent: pv, outline: false });
+    if (GFX.real) realWheel(pv, r, w); // đồ hoạ Cao: lốp cao su, mâm 5 nan
+    else {
+      P(G.cyl(r, r, w, 18), '#1e1e24', 0, 0, 0, 0, 0, Math.PI / 2, { parent: pv });
+      P(G.cyl(r * 0.6, r * 0.6, w + 0.02, 12), '#b8c0cc', 0, 0, 0, 0, 0, Math.PI / 2, { parent: pv, outline: false });
+      for (let i = 0; i < 3; i++) P(G.box(w + 0.03, r * 1.1, 0.04), '#6a707a', 0, 0, 0, (i / 3) * Math.PI, 0, 0, { parent: pv, outline: false });
+    }
     pv.userData.r = r; wheels.push(pv);
   };
   // chân thú: khớp hông xoay quanh trục X
@@ -47,6 +51,8 @@ export function buildVehicle(k, seed = 0) {
     P(G.box(0.5, 0.05, 0.36), col, 0, 0.7, 0.72, 0.1);                          // chắn bùn trước
   } else if (k === 'car') {
     for (const sx of [-0.92, 0.92]) for (const sz of [-1.3, 1.3]) wheel(sx, 0.38, sz, 0.38, 0.26);
+    if (GFX.real) realConvertible(g, col); // đồ hoạ Cao: ô tô mui trần thân cong sơn bóng
+    else {
     P(G.box(1.8, 0.5, 3.9), col, 0, 0.62, 0);                                   // thân dưới
     P(G.box(1.76, 0.24, 1.2), col, 0, 0.98, 1.3, 0.06);                         // nắp capo
     P(G.box(1.76, 0.24, 0.9), col, 0, 0.98, -1.45);                             // cốp
@@ -64,6 +70,7 @@ export function buildVehicle(k, seed = 0) {
     }
     P(G.box(1.84, 0.16, 0.12), '#c0c6d0', 0, 0.45, 1.98); P(G.box(1.84, 0.16, 0.12), '#c0c6d0', 0, 0.45, -1.98);
     P(G.box(0.7, 0.18, 0.02), '#1a1a20', 0, 0.75, 1.96, 0, 0, 0, { outline: false });
+    }
   } else if (k === 'horse') {
     const body = P(G.cap(0.34, 1.0), col, 0, 1.1, 0, Math.PI / 2); body.scale.set(0.95, 1, 1.05);
     const nk = new THREE.Group(); nk.position.set(0, 1.3, 0.62); nk.rotation.x = -0.6; g.add(nk); head = nk;
@@ -96,6 +103,7 @@ export function buildVehicle(k, seed = 0) {
     leg(-0.16, 0.6, 0.36, 0.62, 0.07, col, '#f5f0e8', 0); leg(0.16, 0.6, 0.36, 0.62, 0.07, col, '#f5f0e8', Math.PI);
     leg(-0.16, 0.6, -0.36, 0.62, 0.075, col, '#f5f0e8', Math.PI); leg(0.16, 0.6, -0.36, 0.62, 0.075, col, '#f5f0e8', 0);
   }
+  if (GFX.real && k !== 'car') realVehicleMats(g, k, col);
   // vòng sáng dưới đất khi xe trống (để dễ thấy)
   const ring = new THREE.Mesh(G.tor(k === 'car' ? 2.3 : 1.2, 0.04, 28), new THREE.MeshBasicMaterial({ color: '#9affc0', transparent: true, opacity: 0.55 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; g.add(ring);
