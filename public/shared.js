@@ -51,9 +51,12 @@
     ksante:     { name: "K'Sante",              icon: '🛡️', color: '#3ae0c0', drop: 'ntofo' },
     emiu:       { name: 'Kẻ Hủy Diệt Giấc Mơ',  icon: '🌸', color: '#ff5a9a', drop: 'emsword' },
     gojo:       { name: 'Gojo Satoru',          icon: '🌀', color: '#7ab8ff', drop: 'infinityfist' },
+    bay:        { name: 'Anh Bảy',              icon: '⚽', color: '#e0203a', drop: 'goldboot' },
   };
   // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
   const BOSS_INFO = {
+    bay: { desc: 'Siêu sao sân cỏ áo đỏ số 7: cao lớn, cơ bắp, lúc nào cũng cười tươi. Sút bóng cực mạnh, bật nhảy cao, hô "Siuuu" làm đối thủ đứng hình.', tip: 'Thấy vệt đỏ kéo dài thì né sang bên – bóng lửa bay xuyên cả bản đồ. Khi mắt Anh Bảy rực đỏ, hãy chạy, uống bia (X) nếu bị choáng.', melee: 'Sút bóng',
+      skills: { firekick: ['Sút bóng lửa', 'Sút quả bóng lửa bay thẳng xuyên cả bản đồ (xuyên tường) vào mục tiêu.'], siu: ['Siuuuuuu!', 'Bật nhảy tới chỗ mục tiêu, tiếp đất hô "Siuuuuuuu" – mọi kẻ địch quanh đó bị choáng 5 giây.'], volley: ['Vô lê bóng vàng', 'Nhảy lên vô lê liền 3 quả bóng vàng vào mục tiêu, nổ khi chạm.'], rage: ['Truy sát', 'Mắt rực đỏ, tăng 100% tốc chạy trong 20 giây, đuổi theo mọi kẻ địch; mỗi cú sút cực mạnh và gây choáng.'] } },
     gojo: { desc: 'Chú thuật sư mạnh nhất: tóc trắng dựng, bịt mắt đen, đồng phục cao chuyên. Đánh tay không, sở hữu Vô Hạ Hạn và Lục Nhãn. Khi bị hạ lần đầu sẽ dùng Thuật thức đảo chuyển hồi sinh (50% máu) rồi bắn Hư Thức: Tử vào một người bất kỳ – mất 70% máu.', tip: 'Lúc có màn chắn Vô Hạ Hạn đừng đánh cận chiến. Thấy quả cầu xanh thì chạy ra xa ngay kẻo bị hút vào. Lãnh địa (vòm đen) phải chạy ra khỏi vòng trước khi khép lại. Khi Gojo hồi sinh, ai bị khoá mục tiêu hãy bật Khiên bất bại hoặc chuẩn bị bình máu.', melee: 'Liên hoàn quyền',
       skills: { ult: ['', 'Bành trướng lãnh địa: Vô Lượng Không Xứ – vòm đen trùm vùng rất rộng, ai bên trong bị choáng 3 giây và mất 40% máu tối đa.'], infinity: ['Vô Hạ Hạn', 'Màn chắn vô cực 5 giây: giảm 85% sát thương nhận và liên tục đẩy văng kẻ đứng sát.'], blue: ['Thuật thức thuận chuyển: Thương', 'Quả cầu xanh xuất hiện chỗ mục tiêu, hút mọi người trong 7 m vào giữa rồi nổ.'], red: ['Thuật thức đảo chuyển: Hách', 'Bắn quả cầu đỏ nổ rộng 4,5 m, hất văng cực xa.'], purple: ['Hư Thức: Tử', 'Hợp nhất Thương và Hách thành khối cầu tím khổng lồ quét thẳng 44 m, xuyên mọi vật cản.'] } },
     emiu: { desc: 'Nữ kiếm sĩ cao ráo, quyến rũ nhất khu rừng hoa: kính mát đen, môi đỏ, áo croptop hở eo, váy xoè. Cầm trường kiếm Hoa Anh Đào, ra đòn nhanh và biết tàng hình.', tip: 'Thấy vòng hồng dưới chân là cô ấy sắp nhảy tới – chạy ra khỏi vòng. Trúng Sát kiếm thì uống bia (F) ngay để giải. Khi cô ấy biến mất, đứng sát đồng đội và giơ khiên.', melee: 'Chém trường kiếm',
@@ -73,7 +76,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo', stadium: 'bay' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -182,6 +185,11 @@
                     desc: 'Găng chứa sức mạnh Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa, nhẹ tay nên chạy nhanh hơn.' },
     emsword:      { name: 'Kiếm Hoa Anh Đào', icon: '🌸', type: 'melee', anim: 'slash', dmg: 30, range: 3.6, arc: 150, cd: 0.5, dur: 0.42, hit: 0.45, knock: 8, wt: 1.08, color: '#ff7ab0', noLoot: 1, legend: 1,
                     desc: 'Trường kiếm của Kẻ Hủy Diệt Giấc Mơ: lưỡi dài, chém rộng và rất nhanh, nhẹ tay nên chạy nhanh hơn.' },
+    // Anh Bảy: giày vàng – đá bóng (cận chiến bằng chân); Thor: búa Mjölnir
+    goldboot:     { name: 'Giày vàng',       icon: '👟', type: 'melee', anim: 'kick', dmg: 38, range: 2.9, arc: 110, cd: 0.6, dur: 0.55, hit: 0.5, knock: 18, wt: 1.06, color: '#ffd23a', noLoot: 1, legend: 1, glove: 1,
+                    desc: 'Giày của Anh Bảy: những cú sút như trời giáng, hất văng cực xa.' },
+    mjolnir:      { name: 'Búa Mjölnir',     icon: '🔨', type: 'melee', anim: 'smash', dmg: 30, range: 3.0, arc: 130, cd: 0.7, dur: 0.62, hit: 0.55, knock: 15, wt: 1.0, color: '#9ad8ff', noLoot: 1, sig: 1,
+                    desc: 'Búa thần của Thor: nện mạnh, hất văng, đôi khi gọi sét.' },
     fist:    { name: 'Tay không', icon: '👊', type: 'melee', anim: 'thrust', dmg: 7, range: 1.9, arc: 70, cd: 0.40, dur: 0.38, hit: 0.47, knock: 2, wt: 1.05, color: '#ffffff', noLoot: 1, desc: 'Ô trống – hãy mở rương để có vũ khí.' },
   };
   for (const k in WEAPONS) {
@@ -258,6 +266,7 @@
     { id: 'flamepillar', series: 'slayer', name: 'Viêm trụ', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
     { id: 'toji', series: 'jujutsu', name: 'Toji – Sát thủ thiên dữ', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru – Kẻ mạnh nhất', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
+    { id: 'thor', series: 'myth', name: 'Thor – Thần sấm', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka – Quái vật số 8', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
@@ -272,6 +281,7 @@
     slayer: '👺 Kiếm sĩ diệt quỷ',
     jujutsu: '🌀 Chú thuật hồi chiến',
     kaiju:  '🦖 Quái vật số 8',
+    myth:   '⚡ Thần thoại',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -448,6 +458,11 @@
     desc: 'Sức mạnh bùng nổ: cơ thể nứt toác hoá thành Quái vật số 8 trong 15 giây – sóng chấn hất văng mọi kẻ trong 6 m, hồi 15% máu; +60% tấn công, giảm 40% sát thương nhận, chạy nhanh hơn 20%, to lớn hơn.',
     r: { name: 'Giải phóng sức mạnh', icon: '💥', kind: 'buff', stack: 1, cd: 16, c: '#ff7a2a', dur: 5, atk: 1.0, def: 0, spd: 0, label: '💥 Sức mạnh +100%',
       desc: 'Dồn toàn lực vào cơ bắp: +100% sát thương tấn công trong 5 giây (cộng dồn với dạng quái vật).' } };
+  // Thor: phím Q giữ để xoay búa (xoay càng lâu ném càng xa), trúng thì búa bay về và hồi chiêu ngay · phím E: giơ búa gọi sấm sét 10 m quanh mình
+  SPECIALS.thor = { name: 'Ném búa Mjölnir', icon: '🔨', kind: 'hammer', cd: 8, c: '#9ad8ff', min: 8, max: 36, speed: 32, w: 1.3, hold: 1.5, dmg: 60, knock: 16, pose: ['throw', 0.6],
+    desc: 'Giữ phím xoay búa rồi thả để ném: xoay càng lâu (tối đa 1,5 giây) ném càng xa, từ 8 tới 36 m. Trúng mục tiêu thì búa bay về tay và hồi chiêu ngay.',
+    r: { name: 'Thần sấm giáng thế', icon: '🌩️', kind: 'nova', cd: 16, c: '#9ad8ff', delay: 700, rad: 10, dmg: 55, knock: 8, eff: { stun: 800 }, thunder: 1, pose: ['smash', 1.1],
+      desc: 'Giơ cao búa triệu hồi sấm sét giáng xuống mọi kẻ địch trong 10 m quanh mình, làm choáng 0,8 giây.' } };
   for (const k in SKILL_ICON) { if (SPECIALS[k]) SPECIALS[k].icon = SKILL_ICON[k][0]; if (SPECIALS[k] && SPECIALS[k].r) SPECIALS[k].r.icon = SKILL_ICON[k][1]; }
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
@@ -476,7 +491,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -515,6 +530,7 @@
     scholar:      { low: 0.4, lowAtk: 0.2, txt: 'Cơn giận tiềm ẩn: máu dưới 40% thì +20% sát thương' },
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
+    thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },
     satoru:       { dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
   };
@@ -536,7 +552,6 @@
       prince: [
         { name: 'Thường' },
         { name: 'Siêu Saiyan 2',    short: 'SSJ2', hair: '#ffe14d', aura: '#ffe14d', spark: '#bfe8ff', eye: '#2ad0c0', style: 'flame2' },
-        { name: 'Siêu Saiyan God',  short: 'God',  hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1, style: 'flame' },
         { name: 'Siêu Saiyan Blue', short: 'Blue', hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'flame' },
         { name: 'Bản ngã tối thượng', short: 'Ego', hair: '#8a3ad8', aura: '#a040ff', spark: '#ff7ad8', eye: '#d040c8', style: 'flame2', bulk: 1.12 },
       ],
@@ -575,6 +590,7 @@
     tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
     desert:   { name: 'Sa mạc',      icon: '🏜️', desc: "Cồn cát nóng bỏng, xương rồng, tàn tích đá cổ, 6 nhà đất. Boss: 🛡️ K'Sante.", half: 70, seed: 77 },
     forest:   { name: 'Rừng hoa',    icon: '🌺', desc: 'Khu rừng rậm rạp, cây cổ thụ, anh đào, phượng tím và thảm hoa rực rỡ, 6 nhà gỗ. Boss: 🌸 Kẻ Hủy Diệt Giấc Mơ.', half: 70, seed: 88 },
+    stadium:  { name: 'Sân World Cup', icon: '🏟️', desc: 'Sân vận động World Cup: mặt cỏ kẻ sọc, khung thành, bảng quảng cáo, khán đài kín người. Boss: ⚽ Anh Bảy.', half: 70, seed: 99 },
     jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
@@ -751,6 +767,25 @@
       scatter('stonelantern', 14, 0.5, 0.5, 2.2, 2.2, { ring: 22 });
       scatter('sandrock', 16, 0.9, 1.6, 1.0, 1.8);
       scatter('talisman', 10, 0.35, 0.35, 2.4, 2.4, { ring: 10 });
+    } else if (id === 'stadium') {
+      // sân 104 x 68: khung thành hai đầu, bảng quảng cáo quanh sân, cabin dự bị, cờ góc, máy quay, túi bóng, hàng rào hình nhân đá phạt
+      const along = (o, ds, r) => ds.map((d) => ({ x: o.x + Math.sin(o.ry) * d, z: o.z + Math.cos(o.ry) * d, r, h: o.h }));
+      const goalCols = (o) => { const c = [], cs = Math.cos(o.ry), sn = Math.sin(o.ry), add = (lx, lz, r, h) => c.push({ x: o.x + lx * cs + lz * sn, z: o.z - lx * sn + lz * cs, r, h });
+        for (const x of [-3.66, 3.66]) add(x, 0, 0.2, 2.44);
+        for (let x = -3.4; x <= 3.41; x += 0.85) add(x, -2, 0.32, 2.2);
+        for (const x of [-3.66, 3.66]) add(x, -1, 0.32, 2.2);
+        return c; };
+      fixed('goal', 0, -52, 4.2, 2.44, 0, goalCols); fixed('goal', 0, 52, 4.2, 2.44, Math.PI, goalCols);
+      for (const s of [-1, 1]) {
+        for (let z = -45; z <= 45; z += 9) if (Math.abs(z) > 6) fixed('adboard', s * 39, z, 2.7, 1.0, 0, (o) => along(o, [-2.2, -0.75, 0.75, 2.2], 0.45));
+        for (let x = -30; x <= 30; x += 9) if (Math.abs(x) > 8) fixed('adboard', x, s * 57, 2.7, 1.0, Math.PI / 2, (o) => along(o, [-2.2, -0.75, 0.75, 2.2], 0.45));
+        fixed('dugout', s * 41, 0, 3.2, 2.3, 0, (o) => along(o, [-2.2, 0, 2.2], 1.1));
+        for (const z of [-52, 52]) fixed('cornerflag', s * 34, z, 0.15, 1.6, 0);
+        for (const z of [-25, 25]) fixed('tvcamera', s * 44, z, 0.6, 2.2, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      }
+      scatter('fkwall', 6, 1.6, 1.6, 1.9, 1.9, { ring: 12, cols: (o) => along(o, [-0.9, 0, 0.9], 0.45) });
+      scatter('ballbag', 6, 0.5, 0.5, 0.6, 0.6, { ring: 10 });
+      scatter('cooler', 8, 0.55, 0.55, 0.8, 0.8, { ring: 14 });
     } else if (id === 'desert') {
       for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
       houses('adobe', 6, 9, 8, 3.6, 16);

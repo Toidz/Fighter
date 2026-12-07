@@ -783,8 +783,16 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist': case 'goldboot':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
+    case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
+      P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
+      P(G.box(0.24, 0.24, 0.46), '#8e97a4', 0, 0.42, 0);
+      for (const z of [-0.21, 0.21]) P(G.box(0.27, 0.27, 0.05), '#c8cfd8', 0, 0.42, z);
+      for (const s of [-1, 1]) glow(G.box(0.012, 0.15, 0.3), '#9ad8ff', s * 0.122, 0.42, 0);
+      P(G.tor(0.06, 0.012, 12), '#4a2e1a', 0, -0.24, 0, 0, Math.PI / 2, 0);
+      break;
+    }
     case 'fist': break; // tay không
   }
   const w = new THREE.Group();
@@ -875,6 +883,7 @@ const KEYS = {
   glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
   scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
+  kick: [[0, ...IDLE], [0.3, -0.6, 0.45, -0.9, 0.35, 0.12, 0, -0.7, 0.45, -0.9], [0.5, -0.2, 0.7, -0.6, -0.35, -0.22, 0, -0.5, 0.6, -0.8], [0.8, -0.3, 0.5, -0.7, -0.2, -0.1, 0, -0.5, 0.5, -0.8], [1, ...IDLE]],
   stomp: [[0, ...IDLE], [0.18, -2.5, 0.8, -0.4, 0, -0.22, 0, -2.5, 0.8, -0.4], [0.55, -2.2, 1.0, -0.3, 0, -0.3, 0, -2.2, 1.0, -0.3], [0.65, -0.35, 1.0, -0.4, 0, 0.45, 0.2, -0.35, 1.0, -0.4], [0.9, -0.35, 1.0, -0.4, 0, 0.4, 0.15, -0.35, 1.0, -0.4], [1, ...IDLE]],
   drink: [[0, ...IDLE], [0.22, -0.5, 0.2, -1.0, 0, -0.04, 0, -1.45, -0.6, -1.3], [0.42, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [0.8, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [1, ...IDLE]],
   // bật nhảy đập cầu: tay trái chỉ lên cầu, tay phải vung vợt từ sau gáy rồi đập mạnh xuống
@@ -1295,6 +1304,11 @@ export class Fighter {
       [arx, arz, are, ty, tx, lz, alx, alz, ale] = kf(KEYS[A.kind] || KEYS.slash, pr);
       if (sp < 0.05 && !c.ride) { lrx = -0.35 * Math.min(1, lz * 2 + 0.2); llx = 0.3; lrk = 0.2; llk = 0.2; }
       by -= 0.03;
+      if (A.kind === 'kick') { // lấy đà rồi tung chân phải sút mạnh về trước
+        if (pr < 0.35) { lrx = 0.55; lrk = 1.3; llx = -0.15; llk = 0.35; }
+        else if (pr < 0.7) { lrx = -1.45; lrk = 0.05; llx = 0.2; llk = 0.3; by -= 0.05; }
+        else { lrx = -0.5; lrk = 0.6; llx = 0.1; llk = 0.25; }
+      }
       if (A.kind === 'stomp') { // co chân khi bay, duỗi chân đạp xuống, rồi khuỵu gối tiếp đất
         if (pr < 0.4) { lrx = -1.2; lrk = 1.7; llx = -0.5; llk = 1.5; }
         else if (pr < 0.66) { lrx = -1.15; lrk = 0.05; llx = 0.35; llk = 1.6; }

@@ -78,6 +78,7 @@ export const HEADS = {
   m:     { w: 0.945, jaw: 0.22, sq: 0.85, chin: 0.10, cheek: 0 },
   hue:   { w: 0.94, jaw: 0.24, sq: 0.9, chin: 0.11, cheek: 0.012 },
   quoc:  { w: 1.02, jaw: 0.15, sq: 0.6, chin: 0.05, cheek: 0.045 },
+  bay:   { w: 0.95, jaw: 0.24, sq: 1.05, chin: 0.12, cheek: 0 },
   tien:  { w: 0.95, jaw: 0.21, sq: 0.95, chin: 0.09, cheek: 0.03 },
   dat:   { w: 0.985, jaw: 0.2, sq: 0.7, chin: 0.07, cheek: 0.026 },
   hoang: { w: 0.97, jaw: 0.2, sq: 0.55, chin: 0.06, cheek: 0.038 },

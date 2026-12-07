@@ -228,6 +228,15 @@ BOSS_TYPES.gojo = { hp: 600, rad: 0.85, h: 4.2, speed: 5.5, melee: { dmg: 24, ra
     { k: 'red', cd: 7000, max: 30, los: 1, warn: 600, dmg: 40, knock: 34, aoe: 4.5, c: '#ff2a3a' },
     { k: 'purple', first: 12000, cd: 15000, max: 40, warn: 1500, len: 44, width: 2.6, dmg: 60, knock: 22, c: '#a04aff' },
   ] };
+// Anh Bảy: sút bóng lửa xuyên bản đồ, bật nhảy hô "Siuuu" (choáng 5 giây), vô lê 3 bóng vàng, truy sát (x2 tốc chạy, mắt đỏ, sút gây choáng)
+BOSS_TYPES.bay = { hp: 620, rad: 0.85, h: 4.4, speed: 5.4, melee: { dmg: 26, range: 3.2, arc: 120, knock: 18, at: 280, cd: 900, w: 'goldboot' },
+  eff: {},
+  skills: [
+    { k: 'rage', first: 22000, cd: 40000, max: 400, dur: 20000, spd: 2, kickStun: 1500, kickMul: 1.6, c: '#ff2a2a' },
+    { k: 'siu', first: 9000, cd: 14000, min: 4, max: 26, warn: 800, r: 5.5, dmg: 30, knock: 10, stun: 5000, c: '#ffd23a' },
+    { k: 'firekick', first: 5000, cd: 11000, max: 160, warn: 900, len: 160, width: 1.8, dmg: 55, knock: 26, c: '#ff6a1a' },
+    { k: 'volley', first: 3000, cd: 8000, max: 36, los: 1, warn: 650, n: 3, spread: 0.12, dmg: 24, knock: 10, aoe: 2.6, c: '#ffd23a' },
+  ] };
 /* ------------------------------------------------ Bảng vinh danh: người chơi tiêu diệt boss (lưu ra file) */
 const HALL_FILE = process.env.HALL_FILE || path.join(__dirname, 'data', 'hall.json');
 let hall = { players: {}, records: {}, recent: [], total: 0 };
@@ -990,6 +999,25 @@ function useSpecial(room, p, yaw, second, want, m) {
       if (K.burst) { bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.burst.r, c: K.c, g: 1 }); areaHit(room, p, p.x, p.y + 0.6, p.z, K.burst.r, K.burst.dmg, K.burst.knock, wk); } // Quái vật số 8: sóng chấn khi biến thân
       if (K.hpCost) { p.hp = Math.max(1, p.hp - p.maxHp * K.hpCost); msg.hp = Math.ceil(p.hp); } // Kaioken: đốt máu
       break;
+    case 'hammer': { // Thor: ném búa – lực xoay (m.pw 0..1) quyết định tầm; trúng thì búa về tay và hồi chiêu ngay
+      const pw = clamp(Number.isFinite(+(m && m.pw)) ? +m.pw : 0.6, 0, 1), range = S.lineLen(map, p.x, p.z, yaw, K.min + (K.max - K.min) * pw);
+      const sx = Math.sin(yaw), sz = Math.cos(yaw); let tg = null, best = range;
+      for (const o of targets(room)) {
+        if (friendly(p, o) || invis(o, t) || Math.abs(o.y - p.y) > 3) continue;
+        const dx = o.x - p.x, dz = o.z - p.z, al = dx * sx + dz * sz;
+        if (al < 0.4 || al > best + (o.rad || C.PLAYER_R)) continue;
+        if (Math.abs(dx * sz - dz * sx) > K.w + (o.rad || C.PLAYER_R)) continue;
+        best = al; tg = o;
+      }
+      const len = tg ? Math.max(0.5, best - 0.3) : range, fly = Math.round((len / K.speed) * 1000);
+      msg.hm = { len: r2(len), hit: tg ? 1 : 0, ms: fly }; p.nextAtk = t + 350;
+      later(fly, () => {
+        if (!tg || !tg.alive) return;
+        damage(room, p, tg, K.dmg, sx, sz, K.knock, wk);
+        p.spCd = now(); send(p, { t: 'cdr', s: 0 }); // trúng: hồi chiêu ngay
+      });
+      break;
+    }
     case 'beam':
       p.nextAtk = t + K.charge + 200;
       later(K.charge, () => {
@@ -1128,7 +1156,7 @@ function executeAction(room, a) {
   } else fireWeapon(room, att, a.yaw, w.proj, w.dmg, w.knock, a.wk, w.range, a.pitch);
 }
 
-function meleeHit(room, att, yaw, spec, wk) {
+function meleeHit(room, att, yaw, spec, wk, fx) {
   const map = S.genMap(room.map);
   const vy = att.kind === 'boss' ? 3.4 : 1.7;
   const hit = new Set();
@@ -1139,7 +1167,7 @@ function meleeHit(room, att, yaw, spec, wk) {
     if (d > 0.9 + (tg.rad || 0) && Math.abs(angDiff(Math.atan2(dx, dz), yaw)) > (spec.arc * Math.PI) / 360) continue;
     if (d > 1.4 && S.lineBlocked(map, att.x, att.z, tg.x, tg.z)) continue;
     hit.add(tg.id);
-    damage(room, att, tg, spec.dmg, dx / (d || 1), dz / (d || 1), spec.knock, wk);
+    damage(room, att, tg, spec.dmg, dx / (d || 1), dz / (d || 1), spec.knock, wk, fx);
   }
   return hit;
 }
@@ -1721,6 +1749,40 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       } });
       return true;
     }
+    case 'firekick': { // Anh Bảy: sút bóng lửa bay thẳng xuyên cả bản đồ (xuyên tường)
+      m.yaw = want; m.busyUntil = t + K.warn + 500; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 600);
+      bcast(room, { t: 'bsk', id: m.id, k: 'firekick', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, w: K.width, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'firekick', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, c: K.c });
+        beamHit(room, m, m.x, m.y, m.z, want, K.len, K.width, dmg, K.knock, wk, fx);
+      } });
+      return true;
+    }
+    case 'siu': { // bật nhảy tới mục tiêu, tiếp đất hô "Siuuu": choáng 5 giây quanh chỗ đáp
+      const pos = { x: tg.x, y: 0, z: tg.z }, d0 = Math.hypot(tg.x - m.x, tg.z - m.z) || 1;
+      pos.x -= ((tg.x - m.x) / d0) * 1.2; pos.z -= ((tg.z - m.z) / d0) * 1.2;
+      S.resolveCircles(map, pos, m.rad); m.charge = null; m.path = null;
+      m.leap = { fx: m.x, fz: m.z, tx: pos.x, tz: pos.z, start: t, end: t + K.warn, K, tg: tg.id };
+      bcast(room, { t: 'bsk', id: m.id, k: 'siu', x: r2(pos.x), z: r2(pos.z), r: K.r, d: K.warn / 1000, c: K.c });
+      return true;
+    }
+    case 'volley': { // bật nhảy vô lê 3 quả bóng vàng
+      m.yaw = want; m.hop = { start: t, end: t + K.warn + 350 }; m.busyUntil = t + K.warn + 450; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 600);
+      bcast(room, { t: 'bsk', id: m.id, k: 'volley', d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        const y = tg.alive ? Math.atan2(tg.x - m.x, tg.z - m.z) : m.yaw; m.yaw = y;
+        bcast(room, { t: 'matk', id: m.id, w: T.melee.w });
+        fireWeapon(room, m, y, { k: 'sp', speed: 30, life: 1.6, grav: 4, r: 0.55, count: K.n, spread: K.spread, aoe: K.aoe, c: K.c, shape: 'goldball', size: 1 }, dmg, K.knock, wk, K.max + 6);
+      } });
+      return true;
+    }
+    case 'rage': { // truy sát: x2 tốc chạy 20 giây, mắt rực đỏ, cú sút gây choáng
+      m.rageUntil = t + K.dur; m.rageK = K; m.busyUntil = t + 600;
+      bcast(room, { t: 'bsk', id: m.id, k: 'rage', d: K.dur / 1000, c: K.c });
+      return true;
+    }
     case 'secretaries': { // gọi thư ký (thay những cô đã gục)
       const have = [...room.mobs.values()].filter((o) => o.alive && o.kind === 'sec' && o.owner === m.id).map((o) => o.slot);
       if (have.length >= K.n) return false;
@@ -1766,10 +1828,20 @@ function bossThink(room, m, dt, t, map) {
     }
     return;
   }
+  if (m.hop) { // Anh Bảy: bật nhảy vô lê tại chỗ
+    const u = (t - m.hop.start) / (m.hop.end - m.hop.start);
+    if (u >= 1) { m.y = 0; m.hop = null; } else m.y = Math.sin(Math.max(0, u) * Math.PI) * 3;
+  }
   if (m.leap) { // Kẻ Hủy Diệt Giấc Mơ: đang nhảy vọt tới mục tiêu
     const d = m.leap, K = d.K, u = Math.min(1, (t - d.start) / (d.end - d.start));
     m.x = d.fx + (d.tx - d.fx) * u; m.z = d.fz + (d.tz - d.fz) * u; m.y = Math.sin(u * Math.PI) * 5; m.sp = 1.2;
     m.yaw = Math.atan2(d.tx - d.fx, d.tz - d.fz);
+    if (u >= 1 && K.k === 'siu') { // tiếp đất: hô Siuuu, choáng mọi kẻ địch quanh chỗ đáp
+      m.y = 0; m.leap = null; m.busyUntil = t + 900; m.nextAtk = Math.max(m.nextAtk, t + 1000);
+      bcast(room, { t: 'bskx', id: m.id, k: 'siu', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
+      areaHit(room, m, m.x, 0.8, m.z, K.r, K.dmg, K.knock, wk, { fx: { eff: { stun: K.stun } }, maxY: 3 });
+      return;
+    }
     if (u >= 1) {
       m.y = 0; m.leap = null; m.busyUntil = t + K.gap + 450; m.nextAtk = Math.max(m.nextAtk, t + K.gap + 600);
       const slash = (n) => { // chém mạnh; hạ gục được ai thì chiêu hồi lại ngay
@@ -1803,10 +1875,10 @@ function bossThink(room, m, dt, t, map) {
   if (t < m.busyUntil) { m.sp = 0; return; }
   if (m.demo) { m.sp = 0; m.hp = m.maxHp; return; } // demo boss: đứng yên chờ người xem bấm chiêu
   // tự tìm mục tiêu gần nhất; đầu trận chỉ đánh kẻ lại gần (hoặc đã đánh nó) để người chơi kịp lấy đồ
-  const hunting = t - room.goAt > BOSS.grace || t - m.lastHitAt < 8000;
+  const hunting = t - room.goAt > BOSS.grace || t - m.lastHitAt < 8000 || m.rageUntil > t; // truy sát: săn khắp bản đồ
   const tg = nearestFoe(room, m, t, hunting ? 400 : BOSS.sight);
   const bd = tg ? Math.hypot(tg.x - m.x, tg.z - m.z) : 1e9;
-  const spd = T.speed * (m.enraged ? 1.3 : 1) * (m.alloutUntil > t ? m.alloutSpd : 1) * (m.spinUntil > t ? m.spinSpd : 1);
+  const spd = T.speed * (m.enraged ? 1.3 : 1) * (m.alloutUntil > t ? m.alloutSpd : 1) * (m.spinUntil > t ? m.spinSpd : 1) * (m.rageUntil > t ? m.rageK.spd : 1);
   if (!tg) { // về chỗ cũ + hồi máu
     const dh = Math.hypot(m.home.x - m.x, m.home.z - m.z);
     if (dh > 1.5) { const [ux, uz] = steer(m, m.home.x, m.home.z, t, map); m.yaw = Math.atan2(ux, uz); moveMob(m, ux, uz, spd, dt, t, 0.7); }
@@ -1828,7 +1900,11 @@ function bossThink(room, m, dt, t, map) {
   if (!wall && bd < ME.range + 0.3 && t >= m.nextAtk && Math.abs(df) < 0.5) {
     m.nextAtk = t + ME.cd * (m.enraged ? 0.7 : 1); m.lastAtkAt = t;
     bcast(room, { t: 'matk', id: m.id, w: ME.w });
-    room.actions.push({ at: t + ME.at, fn: () => { if (m.alive) meleeHit(room, m, m.yaw, ME, wk); } });
+    room.actions.push({ at: t + ME.at, fn: () => {
+      if (!m.alive) return;
+      if (m.rageUntil > now()) { const RK = m.rageK; meleeHit(room, m, m.yaw, { ...ME, dmg: ME.dmg * RK.kickMul, knock: ME.knock * 1.8 }, wk, { eff: { stun: RK.kickStun } }); } // cú sút truy sát: cực mạnh, gây choáng
+      else meleeHit(room, m, m.yaw, ME, wk);
+    } });
   } else if (wall || bd > ME.range * 0.65) { // bị tường chắn thì đi vòng (ra cửa) theo đường tìm được
     const [ux, uz] = steer(m, tg.x, tg.z, t, map);
     if (m.path) m.yaw += clamp(angDiff(Math.atan2(ux, uz), m.yaw), -8 * dt, 8 * dt);
