@@ -1,6 +1,6 @@
 // Mô hình boss Rồng (lửa / băng). Cùng giao diện với Fighter: group, update(), playAttack(), playAnim(), hurt(), die(), ring.
 import * as THREE from 'three';
-import { M, G, put, MAT } from './gfx.js';
+import { M, G, put } from './gfx.js';
 
 const PAL = {
   fire: { body: '#b8281a', belly: '#ffb04a', wing: '#7a1610', mem: '#e2462a', horn: '#2a1a14', eye: '#ffe14d', spike: '#3a1a12', glow: '#ff7a1a' },
@@ -50,7 +50,7 @@ export class Dragon {
     for (const s of [-1, 1]) {
       const wp = new THREE.Group(); wp.position.set(s * 0.6, 0.7, 0.55); body.add(wp);
       const inner = new THREE.Group(); inner.scale.x = s; wp.add(inner); // lật gương cho cánh trái
-      const mem = new THREE.Mesh(wingGeo(), MAT({ color: C.mem, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }));
+      const mem = new THREE.Mesh(wingGeo(), new THREE.MeshToonMaterial({ color: C.mem, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }));
       mem.rotation.x = Math.PI / 2; mem.castShadow = true; inner.add(mem);
       // xương cánh: từ gốc (0,0) tới các đỉnh của màng (mặt phẳng XZ)
       for (const [x, z, r] of [[3.4, 1.4, 0.07], [3.6, -0.6, 0.04], [2.4, -1.4, 0.04], [1.2, -1.6, 0.035]]) {

@@ -22,39 +22,11 @@ function gradient() {
   return grad;
 }
 
-// Chất lượng đồ hoạ: 'high' = chân thực (PBR, bầu trời vật lý, hậu kỳ), 'low' = hoạt hình nhẹ (mặc định trên điện thoại)
-export const GFX = (() => {
-  let q = null; try { q = localStorage.getItem('ab_gfx'); } catch (e) {}
-  if (q !== 'low' && q !== 'high') q = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ? 'low' : 'high';
-  return { q, real: q === 'high' };
-})();
-export function setGfx(q) { try { localStorage.setItem('ab_gfx', q); } catch (e) {} location.reload(); }
-// kim loại nhận theo màu (vàng, thép, sắt) – còn lại là vật liệu nhám như vải, da, gỗ, đá
-const METAL = new Set(['e7b94b', 'd4dde8', '59606b', 'd9a63a', 'ffd700', 'c8a020', 'b07e22', '8a929e', 'c9ced6', 'aab4c6', 'dfe6f2']);
-function pbr(color) {
-  const c = new THREE.Color(color), hsl = {}; c.getHSL(hsl);
-  if (METAL.has(c.getHexString())) return { roughness: 0.3, metalness: 0.85, envMapIntensity: 1 };
-  return { roughness: 0.55 + 0.3 * (1 - hsl.s), metalness: 0, envMapIntensity: 0.6 };
-}
-// vật liệu dùng chung: chế độ chân thực bỏ gradientMap hoạt hình, dùng MeshStandardMaterial
-export function MAT(o = {}) {
-  if (!GFX.real) return new THREE.MeshToonMaterial(o);
-  const p = { ...o }; delete p.gradientMap;
-  return new THREE.MeshStandardMaterial({ ...(p.color ? pbr(p.color) : { roughness: 0.75, metalness: 0 }), ...p });
-}
-
 const matCache = new Map();
 export function toon(color, o = {}) {
   const key = color + '|' + (o.emissive || '') + '|' + (o.opacity || 1) + '|' + (o.side || 0) + '|' + (o.soft ? 1 : 0);
   let m = matCache.get(key);
   if (!m) {
-    if (GFX.real) {
-      m = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(color), ...pbr(color), emissive: o.emissive ? new THREE.Color(o.emissive) : new THREE.Color(0x000000), emissiveIntensity: o.emissive ? 1.4 : 1,
-        transparent: (o.opacity || 1) < 1, opacity: o.opacity || 1, side: o.side || THREE.FrontSide,
-      });
-      m.gradientMap = null; matCache.set(key, m); return m;
-    }
     m = new THREE.MeshToonMaterial({
       color: new THREE.Color(color), gradientMap: o.soft ? softGradient() : gradient(),
       emissive: o.emissive ? new THREE.Color(o.emissive) : new THREE.Color(0x000000),
@@ -67,7 +39,6 @@ export function toon(color, o = {}) {
 
 const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1c1226, side: THREE.BackSide });
 export function outlined(mesh, t = 1.07) {
-  if (GFX.real) return mesh; // chân thực: không viền đen kiểu hoạt hình
   const o = new THREE.Mesh(mesh.geometry, outlineMat);
   o.scale.setScalar(t);
   o.userData.outline = true;
@@ -90,14 +61,13 @@ export function M(g, color, o = {}) {
   return m;
 }
 
-const SEG = GFX.real ? 2 : 1; // đồ hoạ Cao: gấp đôi số mặt cho bề mặt tròn mượt
 export const G = {
   box: (w, h, d) => geo(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)),
-  sph: (r, ws = 14, hs = 10) => geo(`s${r},${ws},${hs}`, () => new THREE.SphereGeometry(r, ws <= 6 ? ws : ws * SEG, ws <= 6 ? hs : hs * SEG)),
-  cyl: (rt, rb, h, seg = 12, open = false) => geo(`c${rt},${rb},${h},${seg},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, seg <= 6 ? seg : seg * SEG, 1, open)),
-  cone: (r, h, seg = 10) => geo(`n${r},${h},${seg}`, () => new THREE.ConeGeometry(r, h, seg <= 6 ? seg : seg * SEG)),
-  cap: (r, l) => geo(`p${r},${l}`, () => new THREE.CapsuleGeometry(r, l, 4 * SEG, 10 * SEG)),
-  tor: (r, t, seg = 16, arc = Math.PI * 2) => geo(`t${r},${t},${seg},${arc}`, () => new THREE.TorusGeometry(r, t, 8 * SEG, seg * SEG, arc)),
+  sph: (r, ws = 14, hs = 10) => geo(`s${r},${ws},${hs}`, () => new THREE.SphereGeometry(r, ws, hs)),
+  cyl: (rt, rb, h, seg = 12, open = false) => geo(`c${rt},${rb},${h},${seg},${open}`, () => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open)),
+  cone: (r, h, seg = 10) => geo(`n${r},${h},${seg}`, () => new THREE.ConeGeometry(r, h, seg)),
+  cap: (r, l) => geo(`p${r},${l}`, () => new THREE.CapsuleGeometry(r, l, 4, 10)),
+  tor: (r, t, seg = 16, arc = Math.PI * 2) => geo(`t${r},${t},${seg},${arc}`, () => new THREE.TorusGeometry(r, t, 8, seg, arc)),
   plane: (w, h) => geo(`l${w},${h}`, () => new THREE.PlaneGeometry(w, h)),
 };
 
