@@ -386,6 +386,22 @@ function handle(p, m) {
       startDemo(room, p);
       break;
     }
+    case 'bdemo': { // xem demo chiêu của boss: phòng riêng ở map của boss, mình bất tử + 2 hình nhân làm mục tiêu
+      const bt = String(m.bt || ''); if (!BOSS_TYPES[bt]) break;
+      if (r) leaveRoom(p);
+      p.profile = S.cleanProfile(m.profile);
+      const id = 'bdemo' + nextPid++, mapId = Object.keys(S.BOSS_BY_MAP).find((k) => S.BOSS_BY_MAP[k] === bt) || 'beach';
+      const room = { id, demo: true, bossDemo: bt, name: 'Demo boss', map: mapId, mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
+        mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000 };
+      rooms.set(id, room);
+      p.room = room; p.team = -1; room.players.set(p.id, p);
+      startBossDemo(room, p);
+      if (Number.isFinite(m.i)) room.actions.push({ at: now() + 1400, fn: () => bossDemoCast(room, m.i | 0) });
+      break;
+    }
+    case 'bdcast': // demo boss: bấm nút chiêu → boss tung chiêu vào hình nhân
+      if (r && r.bossDemo) bossDemoCast(r, m.i | 0);
+      break;
     case 'join': {
       const room = rooms.get(String(m.room));
       if (!room) return send(p, { t: 'err', msg: 'Không tìm thấy phòng.' });
@@ -449,7 +465,7 @@ function handle(p, m) {
     }
     case 'pickup': // phím E: nhặt vũ khí dưới đất hoặc mở rương vũ khí, cái nào gần hơn
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt) {
-        const ch = nearestChest(r, p, 2.4);
+        const ch = nearestChest(r, p, 2.4, isSig(p) ? ['mythic'] : ['chest', 'mythic']);
         let dd = 2.6; for (const d of r.drops.values()) dd = Math.min(dd, Math.hypot(d.x - p.x, d.z - p.z));
         if (ch && ch.d <= dd) openChest(r, p, ch.pk); else pickupDrop(r, p, 2.6);
       }
@@ -543,7 +559,8 @@ function startGame(room) {
   const teamIdx = {};
   let i = 0;
   const list = [];
-  room.pk = map.pickups.map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
+  room.pk = map.pickups.filter((p) => p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
+  room.hpGoal = room.players.size * HPK.per; room.hpAt = room.goAt + HPK.every; refillHp(room, false);
   for (const p of room.players.values()) {
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
     const sig = S.SIG_WEAPON[p.profile.outfit]; // nhân vật cosplay: vào trận đã cầm vũ khí đặc trưng ở ô 1
@@ -589,6 +606,51 @@ function startDemo(room, p) {
     place(b, bx + ox, bz + oz, 0, 3000);
   });
   bcast(room, { t: 'start', map: room.map, mode: room.mode, players: list, countdown: 0, demo: 1, pk: [], mobs: [], veh: [] });
+}
+// Phòng demo boss: boss đứng yên không tự đánh, chỉ ra chiêu khi người xem bấm; hình nhân gần (đánh thường) và xa (chiêu tầm xa)
+function startBossDemo(room, p) {
+  room.state = 'playing'; room.goAt = now() + 300; room.pk = [];
+  const map = S.genMap(room.map), [bx, bz] = map.boss || [0, 0], T = BOSS_TYPES[room.bossDemo], list = [];
+  let dir = 0, best = -1; // hướng thoáng nhất quanh boss
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, l = S.lineLen(map, bx, bz, a, 20); if (l > best) { best = l; dir = a; } }
+  const at = (d, side = 0) => ({ x: bx + Math.sin(dir) * d + Math.cos(dir) * side, z: bz + Math.cos(dir) * d - Math.sin(dir) * side });
+  const place = (q, pos, yaw, mh) => {
+    Object.assign(q, { x: pos.x, y: 0, z: pos.z, yaw, sp: 0, flags: C.F_GROUND, slot: 0, hp: mh, maxHp: mh, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false, dmgMul: 1 });
+    S.resolveCircles(map, q, C.PLAYER_R); q.home = { x: q.x, z: q.z };
+    list.push({ id: q.id, name: q.profile.name, profile: q.profile, bot: q.bot, team: -1, x: r2(q.x), z: r2(q.z), yaw: r2(q.yaw), mh: q.maxHp });
+  };
+  p.profile.weapons = FISTS(); freshState(p);
+  place(p, at(T.rad + 15, 2), dir + Math.PI, maxHpOf(p)); p.godUntil = Infinity;
+  [[T.rad + 2.6, -0.6, '#c8303a'], [T.rad + 9, 1.2, '#2f6ad0']].forEach(([d, side, ac]) => {
+    const b = { id: nextPid++, conn: null, bot: true, dummy: true, room, team: -1, profile: S.cleanProfile({ name: '🎯 Hình nhân', gender: 'm', outfit: 'sailor', hair: 'short', hairColor: '#3a3a44', accent: ac, weapons: FISTS() }),
+      nextAtk: 0, lastAtkAt: 0, ai: { strafe: 1, strafeT: 0, react: 0, blockUntil: 0 } };
+    freshState(b); room.players.set(b.id, b);
+    place(b, at(d, side), dir + Math.PI, 5000);
+  });
+  spawnBoss(room, bx, bz, 1);
+  const B = [...room.mobs.values()].find((o) => o.kind === 'boss');
+  if (B) { B.demo = true; B.godUntil = Infinity; B.yaw = dir; for (const k in B.next) B.next[k] = Infinity; }
+  bcast(room, { t: 'start', map: room.map, mode: room.mode, players: list, countdown: 0, demo: 2, bdemo: room.bossDemo, pk: [], mobs: [...room.mobs.values()].map(mobInfo), veh: [] });
+}
+// i = -1: đánh thường; i >= 0: kỹ năng thứ i của boss
+function bossDemoCast(room, i) {
+  const B = [...room.mobs.values()].find((o) => o.kind === 'boss' && o.alive); if (!B) return;
+  const T = BOSS_TYPES[B.bt], t = now(), map = S.genMap(room.map), wk = 'boss_' + B.bt;
+  if (t < (B.demoNext || 0) || B.charge || B.dive) return;
+  B.demoNext = t + 700; B.busyUntil = 0;
+  const K = i >= 0 ? T.skills[i] : null;
+  const ds = [...room.players.values()].filter((q) => q.dummy && q.alive).map((q) => ({ q, d: Math.hypot(q.x - B.x, q.z - B.z) })).sort((a, b) => a.d - b.d);
+  if (!ds.length) return;
+  let tg = ds[0].q; // đánh thường: hình nhân gần; kỹ năng: hình nhân nằm trong tầm của chiêu (ưu tiên cái xa)
+  if (K) { const ok = ds.filter((o) => (!K.max || o.d <= K.max) && (!K.min || o.d >= K.min)); tg = (ok.length ? ok[ok.length - 1] : ds[ds.length - 1]).q; }
+  const want = Math.atan2(tg.x - B.x, tg.z - B.z); B.yaw = want;
+  if (!K) {
+    const ME = T.melee; B.nextAtk = t + ME.cd; B.lastAtkAt = t;
+    bcast(room, { t: 'matk', id: B.id, w: ME.w });
+    room.actions.push({ at: t + ME.at, fn: () => { if (B.alive) meleeHit(room, B, B.yaw, ME, wk); } });
+    return;
+  }
+  bossSkill(room, B, K, tg, want, t, map, wk);
 }
 function endGame(room, msg) {
   room.state = 'ended'; room.resetAt = now() + 7000;
@@ -675,12 +737,33 @@ function give(room, p, wk, ammo) {
   bcast(room, { t: 'wset', id: p.id, s: sl, w: wk });
   sendAmmo(p, sl);
 }
-function nearestChest(room, p, maxD) {
+// cục máu: số cục = số người trong trận × HPK.per; cứ HPK.every ms lại bổ sung cho đủ, chỗ xuất hiện ngẫu nhiên
+const HPK = { per: 3, every: 20000 };
+function refillHp(room, announce) {
+  const map = S.genMap(room.map);
+  let have = room.pk.filter((k) => k.k === 'hp' && k.on).length;
+  for (let tries = 0; have < room.hpGoal && tries < 600; tries++) {
+    const x = (Math.random() * 2 - 1) * (map.half - 6), z = (Math.random() * 2 - 1) * (map.half - 6);
+    if (map.cols.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 1.3)) continue;
+    if (room.pk.some((k) => k.on && Math.hypot(k.x - x, k.z - z) < 4)) continue;
+    if (map.boss && Math.hypot(map.boss[0] - x, map.boss[1] - z) < 5) continue;
+    const pk = { id: room.pkseq++, k: 'hp', x: r2(x), z: r2(z), on: true, at: Infinity, once: true, dyn: true };
+    room.pk.push(pk); have++;
+    if (announce) bcast(room, { t: 'pkadd', id: pk.id, k: 'hp', x: pk.x, z: pk.z });
+  }
+}
+// rương gần nhất trong tầm; kinds: loại rương được tính (rương vũ khí 'chest', rương kỹ năng 'mythic')
+function nearestChest(room, p, maxD, kinds = ['chest']) {
   let best = null, bd = maxD;
-  for (const pk of room.pk || []) { if (pk.k !== 'chest' || !pk.on) continue; const d = Math.hypot(pk.x - p.x, pk.z - p.z); if (d < bd) { bd = d; best = pk; } }
+  for (const pk of room.pk || []) { if (!kinds.includes(pk.k) || !pk.on) continue; const d = Math.hypot(pk.x - p.x, pk.z - p.z); if (d < bd) { bd = d; best = pk; } }
   return best ? { pk: best, d: bd } : null;
 }
 function openChest(room, p, pk) {
+  if (pk.k === 'mythic') { // rương kỹ năng: bấm F mới nhận
+    pk.on = false; pk.at = pk.once ? Infinity : now() + 90000;
+    bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 2 });
+    giveSkill(room, p); return;
+  }
   if (isSig(p)) return;
   pk.on = false; pk.at = now() + 30000;
   bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 1 });
@@ -1718,6 +1801,7 @@ function bossThink(room, m, dt, t, map) {
     m.charge = null;
   }
   if (t < m.busyUntil) { m.sp = 0; return; }
+  if (m.demo) { m.sp = 0; m.hp = m.maxHp; return; } // demo boss: đứng yên chờ người xem bấm chiêu
   // tự tìm mục tiêu gần nhất; đầu trận chỉ đánh kẻ lại gần (hoặc đã đánh nó) để người chơi kịp lấy đồ
   const hunting = t - room.goAt > BOSS.grace || t - m.lastHitAt < 8000;
   const tg = nearestFoe(room, m, t, hunting ? 400 : BOSS.sight);
@@ -1824,15 +1908,16 @@ function tickRoom(room, dt) {
   }
 
   // cục máu + rương vũ khí + rương chỉ số + rương thần thoại
+  if (room.state === 'playing' && room.hpGoal && t >= room.hpAt) { room.hpAt = t + HPK.every; room.pk = room.pk.filter((k) => !(k.dyn && !k.on)); refillHp(room, true); }
   if (room.state === 'playing' && t >= room.goAt && room.pk) {
     for (const pk of room.pk) {
       if (!pk.on) { if (t >= pk.at) { pk.on = true; bcast(room, { t: 'pk', id: pk.id, on: 1 }); } continue; }
       for (const p of room.players.values()) {
-        if (pk.k === 'chest') break; // rương vũ khí: phải bấm E (xem case 'pickup')
+        if (pk.k === 'chest' || pk.k === 'mythic') break; // rương vũ khí / kỹ năng: phải bấm F (xem case 'pickup')
         if (!p.alive || Math.hypot(p.x - pk.x, p.z - pk.z) > 1.5 + (p.veh ? 0.8 : 0) || p.y > 1.8) continue;
         if (pk.k === 'hp') {
           if (p.hp >= p.maxHp) continue;
-          p.hp = Math.min(p.maxHp, p.hp + 35 * C.DMGX); pk.on = false; pk.at = t + 25000;
+          p.hp = Math.min(p.maxHp, p.hp + 35 * C.DMGX); pk.on = false; pk.at = pk.dyn ? Infinity : t + 25000;
           bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, hp: p.hp, h: 35 * C.DMGX });
         } else if (pk.k === 'mythic') {
           pk.on = false; pk.at = pk.once ? Infinity : t + 90000;
@@ -1953,6 +2038,7 @@ function botThink(room, b, dt, map) {
   if (!goal && !tg) goal = nearest(room.pk.filter((pk) => pk.on && pk.k !== 'hp' && pk.k !== 'ammo'), 200);
   if (unarmed && room.drops.size) pickupDrop(room, b, 1.6);
   if (unarmed) { const ch = nearestChest(room, b, 1.6); if (ch) openChest(room, b, ch.pk); }
+  { const mc = nearestChest(room, b, 1.8, ['mythic']); if (mc) openChest(room, b, mc.pk); } // bot tự mở rương kỹ năng khi tới nơi
   if (!tg && !goal) return;
   if (!ai.chk || t - ai.chk > 1000) { if (ai.cx !== undefined && Math.hypot(b.x - ai.cx, b.z - ai.cz) < 0.6 && (bd > ideal + 1 || goal)) { ai.escUntil = t + 1100; ai.escAng = Math.random() * 6.28; } ai.chk = t; ai.cx = b.x; ai.cz = b.z; }
   ai.strafeT -= dt; if (ai.strafeT <= 0) { ai.strafe = Math.random() < 0.5 ? -1 : 1; ai.strafeT = 1 + Math.random() * 2; }

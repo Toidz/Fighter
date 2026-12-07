@@ -27,7 +27,9 @@ Mở trình duyệt: <http://localhost:3000>
 ## Trong trận
 
 - **Bản đồ lớn** (rộng ~140 m) có **6–10 ngôi nhà** (vào được qua cửa; khi bạn ở trong nhà, tường mờ và mái ẩn đi). Góc trái màn hình có **bản đồ nhỏ**.
-- **Cục máu đỏ ❤️** (khoảng 13 cục/map): đi vào để hồi 35 máu (hồi sinh sau 25 giây; đầy máu thì không nhặt).
+- **Cục máu đỏ ❤️**: số cục = số người trong trận × 3 (kể cả bot), xuất hiện ở chỗ ngẫu nhiên; cứ 20 giây lại bổ sung cho đủ. Đi vào để hồi máu (đầy máu thì không nhặt).
+- **Rương kỹ năng (đỏ)**: đứng gần bấm **F** mới nhận kỹ năng. Nhân vật anime (có vũ khí đặc trưng) không thấy rương vũ khí và hộp đạn.
+- **Xem demo:** ở tab Nhân vật (trên điện thoại nằm cuối tab) có nút xem demo từng chiêu; bảng Thông tin boss có nút demo cho đánh thường và từng chiêu của boss (phòng riêng, bạn bất tử, boss đánh vào hình nhân).
 - **Đạn 🔸**: vũ khí tầm xa mới nhận từ rương có **5 lượt bắn**. Đi vào **hộp đạn cam** (20 hộp/map, hồi sau 20 giây) để nhận ngẫu nhiên 1–5 viên, tối đa 30 viên mỗi vũ khí. Hết đạn thì chỉ đập được bằng báng (sát thương như tay không). Vũ khí rơi xuống đất giữ nguyên số đạn.
 - **Rương vàng 🎁** (30+ rương/map, hồi sau 30 giây): đứng gần và **bấm E** để mở, nhận **1 vũ khí ngẫu nhiên**. Mang tối đa 2 vũ khí: còn ô trống thì vào ô trống; đã đủ 2 thì **vũ khí đang cầm bị thay** và **rơi xuống đất** – đứng gần và bấm **E** để nhặt. Người chết cũng làm rơi vũ khí của mình.
 - **7 súng mới** (chỉ có trong rương): Súng lục 🤠, Tiểu liên 💨, Súng trường 🪖, Súng bắn tỉa 🔭 (hiếm, ống ngắm x6, sát thương 100 = 5 lần súng thường, tầm 300 m), Súng tên lửa 🚀 (hiếm, nổ diện rộng), Súng phóng lựu 💣 (bắn vòng cung, nổ), Súng laser ⚡.
@@ -211,19 +213,18 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | Phím | Tác dụng |
 |---|---|
 | W A S D | Di chuyển |
-| Chuột | Xoay camera / ngắm |
+| Chuột | Xoay camera |
 | Chuột trái (giữ) | Tấn công |
-| Chuột phải (giữ) | **Ngắm** khi cầm vũ khí tầm xa (zoom, bắn chính xác theo tâm, súng bắn tỉa có ống ngắm) |
-| Q (giữ) | Giơ khiên |
+| Chuột phải (giữ) | Giơ khiên (đã bỏ chế độ ngắm) |
 | O | Bật/tắt **góc nhìn thứ nhất** (bắn theo đúng tâm màn hình) |
 | Space | Nhảy (có thể nhảy lên thùng, ghế thấp) |
 | Shift | Lướt nhanh |
 | 1 / 2 / Tab / lăn chuột | Đổi vũ khí |
-| 3 / 4 | Chiêu thứ nhất / thứ hai của nhân vật |
-| E | Mở rương vũ khí / nhặt vũ khí dưới đất / lên – xuống phương tiện |
-| C / V | Dùng kỹ năng thần thoại ô 1 / ô 2 |
-| F | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
-| T | (ẩn) Biến hình – Goku, Vegeta (Saiyan) và Luffy (Gear) |
+| Q / E | Chiêu thứ nhất / thứ hai của nhân vật |
+| F | Mở rương vũ khí / rương kỹ năng (đỏ) / nhặt vũ khí dưới đất / lên – xuống phương tiện |
+| R / T | Dùng kỹ năng thần thoại ô 1 / ô 2 |
+| C | Kỹ năng đặc biệt: biến hình – Goku, Vegeta (Saiyan) và Luffy (Gear) |
+| X | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
 | Esc | Tạm dừng |
 
 **Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.
