@@ -226,7 +226,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Thor E:** bật lên trời giáng búa, sét đánh khắp 15 m quanh chỗ đáp, choáng 1 giây.
 - **Akaza** (nhóm Diệt quỷ, nhân vật mới): Q Không thức (7 luồng quyền áp), E Chung thức Thanh ngân loạn tàn quang, Z La châm (+35% tấn công, +30% tốc chạy 12 giây). Nội tại hồi máu.
 
-- **Sylas** (nhóm Liên Minh Huyền Thoại): Q Quất xích (đập xích 9 m rồi nổ, làm chậm); E lướt 7 m, bấm lại trong 3,5 giây để phóng xích đu tới và làm choáng; R Đồ vương (lao vào đánh, hồi máu theo lượng máu đã mất); T cướp chiêu E của người chơi khác, bấm lại để tung (1 lần). Riêng Sylas dùng Z / V cho 2 kỹ năng rương đỏ.
+- **Sylas** (nhóm Liên Minh Huyền Thoại, xích gông thòng xuống đất): đánh thường bằng nắm đấm; nội tại – mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh kế tiếp xoay người quật xích 4,5 m. Q Quất xích (đập 9 m rồi nổ, làm chậm); E lướt ngắn 3,5 m, bấm lại trong 3,5 giây để phóng xích 22 m đu tới và làm choáng; R Đồ vương (hồi máu theo máu đã mất); T cướp chiêu E của người chơi khác. Riêng Sylas dùng Z / V cho 2 kỹ năng rương đỏ.
 
 ## Điều khiển
 

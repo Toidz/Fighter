@@ -314,7 +314,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
@@ -1008,6 +1008,10 @@ function aimFoe(room, p, yaw, range, playersOnly, accept) {
   }
   return tg;
 }
+function petricite(p, n) {
+  p.pburst = Math.max(0, Math.min(3, (p.pburst || 0) + n));
+  if (p.conn) send(p, { t: 'syp', n: p.pburst });
+}
 function sylasKing(room, p, yaw) {
   const K = p.profile.outfit === 'sylas' && SPECIALS.sylas.w, t = now();
   if (!K || t < (p.wCd || 0) - 300 || silenced(p)) return false;
@@ -1016,6 +1020,7 @@ function sylasKing(room, p, yaw) {
   if (p.veh) dismount(room, p);
   p.wCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.nextAtk = t + K.time + 250;
   bcast(room, { t: 'syw', id: p.id, tg: tg.id, yaw: r2(p.yaw) });
+  petricite(p, 1);
   room.actions.push({ at: t + K.time, fn: () => {
     if (!p.alive || !tg.alive) return;
     const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
@@ -1038,13 +1043,14 @@ function sylasSteal(room, p, yaw) {
     let ok = false;
     try { ok = useSpecial(room, p, yaw, true, undefined, {}); } finally { p.profile.outfit = own; p.castStolen = false; }
     p.rCd = keepCd;
-    if (ok) { p.stolen = null; p.tCd = t + (room.demo ? DEMO_CD : T.cd * 1000); bcast(room, { t: 'syst', id: p.id, from: '' }); }
+    if (ok) { petricite(p, 1); p.stolen = null; p.tCd = t + (room.demo ? DEMO_CD : T.cd * 1000); bcast(room, { t: 'syst', id: p.id, from: '' }); }
     return ok;
   }
   if (t < (p.tCd || 0) - 300) return false;
   const tg = aimFoe(room, p, yaw, T.range, true, (o) => !!stealable(o.profile.outfit));
   if (!tg) return false;
   p.stolen = tg.profile.outfit;
+  petricite(p, 1);
   bcast(room, { t: 'syst', id: p.id, from: p.stolen, tg: tg.id });
   return true;
 }
@@ -1069,6 +1075,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
   const msg = { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
   if (p.castStolen) msg.st = 1;
+  if (id === 'sylas') petricite(p, 1);
   if (K.kind === 'beam' && p.form && SAIYAN.outfits[id]) { // Saiyan: mỗi dạng chưởng to hơn, dài hơn, đổi màu theo hào quang
     const F = S.formsOf(id)[p.form];
     K = { ...K, c: F.aura, w: K.w * (1 + 0.35 * p.form), len: K.len + 5 * p.form, ki: Math.max(K.ki || 0, p.form >= 2 ? 2 : 1) };
@@ -1312,8 +1319,10 @@ function doAttack(room, att, slot, yaw, pitch, mv) {
   att.yaw = yaw;
   att.slot = slot;
   if (!(att.cloakUntil > t)) att.invisUntil = 0; // tấn công làm lộ diện (trừ khi đang ẩn trong bầy quạ)
-  bcast(room, { t: 'atk', id: att.id, w: wk, y: r2(yaw), na: empty, mv }, att);
-  room.actions.push({ at: t + w.dur * w.hit * 1000, pid: att.id, wk, yaw, pitch, mv });
+  let pb = 0;
+  if (wk === 'shackles' && att.pburst > 0) { pb = 1; petricite(att, -1); }
+  bcast(room, { t: 'atk', id: att.id, w: wk, y: r2(yaw), na: empty, mv, pb }, att);
+  room.actions.push({ at: t + w.dur * w.hit * 1000, pid: att.id, wk, yaw, pitch, mv, pb });
 }
 
 function executeAction(room, a) {
@@ -1322,6 +1331,7 @@ function executeAction(room, a) {
   if (!att || !att.alive) return;
   const w = WEAPONS[a.wk];
   if (w.type === 'melee') {
+    if (a.pb) { areaHit(room, att, att.x, att.y + 0.9, att.z, 4.5, w.dmg * 1.7, 11, a.wk, { maxY: att.y + 2.5 }); return; } // quật xích một vòng
     // nhảy đánh: +30% sát thương, hất mạnh · lướt đánh: +20% sát thương, xa hơn · Tam kiếm phái: quét rộng hơn
     let sp = w;
     if (a.mv === 'air') sp = { ...w, dmg: w.dmg * 1.3, knock: w.knock * 1.6 };

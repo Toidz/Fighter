@@ -667,8 +667,15 @@ export const COSTUMES = {
         put(a.el, M(G.cyl(0.098, 0.115, 0.22, 16), IRON, { outline: true }), 0, -0.19, 0);
         for (const y of [-0.09, -0.29]) put(a.el, M(G.tor(0.108, 0.02, 18), '#3a4050'), 0, y, 0, Math.PI / 2);
         for (const z of [0.108, -0.108]) put(a.el, M(G.box(0.022, 0.12, 0.012), GL, { emissive: GL, outline: false }), 0, -0.19, z);
-        for (let i = 0; i < 6; i++) put(a.el, M(G.tor(0.038, 0.012, 10), IRON, { outline: true }), 0.1, -0.3 - i * 0.062, 0, 0, i % 2 ? Math.PI / 2 : 0, 0);
       }
+      // hai dây xích dài thòng lòng từ gông xuống đất, đầu xích có khoá đá
+      k.fighter.chains = [k.R, k.L].map((arm) => {
+        const links = [];
+        for (let i = 0; i < 17; i++) { const l = M(G.tor(0.058, 0.019, 12), i % 2 ? '#8a929e' : IRON, { outline: true, ot: 1.12 }); k.fighter.group.add(l); links.push(l); }
+        const end = M(G.box(0.1, 0.1, 0.1), '#5a6270', { outline: true }); end.add(M(G.sph(0.032, 8, 6), GL, { emissive: GL, outline: false })); end.children[end.children.length - 1].position.z = 0.055;
+        k.fighter.group.add(end); links.push(end);
+        return { arm, links };
+      });
       k.belt('#2a1a10', 0.08, 0.05, 1.15); k.box(k.body, 0.09, 0.07, 0.02, IRON, 0, 0.05, 0.14, 0, 0, 0, true);
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; k.box(k.body, 0.09, 0.2 + (i % 3) * 0.06, 0.02, '#3a2a20', Math.sin(a) * 0.17, -0.1, Math.cos(a) * 0.13, Math.cos(a) * 0.12, a, 0, true); } // vạt rách
       for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.075; k.cone(k.hh, 0.055, 0.34, '#2c1e18', x, -0.1 - (i % 2) * 0.04, -0.2 + Math.abs(x) * 0.25, Math.PI + 0.25, 0, x * 0.7, 6); } // tóc dài sau gáy

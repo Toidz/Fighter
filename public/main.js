@@ -873,8 +873,18 @@ function groundRing(x, y, z, color, radius, life = 0.5) {
   const mesh = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 32), mat); mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, y + 0.06, z);
   addFx(mesh, life, (u) => { mesh.scale.setScalar(0.3 + radius * u); mat.opacity = 0.8 * (1 - u); });
 }
+// nội tại Sylas: vệt xích quét tròn quanh người
+function chainWhirl(p, delay) {
+  later(delay * 0.5, () => {
+    const g = game;
+    for (let i = 0; i < 6; i++) later(i * 0.035, () => crescent(p.x, p.y, p.z, i * 1.05, i % 2 ? '#ffffff' : '#6ad8ff', 4.4, 110, (i % 2 ? 0.18 : -0.18), 0.28, 0.7 + (i % 3) * 0.3));
+    groundRing(p.x, p.y, p.z, '#6ad8ff', 4.5, 0.4); burst(p.x, p.y + 0.9, p.z, '#bfeaff', 26, 9, 0.45, 0.14, 2);
+    if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 40) { sfx.swing(); noise(0.3, 0.2, 2400); if (p === g.me) g.shake = Math.max(g.shake, 0.3); }
+  });
+}
 function attackFx(p, wk, sc = 1, mv) {
   if (!game) return;
+  if (p.fighter && p.fighter.atk && p.fighter.atk.kind === 'chainspin') return; // quật xích: đã có hiệu ứng riêng
   if (p.fighter && p.fighter.look !== undefined) lookAttackFx(p, mv);
   if (wk === 'fist' || (W[wk] && W[wk].glove)) impactFx(p, wk);
   const w = W[wk], x = p.x, y = p.y, z = p.z, yaw = p === game.me ? game.L.yaw : p.yaw;
@@ -1643,6 +1653,7 @@ function gameMsg(m) {
     case 'zsk': onZ(m); break;
     case 'syw': onSylasKing(m); break;
     case 'syh': onSylasHeal(m); break;
+    case 'syp': g.pburst = m.n; updateHud(); break;
     case 'syst': onSylasSteal(m); break;
     case 'chg': { const p = g.players.get(m.id), K = p && (SPS[p.profile.outfit] || {}).r; if (K && K.kind === 'chargeorb') chargeBall(p, K); break; }
     case 'cdr': if (m.s === 0) g.L.spCd = 0; else g.L.rCd = 0; updateHud(); break; // Thor: búa trúng → hồi chiêu ngay
@@ -1684,6 +1695,7 @@ function gameMsg(m) {
       p.yaw = m.y; p.tyaw = m.y;
       let d;
       if (m.na) { p.fighter.playAnim('thrust', W.fist.dur); d = W.fist.dur * W.fist.hit; } // hết đạn: đập bằng báng
+      else if (m.pb) { p.fighter.playAnim('chainspin', 0.55); d = 0.22; chainWhirl(p, d); }
       else d = p.fighter.playAttack(m.w, m.mv);
       later(d, () => attackFx(p, m.w, 1, m.mv)); break;
     }
@@ -1935,6 +1947,7 @@ function tryAttack() {
   if (mv === 'dash') { L.dashT = Math.max(L.dashT, 0.12); L.dvx = Math.sin(yaw) * 13; L.dvz = Math.cos(yaw) * 13; }
   let d;
   if (empty) { me.fighter.playAnim('thrust', w.dur); d = w.dur * w.hit; }
+  else if (wk === 'shackles' && g.pburst > 0) { g.pburst--; me.fighter.playAnim('chainspin', 0.55); d = 0.55 * 0.4; chainWhirl(me, d); }
   else { d = me.fighter.playAttack(wk, mv); if (w.type === 'ranged') { g.ammo[L.slot]--; updateHud(); } }
   const msg = { t: 'atk', s: L.slot, y: +yaw.toFixed(3) };
   if (mv) msg.mv = mv;
@@ -2994,6 +3007,7 @@ function updateHud() {
   updateTeam();
   // trạng thái hiệu ứng
   const bf = [];
+  if (isSylas() && g.pburst > 0) bf.push('⛓️ Quật xích ×' + g.pburst);
   if (L.powT > 0) bf.push('💥 Sức mạnh +100% ' + L.powT.toFixed(1) + 's');
   if (L.buffT > 0) bf.push(((L.buffK || SPS[g.me.profile.outfit] || {}).label || '💪 Biến hình') + ' ' + L.buffT.toFixed(1) + 's');
   if (g.me.form) bf.push('⚡ ' + S.formsOf(g.me.profile.outfit)[g.me.form].name + ' +' + Math.round(g.me.form * SY.per * 100) + '% chỉ số');
