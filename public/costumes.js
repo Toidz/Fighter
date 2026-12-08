@@ -2,6 +2,7 @@
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
 import { M, G, put, headGeo, canvasTex, toon } from './gfx.js';
+import { leafBand } from './heads.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -879,13 +880,11 @@ export const COSTUMES = {
       });
       k.belt('#2a1a10', 0.08, 0.05, 1.15); k.box(k.body, 0.09, 0.07, 0.02, IRON, 0, 0.05, 0.14, 0, 0, 0, true);
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; k.box(k.body, 0.09, 0.2 + (i % 3) * 0.06, 0.02, '#3a2a20', Math.sin(a) * 0.17, -0.1, Math.cos(a) * 0.13, Math.cos(a) * 0.12, a, 0, true); } // vạt rách
-      for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.075; k.cone(k.hh, 0.055, 0.34, '#2c1e18', x, -0.1 - (i % 2) * 0.04, -0.2 + Math.abs(x) * 0.25, Math.PI + 0.25, 0, x * 0.7, 6); } // tóc dài sau gáy
-      k.box(k.hh, 0.15, 0.05, 0.04, '#3a2a20', 0, -0.2, 0.205, 0.3); // râu lún phún
     },
   },
   // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
   akaza: {
-    spec: () => base('#f1d6d0', '#ece8e4', '#f1d6d0', { skin: '#f1d6d0', sleeve: '#f1d6d0', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),
+    spec: () => base('#dbd7e4', '#ece8e4', '#dbd7e4', { skin: '#dbd7e4', sleeve: '#dbd7e4', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),
     dress(k) {
       const INK = '#2a3a8a', VEST = '#9a2a72', tp = k.tp;
       for (const s of [-1, 1]) { k.box(tp, 0.1, 0.5, 0.025, VEST, s * 0.14, 0.36, 0.128, 0, 0, s * 0.05, true); k.box(tp, 0.018, 0.5, 0.028, '#d86aaa', s * 0.092, 0.36, 0.131, 0, 0, s * 0.05); }
@@ -893,7 +892,6 @@ export const COSTUMES = {
       for (let i = 0; i < 3; i++) for (const s of [-1, 1]) k.box(tp, 0.075, 0.017, 0.008, INK, s * 0.045, 0.44 - i * 0.1, 0.137, 0, 0, s * (0.5 - i * 0.25)); // hoa văn ngực
       k.box(tp, 0.017, 0.36, 0.008, INK, 0, 0.3, 0.137);
       for (const a of [k.L, k.R]) { for (const y of [-0.1, -0.2]) put(a.sh, M(G.tor(0.06, 0.012, 16), INK), 0, y, 0, Math.PI / 2); for (const y of [-0.07, -0.15, -0.23]) put(a.el, M(G.tor(0.052, 0.011, 16), INK), 0, y, 0, Math.PI / 2); }
-      for (const s of [-1, 1]) { k.box(k.hh, 0.075, 0.011, 0.008, INK, s * 0.14, -0.05, 0.236, 0, s * 0.55, s * 0.18); k.box(k.hh, 0.065, 0.011, 0.008, INK, s * 0.15, -0.085, 0.226, 0, s * 0.6, s * 0.3); k.box(k.hh, 0.012, 0.1, 0.008, INK, s * 0.045, 0.13, 0.268, -0.35, 0, s * 0.35); }
       k.belt('#b8905a', 0.055, 0.05, 1.13); k.box(k.body, 0.04, 0.3, 0.02, '#b8905a', 0.07, -0.12, 0.17, -0.06, 0, -0.08, true);
       for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.095, 0.08, 0.3, 12), '#ece8e4', { outline: true }), 0, -0.16, 0); put(lg.knee, M(G.tor(0.075, 0.014, 14), '#8a2a3a'), 0, -0.34, 0, Math.PI / 2); }
     },
@@ -1235,7 +1233,7 @@ export const COSTUMES = {
     dress(k) {
       k.tor(k.tp, 0.095, 0.04, '#2a3a6a', 0, 0.62, 0, Math.PI / 2); k.box(k.tp, 0.11, 0.24, 0.022, '#d9a888', 0, 0.52, 0.126, 0, 0, 0);
       k.tor(k.body, k.br * 1.28, 0.045, '#7a4ac0', 0, 0.05, 0, Math.PI / 2).scale.y = 0.72; k.tor(k.body, 0.08, 0.032, '#7a4ac0', 0, 0.06, -0.19);
-      k.skirt('#2a2a4a', 0.18, 0.25, 0.3, -0.14); k.wrist('#2a2a4a', -0.2, 0.16); k.headband('#2a3a6a', true);
+      k.skirt('#2a2a4a', 0.18, 0.25, 0.3, -0.14); k.wrist('#2a2a4a', -0.2, 0.16); 
       k.katana('#7a4ac0', '#d8d8e0', -0.2, 0.02, 0, -0.19, Math.PI / 2 - 0.22);
     },
   },
@@ -1245,8 +1243,7 @@ export const COSTUMES = {
       const cloud = (par, x, y, z, s) => { for (const [dx, dy, r] of [[0, 0, 0.055], [0.055, -0.008, 0.04], [-0.055, -0.008, 0.04]]) { k.sph(par, r * s, WHITE, x + dx * s, y + dy * s, z, false).scale.z = 0.25; k.sph(par, r * s * 0.78, '#c81e28', x + dx * s, y + dy * s, z + Math.sign(z) * 0.014, false).scale.z = 0.25; } };
       cloud(k.tp, 0.07, 0.32, 0.135, 1); cloud(k.tp, -0.05, 0.4, -0.14, 1.2); cloud(k.body, -0.11, -0.3, 0.27, 1.1); cloud(k.body, 0.12, -0.45, -0.3, 1.1);
       k.sleeve('#16141c', 0.105); k.cyl(k.tp, 0.105, 0.15, 0.18, '#16141c', 0, 0.67, -0.02); k.tor(k.tp, 0.105, 0.016, '#c81e28', 0, 0.76, -0.02, Math.PI / 2);
-      k.headband('#2a3a6a', true); k.box(k.hh, 0.2, 0.012, 0.028, DARK, 0, 0.13, 0.283, 0, 0, 0.12);
-      for (const s of [-1, 1]) k.box(k.hh, 0.012, 0.1, 0.012, '#7a4a44', s * 0.075, -0.09, 0.262, 0, 0, s * 0.35);
+      leafBand(k.hh, '#262c4a');
     },
   },
   medic: {
@@ -1278,7 +1275,7 @@ export const COSTUMES = {
       const check = (par, x0, y0, z, nx, ny) => { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if ((i + j) % 2 === 0) k.box(par, 0.07, 0.08, 0.012, BLACK, x0 + i * 0.07, y0 - j * 0.08, z); };
       check(k.tp, -0.165, 0.54, -0.162, 6, 7); check(k.body, -0.165, -0.08, -0.168, 6, 4);
       for (const s of [-1, 1]) check(k.tp, s * 0.095, 0.54, 0.15, 2, 7);
-      k.belt(WHITE, 0.08, 0.05, 1.2); k.box(k.hh, 0.075, 0.05, 0.012, '#a8342a', -0.12, 0.13, 0.236, 0, -0.45, 0.4);
+      k.belt(WHITE, 0.08, 0.05, 1.2);
       for (const s of [-1, 1]) { k.box(k.hh, 0.055, 0.11, 0.012, WHITE, s * 0.3, -0.13, 0.02, 0, s * 1.2, 0, true); k.sph(k.hh, 0.019, '#d8302a', s * 0.31, -0.115, 0.022, false); }
       k.katana(BLACK, '#2a2a34');
     },
@@ -1286,9 +1283,20 @@ export const COSTUMES = {
   boar: {
     spec: (p) => base(p.skin, '#3a4a7a', '#7a5a3a', { sleeve: p.skin, shin: '#8a6a48', noHair: true, noFace: true }),
     dress(k, p) {
-      k.sph(k.hh, 0.315, '#8a7a6e', 0, 0.02, 0).scale.set(1.04, 1.02, 1);
-      k.cyl(k.hh, 0.13, 0.15, 0.16, '#b0968a', 0, -0.07, 0.3, Math.PI / 2); k.cyl(k.hh, 0.125, 0.125, 0.02, '#d8a8a0', 0, -0.07, 0.385, Math.PI / 2);
-      for (const s of [-1, 1]) { k.sph(k.hh, 0.025, '#4a2a2a', s * 0.045, -0.07, 0.398, false); k.cone(k.hh, 0.03, 0.17, '#f4ecd8', s * 0.16, -0.11, 0.31, 0.45, 0, -s * 0.45, 6); k.sph(k.hh, 0.052, WHITE, s * 0.14, 0.09, 0.265); k.sph(k.hh, 0.028, '#2a8aa8', s * 0.14, 0.09, 0.31, false); k.cone(k.hh, 0.11, 0.26, '#6a5a50', s * 0.23, 0.32, -0.02, 0, 0, -s * 0.55, 5); }
+      const FUR = '#a9a093', FUR2 = '#756b60', PINK = '#e8a6ac';
+      k.sph(k.hh, 0.315, FUR, 0, 0.02, 0).scale.set(1.06, 1.02, 1);
+      const tuft = (x, y, z, len, r, col) => { const v = new THREE.Vector3(x, y, z).normalize(), m = k.cone(k.hh, r, len, col, v.x * 0.33, v.y * 0.32 + 0.02, v.z * 0.31, 0, 0, 0, 5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().add(new THREE.Vector3(0, -0.5, 0)).normalize()); };
+      for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; tuft(Math.sin(a), -0.5, Math.cos(a) * 0.9, 0.22, 0.07, i % 2 ? FUR : FUR2); } // bờm cổ
+      for (let i = 0; i < 11; i++) { const a = -0.2 - (i / 10) * 2.74; tuft(Math.cos(a), Math.sin(a) * 0.85, 0.55, 0.16, 0.055, i % 2 ? FUR2 : FUR); } // viền lông quanh má
+      for (const x of [-0.12, 0, 0.12]) tuft(x * 2, 1, 0.35, 0.14, 0.05, FUR2);
+      k.cyl(k.hh, 0.12, 0.15, 0.17, '#d99aa0', 0, -0.075, 0.3, Math.PI / 2).scale.x = 0.9; k.cyl(k.hh, 0.118, 0.118, 0.025, PINK, 0, -0.075, 0.388, Math.PI / 2).scale.x = 0.9;
+      for (const s of [-1, 1]) {
+        k.sph(k.hh, 0.027, '#7a2a3a', s * 0.042, -0.075, 0.402, false).scale.set(0.8, 1.3, 0.5);
+        k.cone(k.hh, 0.032, 0.17, '#f6f0e0', s * 0.165, -0.12, 0.3, 0.35, 0, -s * 0.5, 7);
+        k.sph(k.hh, 0.08, '#2a2420', s * 0.135, 0.09, 0.262, false).scale.z = 0.5; k.sph(k.hh, 0.068, '#6ab8ea', s * 0.135, 0.09, 0.285, false).scale.z = 0.55;
+        k.sph(k.hh, 0.025, '#12344a', s * 0.13, 0.088, 0.32, false).scale.z = 0.4; k.sph(k.hh, 0.012, WHITE, s * 0.13 - 0.018, 0.11, 0.328, false);
+        k.cone(k.hh, 0.115, 0.27, FUR2, s * 0.23, 0.32, -0.02, 0, 0, -s * 0.55, 5); k.cone(k.hh, 0.062, 0.17, PINK, s * 0.222, 0.31, 0.055, 0, 0, -s * 0.55, 5).scale.z = 0.4;
+      }
       for (const s of [-1, 1]) k.sph(k.tp, 0.095, p.skin, s * 0.08, 0.45, 0.06).scale.set(1, 0.65, 0.75);
       for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.cone(k.body, 0.065, 0.2, '#9a8a7a', Math.sin(a) * (k.br + 0.03), -0.08, Math.cos(a) * (k.br + 0.0) * 0.8, Math.PI + Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25, 5); }
       k.wrist('#9a8a7a', -0.23, 0.08); k.katana('#8a8a92', '#b8c0cc', 0.2, 0.02, 1.05); k.katana('#8a8a92', '#b8c0cc', -0.2, 0.02, 1.05, 0.02, 0.1);
@@ -1309,7 +1317,6 @@ export const COSTUMES = {
       for (let i = 0; i < 7; i++) { const x = -0.18 + i * 0.06, h = 0.17 + (i % 2) * 0.1; k.cone(k.body, 0.045, h, '#f0501a', x, -0.43 + h / 2, -0.165, 0.08, 0, 0, 4).scale.z = 0.3; k.cone(k.body, 0.026, h * 0.6, '#ffc02a', x, -0.43 + h * 0.3, -0.19, 0.08, 0, 0, 4).scale.z = 0.3; }
       for (const s of [-1, 1]) k.cone(k.body, 0.05, 0.2, '#f0501a', s * 0.15, -0.33, 0.142, 0, 0, 0, 4).scale.z = 0.25;
       k.belt(WHITE, 0.08, 0.05, 1.2); k.katana(RED, '#8a1a1a');
-      k.spikes('#f5c02a', 12, 0.07, 0.3, 0.16, false); for (const s of [-1, 1]) { k.cone(k.hh, 0.075, 0.45, '#f5c02a', s * 0.27, -0.12, 0.03, Math.PI, 0, s * 0.2, 5); k.cone(k.hh, 0.045, 0.2, '#e8401a', s * 0.3, -0.33, 0.03, Math.PI, 0, s * 0.2, 5); k.cone(k.hh, 0.03, 0.2, '#e8401a', s * 0.1, 0.34, 0.08, 0.2, 0, -s * 0.4, 5); }
     },
   },
   /* ---------- Chú thuật hồi chiến ---------- */

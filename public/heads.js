@@ -1,0 +1,267 @@
+// Tóc, nét mặt và băng trán của các nhân vật cosplay, dựng theo ảnh nguyên tác.
+// Toạ độ tóc: [az, th, r] – az: góc quanh đầu (0 = trước mặt, dương = bên trái nhân vật), th: góc từ đỉnh đầu xuống, r: khoảng cách tới tâm đầu.
+import * as THREE from 'three';
+import { M, put, canvasTex } from './gfx.js';
+
+const R = 0.292;
+const P = ([az, th, r = R]) => new THREE.Vector3(r * Math.sin(th) * Math.sin(az), r * Math.cos(th), r * Math.sin(th) * Math.cos(az));
+
+// một lọn tóc: uốn theo đường cong a → b → c, gốc rộng w, thuôn nhọn ở đuôi. u0..u1: chỉ dựng một đoạn (để tô ngọn khác màu)
+function lock(head, color, a, b, c, w, { th = 0.42, u0 = 0, u1 = 1, grow = 1, ot = 1.07 } = {}) {
+  const curve = new THREE.QuadraticBezierCurve3(P(a), P(b), P(c));
+  const N = 12, K = 6, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const u = u0 + (u1 - u0) * (i / N), q = curve.getPoint(u), tan = curve.getTangent(u);
+    let side = new THREE.Vector3().crossVectors(q, tan);
+    if (side.lengthSq() < 1e-6) side = new THREE.Vector3(1, 0, 0);
+    side.normalize();
+    const nor = new THREE.Vector3().crossVectors(tan, side).normalize();
+    const half = (w / 2) * grow * Math.max(0.02, 1 - Math.pow(u, 2.1));
+    for (let k = 0; k < K; k++) {
+      const an = (k / K) * Math.PI * 2, v = q.clone().addScaledVector(side, Math.cos(an) * half).addScaledVector(nor, Math.sin(an) * half * th);
+      pos.push(v.x, v.y, v.z);
+    }
+    if (i < N) for (let k = 0; k < K; k++) { const x = i * K + k, y = i * K + ((k + 1) % K); idx.push(x, y, x + K, y, y + K, x + K); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+  geo.computeBoundingBox(); const mid = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-mid.x, -mid.y, -mid.z); geo.computeVertexNormals();
+  return put(head, M(geo, color, { outline: true, ot }), mid.x, mid.y, mid.z);
+}
+// lọn 2 màu: thân + ngọn
+function lock2(head, color, tip, a, b, c, w, o = {}, from = 0.55) {
+  lock(head, color, a, b, c, w, o);
+  lock(head, tip, a, b, c, w, { ...o, u0: from, grow: 1.12 });
+}
+// chỏm đầu + gáy
+function skull(head, color, top = 0.95, backTh = 1.85, r = R) {
+  put(head, M(new THREE.SphereGeometry(r, 26, 14, 0, Math.PI * 2, 0, top), color, { outline: true, ot: 1.03 }), 0, 0, 0);
+  put(head, M(new THREE.SphereGeometry(r - 0.003, 26, 16, Math.PI * 0.93, Math.PI * 1.14, 0, backTh), color, { outline: true, ot: 1.03 }), 0, 0, 0);
+}
+const both = (fn) => { fn(1); fn(-1); };
+
+/* ---------------------------------------------------------------- Kiểu tóc */
+const HAIRDO = {
+  // Vegeta: khối lửa dựng cao, chân tóc chữ M
+  prince(head, c, hair) {
+    const k = hair === 'flame2' ? 1.16 : 1;
+    skull(head, c, 0.72, 1.62);
+    const sp = (az, th, len, w, taz = az, tth = th * 0.45) => lock(head, c, [az, th, 0.25], [az, th * 0.72, 0.25 + len * k * 0.55], [taz, tth * 0.6, 0.27 + len * k], w, { th: 0.62 });
+    sp(0, 0.55, 0.52, 0.26, 0, 0.1);
+    both((s) => { sp(s * 0.75, 0.75, 0.42, 0.2, s * 1.0, 0.8); sp(s * 1.45, 0.9, 0.32, 0.17, s * 1.5, 1.15); sp(s * 2.0, 0.75, 0.42, 0.21); sp(s * 2.55, 1.1, 0.33, 0.19, s * 2.7, 1.2); sp(s * 0.35, 0.5, 0.44, 0.19, s * 0.5, 0.35); });
+    sp(Math.PI, 0.6, 0.5, 0.27); sp(Math.PI, 1.2, 0.34, 0.2, Math.PI, 1.3);
+    lock(head, c, [0, 0.62, 0.3], [0, 0.98, 0.305], [0, 1.17, 0.285], 0.13, { th: 0.3 }); // chỏm nhọn giữa trán
+    both((s) => { lock(head, c, [s * 0.62, 0.7, 0.295], [s * 0.7, 0.9, 0.298], [s * 0.78, 1.0, 0.292], 0.12, { th: 0.3 }); lock(head, c, [s * 1.3, 1.0, 0.29], [s * 1.22, 1.35, 0.3], [s * 1.15, 1.68, 0.292], 0.08, { th: 0.3 }); });
+  },
+  // Tanjiro: tóc đỏ sẫm chân đen, vuốt ngược xù, hở trán
+  waterblade(head, c) {
+    const dark = '#2a0f16';
+    skull(head, dark, 0.85, 1.9);
+    for (const [az, th, taz, tth, tr, w] of [
+      [0, 0.75, 0.3, 0.3, 0.45, 0.17], [0.45, 0.8, 0.95, 0.5, 0.45, 0.17], [-0.45, 0.8, -0.8, 0.35, 0.46, 0.18], [0.9, 0.9, 1.55, 0.8, 0.43, 0.16], [-0.9, 0.9, -1.5, 0.75, 0.44, 0.16],
+      [1.35, 1.05, 2.0, 1.15, 0.42, 0.15], [-1.35, 1.05, -2.0, 1.15, 0.42, 0.15], [0, 0.35, 1.2, 0.2, 0.46, 0.18], [2.1, 0.8, 2.5, 0.95, 0.43, 0.2], [-2.1, 0.8, -2.5, 0.95, 0.43, 0.2], [3.14, 0.5, 3.14, 0.85, 0.44, 0.24], [2.6, 1.4, 2.8, 1.75, 0.38, 0.15], [-2.6, 1.4, -2.8, 1.75, 0.38, 0.15]]) {
+      lock2(head, dark, c, [az, th, 0.27], [(az + taz) / 2, th - 0.25, tr - 0.05], [taz, tth, tr], w, {}, 0.3);
+    }
+    both((s) => { lock2(head, dark, c, [s * 0.85, 0.75, 0.29], [s * 1.12, 1.15, 0.325], [s * 1.0, 1.55, 0.32], 0.1, {}, 0.35); lock(head, dark, [s * 1.35, 1.1, 0.28], [s * 1.55, 1.7, 0.31], [s * 1.3, 2.05, 0.3], 0.09); });
+    lock2(head, dark, c, [-0.2, 0.55, 0.3], [-0.55, 0.9, 0.33], [-0.5, 1.2, 0.31], 0.11, {}, 0.3);
+  },
+  // Zenitsu: tóc vàng ngọn cam, mái răng cưa phủ trán, hai bên xoè nhọn
+  thunder(head, c) {
+    const tip = '#f06a14';
+    skull(head, c, 1.0, 1.85, 0.298);
+    for (const [az, end, w] of [[0, 1.4, 0.13], [0.26, 1.26, 0.13], [-0.26, 1.24, 0.13], [0.52, 1.38, 0.13], [-0.52, 1.37, 0.13], [0.8, 1.52, 0.13], [-0.8, 1.52, 0.13]]) lock2(head, c, tip, [az * 0.35, 0.3, 0.3], [az * 0.9, 0.85, 0.34], [az, end, 0.302], w);
+    both((s) => {
+      for (const [az, end, r, w] of [[1.1, 1.8, 0.35, 0.17], [1.5, 1.95, 0.37, 0.19], [2.0, 2.0, 0.36, 0.2], [2.55, 2.05, 0.35, 0.2]]) lock2(head, c, tip, [s * az * 0.9, 0.55, 0.28], [s * az, 1.25, 0.35], [s * az * 1.04, end, r], w);
+    });
+    lock2(head, c, tip, [Math.PI, 0.7, 0.29], [Math.PI, 1.4, 0.36], [Math.PI, 2.05, 0.34], 0.2);
+  },
+  // Rengoku: bờm lửa vàng ngọn đỏ, hai lọn mái dài trước tai
+  flamepillar(head, c) {
+    const tip = '#e0321a';
+    skull(head, c, 0.9, 1.9);
+    both((s) => {
+      const m = (a, b, d, w, from = 0.6) => lock2(head, c, tip, [s * a[0], a[1], a[2]], [s * b[0], b[1], b[2]], [s * d[0], d[1], d[2]], w, {}, from);
+      m([0.12, 0.6, 0.29], [0.35, 0.15, 0.46], [0.85, 0.5, 0.5], 0.14); // hai sừng tóc đỏ trên trán
+      m([0.5, 0.65, 0.29], [0.95, 0.55, 0.43], [1.3, 0.9, 0.46], 0.17);
+      m([0.9, 0.8, 0.29], [1.3, 0.95, 0.45], [1.65, 1.35, 0.5], 0.19);
+      m([1.2, 1.0, 0.28], [1.6, 1.5, 0.45], [1.75, 2.0, 0.52], 0.2);
+      m([1.7, 1.2, 0.28], [2.0, 1.8, 0.42], [2.0, 2.35, 0.55], 0.22);
+      m([2.2, 0.5, 0.29], [2.5, 1.2, 0.44], [2.5, 2.2, 0.56], 0.25);
+      m([0.7, 0.75, 0.3], [1.08, 1.35, 0.35], [0.88, 2.05, 0.4], 0.12, 0.5); // lọn mái dài hai bên mặt
+      lock(head, c, [s * 0.1, 0.5, 0.3], [s * 0.6, 0.7, 0.34], [s * 0.85, 1.15, 0.31], 0.14); // mái rẽ ngôi
+      lock(head, c, [s * 0.3, 0.3, 0.29], [s * 0.4, 0.05, 0.42], [s * 2.2, 0.55, 0.46], 0.2);
+    });
+    lock2(head, c, tip, [Math.PI, 0.4, 0.29], [Math.PI, 1.3, 0.47], [Math.PI, 2.3, 0.57], 0.28);
+  },
+  // Akaza: tóc ngắn hồng sẫm, dựng lởm chởm
+  akaza(head, c) {
+    skull(head, c, 0.95, 1.75);
+    for (let i = 0; i < 9; i++) { const az = -1.2 + i * 0.3; lock(head, c, [az * 0.6, 0.55, 0.28], [az, 0.75, 0.36], [az * 1.15, 1.05 + (i % 2) * 0.1, 0.33], 0.11); }
+    for (let i = 0; i < 12; i++) { const az = (i / 12) * 6.28; lock(head, c, [az, 0.65, 0.27], [az + 0.2, 0.4, 0.37], [az + 0.45, 0.45 + (i % 3) * 0.12, 0.41], 0.12); }
+    for (let i = 0; i < 6; i++) { const az = (i / 6) * 6.28 + 0.5; lock(head, c, [az, 0.2, 0.28], [az + 0.3, 0.1, 0.37], [az + 0.8, 0.3, 0.41], 0.11); }
+    both((s) => { for (const [az, th] of [[1.6, 1.0], [2.2, 1.2], [2.8, 1.35]]) lock(head, c, [s * az, th - 0.3, 0.28], [s * az, th, 0.34], [s * (az + 0.2), th + 0.25, 0.34], 0.12); });
+  },
+  // Sylas: tóc nâu đen dài vuốt ngược, buông xuống vai
+  sylas(head, c) {
+    skull(head, c, 0.82, 1.9);
+    for (const az of [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75]) lock(head, c, [az, 0.82, 0.28], [az * 1.4, 0.2, 0.35], [Math.PI - az * 0.9, 0.75, 0.33], 0.15);
+    both((s) => {
+      lock(head, c, [s * 0.95, 0.8, 0.29], [s * 1.35, 0.9, 0.36], [s * 1.7, 2.0, 0.38], 0.17);
+      lock(head, c, [s * 1.5, 0.7, 0.29], [s * 2.0, 1.2, 0.37], [s * 1.9, 2.4, 0.42], 0.2);
+      lock(head, c, [s * 2.2, 0.7, 0.29], [s * 2.6, 1.4, 0.37], [s * 2.35, 2.55, 0.46], 0.22);
+      lock(head, c, [s * 0.35, 0.65, 0.3], [s * 1.0, 0.75, 0.36], [s * 1.12, 1.8, 0.34], 0.055); // vài sợi xoà trước mặt
+    });
+    lock(head, c, [Math.PI, 0.8, 0.29], [Math.PI, 1.6, 0.4], [Math.PI, 2.5, 0.46], 0.28);
+  },
+  // Toji: tóc đen thẳng, mái dài nhọn rủ sát mắt, gáy ngắn
+  toji(head, c) {
+    skull(head, c, 0.98, 1.85, 0.298);
+    for (const [az, end, w, bend] of [[0.02, 1.52, 0.085, 0.06], [0.22, 1.34, 0.12, 0.1], [-0.2, 1.36, 0.12, -0.08], [0.46, 1.42, 0.12, 0.12], [-0.45, 1.44, 0.12, -0.12], [0.72, 1.55, 0.12, 0.1], [-0.72, 1.55, 0.12, -0.1]]) lock(head, c, [az * 0.3, 0.3, 0.3], [az * 0.8, 0.85, 0.34], [az + bend, end, 0.3], w);
+    both((s) => {
+      for (const [az, end, w] of [[0.95, 1.8, 0.15], [1.3, 1.75, 0.18], [1.9, 1.85, 0.2], [2.5, 2.0, 0.2]]) lock(head, c, [s * az * 0.8, 0.45, 0.29], [s * az, 1.15, 0.345], [s * az * 1.03, end, 0.31], w);
+      lock(head, c, [s * 0.6, 0.35, 0.29], [s * 1.4, 0.4, 0.37], [s * 1.9, 0.95, 0.37], 0.14);
+    });
+    lock(head, c, [Math.PI, 0.6, 0.29], [Math.PI, 1.4, 0.35], [Math.PI, 2.1, 0.31], 0.22);
+  },
+  // Gojo: tóc trắng bồng xù, mái dài rối phủ tới mắt
+  satoru(head, c) {
+    skull(head, c, 0.95, 1.85, 0.3);
+    for (const [az, end, w, bend] of [[0.05, 1.5, 0.09, -0.16], [0.24, 1.3, 0.13, 0.2], [-0.22, 1.33, 0.13, -0.18], [0.5, 1.45, 0.13, 0.22], [-0.52, 1.4, 0.13, -0.2], [0.8, 1.6, 0.13, 0.15], [-0.8, 1.62, 0.13, -0.15]]) lock(head, c, [-az * 0.25, 0.35, 0.31], [az * 0.9, 0.75, 0.385], [az + bend, end, 0.31], w);
+    for (let i = 0; i < 11; i++) { const az = (i / 11) * 6.28 + 0.15; lock(head, c, [az, 0.75, 0.28], [az + 0.15, 0.45, 0.44], [az + 0.5, 0.65 + (i % 3) * 0.18, 0.49], 0.18); }
+    for (let i = 0; i < 7; i++) { const az = (i / 7) * 6.28; lock(head, c, [az, 0.35, 0.29], [az + 0.35, 0.12, 0.44], [az + 1.0, 0.35, 0.47], 0.17); }
+    both((s) => { for (const [az, end] of [[1.15, 1.7], [1.7, 1.75], [2.3, 1.9], [2.9, 1.95]]) lock(head, c, [s * az * 0.9, 0.7, 0.29], [s * az, 1.2, 0.39], [s * (az + 0.18), end, 0.36], 0.16); });
+  },
+  // Naruto: tóc vàng dựng nhiều gai, hai chùm trước tai
+  foxninja(head, c) {
+    skull(head, c, 0.9, 1.8);
+    const sp = (az, th, taz, tth, tr, w) => lock(head, c, [az, th, 0.27], [(az + taz) / 2, (th + tth) / 2 - 0.08, (0.27 + tr) / 2 + 0.04], [taz, tth, tr], w, { th: 0.55 });
+    sp(0, 0.5, 0.1, 0.12, 0.54, 0.2);
+    both((s) => {
+      sp(s * 0.5, 0.65, s * 0.8, 0.42, 0.52, 0.19); sp(s * 1.1, 0.8, s * 1.45, 0.65, 0.53, 0.19); sp(s * 1.6, 1.05, s * 1.8, 1.15, 0.5, 0.17); sp(s * 2.2, 0.75, s * 2.35, 0.55, 0.5, 0.2); sp(s * 2.7, 1.25, s * 2.8, 1.45, 0.44, 0.17);
+      lock(head, c, [s * 1.25, 1.1, 0.29], [s * 1.25, 1.55, 0.33], [s * 1.05, 1.95, 0.31], 0.11); // tóc mai
+      lock(head, c, [s * 0.18, 0.55, 0.3], [s * 0.45, 0.8, 0.345], [s * 0.72, 1.08, 0.31], 0.11);
+    });
+    sp(Math.PI, 0.55, Math.PI, 0.5, 0.52, 0.22);
+    lock(head, c, [0, 0.55, 0.3], [0.1, 0.8, 0.345], [0.04, 1.02, 0.315], 0.1);
+  },
+  // Itachi: tóc đen dài rẽ ngôi giữa, hai mái dài ôm mặt tới cằm, buộc thấp sau lưng
+  crowcloak(head, c) {
+    skull(head, c, 0.9, 2.0, 0.296);
+    both((s) => {
+      lock(head, c, [s * 0.05, 0.4, 0.3], [s * 0.75, 0.75, 0.37], [s * 0.86, 2.25, 0.35], 0.15);
+      lock(head, c, [s * 0.5, 0.45, 0.29], [s * 1.2, 0.85, 0.36], [s * 1.18, 2.15, 0.35], 0.2);
+      lock(head, c, [s * 1.4, 0.7, 0.29], [s * 1.75, 1.35, 0.34], [s * 1.7, 2.1, 0.31], 0.2);
+      lock(head, c, [s * 2.3, 0.7, 0.29], [s * 2.5, 1.5, 0.35], [s * 2.8, 2.15, 0.31], 0.2);
+    });
+    lock(head, c, [Math.PI, 1.6, 0.29], [Math.PI, 2.35, 0.44], [Math.PI, 2.6, 0.72], 0.17, { th: 0.7 });
+  },
+  // Sasuke: tóc đen xanh, đuôi gai dựng sau gáy, hai mái dài ôm mặt
+  avenger(head, c) {
+    skull(head, c, 0.95, 1.85, 0.297);
+    both((s) => {
+      lock(head, c, [s * 0.05, 0.35, 0.3], [s * 0.72, 0.7, 0.375], [s * 0.88, 2.0, 0.34], 0.15); // mái dài
+      lock(head, c, [s * 0.4, 0.45, 0.29], [s * 1.2, 0.9, 0.37], [s * 1.15, 1.95, 0.34], 0.17);
+      lock(head, c, [s * 1.6, 0.9, 0.29], [s * 2.0, 1.4, 0.37], [s * 1.9, 1.95, 0.37], 0.18);
+    });
+    for (const [az, end] of [[0.02, 1.5], [0.26, 1.3], [-0.24, 1.32]]) lock(head, c, [az * 0.3, 0.35, 0.3], [az * 0.8, 0.85, 0.345], [az, end, 0.3], 0.1);
+    for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
+  },
+};
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+
+// dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
+export function customHair(p, head) {
+  const fn = HAIRDO[p.outfit];
+  if (!fn || !HAIR_OF[p.outfit].includes(p.hair)) return false;
+  fn(head, p.hairColor, p.hair);
+  return true;
+}
+
+/* ---------------------------------------------------------------- Băng trán Làng Lá */
+let plateTex = null;
+function leafPlate(slashed) {
+  return canvasTex(256, 128, (g) => {
+    g.fillStyle = '#b9bfcc'; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(0, 0, 256, 22);
+    g.strokeStyle = '#3a3f4c'; g.lineWidth = 7; g.strokeRect(4, 4, 248, 120);
+    g.fillStyle = '#4a5060'; for (const x of [22, 234]) for (const y of [40, 90]) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }
+    g.strokeStyle = '#22252e'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); // xoáy lá
+    for (let i = 0; i <= 60; i++) { const a = (i / 60) * Math.PI * 3.4, r = 6 + i * 0.55, x = 134 + Math.cos(a) * r, y = 66 + Math.sin(a) * r; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke(); g.beginPath(); g.moveTo(100, 74); g.lineTo(76, 100); g.lineTo(122, 98); g.stroke();
+    if (slashed) { g.lineWidth = 7; g.beginPath(); g.moveTo(52, 70); g.lineTo(212, 58); g.stroke(); }
+  });
+}
+export function leafBand(hh, cloth, slashed = false) {
+  const band = (r, h, mat, phi, len) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.004, h, 32, 1, true, phi, len), mat); m.position.y = 0.135; hh.add(m); return m; };
+  const c = M(new THREE.CylinderGeometry(0.306, 0.312, 0.085, 32, 1, true), cloth, { side: THREE.DoubleSide, outline: false }); c.position.y = 0.135; hh.add(c);
+  if (!slashed) plateTex = plateTex || leafPlate(false);
+  band(0.316, 0.098, new THREE.MeshBasicMaterial({ map: slashed ? leafPlate(true) : plateTex }), -0.42, 0.84);
+}
+
+/* ---------------------------------------------------------------- Nét mặt riêng (vẽ chồng lên mặt chung, khung 256x256) */
+const path = (g, pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); };
+const line = (g, c, w, ...pts) => { g.strokeStyle = c; g.lineWidth = w; path(g, pts); g.stroke(); };
+const blob = (g, c, ...pts) => { g.fillStyle = c; path(g, pts); g.closePath(); g.fill(); };
+const mirror = (fn) => { for (const s of [-1, 1]) fn((d) => 128 + s * d, s); };
+
+export const FACE_PAINT = {
+  // Rengoku: lông mày đen rất rậm, đuôi chẻ đôi vểnh lên
+  flamepillar(g) {
+    mirror((X) => {
+      blob(g, '#17100c', [X(14), 112], [X(40), 82, X(100), 62], [X(86), 82], [X(108), 80], [X(62), 96, X(26), 124]);
+      line(g, '#e8501a', 3, [X(92), 68], [X(102), 64]);
+    });
+  },
+  // Gojo: Lục Nhãn phát sáng – một bên xanh, một bên hồng như trong ảnh
+  satoru(g) {
+    mirror((X, s) => {
+      const x = X(51), c = s > 0 ? '#ff48c8' : '#18c8ff';
+      const gl = g.createRadialGradient(x, 134, 4, x, 134, 34); gl.addColorStop(0, c + 'cc'); gl.addColorStop(1, c + '00'); g.fillStyle = gl; g.fillRect(x - 36, 98, 72, 72);
+      g.fillStyle = c; g.beginPath(); g.arc(x, 135, 13, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, 135, 5.5, 0, 7); g.fill();
+      g.fillStyle = '#0a1a3a'; g.beginPath(); g.arc(x, 135, 2.6, 0, 7); g.fill();
+      line(g, '#2a2c44', 5, [X(22), 132], [X(46), 112, X(84), 122]);
+      line(g, '#2a2c44', 2.5, [X(32), 150], [X(54), 156, X(76), 144]);
+    });
+  },
+  // Tanjiro: vết sẹo loang trên trán trái
+  waterblade(g) {
+    blob(g, '#b8303c', [150, 34], [172, 44], [186, 30], [188, 52], [206, 56], [192, 68], [204, 86], [184, 84], [178, 98], [168, 80], [150, 88], [156, 70], [140, 62], [156, 54]);
+    line(g, 'rgba(255,170,160,0.6)', 2, [162, 56], [180, 66], [188, 78]);
+  },
+  // Zenitsu: bóng tối ngang mắt, lông mày chữ bát ngắn
+  thunder(g) { mirror((X) => { blob(g, '#c8781a', [X(18), 100], [X(34), 88], [X(46), 104]); line(g, 'rgba(150,60,30,0.35)', 3, [X(24), 162], [X(70), 158]); }); },
+  // Akaza: các dải xanh đậm trên mặt, mi mắt hồng
+  akaza(g) {
+    const INK = '#22346e';
+    mirror((X) => {
+      line(g, INK, 9, [X(10), 6], [X(20), 50, X(30), 96]);
+      line(g, INK, 8, [X(30), 4], [X(56), 44, X(72), 92]);
+      line(g, INK, 8, [X(52), 4], [X(100), 40, X(112), 110]);
+      line(g, INK, 8, [X(22), 164], [X(66), 190, X(104), 158]);
+      line(g, INK, 8, [X(28), 186], [X(66), 216, X(108), 186]);
+      line(g, INK, 6, [X(96), 130], [X(108), 134, X(126), 128]);
+      line(g, '#e0608c', 4, [X(24), 126], [X(52), 112, X(86), 114]);
+    });
+    line(g, INK, 6, [128, 100], [128, 160]);
+    blob(g, INK, [118, 234], [138, 234], [128, 248]);
+  },
+  // Sylas: râu quai nón lún phún, ria và chòm cằm, nếp cau mày
+  sylas(g) {
+    blob(g, 'rgba(46,30,22,0.4)', [30, 150], [48, 205, 90, 190], [128, 182, 166, 190], [208, 205, 226, 150], [224, 256, 128, 256], [32, 256, 30, 150]);
+    blob(g, 'rgba(36,22,16,0.8)', [96, 204], [128, 188, 160, 204], [150, 197, 128, 199], [106, 197, 96, 204]);
+    blob(g, 'rgba(36,22,16,0.85)', [112, 226], [128, 222, 144, 226], [138, 250, 128, 250], [118, 250, 112, 226]);
+    line(g, 'rgba(110,60,45,0.7)', 3, [120, 104], [123, 122]); line(g, 'rgba(110,60,45,0.7)', 3, [136, 104], [133, 122]);
+    line(g, '#9a5a50', 3, [168, 90], [188, 150]);
+  },
+  // Toji: cười nhe răng
+  toji(g) {
+    blob(g, '#4a1a1c', [100, 200], [128, 212, 158, 194], [150, 222, 126, 224], [108, 220, 100, 200]);
+    blob(g, '#ffffff', [103, 202], [128, 213, 155, 197], [144, 213, 126, 215], [112, 213, 103, 202]);
+    line(g, '#8a8480', 1.2, [106, 208], [128, 214, 150, 205]);
+    line(g, '#b87a6a', 3.2, [140, 188], [146, 206, 143, 228]);
+  },
+  // Itachi: hai rãnh dài chạy từ khoé mắt xuống má
+  crowcloak(g) { mirror((X) => line(g, 'rgba(100,60,62,0.85)', 3.2, [X(22), 146], [X(34), 172, X(56), 192])); },
+  // Naruto: ba vạch râu cáo mỗi bên
+  foxninja(g) { mirror((X) => { for (const [y, d] of [[158, -8], [175, 0], [192, 8]]) line(g, '#7a4a32', 3, [X(52), y], [X(104), y + d]); }); },
+};

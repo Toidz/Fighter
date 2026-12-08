@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
+import { customHair, FACE_PAINT, leafBand } from './heads.js';
 
 const S = window.SHARED;
 const col = (c) => new THREE.Color(c);
@@ -27,23 +28,25 @@ const FACE_STYLE = {
   monk: { eye: 'round', mouth: 'smile' },
   namek: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
   catgod: { eye: 'narrow', brow: 'flat', mouth: 'smirk' },
-  foxninja: { eye: 'round', brow: 'thick', mouth: 'grin' },
-  avenger: { eye: 'sharp', brow: 'flat', mouth: 'frown' },
+  foxninja: { eye: 'round', brow: 'thick', mouth: 'smirk' },
+  avenger: { eye: 'sharp', brow: 'angry', mouth: 'frown', eyeColor: '#22202c' },
   crowcloak: { eye: 'narrow', brow: 'flat', mouth: 'neutral', pupil: 'sharingan' },
   copyninja: { eye: 'narrow', brow: 'flat', mouth: 'neutral', marks: ['kakashi'] },
   medic: { eye: 'round', mouth: 'smile' },
-  waterblade: { eye: 'round', brow: 'flat', mouth: 'smile' },
-  thunder: { eye: 'round', brow: 'thick', mouth: 'frown' },
-  flamepillar: { eye: 'wide', brow: 'forked', mouth: 'grin', pupil: 'dot' },
+  waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.25 },
+  thunder: { eye: 'round', brow: 'none', mouth: 'frown', iris: 1.25, eyeColor: '#f0a01a' },
+  flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
   demongirl: { eye: 'round', mouth: 'neutral' },
-  toji: { eye: 'sharp', brow: 'flat', mouth: 'smirk', marks: ['lipscar'], iris: 0.9 },
+  toji: { eye: 'sharp', brow: 'flat', mouth: 'none', iris: 0.9 },
   kaiju8: { eye: 'round', brow: 'thick', mouth: 'grin', marks: ['bags'] },
-  satoru: { eye: 'wide', brow: 'base', mouth: 'maniac', pupil: 'sixeyes', marks: ['lashes'], iris: 1.12 },
+  satoru: { eye: 'sharp', brow: 'base', mouth: 'neutral', pupil: 'sixeyes', marks: ['lashes'], iris: 1.2, leftEye: '#ff6ad0' },
+  akaza: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#c8507a' },
+  sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
 // mặt Goku theo nét nguyên tác: mắt trắng to, đồng tử đen nhỏ, lông mày đậm gấp khúc, mũi nhọn, cười mỉm
-function gokuFace(g, p) {
+function gokuFace(g, p, stern) {
   const INK = '#171018', brow = darker(p.hairColor, 0.6);
   const poly = (pts, fill) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.closePath(); g.fillStyle = fill; g.fill(); };
   const stroke = (c, w, a, ...rest) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...a); for (const q of rest) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
@@ -62,8 +65,8 @@ function gokuFace(g, p) {
     if (p.brows !== 0) poly([[X(12), 109], [X(24), 91], [X(86), 84], [X(90), 94], [X(31), 102], [X(23), 113]], brow);
   }
   stroke('rgba(120,60,40,0.8)', 3, [132, 150], [141, 177], [127, 180]); // mũi nhọn
-  stroke(INK, 3.6, [103, 202], [126, 216, 158, 197]);                    // miệng cười mỉm
-  stroke(INK, 2.4, [154, 192], [160, 197, 162, 202]);
+  if (stern) stroke(INK, 3.6, [104, 212], [128, 200, 154, 212]); // Vegeta: mím môi khinh khỉnh
+  else { stroke(INK, 3.6, [103, 202], [126, 216, 158, 197]); stroke(INK, 2.4, [154, 192], [160, 197, 162, 202]); } // miệng cười mỉm
   stroke('rgba(140,70,50,0.55)', 2.4, [118, 223], [128, 226, 139, 222]);
 }
 // tóc Goku: các gai nhọn lớn uốn cong. [hướng mọc x,y,z, dài, bán kính, độ cong, trục cong]
@@ -110,6 +113,7 @@ function faceTexture(p) {
     g.clearRect(0, 0, 256, 256);
     g.lineCap = 'round'; g.lineJoin = 'round';
     if (p.outfit === 'orangegi') return gokuFace(g, p);
+    if (p.outfit === 'prince') return gokuFace(g, p, true);
     const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const stroke = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
     for (const sx of [-1, 1]) soft(128 + sx * 66, 172, 24, '255,105,125', f ? 0.34 : st.mouth === 'grin' ? 0.2 : 0.13); // má hồng
@@ -132,7 +136,8 @@ function faceTexture(p) {
       } else {
         const almond = () => { g.beginPath(); g.moveTo(X(-hw), cy + 5); g.bezierCurveTo(X(-hw * 0.7), cy - up, X(hw * 0.45), cy - up * 1.12, X(hw + 3), cy - tilt); g.bezierCurveTo(X(hw * 0.75), cy + dn * 0.9, X(-hw * 0.5), cy + dn * 1.12, X(-hw), cy + 5); g.closePath(); };
         const shar = st.pupil === 'sharingan' || (leftSide && marks.includes('kakashi'));
-        const iris = shar ? '#d0101a' : p.eye;
+        const eyeC = leftSide && st.leftEye ? st.leftEye : st.eyeColor && (p.brows !== 0) ? st.eyeColor : p.eye;
+        const iris = shar ? '#d0101a' : eyeC;
         g.save(); almond(); g.fillStyle = '#fbf7f6'; g.fill(); g.clip();
         const gr = g.createLinearGradient(0, cy - ir, 0, cy + ir);
         gr.addColorStop(0, '#140f1c'); gr.addColorStop(0.45, iris); gr.addColorStop(1, shar ? '#ff6a5a' : '#f4ecff');
@@ -143,7 +148,7 @@ function faceTexture(p) {
           g.fillStyle = '#10080a'; g.beginPath(); g.arc(cx, cy, ir * 0.22, 0, 7); g.fill();
           for (let i = 0; i < 3; i++) { const a = i * 2.094 - 1.57, tx = cx + Math.cos(a) * ir * 0.58, ty = cy + Math.sin(a) * ir * 0.66; g.beginPath(); g.arc(tx, ty, ir * 0.15, 0, 7); g.fill(); stroke('#10080a', 2, [[tx, ty], [tx + Math.cos(a + 1.6) * ir * 0.3, ty + Math.sin(a + 1.6) * ir * 0.3]]); }
         } else if (st.pupil === 'sixeyes') { // Lục Nhãn: tròng xanh băng phát sáng, đồng tử bé, vân tia và đốm sao
-          const rg = g.createRadialGradient(cx, cy, 1, cx, cy, ir * 1.1); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.25, '#c8f6ff'); rg.addColorStop(0.6, p.eye); rg.addColorStop(1, '#1a6ab8');
+          const rg = g.createRadialGradient(cx, cy, 1, cx, cy, ir * 1.1); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.25, '#c8f6ff'); rg.addColorStop(0.6, eyeC); rg.addColorStop(1, leftSide && st.leftEye ? '#9a1a7a' : '#1a6ab8');
           g.fillStyle = rg; g.beginPath(); g.ellipse(cx, cy, ir, ir * 1.14, 0, 0, 7); g.fill();
           g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; g.beginPath(); g.moveTo(cx + Math.cos(a) * ir * 0.3, cy + Math.sin(a) * ir * 0.34); g.lineTo(cx + Math.cos(a) * ir * 0.9, cy + Math.sin(a) * ir); g.stroke(); }
           g.fillStyle = '#0a2a4a'; g.beginPath(); g.ellipse(cx, cy, ir * 0.17, ir * 0.22, 0, 0, 7); g.fill();
@@ -166,7 +171,7 @@ function faceTexture(p) {
       }
       if (marks.includes('bags')) stroke('rgba(90,60,80,0.55)', 2.2, [[X(-hw * 0.6), cy + dn + 7], [X(0), cy + dn + 12, X(hw * 0.7), cy + dn + 5]]);
       // lông mày
-      const brow = p.brows === 0 ? 'none' : st.brow || 'base', bc = darker(p.hairColor, 0.7);
+      const brow = p.brows === 0 ? 'none' : st.brow || 'base', bc = st.browColor || darker(p.hairColor, 0.7);
       if (marks.includes('wing')) { g.fillStyle = '#140a12'; g.beginPath(); g.moveTo(X(hw * 0.6), cy - tilt - up * 0.45); g.quadraticCurveTo(X(hw + 10), cy - tilt - 6, X(hw + 20), cy - tilt - 15); g.quadraticCurveTo(X(hw + 6), cy - tilt + 2, X(hw * 0.7), cy - tilt + 2); g.fill(); } // kẻ mắt đuôi mèo
       const by = cy - up - (f ? 22 : 18) + (E === 'sharp' || E === 'narrow' ? 6 : 0);
       g.fillStyle = bc;
@@ -216,6 +221,7 @@ function faceTexture(p) {
       g.fillStyle = '#d8142e'; g.beginPath(); g.moveTo(105, 208); g.quadraticCurveTo(128, 212, 151, 208); g.quadraticCurveTo(144, 226, 128, 227); g.quadraticCurveTo(112, 226, 105, 208); g.fill();
       stroke('#6a0614', 2.2, [[103, 207], [128, 213, 153, 207]]);
       soft(121, 217, 7, '255,255,255', 0.75); soft(136, 202, 4, '255,220,220', 0.5);
+    } else if (mo === 'none') { // miệng vẽ riêng trong FACE_PAINT
     } else if (mo === 'neutral') {
       stroke('#7a3a38', 3.4, [[112, 209], [128, 211, 144, 209]]);
     } else {
@@ -224,6 +230,7 @@ function faceTexture(p) {
     }
     if (marks.includes('mole')) { g.fillStyle = '#3a1a1a'; g.beginPath(); g.arc(152, 192, 2.6, 0, 7); g.fill(); } // nốt ruồi duyên
     if (marks.includes('lipscar')) { stroke('#b87a6a', 3, [[138, 190], [142, 205, 140, 224]]); stroke('rgba(255,220,200,0.6)', 1.2, [[139, 192], [143, 205, 141, 222]]); } // sẹo khoé miệng (Toji)
+    if (FACE_PAINT[p.outfit]) FACE_PAINT[p.outfit](g, p);
   });
   faceCache.set(key, tex);
   return tex;
@@ -262,6 +269,7 @@ function leviHair(head, color) {
   for (let i = -5; i <= 5; i++) lock(P * 0.5 + i * 0.12, 0.2, i * 0.26 + (i < 0 ? -0.1 : 0.14), 0.98, 0.15, -0.001);
 }
 function buildHair(p, head) {
+  if (customHair(p, head)) return;
   if (p.outfit === 'bladecaptain' && p.hair === 'undercut') return leviHair(head, p.hairColor);
   if (p.outfit === 'orangegi' && p.hair === 'spiky') return gokuHair(head, p.hairColor);
   const hc = p.hairColor;
@@ -1263,10 +1271,7 @@ export class Fighter {
         put(tp, M(G.tor(0.092, 0.035, 14), '#f4f4f8', { outline: true }), 0, 0.62, 0, Math.PI / 2);
         put(tp, M(G.tor(0.08, 0.016, 18, Math.PI * 1.7), '#d8302a', { outline: false }), 0, 0.37, -0.15);
         put(body, M(G.cyl(br * 1.13, br * 1.13, 0.08, 14), a, { outline: false }), 0, 0.03, 0).scale.z = 0.72;
-        put(hh, M(G.tor(0.272, 0.034, 28), a, { outline: true, ot: 1.2 }), 0, 0.13, 0, Math.PI / 2);
-        put(hh, M(G.box(0.17, 0.08, 0.025), STEEL, { outline: true }), 0, 0.13, 0.278);
-        B(0.05, 0.012, 0.028, IRON, 0, 0.13, 0.282, 0, 0, 0.5, hh);
-        for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) B(0.075, 0.008, 0.008, '#6a3a2a', sd * 0.175, -0.045 - i * 0.032, 0.21 - i * 0.004, 0, sd * 0.7, sd * (i - 1) * 0.18, hh);
+        leafBand(hh, '#34323e');
         break;
       case 'scout': case 'redscarf': {
         for (const sd of [-1, 1]) { B(0.12, 0.34, 0.03, '#a8743e', sd * 0.12, 0.43, 0.126); B(0.022, 0.56, 0.026, '#4a2e1c', sd * 0.075, 0.3, 0.145); }
