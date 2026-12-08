@@ -1,7 +1,7 @@
 // Trang phục cosplay: màu cơ bản (spec) và chi tiết gắn thêm (dress).
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
-import { M, G, put, headGeo, canvasTex } from './gfx.js';
+import { M, G, put, headGeo, canvasTex, toon } from './gfx.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -717,28 +717,47 @@ const mateFace = (id) => paintFace('mixi_' + id, ({ g, path, line, soft, brow, e
   }
   soft(128, 256, 24, 6, '90,45,35', 0.28);
 });
-// mặt anh Độ: dán thẳng ảnh (public/faces/domixi.jpg), viền mờ dần theo đường hàm cho liền với da đầu
+// mặt anh Độ lấy từ ảnh (public/faces/domixi.jpg). Để liền với đầu và thân: kéo nền da của ảnh về đúng màu da DO_SKIN
+// (giữ chi tiết mắt mũi miệng, bỏ bớt vùng chói / tối của đèn phòng), viền mờ rộng, và đổ bóng toon giống phần da còn lại
+const DO_SKIN = '#cb9473';
 let doTex;
 function doFace() {
   if (doTex) return doTex;
-  const c = document.createElement('canvas'); c.width = 512; c.height = 614;
+  const W = 512, H = 614, layer = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+  const [c, g] = layer();
   doTex = new THREE.CanvasTexture(c); doTex.colorSpace = THREE.SRGBColorSpace; doTex.anisotropy = 4;
   const img = new Image();
   img.onload = () => {
-    const g = c.getContext('2d');
-    g.filter = 'blur(16px)'; g.beginPath(); g.moveTo(80, 45);
-    for (const [x, y] of [[432, 45], [476, 190], [468, 370], [410, 500], [310, 585], [220, 585], [120, 500], [48, 375], [36, 190]]) g.lineTo(x, y);
-    g.closePath(); g.fill();
-    g.filter = 'none'; g.globalCompositeOperation = 'source-in'; g.drawImage(img, 0, 0, c.width, c.height);
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#2a120c'; g.beginPath(); g.arc(427, 451, 8, 0, 7); g.fill(); // nốt ruồi đậm hơn cho dễ thấy
+    const [, sharp] = layer(), [, soft] = layer(), [, mask] = layer();
+    sharp.drawImage(img, 0, 0, W, H);
+    soft.filter = 'blur(38px)'; soft.drawImage(img, 0, 0, W, H);
+    mask.filter = 'blur(26px)'; mask.beginPath(); mask.moveTo(105, 75);
+    for (const [x, y] of [[407, 75], [446, 200], [438, 370], [385, 485], [305, 560], [220, 560], [135, 485], [75, 375], [66, 200]]) mask.lineTo(x, y);
+    mask.closePath(); mask.fill();
+    const out = sharp.getImageData(0, 0, W, H), p = out.data, low = soft.getImageData(0, 0, W, H).data, a = mask.getImageData(0, 0, W, H).data;
+    const skin = [1, 3, 5].map((n) => parseInt(DO_SKIN.slice(n, n + 2), 16)), avg = [0, 0, 0];
+    let n = 0; // màu da trung bình của ảnh: trán và hai má
+    for (const [x0, y0] of [[220, 90], [110, 330], [350, 330]]) for (let y = y0; y < y0 + 50; y++) for (let x = x0; x < x0 + 50; x++) { for (let k = 0; k < 3; k++) avg[k] += p[(y * W + x) * 4 + k]; n++; }
+    for (let i = 0; i < p.length; i += 4) {
+      for (let k = 0; k < 3; k++) p[i + k] = skin[k] + (p[i + k] - low[i + k]) + 0.4 * (low[i + k] - avg[k] / n); // Uint8ClampedArray tự cắt 0..255
+      p[i + 3] = a[i + 3];
+    }
+    g.putImageData(out, 0, 0);
+    g.fillStyle = '#2a120c'; g.beginPath(); g.arc(427, 451, 8, 0, 7); g.fill(); // nốt ruồi đậm hơn cho dễ thấy
     doTex.needsUpdate = true;
   };
   img.src = '/faces/domixi.jpg';
   return doTex;
 }
+let doMat;
+function addDoFace(k) {
+  addFace(k, doFace());
+  if (!doMat) { doMat = toon('#ffffff', { soft: true }).clone(); Object.assign(doMat, { map: doFace(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); }
+  k.hh.children[k.hh.children.length - 1].material = doMat;
+}
 function mateHead(k, skin, id) {
   const F = MATE[id], hh = k.hh;
-  if (id === 'do') addFace(k, doFace()); // ảnh đã có sẵn mũi
+  if (id === 'do') addDoFace(k); // ảnh đã có sẵn mũi
   else { addFace(k, mateFace(id)); nose3d(k, skin, -0.093, F.nose[0], F.nose[1]); }
   ears(k, skin, '#a86a54', 0.258, 1.1, 0.14);
   const HAIR = id === 'nhim' ? '#1c1618' : '#121014';
@@ -790,9 +809,9 @@ const mixiMate = (id, skin, o = {}) => ({
 export const COSTUMES = {
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
   domixi: {
-    ...mixiMate('do', '#eeb88c'),
+    ...mixiMate('do', DO_SKIN),
     dress(k) {
-      mixiShirt(k); mateHead(k, '#eeb88c', 'do');
+      mixiShirt(k); mateHead(k, DO_SKIN, 'do');
       for (let i = -8; i <= 8; i++) { const u = i / 8; k.sph(k.tp, 0.012, '#e4e8f0', u * 0.095, 0.5 + u * u * 0.11, 0.152 - u * u * 0.02, false); } // dây chuyền bạc
       k.tor(k.tp, 0.022, 0.006, '#e4e8f0', 0, 0.48, 0.155);
     },
