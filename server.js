@@ -212,6 +212,7 @@ BOSS_TYPES.emiu = { hp: 580, rad: 0.8, h: 4.3, speed: 5.4, melee: { dmg: 22, ran
 const MARK = { pct: 0.1 }; // sát kiếm: mỗi giây mất 10% máu tối đa
 const DECOY = { hp: 60, rad: 0.45, h: 1.8, speed: 5.4, life: 6000, melee: { dmg: 0, range: 1.8, arc: 110, knock: 0 } }; // ảo ảnh quạ: không gây sát thương
 const CLONE = { hp: 120, rad: 0.5, h: 2.2, speed: 5.6, life: 20000, melee: { dmg: 14, range: 2.6, arc: 130, knock: 6 } };
+const MIXI = { hp: 80, rad: 0.45, h: 1.8, speed: 8.8, life: 20000, melee: { dmg: 14, range: 1.8, arc: 120, knock: 4 } }; // anh em của Độ Mixi
 const KI = { k: 'kiball', speed: 34, life: 2.2, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 2.2 };
 const SLOW = { icestaff: 1500 }; // vũ khí làm chậm (ms)
 const ZOMBIE = { count: 7, hp: 35, rad: 0.42, h: 1.8, speed: 4.7, life: 16000, melee: { dmg: 14, range: 1.6, arc: 110, knock: 3 } };
@@ -314,7 +315,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
@@ -515,6 +516,9 @@ function handle(p, m) {
       break;
     case 'syt': // Sylas phím T: cướp chiêu / tung chiêu đã cướp
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasSteal(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
+      break;
+    case 'spc': // phím C: Độ Mixi gọi điện
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useC(r, p);
       break;
     case 'z': // chiêu phím Z (Goku Bản năng vô cực, Akaza La châm)
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt) useZ(r, p);
@@ -978,6 +982,7 @@ function useBlink(room, p, K, second, m) {
 function spKey(wk) {
   if (!wk || !wk.startsWith('sp_')) return null;
   const k = wk.slice(3);
+  if (k.endsWith('.c')) return (SPECIALS[k.slice(0, -2)] || {}).c && typeof SPECIALS[k.slice(0, -2)].c === 'object' ? SPECIALS[k.slice(0, -2)].c : null;
   return k.endsWith('.r') ? (SPECIALS[k.slice(0, -2)] || {}).r || null : SPECIALS[k] || null;
 }
 // Biến hình Saiyan: gồng hét SAIYAN.charge ms rồi lên dạng kế tiếp (dạng cuối → về thường). Mỗi dạng +10% chỉ số
@@ -1059,9 +1064,23 @@ function useZ(room, p) {
   if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
   p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
+    for (const o of room.mobs.values()) if (o.alive && o.kind === 'mixi' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
+    K.names.forEach((n, i) => { const a = p.yaw + (i / K.names.length) * Math.PI * 2; spawnMinion(room, p, 'mixi', p.x + Math.sin(a) * 2.2, p.z + Math.cos(a) * 2.2, p.yaw, n); });
+    bcast(room, { t: 'zsk', id: p.id });
+    return true;
+  }
   p.buff = K; p.buffUntil = t + K.dur * 1000;
   if (K.cc) { p.ccImmUntil = t + K.dur * 1000; p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.rootUntil = 0; }
   bcast(room, { t: 'zsk', id: p.id });
+  return true;
+}
+function useC(room, p) {
+  const K = p.profile.outfit === 'domixi' && SPECIALS.domixi.c, t = now();
+  if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
+  p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+  bcast(room, { t: 'spc', id: p.id });
+  room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, 'sp_domixi.c', { flat: 1 }); } });
   return true;
 }
 function useSpecial(room, p, yaw, second, want, m) {
@@ -1144,6 +1163,23 @@ function useSpecial(room, p, yaw, second, want, m) {
     case 'airpunch': { // Akaza: quyền áp bay liên tiếp
       p.nextAtk = t + K.n * K.every + 200;
       times(K.n, 150, K.every, () => fireWeapon(room, p, p.bot ? yaw : p.yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.6, count: 1, spread: 0, jit: 0.12, aoe: 0, c: K.c, shape: 'airfist', size: 1 }, K.dmg, K.knock, wk, K.speed * K.life));
+      break;
+    }
+    case 'club': { // Độ Mixi Q: chày khổng lồ giáng xuống mục tiêu (hoặc phía trước)
+      const tg = aimFoe(room, p, yaw, K.range);
+      const d = tg ? 0 : S.lineLen(map, p.x, p.z, yaw, K.ahead);
+      const x = tg ? tg.x : p.x + Math.sin(yaw) * d, z = tg ? tg.z : p.z + Math.cos(yaw) * d;
+      msg.lx = r2(x); msg.lz = r2(z); p.nextAtk = t + 500;
+      later(K.delay, () => areaHit(room, p, x, 1, z, K.rad, K.dmg, K.knock, wk, { maxY: 4 }));
+      break;
+    }
+    case 'snacks': { // Độ Mixi E: ném 5 hộp khô gà / bã mía ngẫu nhiên quanh mình
+      const base = Math.random() * Math.PI * 2;
+      msg.pts = Array.from({ length: K.n }, (_, i) => {
+        const a = base + ((i + Math.random() * 0.7) / K.n) * Math.PI * 2, d = K.min + Math.random() * (K.max - K.min);
+        return [r2(p.x + Math.sin(a) * d), r2(p.z + Math.cos(a) * d), Math.random() < 0.5 ? 0 : 1];
+      });
+      later(K.delay, () => { for (const [x, z] of msg.pts) explode(room, p, x, 0.5, z, K.rad, K.dmg, K.knock, wk, K.c); });
       break;
     }
     case 'chainslam': { // Sylas Q: quất xích theo đường thẳng rồi nổ ở đầu xích
@@ -1262,9 +1298,10 @@ function useSpecial(room, p, yaw, second, want, m) {
 }
 
 /* ------------------------------------------------------------- Quái */
-function spawnMinion(room, owner, kind, x, z, yaw) {
-  const t = now(), Z = kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : ZOMBIE;
-  const m = { id: nextPid++, mob: true, kind, owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: Z.hp * C.DMGX, maxHp: Z.hp * C.DMGX,
+const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : ZOMBIE);
+function spawnMinion(room, owner, kind, x, z, yaw, sw) {
+  const t = now(), Z = minionCfg(kind);
+  const m = { id: nextPid++, mob: true, kind, sw, owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: Z.hp * C.DMGX, maxHp: Z.hp * C.DMGX,
     rad: Z.rad, h: Z.h, alive: true, until: t + Z.life, nextAtk: t + 700, kx: 0, kz: 0, lastAtkAt: 0, dmgMul: owner.mob ? owner.dmgMul * 0.6 : 1 };
   S.resolveCircles(S.genMap(room.map), m, m.rad);
   room.mobs.set(m.id, m);
@@ -1688,7 +1725,7 @@ function blinkSpot(map, m, tg) {
 
 /* --------------------------------------------------------------- AI quái */
 function zombieThink(room, m, dt, t) {
-  const Z = m.kind === 'clone' ? CLONE : m.kind === 'decoy' ? DECOY : ZOMBIE, mwk = m.kind === 'clone' ? 'boss_wukong' : 'zombie';
+  const Z = minionCfg(m.kind), mwk = m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : 'zombie';
   if (t >= m.until) { m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 }); return; }
   const tg = nearestFoe(room, m, t, 200);
   // khoảng cách tính tới mép mục tiêu (boss to hơn người)
@@ -1713,7 +1750,7 @@ function zombieThink(room, m, dt, t) {
     const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz), min = m.rad + o.rad + 0.1;
     if (d < min && d > 1e-3) { mx += (dx / d) * 1.2; mz += (dz / d) * 1.2; }
   }
-  moveMob(m, mx, mz, Z.speed, dt, t, 0.75);
+  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' ? 1.3 : 0.75);
 }
 // mục tiêu gần nhất không cùng phe (kẻ tàng hình chỉ bị phát hiện khi ở sát)
 function nearestFoe(room, m, t, maxD) {
@@ -2161,7 +2198,7 @@ function tickMobs(room, dt, t, map) {
     if (!m.alive) { if (m.kind !== 'boss' && t - (m.deadAt || t) > 3000) room.mobs.delete(id); continue; }
     m.x += m.kx * dt; m.z += m.kz * dt; const e = Math.exp(-dt * 6); m.kx *= e; m.kz *= e;
     if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
-    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy') zombieThink(room, m, dt, t);
+    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi') zombieThink(room, m, dt, t);
     else if (m.kind === 'sec') secThink(room, m, dt, t, map);
     else bossThink(room, m, dt, t, map);
     if (m.alive) S.resolveCircles(map, m, m.rad);

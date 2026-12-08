@@ -225,6 +225,7 @@
     { id: 'anhtien', series: 'friends', name: 'Anh Tiền', icon: '🍶', preset: { name: 'Anh Tiền', gender: 'm', hair: 'short', hairColor: '#121014', accent: '#9aa0aa', eye: '#24160f', acc: 'none' } },
     { id: 'anhquoc', series: 'friends', name: 'Anh Quốc', icon: '🏋️', preset: { name: 'Anh Quốc', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#2c3a78', eye: '#2a1c18', acc: 'none' } },
     { id: 'anhhoang', series: 'friends', name: 'Anh Hoàng', icon: '🏸', preset: { name: 'Anh Hoàng', gender: 'm', hair: 'short', hairColor: '#141217', accent: '#c8e632', eye: '#24160f', acc: 'none' } },
+    { id: 'domixi', series: 'friends', name: 'Anh Độ Mixi', icon: '🎮', preset: { name: 'Độ Mixi', gender: 'm', hair: 'short', hairColor: '#121014', accent: '#e0202a', eye: '#2a1812', acc: 'none' } },
     { id: 'office',  name: 'Công sở',   icon: '👔' },
     { id: 'sailor',  name: 'Lính thủy', icon: '⚓' },
     { id: 'school',  name: 'Học sinh',  icon: '🎒' },
@@ -515,6 +516,15 @@
       desc: 'Lao vào mục tiêu trong 10 m giáng một đòn; hồi 4% máu tối đa cộng 35% lượng máu đã mất.' },
     t: { name: 'Cướp chiêu', icon: '🫳', cd: 20, c: '#c88aff', range: 22,
       desc: 'Giật chiêu E của người chơi đối diện trong 22 m, bấm T lần nữa để tung chiêu đó (dùng 1 lần rồi hồi chiêu).' } };
+  // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
+  SPECIALS.domixi = { name: 'Chày trừng phạt', icon: '🏏', kind: 'club', cd: 10, c: '#d89a4a', range: 14, ahead: 6, delay: 800, rad: 4.5, dmg: 60, knock: 14, shout: 0, say: 'Hãy nhận một chày từ ta', pose: ['smash', 0.9],
+    desc: 'Triệu hồi cây chày khổng lồ giáng xuống mục tiêu (14 m), gây sát thương rộng 4,5 m. "Hãy nhận một chày từ ta!"',
+    r: { name: 'Khô gà bã mía', icon: '🍗', kind: 'snacks', cd: 9, c: '#ffb040', n: 5, min: 2.5, max: 8, delay: 650, rad: 2.6, dmg: 30, knock: 9, pose: ['throw', 0.6],
+      desc: 'Ném ngẫu nhiên 5 hộp khô gà, bã mía ra xung quanh, mỗi hộp nổ gây sát thương.' },
+    c: { name: 'Alo Vũ à Vũ', icon: '📞', cd: 20, c: '#6ae0ff', rad: 10, delay: 700, dmg: 1, knock: 0, sure: 1, mobStun: 1, eff: { stun: 5000 }, say: 'Alo Vũ à Vũ',
+      desc: 'Gọi điện thoại: mọi kẻ địch trong 10 m bị choáng 5 giây (boss choáng 2,5 giây).' },
+    z: { name: 'Gọi anh em', icon: '🤝', kind: 'summon', cd: 30, c: '#e0202a', names: ['ranbo', 'Nhím', 'Ben', 'Lê Khôi', 'Khó Tránh'],
+      desc: 'Triệu hồi 5 anh em (ranbo, Nhím, Ben, Lê Khôi, Khó Tránh) chạy cực nhanh đi tìm và đánh kẻ địch trong 20 giây.' } };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
