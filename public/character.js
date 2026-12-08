@@ -793,6 +793,13 @@ export function buildWeapon(key) {
       P(G.tor(0.06, 0.012, 12), '#4a2e1a', 0, -0.24, 0, 0, Math.PI / 2, 0);
       break;
     }
+    case 'shackles': { // gông tay đá Petricite + dây xích nặng rủ xuống
+      P(G.cyl(0.095, 0.105, 0.2, 14), '#6a7280', 0, -0.06); for (const y of [-0.14, 0.02]) P(G.tor(0.1, 0.018, 16), '#3a4050', 0, y, 0, Math.PI / 2);
+      glow(G.box(0.02, 0.11, 0.012), '#6ad8ff', 0, -0.06, 0.104);
+      for (let i = 0; i < 8; i++) P(G.tor(0.05, 0.016, 10), i % 2 ? '#8a929e' : '#6a7280', 0, 0.08 + i * 0.082, 0, 0, i % 2 ? Math.PI / 2 : 0, 0);
+      P(G.box(0.15, 0.17, 0.15), '#5a6270', 0, 0.8, 0); glow(G.sph(0.045, 8, 6), '#8ae4ff', 0, 0.8, 0.08);
+      break;
+    }
     case 'fist': break; // tay không
   }
   const w = new THREE.Group();

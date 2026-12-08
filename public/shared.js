@@ -185,6 +185,8 @@
                     desc: 'Găng chứa sức mạnh Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa, nhẹ tay nên chạy nhanh hơn.' },
     emsword:      { name: 'Kiếm Hoa Anh Đào', icon: '🌸', type: 'melee', anim: 'slash', dmg: 30, range: 3.6, arc: 150, cd: 0.5, dur: 0.42, hit: 0.45, knock: 8, wt: 1.08, color: '#ff7ab0', noLoot: 1, legend: 1,
                     desc: 'Trường kiếm của Kẻ Hủy Diệt Giấc Mơ: lưỡi dài, chém rộng và rất nhanh, nhẹ tay nên chạy nhanh hơn.' },
+    shackles:     { name: 'Xiềng xích Petricite', icon: '⛓️', type: 'melee', anim: 'sweep', dmg: 24, range: 3.5, arc: 150, cd: 0.62, dur: 0.55, hit: 0.52, knock: 9, wt: 1.04, color: '#6ad8ff', noLoot: 1, sig: 1,
+                    desc: 'Xích gông tay của Sylas: quất vòng rộng.' },
     demonfist:    { name: 'Quyền quỷ',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 7, wt: 1.1, color: '#7ac8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của Thượng huyền: liên hoàn cực nhanh.' },
     // Anh Bảy: giày vàng – đá bóng (cận chiến bằng chân); Thor: búa Mjölnir
@@ -270,6 +272,7 @@
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru – Kẻ mạnh nhất', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
     { id: 'thor', series: 'myth', name: 'Thor – Thần sấm', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza – Thượng huyền tam', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#f1d6d0', gender: 'm' } },
+    { id: 'sylas', series: 'lol', name: 'Sylas – Kẻ phá xiềng', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka – Quái vật số 8', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
@@ -285,6 +288,7 @@
     jujutsu: '🌀 Chú thuật hồi chiến',
     kaiju:  '🦖 Quái vật số 8',
     myth:   '⚡ Thần thoại',
+    lol:    '🏰 Liên Minh Huyền Thoại',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -502,6 +506,15 @@
   // ---- Goku: phím Z chỉ mở khi đang ở dạng Bản năng vô cực
   SPECIALS.orangegi.z = { name: 'Bản năng vô cực', icon: '🌌', kind: 'buff', cd: 28, c: '#e4f0ff', dur: 8, atk: 0.2, def: 0, spd: 0.35, dodgeAll: 1, cc: 1, needForm: 'Bản năng vô cực', label: '🌌 Bản năng vô cực',
     desc: 'Chỉ dùng được ở dạng Bản năng vô cực (bấm C tới dạng cuối). 8 giây cơ thể tự né mọi đòn, miễn khống chế, di chuyển lả lướt.' };
+  // ---- Sylas: Q quất xích · E lướt rồi bấm lại để phóng xích đu tới · R Đồ vương · T cướp chiêu E của đối thủ
+  SPECIALS.sylas = { name: 'Quất xích', icon: '⛓️', kind: 'chainslam', cd: 8, c: '#6ad8ff', delay: 300, len: 9, wide: 1.3, dmg: 34, endR: 3.8, endDmg: 46, knock: 6, eff: { slow: 2000 }, pose: ['smash', 0.8],
+    desc: 'Giơ hai xích đập xuống phía trước 9 m rồi nổ năng lượng ở đầu xích, làm chậm 2 giây.',
+    r: { name: 'Đào tẩu / Bắt cóc', icon: '🪝', kind: 'chaindash', cd: 11, c: '#8ae4ff', dash: 7, window: 3.5, len: 19, w: 1.3, speed: 46, dmg: 40, knock: 2, eff: { stun: 900 }, mobStun: 1, pose: ['dashslash', 0.35],
+      desc: 'Lướt nhanh 7 m; trong 3,5 giây bấm lại để phóng xích 19 m, trúng ai thì đu thẳng tới người đó và làm choáng 0,9 giây.' },
+    w: { name: 'Đồ vương', icon: '👑', cd: 10, c: '#4ac8ff', range: 10, time: 300, dmg: 90, healMissing: 0.35, healBase: 0.04,
+      desc: 'Lao vào mục tiêu trong 10 m giáng một đòn; hồi 4% máu tối đa cộng 35% lượng máu đã mất.' },
+    t: { name: 'Cướp chiêu', icon: '🫳', cd: 20, c: '#c88aff', range: 22,
+      desc: 'Giật chiêu E của người chơi đối diện trong 22 m, bấm T lần nữa để tung chiêu đó (dùng 1 lần rồi hồi chiêu).' } };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
@@ -529,7 +542,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', akaza: 'demonfist',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', akaza: 'demonfist', sylas: 'shackles',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -569,6 +582,7 @@
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
+    sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi đòn xích trúng hồi 2% máu' },
     thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },
     satoru:       { dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },

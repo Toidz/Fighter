@@ -655,6 +655,26 @@ function bayHead(k, skin) {
 const numTex = (n, col) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = col; g.font = 'bold 110px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 64, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 export const COSTUMES = {
+  // Sylas: tóc dài rối nâu sẫm, cởi trần cơ bắp đầy sẹo, quần rách, hai gông tay khổng lồ kèm xích
+  sylas: {
+    spec: () => base('#e0ac8c', '#4a3628', '#33261c', { skin: '#e0ac8c', sleeve: '#e0ac8c', sleeveShort: true, leg: '#4a3628', shin: '#3a2a20', scale: 1.08 }),
+    dress(k) {
+      const skin = '#e0ac8c', tp = k.tp, IRON = '#6a7280', GL = '#6ad8ff';
+      for (const s of [-1, 1]) { k.sph(tp, 0.1, skin, s * 0.092, 0.44, 0.082, false).scale.set(1.15, 0.72, 0.55); for (let i = 0; i < 3; i++) k.sph(tp, 0.037, skin, s * 0.04, 0.29 - i * 0.075, 0.108, false).scale.set(1, 0.8, 0.45); k.sph(tp, 0.12, skin, s * k.sx, 0.56, 0, false); }
+      for (const [x, y, r] of [[-0.09, 0.5, 0.7], [0.07, 0.36, -0.5], [-0.05, 0.22, 0.3]]) k.box(tp, 0.012, 0.13, 0.01, '#a85a52', x, y, 0.142, 0, 0, r); // sẹo
+      k.box(tp, 0.05, 0.62, 0.02, '#3a2418', 0.02, 0.36, 0.146, 0, 0, 0.62, true); // dây da chéo
+      for (const a of [k.L, k.R]) { // gông tay to bản
+        put(a.el, M(G.cyl(0.098, 0.115, 0.22, 16), IRON, { outline: true }), 0, -0.19, 0);
+        for (const y of [-0.09, -0.29]) put(a.el, M(G.tor(0.108, 0.02, 18), '#3a4050'), 0, y, 0, Math.PI / 2);
+        for (const z of [0.108, -0.108]) put(a.el, M(G.box(0.022, 0.12, 0.012), GL, { emissive: GL, outline: false }), 0, -0.19, z);
+        for (let i = 0; i < 6; i++) put(a.el, M(G.tor(0.038, 0.012, 10), IRON, { outline: true }), 0.1, -0.3 - i * 0.062, 0, 0, i % 2 ? Math.PI / 2 : 0, 0);
+      }
+      k.belt('#2a1a10', 0.08, 0.05, 1.15); k.box(k.body, 0.09, 0.07, 0.02, IRON, 0, 0.05, 0.14, 0, 0, 0, true);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; k.box(k.body, 0.09, 0.2 + (i % 3) * 0.06, 0.02, '#3a2a20', Math.sin(a) * 0.17, -0.1, Math.cos(a) * 0.13, Math.cos(a) * 0.12, a, 0, true); } // vạt rách
+      for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.075; k.cone(k.hh, 0.055, 0.34, '#2c1e18', x, -0.1 - (i % 2) * 0.04, -0.2 + Math.abs(x) * 0.25, Math.PI + 0.25, 0, x * 0.7, 6); } // tóc dài sau gáy
+      k.box(k.hh, 0.15, 0.05, 0.04, '#3a2a20', 0, -0.2, 0.205, 0.3); // râu lún phún
+    },
+  },
   // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
   akaza: {
     spec: () => base('#f1d6d0', '#ece8e4', '#f1d6d0', { skin: '#f1d6d0', sleeve: '#f1d6d0', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),

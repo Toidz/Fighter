@@ -314,7 +314,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
@@ -509,6 +509,12 @@ function handle(p, m) {
         p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.bleedUntil = 0; p.markUntil = 0; p.weakUntil = 0; p.shieldBroken = false;
         bcast(r, { t: 'beer', id: p.id });
       }
+      break;
+    case 'syw': // Sylas phím R: Đồ vương
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasKing(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
+      break;
+    case 'syt': // Sylas phím T: cướp chiêu / tung chiêu đã cướp
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasSteal(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
       break;
     case 'z': // chiêu phím Z (Goku Bản năng vô cực, Akaza La châm)
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt) useZ(r, p);
@@ -991,6 +997,57 @@ function transform(room, p) {
   } });
   return true;
 }
+// mục tiêu gần hướng nhìn nhất trong tầm; playersOnly: chỉ người chơi / bot
+function aimFoe(room, p, yaw, range, playersOnly, accept) {
+  const t = now(); let tg = null, best = Infinity;
+  for (const o of targets(room)) {
+    if ((playersOnly && o.mob) || friendly(p, o) || invis(o, t) || (accept && !accept(o))) continue;
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d > range + (o.rad || 0)) continue;
+    const da = Math.abs(angDiff(Math.atan2(dx, dz), yaw));
+    if (da < 1.15 && da * 8 + d < best) { best = da * 8 + d; tg = o; }
+  }
+  return tg;
+}
+function sylasKing(room, p, yaw) {
+  const K = p.profile.outfit === 'sylas' && SPECIALS.sylas.w, t = now();
+  if (!K || t < (p.wCd || 0) - 300 || silenced(p)) return false;
+  const tg = aimFoe(room, p, yaw, K.range);
+  if (!tg) return false;
+  if (p.veh) dismount(room, p);
+  p.wCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.nextAtk = t + K.time + 250;
+  bcast(room, { t: 'syw', id: p.id, tg: tg.id, yaw: r2(p.yaw) });
+  room.actions.push({ at: t + K.time, fn: () => {
+    if (!p.alive || !tg.alive) return;
+    const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+    if (p.bot) { p.x = tg.x - (dx / d) * 1.2; p.z = tg.z - (dz / d) * 1.2; }
+    damage(room, p, tg, K.dmg, dx / d, dz / d, 6, 'sp_sylas');
+    const heal = Math.round(p.maxHp * K.healBase + (p.maxHp - p.hp) * K.healMissing); // hồi theo máu đã mất
+    p.hp = Math.min(p.maxHp, p.hp + heal);
+    bcast(room, { t: 'syh', id: p.id, hp: Math.ceil(p.hp), h: heal });
+  } });
+  return true;
+}
+// chiêu E có thể cướp (bỏ chiêu của chính Sylas và các chiêu dịch chuyển đặc biệt)
+const stealable = (outfit) => { const K = outfit !== 'sylas' && SPECIALS[outfit] && SPECIALS[outfit].r; return K && K.kind !== 'blink' && !K.blink && K.kind !== 'chaindash' ? K : null; };
+function sylasSteal(room, p, yaw) {
+  const T = p.profile.outfit === 'sylas' && SPECIALS.sylas.t, t = now();
+  if (!T || silenced(p)) return false;
+  if (p.stolen) { // đã cướp: tung chiêu
+    const keepCd = p.rCd, own = p.profile.outfit, from = p.stolen;
+    p.profile.outfit = from; p.castStolen = true;
+    let ok = false;
+    try { ok = useSpecial(room, p, yaw, true, undefined, {}); } finally { p.profile.outfit = own; p.castStolen = false; }
+    p.rCd = keepCd;
+    if (ok) { p.stolen = null; p.tCd = t + (room.demo ? DEMO_CD : T.cd * 1000); bcast(room, { t: 'syst', id: p.id, from: '' }); }
+    return ok;
+  }
+  if (t < (p.tCd || 0) - 300) return false;
+  const tg = aimFoe(room, p, yaw, T.range, true, (o) => !!stealable(o.profile.outfit));
+  if (!tg) return false;
+  p.stolen = tg.profile.outfit;
+  bcast(room, { t: 'syst', id: p.id, from: p.stolen, tg: tg.id });
+  return true;
+}
 function useZ(room, p) {
   const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
   if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
@@ -1011,6 +1068,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
   const msg = { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
+  if (p.castStolen) msg.st = 1;
   if (K.kind === 'beam' && p.form && SAIYAN.outfits[id]) { // Saiyan: mỗi dạng chưởng to hơn, dài hơn, đổi màu theo hào quang
     const F = S.formsOf(id)[p.form];
     K = { ...K, c: F.aura, w: K.w * (1 + 0.35 * p.form), len: K.len + 5 * p.form, ki: Math.max(K.ki || 0, p.form >= 2 ? 2 : 1) };
@@ -1079,6 +1137,40 @@ function useSpecial(room, p, yaw, second, want, m) {
     case 'airpunch': { // Akaza: quyền áp bay liên tiếp
       p.nextAtk = t + K.n * K.every + 200;
       times(K.n, 150, K.every, () => fireWeapon(room, p, p.bot ? yaw : p.yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.6, count: 1, spread: 0, jit: 0.12, aoe: 0, c: K.c, shape: 'airfist', size: 1 }, K.dmg, K.knock, wk, K.speed * K.life));
+      break;
+    }
+    case 'chainslam': { // Sylas Q: quất xích theo đường thẳng rồi nổ ở đầu xích
+      const len = S.lineLen(map, p.x, p.z, yaw, K.len), x0 = p.x, z0 = p.z, ex = x0 + Math.sin(yaw) * len, ez = z0 + Math.cos(yaw) * len;
+      msg.len = r2(len); p.nextAtk = t + K.delay + 250;
+      later(K.delay, () => beamHit(room, p, x0, p.y, z0, yaw, len, K.wide, K.dmg, K.knock, wk));
+      later(K.delay + 450, () => explode(room, p, ex, 0.8, ez, K.endR, K.endDmg, K.knock + 6, wk, K.c));
+      break;
+    }
+    case 'chaindash': { // Sylas E: lần 1 lướt, lần 2 phóng xích đu tới
+      if (p.syWin > t) {
+        p.syWin = 0;
+        const sx = Math.sin(yaw), sz = Math.cos(yaw), range = S.lineLen(map, p.x, p.z, yaw, K.len);
+        let tg = null, best = range;
+        for (const o of targets(room)) {
+          if (friendly(p, o) || invis(o, t) || Math.abs(o.y - p.y) > 3) continue;
+          const dx = o.x - p.x, dz = o.z - p.z, al = dx * sx + dz * sz;
+          if (al < 0.5 || al > best + (o.rad || C.PLAYER_R) || Math.abs(dx * sz - dz * sx) > K.w + (o.rad || C.PLAYER_R)) continue;
+          best = al; tg = o;
+        }
+        const len = tg ? best : range, fly = Math.round((len / K.speed) * 1000);
+        Object.assign(msg, { step: 2, len: r2(len), tg: tg ? tg.id : 0, ms: fly });
+        later(fly, () => {
+          if (!tg || !tg.alive) return;
+          const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+          if (p.bot) { p.x = tg.x - (dx / d) * 1.3; p.z = tg.z - (dz / d) * 1.3; S.resolveCircles(map, p, C.PLAYER_R); }
+          room.actions.push({ at: now() + 220, fn: () => { if (p.alive && tg.alive) damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk); } });
+        });
+      } else {
+        const len = S.lineLen(map, p.x, p.z, yaw, K.dash), until = t + K.window * 1000;
+        p.syWin = until; p.rCd = t + 350; Object.assign(msg, { step: 1, len: r2(len) });
+        if (p.bot) { p.x += Math.sin(yaw) * len; p.z += Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
+        room.actions.push({ at: until, fn: () => { if (p.syWin === until) { p.syWin = 0; p.rCd = now() + K.cd * 1000; } } }); // không bấm lại: vào hồi chiêu
+      }
       break;
     }
     case 'hammer': { // Thor: ném búa – lực xoay (m.pw 0..1) quyết định tầm; trúng thì búa về tay và hồi chiêu ngay
