@@ -450,6 +450,7 @@ function renderStats() {
   const dbtn = (k) => `<button type="button" class="demobtn" data-demo="${k}">▶ Xem demo</button>`;
   h += sp ? `<div class="wt spbox"><b>${sp.icon} Chiêu 1 (phím Q): ${esc(sp.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.desc)} Hồi chiêu ${sp.cd}s.</div>${dbtn(0)}${sp.r ? `<b style="display:block;margin-top:8px">${sp.r.icon} Chiêu 2 (phím E): ${esc(sp.r.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.r.desc)} Hồi chiêu ${sp.r.cd}s.</div>${dbtn(1)}` : ''}</div>` : '<div class="wt"><div class="sub">Trang phục thường không có chiêu đặc biệt. Chọn trang phục cosplay để dùng phím Q / E.</div></div>';
   const sigW = S.SIG_WEAPON[p.outfit], PS = S.PASSIVE[p.outfit];
+  if (sp && sp.z) h += `<div class="wt spbox"><b>${sp.z.icon} Chiêu 3 (phím Z): ${esc(sp.z.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.z.desc)} Hồi chiêu ${sp.z.cd}s.</div></div>`;
   if (sigW) h += `<div class="wt spbox"><b>🎒 Vũ khí đặc trưng: ${esc(S.WEAPONS[sigW].name)}</b><div class="sub" style="margin-top:4px">Vào trận cầm sẵn, không nhặt được vũ khí khác. Máu gốc ${S.SIG_STATS.hp}, tấn công gốc ${S.SIG_STATS.atk}.${PS ? '<br>🌟 <b>Nội tại:</b> ' + esc(PS.txt) : ''}</div></div>`;
   else h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Mở <b style="color:#ffd75a">rương vàng</b> để nhận vũ khí ngẫu nhiên, <b style="color:#ff6a6a">rương đỏ</b> rồi bấm <b>F</b> để nhận kỹ năng thần thoại (phím R / T). Phím <b>X</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Kẻ Hủy Diệt Giấc Mơ, 🌀 Gojo Satoru.</div></div>`;
   el.innerHTML = h;
@@ -1533,6 +1534,10 @@ function spMesh(m) {
     const spin = new THREE.Group(); g.add(spin);
     spin.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 * s, 1), bmat('#ffd23a'))); spin.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.43 * s, 0), new THREE.MeshBasicMaterial({ color: '#3a2a10', wireframe: true })));
     g.userData.spin = spin; g.userData.trail = '#ffe07a';
+  } else if (m.sh === 'airfist') { // quyền áp: nắm đấm trong suốt kèm vòng sóng
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9), bmat('#eaf8ff', 0.8)); f.scale.z = 1.3; g.add(f);
+    for (let i = 0; i < 2; i++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46 + i * 0.22, 0.035, 6, 24), bmat(c, 0.7 - i * 0.3)); ring.position.z = -0.25 - i * 0.3; g.add(ring); }
+    g.userData.trail = c;
   } else if (m.sh === 'disc') { const spin = new THREE.Group(); const d = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.07, 24), bmat(c, 0.85)); spin.add(d); const r = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 6, 24), bmat('#ffffff')); r.rotation.x = Math.PI / 2; spin.add(r); spin.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.09, 0.09), bmat('#ffffff', 0.6))); g.add(spin); g.userData.spin = spin; g.userData.trail = c; }
   else if (m.sh === 'slash') { for (let i = 0; i < 2; i++) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.85 - i * 0.2, 0.11 - i * 0.05, 5, 24, Math.PI * 0.9), bmat(i ? '#ffffff' : c, i ? 1 : 0.75)); a.rotation.set(Math.PI / 2, 0, Math.PI * 0.05); a.position.z = -0.5; g.add(a); } g.userData.trail = c; }
   else {
@@ -1633,6 +1638,8 @@ function gameMsg(m) {
     }
     case 'bsk': bossSkillFx(m); break;
     case 'launch': g.L.vy = m.v; g.L.grounded = false; break; // bị đá hất lên trời
+    case 'zsk': onZ(m); break;
+    case 'chg': { const p = g.players.get(m.id), K = p && (SPS[p.profile.outfit] || {}).r; if (K && K.kind === 'chargeorb') chargeBall(p, K); break; }
     case 'cdr': if (m.s === 0) g.L.spCd = 0; else g.L.rCd = 0; updateHud(); break; // Thor: búa trúng → hồi chiêu ngay
     case 'bskx': if (m.k === 'firekick') fireKickFx(m); else if (m.k === 'siu') siuFx(m); else if (m.k === 'glare') glareFx(m); else if (m.k === 'scream') screamFx(m); else if (m.k === 'domain') domainFx(m); else if (m.k === 'bladeslash' || m.k === 'deathmark') swordFx(m); else breathFx(m); break;
     case 'benrage': {
@@ -1762,6 +1769,12 @@ function onHit(m) {
   const g = game, v = ent(m.v); if (!v) return;
   const hx = v.x, hy = v.y + (v.k === 'boss' ? 2.6 : 1.2), hz = v.z;
   v.hp = m.hp; if (!v.mob) v.sh = m.sh;
+  if (m.g && v.buffK && v.buffK.dodgeAll && v.fighter) { // Bản năng vô cực: lách người né đòn, để lại tàn ảnh
+    v.dodgeT = 0.35; v.dodgeS = (v.dodgeS || 1) * -1;
+    const gm = new THREE.MeshBasicMaterial({ color: '#cfe4ff', transparent: true, opacity: 0.45, depthWrite: false }), ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 1.1, 4, 10), gm);
+    ghost.position.set(v.x, v.y + 1, v.z); addFx(ghost, 0.35, (u) => { gm.opacity = 0.45 * (1 - u); });
+    dmgText(hx, hy + 0.6, hz, '💨 NÉ', 'blk'); updateHud(); return;
+  }
   if (m.g) { // khiên bất bại chặn đòn
     burst(hx, hy, hz, '#ffe07a', 10, 5, 0.4, 0.1, 0); sfx.block();
     dmgText(hx, hy + 0.6, hz, m.ps || '🔰 MIỄN', 'blk'); // m.ps: Sharingan né
@@ -1847,7 +1860,7 @@ function updateLocal(dt) {
   const frozen = performance.now() < g.cdEnd;
   L.cd = Math.max(0, L.cd - dt); L.dashCd = Math.max(0, L.dashCd - dt); L.dashT = Math.max(0, L.dashT - dt);
   L.stunT = Math.max(0, L.stunT - dt); L.swapT = Math.max(0, L.swapT - dt); L.aimT = Math.max(0, L.aimT - dt);
-  L.skCd[0] = Math.max(0, L.skCd[0] - dt); L.skCd[1] = Math.max(0, L.skCd[1] - dt); L.spCd = Math.max(0, L.spCd - dt); L.cloakT = Math.max(0, (L.cloakT || 0) - dt); L.powT = Math.max(0, (L.powT || 0) - dt); L.rCd = Math.max(0, L.rCd - dt); L.silT = Math.max(0, (L.silT || 0) - dt); L.rootT = Math.max(0, (L.rootT || 0) - dt); L.blinkGap = Math.max(0, (L.blinkGap || 0) - dt); L.beerCd = Math.max(0, (L.beerCd || 0) - dt); L.buffT = Math.max(0, L.buffT - dt); L.godT = Math.max(0, L.godT - dt); L.slowT = Math.max(0, (L.slowT || 0) - dt); L.freezeT = Math.max(0, (L.freezeT || 0) - dt); L.bleedT = Math.max(0, (L.bleedT || 0) - dt); L.markT = Math.max(0, (L.markT || 0) - dt); L.weakT = Math.max(0, (L.weakT || 0) - dt); L.speedT = Math.max(0, L.speedT - dt); L.invisT = Math.max(0, L.invisT - dt); L.chargeT = Math.max(0, L.chargeT - dt); L.tfCd = Math.max(0, (L.tfCd || 0) - dt);
+  L.skCd[0] = Math.max(0, L.skCd[0] - dt); L.skCd[1] = Math.max(0, L.skCd[1] - dt); L.spCd = Math.max(0, L.spCd - dt); L.cloakT = Math.max(0, (L.cloakT || 0) - dt); L.zCd = Math.max(0, (L.zCd || 0) - dt); L.powT = Math.max(0, (L.powT || 0) - dt); L.rCd = Math.max(0, L.rCd - dt); L.silT = Math.max(0, (L.silT || 0) - dt); L.rootT = Math.max(0, (L.rootT || 0) - dt); L.blinkGap = Math.max(0, (L.blinkGap || 0) - dt); L.beerCd = Math.max(0, (L.beerCd || 0) - dt); L.buffT = Math.max(0, L.buffT - dt); L.godT = Math.max(0, L.godT - dt); L.slowT = Math.max(0, (L.slowT || 0) - dt); L.freezeT = Math.max(0, (L.freezeT || 0) - dt); L.bleedT = Math.max(0, (L.bleedT || 0) - dt); L.markT = Math.max(0, (L.markT || 0) - dt); L.weakT = Math.max(0, (L.weakT || 0) - dt); L.speedT = Math.max(0, L.speedT - dt); L.invisT = Math.max(0, L.invisT - dt); L.chargeT = Math.max(0, L.chargeT - dt); L.tfCd = Math.max(0, (L.tfCd || 0) - dt);
   const can = me.alive && !frozen && !g.over && L.stunT <= 0 && !(L.freezeT > 0) && locked();
   const wpn = weaponOf(me, L.slot);
   const vObj = L.veh ? g.veh.get(L.veh) : null, V = vObj ? VEH[vObj.k] : null;
@@ -2202,6 +2215,60 @@ function hammerTick(dt) {
   if (Math.random() < 0.5) burst(L.x, L.y + 1.6, L.z, '#bfe8ff', 1, 2, 0.3, 0.1, 0);
   const h = $('hint'); h.innerHTML = '🔨 Xoay búa: <b>' + Math.round(pw * 100) + '%</b> · tầm ' + Math.round(K.min + (K.max - K.min) * pw) + ' m – thả phím để ném'; h.style.display = 'block';
 }
+// Beerus: giữ E tụ cầu huỷ diệt, thả để ném
+const orbK = () => { const me = game && game.me; const K = me && SPS[me.profile.outfit]; return K && K.r && K.r.kind === 'chargeorb' ? K.r : null; };
+function startOrb() {
+  const g = game, L = g.L; if (!g.me || !g.me.alive || g.over || L.rCd > 0 || L.stunT > 0 || L.freezeT > 0 || L.orbT) return;
+  L.orbT = performance.now(); send({ t: 'chg' }); chargeBall(g.me, orbK());
+}
+function releaseOrb() { const L = game.L; L.orbT = 0; if (game.me.orbBall) game.me.orbBall.stop = true; skillR(); }
+function orbTick() {
+  const g = game, K = orbK(); if (!g || !g.L.orbT || !K) return;
+  const pw = Math.min(1, (performance.now() - g.L.orbT) / (K.hold * 1000)), h = $('hint');
+  h.innerHTML = '🔮 Tụ huỷ diệt: <b>' + Math.round(100 + pw * 100) + '%</b> sát thương – thả phím để ném'; h.style.display = 'block';
+}
+// quả cầu tím lớn dần trên đầu người đang tụ lực
+function chargeBall(p, K) {
+  if (p.orbBall) p.orbBall.stop = true;
+  const grp = new THREE.Group(), st = { stop: false }; p.orbBall = st;
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), bmat('#14001e')), mid = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), bmat(K.c, 0.65)), halo = new THREE.Mesh(new THREE.SphereGeometry(0.64, 18, 14), bmat('#e0a0ff', 0.2));
+  grp.add(core, mid, halo);
+  const born = performance.now();
+  addFx(grp, 6, () => {
+    const held = (performance.now() - born) / 1000, pw = Math.min(1, held / K.hold);
+    grp.visible = !st.stop && p.alive;
+    if (!grp.visible) return;
+    const s = 0.5 + pw * 2.0 + Math.sin(held * 30) * 0.06; grp.scale.setScalar(s);
+    grp.position.set(p.x, p.y + 2.7 + s * 0.75, p.z);
+    if (Math.random() < 0.7) { const a = Math.random() * 6.28, d = 1.2 + s; burst(grp.position.x + Math.sin(a) * d, grp.position.y + (Math.random() - 0.5) * d, grp.position.z + Math.cos(a) * d, Math.random() < 0.5 ? '#b04aff' : '#2a0044', 2, 1.5, 0.35, 0.14, 0); }
+  });
+}
+// ---- phím Z
+function zSkill() {
+  const me = game && game.me, K = me && (SPS[me.profile.outfit] || {}).z; if (!K) return null;
+  if (K.needForm && (S.formsOf(me.profile.outfit)[me.form || 0] || {}).name !== K.needForm) return null;
+  return K;
+}
+function tryZ() {
+  const g = game, L = g.L, K = zSkill(); if (!K || !g.me.alive || g.over || (L.zCd || 0) > 0 || performance.now() < g.cdEnd) return;
+  L.zCd = K.cd; send({ t: 'z' }); updateHud();
+}
+function onZ(m) {
+  const g = game, p = g.players.get(m.id); if (!p) return;
+  const K = (SPS[p.profile.outfit] || {}).z; if (!K) return;
+  p.buffT = K.dur; p.buffK = K;
+  if (p === g.me) { g.L.buffT = K.dur; g.L.buffK = K; if (K.cc) g.L.stunT = g.L.freezeT = g.L.slowT = g.L.rootT = 0; }
+  p.fighter.playAnim('scream', 0.8);
+  groundRing(p.x, p.y, p.z, K.c, 4, 0.8); boom(p.x, p.y, p.z, 2.4, K.c, 1); burst(p.x, p.y + 1.2, p.z, K.c, 40, 8, 0.9, 0.18, -2);
+  if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 3.1, p.z, K); sfx.roar(); }
+  if (K.compass) { // la bàn tuyết 12 cánh dưới chân
+    const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: K.c, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+    const bar = (len, w, a, off) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, len), mat); b.position.set(Math.sin(a) * off, 0, Math.cos(a) * off); b.rotation.y = a; grp.add(b); };
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; bar(3.4, 0.1, a, 1.7); for (const d of [1.5, 2.5]) for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.6), mat); b.position.set(Math.sin(a) * d + Math.sin(a + s * 0.8) * 0.28, 0, Math.cos(a) * d + Math.cos(a + s * 0.8) * 0.28); b.rotation.y = a + s * 0.8; grp.add(b); } }
+    for (const r of [1.0, 3.5]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 6, 48), mat); ring.rotation.x = Math.PI / 2; grp.add(ring); }
+    addFx(grp, K.dur, (u) => { grp.visible = p.alive; grp.position.set(p.x, p.y + 0.07, p.z); grp.rotation.y = u * 14; const s = Math.min(1, u * 25); grp.scale.setScalar(s); mat.opacity = 0.85 * (u > 0.9 ? (1 - u) * 10 : 1); });
+  }
+}
 function trySpecial(second) {
   const g = game, L = g.L, me = g.me; if (!me || !me.alive || g.over || performance.now() < g.cdEnd) return;
   const base = SPS[me.profile.outfit], K = second ? base && base.r : base;
@@ -2345,8 +2412,25 @@ function crowFx(x, y, z, n) {
     addFx(b, 1.1 + Math.random() * 0.5, (u) => { b.position.set(x + Math.sin(a) * sp * u * 1.4, y + 1 + vy * u, z + Math.cos(a) * sp * u * 1.4); b.rotation.y = a; wings[0].rotation.z = Math.sin(u * 60) * 0.9; wings[1].rotation.z = -wings[0].rotation.z; });
   }
 }
+// Thor: bật lên trời, giáng búa, sét đánh khắp vùng
+function skySlamFx(m, p, K) {
+  const g = game, dur = K.time / 1000;
+  if (p === g.me) { const L = g.L; L.rush = { tg: 0, t: 0, dur, sx: L.x, sy: L.y, sz: L.z, tx: m.lx, ty: 0, tz: m.lz, yaw: m.yaw, leap: K.jump }; L.yaw = m.yaw; }
+  warnDisk(m.lx, m.lz, K.rad, dur, K.c); bolt(m.x, m.z, K.c);
+  for (let i = 1; i <= 3; i++) later(dur * i * 0.22, () => bolt(p.x, p.z, '#ffffff'));
+  later(dur, () => {
+    for (let i = 0; i < 5; i++) later(i * 0.06, () => bolt(m.lx + (i - 2) * 0.35, m.lz + Math.sin(i) * 0.4, i % 2 ? '#ffffff' : K.c));
+    for (let i = 0; i < 34; i++) { const a = Math.random() * 6.28, d = 2 + Math.random() * (K.rad - 2); later(0.04 + Math.random() * 0.55, () => { bolt(m.lx + Math.sin(a) * d, m.lz + Math.cos(a) * d, i % 3 ? K.c : '#ffffff'); burst(m.lx + Math.sin(a) * d, 0.3, m.lz + Math.cos(a) * d, '#bfe8ff', 6, 5, 0.4, 0.14, 4); }); }
+    for (const r of [5, 10, K.rad]) groundRing(m.lx, 0, m.lz, r === 10 ? '#ffffff' : K.c, r, 0.7);
+    if (Math.hypot(m.lx - g.L.x, m.lz - g.L.z) < 50) { sfx.smash(); sfx.boom(1); noise(1.1, 0.3, 700); g.shake = Math.max(g.shake, 1.1); }
+  });
+}
 function onSpecial(m) {
   const g = game, p = g.players.get(m.id); let K = m.r ? (SPS[m.o] || {}).r : SPS[m.o]; if (!p || !K) return;
+  if (p.orbBall && p !== g.me) p.orbBall.stop = true;
+  if (K.kind === 'skyslam') skySlamFx(m, p, K);
+  if (K.kind === 'airpunch') for (let i = 0; i < K.n; i++) later(0.1 + (i * K.every) / 1000, () => { p.fighter.playAnim(i % 2 ? 'punchL' : 'thrust', 0.24); const y = p === g.me ? g.L.yaw : p.yaw; burst(p.x + Math.sin(y) * 0.9, p.y + 1.3, p.z + Math.cos(y) * 0.9, i % 2 ? '#ffffff' : K.c, 8, 4, 0.3, 0.14, 0); });
+  if (K.flurry) for (let i = 0; i < 26; i++) later(K.delay / 1000 * 0.7 + i * 0.05, () => { const a = Math.random() * 6.28, d = 1 + Math.random() * (K.rad - 1.5), x = m.x + Math.sin(a) * d, z = m.z + Math.cos(a) * d, c = ['#8ab8ff', '#ffffff', '#d09aff'][i % 3]; boom(x, 0.6 + Math.random() * 2, z, 1.1, c, 0); burst(x, 1.4, z, c, 14, 7, 0.5, 0.16, 3); });
   if (m.fc) K = { ...K, c: m.fc, w: m.fw, len: m.fl }; // chưởng Saiyan theo dạng biến hình
   if (m.re && p === g.me) g.L.spCd = 0.75; // Chidori: còn lượt lướt
   if (m.re && Math.hypot(m.x - g.L.x, m.z - g.L.z) < 45) dmgText(m.x, m.y + 3.4, m.z, '⚡ còn ' + m.re, 'ammo');
@@ -2525,6 +2609,11 @@ function updateGame(dt) {
     if (aura && Math.random() < dt * 30) burst(p.x + (Math.random() - 0.5) * 0.8, p.y + 0.2 + Math.random() * 2, p.z + (Math.random() - 0.5) * 0.8, Math.random() < 0.3 ? '#ffd0c0' : bk.aura, 1, 1.4, 0.45, 0.12, -6);
     // Quái vật số 8: thay mô hình khi biến thân · Giải phóng sức mạnh: lửa cam bốc quanh người
     const morph = (on && bk.morph) || null; if ((f.morphId || null) !== morph && f.setMorph) f.setMorph(morph);
+    // Bản năng vô cực: người lả lướt qua lại, bạc lấp lánh
+    const ui = !!(on && bk.dodgeAll);
+    p.dodgeT = Math.max(0, (p.dodgeT || 0) - dt);
+    if (ui) { f.lean.position.x = Math.sin(g.t * 4.2) * 0.16 + (p.dodgeS || 1) * Math.sin((p.dodgeT / 0.35) * Math.PI) * 0.8; f.lean.rotation.z = Math.sin(g.t * 3.1) * 0.13 - f.lean.position.x * 0.22; if (Math.random() < dt * 28) burst(p.x + (Math.random() - 0.5), p.y + Math.random() * 2.2, p.z + (Math.random() - 0.5), Math.random() < 0.5 ? '#ffffff' : '#bcd4ff', 1, 1.2, 0.5, 0.1, -3); f.uiOn = true; }
+    else if (f.uiOn) { f.lean.position.x = 0; f.lean.rotation.z = 0; f.uiOn = false; }
     if (f.setLook) f.setLook(!p.alive ? null : (on && bk.look) || (p.profile.outfit === 'strawhat' && p.form ? 'gear' + (p.form + 1) : null)); // Tam kiếm phái · Gear 2–5
     const susOn = !!(on && bk.susanoo);
     if (susOn && !p.susan) { p.susan = buildSusanoo(); f.group.add(p.susan); p.susan.scale.setScalar(0.05); }
@@ -2774,6 +2863,10 @@ function updateHud() {
       if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = `<kbd>C</kbd><span>${nf ? '⚡' : '💨'}</span><small>${esc(nf ? F.short : 'Thường')}</small><em></em><i></i>`; el.style.setProperty('--c', nf ? F.aura : '#cccccc'); }
       el.classList.toggle('ready', cd <= 0); el.lastChild.style.height = Math.min(100, (cd / SY.cd) * 100) + '%'; el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : '';
     } }
+  { const el = $('slz'), K = zSkill(), cd = L.zCd || 0;
+    el.style.display = K ? 'flex' : 'none';
+    if (K) { if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>Z</kbd><span>${K.icon}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
+      el.classList.toggle('ready', cd <= 0); el.lastChild.style.height = Math.min(100, (cd / K.cd) * 100) + '%'; el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : ''; } }
   { const el = $('slf'), cd = L.beerCd || 0; // F: uống bia
     if (!el.dataset.k) { el.dataset.k = 1; el.innerHTML = '<kbd>X</kbd><span>🍺</span><small>Uống bia</small><em></em><i></i>'; el.style.setProperty('--c', '#ffc63a'); }
     el.classList.toggle('ready', cd <= 0); el.lastChild.style.height = Math.min(100, (cd / C.BEER_CD) * 100) + '%'; el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : ''; }
@@ -2839,13 +2932,14 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Tab') swapWeapon(1 - L.slot);
   if (e.code === 'KeyF') tryPickup();
   if (e.code === 'KeyQ') { if (hammerK()) startHammer(); else trySpecial(); }
-  if (e.code === 'KeyE') skillR();
+  if (e.code === 'KeyE') { if (orbK()) startOrb(); else skillR(); }
+  if (e.code === 'KeyZ') tryZ();
   if (e.code === 'KeyR') trySkill(0);
   if (e.code === 'KeyT') trySkill(1);
   if (e.code === 'KeyC') tryTransform();
   if (e.code === 'KeyX') tryBeer();
 });
-addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'KeyQ' && game && game.L && game.L.hamT) releaseHammer(); });
+addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'KeyQ' && game && game.L && game.L.hamT) releaseHammer(); if (e.code === 'KeyE' && game && game.L && game.L.orbT) releaseOrb(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; });
 canvas.addEventListener('mousedown', (e) => {
   if (!game) return;
@@ -2941,7 +3035,7 @@ if (touch.on) {
     mouse.r = !mouse.r; updateHud();
   }, { passive: false });
   // chạm ô vũ khí để đổi vũ khí, chạm ô kỹ năng để dùng kỹ năng
-  [['slsp', () => trySpecial()], ['slr', () => skillR()], ['slt', () => tryTransform()], ['slf', () => tryBeer()], ['sl0', () => swapWeapon(0)], ['sl1', () => swapWeapon(1)], ['slsk', () => trySkill(0)], ['slsk2', () => trySkill(1)]].forEach(([id, fn]) => {
+  [['slsp', () => trySpecial()], ['slr', () => skillR()], ['slz', () => tryZ()], ['slt', () => tryTransform()], ['slf', () => tryBeer()], ['sl0', () => swapWeapon(0)], ['sl1', () => swapWeapon(1)], ['slsk', () => trySkill(0)], ['slsk2', () => trySkill(1)]].forEach(([id, fn]) => {
     const el = $(id);
     el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); audio(); el.classList.add('tap'); if (game && game.me && game.me.alive) fn(); }, { passive: false });
     el.addEventListener('touchend', () => el.classList.remove('tap')); el.addEventListener('touchcancel', () => el.classList.remove('tap'));
@@ -2961,7 +3055,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (game && screen === 'game') {
-    try { updateGame(dt); hammerTick(dt); } catch (e) { console.error(e); }
+    try { updateGame(dt); hammerTick(dt); orbTick(); } catch (e) { console.error(e); }
     renderer.render(game.scene, game.cam);
   } else {
     pivot.rotation.y = pvState.yaw; if (!pvState.drag) pvState.yaw += dt * 0.35;

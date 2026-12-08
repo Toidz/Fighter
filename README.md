@@ -221,6 +221,11 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Sasuke:** Q Chidori lướt 3 lần rồi mới hồi chiêu; E Susanoo hoàn thể (14 giây, giảm 60% sát thương, miễn khống chế, chém kiếm khổng lồ).
 - **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 3 ảo ảnh, tàng hình 5 giây, đánh không lộ diện.
 
+- **Beerus:** Q Chưởng huỷ diệt (luồng chưởng tím 40 m); E giữ phím tụ Cầu huỷ diệt, giữ tối đa 2,5 giây được 200% sát thương, cầu to và nổ rộng hơn.
+- **Goku – Bản năng vô cực:** dạng cuối khi bấm C. Phím Z (chỉ có ở dạng này): 8 giây tự né mọi đòn, miễn khống chế, di chuyển lả lướt.
+- **Thor E:** bật lên trời giáng búa, sét đánh khắp 15 m quanh chỗ đáp, choáng 1 giây.
+- **Akaza** (nhóm Diệt quỷ, nhân vật mới): Q Không thức (7 luồng quyền áp), E Chung thức Thanh ngân loạn tàn quang, Z La châm (+35% tấn công, +30% tốc chạy 12 giây). Nội tại hồi máu.
+
 ## Điều khiển
 
 | Phím | Tác dụng |
@@ -237,6 +242,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | F | Mở rương vũ khí / rương kỹ năng (đỏ) / nhặt vũ khí dưới đất / lên – xuống phương tiện |
 | R / T | Dùng kỹ năng thần thoại ô 1 / ô 2 |
 | C | Kỹ năng đặc biệt: biến hình – Goku, Vegeta (Saiyan) và Luffy (Gear) |
+| Z | Chiêu thứ ba (Akaza; Goku ở dạng Bản năng vô cực) |
 | X | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
 | Esc | Tạm dừng |
 

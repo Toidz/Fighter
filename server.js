@@ -510,6 +510,12 @@ function handle(p, m) {
         bcast(r, { t: 'beer', id: p.id });
       }
       break;
+    case 'z': // chiêu phím Z (Goku Bản năng vô cực, Akaza La châm)
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt) useZ(r, p);
+      break;
+    case 'chg': // bắt đầu giữ phím tụ cầu: server tự tính thời gian giữ
+      if (r && r.state === 'playing' && p.alive) { p.chgAt = now(); bcast(r, { t: 'chg', id: p.id }, p); }
+      break;
     case 'atk':
       if (r && r.state === 'playing' && p.alive) doAttack(r, p, m.s === 1 ? 1 : 0, +m.y || p.yaw, typeof m.p === 'number' && Number.isFinite(m.p) ? clamp(m.p, -1.4, 1.4) : undefined, m.mv === 'air' || m.mv === 'dash' ? m.mv : undefined);
       break;
@@ -985,6 +991,16 @@ function transform(room, p) {
   } });
   return true;
 }
+function useZ(room, p) {
+  const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
+  if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
+  if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
+  p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  p.buff = K; p.buffUntil = t + K.dur * 1000;
+  if (K.cc) { p.ccImmUntil = t + K.dur * 1000; p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.rootUntil = 0; }
+  bcast(room, { t: 'zsk', id: p.id });
+  return true;
+}
 function useSpecial(room, p, yaw, second, want, m) {
   const id = p.profile.outfit; let K = SPECIALS[id];
   if (K && second) K = K.r;
@@ -1042,6 +1058,27 @@ function useSpecial(room, p, yaw, second, want, m) {
     case 'crow': { // phân thân quạ: ảo ảnh đánh lạc hướng + tàng hình
       p.invisUntil = t + K.dur; p.cloakUntil = t + K.dur;
       for (let i = 0; i < K.n; i++) { const a = yaw + (i - 1) * 2.1; spawnMinion(room, p, 'decoy', p.x + Math.sin(a) * 1.8, p.z + Math.cos(a) * 1.8, yaw); }
+      break;
+    }
+    case 'chargeorb': { // Beerus: giữ càng lâu cầu càng to, tối đa 200% sát thương
+      const pw = p.chgAt && t - p.chgAt < 10000 ? clamp((t - p.chgAt) / (K.hold * 1000), 0, 1) : 0.5; p.chgAt = 0;
+      const size = 1.1 + pw * 3.2; msg.pw = r2(pw);
+      later(180, () => fireWeapon(room, p, yaw, { k: 'sp', speed: 24 - pw * 8, life: 2.4, grav: 0, r: 0.45 * size, count: 1, spread: 0, aoe: 3.5 + pw * 6, c: K.c, shape: '', size, pierce: 0 }, K.dmg * (1 + pw), K.knock * (1 + pw * 0.6), wk, 50));
+      break;
+    }
+    case 'skyslam': { // Thor: bật lên trời rồi giáng búa
+      const d = S.lineLen(map, p.x, p.z, yaw, K.range), lx = p.x + Math.sin(yaw) * d, lz = p.z + Math.cos(yaw) * d;
+      msg.lx = r2(lx); msg.lz = r2(lz); p.nextAtk = t + K.time + 300;
+      later(K.time, () => {
+        if (p.bot) { p.x = lx; p.z = lz; S.resolveCircles(map, p, C.PLAYER_R); }
+        bcast(room, { t: 'boom', x: r2(lx), y: 0, z: r2(lz), r: 7, c: K.c, g: 1 });
+        areaHit(room, p, lx, 1, lz, K.rad, K.dmg, K.knock, wk, { maxY: 4 });
+      });
+      break;
+    }
+    case 'airpunch': { // Akaza: quyền áp bay liên tiếp
+      p.nextAtk = t + K.n * K.every + 200;
+      times(K.n, 150, K.every, () => fireWeapon(room, p, p.bot ? yaw : p.yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.6, count: 1, spread: 0, jit: 0.12, aoe: 0, c: K.c, shape: 'airfist', size: 1 }, K.dmg, K.knock, wk, K.speed * K.life));
       break;
     }
     case 'hammer': { // Thor: ném búa – lực xoay (m.pw 0..1) quyết định tầm; trúng thì búa về tay và hồi chiêu ngay
@@ -1286,6 +1323,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   // sức mạnh nội tại của nhân vật nguyên tác (PA: người đánh, PT: người nhận; wHit: đòn của vũ khí đặc trưng)
   const PA = !att.mob && att.profile ? S.PASSIVE[att.profile.outfit] : null, PT = !tg.mob && tg.profile ? S.PASSIVE[tg.profile.outfit] : null;
   const wHit = !!(PA && wk === S.SIG_WEAPON[att.profile.outfit]), ps = [];
+  if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
   if (pure) dmg = fx.pct ? tg.maxHp * fx.pct : dmg;

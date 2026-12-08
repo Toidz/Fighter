@@ -655,6 +655,21 @@ function bayHead(k, skin) {
 const numTex = (n, col) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = col; g.font = 'bold 110px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 64, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 export const COSTUMES = {
+  // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
+  akaza: {
+    spec: () => base('#f1d6d0', '#ece8e4', '#f1d6d0', { skin: '#f1d6d0', sleeve: '#f1d6d0', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),
+    dress(k) {
+      const INK = '#2a3a8a', VEST = '#9a2a72', tp = k.tp;
+      for (const s of [-1, 1]) { k.box(tp, 0.1, 0.5, 0.025, VEST, s * 0.14, 0.36, 0.128, 0, 0, s * 0.05, true); k.box(tp, 0.018, 0.5, 0.028, '#d86aaa', s * 0.092, 0.36, 0.131, 0, 0, s * 0.05); }
+      k.box(tp, 0.42, 0.52, 0.025, VEST, 0, 0.36, -0.138, 0, 0, 0, true);
+      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) k.box(tp, 0.075, 0.017, 0.008, INK, s * 0.045, 0.44 - i * 0.1, 0.137, 0, 0, s * (0.5 - i * 0.25)); // hoa văn ngực
+      k.box(tp, 0.017, 0.36, 0.008, INK, 0, 0.3, 0.137);
+      for (const a of [k.L, k.R]) { for (const y of [-0.1, -0.2]) put(a.sh, M(G.tor(0.06, 0.012, 16), INK), 0, y, 0, Math.PI / 2); for (const y of [-0.07, -0.15, -0.23]) put(a.el, M(G.tor(0.052, 0.011, 16), INK), 0, y, 0, Math.PI / 2); }
+      for (const s of [-1, 1]) { k.box(k.hh, 0.075, 0.011, 0.008, INK, s * 0.14, -0.05, 0.236, 0, s * 0.55, s * 0.18); k.box(k.hh, 0.065, 0.011, 0.008, INK, s * 0.15, -0.085, 0.226, 0, s * 0.6, s * 0.3); k.box(k.hh, 0.012, 0.1, 0.008, INK, s * 0.045, 0.13, 0.268, -0.35, 0, s * 0.35); }
+      k.belt('#b8905a', 0.055, 0.05, 1.13); k.box(k.body, 0.04, 0.3, 0.02, '#b8905a', 0.07, -0.12, 0.17, -0.06, 0, -0.08, true);
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.095, 0.08, 0.3, 12), '#ece8e4', { outline: true }), 0, -0.16, 0); put(lg.knee, M(G.tor(0.075, 0.014, 14), '#8a2a3a'), 0, -0.34, 0, Math.PI / 2); }
+    },
+  },
   // Anh Bảy: áo đấu đỏ sọc ngang đỏ sẫm số 7, quần đỏ sẫm, tất đỏ, giày vàng, băng đội trưởng
   bossbay: {
     spec: () => base('#d0142e', '#7a0a1c', '#e0b020', { skin: '#d9a37e', sleeve: '#d0142e', leg: '#7a0a1c', shin: '#b80c26', noHair: true, noFace: true, head: 'bay', scale: 1.08 }),
