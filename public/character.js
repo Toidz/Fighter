@@ -883,6 +883,14 @@ const KEYS = {
   glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
   scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
+  // đòn tay không: đấm trái, đá xoay, nhảy đạp, lướt đấm; đòn kiếm: nhảy bổ, lướt đâm
+  punchL: [[0, ...IDLE], [0.28, -0.6, 0.25, -1.3, 0.55, 0.02, 0, 0.35, 0.35, -2.0], [0.47, -0.3, 0.35, -1.6, -0.7, 0.2, 0.4, -1.6, -0.05, 0], [0.75, -0.3, 0.35, -1.5, -0.6, 0.18, 0.35, -1.6, -0.05, 0], [1, ...IDLE]],
+  spinkick: [[0, ...IDLE], [0.2, -0.4, 0.9, -0.8, 0, -0.1, 0, -0.4, 0.9, -0.8], [0.5, -0.3, 1.2, -0.4, 0, -0.25, 0, -0.3, 1.2, -0.4], [0.85, -0.3, 1.0, -0.5, 0, -0.2, 0, -0.3, 1.0, -0.5], [1, ...IDLE]],
+  risekick: [[0, ...IDLE], [0.3, 0.3, 0.7, -0.9, -0.2, 0.25, 0, 0.3, 0.7, -0.9], [0.5, 0.6, 0.9, -0.3, 0.2, -0.55, 0, 0.6, 0.9, -0.3], [0.8, 0.5, 0.8, -0.4, 0.1, -0.4, 0, 0.5, 0.8, -0.4], [1, ...IDLE]],
+  jumpkick: [[0, ...IDLE], [0.25, -1.2, 0.8, -1.2, 0.2, -0.15, 0, -1.2, 0.8, -1.2], [0.5, 0.4, 1.0, -0.4, -0.2, -0.35, 0, -1.4, 0.4, -0.3], [0.85, 0.3, 0.9, -0.5, -0.15, -0.25, 0, -1.2, 0.4, -0.5], [1, ...IDLE]],
+  dashpunch: [[0, ...IDLE], [0.2, 0.9, 0.35, -2.0, -0.9, 0.35, 0, -1.2, -0.2, -0.9], [0.45, -1.65, -0.05, 0, 0.8, 0.55, 0.7, 0.8, 0.5, -0.8], [0.8, -1.6, -0.05, 0, 0.75, 0.5, 0.65, 0.7, 0.45, -0.8], [1, ...IDLE]],
+  jumpslash: [[0, ...IDLE], [0.35, -3.0, 0.2, -0.5, -0.3, -0.35, -0.1, -2.8, 0.2, -0.5], [0.55, -0.5, -0.2, -0.1, 0.3, 0.75, 0.5, -0.7, 0.1, -0.2], [0.85, -0.4, -0.2, -0.2, 0.2, 0.6, 0.4, -0.5, 0.1, -0.3], [1, ...IDLE]],
+  dashslash: [[0, ...IDLE], [0.22, 0.5, 0.9, -1.4, -1.0, 0.3, -0.2, -0.4, 0.5, -0.8], [0.48, -1.5, -0.7, -0.1, 1.2, 0.55, 0.65, 0.5, 0.7, -0.5], [0.8, -1.4, -0.6, -0.2, 1.0, 0.5, 0.6, 0.4, 0.6, -0.5], [1, ...IDLE]],
   kick: [[0, ...IDLE], [0.3, -0.6, 0.45, -0.9, 0.35, 0.12, 0, -0.7, 0.45, -0.9], [0.5, -0.2, 0.7, -0.6, -0.35, -0.22, 0, -0.5, 0.6, -0.8], [0.8, -0.3, 0.5, -0.7, -0.2, -0.1, 0, -0.5, 0.5, -0.8], [1, ...IDLE]],
   stomp: [[0, ...IDLE], [0.18, -2.5, 0.8, -0.4, 0, -0.22, 0, -2.5, 0.8, -0.4], [0.55, -2.2, 1.0, -0.3, 0, -0.3, 0, -2.2, 1.0, -0.3], [0.65, -0.35, 1.0, -0.4, 0, 0.45, 0.2, -0.35, 1.0, -0.4], [0.9, -0.35, 1.0, -0.4, 0, 0.4, 0.15, -0.35, 1.0, -0.4], [1, ...IDLE]],
   drink: [[0, ...IDLE], [0.22, -0.5, 0.2, -1.0, 0, -0.04, 0, -1.45, -0.6, -1.3], [0.42, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [0.8, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [1, ...IDLE]],
@@ -941,6 +949,7 @@ export class Fighter {
     const tr = f ? 0.17 : 0.21, br = f ? 0.125 : 0.16, sx = f ? 0.235 : 0.285, lx = f ? 0.1 : 0.115;
     // thân
     const torso = M(G.cyl(tr, br, 0.6, 16), O.top, { outline: true, ot: 1.05 }); torso.scale.z = 0.64; put(tp, torso, 0, 0.3, 0);
+    this.torsoMesh = torso; this.skinC = skin; this.topC = O.top; this.pantsC = O.pants; this.look = null;
     put(body, M(G.cyl(br * 1.02, br * 1.02, 0.2, 14), O.pants, { outline: true, ot: 1.05 }), 0, -0.02, 0).scale.z = 0.7;
     put(tp, M(G.cyl(0.05, 0.055, 0.12, 8), skin, { outline: true }), 0, 0.64, 0);
     // đầu
@@ -1227,6 +1236,48 @@ export class Fighter {
     if (this.morphSets) for (const k in this.morphSets) for (const o of this.morphSets[k]) o.visible = k === id;
   }
 
+  // đổi ngoại hình tạm thời (Tam kiếm phái, các Gear của Luffy): đổi màu / ẩn chi tiết / gắn thêm, rồi trả lại như cũ
+  setLook(id) {
+    if (this.look === (id || null)) return;
+    if (this.lookSwap) for (const [o, mat] of this.lookSwap) o.material = mat;
+    if (this.lookHide) for (const o of this.lookHide) o.visible = true;
+    if (this.lookAdd) for (const o of this.lookAdd) if (o.parent) o.parent.remove(o);
+    this.lookSwap = []; this.lookHide = []; this.lookAdd = [];
+    this.look = id || null;
+    if (!id) return;
+    const skip = new Set(); for (const r of [this.wobj, this.shield, this.stars, this.ring, this.aura]) if (r) r.traverse((o) => skip.add(o));
+    const hx = (c) => new THREE.Color(c).getHexString(), skin = this.skinC;
+    const paint = (o, c) => { this.lookSwap.push([o, o.material]); o.material = toon(c); };
+    const meshes = (g) => { const a = []; g.traverse((o) => { if (o.isMesh && !o.userData.outline && !skip.has(o) && o.material.color && o !== this.face) a.push(o); }); return a; };
+    const add = (par, mesh) => { par.add(mesh); this.lookAdd.push(mesh); return mesh; };
+    const P = (par, g, c, x, y, z, rx = 0, ry = 0, rz = 0, o = {}) => add(par, put(new THREE.Group(), M(g, c, { outline: o.outline !== false, emissive: o.emissive, opacity: o.opacity }), x, y, z, rx, ry, rz));
+    const arms = [this.L, this.R];
+    if (id === 'santoryu') {
+      for (const o of this.torsoPivot.children) if (o.isMesh && o !== this.torsoMesh) { this.lookHide.push(o); o.visible = false; } // cởi áo
+      paint(this.torsoMesh, skin);
+      for (const a of arms) for (const o of meshes(a.sh)) if (o.material.color.getHexString() !== hx(skin)) paint(o, skin);
+      for (const s of [-1, 1]) { const pc = P(this.torsoPivot, G.sph(0.095, 14, 10), skin, s * 0.085, 0.43, 0.085, 0, 0, 0, { outline: false }); pc.scale.set(1.1, 0.7, 0.55); for (let i = 0; i < 3; i++) P(this.torsoPivot, G.sph(0.036, 10, 8), skin, s * 0.038, 0.28 - i * 0.075, 0.11, 0, 0, 0, { outline: false }).scale.set(1, 0.8, 0.45); }
+      P(this.torsoPivot, G.box(0.018, 0.42, 0.012), '#b8605a', 0.01, 0.34, 0.15, 0, 0, 0.75, { outline: false }); // sẹo chéo ngực
+      P(this.body, G.cyl(0.178, 0.178, 0.14, 20), '#2f8a52', 0, 0.06, 0).scale.set(1, 1, 0.74); // đai bụng xanh
+      P(this.headC, G.cyl(0.283, 0.283, 0.085, 28), '#16161a', 0, 0.125, 0); // khăn quấn đầu
+      for (const s of [-1, 1]) P(this.headC, G.box(0.06, 0.26, 0.015), '#16161a', s * 0.045, -0.02, -0.285, 0.25, 0, s * 0.25);
+      const sword = (par, x, y, z, rx, ry, rz) => { const g = new THREE.Group(); put(g, M(G.box(0.045, 0.92, 0.012), '#e8eef6', { outline: true }), 0, 0.56, 0); put(g, M(G.cyl(0.026, 0.026, 0.2, 8), '#1a1a22'), 0, 0, 0); put(g, M(G.cyl(0.06, 0.06, 0.02, 12), '#e7b94b'), 0, 0.105, 0); g.position.set(x, y, z); g.rotation.set(rx, ry, rz); add(par, g); };
+      sword(this.headC, -0.3, -0.14, 0.25, 0, 0, -Math.PI / 2);       // thanh ngậm miệng
+      sword(this.L.hand, 0, 0, 0.02, Math.PI / 2 + 0.2, 0, 0);          // thanh tay trái
+    } else if (id === 'gear2') { // da ửng hồng, bốc hơi
+      for (const o of meshes(this.body)) if (o.material.color.getHexString() === hx(skin)) paint(o, '#ff9a8a');
+    } else if (id === 'gear3') { // nắm đấm và cẳng tay khổng lồ
+      for (const a of arms) { P(a.hand, G.sph(0.27, 18, 14), skin, 0, -0.06, 0.03).scale.set(1, 1.05, 1.1); for (let i = 0; i < 4; i++) P(a.hand, G.sph(0.085, 10, 8), skin, (i - 1.5) * 0.12, -0.2, 0.22); P(a.el, G.cap(0.12, 0.14), skin, 0, -0.14, 0); }
+    } else if (id === 'gear4') { // Boundman: tay haki đen, hoa văn lửa đỏ, ngực phồng
+      for (const a of arms) { for (const o of meshes(a.sh)) paint(o, '#241216'); P(a.hand, G.sph(0.17, 16, 12), '#241216', 0, -0.02, 0.02); for (let i = 0; i < 3; i++) P(a.el, G.tor(0.075 + i * 0.006, 0.014, 14), '#c81e28', 0, -0.06 - i * 0.08, 0, Math.PI / 2 + (i % 2 ? 0.3 : -0.3), 0, 0, { outline: false, emissive: '#701018' }); }
+      for (const s of [-1, 1]) { P(this.torsoPivot, G.sph(0.15, 16, 12), '#241216', s * 0.13, 0.5, 0.03).scale.set(1.2, 0.85, 0.9); P(this.torsoPivot, G.tor(0.09, 0.016, 16), '#c81e28', s * 0.13, 0.5, 0.17, 0, 0, 0, { outline: false, emissive: '#701018' }); }
+    } else if (id === 'gear5') { // Nika: toàn thân trắng, khăn mây lượn quanh vai
+      const headSet = new Set(); this.headC.traverse((o) => headSet.add(o)); // giữ nguyên mũ rơm, đầu
+      for (const o of meshes(this.body)) if (!headSet.has(o) && o.material.color.getHexString() !== hx(skin)) paint(o, '#f6f6f2');
+      for (let i = 0; i < 16; i++) { const a = (i / 15) * Math.PI * 1.7 + Math.PI * 0.65; P(this.torsoPivot, G.sph(0.09 + (i % 3) * 0.025, 12, 9), '#ffffff', Math.sin(a) * 0.46, 0.66 + Math.sin(i * 1.3) * 0.07, Math.cos(a) * 0.34 - 0.04, 0, 0, 0, { outline: false, emissive: '#9a9aa8' }); }
+    }
+  }
+
   equip(wkey) {
     const W = S.WEAPONS[wkey];
     if (this.wobj && this.wobj.parent) this.wobj.parent.remove(this.wobj);
@@ -1242,10 +1293,18 @@ export class Fighter {
     else { this.swapT = 0.36; this.swapTo = this.profile.weapons[i]; this.atk = null; }
   }
 
-  playAttack(wkey) {
-    const W = S.WEAPONS[wkey || this.wkey];
+  // mv: 'air' đang nhảy · 'dash' vừa lướt. Tay không / găng võ thì đánh theo liên hoàn đấm – đấm – đá – đá xoay
+  playAttack(wkey, mv) {
+    const key = wkey || this.wkey, W = S.WEAPONS[key];
     if (wkey && wkey !== this.wkey) { this.swapT = 0; this.swapTo = null; this.equip(wkey); }
-    this.atk = { kind: W.anim, t: 0, dur: W.dur };
+    const brawl = key === 'fist' || W.glove;
+    let kind = W.anim;
+    if (W.type === 'melee') {
+      if (mv === 'air') kind = brawl ? 'jumpkick' : 'jumpslash';
+      else if (mv === 'dash') kind = brawl ? 'dashpunch' : 'dashslash';
+      else if (brawl) { this.combo = (this.combo || 0) + 1; kind = (key === 'blackleg' || key === 'goldboot' ? ['kick', 'spinkick', 'kick', 'risekick'] : ['thrust', 'punchL', 'kick', 'spinkick'])[this.combo % 4]; }
+    }
+    this.atk = { kind, t: 0, dur: W.dur };
     return W.dur * W.hit;
   }
   // động tác không gắn với vũ khí (vd. chưởng Kamehameha)
@@ -1304,6 +1363,11 @@ export class Fighter {
       [arx, arz, are, ty, tx, lz, alx, alz, ale] = kf(KEYS[A.kind] || KEYS.slash, pr);
       if (sp < 0.05 && !c.ride) { lrx = -0.35 * Math.min(1, lz * 2 + 0.2); llx = 0.3; lrk = 0.2; llk = 0.2; }
       by -= 0.03;
+      if (A.kind === 'spinkick') { lrx = -1.35; lrk = 0.05; llx = 0.1; llk = 0.25; }
+      else if (A.kind === 'risekick') { if (pr < 0.3) { lrx = 0.5; lrk = 1.4; } else { lrx = -2.35; lrk = 0.05; llx = 0.25; llk = 0.2; by += 0.1; } }
+      else if (A.kind === 'jumpkick') { lrx = pr < 0.35 ? -0.6 : -1.5; lrk = pr < 0.35 ? 1.6 : 0.05; llx = 0.35; llk = 1.7; }
+      else if (A.kind === 'dashpunch' || A.kind === 'dashslash') { lrx = -0.9; lrk = 0.9; llx = 0.85; llk = 0.35; by -= 0.14; }
+      else if (A.kind === 'jumpslash') { lrx = -0.7; lrk = 1.4; llx = -0.2; llk = 1.2; }
       if (A.kind === 'kick') { // lấy đà rồi tung chân phải sút mạnh về trước
         if (pr < 0.35) { lrx = 0.55; lrk = 1.3; llx = -0.15; llk = 0.35; }
         else if (pr < 0.7) { lrx = -1.45; lrk = 0.05; llx = 0.2; llk = 0.3; by -= 0.05; }
@@ -1321,6 +1385,7 @@ export class Fighter {
     if (this.stunT > 0) { tx = 0.35; hx = 0.45; arx = 0.1; are = -0.2; alx = 0.1; ale = -0.2; ty = Math.sin(this.time * 3) * 0.25; }
     if (this.dead) { arx = -0.2; arz = 1.0; are = -0.3; alx = -0.3; alz = 1.0; ale = -0.2; lrx = -0.1; llx = -0.2; lrk = 0; llk = 0; tx = 0; ty = 0; }
 
+    this.lean.rotation.y = this.atk && this.atk.kind === 'spinkick' && !this.dead ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // đá xoay: quay trọn một vòng
     Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
     const k = Math.min(1, dt * (this.atk ? 30 : 15));
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;

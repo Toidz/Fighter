@@ -211,6 +211,16 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | 🍶 Anh Tiền | 3: Bình rượu nổ / 4: Chan đê! | Ném bình rượu nổ lửa rộng 5 m, hất văng / hét làm choáng mọi kẻ địch trong 9 m 2,5 giây (boss 1,25 giây). | 11s / 16s |
 | 🏸 Anh Hoàng | 3: Đập cầu sấm sét / 4: Ném vợt | Nhảy lên đập cầu nổ rộng 3 m, choáng 0,8 giây / vợt xoay bay xuyên mục tiêu, làm chậm 2,5 giây. | 10s / 12s |
 
+## Cập nhật chiêu thức
+
+- **Đánh thường:** tay không / găng võ đánh liên hoàn đấm phải – đấm trái – đá – đá xoay. Đang nhảy mà đánh = đòn nhảy (+30% sát thương, hất mạnh); vừa lướt mà đánh = đòn lướt (+20% sát thương, xa hơn 1,2 m).
+- **Goku / Vegeta:** mỗi dạng biến hình, chưởng (Kamehameha / Final Flash) to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.
+- **Luffy:** biến hình C qua Gear 2 → 3 → 4 → 5, mỗi Gear một ngoại hình; Gatling và Bazooka đổi theo Gear.
+- **Zoro:** Q Sư tử ca ca hiệu ứng chém đậm hơn; E Tam kiếm phái (15 giây, +50% tấn công, ba kiếm, đòn đánh ra ba đường kiếm khí).
+- **Sanji:** Q đá lửa hất mục tiêu lên cao, choáng; E cước xoáy, miễn khống chế 5 giây.
+- **Sasuke:** Q Chidori lướt 3 lần rồi mới hồi chiêu; E Susanoo hoàn thể (14 giây, giảm 60% sát thương, miễn khống chế, chém kiếm khổng lồ).
+- **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 3 ảo ảnh, tàng hình 5 giây, đánh không lộ diện.
+
 ## Điều khiển
 
 | Phím | Tác dụng |

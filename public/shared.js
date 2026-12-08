@@ -464,6 +464,23 @@
     r: { name: 'Thần sấm giáng thế', icon: '🌩️', kind: 'nova', cd: 16, c: '#9ad8ff', delay: 700, rad: 10, dmg: 55, knock: 8, eff: { stun: 800 }, thunder: 1, pose: ['smash', 1.1],
       desc: 'Giơ cao búa triệu hồi sấm sét giáng xuống mọi kẻ địch trong 10 m quanh mình, làm choáng 0,8 giây.' } };
   for (const k in SKILL_ICON) { if (SPECIALS[k]) SPECIALS[k].icon = SKILL_ICON[k][0]; if (SPECIALS[k] && SPECIALS[k].r) SPECIALS[k].r.icon = SKILL_ICON[k][1]; }
+  // ---- Zoro phím E: Tam kiếm phái – cởi áo, quấn khăn, ba thanh kiếm (một ngậm miệng), +50% tấn công, đòn đánh thành 3 đường kiếm khí
+  SPECIALS.threeblade.r = { name: 'Tam kiếm phái', icon: '⚔️', kind: 'buff', cd: 24, c: '#3affa0', dur: 15, atk: 0.5, def: 0.1, spd: 0.1, look: 'santoryu', triple: 1, aura: '#1f9a52', label: '⚔️ Tam kiếm phái', pose: ['scream', 0.9],
+    desc: 'Quấn khăn, cởi áo, rút đủ ba thanh kiếm (một thanh ngậm miệng) trong 15 giây: +50% tấn công; đòn đánh thường quét ba đường kiếm khí rộng hơn, Sư tử ca ca to hơn.' };
+  // ---- Sanji: Q đá lửa hất mục tiêu lên trời · E cước xoáy, miễn khống chế 5 giây
+  SPECIALS.cook = { name: 'Hoả cước thiên không', icon: '🦵', kind: 'rush', cd: 11, c: '#ff7a1a', range: 15, time: 300, mult: 4.5, min: 60, knock: 4, launch: 11, anim: 'risekick', fire: 1, mobStun: 1, eff: { stun: 1700, bleed: 3000 },
+    desc: 'Lướt tới trong 15 m, tung cú đá rực lửa hất mục tiêu bay lên cao và choáng 1,7 giây.',
+    r: { name: 'Cước xoáy liên hoàn', icon: '🌪️', kind: 'nova', cd: 16, c: '#ff9a2a', delay: 150, rad: 5.4, dmg: 20, knock: 24, hits: 4, every: 170, ccImm: 5000, fire: 1, eff: { bleed: 3000 }, pose: ['spinkick', 0.95],
+      desc: 'Xoay vòng đá lửa quanh người, đá văng mọi kẻ trong 5,4 m; Sanji miễn mọi khống chế (choáng, đóng băng, làm chậm, hất văng) trong 5 giây.' } };
+  // ---- Sasuke: Q Chidori lướt được 3 lần · E Susanoo hoàn thể
+  Object.assign(SPECIALS.avenger, { recast: 3, dmg: 44, desc: 'Chidori: lướt 15 m đâm xuyên, choáng 1,2 giây. Dùng được 3 lần liên tiếp (mỗi lần cách nhau gần 1 giây) rồi mới hồi chiêu.' });
+  SPECIALS.avenger.r = { name: 'Susanoo: Hoàn thể', icon: '👺', kind: 'buff', cd: 32, c: '#9a5aff', dur: 14, atk: 0.6, def: 0.6, spd: 0, susanoo: 1, giant: 1, cc: 1, burst: { r: 7, dmg: 40, knock: 22 }, label: '👺 Susanoo', pose: ['scream', 1.1],
+    desc: 'Giáp chakra khổng lồ bao bọc trong 14 giây: giảm 60% sát thương nhận, miễn khống chế, +60% tấn công; mỗi đòn đánh là một nhát kiếm Susanoo khổng lồ.' };
+  // ---- Itachi: Q Amaterasu · E Phân thân quạ
+  SPECIALS.crowcloak = { name: 'Amaterasu', icon: '🖤', kind: 'amaterasu', cd: 15, c: '#14041c', range: 28, ticks: 12, every: 420, rad: 3, dmg: 10, knock: 1, eff: { bleed: 4000 }, mobStun: 0, pose: ['shoot', 0.7],
+    desc: 'Mắt đỏ rực: lửa đen bùng lên trên mục tiêu trong 28 m và cháy dữ dội suốt 5 giây, bám theo mục tiêu, thiêu cả kẻ đứng gần.',
+    r: { name: 'Phân thân quạ', icon: '🐦', kind: 'crow', cd: 20, c: '#2a2030', dur: 5000, n: 3, pose: ['throw', 0.6],
+      desc: 'Tan thành bầy quạ: tạo 3 ảo ảnh giống hệt đánh lạc hướng kẻ địch, bản thân tàng hình 5 giây – ra đòn vẫn không lộ diện.' } };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
@@ -559,11 +576,19 @@
       strawhat: [
         { name: 'Thường' },
         { name: 'Gear 2', short: 'G2', aura: '#ff8aa8', steam: '#ffc0d0', style: 'base', verb: 'GEAR SECOND' },
+        { name: 'Gear 3', short: 'G3', aura: '#ffb060', style: 'base', verb: 'GEAR THIRD' },
         { name: 'Gear 4 – Boundman', short: 'G4', aura: '#ff6a2a', steam: '#ffb08a', style: 'base', bulk: 1.3, scale: 1.12, verb: 'GEAR FOURTH' },
         { name: 'Gear 5 – Nika', short: 'G5', hair: '#f4f4f0', aura: '#ffffff', spark: '#ffffff', eye: '#d82a2a', style: 'nika', scale: 1.05, verb: 'GEAR FIFTH' },
       ],
     },
   };
+  // Luffy: chiêu phím Q / E đổi theo gear (chỉ số trong bảng: Thường, G2, G3, G4, G5)
+  const GEAR = [null,
+    { hits: 4, every: 0.6, c: '#ff8aa8', fist: 1.1 },                         // G2: đấm nhanh như súng máy, bốc hơi
+    { dmg: 1.5, len: 3.5, arc: 1.5, knock: 1.35, c: '#ffc9a0', fist: 3.2 },    // G3: nắm đấm khổng lồ
+    { dmg: 1.75, len: 1.5, arc: 1.2, knock: 1.6, c: '#2a1418', fist: 2.2 },    // G4: tay haki đen
+    { dmg: 2.0, len: 6, arc: 2.0, knock: 1.7, c: '#ffffff', fist: 3.0, hits: 3 }, // G5: cao su vô hạn
+  ];
   const formsOf = (outfit) => SAIYAN.byOutfit[outfit] || SAIYAN.forms;
   const formMul = (o) => 1 + ((o && o.form) || 0) * SAIYAN.per;
   // hệ số tốc chạy từ chỉ số (rương + biến hình): tối đa +50%
@@ -907,5 +932,5 @@
     };
   }
 
-  return { SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });
