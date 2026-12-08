@@ -82,6 +82,7 @@ export const HEADS = {
   tien:  { w: 0.95, jaw: 0.21, sq: 0.95, chin: 0.09, cheek: 0.03 },
   dat:   { w: 0.985, jaw: 0.2, sq: 0.7, chin: 0.07, cheek: 0.026 },
   hoang: { w: 0.97, jaw: 0.2, sq: 0.55, chin: 0.06, cheek: 0.038 },
+  mixi_do:    { w: 0.935, jaw: 0.27, sq: 0.8, chin: 0.1, cheek: 0.014 },
   mixi_ranbo: { w: 0.98, jaw: 0.19, sq: 0.7, chin: 0.07, cheek: 0.028 },
   mixi_nhim:  { w: 0.93, jaw: 0.3, sq: 0.45, chin: 0.1, cheek: 0 },
   mixi_ben:   { w: 1.01, jaw: 0.16, sq: 0.55, chin: 0.05, cheek: 0.042 },

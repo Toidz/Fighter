@@ -674,10 +674,10 @@ function mixiShirt(k, sleeves = true) {
   k.belt('#101014', 0.06, 0.04, 1.1);
 }
 const mixiSpec = (o = {}) => () => base('#16161b', '#2a2c36', '#e8e8ec', { sleeveShort: true, ...o });
-const stubble = (k, col = '#2a1c18') => k.box(k.hh, 0.15, 0.045, 0.03, col, 0, -0.2, 0.208, 0.3);
 
 // mặt 5 anh em vẽ theo ảnh trong public/image. eye: [nửa ngang, mí trên, mí dưới, xếch] · brow: [dày đầu, dày đuôi] · mouth: grin (cười lộ răng) | smirk | pout
 const MATE = {
+  do: { eye: [21, 8.5, 5.5, 5], brow: [10, 4.5], mouth: 'grin', blush: 0.18, nose: [0.036, 0.028], scale: 1.04, mole: [177, 205] },
   ranbo: { eye: [20, 5, 3.5, 5], brow: [9, 4], mouth: 'grin', blush: 0.22, nose: [0.036, 0.029], scale: 1.03 },
   nhim: { eye: [19, 6.5, 4.5, 4], brow: [8, 4], mouth: 'pout', blush: 0.14, nose: [0.028, 0.025], scale: 1.02, glass: ['#8c7a50', 0.12, 0.098, 0.009] },
   ben: { eye: [19, 4, 2.5, 3], brow: [8, 4], mouth: 'grin', blush: 0.28, nose: [0.04, 0.031], scale: 1, glass: ['#141318', 0.13, 0.082, 0.015] },
@@ -710,6 +710,7 @@ const mateFace = (id) => paintFace('mixi_' + id, ({ g, path, line, soft, brow, e
     if (F.mouth === 'smirk') dots(70, 100, 206, 56, 9, '45,30,26', 0.3);
   }
   soft(128, 256, 24, 6, '90,45,35', 0.28);
+  if (F.mole) { g.fillStyle = '#2a120c'; g.beginPath(); g.arc(...F.mole, 5.4, 0, 7); g.fill(); } // nốt ruồi
 });
 function mateHead(k, skin, id) {
   const F = MATE[id], hh = k.hh;
@@ -719,11 +720,15 @@ function mateHead(k, skin, id) {
   const HAIR = id === 'nhim' ? '#1c1618' : '#121014';
   const cap = (col, r, ps, pl, th, rx = 0, o = true) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), col, { outline: o, ot: 1.03 }), 0, 0, 0, rx);
   const tuft = (x, y, z, r, len, rx, rz) => { k.cone(hh, r, len, HAIR, x, y, z, rx, 0, rz, 6); };
-  const shaved = id === 'ranbo' || id === 'ben' || id === 'khoi'; // hai bên cạo sát
+  const shaved = id === 'do' || id === 'ranbo' || id === 'ben' || id === 'khoi'; // hai bên cạo sát
   cap(shaved ? '#4a3c3a' : HAIR, 0.2765, Math.PI - 0.3, Math.PI + 0.6, 1.7, 0, false);
   cap(HAIR, 0.28, Math.PI - 0.24, Math.PI + 0.48, shaved ? 1.1 : 1.5);
   cap(HAIR, 0.29, 0, Math.PI * 2, 0.88, -0.08);
-  if (id === 'ranbo') { // vuốt dựng, hất sang một bên
+  if (id === 'do') { // mái vuốt dựng, chải ngược ra sau
+    k.sph(hh, 0.16, HAIR, 0, 0.22, -0.02).scale.set(1.05, 0.75, 1.25);
+    k.sph(hh, 0.12, HAIR, 0.01, 0.275, 0.06).scale.set(1.35, 0.7, 1.45);
+    for (let i = 0; i < 7; i++) { const t = (i - 3) / 3; tuft(t * 0.135, 0.31 - t * t * 0.06, 0.145 - t * t * 0.05, 0.048, 0.15 - Math.abs(t) * 0.03, -0.55, -t * 0.4); }
+  } else if (id === 'ranbo') { // vuốt dựng, hất sang một bên
     k.sph(hh, 0.17, HAIR, 0.02, 0.23, 0.02).scale.set(1.15, 0.75, 1.2);
     k.sph(hh, 0.11, HAIR, 0.05, 0.3, 0.11).scale.set(1.5, 0.75, 1);
   } else if (id === 'khoi') { // ngắn, dựng nhẹ phía trước
@@ -760,7 +765,14 @@ const mixiMate = (id, skin, o = {}) => ({
 
 export const COSTUMES = {
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
-  domixi: { spec: mixiSpec({ scale: 1.04 }), dress(k) { mixiShirt(k); stubble(k); } },
+  domixi: {
+    ...mixiMate('do', '#e8b48e'),
+    dress(k) {
+      mixiShirt(k); mateHead(k, '#e8b48e', 'do');
+      for (let i = -8; i <= 8; i++) { const u = i / 8; k.sph(k.tp, 0.012, '#e4e8f0', u * 0.095, 0.5 + u * u * 0.11, 0.152 - u * u * 0.02, false); } // dây chuyền bạc
+      k.tor(k.tp, 0.022, 0.006, '#e4e8f0', 0, 0.48, 0.155);
+    },
+  },
   mixiranbo: mixiMate('ranbo', '#efc4a4'),
   mixinhim: mixiMate('nhim', '#f6d6c0'),
   mixiben: mixiMate('ben', '#efc2a2'),
