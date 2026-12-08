@@ -517,7 +517,7 @@ function handle(p, m) {
     case 'syt': // Sylas phím T: cướp chiêu / tung chiêu đã cướp
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasSteal(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
       break;
-    case 'spc': // phím C: Độ Mixi gọi điện
+    case 'spc': // phím C: Độ Mixi gọi điện · Levi thức tỉnh
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useC(r, p);
       break;
     case 'z': // chiêu phím Z (Goku Bản năng vô cực, Akaza La châm)
@@ -978,11 +978,22 @@ function useBlink(room, p, K, second, m) {
   bcast(room, { t: 'sp', id: p.id, o: p.profile.outfit, r: second ? 1 : 0, x: r2(ox), y: r2(p.y), z: r2(oz), x2: r2(p.x), z2: r2(p.z), yaw: r2(p.yaw), n: p[ck] });
   return true;
 }
+// Levi: bay bằng bộ cơ động, K.charges lượt (client tự điều khiển chuyển động)
+function useFly(room, p, id, K, second) {
+  const t = now(), ck = second ? 'rCh' : 'spCh', cdk = second ? 'rCd' : 'spCd';
+  if (p.bot || t < (p.blinkGap || 0) || t < (p[cdk] || 0) - 300) return false;
+  if (!(p[ck] > 0)) p[ck] = K.charges;
+  if (p.veh) dismount(room, p);
+  p[ck]--; p.blinkGap = t + 200; p.invisUntil = 0;
+  if (p[ck] <= 0) p[cdk] = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), n: p[ck] });
+  return true;
+}
 // khoá vũ khí của chiêu trang phục: 'sp_<id>' (phím E) hoặc 'sp_<id>.r' (phím R)
 function spKey(wk) {
   if (!wk || !wk.startsWith('sp_')) return null;
   const k = wk.slice(3);
-  if (k.endsWith('.c')) return (SPECIALS[k.slice(0, -2)] || {}).c && typeof SPECIALS[k.slice(0, -2)].c === 'object' ? SPECIALS[k.slice(0, -2)].c : null;
+  if (k.endsWith('.c')) return (SPECIALS[k.slice(0, -2)] || {}).kc || null;
   return k.endsWith('.r') ? (SPECIALS[k.slice(0, -2)] || {}).r || null : SPECIALS[k] || null;
 }
 // Biến hình Saiyan: gồng hét SAIYAN.charge ms rồi lên dạng kế tiếp (dạng cuối → về thường). Mỗi dạng +10% chỉ số
@@ -1076,10 +1087,11 @@ function useZ(room, p) {
   return true;
 }
 function useC(room, p) {
-  const K = p.profile.outfit === 'domixi' && SPECIALS.domixi.c, t = now();
+  const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
   if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   bcast(room, { t: 'spc', id: p.id });
+  if (K.kind === 'ackerman') { p.pow = K.atk; p.powUntil = t + K.dur * 1000; return true; } // Levi: +100% tấn công
   room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, 'sp_domixi.c', { flat: 1 }); } });
   return true;
 }
@@ -1089,6 +1101,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (!K || silenced(p)) return false;
   if (K.kind === 'rush') return useRush(room, p, id, K, yaw, second, want);
   if (K.kind === 'blink') return useBlink(room, p, K, second, m);
+  if (K.kind === 'odmfly') return useFly(room, p, id, K, second);
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
@@ -1255,11 +1268,11 @@ function useSpecial(room, p, yaw, second, want, m) {
         const ex = x + Math.sin(yaw) * len, ez = z + Math.cos(yaw) * len;
         bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, k: 'dash', x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), len: r2(len) });
         if (K.frenzy) times(K.frenzy, 240, K.every || 110, () => areaHit(room, p, ex, y + 0.8, ez, K.frR, K.dmg, K.knock, wk, { flat: 1 })); // Toji Cuồng loạn: chém liên hoàn ở điểm đến
-        else times(K.hits || 1, 90, 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
+        else times(K.hits || 1, 90, K.spin ? K.time / K.hits : 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
         if (K.endR) later(260, () => explode(room, p, ex, y + 0.8, ez, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined));
         if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
       };
-      p.nextAtk = t + (K.charge || 0) + 450;
+      p.nextAtk = t + (K.charge || 0) + (K.time || 450);
       if (K.charge) later(K.charge, go); else go();
       break;
     }
@@ -2386,10 +2399,10 @@ function botThink(room, b, dt, map) {
   }
   // bot Saiyan: thấy địch thì lần lượt biến hình lên tới dạng cuối
   if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < S.formsOf(b.profile.outfit).length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
-  const SP = SPECIALS[b.profile.outfit];
-  if (SP && t >= b.spCd && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
+  const fly = (SPECIALS[b.profile.outfit] || {}).kind === 'odmfly', SP = fly ? SPECIALS[b.profile.outfit].r : SPECIALS[b.profile.outfit]; // bot không bay: dùng thẳng chiêu E
+  if (SP && t >= (fly ? b.rCd : b.spCd) && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
     const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' ? SP.len : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
-    if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw);
+    if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw, fly);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);
   if (t >= ai.react && !(b.flags & C.F_BLOCK) && bd < reach && Math.abs(df) < 0.35) {

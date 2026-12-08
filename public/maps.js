@@ -8,6 +8,7 @@ const DEG = Math.PI / 180;
 const rnd = S.rng(777);
 
 const THEMES = {
+  italy:    { top: '#4a9ae6', hor: '#ffe9c4', fog: '#f4e2c4', near: 45, far: 165, hemi: ['#fff6e4', '#c8a070', 0.55], sun: ['#ffe4b0', 0.85, [35, 45, 20]], ground: '#a89a86', tile: 5 },
   beach:    { top: '#3d9bff', hor: '#cdeeff', fog: '#cfeaff', near: 45, far: 170, hemi: ['#ffffff', '#f0d9a0', 0.5], sun: ['#fff1cc', 0.8, [30, 55, 25]], ground: '#efd9a0', tile: 6 },
   street:   { top: '#080c26', hor: '#323a78', fog: '#20254f', near: 25, far: 115, hemi: ['#8d9cff', '#2a2a3a', 0.6], sun: ['#aab9ff', 0.55, [-25, 50, 20]], ground: '#2c2d33', tile: 5 },
   cemetery: { top: '#05050c', hor: '#2c2148', fog: '#151429', near: 8, far: 68, hemi: ['#6f7fb8', '#17171f', 0.5], sun: ['#9fb2ff', 0.6, [-30, 45, -25]], ground: '#2b3a2c', tile: 5 },
@@ -45,6 +46,9 @@ function groundTexture(id, t) {
       g.strokeStyle = 'rgba(80,70,60,0.5)'; g.lineWidth = 3;
       for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)'; g.fillRect(i * 64, j * 64, 64, 64); }
+    }
+    if (id === 'italy') { // đường lát đá cuội
+      for (let j = 0; j < 10; j++) for (let i = -1; i < 9; i++) { const x = i * 32 + (j % 2) * 16, y = j * 25.6, v = r(); g.fillStyle = v < 0.5 ? `rgba(255,240,220,${v * 0.3})` : `rgba(60,45,35,${(v - 0.5) * 0.35})`; g.strokeStyle = 'rgba(70,55,42,0.55)'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x + 1.5, y + 1.5, 29, 22.6, 8); g.fill(); g.stroke(); }
     }
     if (id === 'jujutsu') { // sân sỏi + đá lát
       for (let i = 0; i < 500; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(40,30,30,0.14)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, 7); g.fill(); }
@@ -564,8 +568,51 @@ mk('fkwall', () => { // hàng rào hình nhân tập đá phạt
   return g;
 });
 
+/* --------------------------------------------------------------- Phố Ý */
+mk('belltower', () => { // tháp chuông nhà thờ
+  const g = new THREE.Group();
+  put(g, m(G.box(4.4, 12, 4.4), '#d9a566'), 0, 6, 0); put(g, m(G.box(4.8, 0.4, 4.8), '#f0e2c4'), 0, 12.1, 0); put(g, m(G.box(4.8, 0.5, 4.8), '#b8956a'), 0, 0.25, 0);
+  for (const x of [-1.8, 1.8]) for (const z of [-1.8, 1.8]) put(g, m(G.box(0.7, 3.2, 0.7), '#e8c48a'), x, 13.9, z);
+  put(g, m(G.cyl(0.35, 0.9, 1.3, 14), '#a8823a'), 0, 14, 0); put(g, m(G.box(4.8, 0.45, 4.8), '#f0e2c4'), 0, 15.7, 0);
+  put(g, m(G.cone(3.4, 3.2, 4), '#b04a2a'), 0, 17.5, 0, 0, Math.PI / 4); put(g, m(G.box(0.14, 1.1, 0.14), '#3a3a40'), 0, 19.6, 0); put(g, m(G.box(0.6, 0.14, 0.14), '#3a3a40'), 0, 19.8, 0);
+  for (let i = 0; i < 4; i++) { const f = new THREE.Group(); f.rotation.y = i * Math.PI / 2; g.add(f);
+    put(f, m(G.cyl(0.85, 0.85, 0.1, 24), '#fdf6e4'), 0, 10.3, 2.22, Math.PI / 2); put(f, m(G.box(0.08, 0.65, 0.04), '#222222'), 0, 10.55, 2.3); put(f, m(G.box(0.48, 0.08, 0.04), '#222222'), 0.2, 10.3, 2.3);
+    for (const y of [3.4, 6.8]) { put(f, m(G.box(0.9, 1.6, 0.1), '#3a2a22'), 0, y, 2.22); put(f, m(G.cyl(0.45, 0.45, 0.1, 16), '#3a2a22'), 0, y + 0.8, 2.22, Math.PI / 2); } }
+  return g;
+});
+mk('itarch', () => { // cổng vòm gạch bắc ngang lối đi
+  const g = new THREE.Group();
+  for (const x of [-3.1, 3.1]) { put(g, m(G.box(1.3, 4.2, 1.3), '#c9925a'), x, 2.1, 0); put(g, m(G.box(1.5, 0.35, 1.5), '#e8d6b0'), x, 4.2, 0); }
+  for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10; put(g, m(G.box(1.05, 0.55, 1.15), i % 2 ? '#e8d6b0' : '#b87a4a'), Math.cos(a) * 2.8, 4.2 + Math.sin(a) * 1.5, 0, 0, 0, Math.atan2(1.5 * Math.cos(a), -2.8 * Math.sin(a))); }
+  put(g, m(G.box(7.6, 0.4, 1.4), '#e8c48a'), 0, 6.2, 0); put(g, m(G.box(7.9, 0.2, 1.7), '#b04a2a'), 0, 6.5, 0);
+  return g;
+});
+mk('stall', (o) => { // sạp chợ rau quả, mái bạt sọc cờ Ý
+  const g = new THREE.Group(), cc = [['#d8302a', '#ff8a1a'], ['#4a9a30', '#c8d83a'], ['#ffd23a', '#d8302a'], ['#7a2a7a', '#4a9a30']][Math.abs(Math.round(o.x)) % 4];
+  put(g, m(G.box(2.6, 0.85, 1.3), '#8a5d34'), 0, 0.43, 0); put(g, m(G.box(2.7, 0.1, 1.4), '#b4824f'), 0, 0.9, 0);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) put(g, m(G.sph(0.15, 8, 6), cc[(i >> 2) % 2]), -1.05 + i * 0.3, 1.05, -0.35 + j * 0.34);
+  for (const x of [-1.3, 1.3]) put(g, m(G.cyl(0.05, 0.05, 2.5, 6), '#5a3b22'), x, 1.25, -0.6);
+  for (let i = 0; i < 9; i++) put(g, m(G.box(0.33, 0.07, 1.8), ['#1f8a4a', '#f4f0e4', '#c8302a'][i % 3]), -1.32 + i * 0.33, 2.55, -0.05, 0.22);
+  return g;
+});
+mk('cypress', (o) => {
+  const g = new THREE.Group(), h = o.h;
+  put(g, m(G.cyl(0.14, 0.18, 0.9, 8), '#6a4524'), 0, 0.45, 0);
+  put(g, m(G.sph(0.62, 12, 10), '#2f6a38'), 0, h * 0.46, 0).scale.set(1, h * 0.64, 1);
+  put(g, m(G.cone(0.34, h * 0.28, 10), '#2f6a38'), 0, h * 0.88, 0);
+  return g;
+});
+mk('clothesline', (o) => { // dây phơi quần áo
+  const g = new THREE.Group(), c = ['#e24b4b', '#f4f0e4', '#4a8ad8', '#ffd24a', '#4cc27a'];
+  for (const x of [-2.2, 2.2]) put(g, m(G.cyl(0.06, 0.08, 4.2, 6), '#5a3b22'), x, 2.1, 0);
+  put(g, m(G.box(4.4, 0.03, 0.03), '#333333', { cast: false }), 0, 4.05, 0);
+  for (let i = 0; i < 5; i++) put(g, m(G.box(0.55, 0.6 + (i % 2) * 0.3, 0.04), c[(i + o.s) % 5]), -1.55 + i * 0.78, 3.7 - (i % 2) * 0.15, 0);
+  return g;
+});
+
 /* --------------------------------------------------------------- Nhà */
 const STY = {
+  italy:     { wall: '#e9b96e', roof: '#b04a2a', floor: '#c9a47a', trim: '#2f6a4a' },
   adobe:     { wall: '#d9a86a', roof: '#b9824a', floor: '#c99a62', trim: '#8a5a30', flat: true },
   meeting:   { wall: '#dfe6ef', roof: '#8a94a8', floor: '#6a7488', trim: '#3a5a8a', flat: true },
   cabin:     { wall: '#b88a5a', roof: '#8a3b2a', floor: '#a8794a', trim: '#6a4524' },
@@ -957,6 +1004,31 @@ export function buildMap(scene, id) {
     }
     ups.push((t) => { lant.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.4 + i) * 0.1; }); });
     ringPosts('#8c6a40', '#8c6a40', 0.6, 7);
+  }
+
+  if (id === 'italy') {
+    // dãy nhà phố Ý bao quanh: vách nhiều màu, mái ngói, cửa chớp xanh, ban công hoa
+    const walls = ['#e9b96e', '#d9784a', '#f0dcae', '#c85a44', '#e8a07a', '#d8c08a'];
+    for (let s = 0; s < 4; s++) {
+      const side = new THREE.Group(); side.rotation.y = s * Math.PI / 2; grp.add(side);
+      let pos = -half - 10;
+      while (pos < half + 10) {
+        const w = 8 + rnd() * 6, h = 8 + rnd() * 6, x = pos + w / 2, z = half + 1, wc = walls[Math.floor(rnd() * walls.length)];
+        const box = (bw, bh, bd, c, bx, by, bz, rx = 0) => put(side, m(G.box(bw, bh, bd), c, { cast: false }), bx, by, bz, rx);
+        box(w, h, 7, wc, x, h / 2, z + 3.5); box(w + 0.5, 0.4, 7.8, '#a8442a', x, h + 0.35, z + 3.4, -0.1); box(w, 1.1, 0.12, '#a89478', x, 0.55, z - 0.04);
+        box(1.7, 2.6, 0.14, '#5a3b22', x, 1.3, z - 0.08);
+        const n = Math.floor(w / 3);
+        for (let y = 4.2; y < h - 1; y += 3) for (let i = 0; i < n; i++) {
+          const wx = x - w / 2 + (i + 0.5) * w / n;
+          box(1.0, 1.5, 0.1, '#3a3038', wx, y, z - 0.06);
+          for (const k of [-1, 1]) box(0.42, 1.55, 0.14, '#2f6a4a', wx + k * 0.73, y, z - 0.08);
+          if (rnd() < 0.3) { box(1.8, 0.14, 0.7, '#8a7a66', wx, y - 0.85, z - 0.35); for (let f = 0; f < 4; f++) box(0.24, 0.24, 0.24, f % 2 ? '#d8305a' : '#3d9c52', wx - 0.6 + f * 0.4, y - 0.66, z - 0.55); }
+        }
+        pos += w + 0.15;
+      }
+    }
+    // quảng trường tròn giữa thị trấn
+    for (const [rad, c, y] of [[11, '#8a7a68', 0.016], [10, '#c9b498', 0.02], [4, '#a86a4a', 0.024]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(rad, 48), toon(c)); d.rotation.x = -Math.PI / 2; d.position.y = y; d.receiveShadow = true; grp.add(d); }
   }
 
   if (id === 'office') {

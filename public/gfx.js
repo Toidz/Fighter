@@ -88,6 +88,8 @@ export const HEADS = {
   mixi_ben:   { w: 1.01, jaw: 0.16, sq: 0.55, chin: 0.05, cheek: 0.042 },
   mixi_khoi:  { w: 1.02, jaw: 0.15, sq: 0.65, chin: 0.06, cheek: 0.04 },
   mixi_kho:   { w: 0.945, jaw: 0.23, sq: 1.0, chin: 0.11, cheek: 0.006 },
+  goku:  { w: 0.93, jaw: 0.34, sq: 0.9, chin: 0.13, cheek: 0 },
+  beerus: { w: 0.96, jaw: 0.52, sq: 0.15, chin: 0.1, cheek: -0.015 },
   emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },
   ksante: { w: 0.99, jaw: 0.13, sq: 1.25, chin: 0.1, cheek: 0.022 },
   thuan: { w: 0.91, jaw: 0.19, sq: 1.3, chin: 0.15, cheek: -0.012 },

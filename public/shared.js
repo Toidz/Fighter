@@ -307,7 +307,7 @@
       r: { name: 'Ném vợt', icon: '🎾', kind: 'orb', cd: 12, c: '#7ad8ff', speed: 25, life: 1.2, size: 1, shape: 'racket', pierce: 1, dmg: 40, knock: 10, eff: { slow: 2000 }, pose: ['throw', 0.5], desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2 giây.' } },
     scout:        { name: 'Hoá khổng lồ',         icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
     redscarf:     { name: 'Trảm xoáy khăn đỏ',     icon: '🧣', kind: 'dash', cd: 11, c: '#ff4a5a', len: 12, w: 1.4, dmg: 42, knock: 9, eff: { bleed: 3000 }, desc: 'Lướt 12 m chém xuyên, gây chảy máu.' },
-    bladecaptain: { name: 'Lốc kiếm cơ động',      icon: '🌪️', kind: 'dash', cd: 13, c: '#c8e8ff', len: 15, w: 1.8, dmg: 17, knock: 4, hits: 3, desc: 'Xoay như lốc lao 15 m, chém 3 lần liên tiếp.' },
+    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
     titanrage:    { name: 'Gầm thét địa chấn',     icon: '💥', kind: 'nova', cd: 14, c: '#ffb060', delay: 500, r: 7, dmg: 38, knock: 18, eff: { slow: 3000 }, desc: 'Giậm đất nổ tung bán kính 7 m, hất văng và làm chậm.' },
     titanfemale:  { name: 'Kết tinh phản kích',    icon: '💎', kind: 'nova', cd: 18, c: '#a8f0ff', delay: 350, r: 5.5, dmg: 32, knock: 15, god: 2500, desc: 'Bọc tinh thể miễn sát thương 2.5 giây và nổ mảnh pha lê.' },
     orangegi:     { name: 'Sóng khí công',         icon: '🔵', kind: 'beam', cd: 14, c: '#5ad8ff', charge: 700, len: 30, w: 1.3, dmg: 48, knock: 14, desc: 'Gồng khí rồi phóng luồng sóng xanh dài 30 m.' },
@@ -344,7 +344,7 @@
     anhquoc:      { name: 'Dậm tạ địa chấn',       icon: '🏋️', kind: 'nova', cd: 15, c: '#ffa23a', delay: 450, r: 6.5, dmg: 36, knock: 16, eff: { stun: 1000 }, desc: 'Nện quả tạ xuống đất: nổ rộng 6,5 m quanh mình, hất văng và gây choáng.' },
     scout:        { name: 'Cơ động lập thể',       icon: '🪝', kind: 'dash', cd: 11, c: '#bfe8ff', len: 16, w: 1.3, dmg: 34, knock: 8, desc: 'Bắn móc thiết bị cơ động, lướt vút 16 m chém xuyên.' },
     redscarf:     { name: 'Vũ điệu song kiếm',     icon: '🗡️', kind: 'nova', cd: 13, c: '#ff4a5a', delay: 200, r: 4.6, dmg: 14, knock: 4, hits: 3, every: 160, eff: { bleed: 3000 }, desc: 'Xoay người chém 3 vòng quanh mình, gây chảy máu.' },
-    bladecaptain: { name: 'Trảm gáy chớp nhoáng',  icon: '⚔️', kind: 'rush', cd: 12, c: '#c8e8ff', range: 16, time: 260, mult: 4, knock: 10, desc: 'Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 4 lần đòn vũ khí đang cầm.' },
+    bladecaptain: { name: 'Lốc xoáy Ackerman',     icon: '🌪️', kind: 'dash', cd: 14, c: '#0b0a0f', ui: '#c9c6d6', len: 15, w: 2.4, dmg: 18, knock: 1, hits: 10, spin: 10, time: 1000, pose: ['odmspin', 1.05], desc: 'Vừa xoay song kiếm 10 vòng vừa lướt 15 m, chém 10 nhát liên tiếp gây sát thương cực mạnh.' },
     titanrage:    { name: 'Quyền khổng lồ',        icon: '🤜', kind: 'cone', cd: 13, c: '#ffb060', delay: 300, len: 5.5, arc: 80, dmg: 52, knock: 22, desc: 'Một cú đấm khổng lồ phía trước, hất văng cực mạnh.' },
     titanfemale:  { name: 'Tiếng thét gọi bầy',    icon: '😱', kind: 'nova', cd: 17, c: '#a8f0ff', delay: 400, r: 9, dmg: 14, knock: 4, eff: { stun: 1200 }, mobStun: 1, pose: ['scream', 1.2], shout: 'AAAAAAA!', desc: 'Thét chói tai: kẻ địch trong 9 m bị choáng 1,2 giây.' },
     orangegi:     { name: 'Quả cầu nguyên khí',    icon: '🌕', kind: 'orb', cd: 22, c: '#9ae8ff', speed: 14, life: 2.6, grav: 6, lob: 6, size: 2.2, aoe: 6.5, dmg: 70, knock: 20, desc: 'Gom năng lượng thành quả cầu khổng lồ, nổ cực rộng 6,5 m.' },
@@ -394,7 +394,6 @@
     scout:        [{ atk: 1.0, def: 0.5, heal: 45, desc: 'Biến thành Titan 9 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 45 máu.' },
                    { len: 18, dmg: 42, desc: 'Bắn móc thiết bị cơ động, lướt vút 18 m chém xuyên.' }],
     redscarf:     [{ dmg: 52, len: 14, desc: 'Lướt 14 m chém xuyên, gây chảy máu.' }, { hits: 4, desc: 'Xoay người chém 4 vòng quanh mình, gây chảy máu.' }],
-    bladecaptain: [{ hits: 4, dmg: 19, desc: 'Xoay như lốc lao 15 m, chém 4 lần liên tiếp.' }, { mult: 5, desc: 'Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 5 lần đòn vũ khí đang cầm.' }],
     titanrage:    [{ rad: 8.5, dmg: 46, knock: 22, desc: 'Giậm đất nổ tung bán kính 8,5 m, hất văng và làm chậm.' }, { dmg: 64, knock: 28, len: 6.5 }],
     titanfemale:  [{ god: 3000, dmg: 40, desc: 'Bọc tinh thể miễn sát thương 3 giây và nổ mảnh pha lê.' },
                    { eff: { stun: 1600 }, rad: 10, desc: 'Thét chói tai: kẻ địch trong 10 m bị choáng 1,6 giây.' }],
@@ -438,7 +437,7 @@
   for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
   // icon chiêu thức theo nguyên tác: [phím 3, phím 4]
   const SKILL_ICON = {
-    scout: ['⚡', '🪝'], redscarf: ['🧣', '⚔️'], bladecaptain: ['🌪️', '🩸'], titanrage: ['🗯️', '🤜'], titanfemale: ['💎', '📢'],
+    scout: ['⚡', '🪝'], redscarf: ['🧣', '⚔️'], titanrage: ['🗯️', '🤜'], titanfemale: ['💎', '📢'],
     orangegi: ['🐢', '🔴'], namek: ['🌀', '☄️'], catgod: ['🪐', '☠️'], monk: ['🥏', '☀️'], prince: ['💪', '🌟'], scholar: ['🔆', '✌️'],
     strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], reindeer: ['🦌', '💊'], navigator: ['🌩️', '🌪️'], cook: ['🦵', '🔥'],
     foxninja: ['🌀', '💠'], avenger: ['⚡', '🐉'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
@@ -517,11 +516,13 @@
     t: { name: 'Cướp chiêu', icon: '🫳', cd: 20, c: '#c88aff', range: 22,
       desc: 'Giật chiêu E của người chơi đối diện trong 22 m, bấm T lần nữa để tung chiêu đó (dùng 1 lần rồi hồi chiêu).' } };
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
+  SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
+    desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
   SPECIALS.domixi = { name: 'Chày trừng phạt', icon: '🏏', kind: 'club', cd: 10, c: '#d89a4a', range: 14, ahead: 6, delay: 800, rad: 4.5, dmg: 60, knock: 14, shout: 0, say: 'Hãy nhận một chày từ ta', pose: ['smash', 0.9],
     desc: 'Triệu hồi cây chày khổng lồ giáng xuống mục tiêu (14 m), gây sát thương rộng 4,5 m. "Hãy nhận một chày từ ta!"',
     r: { name: 'Khô gà bã mía', icon: '🍗', kind: 'snacks', cd: 9, c: '#ffb040', n: 5, min: 2.5, max: 8, delay: 650, rad: 2.6, dmg: 30, knock: 9, pose: ['throw', 0.6],
       desc: 'Ném ngẫu nhiên 5 hộp khô gà, bã mía ra xung quanh, mỗi hộp nổ gây sát thương.' },
-    c: { name: 'Alo Vũ à Vũ', icon: '📞', cd: 20, c: '#6ae0ff', rad: 10, delay: 700, dmg: 1, knock: 0, sure: 1, mobStun: 1, eff: { stun: 5000 }, say: 'Alo Vũ à Vũ',
+    kc: { name: 'Alo Vũ à Vũ', icon: '📞', cd: 20, c: '#6ae0ff', rad: 10, delay: 700, dmg: 1, knock: 0, sure: 1, mobStun: 1, eff: { stun: 5000 }, say: 'Alo Vũ à Vũ',
       desc: 'Gọi điện thoại: mọi kẻ địch trong 10 m bị choáng 5 giây (boss choáng 2,5 giây).' },
     z: { name: 'Gọi anh em', icon: '🤝', kind: 'summon', cd: 30, c: '#e0202a', names: ['ranbo', 'Nhím', 'Ben', 'Lê Khôi', 'Khó Tránh'],
       desc: 'Triệu hồi 5 anh em (ranbo, Nhím, Ben, Lê Khôi, Khó Tránh) chạy cực nhanh đi tìm và đánh kẻ địch trong 20 giây.' } };
@@ -664,6 +665,7 @@
     forest:   { name: 'Rừng hoa',    icon: '🌺', desc: 'Khu rừng rậm rạp, cây cổ thụ, anh đào, phượng tím và thảm hoa rực rỡ, 6 nhà gỗ. Boss: 🌸 Kẻ Hủy Diệt Giấc Mơ.', half: 70, seed: 88 },
     stadium:  { name: 'Sân World Cup', icon: '🏟️', desc: 'Sân vận động World Cup: mặt cỏ kẻ sọc, khung thành, bảng quảng cáo, khán đài kín người. Boss: ⚽ Anh Bảy.', half: 70, seed: 99 },
     jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
+    italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -858,6 +860,21 @@
       scatter('fkwall', 6, 1.6, 1.6, 1.9, 1.9, { ring: 12, cols: (o) => along(o, [-0.9, 0, 0.9], 0.45) });
       scatter('ballbag', 6, 0.5, 0.5, 0.6, 0.6, { ring: 10 });
       scatter('cooler', 8, 0.55, 0.55, 0.8, 0.8, { ring: 14 });
+    } else if (id === 'italy') {
+      fixed('fountain', -13, -12, 3.6, 1.3, 0);
+      fixed('belltower', 17, -17, 3.4, 18, 0);
+      const arch = (o) => two({ ...o, ry: o.ry + Math.PI / 2 }, 3.1, 0.75);
+      fixed('itarch', 0, -25, 0, 5.4, 0, arch); fixed('itarch', 0, 25, 0, 5.4, Math.PI, arch); fixed('itarch', -25, 0, 0, 5.4, Math.PI / 2, arch); fixed('itarch', 25, 0, 0, 5.4, -Math.PI / 2, arch);
+      for (const [x, z, ry] of [[12, 12, 0], [17, 8, 1.57], [-12, 13, 0.3], [-17, 8, 1.8]]) fixed('stall', x, z, 1.5, 1.1, ry, (o) => two({ ...o, ry: o.ry + Math.PI / 2 }, 0.8, 0.75));
+      houses('italy', 9, 10, 8, 4.6, 17);
+      scatter('cypress', 26, 0.55, 0.55, 5, 8, { ring: 14 });
+      scatter('barrel', 24, 0.5, 0.5, 1.1, 1.1, { ring: 10 });
+      scatter('crate', 22, 0.75, 0.75, 1.2, 1.2, { ring: 10 });
+      scatter('planter', 18, 0.8, 0.8, 1.1, 1.1, { ring: 10 });
+      scatter('clothesline', 10, 0.3, 0.3, 4.2, 4.2, { ring: 18 });
+      scatter('lamp', 16, 0.25, 0.25, 5, 5, { ring: 11 });
+      scatter('bench', 10, 0.9, 0.9, 0.6, 0.6, { ring: 9 });
+      scatter('car', 5, 2.0, 2.0, 1.5, 1.5, { snap: true, ring: 22, cols: car });
     } else if (id === 'desert') {
       for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
       houses('adobe', 6, 9, 8, 3.6, 16);
@@ -869,7 +886,7 @@
     }
     // vị trí boss: chỗ trống gần trung tâm
     let boss = null;
-    for (let rr = 0; rr <= 24 && !boss; rr += 2) {
+    for (let rr = 0; rr <= 24 && !boss && !meta.noBoss; rr += 2) {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
         if (free(x, z, 2.2)) { boss = [x, z]; break; }

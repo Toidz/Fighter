@@ -42,6 +42,64 @@ const FACE_STYLE = {
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
+// mặt Goku theo nét nguyên tác: mắt trắng to, đồng tử đen nhỏ, lông mày đậm gấp khúc, mũi nhọn, cười mỉm
+function gokuFace(g, p) {
+  const INK = '#171018', brow = darker(p.hairColor, 0.6);
+  const poly = (pts, fill) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const stroke = (c, w, a, ...rest) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...a); for (const q of rest) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
+  for (const s of [-1, 1]) {
+    const X = (d) => 128 + s * d;
+    const eye = [[X(18), 143], [X(24), 118], [X(80), 113], [X(77), 140, X(62), 151], [X(40), 157, X(18), 143]];
+    poly(eye, '#ffffff');
+    g.save(); g.beginPath(); g.moveTo(...eye[0]); g.lineTo(...eye[1]); g.lineTo(...eye[2]); g.quadraticCurveTo(...eye[3]); g.quadraticCurveTo(...eye[4]); g.clip();
+    g.fillStyle = p.eye === '#2a2a2a' ? INK : p.eye; g.beginPath(); g.ellipse(X(44), 135, 9.5, 13, 0, 0, 7); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(X(44), 135, 5, 8, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(44) - 3, 130, 2.6, 0, 7); g.fill();
+    g.restore();
+    stroke(INK, 7, [X(16), 140], [X(24), 117], [X(83), 111]); // mí trên đậm
+    stroke(INK, 3, [X(80), 115], [X(76), 142, X(62), 151]);
+    stroke(INK, 2.4, [X(54), 155], [X(36), 157, X(24), 149]);
+    if (p.brows !== 0) poly([[X(12), 109], [X(24), 91], [X(86), 84], [X(90), 94], [X(31), 102], [X(23), 113]], brow);
+  }
+  stroke('rgba(120,60,40,0.8)', 3, [132, 150], [141, 177], [127, 180]); // mũi nhọn
+  stroke(INK, 3.6, [103, 202], [126, 216, 158, 197]);                    // miệng cười mỉm
+  stroke(INK, 2.4, [154, 192], [160, 197, 162, 202]);
+  stroke('rgba(140,70,50,0.55)', 2.4, [118, 223], [128, 226, 139, 222]);
+}
+// tóc Goku: các gai nhọn lớn uốn cong. [hướng mọc x,y,z, dài, bán kính, độ cong, trục cong]
+function gokuHair(head, color) {
+  const R = 0.285, UP = new THREE.Vector3(0, 1, 0);
+  const spike = (d, h, r, bend, axis = [1, 0, 0]) => {
+    const v = new THREE.Vector3(...d).normalize(), geo = new THREE.ConeGeometry(r, h, 7, 10), pos = geo.attributes.position;
+    const q = new THREE.Quaternion().setFromUnitVectors(UP, v), side = new THREE.Vector3(...axis).applyQuaternion(q.clone().invert());
+    for (let i = 0; i < pos.count; i++) { const t = pos.getY(i) / h + 0.5, b = bend * t * t; pos.setXYZ(i, pos.getX(i) + side.x * b, pos.getY(i) + side.y * b, pos.getZ(i) + side.z * b); }
+    geo.computeVertexNormals();
+    const k = R - 0.05 + h / 2, m = put(head, M(geo, color, { outline: true, ot: 1.05 }), v.x * k, v.y * k, v.z * k);
+    m.quaternion.copy(q);
+    return m;
+  };
+  put(head, M(new THREE.SphereGeometry(0.294, 24, 16, 0, Math.PI * 2, 0, 1.0), color, { outline: true, ot: 1.04 }), 0, 0, 0, -0.1);
+  put(head, M(new THREE.SphereGeometry(0.292, 24, 16, Math.PI, Math.PI, 0, 1.75), color, { outline: true, ot: 1.04 }), 0, 0, 0);
+  // chỏm lớn cong vút lên bên phải của Goku và các gai trên đỉnh
+  spike([-0.55, 1, -0.05], 0.68, 0.17, -0.2);
+  spike([0.05, 1, -0.1], 0.46, 0.16, -0.13);
+  spike([0.6, 0.85, -0.1], 0.36, 0.13, 0.06);
+  // gai xoè hai bên (bên trái nhân vật 3 gai, bên phải 2 gai lớn)
+  spike([1, 0.4, -0.12], 0.46, 0.13, 0.05, [0, 1, 0]);
+  spike([1, -0.02, -0.2], 0.42, 0.12, 0.04, [0, 1, 0]);
+  spike([0.85, -0.45, -0.35], 0.3, 0.1, 0.03, [0, 1, 0]);
+  spike([-1, 0.34, -0.1], 0.52, 0.15, -0.09, [0, 1, 0]);
+  spike([-1, -0.18, -0.2], 0.5, 0.13, -0.06, [0, 1, 0]);
+  // sau gáy
+  for (const [x, y, h, r] of [[0, 0.7, 0.42, 0.15], [-0.55, 0.45, 0.4, 0.13], [0.55, 0.45, 0.4, 0.13], [0, 0.1, 0.36, 0.13], [-0.45, -0.2, 0.3, 0.1], [0.45, -0.2, 0.3, 0.1]]) spike([x, y, -1], h, r, -0.05, [0, 1, 0]);
+  // mái: các lọn dày rủ trước trán, lọn to nhất lệch phải nhân vật
+  for (const [x, y, len, r, rz, bend] of [[-0.075, 0.2, 0.25, 0.082, 0.28, -0.05], [0.055, 0.215, 0.18, 0.068, -0.35, 0.04], [-0.18, 0.15, 0.2, 0.06, 0.75, -0.04], [0.17, 0.165, 0.19, 0.058, -0.85, 0.04], [0.0, 0.245, 0.13, 0.06, -0.05, 0]]) {
+    const geo = new THREE.ConeGeometry(r, len, 6, 8), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) { const t = pos.getY(i) / len + 0.5; pos.setX(i, pos.getX(i) - bend * t * t); }
+    geo.computeVertexNormals();
+    put(head, M(geo, color, { outline: true, ot: 1.06 }), x, y - len * 0.12, 0.262 - Math.abs(x) * 0.28, Math.PI - 0.38, 0, rz).scale.z = 0.45;
+  }
+}
 const faceCache = new Map();
 function faceTexture(p) {
   const st = FACE_STYLE[p.outfit] || {}, marks = st.marks || [];
@@ -51,6 +109,7 @@ function faceTexture(p) {
   const tex = canvasTex(256, 256, (g) => {
     g.clearRect(0, 0, 256, 256);
     g.lineCap = 'round'; g.lineJoin = 'round';
+    if (p.outfit === 'orangegi') return gokuFace(g, p);
     const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const stroke = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
     for (const sx of [-1, 1]) soft(128 + sx * 66, 172, 24, '255,105,125', f ? 0.34 : st.mouth === 'grin' ? 0.2 : 0.13); // má hồng
@@ -171,7 +230,40 @@ function faceTexture(p) {
 }
 
 /* ---------------------------------------------------------------- Tóc */
+// tóc Levi: undercut – gáy và hai bên cạo sát, mái đen thẳng rẽ ngôi lệch phủ xuống hai bên trán
+function leviHair(head, color) {
+  const R = 0.312;
+  const stubble = new THREE.Color(color).lerp(new THREE.Color('#8a7a74'), 0.4).getStyle();
+  put(head, M(new THREE.SphereGeometry(0.287, 24, 14, Math.PI * 0.92, Math.PI * 1.16, 1.2, 0.85), stubble), 0, 0, 0);
+  put(head, M(new THREE.SphereGeometry(R, 26, 12, 0, Math.PI * 2, 0, 0.86), color, { outline: true, ot: 1.035 }), 0, 0.004, -0.004);
+  put(head, M(new THREE.SphereGeometry(R - 0.004, 24, 14, Math.PI * 0.9, Math.PI * 1.2, 0.7, 0.68), color, { outline: true, ot: 1.035 }), 0, 0, 0);
+  const mat = M(new THREE.BufferGeometry(), color).material.clone(); mat.side = THREE.DoubleSide;
+  // lọn tóc dẹt ôm theo đầu: từ góc (phi0, th0) tới (phi1, th1), thuôn nhọn ở đuôi
+  const lock = (f0, t0, f1, t1, w, lift = 0) => {
+    const n = 12, pos = [], idx = [];
+    const at = (u) => { const f = f0 + (f1 - f0) * Math.pow(u, 0.8), t = t0 + (t1 - t0) * u, r = R + 0.004 + lift - 0.012 * u * u; return new THREE.Vector3(r * Math.sin(t) * Math.sin(f), r * Math.cos(t), r * Math.sin(t) * Math.cos(f)); };
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, c = at(u), tan = at(Math.min(1, u + 0.05)).sub(at(Math.max(0, u - 0.05))).normalize();
+      const side = new THREE.Vector3().crossVectors(c.clone().normalize(), tan).normalize().multiplyScalar(w * (1 - Math.pow(u, 2.2)) / 2);
+      for (const v of [c.clone().add(side), c.clone().sub(side)]) pos.push(v.x, v.y, v.z);
+      if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    head.add(new THREE.Mesh(geo, mat));
+  };
+  const P = 0.28; // đường ngôi lệch sang trái nhân vật
+  // mái phải nhân vật (nhiều tóc): vắt chéo qua trán
+  lock(P, 0.45, -0.1, 1.27, 0.1, 0.006); lock(P - 0.1, 0.5, -0.42, 1.36, 0.13, 0.002); lock(P - 0.3, 0.55, -0.74, 1.46, 0.13, 0.004); lock(P - 0.6, 0.6, -1.02, 1.66, 0.14); lock(P - 0.9, 0.65, -1.25, 1.55, 0.14, 0.003);
+  lock(P, 0.5, 0.06, 1.17, 0.06, 0.009);
+  // mái trái nhân vật
+  lock(P, 0.45, 0.5, 1.28, 0.1, 0.005); lock(P + 0.12, 0.5, 0.82, 1.45, 0.13, 0.002); lock(P + 0.4, 0.55, 1.08, 1.66, 0.14); lock(P + 0.7, 0.65, 1.3, 1.55, 0.14, 0.003);
+  for (const s of [-1, 1]) lock(s * 1.4, 0.6, s * 1.62, 1.45, 0.22, -0.002); // thái dương
+  // phủ kín gốc mái
+  for (let i = -5; i <= 5; i++) lock(P * 0.5 + i * 0.12, 0.2, i * 0.26 + (i < 0 ? -0.1 : 0.14), 0.98, 0.15, -0.001);
+}
 function buildHair(p, head) {
+  if (p.outfit === 'bladecaptain' && p.hair === 'undercut') return leviHair(head, p.hairColor);
+  if (p.outfit === 'orangegi' && p.hair === 'spiky') return gokuHair(head, p.hairColor);
   const hc = p.hairColor;
   const hm = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, ot = 1.05) => put(head, M(g, hc, { outline: true, ot }), x, y, z, rx, ry, rz);
   const R = 0.292;
@@ -857,7 +949,7 @@ function outfitSpec(p) {
     case 'strawhat':
       o.top = a; o.sleeve = p.skin; o.pants = o.leg = '#3a6ab8'; o.shin = p.skin; o.shoe = '#8a5a30'; break;
     case 'orangegi':
-      o.top = '#f07a1e'; o.sleeve = p.skin; o.pants = o.leg = o.shin = '#f07a1e'; o.shoe = a; break;
+      o.top = '#f07a1e'; o.sleeve = p.skin; o.pants = o.leg = o.shin = '#f07a1e'; o.shoe = a; o.head = 'goku'; break;
     case 'threeblade':
       o.top = o.sleeve = '#eeece4'; o.sleeveShort = true; o.pants = o.leg = '#1e2a24'; o.shoe = '#141414'; break;
     case 'foxninja':
@@ -884,6 +976,7 @@ const KEYS = {
   glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
   scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
+  odmspin: [[0, ...IDLE], [0.08, -0.2, 1.5, -0.05, 0, 0.3, 0.2, -0.2, 1.5, -0.05], [0.92, -0.2, 1.5, -0.05, 0, 0.3, 0.2, -0.2, 1.5, -0.05], [1, ...IDLE]],
   chainspin: [[0, ...IDLE], [0.18, 0.2, 1.1, -0.9, -0.9, 0.2, 0, 0.2, 1.1, -0.9], [0.4, -0.2, 1.5, -0.05, 0.5, 0.15, 0.2, -0.2, 1.5, -0.05], [0.8, -0.2, 1.45, -0.05, 0.5, 0.12, 0.15, -0.2, 1.45, -0.05], [1, ...IDLE]],
   punchR: [[0, ...IDLE], [0.3, 0.85, 0.5, -2.3, -1.05, -0.05, 0, -1.35, -0.1, -1.35], [0.46, -1.65, -0.1, 0, 0.85, 0.36, 0.75, -0.35, 0.4, -2.2], [0.72, -1.62, -0.1, -0.03, 0.8, 0.33, 0.7, -0.35, 0.4, -2.2], [1, ...IDLE]],
   uppercut: [[0, ...IDLE], [0.3, 0.65, 0.35, -1.5, -0.85, 0.5, 0, -1.2, 0.1, -1.9], [0.46, -2.55, -0.05, -0.75, 0.7, -0.38, 0.5, 0.35, 0.45, -1.9], [0.72, -2.7, -0.05, -0.65, 0.65, -0.34, 0.45, 0.35, 0.45, -1.9], [1, ...IDLE]],
@@ -970,7 +1063,7 @@ export class Fighter {
       face.scale.set(1, 1.04, 0.98); face.renderOrder = 2; hh.add(face); this.face = face;
       put(hh, M(G.sph(0.019, 10, 8), skin, { cast: false, soft: true }), 0, -0.068, 0.257).scale.set(0.8, 0.8, 0.85); // chóp mũi
     }
-    for (const s of [-1, 1]) put(hh, M(G.sph(0.045, 10, 8), skin, { outline: true, soft: true }), s * 0.27 * HW, -0.02, -0.005).scale.set(0.6, 1.2, 0.9);
+    if (!O.noEars) for (const s of [-1, 1]) put(hh, M(G.sph(0.045, 10, 8), skin, { outline: true, soft: true }), s * 0.27 * HW, -0.02, -0.005).scale.set(0.6, 1.2, 0.9);
     this.hairG = new THREE.Group(); hh.add(this.hairG); this.hairP = p; this.form = 0;
     if (!O.noHair) buildHair(p, this.hairG);
     const accP = p.outfit === 'ninja' && p.acc === 'none' ? { ...p, acc: 'ninjamask' } : p;
@@ -1342,6 +1435,22 @@ export class Fighter {
   }
   // động tác không gắn với vũ khí (vd. chưởng Kamehameha)
   playAnim(kind, dur) { this.atk = { kind, t: 0, dur }; }
+  // Levi thức tỉnh: mắt đổi đỏ và phát sáng
+  setRage(on) {
+    if (!!this.rage === on || !this.face) return;
+    this.rage = on;
+    this.face.material.map = faceTexture(on ? { ...this.hairP, eye: '#ff1414' } : this.hairP);
+    this.face.material.needsUpdate = true;
+    if (!this.eyeGlow) {
+      this.eyeGlow = new THREE.Group();
+      for (const s of [-1, 1]) for (const [r, o] of [[0.022, 1], [0.045, 0.4]]) {
+        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 14), new THREE.MeshBasicMaterial({ color: '#ff1010', transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }));
+        m.scale.y = 0.6; m.position.set(s * 0.1, 0.005, 0.292); m.rotation.y = s * 0.34; m.renderOrder = 3; this.eyeGlow.add(m);
+      }
+      this.face.parent.add(this.eyeGlow);
+    }
+    this.eyeGlow.visible = on;
+  }
   get attacking() { return !!this.atk; }
   hurt() { this.hurtT = 0.3; }
   stun(sec) { this.stunT = sec; }
@@ -1397,6 +1506,7 @@ export class Fighter {
       if (sp < 0.05 && !c.ride) { lrx = -0.35 * Math.min(1, lz * 2 + 0.2); llx = 0.3; lrk = 0.2; llk = 0.2; }
       by -= 0.03;
       if (A.kind === 'spinkick') { lrx = -1.35; lrk = 0.05; llx = 0.1; llk = 0.25; }
+      else if (A.kind === 'odmspin') { lrx = -0.7; lrk = 1.3; llx = 0.2; llk = 1.0; }
       else if (A.kind === 'chainspin') { lrx = -0.5; lrk = 0.8; llx = 0.45; llk = 0.7; by -= 0.14; }
       else if (A.kind === 'risekick') { if (pr < 0.3) { lrx = 0.5; lrk = 1.4; } else { lrx = -2.35; lrk = 0.05; llx = 0.25; llk = 0.2; by += 0.1; } }
       else if (A.kind === 'jumpkick') { lrx = pr < 0.35 ? -0.6 : -1.5; lrk = pr < 0.35 ? 1.6 : 0.05; llx = 0.35; llk = 1.7; }
@@ -1436,7 +1546,7 @@ export class Fighter {
     { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;
       let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
       this.lean.position.z = z; }
-    this.lean.rotation.y = this.atk && !this.dead && (this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin') ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // xoay trọn một vòng
+    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 20 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // xoay trọn vòng (Levi: 10 vòng)
     Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
     const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;

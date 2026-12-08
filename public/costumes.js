@@ -726,21 +726,22 @@ function doFace() {
   const W = 512, H = 614, layer = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
   const [c, g] = layer();
   doTex = new THREE.CanvasTexture(c); doTex.colorSpace = THREE.SRGBColorSpace; doTex.anisotropy = 4;
+  g.fillStyle = DO_SKIN; g.fillRect(0, 0, W, H); // trong lúc chờ ảnh tải: màu da trơn
   const img = new Image();
   img.onload = () => {
-    const [, sharp] = layer(), [, soft] = layer(), [, mask] = layer();
+    const [, sharp] = layer(), [, soft] = layer();
     sharp.drawImage(img, 0, 0, W, H);
     soft.filter = 'blur(38px)'; soft.drawImage(img, 0, 0, W, H);
-    mask.filter = 'blur(26px)'; mask.beginPath(); mask.moveTo(105, 75);
-    for (const [x, y] of [[407, 75], [446, 200], [438, 370], [385, 485], [305, 560], [220, 560], [135, 485], [75, 375], [66, 200]]) mask.lineTo(x, y);
-    mask.closePath(); mask.fill();
-    const out = sharp.getImageData(0, 0, W, H), p = out.data, low = soft.getImageData(0, 0, W, H).data, a = mask.getImageData(0, 0, W, H).data;
+    const out = sharp.getImageData(0, 0, W, H), p = out.data, low = soft.getImageData(0, 0, W, H).data;
     const skin = [1, 3, 5].map((n) => parseInt(DO_SKIN.slice(n, n + 2), 16)), avg = [0, 0, 0];
     let n = 0; // màu da trung bình của ảnh: trán và hai má
     for (const [x0, y0] of [[220, 90], [110, 330], [350, 330]]) for (let y = y0; y < y0 + 50; y++) for (let x = x0; x < x0 + 50; x++) { for (let k = 0; k < 3; k++) avg[k] += p[(y * W + x) * 4 + k]; n++; }
     for (let i = 0; i < p.length; i += 4) {
-      for (let k = 0; k < 3; k++) p[i + k] = skin[k] + (p[i + k] - low[i + k]) + 0.4 * (low[i + k] - avg[k] / n); // Uint8ClampedArray tự cắt 0..255
-      p[i + 3] = a[i + 3];
+      // w: 1 ở giữa mặt, giảm dần về 0 ở rìa → rìa là đúng màu da đầu nên không còn đường viền
+      const x = (i / 4) % W, y = Math.floor(i / 4 / W), d = Math.cbrt(Math.abs((x - 256) / 235) ** 3 + Math.abs((y - 340) / 285) ** 3);
+      const t = Math.max(0, Math.min(1, (1 - d) / 0.28)), w = t * t * (3 - 2 * t);
+      for (let k = 0; k < 3; k++) p[i + k] = skin[k] + w * (p[i + k] - low[i + k] + 0.3 * (low[i + k] - avg[k] / n)); // Uint8ClampedArray tự cắt 0..255
+      p[i + 3] = 255; // đặc hoàn toàn: không dùng trong suốt để khỏi có mép tối
     }
     g.putImageData(out, 0, 0);
     g.fillStyle = '#2a120c'; g.beginPath(); g.arc(427, 451, 8, 0, 7); g.fill(); // nốt ruồi đậm hơn cho dễ thấy
@@ -752,7 +753,7 @@ function doFace() {
 let doMat;
 function addDoFace(k) {
   addFace(k, doFace());
-  if (!doMat) { doMat = toon('#ffffff', { soft: true }).clone(); Object.assign(doMat, { map: doFace(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); }
+  if (!doMat) { doMat = toon('#ffffff', { soft: true }).clone(); Object.assign(doMat, { map: doFace(), polygonOffset: true, polygonOffsetFactor: -2 }); }
   k.hh.children[k.hh.children.length - 1].material = doMat;
 }
 function mateHead(k, skin, id) {
@@ -805,6 +806,40 @@ const mixiMate = (id, skin, o = {}) => ({
   spec: mixiSpec({ skin, noHair: true, noFace: true, head: 'mixi_' + id, scale: MATE[id].scale, ...o }),
   dress(k) { mixiShirt(k); mateHead(k, skin, id); },
 });
+
+// Beerus theo ảnh: da tím xám, đầu thon dần xuống cằm, tai cực to dựng chéo, mắt vàng xếch đồng tử dọc, mũi mèo nhỏ
+const BEERUS = '#8d74a6';
+const beerusFace = () => paintFace('beerus', ({ g, path, line, soft }) => {
+  soft(128, 70, 60, 30, '205,180,230', 0.35); soft(128, 150, 12, 44, '205,180,230', 0.4);
+  for (const s of [-1, 1]) {
+    const X = (d) => 128 + s * d;
+    soft(X(52), 120, 40, 22, '60,35,85', 0.45); soft(X(70), 196, 28, 42, '55,30,80', 0.3);
+    const eye = [[X(17), 138], [X(44), 112, X(86), 104], [X(72), 136, X(46), 142], [X(28), 146, X(17), 138]];
+    path(eye, '#f2d43a');
+    g.save(); g.beginPath(); g.moveTo(...eye[0]); for (const q of eye.slice(1)) g.quadraticCurveTo(...q); g.clip();
+    g.fillStyle = '#e8a818'; g.beginPath(); g.ellipse(X(46), 126, 14, 17, 0, 0, 7); g.fill();
+    g.fillStyle = '#140a10'; g.beginPath(); g.ellipse(X(46), 126, 3.2, 14, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(46) - 4, 120, 2.2, 0, 7); g.fill();
+    g.restore();
+    line('#1c0f26', 6.5, [X(14), 140], [X(42), 108, X(89), 102]); // mí trên + viền đuôi mắt
+    line('#1c0f26', 2.8, [X(86), 105], [X(70), 140, X(30), 143]);
+    line('rgba(45,22,66,0.75)', 4, [X(10), 122], [X(42), 94, X(84), 86]); // gờ mày
+    line('rgba(45,22,66,0.5)', 2.5, [X(12), 146], [X(17), 172, X(12), 186]); // sống mũi
+  }
+  path([[112, 187], [128, 182, 144, 187], [136, 197, 128, 200], [120, 197, 112, 187]], '#4a2c56');
+  line('#2a1436', 2.4, [128, 199], [128, 207, 128, 213]);
+  line('#2a1436', 3.4, [98, 220], [114, 212, 128, 214]); line('#2a1436', 3.4, [128, 214], [142, 212, 160, 218]);
+  line('rgba(45,22,66,0.45)', 2.4, [112, 232], [128, 236, 144, 232]);
+});
+function beerusHead(k) {
+  addFace(k, beerusFace());
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Group(); put(k.hh, ear, s * 0.17, 0.14, -0.03, -0.05, 0, -s * 0.68);
+    k.cone(ear, 0.18, 0.68, BEERUS, 0, 0.32, 0, 0, 0, 0, 8); ear.children[0].scale.z = 0.38;
+    put(ear, M(G.cone(0.115, 0.5, 8), '#c98aa8', { outline: false }), 0, 0.28, 0.045).scale.z = 0.22;
+    k.tor(ear, 0.03, 0.007, '#e7b94b', s * 0.12, 0.1, 0.03);
+  }
+}
 
 export const COSTUMES = {
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
@@ -1124,9 +1159,9 @@ export const COSTUMES = {
     },
   },
   catgod: {
-    spec: () => base('#23233a', '#2a2a52', '#e7b94b', { skin: '#9a6ab0', sleeve: '#9a6ab0', noHair: true, shin: '#2a2a52', scale: 1.04 }),
+    spec: () => base('#23233a', '#2a2a52', '#e7b94b', { skin: BEERUS, sleeve: BEERUS, noHair: true, noFace: true, noEars: true, head: 'beerus', shin: '#2a2a52', scale: 1.04 }),
     dress(k) {
-      for (const s of [-1, 1]) { k.cone(k.hh, 0.12, 0.48, '#9a6ab0', s * 0.2, 0.37, -0.01, 0, 0, -s * 0.42, 6); k.cone(k.hh, 0.062, 0.32, '#e8a0b8', s * 0.2, 0.36, 0.045, 0, 0, -s * 0.42, 6); }
+      beerusHead(k);
       k.tor(k.tp, 0.17, 0.045, GOLD, 0, 0.55, 0, Math.PI / 2 + 0.2); k.box(k.tp, 0.07, 0.28, 0.025, '#3a6ac8', 0, 0.34, 0.14); k.sph(k.tp, 0.035, '#5ae8ff', 0, 0.5, 0.165);
       k.belt(GOLD, 0.08); k.box(k.body, 0.2, 0.46, 0.03, '#3a6ac8', 0, -0.24, 0.14, 0, 0, 0, true); k.box(k.body, 0.06, 0.44, 0.032, GOLD, 0, -0.24, 0.142);
       k.wrist(GOLD, -0.21, 0.14); k.cyl(k.tp, 0.07, 0.07, 0.05, GOLD, 0, 0.65, 0);
