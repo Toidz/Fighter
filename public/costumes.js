@@ -677,7 +677,7 @@ const mixiSpec = (o = {}) => () => base('#16161b', '#2a2c36', '#e8e8ec', { sleev
 
 // mặt 5 anh em vẽ theo ảnh trong public/image. eye: [nửa ngang, mí trên, mí dưới, xếch] · brow: [dày đầu, dày đuôi] · mouth: grin (cười lộ răng) | smirk | pout
 const MATE = {
-  do: { eye: [21, 8.5, 5.5, 5], brow: [10, 4.5], mouth: 'grin', blush: 0.18, nose: [0.036, 0.028], scale: 1.04, mole: [177, 205] },
+  do: { scale: 1.04 },
   ranbo: { eye: [20, 5, 3.5, 5], brow: [9, 4], mouth: 'grin', blush: 0.22, nose: [0.036, 0.029], scale: 1.03 },
   nhim: { eye: [19, 6.5, 4.5, 4], brow: [8, 4], mouth: 'pout', blush: 0.14, nose: [0.028, 0.025], scale: 1.02, glass: ['#8c7a50', 0.12, 0.098, 0.009] },
   ben: { eye: [19, 4, 2.5, 3], brow: [8, 4], mouth: 'grin', blush: 0.28, nose: [0.04, 0.031], scale: 1, glass: ['#141318', 0.13, 0.082, 0.015] },
@@ -710,12 +710,30 @@ const mateFace = (id) => paintFace('mixi_' + id, ({ g, path, line, soft, brow, e
     if (F.mouth === 'smirk') dots(70, 100, 206, 56, 9, '45,30,26', 0.3);
   }
   soft(128, 256, 24, 6, '90,45,35', 0.28);
-  if (F.mole) { g.fillStyle = '#2a120c'; g.beginPath(); g.arc(...F.mole, 5.4, 0, 7); g.fill(); } // nốt ruồi
 });
+// mặt anh Độ: dán thẳng ảnh (public/faces/domixi.jpg), viền mờ dần theo đường hàm cho liền với da đầu
+let doTex;
+function doFace() {
+  if (doTex) return doTex;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 614;
+  doTex = new THREE.CanvasTexture(c); doTex.colorSpace = THREE.SRGBColorSpace; doTex.anisotropy = 4;
+  const img = new Image();
+  img.onload = () => {
+    const g = c.getContext('2d');
+    g.filter = 'blur(16px)'; g.beginPath(); g.moveTo(80, 45);
+    for (const [x, y] of [[432, 45], [476, 190], [468, 370], [410, 500], [310, 585], [220, 585], [120, 500], [48, 375], [36, 190]]) g.lineTo(x, y);
+    g.closePath(); g.fill();
+    g.filter = 'none'; g.globalCompositeOperation = 'source-in'; g.drawImage(img, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#2a120c'; g.beginPath(); g.arc(427, 451, 8, 0, 7); g.fill(); // nốt ruồi đậm hơn cho dễ thấy
+    doTex.needsUpdate = true;
+  };
+  img.src = '/faces/domixi.jpg';
+  return doTex;
+}
 function mateHead(k, skin, id) {
   const F = MATE[id], hh = k.hh;
-  addFace(k, mateFace(id));
-  nose3d(k, skin, -0.093, F.nose[0], F.nose[1]);
+  if (id === 'do') addFace(k, doFace()); // ảnh đã có sẵn mũi
+  else { addFace(k, mateFace(id)); nose3d(k, skin, -0.093, F.nose[0], F.nose[1]); }
   ears(k, skin, '#a86a54', 0.258, 1.1, 0.14);
   const HAIR = id === 'nhim' ? '#1c1618' : '#121014';
   const cap = (col, r, ps, pl, th, rx = 0, o = true) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), col, { outline: o, ot: 1.03 }), 0, 0, 0, rx);
@@ -766,9 +784,9 @@ const mixiMate = (id, skin, o = {}) => ({
 export const COSTUMES = {
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
   domixi: {
-    ...mixiMate('do', '#e8b48e'),
+    ...mixiMate('do', '#eeb88c'),
     dress(k) {
-      mixiShirt(k); mateHead(k, '#e8b48e', 'do');
+      mixiShirt(k); mateHead(k, '#eeb88c', 'do');
       for (let i = -8; i <= 8; i++) { const u = i / 8; k.sph(k.tp, 0.012, '#e4e8f0', u * 0.095, 0.5 + u * u * 0.11, 0.152 - u * u * 0.02, false); } // dây chuyền bạc
       k.tor(k.tp, 0.022, 0.006, '#e4e8f0', 0, 0.48, 0.155);
     },
