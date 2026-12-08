@@ -842,6 +842,28 @@ function beerusHead(k) {
   }
 }
 
+// bộ cơ động lập thể: hộp kiếm hai bên hông, bình khí nén, cụm tời sau thắt lưng, đầu phóng móc, ống dẫn và đai đùi
+function odmGear(k) {
+  const STEEL2 = '#9aa2ae', DK = '#4a515c', LEATHER = '#4a2e1c', body = k.body, x0 = k.br + 0.125;
+  for (const s of [-1, 1]) {
+    const g = new THREE.Group(); put(body, g, s * x0, -0.17, 0.03, -0.3, 0, s * 0.06);
+    k.box(g, 0.085, 0.19, 0.66, STEEL2, 0, 0, -0.1, 0, 0, 0, true); // hộp đựng lưỡi kiếm
+    for (const y of [-0.055, 0, 0.055]) k.box(g, 0.092, 0.012, 0.62, DK, 0, y, -0.1);
+    for (const z of [-0.36, -0.1, 0.15]) k.box(g, 0.098, 0.2, 0.025, DK, 0, 0, z);
+    for (const y of [-0.045, 0.045]) k.box(g, 0.04, 0.035, 0.07, '#d8dde6', 0, y, 0.265, 0, 0, 0, true); // chuôi lưỡi dự phòng
+    k.cyl(g, 0.055, 0.055, 0.56, '#c4cad4', 0, 0.155, -0.14, Math.PI / 2); // bình khí
+    for (const z of [-0.43, 0.15]) k.sph(g, 0.055, '#c4cad4', 0, 0.155, z);
+    for (const z of [-0.3, 0.02]) k.tor(g, 0.058, 0.009, DK, 0, 0.155, z);
+    // đầu phóng móc phía trước hông
+    k.cyl(body, 0.033, 0.042, 0.13, DK, s * (k.br + 0.07), -0.02, 0.12, Math.PI / 2);
+    k.cone(body, 0.018, 0.07, '#d8dde6', s * (k.br + 0.07), -0.02, 0.215, Math.PI / 2, 0, 0, 6);
+    k.tor(body, 0.06, 0.013, '#2a2c34', s * 0.13, -0.02, -0.2, 0, Math.PI / 2, 0); // ống dẫn khí
+    const leg = s < 0 ? k.LR : k.LL;
+    for (const y of [-0.12, -0.27]) put(leg.hip, M(G.tor(0.093, 0.013, 18), LEATHER), 0, y, 0, Math.PI / 2);
+  }
+  k.box(body, 0.24, 0.15, 0.1, DK, 0, 0, -0.19, 0, 0, 0, true); // cụm tời trung tâm
+  for (const s of [-1, 1]) { k.cyl(body, 0.058, 0.058, 0.05, STEEL2, s * 0.062, 0, -0.255, Math.PI / 2); k.cyl(body, 0.018, 0.018, 0.06, '#2a2c34', s * 0.062, 0, -0.265, Math.PI / 2); }
+}
 export const COSTUMES = {
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
   domixi: {
@@ -1120,7 +1142,7 @@ export const COSTUMES = {
     dress(k) {
       for (const s of [-1, 1]) { k.box(k.tp, 0.12, 0.34, 0.03, '#8a6034', s * 0.12, 0.43, 0.126); k.box(k.tp, 0.022, 0.56, 0.026, '#4a2e1c', s * 0.075, 0.3, 0.145); }
       k.box(k.tp, 0.1, 0.16, 0.03, WHITE, 0, 0.5, 0.15); k.tor(k.tp, 0.085, 0.032, WHITE, 0, 0.63, 0, Math.PI / 2);
-      k.belt('#4a2e1c', 0.06, 0.06, 1.14); k.gear(); k.cape('#2f5a40', 0.46, 0.84, 0.18);
+      k.belt('#4a2e1c', 0.06, 0.06, 1.14); odmGear(k); k.cape('#2f5a40', 0.44, 0.6, 0.31);
       k.box(k.tp, 0.1, 0.16, 0.02, WHITE, -0.045, 0.36, -0.23, 0.12, 0, 0.45); k.box(k.tp, 0.1, 0.16, 0.02, '#3a5ab0', 0.045, 0.36, -0.232, 0.12, 0, -0.45);
     },
   },

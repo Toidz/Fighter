@@ -1815,7 +1815,7 @@ function onHit(m) {
     groundRing(v.x, v.y, v.z, '#7ad0ff', 1.3, 0.35); sfx.block();
     dmgText(hx, hy + 0.6, hz, m.d > 0 ? '🛡 ' + m.d : '🛡', 'blk');
   } else {
-    const levi = (g.players.get(m.a) || {}).profile; burst(hx, hy, hz, levi && levi.outfit === 'bladecaptain' ? '#0b0a0f' : colorOf(m.w), 14, 6, 0.5, 0.12); burst(hx, hy, hz, v.k === 'zombie' ? '#5a9a4a' : '#ff5a5a', 6, 4, 0.5, 0.1);
+    const levi = (g.players.get(m.a) || {}).profile; burst(hx, hy, hz, levi && levi.outfit === 'bladecaptain' ? '#0b0a0f' : colorOf(m.w), 14, 6, 0.5, levi && levi.outfit === 'bladecaptain' ? 0.06 : 0.12); burst(hx, hy, hz, v.k === 'zombie' ? '#5a9a4a' : '#ff5a5a', 6, 4, 0.5, 0.1);
     v.fighter.hurt(); sfx.hit(); dmgText(hx, hy + 0.6, hz, '-' + m.d, v === g.me ? 'me' : '');
   }
   const st = v === g.me ? g.L : v; // hiệu ứng bất lợi (của mình lưu trong L)
@@ -2187,19 +2187,19 @@ function tryFly(K, second) {
 function odmFlyFx(m, p) {
   const g = game, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
   for (const s of [-1, 1]) { // hai dây cáp móc lên phía trước
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 6), bmat('#0b0a0f'));
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), bmat('#0b0a0f'));
     const end = new THREE.Vector3(m.x + fx * 7 + fz * s * 2.2, m.y + 7.5, m.z + fz * 7 - fx * s * 2.2), a = new THREE.Vector3(), d = new THREE.Vector3();
-    addFx(cable, 0.4, () => { a.set(p.x + fz * s * 0.3, p.y + 0.9, p.z - fx * s * 0.3); d.copy(end).sub(a); const l = d.length(); cable.scale.y = l; cable.position.copy(a).addScaledVector(d, 0.5); cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
+    addFx(cable, 0.4, () => { a.set(p.x + fz * s * 0.27, p.y + 0.78, p.z - fx * s * 0.27); d.copy(end).sub(a); const l = d.length(); cable.scale.y = l; cable.position.copy(a).addScaledVector(d, 0.5); cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
   }
-  for (let i = 0; i < 6; i++) later(i * 0.06, () => burst(p.x - fx * 0.4, p.y + 0.8, p.z - fz * 0.4, i % 2 ? '#0b0a0f' : '#3a3844', 8, 3, 0.55, 0.18, -1));
+  for (let i = 0; i < 6; i++) later(i * 0.06, () => burst(p.x - fx * 0.4, p.y + 0.8, p.z - fz * 0.4, i % 2 ? '#0b0a0f' : '#3a3844', 6, 2.5, 0.45, 0.065, -1));
   p.fighter.playAnim('dashslash', 0.45);
   if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 45) sfx.dash();
 }
 // C: Dòng máu Ackerman
 function ackermanFx(p, K) {
   const g = game; p.powT = p.rageT = K.dur; if (p === g.me) { g.L.powT = K.dur; g.L.powA = K.atk; }
-  p.fighter.playAnim('scream', 0.9); groundRing(p.x, p.y, p.z, '#0b0a0f', 4, 0.8); burst(p.x, p.y + 1.2, p.z, '#0b0a0f', 40, 8, 0.8, 0.18, -2);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; zigzag3(p.x, p.y + 1.2, p.z, p.x + Math.sin(a) * 3.2, p.y + 0.2 + Math.random() * 3, p.z + Math.cos(a) * 3.2, '#050407'); }
+  p.fighter.playAnim('scream', 0.9); groundRing(p.x, p.y, p.z, '#0b0a0f', 4, 0.8); burst(p.x, p.y + 1.2, p.z, '#0b0a0f', 24, 6, 0.6, 0.06, -2);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; zigzag3(p.x, p.y + 1.2, p.z, p.x + Math.sin(a) * 1.8, p.y + 0.3 + Math.random() * 2, p.z + Math.cos(a) * 1.8, '#050407', 0.22); }
   if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 2.9, p.z, K); sfx.roar(); }
 }
 // vệt chém đen của Levi (đen đặc, không cộng sáng)
@@ -2208,16 +2208,32 @@ function leviSlash(p, w, mv) {
   const tilt = mv === 2 ? -0.7 : 0.55;
   crescent(x, y, z, yaw, '#050407', R * 1.3, w.arc + 20, tilt, 0.3, 1.15);
   crescent(x, y, z, yaw, '#2c2936', R * 0.95, w.arc, -tilt, 0.22, 1.15);
-  for (let i = 0; i < 9; i++) { const a = yaw + (i / 8 - 0.5) * w.arc * DEG; burst(x + Math.sin(a) * R, y + 1.15 + (Math.random() - 0.5) * 0.5, z + Math.cos(a) * R, '#0b0a0f', 2, 3, 0.4, 0.11, 2); }
+  for (let i = 0; i < 9; i++) { const a = yaw + (i / 8 - 0.5) * w.arc * DEG; burst(x + Math.sin(a) * R, y + 1.15 + (Math.random() - 0.5) * 0.5, z + Math.cos(a) * R, '#0b0a0f', 2, 3, 0.35, 0.05, 2); }
   sfx.swing();
 }
 // E: lốc xoáy 10 vòng
 function leviSpinFx(m, p, K, len) {
   const T = K.time / 1000, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
+  const ink = (o = 0.9) => new THREE.MeshBasicMaterial({ color: '#050407', transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false });
+  // hai lưỡi kiếm kéo vệt đen xoáy bám theo người
+  const swirl = new THREE.Group();
+  const trails = [0, 1, 2, 3].map((i) => {
+    const g = new THREE.Group(), r = 1.5 + (i % 2) * 0.4;
+    for (let s = 0; s < 7; s++) g.add(new THREE.Mesh(new THREE.RingGeometry(r - 0.28 + s * 0.032, r, 8, 1, s * 0.4, 0.4), ink(0.98 - s * 0.1))); // đuôi nhạt dần
+    g.rotation.x = -Math.PI / 2; const t = new THREE.Group(); t.add(g); t.position.y = 0.75 + (i >> 1) * 0.55; t.rotation.set((i % 2 ? 0.14 : -0.14), i * Math.PI / 2, 0); swirl.add(t); return t;
+  });
+  let last = 0;
+  addFx(swirl, T + 0.1, (u) => { swirl.visible = p.alive; swirl.position.set(p.x, p.y, p.z); const a = u * K.spin * Math.PI * 2; trails.forEach((t, i) => { t.rotation.y = a + i * Math.PI / 2; }); });
+  // vệt lướt đen dài trên đường đi
+  for (let i = 0; i < 7; i++) later(i * 0.03, () => {
+    const off = (i - 3) * 0.32, h = 0.35 + ((i * 5) % 7) * 0.26, mat = ink(0.85);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 1), mat); line.rotation.y = m.yaw;
+    addFx(line, T + 0.25, (u) => { const d = Math.min(len, len * u * (T + 0.25) / T); line.scale.z = Math.max(0.01, d); line.position.set(m.x + fx * d / 2 + fz * off, m.y + h, m.z + fz * d / 2 - fx * off); mat.opacity = 0.85 * (u < 0.6 ? 1 : (1 - u) / 0.4); });
+  });
   for (let i = 0; i < K.spin; i++) later(i * T / K.spin, () => {
     const d = len * (i + 0.5) / K.spin, x = m.x + fx * d, z = m.z + fz * d;
     for (let k = 0; k < 2; k++) crescent(x, m.y, z, m.yaw + i * 1.9 + k * Math.PI, k ? '#2c2936' : '#050407', 2.8, 220, k ? -0.35 : 0.3, 0.28, 0.8 + k * 0.5);
-    burst(x, m.y + 1.1, z, '#0b0a0f', 12, 7, 0.45, 0.13, 0);
+    burst(x, m.y + 1.1, z, '#0b0a0f', 10, 7, 0.4, 0.055, 0);
     if (i % 3 === 0) groundRing(x, m.y, z, '#0b0a0f', 2.6, 0.35);
     if (Math.hypot(x - game.L.x, z - game.L.z) < 30) sfx.swing();
   });
@@ -2886,7 +2902,7 @@ function updateGame(dt) {
     if (p !== g.me && p.powT > 0) p.powT -= dt;
     if (p.rageT > 0) { // Levi: sét đen quanh người, mắt đỏ
       p.rageT -= dt;
-      if (p.alive && f.group.visible && Math.random() < dt * 14) { const a = Math.random() * 6.28, b = a + (Math.random() - 0.5) * 2.4; zigzag3(p.x + Math.sin(a) * 0.8, p.y + 0.1 + Math.random() * 2.2, p.z + Math.cos(a) * 0.8, p.x + Math.sin(b) * 0.9, p.y + 0.1 + Math.random() * 2.2, p.z + Math.cos(b) * 0.9, '#050407', 0.45); }
+      if (p.alive && f.group.visible && Math.random() < dt * 16) { const a = Math.random() * 6.28, b = a + (Math.random() - 0.5) * 1.6, y = p.y + 0.15 + Math.random() * 1.8; zigzag3(p.x + Math.sin(a) * 0.55, y, p.z + Math.cos(a) * 0.55, p.x + Math.sin(b) * 0.62, y + (Math.random() - 0.5) * 0.8, p.z + Math.cos(b) * 0.62, '#050407', 0.16); }
     }
     if (f.setRage) f.setRage(p.rageT > 0);
     if (p.alive && fxs.powT > 0 && !(p.rageT > 0) && f.group.visible && Math.random() < dt * 40) burst(p.x + (Math.random() - 0.5) * 1.1, p.y + 0.3 + Math.random() * 2.2 * (f.buffS || 1), p.z + (Math.random() - 0.5) * 1.1, Math.random() < 0.35 ? '#ffe14d' : '#ff6a1a', 1, 1.6, 0.5, 0.16, -7);
