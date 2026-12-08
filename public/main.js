@@ -875,6 +875,7 @@ function groundRing(x, y, z, color, radius, life = 0.5) {
 function attackFx(p, wk, sc = 1, mv) {
   if (!game) return;
   if (p.fighter && p.fighter.look !== undefined) lookAttackFx(p, mv);
+  if (wk === 'fist' || (W[wk] && W[wk].glove)) impactFx(p, wk);
   const w = W[wk], x = p.x, y = p.y, z = p.z, yaw = p === game.me ? game.L.yaw : p.yaw;
   const fx = Math.sin(yaw), fz = Math.cos(yaw), R = (sc > 1 ? 3.9 : w.range * sc);
   switch (w.anim) {
@@ -2342,6 +2343,21 @@ function hammerFx(m, p, K) {
   });
   later(out, () => { if (m.hm.hit) { bolt(hx, hz, K.c); boom(hx, 0.8, hz, 1.6, K.c, 0); } });
   later(out + back, () => { if (p.fighter.wobj) p.fighter.wobj.visible = true; });
+}
+// đấm đá: chớp va chạm, vòng áp lực hướng về trước, tia lửa văng và rung nhẹ
+function impactFx(p, wk) {
+  const g = game, yaw = p === g.me ? g.L.yaw : p.yaw, A = p.fighter.atk, kind = A ? A.kind : '';
+  const high = kind === 'uppercut' || kind === 'highkick' ? 1.75 : /kick/.test(kind) ? 1.0 : 1.35;
+  const x = p.x + Math.sin(yaw) * 1.25, y = p.y + high, z = p.z + Math.cos(yaw) * 1.25, col = W[wk].color || '#ffffff';
+  const flash = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 9), bmat('#ffffff', 0.9)); flash.position.set(x, y, z);
+  addFx(flash, 0.12, (u) => { flash.scale.setScalar(0.5 + u * 1.2); flash.material.opacity = 0.9 * (1 - u); });
+  for (let i = 0; i < 2; i++) {
+    const mat = bmat(i ? col : '#ffffff', 0.85), ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045 - i * 0.015, 6, 28), mat);
+    ring.rotation.y = yaw; if (kind === 'uppercut') ring.rotation.set(Math.PI / 2, 0, 0); ring.position.set(x, y, z);
+    addFx(ring, 0.2 + i * 0.07, (u) => { ring.scale.setScalar(0.5 + u * (2.2 + i)); mat.opacity = 0.85 * (1 - u); });
+  }
+  burst(x, y, z, '#ffffff', 7, 8, 0.2, 0.09, 0); burst(x, y, z, col, 6, 6, 0.28, 0.12, 2);
+  if (p === g.me) g.shake = Math.max(g.shake, kind === 'kick' || kind === 'uppercut' || kind === 'highkick' ? 0.2 : 0.11);
 }
 // đòn nhảy / lướt và đòn đánh khi đang đổi ngoại hình
 function lookAttackFx(p, mv) {

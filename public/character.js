@@ -883,8 +883,11 @@ const KEYS = {
   glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
   scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
-  // đòn tay không: đấm trái, đá xoay, nhảy đạp, lướt đấm; đòn kiếm: nhảy bổ, lướt đâm
-  punchL: [[0, ...IDLE], [0.28, -0.6, 0.25, -1.3, 0.55, 0.02, 0, 0.35, 0.35, -2.0], [0.47, -0.3, 0.35, -1.6, -0.7, 0.2, 0.4, -1.6, -0.05, 0], [0.75, -0.3, 0.35, -1.5, -0.6, 0.18, 0.35, -1.6, -0.05, 0], [1, ...IDLE]],
+  punchR: [[0, ...IDLE], [0.3, 0.85, 0.5, -2.3, -1.05, -0.05, 0, -1.35, -0.1, -1.35], [0.46, -1.65, -0.1, 0, 0.85, 0.36, 0.75, -0.35, 0.4, -2.2], [0.72, -1.62, -0.1, -0.03, 0.8, 0.33, 0.7, -0.35, 0.4, -2.2], [1, ...IDLE]],
+  uppercut: [[0, ...IDLE], [0.3, 0.65, 0.35, -1.5, -0.85, 0.5, 0, -1.2, 0.1, -1.9], [0.46, -2.55, -0.05, -0.75, 0.7, -0.38, 0.5, 0.35, 0.45, -1.9], [0.72, -2.7, -0.05, -0.65, 0.65, -0.34, 0.45, 0.35, 0.45, -1.9], [1, ...IDLE]],
+  highkick: [[0, ...IDLE], [0.28, -0.9, 0.5, -1.6, 0.45, 0.15, 0, -1.0, 0.4, -1.7], [0.46, 0.55, 0.75, -0.5, -0.35, -0.55, 0, -1.3, 0.35, -0.9], [0.72, 0.5, 0.7, -0.5, -0.3, -0.5, 0, -1.25, 0.35, -0.9], [1, ...IDLE]],
+  // đòn tay không: đấm trái, đá xoay (chỉ dùng cho chiêu), nhảy đạp, lướt đấm; đòn kiếm: nhảy bổ, lướt đâm
+  punchL: [[0, ...IDLE], [0.3, -1.3, 0.1, -1.5, 0.9, -0.05, 0, 0.75, 0.5, -2.3], [0.46, -0.35, 0.45, -2.2, -0.95, 0.34, 0.7, -1.65, -0.08, 0], [0.72, -0.35, 0.45, -2.2, -0.9, 0.31, 0.65, -1.62, -0.08, -0.03], [1, ...IDLE]],
   spinkick: [[0, ...IDLE], [0.2, -0.4, 0.9, -0.8, 0, -0.1, 0, -0.4, 0.9, -0.8], [0.5, -0.3, 1.2, -0.4, 0, -0.25, 0, -0.3, 1.2, -0.4], [0.85, -0.3, 1.0, -0.5, 0, -0.2, 0, -0.3, 1.0, -0.5], [1, ...IDLE]],
   risekick: [[0, ...IDLE], [0.3, 0.3, 0.7, -0.9, -0.2, 0.25, 0, 0.3, 0.7, -0.9], [0.5, 0.6, 0.9, -0.3, 0.2, -0.55, 0, 0.6, 0.9, -0.3], [0.8, 0.5, 0.8, -0.4, 0.1, -0.4, 0, 0.5, 0.8, -0.4], [1, ...IDLE]],
   jumpkick: [[0, ...IDLE], [0.25, -1.2, 0.8, -1.2, 0.2, -0.15, 0, -1.2, 0.8, -1.2], [0.5, 0.4, 1.0, -0.4, -0.2, -0.35, 0, -1.4, 0.4, -0.3], [0.85, 0.3, 0.9, -0.5, -0.15, -0.25, 0, -1.2, 0.4, -0.5], [1, ...IDLE]],
@@ -1302,7 +1305,10 @@ export class Fighter {
     if (W.type === 'melee') {
       if (mv === 'air') kind = brawl ? 'jumpkick' : 'jumpslash';
       else if (mv === 'dash') kind = brawl ? 'dashpunch' : 'dashslash';
-      else if (brawl) { this.combo = (this.combo || 0) + 1; kind = (key === 'blackleg' || key === 'goldboot' ? ['kick', 'spinkick', 'kick', 'risekick'] : ['thrust', 'punchL', 'kick', 'spinkick'])[this.combo % 4]; }
+      else if (brawl) { // liên hoàn: thẳng phải – thẳng trái – móc hàm – đá tống (chân: đá tống – đá cao – đá tống – đá hất)
+        this.combo = this.time - (this.comboAt || 0) < 1.1 ? (this.combo || 0) + 1 : 0; this.comboAt = this.time;
+        kind = (key === 'blackleg' || key === 'goldboot' ? ['kick', 'highkick', 'kick', 'risekick'] : ['punchR', 'punchL', 'uppercut', 'kick'])[this.combo % 4];
+      }
     }
     this.atk = { kind, t: 0, dur: W.dur };
     return W.dur * W.hit;
@@ -1368,10 +1374,23 @@ export class Fighter {
       else if (A.kind === 'jumpkick') { lrx = pr < 0.35 ? -0.6 : -1.5; lrk = pr < 0.35 ? 1.6 : 0.05; llx = 0.35; llk = 1.7; }
       else if (A.kind === 'dashpunch' || A.kind === 'dashslash') { lrx = -0.9; lrk = 0.9; llx = 0.85; llk = 0.35; by -= 0.14; }
       else if (A.kind === 'jumpslash') { lrx = -0.7; lrk = 1.4; llx = -0.2; llk = 1.2; }
-      if (A.kind === 'kick') { // lấy đà rồi tung chân phải sút mạnh về trước
-        if (pr < 0.35) { lrx = 0.55; lrk = 1.3; llx = -0.15; llk = 0.35; }
-        else if (pr < 0.7) { lrx = -1.45; lrk = 0.05; llx = 0.2; llk = 0.3; by -= 0.05; }
-        else { lrx = -0.5; lrk = 0.6; llx = 0.1; llk = 0.25; }
+      // chân khi ra đòn: bước dồn trọng tâm theo cú đấm, co gối rồi tống thẳng khi đá
+      const wind = pr < 0.32, held = pr < 0.74;
+      if (A.kind === 'kick') {
+        if (wind) { lrx = -1.15; lrk = 2.0; llx = 0.1; llk = 0.3; }
+        else if (held) { lrx = -1.72; lrk = 0; llx = 0.38; llk = 0.2; by -= 0.04; }
+        else { lrx = -0.7; lrk = 1.0; llx = 0.15; llk = 0.25; }
+      } else if (A.kind === 'highkick') {
+        if (wind) { lrx = -1.3; lrk = 2.1; llx = 0.1; llk = 0.3; }
+        else if (held) { lrx = -2.45; lrk = 0; llx = 0.35; llk = 0.1; }
+        else { lrx = -1.0; lrk = 1.1; llx = 0.15; llk = 0.25; }
+      } else if (sp < 0.6 && !c.ride && (A.kind === 'punchR' || A.kind === 'punchL')) {
+        const s = A.kind === 'punchR' ? 1 : -1;
+        const front = wind ? [0.3, 0.45] : held ? [0.62, 0.2] : [0.2, 0.25], lead = wind ? [-0.3, 0.45] : held ? [-0.75, 0.75] : [-0.3, 0.35];
+        [lrx, lrk] = s > 0 ? front : lead; [llx, llk] = s > 0 ? lead : front; by -= wind ? 0.04 : held ? 0.11 : 0.04;
+      } else if (sp < 0.6 && !c.ride && A.kind === 'uppercut') {
+        if (wind) { lrx = llx = -0.65; lrk = llk = 1.25; by -= 0.24; }
+        else if (held) { lrx = 0.15; lrk = 0.05; llx = -0.35; llk = 0.2; by += 0.13; }
       }
       if (A.kind === 'stomp') { // co chân khi bay, duỗi chân đạp xuống, rồi khuỵu gối tiếp đất
         if (pr < 0.4) { lrx = -1.2; lrk = 1.7; llx = -0.5; llk = 1.5; }
@@ -1385,9 +1404,13 @@ export class Fighter {
     if (this.stunT > 0) { tx = 0.35; hx = 0.45; arx = 0.1; are = -0.2; alx = 0.1; ale = -0.2; ty = Math.sin(this.time * 3) * 0.25; }
     if (this.dead) { arx = -0.2; arz = 1.0; are = -0.3; alx = -0.3; alz = 1.0; ale = -0.2; lrx = -0.1; llx = -0.2; lrk = 0; llk = 0; tx = 0; ty = 0; }
 
+    // lao người theo đòn đánh: lùi nhẹ khi lấy đà, chồm mạnh tới lúc chạm
+    { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;
+      let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
+      this.lean.position.z = z; }
     this.lean.rotation.y = this.atk && this.atk.kind === 'spinkick' && !this.dead ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // đá xoay: quay trọn một vòng
     Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
-    const k = Math.min(1, dt * (this.atk ? 30 : 15));
+    const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;
 
     this.R.sh.rotation.set(cur.arx, 0, -cur.arz); this.R.el.rotation.x = cur.are;
