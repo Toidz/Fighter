@@ -654,23 +654,29 @@ function bayHead(k, skin) {
 // chữ số trên áo
 const numTex = (n, col) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = col; g.font = 'bold 110px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 64, 70); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
-// áo MixiGaming: áo thun đen, logo chữ trước ngực và sau lưng
-let mixiTex;
-function mixiLogo() {
-  if (!mixiTex) mixiTex = canvasTex(256, 128, (g, w) => {
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'italic 900 76px Arial, sans-serif'; g.fillStyle = '#ffffff'; g.fillText('MIXI', w / 2, 42);
-    g.font = 'italic 900 44px Arial, sans-serif'; g.fillStyle = '#ff2a35'; g.fillText('GAMING', w / 2, 100);
-  });
-  return mixiTex;
+// áo MixiGaming: áo thun đen trơn, hình in cắt từ ảnh áo thật (public/faces/mixi-*.jpg); nền đen của ảnh được làm trong suốt
+const printTex = {};
+function mixiPrint(name, w, h) {
+  if (printTex[name]) return printTex[name];
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = printTex[name] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const img = new Image();
+  img.onload = () => {
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) p[i + 3] = Math.max(0, Math.min(255, (Math.max(p[i], p[i + 1], p[i + 2]) - 40) * 8));
+    g.putImageData(d, 0, 0); t.needsUpdate = true;
+  };
+  img.src = '/faces/' + name + '.jpg';
+  return t;
 }
-function mixiShirt(k, sleeves = true) {
-  for (const [z, ry] of [[0.146, 0], [-0.146, Math.PI]]) {
-    const p = new THREE.Mesh(G.plane(0.27, 0.135), new THREE.MeshBasicMaterial({ map: mixiLogo(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    put(k.tp, p, 0, 0.38, z, 0, ry, 0); p.renderOrder = 2;
-  }
-  k.tor(k.tp, 0.075, 0.016, '#e0202a', 0, 0.615, 0, Math.PI / 2);
-  if (sleeves) for (const a of [k.L, k.R]) put(a.sh, M(G.cyl(0.068, 0.07, 0.04, 12), '#e0202a'), 0, -0.22, 0);
+function mixiShirt(k) {
+  const print = (tex, w, h, y, z, ry) => {
+    const p = new THREE.Mesh(G.plane(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    put(k.tp, p, 0, y, z, 0, ry, 0); p.renderOrder = 2;
+  };
+  print(mixiPrint('mixi-front', 600, 144), 0.32, 0.077, 0.38, 0.147, 0);   // trước ngực: chữ MIXIGAMING
+  print(mixiPrint('mixi-back', 568, 584), 0.3, 0.308, 0.37, -0.147, Math.PI); // sau lưng: mặt hoạt hình + chữ
   k.belt('#101014', 0.06, 0.04, 1.1);
 }
 const mixiSpec = (o = {}) => () => base('#16161b', '#2a2c36', '#e8e8ec', { sleeveShort: true, ...o });
@@ -778,7 +784,7 @@ function mateHead(k, skin, id) {
 }
 const mixiMate = (id, skin, o = {}) => ({
   spec: mixiSpec({ skin, noHair: true, noFace: true, head: 'mixi_' + id, scale: MATE[id].scale, ...o }),
-  dress(k) { mixiShirt(k, !o.sleeve); mateHead(k, skin, id); },
+  dress(k) { mixiShirt(k); mateHead(k, skin, id); },
 });
 
 export const COSTUMES = {
@@ -795,7 +801,7 @@ export const COSTUMES = {
   mixinhim: mixiMate('nhim', '#f6d6c0'),
   mixiben: mixiMate('ben', '#efc2a2'),
   mixikhoi: mixiMate('khoi', '#f2c9a8'),
-  mixikho: mixiMate('kho', '#e2ac88', { sleeve: '#e2ac88' }),
+  mixikho: mixiMate('kho', '#e2ac88'),
   // Sylas: tóc dài rối nâu sẫm, cởi trần cơ bắp đầy sẹo, quần rách, hai gông tay khổng lồ kèm xích
   sylas: {
     spec: () => base('#e0ac8c', '#4a3628', '#33261c', { skin: '#e0ac8c', sleeve: '#e0ac8c', sleeveShort: true, leg: '#4a3628', shin: '#3a2a20', scale: 1.08 }),
