@@ -214,7 +214,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Goku / Vegeta:** mỗi dạng biến hình, chưởng (Kamehameha / Final Flash) to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.
 - **Luffy:** biến hình C qua Gear 2 → 3 → 4 → 5, mỗi Gear một ngoại hình; Gatling và Búa cao su khổng lồ to hơn theo Gear.
 - **Zoro:** Q Sư tử ca ca hiệu ứng chém đậm hơn; E Tam kiếm phái (15 giây, +50% tấn công, ba kiếm, đòn đánh ra ba đường kiếm khí).
-- **Zoro C – Quỷ Trảm (Oni Giri):** ba kiếm bắt chéo hình chữ thập quanh thân rồi lao 13 m, một cú lướt qua chém đồng loạt từ ba hướng, chảy máu 3 giây. **Z – Cửu Kiếm Phái: Asura:** 10 giây ảo ảnh ba đầu sáu tay (chín kiếm), mỗi đòn đánh thường chém 3 lần, tầm rộng hơn, +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.
+- **Zoro C – Quỷ Trảm (Oni Giri):** bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba kiếm bổ thẳng xuống làm mặt đất nứt toác: sát thương lớn 4,5 m quanh điểm đáp, choáng 0,6 giây, chảy máu 3 giây. **Z – Cửu Kiếm Phái: Asura:** 10 giây ảo ảnh ba đầu sáu tay (chín kiếm), mỗi đòn đánh thường chém 3 lần, tầm rộng hơn, +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.
 - **Sanji:** Q đá lửa hất mục tiêu lên cao, choáng; E cước xoáy, miễn khống chế 5 giây.
 - **Sasuke:** Q Chidori lướt 3 lần rồi mới hồi chiêu; E Susanoo hoàn thể (14 giây, giảm 60% sát thương, miễn khống chế, chém kiếm khổng lồ).
 - **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 3 ảo ảnh, tàng hình 5 giây, đánh không lộ diện.

@@ -605,8 +605,8 @@
   SPECIALS.avenger.kc = { name: 'Hỏa độn: Hào hỏa diệt thất', icon: '🔥', kind: 'breath', cd: 22, c: '#ff6a1a', dur: 4000, every: 250, len: 9, arc: 50, dmg: 7, knock: 1, eff: { bleed: 2000 },
     desc: 'Kết ấn rồi thổi luồng lửa dài 9 m liên tục 4 giây theo hướng nhìn (xoay người để quét lửa): mỗi 0,25 giây gây sát thương và thiêu đốt kẻ trong luồng lửa.' };
   // ---- Zoro: C Quỷ Trảm · Z Cửu Kiếm Phái Asura
-  SPECIALS.threeblade.kc = { name: 'Quỷ Trảm (Oni Giri)', icon: '👹', kind: 'onigiri', cd: 18, c: '#3affa0', charge: 350, len: 13, time: 190, w: 1.8, dmg: 95, knock: 8, bossMul: 1, eff: { bleed: 3000 },
-    desc: 'Bắt chéo ba thanh kiếm thành hình chữ thập quanh thân rồi lao thẳng 13 m: một cú lướt qua chém đồng loạt từ ba hướng mọi kẻ trên đường, sát thương lớn và chảy máu 3 giây.' };
+  SPECIALS.threeblade.kc = { name: 'Quỷ Trảm (Oni Giri)', icon: '👹', kind: 'leapslash', cd: 18, c: '#3affa0', range: 12, def: 8, h: 2, r: 4.5, dmg: 110, knock: 10, eff: { bleed: 3000, stun: 600 },
+    desc: 'Bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba thanh kiếm bổ thẳng xuống: mặt đất NỨT TOÁC, sát thương lớn trong 4,5 m quanh điểm đáp, choáng 0,6 giây và chảy máu 3 giây.' };
   SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 40, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
     desc: 'Bùng nổ sức mạnh: hào quang quỷ bao phủ, ảo ảnh ba đầu sáu tay cầm chín thanh kiếm trong 10 giây. Mỗi đòn đánh thường chém 3 lần liên tiếp, tầm chém rộng hơn; +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.' };
   // icon chiêu C / Z cho đúng nguyên tác (đặt sau khi mọi chiêu đã được khai báo)

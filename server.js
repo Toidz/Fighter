@@ -1496,6 +1496,29 @@ function useSpiral(room, p, K, m) {
   } });
   return true;
 }
+// Zoro C: nhảy cao K.h mét rồi lao tới bổ xuống kẻ địch gần nhất phía trước, nứt đất ở điểm đáp
+function useLeapSlash(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + p.profile.outfit + '.c';
+  let yw = aimYaw(p, m), len = K.def, best = Infinity;
+  for (const o of targets(room)) {
+    if (o === p || friendly(p, o) || !o.alive || invis(o, t)) continue;
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d > K.range + (o.rad || 0)) continue;
+    const da = Math.abs(angDiff(Math.atan2(dx, dz), yw)); if (da > 0.9) continue;
+    if (d + da * 4 < best) { best = d + da * 4; yw = Math.atan2(dx, dz); len = Math.max(0, d - 0.8); }
+  }
+  if (p.veh) dismount(room, p);
+  len = S.lineLen(map, p.x, p.z, yw, len);
+  const air = (2 * Math.sqrt(2 * 24 * K.h)) / 24, x0 = p.x, z0 = p.z, y0 = p.y; // thời gian bay của cú nhảy cao K.h m (trọng lực 24)
+  p.yaw = yw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + air * 1000 + 250);
+  bcast(room, { t: 'spc', id: p.id, k: 'leap', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yw), len: r2(len), air: r2(air), h: K.h, r: K.r });
+  room.actions.push({ at: t + air * 1000, fn: () => {
+    if (!p.alive) return;
+    const cx = x0 + Math.sin(yw) * len, cz = z0 + Math.cos(yw) * len;
+    explode(room, p, cx, y0 + 0.8, cz, K.r, K.dmg, K.knock, wk, K.c);
+    if (p.bot) { p.x = cx; p.z = cz; S.resolveCircles(map, p, C.PLAYER_R); }
+  } });
+  return true;
+}
 // Sasuke C: Hỏa độn – thổi lửa liên tục theo hướng nhìn hiện tại
 function useBreath(room, p, K, m) {
   const t = now(), wk = 'sp_' + p.profile.outfit + '.c';
@@ -1542,7 +1565,8 @@ function useC(room, p, m) {
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
-  if (K.kind === 'railine' || K.kind === 'godspeed' || K.kind === 'onigiri') return raiLine(room, p, K, m);
+  if (K.kind === 'railine' || K.kind === 'godspeed') return raiLine(room, p, K, m);
+  if (K.kind === 'leapslash') return useLeapSlash(room, p, K, m);
   if (K.kind === 'spiral') return useSpiral(room, p, K, m);
   if (K.kind === 'inferno') return useInferno(room, p, K, m);
   if (K.kind === 'breath') return useBreath(room, p, K, m);
