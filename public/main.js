@@ -2932,9 +2932,12 @@ function trySpecial(second) {
   if (K && K.kind === 'odmfly') { tryFly(K, !!second); return; }
   if (K && K.kind === 'sonic' && L.lsMark) { if (performance.now() < L.lsMark.until) { tryResonate(K); return; } L.lsMark = null; }
   if (!K) { toast('👕 Trang phục này không có chiêu đặc biệt – hãy chọn trang phục cosplay.'); return; }
+  const eq = !second && K.eqWin && performance.now() < (L.eqUntil || 0); // Yasuo: Q ngay sau E → xoay vòng, bỏ qua hồi chiêu
   const cd = second ? L.rCd : L.spCd;
-  if (cd > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
+  if (cd > 0 && !eq) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
   if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return;
+  if (eq) L.eqUntil = 0;
+  else if (second && K.stackQ) L.eqUntil = performance.now() + base.eqWin;
   let fz = null; // Cuồng loạn (Toji): tự quay về kẻ địch gần hướng nhìn nhất, lướt dừng ngay trước nó
   if (K.frenzy) {
     let bd = Infinity;

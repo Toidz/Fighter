@@ -544,7 +544,8 @@ function handle(p, m) {
     }
     case 'sp': { // chiêu của trang phục: phím E, hoặc phím R (m.r = 1) nếu trang phục có chiêu thứ hai
       const second = m.r === 1;
-      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (second ? p.rCd : p.spCd) - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
+      const eqOk = !second && p.yaDashAt && now() - p.yaDashAt < ((SPECIALS[p.profile.outfit] || {}).eqWin || 0); // Yasuo: Q ngay sau E không cần chờ hồi chiêu
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
       if (r && r.demo) { p.spCd = Math.min(p.spCd, now() + DEMO_CD); p.rCd = Math.min(p.rCd, now() + DEMO_CD); p.spCh = p.rCh = 0; } // demo: hồi chiêu nhanh
       break;
     }
