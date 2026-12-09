@@ -2436,7 +2436,7 @@ function odmFlyFx(m, p) {
   const g = game, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
   for (const s of [-1, 1]) { // hai dây cáp móc lên phía trước
     const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), bmat('#0b0a0f'));
-    const end = new THREE.Vector3(m.x + fx * 3 + fz * s * 1.2, m.y + 6, m.z + fz * 3 - fx * s * 1.2), a = new THREE.Vector3(), d = new THREE.Vector3();
+    const end = new THREE.Vector3(m.x + fx * 3 + fz * s * 1.2, m.y + 2.5, m.z + fz * 3 - fx * s * 1.2), a = new THREE.Vector3(), d = new THREE.Vector3();
     addFx(cable, 0.4, () => { a.set(p.x + fz * s * 0.27, p.y + 0.78, p.z - fx * s * 0.27); d.copy(end).sub(a); const l = d.length(); cable.scale.y = l; cable.position.copy(a).addScaledVector(d, 0.5); cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
   }
   for (let i = 0; i < 6; i++) later(i * 0.06, () => burst(p.x - fx * 0.4, p.y + 0.8, p.z - fz * 0.4, i % 2 ? '#0b0a0f' : '#3a3844', 6, 2.5, 0.45, 0.065, -1));
@@ -3417,6 +3417,15 @@ function onSpecial(m) {
     addFx(ball, dur, (u) => { ball.position.set(p.x + Math.sin(m.yaw) * 0.6, p.y + 1.2, p.z + Math.cos(m.yaw) * 0.6); ball.scale.setScalar(0.2 + u * (K.kind === 'beam' ? 0.6 + K.w * 0.4 : 0.7) + Math.sin(u * 40) * 0.06); });
     if (K.kind === 'beam') lineWarn(m.x, m.z, m.yaw, S.lineLen(g.map, m.x, m.z, m.yaw, K.len), K.w * 2, K.c, dur);
     if (near) tone(280, dur, 'sine', 0.09, 700);
+    if (m.o === 'prince' && K.ki === 2) { // Final Flash: hai quả cầu khí vàng – tím trong hai tay, tia sét vàng bắn quanh chân
+      const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
+      for (const [s, col] of [[-1, '#ffe27a'], [1, '#b45aff']]) {
+        const om = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false }), orb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9), om);
+        addFx(orb, dur, (u) => { orb.position.set(p.x + fz * s * 0.55 + fx * 0.3, p.y + 1.15, p.z - fx * s * 0.55 + fz * 0.3); orb.scale.setScalar(0.3 + u * 1.2 + Math.sin(u * 50) * 0.08); if (Math.random() < 0.5) burst(orb.position.x, orb.position.y, orb.position.z, col, 1, 2, 0.35, 0.1, 0); });
+      }
+      for (let i = 0; i < 8; i++) later(i * dur / 8, () => { if (game) { const a = Math.random() * 6.28; zigzag3(p.x + Math.sin(a) * 0.4, p.y + 0.1, p.z + Math.cos(a) * 0.4, p.x + Math.sin(a) * 1.8, p.y + 0.05 + Math.random() * 0.5, p.z + Math.cos(a) * 1.8, '#ffd84a'); } });
+      groundRing(p.x, p.y, p.z, '#ffe27a', 3.5, dur);
+    }
   }
   if (K.kind === 'hammer' && m.hm) hammerFx(m, p, K);
   if (K.kind === 'nova' && K.thunder) for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, d = 1.5 + Math.random() * (K.rad - 1.5); later((K.delay || 0) / 1000 * 0.55 + i * 0.05, () => bolt(m.x + Math.sin(a) * d, m.z + Math.cos(a) * d, K.c)); }
