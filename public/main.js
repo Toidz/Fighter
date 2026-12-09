@@ -1913,6 +1913,11 @@ function updateLocal(dt) {
   const grounded = L.grounded, k = Math.min(1, dt * (V ? 3.5 : grounded ? 14 : 4));
   L.vx += (dx * speed - L.vx) * k; L.vz += (dz * speed - L.vz) * k;
   if (L.dashT > 0) { L.vx = L.dvx; L.vz = L.dvz; }
+  if (L.spinT > 0) { // Levi xoay chém: đi theo phím di chuyển, không bấm thì giữ hướng cũ
+    L.spinT -= dt;
+    if (!me.alive || L.freezeT > 0 || L.rootT > 0) L.spinT = 0;
+    else { if (dl > 0) L.spinYaw = Math.atan2(dx, dz); L.vx = Math.sin(L.spinYaw) * L.spinV; L.vz = Math.cos(L.spinYaw) * L.spinV; }
+  }
   L.kx *= Math.exp(-dt * 6); L.kz *= Math.exp(-dt * 6);
   L.x += (L.vx + L.kx) * dt; L.z += (L.vz + L.kz) * dt;
   L.vy -= 24 * dt; const prevY = L.y; L.y += L.vy * dt;
@@ -2212,30 +2217,32 @@ function leviSlash(p, w, mv) {
   sfx.swing();
 }
 // E: lốc xoáy 10 vòng
-function leviSpinFx(m, p, K, len) {
-  const T = K.time / 1000, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
+function startSpin(K, yaw) { const L = game.L; L.spinT = K.time / 1000; L.spinV = K.len / L.spinT; L.spinYaw = yaw; }
+function leviSpinFx(m, p, K) {
+  const T = K.time / 1000;
   const ink = (o = 0.9) => new THREE.MeshBasicMaterial({ color: '#050407', transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false });
-  // hai lưỡi kiếm kéo vệt đen xoáy bám theo người
+  // cơn lốc kiếm đen bám theo người
   const swirl = new THREE.Group();
-  const trails = [0, 1, 2, 3].map((i) => {
-    const g = new THREE.Group(), r = 1.5 + (i % 2) * 0.4;
-    for (let s = 0; s < 7; s++) g.add(new THREE.Mesh(new THREE.RingGeometry(r - 0.28 + s * 0.032, r, 8, 1, s * 0.4, 0.4), ink(0.98 - s * 0.1))); // đuôi nhạt dần
-    g.rotation.x = -Math.PI / 2; const t = new THREE.Group(); t.add(g); t.position.y = 0.75 + (i >> 1) * 0.55; t.rotation.set((i % 2 ? 0.14 : -0.14), i * Math.PI / 2, 0); swirl.add(t); return t;
+  const trails = [0, 1, 2, 3, 4, 5].map((i) => {
+    const g = new THREE.Group(), r = 2.4 + (i % 3) * 0.6;
+    for (let s = 0; s < 8; s++) g.add(new THREE.Mesh(new THREE.RingGeometry(r - 0.75 + s * 0.08, r, 8, 1, s * 0.4, 0.4), ink(0.98 - s * 0.09))); // đuôi nhạt dần
+    g.rotation.x = -Math.PI / 2; const t = new THREE.Group(); t.add(g); t.position.y = 0.35 + (i % 3) * 0.65; t.rotation.set((i % 2 ? 0.2 : -0.2), i * Math.PI / 3, 0); swirl.add(t); return t;
   });
-  let last = 0;
-  addFx(swirl, T + 0.1, (u) => { swirl.visible = p.alive; swirl.position.set(p.x, p.y, p.z); const a = u * K.spin * Math.PI * 2; trails.forEach((t, i) => { t.rotation.y = a + i * Math.PI / 2; }); });
-  // vệt lướt đen dài trên đường đi
-  for (let i = 0; i < 7; i++) later(i * 0.03, () => {
-    const off = (i - 3) * 0.32, h = 0.35 + ((i * 5) % 7) * 0.26, mat = ink(0.85);
-    const line = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 1), mat); line.rotation.y = m.yaw;
-    addFx(line, T + 0.25, (u) => { const d = Math.min(len, len * u * (T + 0.25) / T); line.scale.z = Math.max(0.01, d); line.position.set(m.x + fx * d / 2 + fz * off, m.y + h, m.z + fz * d / 2 - fx * off); mat.opacity = 0.85 * (u < 0.6 ? 1 : (1 - u) / 0.4); });
-  });
-  for (let i = 0; i < K.spin; i++) later(i * T / K.spin, () => {
-    const d = len * (i + 0.5) / K.spin, x = m.x + fx * d, z = m.z + fz * d;
-    for (let k = 0; k < 2; k++) crescent(x, m.y, z, m.yaw + i * 1.9 + k * Math.PI, k ? '#2c2936' : '#050407', 2.8, 220, k ? -0.35 : 0.3, 0.28, 0.8 + k * 0.5);
-    burst(x, m.y + 1.1, z, '#0b0a0f', 10, 7, 0.4, 0.055, 0);
-    if (i % 3 === 0) groundRing(x, m.y, z, '#0b0a0f', 2.6, 0.35);
+  addFx(swirl, T + 0.15, (u) => { swirl.visible = p.alive; swirl.position.set(p.x, p.y, p.z); const a = u * K.spin * Math.PI * 2; trails.forEach((t, i) => { t.rotation.y = a + i * Math.PI / 3; }); });
+  let px = p.x, pz = p.z;
+  for (let i = 0; i < K.spin; i++) later((i + 0.6) * T / K.spin, () => {
+    if (!p.alive) return;
+    const x = p.x, y = p.y, z = p.z, dx = x - px, dz = z - pz, d = Math.hypot(dx, dz), yaw = d > 0.01 ? Math.atan2(dx, dz) : m.yaw;
+    if (d > 0.2) for (const off of [-1.1, 0, 1.1]) { // vệt đen dài theo đúng đường đã đi
+      const mat = ink(0.85), line = new THREE.Mesh(new THREE.BoxGeometry(off ? 0.14 : 0.3, 0.1, d + 0.3), mat);
+      line.position.set(px + dx / 2 + Math.cos(yaw) * off, y + (off ? 0.5 : 1.1), pz + dz / 2 - Math.sin(yaw) * off); line.rotation.y = yaw;
+      addFx(line, 0.45, (u) => { mat.opacity = 0.85 * (1 - u); line.scale.x = 1 - u * 0.7; });
+    }
+    for (let k = 0; k < 2; k++) crescent(x, y, z, yaw + i * 1.9 + k * Math.PI, k ? '#2c2936' : '#050407', K.rad * 1.15, 240, k ? -0.35 : 0.3, 0.3, 0.8 + k * 0.6);
+    burst(x, y + 1.1, z, '#0b0a0f', 14, 9, 0.45, 0.08, 0);
+    if (i % 2 === 0) groundRing(x, y, z, '#0b0a0f', K.rad, 0.4);
     if (Math.hypot(x - game.L.x, z - game.L.z) < 30) sfx.swing();
+    px = x; pz = z;
   });
 }
 // bóng mờ để lại ở chỗ cũ khi dịch chuyển
@@ -2514,7 +2521,8 @@ function stolenCast(m, K) {
   if (K.god) L.godT = K.god / 1000;
   if (K.charge) L.chargeT = K.charge / 1000 + 0.05;
   L.yaw = g.me.yaw = m.yaw;
-  if (K.kind === 'dash') { const go = () => { const len = S.lineLen(g.map, L.x, L.z, m.yaw, K.len), T = (K.time || 240) / 1000; L.dashT = T; L.dvx = Math.sin(m.yaw) * len / T; L.dvz = Math.cos(m.yaw) * len / T; }; if (K.charge) later(K.charge / 1000, go); else go(); }
+  if (K.spin) startSpin(K, m.yaw);
+  else if (K.kind === 'dash') { const go = () => { const len = S.lineLen(g.map, L.x, L.z, m.yaw, K.len), T = (K.time || 240) / 1000; L.dashT = T; L.dvx = Math.sin(m.yaw) * len / T; L.dvz = Math.cos(m.yaw) * len / T; }; if (K.charge) later(K.charge / 1000, go); else go(); }
   if (K.kind === 'rush') { const o = ent(m.tg); if (o) L.rush = { tg: o.id, t: 0, dur: K.time / 1000, sx: L.x, sy: L.y, sz: L.z, tx: o.x, ty: o.y, tz: o.z, yaw: m.yaw, leap: K.leap || 0 }; }
 }
 function trySpecial(second) {
@@ -2547,7 +2555,8 @@ function trySpecial(second) {
   if (K.kind === 'beam') L.aimT = K.charge / 1000 + 0.6;
   if (K.kind === 'buff' && !K.stack) { L.buffT = K.dur; L.buffK = K; }
   if (K.god) L.godT = K.god / 1000;
-  if (K.kind === 'dash') {
+  if (K.spin) startSpin(K, camYaw);
+  else if (K.kind === 'dash') {
     const yaw = camYaw;
     const go = () => {
       if (!me.alive || L.freezeT > 0) return;
@@ -2758,7 +2767,7 @@ function onSpecialHit(m) {
   const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 45;
   if (m.k === 'dash') {
     const len = Math.max(0.5, m.len);
-    if (K.spin) { leviSpinFx(m, p, K, len); return; }
+    if (K.spin) { leviSpinFx(m, p, K); return; }
     const mat = new THREE.MeshBasicMaterial({ color: K.c, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
     const trail = new THREE.Mesh(new THREE.CylinderGeometry(K.w * 0.55, K.w * 0.15, len, 12, 1, true), mat); trail.rotation.x = Math.PI / 2; trail.position.z = len / 2;
     const pv = new THREE.Group(); pv.position.set(m.x, m.y + 1.1, m.z); pv.rotation.y = m.yaw; pv.add(trail);

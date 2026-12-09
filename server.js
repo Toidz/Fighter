@@ -1257,6 +1257,15 @@ function useSpecial(room, p, yaw, second, want, m) {
       });
       break;
     case 'dash': {
+      if (K.spin) { // Levi: xoay chém quanh người, người chơi tự lái hướng đi; bot thì lướt theo hướng ngắm
+        bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, k: 'dash', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), len: K.len });
+        times(K.hits, 60, K.time / K.hits, () => {
+          if (p.bot) { p.x += Math.sin(yaw) * K.len / K.hits; p.z += Math.cos(yaw) * K.len / K.hits; S.resolveCircles(map, p, C.PLAYER_R); }
+          areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 });
+        });
+        p.nextAtk = t + K.time;
+        break;
+      }
       if (p.buffUntil > t && p.buff && p.buff.triple) K = { ...K, w: K.w * 1.5, dmg: K.dmg }; // Tam kiếm phái: đường chém to hơn
       const go = () => {
         const x = p.x, z = p.z, y = p.y; let len = S.lineLen(map, x, z, yaw, K.len);
@@ -1268,11 +1277,11 @@ function useSpecial(room, p, yaw, second, want, m) {
         const ex = x + Math.sin(yaw) * len, ez = z + Math.cos(yaw) * len;
         bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, k: 'dash', x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), len: r2(len) });
         if (K.frenzy) times(K.frenzy, 240, K.every || 110, () => areaHit(room, p, ex, y + 0.8, ez, K.frR, K.dmg, K.knock, wk, { flat: 1 })); // Toji Cuồng loạn: chém liên hoàn ở điểm đến
-        else times(K.hits || 1, 90, K.spin ? K.time / K.hits : 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
+        else times(K.hits || 1, 90, 110, () => beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk));
         if (K.endR) later(260, () => explode(room, p, ex, y + 0.8, ez, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined));
         if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
       };
-      p.nextAtk = t + (K.charge || 0) + (K.time || 450);
+      p.nextAtk = t + (K.charge || 0) + 450;
       if (K.charge) later(K.charge, go); else go();
       break;
     }
