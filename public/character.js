@@ -792,9 +792,10 @@ export function buildWeapon(key) {
       wrap(-0.28, 0.28, 0.034, '#3a2a18', GOLD);
       for (const y of [0.3, -0.3]) { P(G.tor(0.052, 0.014, 14), GOLD, 0, y, 0, Math.PI / 2); P(G.sph(0.05, 10, 8), GOLD, 0, y * 1.07, 0).scale.set(1.1, 0.7, 1.1); }
       P(G.sph(0.034, 8, 6), '#c8a0ff', 0, 0, 0.034, 0, 0, 0, { outline: false, emissive: '#8a4ae0' });
-      SH(shapeGeo('thblade1', [[-0.075, 0], [-0.09, 0.6], ['q', -0.08, 1.0, 0, 1.22], ['q', 0.09, 1.0, 0.09, 0.6], [0.075, 0]], 0.02), '#aeb6c8', 0, 0.34, 0, { ot: 1.03 });
-      SH(shapeGeo('thblade2', [[-0.075, 0], [-0.09, -0.45], ['q', -0.08, -0.72, 0, -0.9], ['q', 0.09, -0.72, 0.09, -0.45], [0.075, 0]], 0.02), '#aeb6c8', 0, -0.34, 0, { ot: 1.03 });
-      glow(G.box(0.016, 0.8, 0.03), '#b07aff', 0, 0.78, 0.0); glow(G.box(0.016, 0.55, 0.03), '#b07aff', 0, -0.62, 0.0);
+      SH(shapeGeo('thblade1b', [[-0.08, 0], [-0.13, 0.35], [-0.12, 0.72], ['q', -0.1, 1.08, 0, 1.3], ['q', 0.12, 1.06, 0.13, 0.7], [0.15, 0.32], [0.08, 0]], 0.026), '#aeb6c8', 0, 0.34, 0, { ot: 1.03 });
+      SH(shapeGeo('thedge1', [[-0.012, 0], [-0.018, 0.7], ['q', -0.012, 1.0, 0, 1.12], ['q', 0.012, 1.0, 0.018, 0.7], [0.012, 0]], 0.03), '#5a5f72', 0, 0.4, 0, { outline: false }); // sống đao sẫm
+      SH(shapeGeo('thblade2b', [[-0.08, 0], [-0.12, -0.3], [-0.11, -0.5], ['q', -0.09, -0.8, 0, -0.98], ['q', 0.1, -0.78, 0.12, -0.5], [0.13, -0.26], [0.08, 0]], 0.026), '#aeb6c8', 0, -0.34, 0, { ot: 1.03 });
+      glow(G.box(0.02, 0.85, 0.034), '#b07aff', 0, 0.8, 0.0); glow(G.box(0.02, 0.6, 0.034), '#b07aff', 0, -0.64, 0.0);
       for (let i = 0; i < 3; i++) glow(G.sph(0.022, 6, 5), '#e0c0ff', 0, 0.5 + i * 0.28, 0.02);
       break;
     }
@@ -907,6 +908,7 @@ export function buildWeapon(key) {
     case 'shackles': break; // đấm bằng gông tay (gông và xích dựng trong trang phục)
     case 'fist': break; // tay không
   }
+  if (key === 'thanosblade') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
   const w = new THREE.Group();
   g.rotation.set(...grip);
   w.add(g);

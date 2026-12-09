@@ -1134,7 +1134,7 @@ function onUlt(m) {
   const g = game, b = g.mobs.get(m.id); if (!b) return;
   if (!m.all && Math.hypot(b.x - g.L.x, b.z - g.L.z) > 55) return; // búng tay: toàn bản đồ đều thấy
   const BI = BS[b.bt] || BS.demon, el = $('ult');
-  el.innerHTML = `<small>${BI.icon} ${esc(BI.name)} tung tuyệt kỹ</small><b>${esc(m.name.toUpperCase())}</b><small>Trúng đòn mất ${m.pct || 70}% máu – hãy né!</small>`;
+  el.innerHTML = `<small>${BI.icon} ${esc(BI.name)} tung tuyệt kỹ</small><b>${esc(m.name.toUpperCase())}</b><small>${m.all ? 'Mỗi mục tiêu mất ' + (m.pct || 70) + '% máu HIỆN TẠI' : 'Trúng đòn mất ' + (m.pct || 70) + '% máu – hãy né!'}</small>`;
   el.style.setProperty('--c', BI.color);
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   burst(b.x, b.y + 3, b.z, BI.color, 50, 10, 1.2, 0.22, -2); groundRing(b.x, 0, b.z, BI.color, 9, 1.2);
@@ -1163,6 +1163,27 @@ function snapFx(m) {
   screenFlash('#ffffff', 1.6, 1); g.shake = Math.max(g.shake, 1.4);
   sfx.boom(1.8); tone(1200, 0.5, 'sine', 0.15, -900); noise(1.5, 0.35, 900);
   for (let i = 0; i < 8; i++) later(i * 0.12, () => { if (game && b) groundRing(b.x, 0.1, b.z, i % 2 ? '#ffffff' : '#ffd23a', 6 + i * 12, 1.0); });
+}
+// Thanos ném đại đao đi (sang pha 2): thanh đao xoay tít bay ra rồi cắm xuống đất
+function thanosThrowSword(m, b) {
+  const g = game;
+  if (b) { b.fighter.equip('fist'); b.fighter.playAnim('throw', 0.8); b.fighter.stoneBoost = 2; }
+  const sw = buildWeapon('thanosblade'); sw.scale.setScalar(2.05);
+  const sx = m.x, sz = m.z, a = (m.yaw || 0) + 0.9, ex = sx + Math.sin(a) * 15, ez = sz + Math.cos(a) * 15;
+  addFx(sw, 600, (u) => { // 600 giây: thanh đao nằm lại trên chiến trường
+    const s = u * 600, k = Math.min(1, s / 0.8);
+    if (k < 1) { sw.position.set(sx + (ex - sx) * k, 2.2 + 5 * (1 - k) + Math.sin(k * Math.PI) * 5, sz + (ez - sz) * k); sw.rotation.set(s * 14, 0.4, 0); }
+    else { if (!sw.userData.stuck) { sw.userData.stuck = 1; burst(ex, 0.5, ez, '#d8c8a0', 26, 6, 0.8, 0.22, 6); groundRing(ex, 0.1, ez, '#a06ad8', 6, 0.7); rockSmash(ex, ez, { rad: 3 }); sfx.boom(0.8); g.shake = Math.max(g.shake, 0.6); } sw.position.set(ex, 2.2, ez); sw.rotation.set(0.2, 0.4, 0.45); }
+  });
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 90) spName(m.x, 8.4, m.z, { icon: '🗡️', name: 'Thanos vứt bỏ đại đao – chỉ dùng găng tay!', c: m.c });
+}
+// Lướt đấm: cú đấm giáng xuống cuối cú lao
+function tpunchFx(m) {
+  const g = game, b = g.mobs.get(m.id), fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
+  if (b) { b.fighter.playAnim('smash', 0.5); b.fighter.stoneBoost = 0.8; }
+  groundRing(m.x + fx * 3, 0.2, m.z + fz * 3, m.c, m.r, 0.5); groundRing(m.x + fx * 3, 0.5, m.z + fz * 3, '#ffffff', m.r * 0.6, 0.4);
+  burst(m.x + fx * 3.2, 1.8, m.z + fz * 3.2, '#ffe9a0', 36, 8, 0.5, 0.22, 0); rockSmash(m.x + fx * 3, m.z + fz * 3, { rad: 3.5 });
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 60) { sfx.boom(0.9); g.shake = Math.max(g.shake, 0.8); }
 }
 // Lướt chém: nhát chém quét cuối cú lao
 function tslashFx(m) {
@@ -1197,7 +1218,7 @@ function bossSkillFx(m) {
     }
   } else if (m.k === 'charge') {
     lineWarn(m.x, m.z, m.yaw, m.len, 2.6, m.cloud ? '#ffe9a0' : c, m.d + 0.6); sfx.roar();
-    if (m.sl && b) { b.fighter.playAnim('dashslash', m.d + 0.8); b.fighter.stoneBoost = 0.6; if (Math.hypot(b.x - g.L.x, b.z - g.L.z) < 70) spName(b.x, 7.4, b.z, { icon: '🗡️', name: 'Lướt chém', c }); }
+    if (m.sl && b) { if (m.sl === 2) b.fighter.playAttack('fist', 'dash'); else b.fighter.playAnim('dashslash', m.d + 0.8); b.fighter.stoneBoost = 0.6; if (Math.hypot(b.x - g.L.x, b.z - g.L.z) < 70) spName(b.x, 7.4, b.z, m.sl === 2 ? { icon: '👊', name: 'Lướt đấm', c } : { icon: '🗡️', name: 'Lướt chém', c }); }
     if (m.cloud && b) { // cân đẩu vân: mây vàng dưới chân trong lúc lao
       const cl = new THREE.Group();
       for (let i = 0; i < 5; i++) put(cl, new THREE.Mesh(G.sph(0.55 + (i % 2) * 0.2, 10, 8), bmat('#fff4c0', 0.85)), (i - 2) * 0.5, 0, (i % 2) * 0.3);
@@ -1362,6 +1383,16 @@ function bossSkillFx(m) {
       for (let i = 0; i < 4; i++) later(i * (dur / 4), () => { if (game && b.alive) groundRing(b.x, 0.1, b.z, i % 2 ? '#ffffff' : c, 3 + i * 3, 0.7); });
     }
     tone(70, m.d, 'sawtooth', 0.14, 400); noise(m.d, 0.07, 250); g.shake = Math.max(g.shake, 0.25);
+    if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < m.r + 6) later(Math.max(0, m.d - 0.7), () => { if (game) { spName(g.L.x, 3.6, g.L.z, { icon: '⬆️', name: 'NHẢY LÊN ĐỂ NÉ!', c: '#ffffff' }); tone(880, 0.12, 'square', 0.08); } }); // nhắc nhảy ngay trước khi nắm đấm giáng xuống
+  } else if (m.k === 'swordthrow') { thanosThrowSword(m, b);
+  } else if (m.k === 'gheal') { // găng tay hồi máu: đá Thời gian/Linh hồn sáng lục, năng lượng xanh dồn vào người
+    if (b) {
+      b.fighter.playAnim('raise', m.d + 0.3); b.fighter.stoneBoost = m.d + 0.4;
+      if (Math.hypot(b.x - g.L.x, b.z - g.L.z) < 90) spName(b.x, 8.2, b.z, { icon: '💚', name: 'Găng tay hồi phục', c });
+      addFx(new THREE.Group(), m.d, (u) => { if (!b.alive) return; for (let k = 0; k < 2; k++) { const a = Math.random() * 6.28, d = 4.5 - u * 3.8; burst(b.x + Math.sin(a) * d, b.y + 0.4 + Math.random() * 6, b.z + Math.cos(a) * d, '#6aff9a', 1, 1.6, 0.6, 0.22, -2); } });
+      for (let i = 0; i < 3; i++) later(i * (m.d / 3), () => { if (game && b.alive) groundRing(b.x, 0.1, b.z, '#6aff9a', 7 - i * 2, 0.8); });
+    }
+    tone(330, m.d, 'sine', 0.08, 500);
   } else if (m.k === 'stoneshield') { // Khiên bất bại: bong bóng vàng ánh sáu viên đá
     if (b) {
       if (Math.hypot(b.x - g.L.x, b.z - g.L.z) < 70) spName(b.x, 8.2, b.z, { icon: '🛡️', name: 'Khiên bất bại', c }); sfx.blink(); b.fighter.stoneBoost = 0.7;
@@ -1809,7 +1840,7 @@ function gameMsg(m) {
     case 'syst': onSylasSteal(m); break;
     case 'chg': { const p = g.players.get(m.id), K = p && (SPS[p.profile.outfit] || {}).r; if (K && K.kind === 'chargeorb') chargeBall(p, K); break; }
     case 'cdr': if (m.s === 0) g.L.spCd = 0; else g.L.rCd = 0; updateHud(); break; // Thor: búa trúng → hồi chiêu ngay
-    case 'bskx': if (m.k === 'firekick') fireKickFx(m); else if (m.k === 'siu') siuFx(m); else if (m.k === 'glare') glareFx(m); else if (m.k === 'scream') screamFx(m); else if (m.k === 'domain') domainFx(m); else if (m.k === 'groundpunch') groundPunchFx(m); else if (m.k === 'snap') snapFx(m); else if (m.k === 'tslash') tslashFx(m); else if (m.k === 'bladeslash' || m.k === 'deathmark') swordFx(m); else breathFx(m); break;
+    case 'bskx': if (m.k === 'firekick') fireKickFx(m); else if (m.k === 'siu') siuFx(m); else if (m.k === 'glare') glareFx(m); else if (m.k === 'scream') screamFx(m); else if (m.k === 'domain') domainFx(m); else if (m.k === 'groundpunch') groundPunchFx(m); else if (m.k === 'snap') snapFx(m); else if (m.k === 'tslash') tslashFx(m); else if (m.k === 'tpunch') tpunchFx(m); else if (m.k === 'bladeslash' || m.k === 'deathmark') swordFx(m); else breathFx(m); break;
     case 'benrage': {
       const o = g.mobs.get(m.id); if (o) { o.enraged = true; if (o.fighter.aura) o.fighter.aura.material.opacity = 0.3; burst(o.x, 3, o.z, '#ff2a2a', 40, 8, 1, 0.18, 1); }
       sfx.roar(); toast((o ? BS[o.bt].icon + ' ' + BS[o.bt].name : 'Boss') + ' nổi giận! Đòn đánh nhanh và mạnh hơn!'); break;

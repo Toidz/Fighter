@@ -332,36 +332,46 @@ const ksanteFace = () => paintFace('ksante', ({ g, path, line, soft, brow, eye, 
   path([[104, 252], [116, 256, 128, 255], [140, 256, 152, 252], [154, 282, 128, 298], [102, 282, 104, 252]], 'rgba(12,8,6,0.88)');
   dots(120, 96, 248, 64, 52, '10,6,4', 0.6);
 });
-// Thanos: da tím sẫm, trán nhăn, lông mày chau nặng, mắt sâu, nếp cằm đặc trưng
+// Thanos (theo ảnh): đầu trọc nhăn, lông mày dày chau xuống, mắt vàng hổ phách sâu, mũi to, môi mỏng mím, cằm to bạnh đầy nếp ngang
 const thanosFace = () => paintFace('thanos', ({ g, path, line, soft, brow, eye, dots }) => {
-  soft(128, 66, 62, 30, '190,140,225', 0.3); soft(128, 152, 12, 44, '190,140,225', 0.32);
-  for (let i = 0; i < 4; i++) line('rgba(40,14,70,0.5)', 2.4, [82, 72 + i * 8], [128, 66 + i * 8 + (i % 2) * 3, 174, 72 + i * 8]); // nếp nhăn trán
+  soft(128, 62, 66, 32, '200,150,205', 0.3); soft(128, 152, 13, 46, '205,150,205', 0.3);
+  for (let i = 0; i < 5; i++) line('rgba(60,24,70,0.5)', 2.2, [78, 56 + i * 8], [128, 50 + i * 8 + (i % 2) * 4, 178, 56 + i * 8]); // nếp nhăn trán
+  line('rgba(60,24,70,0.55)', 3, [122, 92], [123, 101, 124, 110]); line('rgba(60,24,70,0.55)', 3, [134, 92], [133, 101, 132, 110]); // rãnh giữa hai chân mày
   for (const s of [-1, 1]) {
-    soft(128 + s * 58, 150, 30, 14, '200,150,235', 0.38); // gò má
-    soft(128 + s * 66, 196, 24, 40, '28,8,50', 0.45);     // hõm má
-    soft(128 + s * 86, 220, 22, 56, '24,6,44', 0.4);      // hàm bạnh
-    soft(128 + s * 47, 113, 30, 15, '16,4, 30', 0.6);     // hốc mắt sâu
-    brow(s, [14, 100], [46, 92, 84, 104], 16, 7, '20,8,36', 1); // lông mày chau, dốc xuống
-    eye(s, 49, 124, 21, 7, 5, 4, '#2a1a3e');
-    line('rgba(24,8,44,0.65)', 2, [128 + s * 29, 117], [128 + s * 50, 106, 128 + s * 72, 114]);
-    line('rgba(24,8,44,0.5)', 2.4, [128 + s * 30, 138], [128 + s * 50, 146, 128 + s * 69, 137]); // bọng mắt
-    line('rgba(24,8,44,0.5)', 4, [128 + s * 14, 120], [128 + s * 11, 150, 128 + s * 17, 172]);
-    line('rgba(24,8,44,0.65)', 3, [128 + s * 30, 176], [128 + s * 44, 190, 128 + s * 28, 196]);
-    line('rgba(24,8,44,0.5)', 3, [128 + s * 36, 190], [128 + s * 50, 208, 128 + s * 48, 226]); // nếp mũi - má
+    soft(128 + s * 58, 152, 30, 14, '210,158,212', 0.35); // gò má
+    soft(128 + s * 66, 200, 24, 42, '50,16,60', 0.38);    // hõm má
+    soft(128 + s * 47, 114, 32, 16, '30,8,40', 0.7);      // hốc mắt rất sâu
+    brow(s, [12, 99], [46, 88, 86, 108], 18, 8, '38,16,44', 1); // lông mày dày chau nặng
+    eye(s, 49, 124, 22, 7.5, 5.5, 3.6, '#d6a020');          // mắt vàng hổ phách
+    soft(128 + s * 49, 124, 12, 6, '230,190,60', 0.25);
+    line('rgba(40,14,50,0.7)', 2.2, [128 + s * 29, 116], [128 + s * 50, 105, 128 + s * 72, 113]); // mí trên nặng
+    line('rgba(50,20,60,0.55)', 2.6, [128 + s * 30, 138], [128 + s * 50, 147, 128 + s * 70, 138]); // bọng mắt
+    line('rgba(50,20,60,0.45)', 2, [128 + s * 33, 146], [128 + s * 52, 154, 128 + s * 68, 146]);
+    line('rgba(50,20,60,0.5)', 4.5, [128 + s * 14, 120], [128 + s * 11, 152, 128 + s * 18, 176]);   // sống mũi
+    line('rgba(40,14,50,0.7)', 3.2, [128 + s * 30, 176], [128 + s * 45, 190, 128 + s * 28, 197]);   // cánh mũi to
+    line('rgba(50,20,60,0.55)', 3.2, [128 + s * 38, 190], [128 + s * 52, 212, 128 + s * 50, 240]);  // nếp mũi – má sâu
+    line('rgba(50,20,60,0.4)', 2.4, [128 + s * 56, 160], [128 + s * 66, 190, 128 + s * 62, 220]);
   }
-  soft(128, 198, 26, 8, '24,6,44', 0.45);
-  line('rgba(24,8,44,0.5)', 2.2, [123, 203], [123, 210, 119, 217]); line('rgba(24,8,44,0.5)', 2.2, [133, 203], [133, 210, 137, 217]);
-  path([[100, 232], [114, 226, 128, 228], [142, 226, 156, 232], [142, 237, 128, 238], [114, 237, 100, 232]], '#4a2468'); // môi mỏng, mím chặt
-  line('#160828', 2.8, [98, 233], [128, 238, 158, 233]);
-  for (let i = 0; i < 4; i++) line('rgba(24,8,44,0.6)', 2.6, [96 + i * 2, 258 + i * 9], [128, 264 + i * 9, 160 - i * 2, 258 + i * 9]); // nếp cằm
+  soft(128, 200, 26, 8, '40,12,50', 0.45);
+  line('rgba(40,14,50,0.5)', 2.2, [123, 204], [123, 211, 119, 218]); line('rgba(40,14,50,0.5)', 2.2, [133, 204], [133, 211, 137, 218]);
+  path([[98, 234], [114, 227, 128, 229], [142, 227, 158, 234], [142, 238, 128, 239], [114, 238, 98, 234]], '#6a3a7a'); // môi mỏng mím chặt
+  line('#1c0a28', 3, [96, 235], [128, 240, 160, 235]);
+  soft(128, 262, 56, 34, '90,50,100', 0.3);
+  for (let i = 0; i < 9; i++) { // cằm to nhăn: nhiều nếp cong ngang chồng lên nhau
+    const y = 250 + i * 8;
+    line('rgba(50,18,60,0.62)', 2.6, [92 + i * 2, y], [128, y + 7 + (i % 2) * 2, 164 - i * 2, y]);
+    line('rgba(215,160,215,0.25)', 1.4, [94 + i * 2, y + 3], [128, y + 10, 162 - i * 2, y + 3]);
+  }
 });
 function thanosHead(k, skin) {
   const hh = k.hh;
   addFace(k, thanosFace());
-  nose3d(k, skin, -0.095, 0.05, 0.04, 0.266);
-  ears(k, skin, '#4a2468', 0.27, 1.0, 0.05);
-  for (const s of [-1, 1]) put(hh, M(G.sph(0.06, 12, 9), skin, { outline: false }), s * 0.1, 0.07, 0.228).scale.set(1.5, 0.5, 0.8);   // gờ mày dày
-  put(hh, M(G.sph(0.075, 14, 10), skin, { outline: false }), 0, -0.225, 0.15).scale.set(1.5, 0.7, 0.9);  // cằm bạnh to
+  nose3d(k, skin, -0.095, 0.056, 0.046, 0.268);
+  ears(k, skin, '#6a3a7a', 0.27, 1.0, 0.05);
+  for (const s of [-1, 1]) {
+    put(hh, M(G.sph(0.062, 12, 9), skin, { outline: false }), s * 0.098, 0.075, 0.226).scale.set(1.55, 0.55, 0.8); // gờ mày dày
+  }
+  for (let i = 0; i < 4; i++) put(hh, M(G.sph(0.08 - i * 0.008, 14, 10), i % 2 ? '#8e5c98' : skin, { outline: false }), 0, -0.2 - i * 0.027, 0.15 - i * 0.012).scale.set(1.5 - i * 0.1, 0.42, 0.82); // cằm to bạnh, nhiều nếp ngang chồng nhau
 }
 function ksanteHead(k, skin) {
   const hh = k.hh, HAIR = '#0e0a0c', GO = '#d9a63a', TE = '#3ae0c0';
@@ -1144,11 +1154,19 @@ export const COSTUMES = {
   },
   // Thanos: Titan tím cơ bắp cuồn cuộn, giáp ngực xanh – vàng, vai nhọn vàng, thắt lưng vàng, tấm che hông xanh, Găng tay Vô Cực phát sáng 6 viên đá
   thanos: {
-    spec: () => base('#2a3a8a', '#262c66', '#b8902a', { skin: '#8a5ca8', sleeve: '#8a5ca8', sleeveShort: true, noHair: true, noFace: true, head: 'thanos', leg: '#262c66', shin: '#b8902a', scale: 1.04 }),
+    spec: () => base('#2a3a8a', '#262c66', '#b8902a', { skin: '#9a6aa4', sleeve: '#9a6aa4', sleeveShort: true, noHair: true, noFace: true, head: 'thanos', leg: '#262c66', shin: '#b8902a', scale: 1.06 }),
     dress(k) {
-      const skin = '#8a5ca8', GO = '#d9a63a', GO2 = '#a87a1e', BL = '#2a3a8a', BL2 = '#1c2670', tp = k.tp;
+      const skin = '#9a6aa4', GO = '#d9a63a', GO2 = '#a87a1e', BL = '#2a3a8a', BL2 = '#1c2670', tp = k.tp;
       thanosHead(k, skin);
-      muscles(k, skin, { bulk: 1.4, line: '40,14,70', hi: '190,140,225', noShorts: true });
+      muscles(k, skin, { bulk: 1.6, line: '50,18,70', hi: '205,155,215', noShorts: true });
+      for (const a of [k.L, k.R]) { // tay to cuồn cuộn: cơ tam đầu, bắp tay, cẳng tay phình
+        put(a.sh, M(G.sph(0.115, 14, 10), skin, { outline: true, ot: 1.05 }), 0, -0.1, 0).scale.set(1.15, 1.5, 1.1);
+        put(a.sh, M(G.sph(0.105, 14, 10), skin, { outline: true, ot: 1.05 }), 0, -0.17, 0.045).scale.set(1.05, 1.15, 1.0); // cơ nhị đầu nổi
+        put(a.el, M(G.sph(0.1, 14, 10), skin, { outline: true, ot: 1.05 }), 0, -0.09, 0).scale.set(1.1, 1.5, 1.1);
+        put(a.el, M(G.sph(0.08, 12, 9), skin, { outline: false }), 0.0, -0.03, 0.04).scale.set(1.0, 1.2, 0.9);
+      }
+      put(tp, M(G.sph(0.15, 16, 12), skin, { outline: false }), 0, 0.56, 0).scale.set(2.0, 0.55, 1.0);   // cơ cầu vai – cổ dày
+      for (const s of [-1, 1]) { put(tp, M(G.sph(0.11, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.17, 0.4, -0.01).scale.set(0.9, 1.9, 1.0); put(tp, M(G.sph(0.13, 14, 10), skin, { outline: false }), s * 0.1, 0.5, 0.06).scale.set(1.2, 0.8, 0.6); }
       for (const s of [-1, 1]) {
         put(tp, M(G.sph(0.1, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.12, 0.64, -0.02).scale.set(1.6, 0.8, 1.15);   // cơ thang
         put((s < 0 ? k.LR : k.LL).knee, M(G.sph(0.09, 12, 9), skin, { outline: true }), 0, -0.13, -0.02).scale.set(1, 1.6, 1); // bắp chân

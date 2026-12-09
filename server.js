@@ -239,6 +239,13 @@ BOSS_TYPES.thanos = { hp: 760, rad: 1.05, h: 5.2, speed: 5.0, melee: { dmg: 30, 
     { k: 'groundpunch', first: 12000, cd: 24000, max: 60, warn: 2400, r: 50, dmg: 50, knock: 12, launch: 17, c: '#ffd23a' },
     { k: 'stoneshield', first: 9000, cd: 20000, dur: 5000, r: 3.6, c: '#ffd23a' },
   ] };
+// Pha 2 (sau hồi sinh): ném đại đao đi, chỉ dùng Găng tay Vô Cực – lướt đấm, bắn chưởng từ xa, giáng quyền, hồi 10% máu mỗi 10 giây
+BOSS_TYPES.thanos.p2 = { melee: { dmg: 36, range: 3.8, arc: 150, knock: 20, at: 260, cd: 850, w: 'fist' },
+  skills: [
+    { k: 'charge', id: 'tpunch', first: 2500, cd: 7000, min: 6, max: 36, warn: 600, dur: 600, speed: 36, dmg: 50, knock: 24, punch: 1, slashR: 4.5, slashDmg: 75, c: '#ffd23a' },
+    { k: 'beam', id: 'tbeam', first: 3500, cd: 6500, min: 8, max: 60, los: 1, len: 70, width: 2.2, dmg: 62, knock: 18, warn: 1100, c: '#c070ff' },
+    { k: 'groundpunch', first: 7000, cd: 24000, max: 60, warn: 2400, r: 50, dmg: 50, knock: 12, launch: 17, c: '#ffd23a' },
+    { k: 'gauntletheal', first: 10000, cd: 10000, dur: 1400, heal: 0.1, c: '#6aff9a' } ] };
 // Anh Bảy: sút bóng lửa xuyên bản đồ, bật nhảy hô "Siuuu" (choáng 5 giây), vô lê 3 bóng vàng, truy sát (x2 tốc chạy, mắt đỏ, sút gây choáng)
 BOSS_TYPES.bay = { hp: 620, rad: 0.85, h: 4.4, speed: 5.4, melee: { dmg: 26, range: 3.2, arc: 120, knock: 18, at: 280, cd: 900, w: 'goldboot' },
   eff: {},
@@ -1550,7 +1557,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
-  if (pure) dmg = fx.pct ? tg.maxHp * fx.pct : dmg;
+  if (pure) dmg = fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg; // fx.cur: theo % máu hiện tại
   else {
     dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1);
     if (att.form) dmg *= S.formMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng
@@ -1674,7 +1681,7 @@ function bossRevive(room, m) {
   m.charge = m.leap = m.dive = null; m.drUntil = 0; m.enraged = true;
   bcast(room, { t: 'bsk', id: m.id, k: 'revive', x: r2(m.x), z: r2(m.z), d: R.delay / 1000, hp: Math.ceil(m.hp) });
   bcast(room, { t: 'benrage', id: m.id });
-  if (R.snap) { // Thanos: găng tay vô cực – búng tay, mọi mục tiêu còn sống mất R.pct máu tối đa
+  if (R.snap) { // Thanos: găng tay vô cực – búng tay, mọi mục tiêu còn sống mất R.pct máu HIỆN TẠI
     m.godUntil = t + R.delay + R.warn + 600; m.busyUntil = t + R.delay + R.warn + 900;
     room.actions.push({ at: t + R.delay, fn: () => {
       if (!m.alive) return;
@@ -1683,7 +1690,12 @@ function bossRevive(room, m) {
       room.actions.push({ at: now() + R.warn, fn: () => {
         if (!m.alive) return;
         bcast(room, { t: 'bskx', id: m.id, k: 'snap', c: R.c });
-        areaHit(room, m, m.x, 1, m.z, 9999, ULT.mobDmg, 0, wk, { fx: { pct: R.pct, once: new Set() } });
+        areaHit(room, m, m.x, 1, m.z, 9999, ULT.mobDmg, 0, wk, { fx: { pct: R.pct, cur: 1, once: new Set() } });
+        // sang pha 2: ném đại đao đi, chỉ dùng găng tay
+        const T2 = BOSS_TYPES[m.bt].p2, tt = now(); m.p2 = 1; m.charge = null;
+        m.next = {}; T2.skills.forEach((K2, i2) => { m.next[K2.id || K2.k] = tt + 2200 + (K2.first || i2 * 2500); });
+        m.busyUntil = tt + 1500; m.nextAtk = tt + 2200;
+        bcast(room, { t: 'bsk', id: m.id, k: 'swordthrow', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), c: R.c });
       } });
     } });
     return;
@@ -1886,8 +1898,10 @@ function coneHit(room, att, x, z, yaw, len, arc, dmg, knock, wk, fx) {
 }
 const isDragon = (m) => m.bt === 'firedragon' || m.bt === 'icedragon';
 // thực hiện 1 kỹ năng boss; trả về false nếu không dùng được lúc này
+// kiểu boss theo pha: Thanos sau hồi sinh dùng bộ chiêu/đòn đánh riêng (p2)
+const bossT = (m) => { const T = BOSS_TYPES[m.bt]; return m.p2 && T.p2 ? (T.p2c || (T.p2c = { ...T, ...T.p2 })) : T; };
 function bossSkill(room, m, K, tg, want, t, map, wk) {
-  const T = BOSS_TYPES[m.bt];
+  const T = bossT(m);
   // tuyệt kỹ: sát thương chuẩn theo % máu, mỗi mục tiêu chỉ dính 1 lần
   const eff = K.freeze ? { freeze: K.freeze } : K.stun ? { stun: K.stun } : undefined;
   const fx = K.ult ? { pct: K.pct || ULT.pct, once: new Set(), eff } : eff ? { eff } : undefined;
@@ -1921,6 +1935,7 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
         bcast(room, { t: 'bskx', id: m.id, k: 'groundpunch', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
         for (const tg of targets(room)) {
           if (tg === m || friendly(m, tg) || !tg.alive) continue;
+          if ((tg.y || 0) > (K.dodgeY || 0.6)) continue; // đang ở trên không (nhảy) → né được cú đấm đất
           const d = Math.hypot(tg.x - m.x, tg.z - m.z); if (d > K.r + (tg.rad || C.PLAYER_R)) continue;
           damage(room, m, tg, Math.round(K.dmg * (1 - 0.4 * Math.min(1, d / K.r))), (tg.x - m.x) / (d || 1), (tg.z - m.z) / (d || 1), K.knock, wk);
           if (tg.alive && !(tg.ccImmUntil > now()) && !(tg.godUntil > now())) { // hất tung
@@ -1932,6 +1947,17 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       } });
       return true;
     }
+    case 'gauntletheal': { // dùng găng tay hồi máu: đứng gồng K.dur ms rồi hồi K.heal máu tối đa
+      if (m.hp >= m.maxHp * 0.97) return false;
+      m.charge = null; m.busyUntil = t + K.dur + 200; m.nextAtk = Math.max(m.nextAtk, t + K.dur + 300);
+      bcast(room, { t: 'bsk', id: m.id, k: 'gheal', d: K.dur / 1000, c: K.c });
+      room.actions.push({ at: t + K.dur, fn: () => {
+        if (!m.alive) return;
+        m.hp = Math.min(m.maxHp, m.hp + m.maxHp * K.heal);
+        bcast(room, { t: 'mheal', id: m.id, hp: Math.ceil(m.hp) });
+      } });
+      return true;
+    }
     case 'stoneshield': { // Khiên bất bại: miễn mọi sát thương K.dur ms
       m.godUntil = t + K.dur; m.busyUntil = t + 500;
       bcast(room, { t: 'bsk', id: m.id, k: 'stoneshield', d: K.dur / 1000, r: K.r, c: K.c });
@@ -1940,13 +1966,13 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
     case 'charge': { // lao tới / cân đẩu vân
       m.yaw = want;
       m.charge = { yaw: want, start: t + K.warn, end: t + K.warn + K.dur, hit: new Set(), K };
-      if (K.slash) room.actions.push({ at: t + K.warn + K.dur, fn: () => { // kết thúc cú lướt: chém quét một nhát
+      if (K.slash || K.punch) room.actions.push({ at: t + K.warn + K.dur, fn: () => { // kết thúc cú lướt: chém quét / đấm một nhát
         if (!m.alive) return;
         const sx = Math.sin(m.yaw), sz = Math.cos(m.yaw);
-        bcast(room, { t: 'bskx', id: m.id, k: 'tslash', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), r: K.slashR, c: K.c });
+        bcast(room, { t: 'bskx', id: m.id, k: K.punch ? 'tpunch' : 'tslash', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), r: K.slashR, c: K.c });
         areaHit(room, m, m.x + sx * 2, 1, m.z + sz * 2, K.slashR, K.slashDmg, K.knock, wk, { maxY: 3 });
       } });
-      bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(K.speed * K.dur / 1000), d: K.warn / 1000, c: K.c, cloud: K.cloud || 0, sl: K.slash || 0 });
+      bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(K.speed * K.dur / 1000), d: K.warn / 1000, c: K.c, cloud: K.cloud || 0, sl: K.slash ? 1 : K.punch ? 2 : 0 });
       return true;
     }
     case 'laptop': { // ném loạt màn hình laptop theo đường vòng cung
@@ -2171,7 +2197,7 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
   return false;
 }
 function bossThink(room, m, dt, t, map) {
-  const T = BOSS_TYPES[m.bt], cdm = m.enraged ? 0.65 : 1, wk = 'boss_' + m.bt;
+  const T = bossT(m), cdm = m.enraged ? 0.65 : 1, wk = 'boss_' + m.bt;
   if (!m.enraged && m.hp < m.maxHp * 0.4) { m.enraged = true; bcast(room, { t: 'benrage', id: m.id }); }
   if (T.khomau && !m.khomau && m.hp < m.maxHp * T.khomau.at) { // K'Sante: Khô máu
     const KM = T.khomau; m.khomau = true; m.busyUntil = t + KM.delay + 200; m.charge = null;
