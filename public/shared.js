@@ -197,6 +197,8 @@
                     desc: 'Đấm bằng đôi gông tay; sau mỗi chiêu được quật xích một vòng.' },
     steelfist:    { name: 'Nắm đấm thép',    icon: '👊', type: 'melee', anim: 'thrust', dmg: 25, range: 2.5, arc: 85, cd: 0.42, dur: 0.38, hit: 0.46, knock: 12, wt: 1.06, color: '#ffd23a', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của người đàn ông thép: hất văng mạnh.' },
+    monkwrap:     { name: 'Quyền thiền sư',  icon: '🥋', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 8, wt: 1.1, color: '#ffb040', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Đôi tay quấn vải của nhà sư mù: đấm nhanh, dứt khoát.' },
     demonfist:    { name: 'Quyền quỷ',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 7, wt: 1.1, color: '#7ac8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của Thượng huyền: liên hoàn cực nhanh.' },
     // Anh Bảy: giày vàng – đá bóng (cận chiến bằng chân); Thor: búa Mjölnir
@@ -286,6 +288,7 @@
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
+    { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Kamado Nezuko', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
@@ -539,14 +542,23 @@
   SPECIALS.toji.kc = { name: 'Thiên dữ trảm', icon: '🩸', kind: 'blinkslash', blink: 1, charges: 5, gap: 450, cd: 28, c: '#ff4a5a', ui: '#ff4a5a', range: 26, time: 170, hits: 3, every: 130, mult: 1.6, min: 30, knock: 2, eff: { bleed: 5000, bleedPct: 0.05 },
     desc: 'Vừa dịch chuyển ra sau lưng mục tiêu gần nhất vừa chém liên hoàn 3 nhát. Dùng liên tiếp 5 lần rồi mới hồi chiêu. Mỗi nhát gây CHẢY MÁU TRONG 5 giây: mục tiêu mất 5% máu tối đa mỗi giây.' };
   // ---- Yasuo: Q Đâm thép (2 lần trúng → Q lốc hất tung) · E Quét kiếm (5 lượt) · C Tường gió · Z Chung kết (cần mục tiêu đang bị hất tung)
-  SPECIALS.yasuo = { name: 'Đâm thép', icon: '🗡️', kind: 'steel', cd: 1.1, c: '#7ad0ff', ui: '#7ad0ff', delay: 150, len: 6.5, wide: 0.9, dmg: 34, knock: 2, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 52, tknock: 3, air: 1500, stackMs: 6000, pose: ['thrust', 0.35],
+  SPECIALS.yasuo = { name: 'Đâm thép', icon: '🗡️', kind: 'steel', cd: 1.1, c: '#7ad0ff', ui: '#7ad0ff', delay: 150, len: 6.5, wide: 0.9, dmg: 34, knock: 2, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 52, tknock: 3, air: 1500, stackMs: 6000, eqWin: 520, eqR: 3.4, pose: ['thrust', 0.35],
     desc: 'Đâm kiếm thẳng 6,5 m. Khi ĐÂM TRÚNG 2 LẦN sẽ có nội tại LỐC trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành LỐC XOÁY cuốn bay 15 m, hất tung mục tiêu lên không 1,5 giây.' };
   SPECIALS.yasuo.r = { name: 'Quét kiếm', icon: '💨', kind: 'dash', cd: 9, c: '#7ad0ff', len: 8, w: 1.5, dmg: 28, knock: 2, recast: 5, gap: 450, stackQ: 1, pose: ['dashslash', 0.35],
-    desc: 'Lướt thẳng 8 m chém mọi kẻ địch trên đường. Dùng liên tiếp được 5 lần rồi mới hồi chiêu. Lướt trúng cũng tính 1 lần cho nội tại Q lốc. Khi đang có LỐC, mọi mục tiêu bị lướt trúng bị HẤT TUNG 1,5 giây.' };
+    desc: 'Lướt thẳng 8 m chém mọi kẻ địch trên đường. Bấm Q ngay trong lúc lướt để LƯỚT KIẾM XOAY VÒNG quanh người (có lốc → hất tung). Dùng liên tiếp được 5 lần rồi mới hồi chiêu. Lướt trúng cũng tính 1 lần cho nội tại Q lốc. Khi đang có LỐC, mọi mục tiêu bị lướt trúng bị HẤT TUNG 1,5 giây.' };
   SPECIALS.yasuo.kc = { name: 'Tường gió', icon: '🌬️', kind: 'windwall', cd: 22, c: '#bfe8ff', ui: '#bfe8ff', dur: 4.5, width: 15, dist: 2.8, rise: 260,
     desc: 'Chém một đường kiếm từ dưới lên, dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
   SPECIALS.yasuo.z = { name: 'Chung kết', icon: '⚔️', kind: 'lastbreath', cd: 40, c: '#9fe6ff', range: 30, blink: 1, time: 150, hits: 4, every: 170, dmg: 52, knock: 2, eff: { stun: 900 }, mobStun: 1,
-    desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo dịch chuyển tới mục tiêu bị hất tung gần nhất và chém 4 nhát liên hoàn lên mọi kẻ địch đang lơ lửng quanh đó, bất tử trong lúc chém.' };
+    desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo phóng lên không trung tới mục tiêu bị hất tung gần nhất, GIỮ mọi kẻ địch đang lơ lửng quanh đó trên không và chém 4 nhát liên hoàn, bất tử trong lúc chém.' };
+  // ---- Lee Sin: Q Sóng âm (trúng → bấm lại để lao tới đá) · E Địa chấn (làm chậm) · C Kim cang (giáp 10% máu) · Z Vô ảnh cước (hất tung 1 giây)
+  SPECIALS.leesin = { name: 'Sóng âm', icon: '🔔', kind: 'sonic', cd: 8, c: '#ffb040', ui: '#ffb040', speed: 42, life: 0.5, size: 1, hitR: 1.0, dmg: 42, knock: 2, win: 3000, rtime: 260, rdmg: 64, rknock: 10, pose: ['thrust', 0.4],
+    desc: 'Tung sóng âm bay xa 21 m. Nếu TRÚNG, trong 3 giây bấm Q lần nữa để LAO TỚI mục tiêu và tung cú đá cực mạnh (Vang âm).' };
+  SPECIALS.leesin.r = { name: 'Địa chấn', icon: '💥', kind: 'nova', cd: 9, c: '#ffb040', rad: 5.5, delay: 240, dmg: 40, knock: 3, eff: { slow: 3000 }, slam: 1, pose: ['smash', 0.6],
+    desc: 'Đấm mạnh xuống đất làm nứt toác mặt đất bán kính 5,5 m: gây sát thương và LÀM CHẬM kẻ địch 3 giây.' };
+  SPECIALS.leesin.kc = { name: 'Kim cang', icon: '🛡️', kind: 'lsshield', cd: 18, c: '#ffd86a', ui: '#ffd86a', pct: 0.1, dur: 4,
+    desc: 'Vận nội công tạo LỚP GIÁP bằng 10% máu tối đa trong 4 giây, chặn sát thương nhận vào.' };
+  SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 6, every: 85, dmg: 14, fdmg: 90, fknock: 2, air: 1000, launch: 12,
+    desc: 'Tung loạt cước nhanh không thấy bóng vào kẻ địch gần nhất phía trước (6 m), cú cuối ĐÁ VĂNG mục tiêu lên trời, HẤT TUNG 1 giây.' };
   // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
   SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 10, gap: 280, at: 80, pose: ['shoot', 0.3],
     desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 10 phát rồi hồi chiêu.' };
@@ -598,7 +610,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', leesin: 'monkwrap',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -639,6 +651,7 @@
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
+    leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
     yasuo:        { crit: 0.3, txt: 'Kiếm khách gió: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     superman:     { dr: 0.15, txt: 'Thân thép: nhận ít hơn 15% sát thương' },
     thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },

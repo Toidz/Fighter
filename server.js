@@ -1192,6 +1192,11 @@ function yaStack(room, p) {
   if (p.yaStk >= 2) p.yaUntil = t + YA_MS;
   bcast(room, { t: 'yaq', id: p.id, n: p.yaStk, d: p.yaStk >= 2 ? YA_MS / 1000 : 0 });
 }
+// giữ lơ lửng trên không (Yasuo Z): trả về true nếu đang bị giữ
+function hangTick(b, dt) {
+  if (!(b.hangUntil > now())) return false;
+  b.y += (b.hangY - b.y) * Math.min(1, dt * 12); b.vy = 0; b.flags = 0; return true;
+}
 function yaClear(room, p) { if (!p.yaStk) return; p.yaStk = 0; p.yaUntil = 0; bcast(room, { t: 'yaq', id: p.id, n: 0, d: 0 }); }
 // Yasuo (Z): cần có kẻ địch đang bị hất tung; dịch chuyển tới và chém 4 nhát lên mọi mục tiêu lơ lửng quanh đó
 function useLastBreath(room, p, K, m) {
@@ -1204,9 +1209,12 @@ function useLastBreath(room, p, K, m) {
   const ox = p.x, oy = p.y, oz = p.z; p.invisUntil = 0; p.lastAtkAt = t;
   const total = K.time + (K.hits - 1) * K.every + 400;
   p.godUntil = Math.max(p.godUntil || 0, t + total);
-  for (const o of targets(room)) if (o.alive && !friendly(p, o) && isAir(o) && Math.hypot(o.x - tg.x, o.z - tg.z) < 6) {
+  const hy = Math.max(tg.y, 2.6);
+  for (const o of targets(room)) if (o.alive && !friendly(p, o) && isAir(o) && Math.hypot(o.x - tg.x, o.z - tg.z) < 6) { // giữ cả nhóm lơ lửng trên không suốt 4 nhát chém
     o.airUntil = Math.max(o.airUntil || 0, t + total);
-    if (o.mob && o.hop) o.hop.end = Math.max(o.hop.end, t + total);
+    if (o.mob) { if (o.hop) o.hop.end = Math.max(o.hop.end, t + total); continue; }
+    o.hangUntil = t + total; o.hangY = Math.max(o.y, hy);
+    if (!o.bot) send(o, { t: 'hang', y: r2(o.hangY), d: total / 1000 });
   }
   p.yaw = Math.atan2(tg.x - ox, tg.z - oz);
   bcast(room, { t: 'zsk', id: p.id, x: r2(ox), y: r2(oy), z: r2(oz), yaw: r2(p.yaw), tg: tg.id });
@@ -1223,10 +1231,76 @@ function useLastBreath(room, p, K, m) {
   for (let i = 0; i < K.hits; i++) room.actions.push({ at: t + K.time + i * K.every, fn: hitAll });
   return true;
 }
+// ---- Lee Sin
+// Q Sóng âm: trúng thì trong K.win ms bấm lại để lao tới đá (Vang âm)
+function lsCd(room, p, K) {
+  const left = Math.max(0, (p.lsCastAt || 0) + (room.demo ? DEMO_CD : K.cd * 1000) - now());
+  p.spCd = now() + left; send(p, { t: 'lsmark', tg: 0, cd: r2(left / 1000) });
+}
+function useSonic(room, p, K, yaw) {
+  const t = now(), wk = 'sp_leesin', map = S.genMap(room.map), mk = p.lsMark;
+  if (mk && t < mk.until) {
+    p.lsMark = null; lsCd(room, p, K);
+    const tg = targets(room).find((o) => o.id === mk.id);
+    if (!tg || !tg.alive) return true;
+    if (p.veh) dismount(room, p);
+    p.invisUntil = 0; p.lastAtkAt = t; p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.nextAtk = t + K.rtime + 300;
+    bcast(room, { t: 'sp', id: p.id, o: 'leesin', r: 0, k: 'kick', tg: tg.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw) });
+    room.actions.push({ at: t + K.rtime, fn: () => {
+      if (!p.alive || !tg.alive) return;
+      if (p.bot) { const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1; p.x = tg.x - (dx / d) * 1.2; p.z = tg.z - (dz / d) * 1.2; S.resolveCircles(map, p, C.PLAYER_R); }
+      const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (d > 4.5 + (tg.rad || 0)) return; // mục tiêu đã thoát
+      damage(room, p, tg, K.rdmg, dx / d, dz / d, K.rknock, wk);
+    } });
+    return true;
+  }
+  p.lsMark = null; p.lsCastAt = t; p.spCd = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = t + 400;
+  bcast(room, { t: 'sp', id: p.id, o: 'leesin', r: 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) });
+  const onHit = (tg) => {
+    if (!p.alive || p.lsMark) return;
+    const until = now() + K.win; p.lsMark = { id: tg.id, until }; p.spCd = now();
+    send(p, { t: 'lsmark', tg: tg.id, d: K.win / 1000 });
+    bcast(room, { t: 'lsq', id: p.id, tg: tg.id, d: K.win / 1000 });
+    if (p.bot) room.actions.push({ at: now() + 450, fn: () => { if (p.alive && p.lsMark) useSonic(room, p, K, p.yaw); } });
+    room.actions.push({ at: until, fn: () => { if (p.lsMark && p.lsMark.until === until) { p.lsMark = null; lsCd(room, p, K); } } });
+  };
+  room.actions.push({ at: t + 120, fn: () => { if (p.alive) fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, lob: 0, r: K.hitR * 2, ghost: 0, count: 1, spread: 0, aoe: 0, c: K.c, shape: 'sonic', size: K.size, pierce: 0, onHit }, K.dmg, K.knock, wk, K.speed * K.life); } });
+  return true;
+}
+// Z Vô ảnh cước: lao tới kẻ địch gần nhất phía trước, loạt cước nhanh rồi đá văng lên trời (hất tung)
+function useDragonKick(room, p, K, m) {
+  const t = now(), wk = 'sp_' + p.profile.outfit + '.z', map = S.genMap(room.map), want = m && m.tg;
+  let tg = null, best = Infinity;
+  for (const o of targets(room)) {
+    if (o === p || friendly(p, o) || !o.alive || invis(o, t)) continue;
+    const d = Math.hypot(o.x - p.x, o.z - p.z) - (o.rad || 0); if (d > K.range + 1) continue;
+    if (want && o.id === want) { tg = o; break; }
+    const da = Math.abs(angDiff(Math.atan2(o.x - p.x, o.z - p.z), p.yaw)), sc = d + da * 4;
+    if (da < 1.3 && sc < best) { best = sc; tg = o; }
+  }
+  if (!tg) return false;
+  p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  if (p.veh) dismount(room, p);
+  p.invisUntil = 0; p.lastAtkAt = t; p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+  const total = 150 + K.kicks * K.every; p.nextAtk = t + total + 300;
+  if (p.bot) { const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1; p.x = tg.x - (dx / d) * 1.3; p.z = tg.z - (dz / d) * 1.3; S.resolveCircles(map, p, C.PLAYER_R); }
+  bcast(room, { t: 'zsk', id: p.id, tg: tg.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw) });
+  for (let i = 0; i < K.kicks; i++) room.actions.push({ at: t + 150 + i * K.every, fn: () => {
+    if (!p.alive || !tg.alive) return;
+    const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+    if (d > K.range + 2 + (tg.rad || 0)) return;
+    if (i < K.kicks - 1) { damage(room, p, tg, K.dmg, dx / d, dz / d, 0, wk, { eff: { stun: 350 } }); if (tg.mob) tg.stunUntil = Math.max(tg.stunUntil || 0, now() + 350); return; }
+    damage(room, p, tg, K.fdmg, dx / d, dz / d, K.fknock, wk, { eff: { stun: K.air } });
+    if (!wallBlocks(room, p, tg) && knockUp(room, tg, K.air, K.launch)) bcast(room, { t: 'yaup', id: p.id, ids: [tg.id], k: 'ls' });
+  } });
+  return true;
+}
 function useZ(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
   if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
   if (K.kind === 'lastbreath') return useLastBreath(room, p, K, m);
+  if (K.kind === 'dragonkick') return useDragonKick(room, p, K, m);
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
   p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
   if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
@@ -1247,6 +1321,11 @@ function useC(room, p, m) {
   if (K.kind === 'blinkslash') return useBlinkC(room, p, K, m);
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   if (K.kind === 'hover') { p.hover = !p.hover; bcast(room, { t: 'spc', id: p.id, on: p.hover ? 1 : 0 }); return true; } // Phi Giáp: bật/tắt bay
+  if (K.kind === 'lsshield') { // Lee Sin: giáp bằng K.pct máu tối đa
+    p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + K.dur * 1000;
+    bcast(room, { t: 'spc', id: p.id, a: p.armor, d: K.dur });
+    return true;
+  }
   if (K.kind !== 'windwall') bcast(room, { t: 'spc', id: p.id, x: r2(p.x), z: r2(p.z) });
   const wkc = 'sp_' + p.profile.outfit + '.c';
   if (K.kind === 'domain') { // Gojo: bành trướng lãnh địa – sau K.delay ms vòm khép lại, kẻ địch trong bán kính K.rad bị nhồi thông tin (choáng + câm + đứng im)
@@ -1284,8 +1363,10 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'rush') return useRush(room, p, id, K, yaw, second, want);
   if (K.kind === 'blink') return useBlink(room, p, K, second, m);
   if (K.kind === 'odmfly') return useFly(room, p, id, K, second);
+  if (K.kind === 'sonic') return useSonic(room, p, K, yaw);
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
+  if (K.stackQ) p.yaDashAt = t; // Yasuo E: bấm Q trong lúc lướt → Q xoay vòng
   if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
   const msg = { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
   if (p.castStolen) msg.st = 1;
@@ -1479,6 +1560,26 @@ function useSpecial(room, p, yaw, second, want, m) {
     case 'steel': { // Yasuo: đâm thép; trúng 2 lần → Q kế tiếp là lốc xoáy hất tung
       if ((p.yaStk || 0) >= 2 ? !yaReady(p) : t - (p.yaAt || 0) > K.stackMs) p.yaStk = 0;
       const storm = yaReady(p);
+      if (t - (p.yaDashAt || 0) < K.eqWin) { // E + Q: lướt kiếm xoay vòng quanh người (có lốc → hất tung)
+        const at = Math.max(60, (p.yaDashAt || t) + 260 - t);
+        p.yaDashAt = 0; msg.k = storm ? 'eqstorm' : 'eq'; msg.rad = K.eqR; p.nextAtk = t + at + 250;
+        if (storm) yaClear(room, p);
+        later(at, () => {
+          const hits = [];
+          for (const tg of targets(room)) {
+            if (friendly(p, tg) || !tg.alive || invis(tg, now())) continue;
+            const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+            if (d > K.eqR + (tg.rad || C.PLAYER_R) || Math.abs(tg.y - p.y) > 3) continue;
+            hits.push(tg);
+            if (storm && !wallBlocks(room, p, tg)) { damage(room, p, tg, K.tdmg, dx / d, dz / d, 0, wk, { eff: { stun: K.air } }); knockUp(room, tg, K.air); }
+            else damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk);
+          }
+          bcast(room, { t: 'yaeq', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.eqR, s: storm ? 1 : 0 });
+          if (storm && hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+          else if (!storm && hits.length) yaStack(room, p);
+        });
+        break;
+      }
       msg.k = storm ? 'tornado' : 'stab'; msg.len = storm ? K.tlen : K.len; msg.spd = K.tspeed;
       p.nextAtk = t + 450;
       if (!storm) { later(K.delay, () => { const h = beamHit(room, p, p.x, p.y, p.z, yaw, K.len, K.wide, K.dmg, K.knock, wk); if (h.length) yaStack(room, p); }); break; }
@@ -1663,7 +1764,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
     else if (best) { const tt = best.d / P.speed; vy = best.dy / tt + 0.5 * P.grav * tt; }
     else vy = P.lob || (P.grav ? 2.2 : 0);
     if (P.ghost) vy = 0; // Hư thức: Tử – bay thẳng ngang, không rơi
-    const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0 };
+    const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0, onHit: P.onHit || null };
     room.projs.push(pr);
     bcast(room, { t: 'proj', c: P.c, sh: P.shape, sz: P.size, id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
   }
@@ -1746,7 +1847,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.veh) knock *= 0.3;
   if (tg.armor > 0 && tg.armorUntil > t && !nullify) { // giáp của K'Sante chặn sát thương
     const ab = Math.min(tg.armor, final); tg.armor -= ab; final -= ab;
-    if (tg.armor <= 0) bcast(room, { t: 'bsk', id: tg.id, k: 'armorbreak' });
+    if (!tg.mob) bcast(room, { t: 'arm', id: tg.id, a: Math.max(0, Math.ceil(tg.armor)) }); // giáp của người chơi (Lee Sin Kim cang)
+    else if (tg.armor <= 0) bcast(room, { t: 'bsk', id: tg.id, k: 'armorbreak' });
   }
   if (wHit && PA.hakaiCh && !blocked && Math.random() < PA.hakaiCh) { final += Math.round(tg.hp * (tg.kind === 'boss' ? 0.02 : PA.hakai)); ps.push('☠️ HỦY DIỆT'); } // Beerus
   if (tg.kind === 'boss') { // ghi sát thương từng người lên boss (cho bảng vinh danh)
@@ -2550,7 +2652,7 @@ function tickRoom(room, dt) {
   if (room.state === 'playing' && t >= room.goAt) for (const p of room.players.values()) if (p.bot && p.alive) {
     if (p.dummy) { // hình nhân: đứng yên, từ từ trở về chỗ cũ
       p.sp = 0; // bị hất tung vẫn bay lên rồi rơi theo trọng lực
-      if (p.y > 0 || p.vy > 0) { p.vy -= 24 * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; } p.flags = 0; } else { p.y = 0; p.vy = 0; p.flags = C.F_GROUND; }
+      if (hangTick(p, dt)) { /* bị giữ trên không */ } else if (p.y > 0 || p.vy > 0) { p.vy -= 24 * dt; p.y += p.vy * dt; if (p.y <= 0) { p.y = 0; p.vy = 0; } p.flags = 0; } else { p.y = 0; p.vy = 0; p.flags = C.F_GROUND; }
       p.x += (p.home.x - p.x) * Math.min(1, dt * 1.5); p.z += (p.home.z - p.z) * Math.min(1, dt * 1.5);
       if (t - (p.lastHurt || 0) > 3000 && p.hp < p.maxHp) p.hp = p.maxHp;
       continue;
@@ -2606,7 +2708,7 @@ function tickRoom(room, dt) {
       if (removed) {
         bcast(room, { t: 'projx', id: pr.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), hit: hitTg || pr.aoe ? 1 : 0 });
         if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : pr.c, pr.sh === 'rasenshuriken' ? { vfx: 'rasenshuriken' } : undefined);
-        else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); }
+        else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); if (pr.onHit) pr.onHit(hitTg); }
       } else keep.push(pr);
     }
     room.projs = keep;
@@ -2619,7 +2721,7 @@ function botThink(room, b, dt, map) {
   const ai = b.ai;
   if (t < b.freezeUntil || t < b.stunUntil) {
     b.sp = 0; b.flags = C.F_GROUND;
-    if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } b.flags = 0; } // bị hất tung vẫn rơi theo trọng lực
+    if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } b.flags = 0; } // bị hất tung vẫn rơi theo trọng lực
     return;
   }
   let tg = null, score = 1e9;
@@ -2670,7 +2772,7 @@ function botThink(room, b, dt, map) {
   const l = Math.hypot(mx, mz);
   const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01 && !(b.rootUntil > t)) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
-  if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
+  if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);
   b.sp = l > 0.01 ? Math.min(1.6, speed / C.SPEED + 0.2) : 0;
   if (!tg) { b.flags = C.F_GROUND; return; }

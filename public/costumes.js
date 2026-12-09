@@ -1108,6 +1108,28 @@ export const COSTUMES = {
       k.box(sc, 0.012, 0.3, 0.012, CREAM, 0.03, -0.02, 0.03, 0.2, 0, 0.15);              // dây buộc buông
     },
   },
+  // Lee Sin: nhà sư mù cởi trần, băng bịt mắt đỏ thắt nút sau gáy có hai đuôi vải dài, tay và cổ chân quấn vải, quần xanh đậm thắt đai đỏ, chuỗi tràng hạt
+  leesin: {
+    spec: () => base('#e0a882', '#2e3350', '#e0a882', { skin: '#e0a882', sleeve: '#e0a882', sleeveShort: true, leg: '#2e3350', shin: '#e8dcc4', scale: 1.06 }),
+    dress(k) {
+      const skin = '#e0a882', RED = '#c8202a', RED2 = '#8a1418', CREAM = '#e8dcc4', BEAD = '#5a3a22', tp = k.tp, hh = k.hh;
+      for (const s of [-1, 1]) { k.sph(tp, 0.1, skin, s * 0.092, 0.44, 0.082, false).scale.set(1.15, 0.72, 0.55); for (let i = 0; i < 3; i++) k.sph(tp, 0.037, skin, s * 0.04, 0.29 - i * 0.075, 0.108, false).scale.set(1, 0.8, 0.45); }
+      // băng bịt mắt đỏ quấn quanh đầu ngang tầm mắt
+      k.tor(hh, 0.279, 0.05, RED, 0, 0.035, 0, Math.PI / 2, 0, 0).scale.set(0.96, 1, 1);
+      k.box(hh, 0.3, 0.085, 0.02, RED, 0, 0.035, 0.27, 0, 0, 0, true);
+      k.sph(hh, 0.055, RED2, 0, 0.04, -0.29).scale.set(1.3, 0.9, 0.8); // nút thắt sau gáy
+      for (const s of [-1, 1]) k.box(hh, 0.06, 0.36, 0.016, RED, s * 0.05, -0.14, -0.3, 0.18, 0, s * 0.16, true); // hai đuôi vải
+      // chuỗi tràng hạt quanh cổ
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.sph(tp, i === 0 ? 0.034 : 0.022, i === 0 ? '#c8a85a' : BEAD, Math.sin(a) * 0.15, 0.6 - (Math.cos(a) > 0 ? Math.cos(a) * 0.1 : 0), Math.cos(a) * 0.12, false); }
+      // tay quấn vải từ cẳng tay xuống nắm đấm
+      k.wrist(CREAM, -0.19, 0.2);
+      for (const a of [k.L, k.R]) { put(a.hand, M(G.sph(0.064, 10, 8), CREAM, { outline: true }), 0, 0, 0); for (const y of [-0.12, -0.2, -0.27]) put(a.el, M(G.tor(0.066, 0.008, 12), '#c8b898'), 0, y, 0, Math.PI / 2); }
+      // đai lưng đỏ + dải buông trước bụng
+      k.belt(RED, 0.09, 0.05, 1.15);
+      k.box(k.body, 0.09, 0.34, 0.02, RED, 0.08, -0.17, 0.155, -0.05, 0, -0.08, true); k.box(k.body, 0.07, 0.28, 0.02, RED2, 0.15, -0.15, 0.15, -0.05, 0, -0.18, true);
+      for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.1, 0.085, 0.16, 12), '#2e3350', { outline: true }), 0, -0.06, 0); // ống quần rộng phồng ở gối
+    },
+  },
   // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
   akaza: {
     spec: () => base('#dbd7e4', '#ece8e4', '#dbd7e4', { skin: '#dbd7e4', sleeve: '#dbd7e4', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),
