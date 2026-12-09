@@ -315,7 +315,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0 });
 }
 
@@ -1027,6 +1027,7 @@ function spKey(wk) {
   if (!wk || !wk.startsWith('sp_')) return null;
   const k = wk.slice(3);
   if (k.endsWith('.c')) return (SPECIALS[k.slice(0, -2)] || {}).kc || null;
+  if (k.endsWith('.z')) return (SPECIALS[k.slice(0, -2)] || {}).z || null;
   return k.endsWith('.r') ? (SPECIALS[k.slice(0, -2)] || {}).r || null : SPECIALS[k] || null;
 }
 // Biến hình Saiyan: gồng hét SAIYAN.charge ms rồi lên dạng kế tiếp (dạng cuối → về thường). Mỗi dạng +10% chỉ số
@@ -1103,6 +1104,19 @@ function sylasSteal(room, p, yaw) {
   bcast(room, { t: 'syst', id: p.id, from: p.stolen, tg: tg.id });
   return true;
 }
+// Phi Giáp: tên lửa đuổi theo kẻ địch gần nhất, nổ tại vị trí mục tiêu lúc chạm
+function fireMissiles(room, p, K) {
+  const t = now();
+  let tg = null, bd = K.range;
+  for (const o of targets(room)) { if (friendly(p, o) || invis(o, t)) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; tg = o; } }
+  const ax = p.x + Math.sin(p.yaw) * 14, az = p.z + Math.cos(p.yaw) * 14; // không thấy địch: bắn thẳng phía trước
+  bcast(room, { t: 'zsk', id: p.id, tg: tg ? tg.id : 0, x: r2(ax), z: r2(az) });
+  for (let i = 0; i < K.n; i++) room.actions.push({ at: t + 750 + i * 140, fn: () => {
+    const live = tg && tg.alive;
+    explode(room, p, live ? tg.x : ax, (live ? tg.y : 0) + 0.9, live ? tg.z : az, K.rad, K.dmg, K.knock, 'sp_' + p.profile.outfit + '.z', K.c);
+  } });
+  return true;
+}
 function useZ(room, p) {
   const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
   if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
@@ -1114,6 +1128,7 @@ function useZ(room, p) {
     bcast(room, { t: 'zsk', id: p.id });
     return true;
   }
+  if (K.kind === 'missiles') return fireMissiles(room, p, K);
   p.buff = K; p.buffUntil = t + K.dur * 1000;
   if (K.cc) { p.ccImmUntil = t + K.dur * 1000; p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.rootUntil = 0; }
   bcast(room, { t: 'zsk', id: p.id });
@@ -1123,6 +1138,7 @@ function useC(room, p) {
   const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
   if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+  if (K.kind === 'hover') { p.hover = !p.hover; bcast(room, { t: 'spc', id: p.id, on: p.hover ? 1 : 0 }); return true; } // Phi Giáp: bật/tắt bay
   bcast(room, { t: 'spc', id: p.id });
   if (K.kind === 'ackerman') { p.pow = K.atk; p.powUntil = t + K.dur * 1000; return true; } // Levi: +100% tấn công
   room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, 'sp_domixi.c', { flat: 1 }); } });
@@ -1156,7 +1172,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.recast) { // Chidori: dùng liền K.recast lần rồi mới hồi chiêu
     if (t - (p.reAt || 0) > 6000) p.reN = 0;
     p.reAt = t; p.reN = (p.reN || 0) + 1;
-    if (p.reN < K.recast) { p[second ? 'rCd' : 'spCd'] = t + 750; msg.re = K.recast - p.reN; } else p.reN = 0;
+    if (p.reN < K.recast) { p[second ? 'rCd' : 'spCd'] = t + (K.gap || 750); msg.re = K.recast - p.reN; } else p.reN = 0;
   }
   const later = (ms, fn) => room.actions.push({ at: now() + ms, fn: () => { if (p.alive) fn(); } });
   const heal = () => { if (K.heal || K.healPct) { p.hp = Math.min(p.maxHp, p.hp + (K.healPct ? p.maxHp * K.healPct : K.heal * C.DMGX)); msg.hp = p.hp; } };

@@ -146,6 +146,7 @@
     ninjakunai:  { name: 'Kunai nhẫn giả',     icon: '🍥', type: 'melee', anim: 'thrust', dmg: 17, range: 2.3, arc: 80,  cd: 0.3,  dur: 0.3,  hit: 0.45, knock: 3,  wt: 1.1,  color: '#e0e0ff', noLoot: 1, sig: 1, desc: 'Kunai cầm tay: đâm cực nhanh, nhẹ người chạy nhanh hơn.' },
     climatact:   { name: 'Gậy thời tiết',      icon: '🌩️', type: 'melee', anim: 'sweep',  dmg: 20, range: 3.6, arc: 170, cd: 0.6,  dur: 0.55, hit: 0.5,  knock: 6,  wt: 1.04, color: '#5ac8ff', noLoot: 1, sig: 1, desc: 'Gậy ba khúc xanh trắng của hoa tiêu: quét rộng, tầm xa.' },
     kigauntlet:  { name: 'Quyền khí công',     icon: '🥋', type: 'melee', anim: 'thrust', dmg: 20, range: 2.4, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 7,  wt: 1.07, color: '#5ad8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm tay không tụ khí: đấm nhanh, hất văng.' },
+    jetfist: { name: 'Găng Iron Man',    icon: '🦾', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.36, hit: 0.46, knock: 9,  wt: 1.04, color: '#9ae8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Cú đấm bọc giáp hợp kim, lòng bàn tay có súng xung kích.' },
     saiyanglove: { name: 'Quyền Saiyan',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ffe96a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm của chiến binh Saiyan: đấm nặng tay.' },
     hakifist:    { name: 'Nắm đấm Haki',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 21, range: 2.6, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 9,  wt: 1.06, color: '#ff5a4a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm phủ Haki vũ trang đen bóng, tay cao su vươn xa hơn.' },
     blackleg:    { name: 'Hắc cước',           icon: '🦵', type: 'melee', anim: 'thrust', dmg: 22, range: 2.5, arc: 90,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ff7a1a', noLoot: 1, sig: 1, glove: 1, desc: 'Cước pháp của đầu bếp: đòn nhanh, rực lửa.' },
@@ -271,6 +272,7 @@
     { id: 'flamepillar', series: 'slayer', name: 'Rengoku Kyojuro', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
     { id: 'toji', series: 'jujutsu', name: 'Fushiguro Toji', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
+    { id: 'phigiap', series: 'mecha', name: 'Iron Man', icon: '🦾', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#b81820', eye: '#9ae8ff', gender: 'm' } },
     { id: 'thor', series: 'myth', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
@@ -288,6 +290,7 @@
     slayer: '👺 Kimetsu no Yaiba',
     jujutsu: '🌀 Jujutsu Kaisen',
     kaiju:  '🦖 Kaiju No. 8',
+    mecha: '🦾 Cơ giáp',
     myth:   '⚡ Thần thoại',
     lol:    '🏰 Liên Minh Huyền Thoại',
   };
@@ -518,6 +521,15 @@
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
   SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
     desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
+  // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
+  SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 10, gap: 280, at: 80, pose: ['shoot', 0.3],
+    desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 10 phát rồi hồi chiêu.' };
+  SPECIALS.phigiap.r = { name: 'Đại pháo lõi', icon: '💥', kind: 'beam', cd: 15, c: '#8fe4ff', charge: 800, len: 42, w: 3.2, dmg: 80, knock: 28, ki: 2, pose: ['corebeam', 1.7],
+    desc: 'Dồn năng lượng lò phản ứng ngực rồi bắn tia laser cực lớn dài 42 m.' };
+  SPECIALS.phigiap.z = { name: 'Tên lửa tự dẫn', icon: '🚀', kind: 'missiles', cd: 12, c: '#ff8a2a', n: 4, range: 45, rad: 2.2, dmg: 45, knock: 7,
+    desc: 'Bộ phóng trên vai bắn 4 tên lửa tự đuổi theo kẻ địch gần nhất.' };
+  SPECIALS.phigiap.kc = { name: 'Phản lực bay', icon: '🛫', kind: 'hover', cd: 1, c: '#ffb43a', ui: '#ffb43a', h: 1,
+    desc: 'Bay lơ lửng cao 1 m, vẫn di chuyển và tấn công được. Bấm C lần nữa để hạ xuống.' };
   SPECIALS.domixi = { name: 'Chày trừng phạt', icon: '🏏', kind: 'club', cd: 10, c: '#d89a4a', range: 14, ahead: 6, delay: 800, rad: 4.5, dmg: 60, knock: 14, shout: 0, say: 'Hãy nhận một chày từ ta', pose: ['smash', 0.9],
     desc: 'Triệu hồi cây chày khổng lồ giáng xuống mục tiêu (14 m), gây sát thương rộng 4,5 m. "Hãy nhận một chày từ ta!"',
     r: { name: 'Khô gà bã mía', icon: '🍗', kind: 'snacks', cd: 9, c: '#ffb040', n: 5, min: 2.5, max: 8, delay: 650, rad: 2.6, dmg: 30, knock: 9, pose: ['throw', 0.6],
@@ -553,7 +565,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', akaza: 'demonfist', sylas: 'shackles',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', akaza: 'demonfist', sylas: 'shackles',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };

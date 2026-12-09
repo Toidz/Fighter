@@ -883,7 +883,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist': case 'goldboot': case 'demonfist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -984,6 +984,7 @@ const KEYS = {
   glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
   scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
+  corebeam: [[0, ...IDLE], [0.3, 0.35, 0.9, -0.5, 0, -0.2, 0, 0.35, 0.9, -0.5], [0.9, 0.35, 0.95, -0.5, 0, -0.18, 0, 0.35, 0.95, -0.5], [1, ...IDLE]],
   odmspin: [[0, ...IDLE], [0.08, -0.2, 1.5, -0.05, 0, 0.3, 0.2, -0.2, 1.5, -0.05], [0.92, -0.2, 1.5, -0.05, 0, 0.3, 0.2, -0.2, 1.5, -0.05], [1, ...IDLE]],
   chainspin: [[0, ...IDLE], [0.18, 0.2, 1.1, -0.9, -0.9, 0.2, 0, 0.2, 1.1, -0.9], [0.4, -0.2, 1.5, -0.05, 0.5, 0.15, 0.2, -0.2, 1.5, -0.05], [0.8, -0.2, 1.45, -0.05, 0.5, 0.12, 0.15, -0.2, 1.45, -0.05], [1, ...IDLE]],
   punchR: [[0, ...IDLE], [0.3, 0.85, 0.5, -2.3, -1.05, -0.05, 0, -1.35, -0.1, -1.35], [0.46, -1.65, -0.1, 0, 0.85, 0.36, 0.75, -0.35, 0.4, -2.2], [0.72, -1.62, -0.1, -0.03, 0.8, 0.33, 0.7, -0.35, 0.4, -2.2], [1, ...IDLE]],
@@ -1484,7 +1485,8 @@ export class Fighter {
       are -= 0.3 * sp; ale -= 0.5 * sp;
       by += Math.abs(Math.cos(ph)) * 0.05 * sp; tx += 0.12 * sp;
     }
-    if (!grounded) { lrx = -0.6; lrk = 0.9; llx = 0.3; llk = 0.6; arx -= 0.5; alx -= 0.7; by += 0.03; }
+    if (this.hover) { lrx = 0.14; llx = 0.04; lrk = 0.12; llk = 0.3; by += Math.sin(this.time * 4) * 0.03; } // bay: chân duỗi thẳng, nhấp nhô
+    else if (!grounded) { lrx = -0.6; lrk = 0.9; llx = 0.3; llk = 0.6; arx -= 0.5; alx -= 0.7; by += 0.03; }
     if (c.ride) {
       by = 0; tx = 0.08;
       if (c.ride === 'car') { lrx = llx = -1.45; lrk = llk = 0.25; } else { lrx = llx = -1.3; lrk = llk = 1.25; }

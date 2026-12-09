@@ -865,6 +865,38 @@ function odmGear(k) {
   for (const s of [-1, 1]) { k.cyl(body, 0.058, 0.058, 0.05, STEEL2, s * 0.062, 0, -0.255, Math.PI / 2); k.cyl(body, 0.018, 0.018, 0.06, '#2a2c34', s * 0.062, 0, -0.265, Math.PI / 2); }
 }
 export const COSTUMES = {
+  phigiap: {
+    spec: () => base('#1f3f7a', '#1f3f7a', '#17294e', { skin: '#1f3f7a', sleeve: '#1f3f7a', shin: '#17294e', noFace: true, noHair: true, noEars: true, scale: 1.08 }),
+    dress(k) {
+      const NAVY = '#1f3f7a', DARK = '#17294e', SILVER = '#cfd6e2', TEAL = '#35d6b0', tp = k.tp, hh = k.hh;
+      const lit = (par, geo, x, y, z, rx = 0, ry = 0, rz = 0) => put(par, M(geo, '#c8fff0', { emissive: TEAL, outline: false }), x, y, z, rx, ry, rz);
+      // mũ bảo hiểm: kính liền một dải, vây đỉnh đầu, che cằm bạc
+      k.sph(hh, 0.295, NAVY, 0, 0.01, -0.006);
+      lit(hh, G.box(0.34, 0.07, 0.05), 0, 0.02, 0.28);
+      k.box(hh, 0.2, 0.09, 0.07, SILVER, 0, -0.12, 0.25, 0.3, 0, 0, true);
+      k.box(hh, 0.045, 0.12, 0.34, SILVER, 0, 0.31, -0.03, 0, 0, 0, true);
+      // giáp ngực chữ V, lõi năng lượng hình lục giác
+      for (const s of [-1, 1]) k.box(tp, 0.07, 0.25, 0.05, SILVER, s * 0.09, 0.47, 0.13, 0, 0, s * -0.55, true);
+      lit(tp, G.cyl(0.055, 0.055, 0.03, 6), 0, 0.38, 0.165, Math.PI / 2);
+      k.belt(SILVER, 0.05, 0.05, 1.12);
+      // vai + hộp tên lửa
+      k.pads(SILVER, 0.11);
+      for (const s of [-1, 1]) {
+        k.box(tp, 0.12, 0.1, 0.18, DARK, s * (k.sx - 0.02), 0.7, -0.06, 0, 0, s * -0.12, true);
+        for (const x of [-0.028, 0.028]) for (const y of [-0.022, 0.022]) k.cyl(tp, 0.018, 0.018, 0.02, TEAL, s * (k.sx - 0.02) + x, 0.7 + y, 0.035, Math.PI / 2);
+        k.cyl(tp, 0.06, 0.08, 0.3, DARK, s * 0.09, 0.36, -0.17); // ống phản lực sau lưng
+      }
+      for (const a of [k.L, k.R]) {
+        put(a.el, M(G.cyl(0.072, 0.085, 0.2, 8), SILVER, { outline: true }), 0, -0.16, 0);
+        k.sph(a.hand, 0.075, DARK, 0, 0, 0); lit(a.hand, G.sph(0.033, 10, 8), 0, -0.02, 0.062);
+      }
+      for (const lg of [k.LL, k.LR]) {
+        k.sph(lg.knee, 0.072, SILVER, 0, 0, 0.02);
+        put(lg.knee, M(G.cyl(0.082, 0.11, 0.24, 8), SILVER, { outline: true }), 0, -0.24, 0);
+        lit(lg.knee, G.cyl(0.05, 0.05, 0.02, 14), 0, -0.4, 0);
+      }
+    },
+  },
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
   domixi: {
     ...mixiMate('do', DO_SKIN),
