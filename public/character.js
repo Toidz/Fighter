@@ -787,6 +787,17 @@ export function buildWeapon(key) {
       for (const y of [0.35, 0.7]) P(G.sph(0.022, 8, 6), GO, -0.01, y, 0, 0, 0, 0, { outline: false });
       break;
     }
+    case 'thanosblade': { // Đại đao hai lưỡi của Thanos: cán dài quấn vàng, hai lưỡi thép bản rộng, gờ tím phát sáng, quả cầu vàng ở hai đầu cán
+      grip = [Math.PI / 2 + 0.35, -Math.PI / 2, 0];
+      wrap(-0.28, 0.28, 0.034, '#3a2a18', GOLD);
+      for (const y of [0.3, -0.3]) { P(G.tor(0.052, 0.014, 14), GOLD, 0, y, 0, Math.PI / 2); P(G.sph(0.05, 10, 8), GOLD, 0, y * 1.07, 0).scale.set(1.1, 0.7, 1.1); }
+      P(G.sph(0.034, 8, 6), '#c8a0ff', 0, 0, 0.034, 0, 0, 0, { outline: false, emissive: '#8a4ae0' });
+      SH(shapeGeo('thblade1', [[-0.075, 0], [-0.09, 0.6], ['q', -0.08, 1.0, 0, 1.22], ['q', 0.09, 1.0, 0.09, 0.6], [0.075, 0]], 0.02), '#aeb6c8', 0, 0.34, 0, { ot: 1.03 });
+      SH(shapeGeo('thblade2', [[-0.075, 0], [-0.09, -0.45], ['q', -0.08, -0.72, 0, -0.9], ['q', 0.09, -0.72, 0.09, -0.45], [0.075, 0]], 0.02), '#aeb6c8', 0, -0.34, 0, { ot: 1.03 });
+      glow(G.box(0.016, 0.8, 0.03), '#b07aff', 0, 0.78, 0.0); glow(G.box(0.016, 0.55, 0.03), '#b07aff', 0, -0.62, 0.0);
+      for (let i = 0; i < 3; i++) glow(G.sph(0.022, 6, 5), '#e0c0ff', 0, 0.5 + i * 0.28, 0.02);
+      break;
+    }
     case 'emsword': { EDGE_FWD(); // Kiếm Hoa Anh Đào của Kẻ Hủy Diệt Giấc Mơ: lưỡi cong dài, cán quấn hồng, chắn kiếm hình hoa, sống lưỡi phát sáng hồng
       wrap(-0.2, 0.12, 0.026, '#ff7ab0', '#2a1420'); P(G.sph(0.04, 10, 8), GOLD, 0, -0.24);
       P(G.cyl(0.007, 0.007, 0.16, 4), '#ffd0e4', 0, -0.32, 0, 0, 0, 0.3, { outline: false }); P(G.sph(0.03, 8, 6), '#ff7ab0', 0.03, -0.4, 0, 0, 0, 0, { outline: false });
@@ -1596,6 +1607,11 @@ export class Fighter {
     if (this.aura && this.aura.visible) { // hào quang bốc lên
       this.aura.visible = !this.dead;
       this.aura.children.forEach((m, i) => { const u = this.time * (6 + i * 2.3), [sx, sy] = m.userData.s; m.scale.set(sx * (1 + Math.sin(u) * 0.07), sy * (1 + Math.sin(u * 1.7 + i) * 0.12), sx * (1 + Math.cos(u) * 0.07)); m.rotation.y += dt * (i % 2 ? -3 : 3); m.material.opacity = [0.13, 0.11, 0.08][i] * (0.7 + Math.sin(u * 2.3) * 0.3) * (this.slim ? 0.65 : 1); });
+    }
+    if (this.stones) { // Găng tay Vô Cực: 6 viên đá nhấp nháy, sáng rực khi tụ lực
+      this.stoneBoost = Math.max(0, (this.stoneBoost || 0) - dt * 0.5);
+      const bst = this.stoneBoost > 0 ? Math.min(1, this.stoneBoost * 1.5) : 0;
+      this.stones.forEach((s, i) => { const u = this.time * (3 + i * 0.7) + i, k = 1 + Math.sin(u) * 0.12 + bst * (1.6 + Math.sin(u * 5) * 0.4); s.halo.scale.setScalar(k); s.halo.material.opacity = 0.28 + Math.sin(u) * 0.08 + bst * 0.5; s.st.scale.setScalar(1 + bst * 0.5); });
     }
     if (this.mech) { // cơ giáp: xoè cánh khi bay, mở hộp tên lửa, lõi sáng dần khi tụ đại pháo
       const m = this.mech, k = Math.min(1, dt * 8);

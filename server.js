@@ -230,6 +230,15 @@ BOSS_TYPES.gojo = { hp: 600, rad: 0.85, h: 4.2, speed: 5.5, melee: { dmg: 24, ra
     { k: 'red', cd: 7000, max: 30, los: 1, warn: 600, dmg: 40, knock: 34, aoe: 4.5, c: '#ff2a3a' },
     { k: 'purple', first: 12000, cd: 15000, max: 40, warn: 1500, len: 44, width: 2.6, dmg: 60, knock: 22, c: '#a04aff' },
   ] };
+// Thanos: Lướt chém (đại đao), Giáng quyền xuống đất 50 m (hất tung), Khiên bất bại; bị hạ lần đầu thì hồi sinh 50% máu rồi búng tay: toàn bản đồ mất 70% máu
+BOSS_TYPES.thanos = { hp: 760, rad: 1.05, h: 5.2, speed: 5.0, melee: { dmg: 30, range: 4.0, arc: 150, knock: 16, at: 300, cd: 1000, w: 'thanosblade' },
+  eff: {},
+  revive: { hp: 0.5, delay: 2200, warn: 2600, pct: 0.7, snap: 1, c: '#ffd23a' }, // hồi sinh 50% máu, búng tay: mọi mục tiêu còn sống mất 70% máu
+  skills: [
+    { k: 'charge', id: 'tslash', first: 5000, cd: 9000, min: 6, max: 34, warn: 650, dur: 650, speed: 34, dmg: 44, knock: 22, slash: 1, slashR: 5.5, slashDmg: 60, c: '#a06ad8' },
+    { k: 'groundpunch', first: 12000, cd: 24000, max: 60, warn: 2400, r: 50, dmg: 50, knock: 12, launch: 17, c: '#ffd23a' },
+    { k: 'stoneshield', first: 9000, cd: 20000, dur: 5000, r: 3.6, c: '#ffd23a' },
+  ] };
 // Anh Bảy: sút bóng lửa xuyên bản đồ, bật nhảy hô "Siuuu" (choáng 5 giây), vô lê 3 bóng vàng, truy sát (x2 tốc chạy, mắt đỏ, sút gây choáng)
 BOSS_TYPES.bay = { hp: 620, rad: 0.85, h: 4.4, speed: 5.4, melee: { dmg: 26, range: 3.2, arc: 120, knock: 18, at: 280, cd: 900, w: 'goldboot' },
   eff: {},
@@ -1665,6 +1674,20 @@ function bossRevive(room, m) {
   m.charge = m.leap = m.dive = null; m.drUntil = 0; m.enraged = true;
   bcast(room, { t: 'bsk', id: m.id, k: 'revive', x: r2(m.x), z: r2(m.z), d: R.delay / 1000, hp: Math.ceil(m.hp) });
   bcast(room, { t: 'benrage', id: m.id });
+  if (R.snap) { // Thanos: găng tay vô cực – búng tay, mọi mục tiêu còn sống mất R.pct máu tối đa
+    m.godUntil = t + R.delay + R.warn + 600; m.busyUntil = t + R.delay + R.warn + 900;
+    room.actions.push({ at: t + R.delay, fn: () => {
+      if (!m.alive) return;
+      bcast(room, { t: 'ult', id: m.id, name: 'Búng tay – Găng tay Vô Cực', pct: Math.round(R.pct * 100), all: 1 });
+      bcast(room, { t: 'bsk', id: m.id, k: 'snap', d: R.warn / 1000, c: R.c });
+      room.actions.push({ at: now() + R.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'snap', c: R.c });
+        areaHit(room, m, m.x, 1, m.z, 9999, ULT.mobDmg, 0, wk, { fx: { pct: R.pct, once: new Set() } });
+      } });
+    } });
+    return;
+  }
   room.actions.push({ at: t + R.delay, fn: () => {
     if (!m.alive) return;
     const list = [...room.players.values()].filter((p) => p.alive);
@@ -1890,10 +1913,40 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       room.actions.push({ at: t + K.warn, fn: () => { if (!m.alive) return; for (const [x, z] of pts) explode(room, m, x, 0.3, z, K.r, dmg, K.knock, wk, K.c, { fx }); } });
       return true;
     }
+    case 'groundpunch': { // Thanos: tích lực rồi đấm xuống đất – mọi mục tiêu trong K.r (50 m) chịu sát thương lớn và bị hất tung
+      m.charge = null; m.busyUntil = t + K.warn + 800; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 900);
+      bcast(room, { t: 'bsk', id: m.id, k: 'groundpunch', x: r2(m.x), z: r2(m.z), r: K.r, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'groundpunch', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
+        for (const tg of targets(room)) {
+          if (tg === m || friendly(m, tg) || !tg.alive) continue;
+          const d = Math.hypot(tg.x - m.x, tg.z - m.z); if (d > K.r + (tg.rad || C.PLAYER_R)) continue;
+          damage(room, m, tg, Math.round(K.dmg * (1 - 0.4 * Math.min(1, d / K.r))), (tg.x - m.x) / (d || 1), (tg.z - m.z) / (d || 1), K.knock, wk);
+          if (tg.alive && !(tg.ccImmUntil > now()) && !(tg.godUntil > now())) { // hất tung
+            if (tg.mob) tg.hop = { start: now(), end: now() + 900 };
+            else if (tg.bot) { tg.vy = K.launch; tg.y = Math.max(tg.y, 0.2); }
+            else send(tg, { t: 'launch', v: K.launch });
+          }
+        }
+      } });
+      return true;
+    }
+    case 'stoneshield': { // Khiên bất bại: miễn mọi sát thương K.dur ms
+      m.godUntil = t + K.dur; m.busyUntil = t + 500;
+      bcast(room, { t: 'bsk', id: m.id, k: 'stoneshield', d: K.dur / 1000, r: K.r, c: K.c });
+      return true;
+    }
     case 'charge': { // lao tới / cân đẩu vân
       m.yaw = want;
       m.charge = { yaw: want, start: t + K.warn, end: t + K.warn + K.dur, hit: new Set(), K };
-      bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(K.speed * K.dur / 1000), d: K.warn / 1000, c: K.c, cloud: K.cloud || 0 });
+      if (K.slash) room.actions.push({ at: t + K.warn + K.dur, fn: () => { // kết thúc cú lướt: chém quét một nhát
+        if (!m.alive) return;
+        const sx = Math.sin(m.yaw), sz = Math.cos(m.yaw);
+        bcast(room, { t: 'bskx', id: m.id, k: 'tslash', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), r: K.slashR, c: K.c });
+        areaHit(room, m, m.x + sx * 2, 1, m.z + sz * 2, K.slashR, K.slashDmg, K.knock, wk, { maxY: 3 });
+      } });
+      bcast(room, { t: 'bsk', id: m.id, k: 'charge', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: r2(K.speed * K.dur / 1000), d: K.warn / 1000, c: K.c, cloud: K.cloud || 0, sl: K.slash || 0 });
       return true;
     }
     case 'laptop': { // ném loạt màn hình laptop theo đường vòng cung

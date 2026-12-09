@@ -91,6 +91,7 @@ export const HEADS = {
   goku:  { w: 0.93, jaw: 0.34, sq: 0.9, chin: 0.13, cheek: 0 },
   beerus: { w: 0.96, jaw: 0.52, sq: 0.15, chin: 0.1, cheek: -0.015 },
   emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },
+  thanos: { w: 1.03, jaw: 0.16, sq: 1.3, chin: 0.2, cheek: 0.02 },
   ksante: { w: 0.99, jaw: 0.13, sq: 1.25, chin: 0.1, cheek: 0.022 },
   thuan: { w: 0.91, jaw: 0.19, sq: 1.3, chin: 0.15, cheek: -0.012 },
 };

@@ -18,6 +18,7 @@ const THEMES = {
   desert:   { top: '#3f97e8', hor: '#ffe2b0', fog: '#f6dcb0', near: 50, far: 170, hemi: ['#fff4e0', '#e0b070', 0.55], sun: ['#fff0d0', 0.9, [40, 60, 20]], ground: '#e3c07a', tile: 6 },
   forest:   { top: '#4f9ef0', hor: '#e9f7dc', fog: '#d6eccb', near: 38, far: 150, hemi: ['#ffffff', '#6fb855', 0.55], sun: ['#fff2d8', 0.82, [-30, 60, 25]], ground: '#5aa845', tile: 6 },
   jujutsu:  { top: '#2a1f5a', hor: '#ff9a6a', fog: '#c88aa0', near: 34, far: 140, hemi: ['#ffd8c8', '#5a4a6a', 0.6], sun: ['#ffb080', 0.75, [-40, 30, -30]], ground: '#8a8478', tile: 5 },
+  titan:    { top: '#1b1038', hor: '#d9854a', fog: '#6e4f78', near: 40, far: 150, hemi: ['#ffd2b0', '#46385a', 0.62], sun: ['#ffb070', 0.8, [-40, 34, 26]], ground: '#6e6275', tile: 5 },
   stadium:  { top: '#3f8fe8', hor: '#d8ecff', fog: '#dcecff', near: 70, far: 220, hemi: ['#ffffff', '#7ab85a', 0.55], sun: ['#fff6e0', 0.85, [30, 60, -20]], ground: '#4f9a3c', tile: 6 },
   office:   { top: '#c4d2e6', hor: '#eef2f8', fog: '#e4e9f1', near: 34, far: 140, hemi: ['#ffffff', '#9aa4b8', 0.62], sun: ['#ffffff', 0.55, [18, 46, 14]], ground: '#8d97a8', tile: 4 },
 };
@@ -59,6 +60,12 @@ function groundTexture(id, t) {
     if (id === 'office') { // thảm ô vuông
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(20,30,60,0.08)'; g.fillRect(i * 64, j * 64, 64, 64); }
       g.strokeStyle = 'rgba(40,48,70,0.3)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+    }
+    if (id === 'titan') { // đất nứt nẻ, vài vết nứt tím phát sáng
+      g.strokeStyle = 'rgba(20,10,30,0.4)'; g.lineWidth = 2;
+      for (let i = 0; i < 12; i++) { let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 50; g.lineTo(x, y); } g.stroke(); }
+      g.strokeStyle = 'rgba(170,110,230,0.28)'; g.lineWidth = 1.5;
+      for (let i = 0; i < 3; i++) { let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 60; y += (r() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
     }
     if (id === 'desert') { // gợn cát
       g.strokeStyle = 'rgba(160,110,50,0.22)'; g.lineWidth = 2;
@@ -306,6 +313,29 @@ mk('obelisk', (o) => {
   put(g, m(G.box(2.2, 0.6, 2.2), '#bfa070'), 0, 0.3, 0); put(g, m(G.cyl(0.55, 0.85, o.h - 1.2, 4), '#e6cf9a'), 0, (o.h - 1.2) / 2 + 0.6, 0, 0, Math.PI / 4, 0);
   put(g, m(G.cone(0.6, 1.2, 4), '#ffd24a', { emissive: '#7a5a10' }), 0, o.h, 0, 0, Math.PI / 4, 0);
   for (let i = 0; i < 4; i++) put(g, m(G.box(0.3, 0.3, 0.05), '#3ae0c0', { emissive: '#1a7a6a' }), Math.sin(i * 1.57) * 0.62, 3.2, Math.cos(i * 1.57) * 0.62, 0, i * 1.57, 0);
+  return g;
+});
+mk('titanrock', (o) => { // đá tảng đen sắc nhọn của Titan
+  const g = new THREE.Group();
+  const r = m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#4a3f58'); r.scale.set(o.r, o.h * 0.65, o.r * 0.9); r.position.y = o.h * 0.3; r.rotation.y = o.x; g.add(r);
+  const r2 = m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#322a40'); r2.scale.set(o.r * 0.5, o.h * 0.45, o.r * 0.5); r2.position.set(o.r * 0.7, o.h * 0.15, o.r * 0.3); g.add(r2);
+  put(g, m(G.cone(o.r * 0.28, o.h * 0.9, 5), '#5a4d6a'), -o.r * 0.3, o.h * 0.65, 0.1, 0, 0, 0.12);
+  return g;
+});
+mk('titanpillar', (o) => { // cột đá đen đổ nát, vết nứt tím phát sáng
+  const g = new THREE.Group(), H = o.h;
+  put(g, m(G.box(1.5, 0.4, 1.5), '#3a3048'), 0, 0.2, 0); put(g, m(G.cyl(0.5, 0.6, H, 8), '#554866'), 0, H / 2 + 0.4, 0, 0, 0, 0.05);
+  for (let i = 0; i < 3; i++) put(g, m(G.box(0.05, H * 0.5, 0.05), '#b07af0', { emissive: '#7a3ad0', cast: false }), Math.sin(i * 2.1) * 0.52, H * 0.45 + 0.4, Math.cos(i * 2.1) * 0.52);
+  put(g, m(G.box(0.9, 0.5, 0.7), '#463a58'), 1.0, 0.25, 0.5, 0, 0.6, 0.15);
+  return g;
+});
+mk('titancrystal', (o) => { // cụm tinh thể tím phát sáng
+  const g = new THREE.Group(), H = o.h;
+  put(g, m(G.cyl(o.r * 1.5, o.r * 1.9, 0.5, 7), '#3a3048'), 0, 0.25, 0);
+  [[0, 0, 1, 0], [0.5, 0.2, 0.62, 0.35], [-0.45, -0.25, 0.55, -0.4], [0.2, -0.55, 0.45, 0.2], [-0.25, 0.5, 0.5, -0.25]].forEach(([x, z, s, t], i) => {
+    const c = put(g, m(G.cone(o.r * 0.55 * s + 0.1, H * s, 5), i % 2 ? '#a06ad8' : '#c89aff', { emissive: i % 2 ? '#6a2ab8' : '#8a4ae0', cast: false }), x * o.r * 1.2, H * s * 0.5 + 0.4, z * o.r * 1.2, t * 0.3, 0, t * 0.4);
+    c.material.transparent = true; c.material.opacity = 0.92;
+  });
   return g;
 });
 mk('skull', () => { // sọ bò
@@ -621,6 +651,7 @@ mk('dbflag', () => { // cờ giải đấu
 /* --------------------------------------------------------------- Nhà */
 const STY = {
   italy:     { wall: '#e9b96e', roof: '#b04a2a', floor: '#c9a47a', trim: '#2f6a4a' },
+  titanruin: { wall: '#4f4460', roof: '#352c44', floor: '#403650', trim: '#a06ad8', flat: true },
   adobe:     { wall: '#d9a86a', roof: '#b9824a', floor: '#c99a62', trim: '#8a5a30', flat: true },
   meeting:   { wall: '#dfe6ef', roof: '#8a94a8', floor: '#6a7488', trim: '#3a5a8a', flat: true },
   cabin:     { wall: '#b88a5a', roof: '#8a3b2a', floor: '#a8794a', trim: '#6a4524' },
@@ -898,6 +929,16 @@ export function buildMap(scene, id) {
       for (const pt of petals) { const u = pt.userData; pt.position.y -= dt * u.v; pt.position.x += Math.sin(t * 0.8 + u.p) * dt * 0.8 + dt * 0.4; pt.rotation.set(t * 2 + u.p, t * 1.3 + u.p, 0); if (pt.position.y < 0.05) { pt.position.y = 9 + rnd() * 4; pt.position.x = (rnd() * 2 - 1) * half; } if (pt.position.x > half) pt.position.x = -half; }
       for (const w of wisps) { const u = w.userData.p; w.position.y += Math.sin(t * 1.5 + u) * dt * 0.5; w.position.x += Math.cos(t * 0.7 + u) * dt * 0.4; w.material.opacity = 0.5 + Math.sin(t * 3 + u) * 0.3; }
     });
+  } else if (id === 'titan') {
+    ringPosts('#2a2236', '#a06ad8', 1.0, 6);
+    // trăng tím khổng lồ có vành đai + hành tinh cam xa + núi đá đen sắc nhọn + sao
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(48, 32, 24), new THREE.MeshBasicMaterial({ color: '#b48ad8', fog: false })); moon.position.set(-130, 100, -200); grp.add(moon);
+    const mring = new THREE.Mesh(new THREE.TorusGeometry(78, 2.4, 3, 72), new THREE.MeshBasicMaterial({ color: '#e6c0ff', transparent: true, opacity: 0.55, fog: false })); mring.position.copy(moon.position); mring.rotation.set(1.25, 0.2, 0.3); grp.add(mring);
+    const orange = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 18), new THREE.MeshBasicMaterial({ color: '#ff9a4a', fog: false })); orange.position.set(170, 70, -150); grp.add(orange);
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, d = half + 45 + rnd() * 40, s = 0.8 + rnd() * 1.2; const mt = put(grp, m(G.cone(16 * s, 38 * s, 5), i % 2 ? '#2c2238' : '#3a2e48', { cast: false }), Math.sin(a) * d, 19 * s - 2, Math.cos(a) * d, 0, rnd() * 3, 0); mt.material = toon(i % 2 ? '#2c2238' : '#3a2e48'); }
+    const stars = []; for (let i = 0; i < 90; i++) { const st = new THREE.Mesh(new THREE.SphereGeometry(0.7, 4, 3), new THREE.MeshBasicMaterial({ color: i % 3 ? '#ffffff' : '#ffd0a0', fog: false })); const a = rnd() * 6.28, e = 0.25 + rnd() * 1.0; st.position.set(Math.cos(a) * 320 * Math.cos(e), 40 + Math.sin(e) * 260, Math.sin(a) * 320 * Math.cos(e)); grp.add(st); stars.push(st); }
+    const debris = []; for (let i = 0; i < 10; i++) { const d = put(grp, m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#4a3f58', { cast: false }), (rnd() - 0.5) * 2 * half, 14 + rnd() * 12, (rnd() - 0.5) * 2 * half); d.scale.set(1 + rnd() * 2, 0.8 + rnd(), 1 + rnd() * 2); d.userData.p = rnd() * 6.28; debris.push(d); }
+    ups.push((t) => { for (const d of debris) { d.position.y += Math.sin(t * 0.6 + d.userData.p) * 0.01; d.rotation.y += 0.002; } });
   } else if (id === 'stadium') {
     // mặt cỏ kẻ sọc + vạch vôi
     for (let i = -9; i < 9; i++) decal(72, 6, i % 2 ? '#5ba646' : '#4c9438', 0, i * 6 + 3, 0.008);

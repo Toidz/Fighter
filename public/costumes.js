@@ -332,6 +332,37 @@ const ksanteFace = () => paintFace('ksante', ({ g, path, line, soft, brow, eye, 
   path([[104, 252], [116, 256, 128, 255], [140, 256, 152, 252], [154, 282, 128, 298], [102, 282, 104, 252]], 'rgba(12,8,6,0.88)');
   dots(120, 96, 248, 64, 52, '10,6,4', 0.6);
 });
+// Thanos: da tím sẫm, trán nhăn, lông mày chau nặng, mắt sâu, nếp cằm đặc trưng
+const thanosFace = () => paintFace('thanos', ({ g, path, line, soft, brow, eye, dots }) => {
+  soft(128, 66, 62, 30, '190,140,225', 0.3); soft(128, 152, 12, 44, '190,140,225', 0.32);
+  for (let i = 0; i < 4; i++) line('rgba(40,14,70,0.5)', 2.4, [82, 72 + i * 8], [128, 66 + i * 8 + (i % 2) * 3, 174, 72 + i * 8]); // nếp nhăn trán
+  for (const s of [-1, 1]) {
+    soft(128 + s * 58, 150, 30, 14, '200,150,235', 0.38); // gò má
+    soft(128 + s * 66, 196, 24, 40, '28,8,50', 0.45);     // hõm má
+    soft(128 + s * 86, 220, 22, 56, '24,6,44', 0.4);      // hàm bạnh
+    soft(128 + s * 47, 113, 30, 15, '16,4, 30', 0.6);     // hốc mắt sâu
+    brow(s, [14, 100], [46, 92, 84, 104], 16, 7, '20,8,36', 1); // lông mày chau, dốc xuống
+    eye(s, 49, 124, 21, 7, 5, 4, '#2a1a3e');
+    line('rgba(24,8,44,0.65)', 2, [128 + s * 29, 117], [128 + s * 50, 106, 128 + s * 72, 114]);
+    line('rgba(24,8,44,0.5)', 2.4, [128 + s * 30, 138], [128 + s * 50, 146, 128 + s * 69, 137]); // bọng mắt
+    line('rgba(24,8,44,0.5)', 4, [128 + s * 14, 120], [128 + s * 11, 150, 128 + s * 17, 172]);
+    line('rgba(24,8,44,0.65)', 3, [128 + s * 30, 176], [128 + s * 44, 190, 128 + s * 28, 196]);
+    line('rgba(24,8,44,0.5)', 3, [128 + s * 36, 190], [128 + s * 50, 208, 128 + s * 48, 226]); // nếp mũi - má
+  }
+  soft(128, 198, 26, 8, '24,6,44', 0.45);
+  line('rgba(24,8,44,0.5)', 2.2, [123, 203], [123, 210, 119, 217]); line('rgba(24,8,44,0.5)', 2.2, [133, 203], [133, 210, 137, 217]);
+  path([[100, 232], [114, 226, 128, 228], [142, 226, 156, 232], [142, 237, 128, 238], [114, 237, 100, 232]], '#4a2468'); // môi mỏng, mím chặt
+  line('#160828', 2.8, [98, 233], [128, 238, 158, 233]);
+  for (let i = 0; i < 4; i++) line('rgba(24,8,44,0.6)', 2.6, [96 + i * 2, 258 + i * 9], [128, 264 + i * 9, 160 - i * 2, 258 + i * 9]); // nếp cằm
+});
+function thanosHead(k, skin) {
+  const hh = k.hh;
+  addFace(k, thanosFace());
+  nose3d(k, skin, -0.095, 0.05, 0.04, 0.266);
+  ears(k, skin, '#4a2468', 0.27, 1.0, 0.05);
+  for (const s of [-1, 1]) put(hh, M(G.sph(0.06, 12, 9), skin, { outline: false }), s * 0.1, 0.07, 0.228).scale.set(1.5, 0.5, 0.8);   // gờ mày dày
+  put(hh, M(G.sph(0.075, 14, 10), skin, { outline: false }), 0, -0.225, 0.15).scale.set(1.5, 0.7, 0.9);  // cằm bạnh to
+}
 function ksanteHead(k, skin) {
   const hh = k.hh, HAIR = '#0e0a0c', GO = '#d9a63a', TE = '#3ae0c0';
   addFace(k, ksanteFace());
@@ -1111,6 +1142,57 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.07, 0.065, 0.14, 12), GO, { outline: true }), 0, -0.36, 0); // bảo vệ cổ chân
     },
   },
+  // Thanos: Titan tím cơ bắp cuồn cuộn, giáp ngực xanh – vàng, vai nhọn vàng, thắt lưng vàng, tấm che hông xanh, Găng tay Vô Cực phát sáng 6 viên đá
+  thanos: {
+    spec: () => base('#2a3a8a', '#262c66', '#b8902a', { skin: '#8a5ca8', sleeve: '#8a5ca8', sleeveShort: true, noHair: true, noFace: true, head: 'thanos', leg: '#262c66', shin: '#b8902a', scale: 1.04 }),
+    dress(k) {
+      const skin = '#8a5ca8', GO = '#d9a63a', GO2 = '#a87a1e', BL = '#2a3a8a', BL2 = '#1c2670', tp = k.tp;
+      thanosHead(k, skin);
+      muscles(k, skin, { bulk: 1.4, line: '40,14,70', hi: '190,140,225', noShorts: true });
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.1, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.12, 0.64, -0.02).scale.set(1.6, 0.8, 1.15);   // cơ thang
+        put((s < 0 ? k.LR : k.LL).knee, M(G.sph(0.09, 12, 9), skin, { outline: true }), 0, -0.13, -0.02).scale.set(1, 1.6, 1); // bắp chân
+      }
+      // giáp ngực: yếm xanh có viền vàng, hai mảng ngực nổi, mặt thoi vàng giữa ngực
+      put(tp, M(G.cyl(0.222, 0.175, 0.34, 18), BL, { outline: true, ot: 1.04 }), 0, 0.43, 0).scale.z = 0.7;
+      for (const s of [-1, 1]) put(tp, M(G.sph(0.105, 14, 10), BL2, { outline: true, ot: 1.05 }), s * 0.085, 0.47, 0.085).scale.set(1.0, 0.7, 0.55);
+      put(tp, M(G.tor(0.205, 0.016, 24), GO, { outline: true }), 0, 0.6, 0, Math.PI / 2).scale.y = 0.72; // viền cổ vàng
+      put(tp, M(G.tor(0.18, 0.014, 24), GO, { outline: true }), 0, 0.27, 0, Math.PI / 2).scale.y = 0.72; // viền gấu giáp
+      k.box(tp, 0.07, 0.12, 0.03, GO, 0, 0.44, 0.158, 0, 0, Math.PI / 4, true); k.sph(tp, 0.022, '#c8a0ff', 0, 0.44, 0.178, false);
+      for (const s of [-1, 1]) { // dây đeo vàng qua vai
+        k.box(tp, 0.04, 0.3, 0.02, GO, s * 0.13, 0.5, 0.15, 0, 0, -s * 0.25, true);
+        // giáp vai vàng – xanh có gai
+        const sh = (s < 0 ? k.R : k.L).sh;
+        put(sh, M(G.sph(0.2, 14, 10), GO, { outline: true }), 0, 0.07, 0).scale.set(1.2, 0.66, 1.15);
+        put(sh, M(G.sph(0.17, 14, 10), BL, { outline: true }), 0, 0.02, 0).scale.set(1.2, 0.6, 1.1);
+        put(sh, M(G.cone(0.05, 0.2, 6), GO, { outline: true }), s * 0.04, 0.17, 0, 0, 0, -s * 0.5);
+        put(sh, M(G.cone(0.04, 0.15, 6), GO2, { outline: true }), s * -0.05, 0.14, 0.08, 0.5, 0, -s * 0.2);
+      }
+      // thắt lưng vàng + mặt đai + tấm che hông xanh viền vàng
+      k.belt(GO, 0.1, 0.055, 1.22); k.belt(GO2, 0.02, 0.1, 1.24);
+      k.box(k.body, 0.16, 0.12, 0.035, GO, 0, 0.05, 0.155, 0, 0, 0, true); k.sph(k.body, 0.03, '#c8a0ff', 0, 0.05, 0.178, false);
+      k.box(k.body, 0.2, 0.4, 0.025, BL, 0, -0.22, 0.18, -0.05, 0, 0, true); k.box(k.body, 0.2, 0.035, 0.03, GO, 0, -0.41, 0.19, -0.05, 0, 0, false);
+      for (const s of [-1, 1]) { k.box(k.body, 0.12, 0.34, 0.025, BL2, s * 0.17, -0.2, 0.12, -0.05, 0, s * 0.12, true); k.box(k.body, 0.12, 0.03, 0.03, GO, s * 0.18, -0.38, 0.125, -0.05, 0, s * 0.12, false); }
+      // vòng vàng bắp tay + bảo vệ cẳng chân vàng
+      for (const a of [k.L, k.R]) { put(a.sh, M(G.tor(0.095, 0.016, 16), GO), 0, -0.2, 0, Math.PI / 2); }
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.08, 0.07, 0.2, 12), GO, { outline: true }), 0, -0.34, 0); put(lg.knee, M(G.sph(0.08, 10, 8), GO, { outline: true }), 0, -0.04, 0.04).scale.set(1, 0.9, 0.8); }
+      k.wrist(GO, -0.21, 0.14);
+      // Găng tay Vô Cực (tay trái): bao tay vàng, mu bàn tay lục giác, 6 viên đá phát sáng
+      const hand = k.L.hand, stones = [], SC = ['#ffd23a', '#b04aff', '#3a8aff', '#ff2a3a', '#ff8a1a', '#3aff6a']; // Mind, Power, Space, Reality, Soul, Time
+      put(hand, M(G.sph(0.115, 14, 10), GO, { outline: true, ot: 1.05 }), 0, -0.01, 0).scale.set(1.15, 1.05, 1.15);
+      put(hand, M(G.cyl(0.115, 0.1, 0.16, 12), GO, { outline: true }), 0, 0.12, 0);
+      put(hand, M(G.tor(0.112, 0.014, 16), GO2, { outline: true }), 0, 0.2, 0, Math.PI / 2);
+      for (const s of [-1, 1]) put(hand, M(G.cone(0.025, 0.1, 5), GO, { outline: true }), s * 0.1, 0.19, 0, 0, 0, -s * 0.5); // gai cổ tay
+      const pos = [[-0.075, 0.04, 0.11], [-0.025, 0.05, 0.125], [0.025, 0.05, 0.125], [0.075, 0.04, 0.11], [0, 0.11, 0.115], [0.12, -0.02, 0.05]];
+      pos.forEach(([x, y, z], i) => {
+        put(hand, M(G.tor(0.034, 0.008, 6, 12), GO2, { outline: false }), x, y, z, 0.1, 0, 0);
+        const st = put(hand, new THREE.Mesh(G.sph(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: SC[i] })), x, y, z);
+        const halo = put(hand, new THREE.Mesh(G.sph(0.056, 10, 8), new THREE.MeshBasicMaterial({ color: SC[i], transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending })), x, y, z);
+        stones.push({ st, halo });
+      });
+      k.fighter.stones = stones;
+    },
+  },
   // Kẻ Hủy Diệt Giấc Mơ: dáng cao, croptop đen viền hồng khoe eo, váy xoè đỏ hồng ngắn, dây xích vàng ngang eo, giày cao gót
   emiu: {
     spec: () => base('#f6d2bc', '#c81e4a', '#16121a', { skin: '#f6d2bc', sleeve: '#f6d2bc', leg: '#f6d2bc', shin: '#f6d2bc', noHair: true, noFace: true, head: 'emiu', scale: 1.06,
@@ -1590,7 +1672,7 @@ export const COSTUMES = {
       for (const A of [k.R, k.L]) {
         put(A.sh, M(G.cap(0.105, 0.2), MR, { outline: true, ot: 1.06 }), 0, -0.15, 0);
         for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; dia(A.sh, 0.06, GO, Math.sin(a) * 0.106, -0.16, Math.cos(a) * 0.106, a); }
-        put(A.sh, M(G.tor(0.1, 0.022, 8, 20), GO, { outline: true }), 0, -0.28, 0, Math.PI / 2);
+        put(A.sh, M(G.tor(0.1, 0.022, 20), GO, { outline: true }), 0, -0.28, 0, Math.PI / 2);
         put(A.el, M(G.cyl(0.135, 0.1, 0.32, 14), GO, { outline: true, ot: 1.05 }), 0, -0.15, 0);
         for (const y of [-0.04, -0.15, -0.26]) put(A.el, M(G.tor(0.125 + y * 0.1, 0.018, 6, 18), BR, { outline: false }), 0, y, 0, Math.PI / 2);
         put(A.el, M(G.box(0.07, 0.07, 0.03), TE, { outline: false, emissive: TE }), 0, -0.15, 0.125, 0, 0, Math.PI / 4);
