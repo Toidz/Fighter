@@ -144,6 +144,7 @@
     kusanagi:    { name: 'Kiếm Kusanagi',      icon: '⚡', type: 'melee', anim: 'thrust', dmg: 23, range: 3.1, arc: 70,  cd: 0.42, dur: 0.4,  hit: 0.46, knock: 5,  wt: 1.05, color: '#8ab8ff', noLoot: 1, sig: 1, desc: 'Thanh kiếm thẳng tẩm lôi độn: đâm nhanh và xa.' },
     nichirin:    { name: 'Nhật luân đao đen',  icon: '🌊', type: 'melee', anim: 'slash',  dmg: 23, range: 3.0, arc: 125, cd: 0.46, dur: 0.44, hit: 0.46, knock: 5,  wt: 1.0,  color: '#4ab8ff', noLoot: 1, sig: 1, desc: 'Nhật luân đao lưỡi đen, chắn kiếm ô vuông.' },
     thunderblade:{ name: 'Nhật luân đao lôi',  icon: '🌩️', type: 'melee', anim: 'slash',  dmg: 22, range: 3.0, arc: 110, cd: 0.4,  dur: 0.38, hit: 0.45, knock: 5,  wt: 1.06, color: '#ffe84a', noLoot: 1, sig: 1, desc: 'Lưỡi đao vằn tia chớp vàng: chém cực nhanh.' },
+    soundcleaver: { name: 'Song đao Âm trụ', icon: '🥁', type: 'melee', anim: 'dualslash', dmg: 15, range: 2.7, arc: 150, cd: 0.4, dur: 0.38, hit: 0.45, knock: 3, wt: 1.0, color: '#ffd27a', noLoot: 1, sig: 1, dual: 1, desc: 'Hai thanh đao lưỡi rộng có khấc nối với nhau bằng xích – vũ khí của Âm trụ, mỗi tay một thanh.' },
     flameblade:  { name: 'Nhật luân đao viêm', icon: '🔥', type: 'melee', anim: 'sweep',  dmg: 28, range: 3.2, arc: 160, cd: 0.6,  dur: 0.56, hit: 0.5,  knock: 7,  wt: 0.98, color: '#ff5a10', noLoot: 1, sig: 1, desc: 'Lưỡi đao đỏ rực, chắn kiếm hình ngọn lửa: quét rộng.' },
     odmblades:   { name: 'Song kiếm cơ động',  icon: '🗡️', type: 'melee', anim: 'slash',  dmg: 15, range: 2.8, arc: 140, cd: 0.32, dur: 0.32, hit: 0.45, knock: 3,  wt: 1.08, color: '#cfe4ff', noLoot: 1, sig: 1, desc: 'Lưỡi kiếm mảnh của thiết bị cơ động lập thể: chém liên hồi.' },
     ninjakunai:  { name: 'Kunai nhẫn giả',     icon: '🍥', type: 'melee', anim: 'thrust', dmg: 17, range: 2.3, arc: 80,  cd: 0.3,  dur: 0.3,  hit: 0.45, knock: 3,  wt: 1.1,  color: '#e0e0ff', noLoot: 1, sig: 1, desc: 'Kunai cầm tay: đâm cực nhanh, nhẹ người chạy nhanh hơn.' },
@@ -270,8 +271,8 @@
     { id: 'crowcloak', series: 'ninja', name: 'Uchiha Itachi', icon: '🐦', preset: { hair: 'pony', hairColor: '#1d1b22', accent: '#c81e28', eye: '#c8202a', gender: 'm' } },
     { id: 'copyninja', series: 'ninja', name: 'Hatake Kakashi', icon: '📕', preset: { hair: 'spiky', hairColor: '#d8dce8', accent: '#2a3a6a', eye: '#4a4a5a', gender: 'm' } },
     { id: 'waterblade', series: 'slayer', name: 'Kamado Tanjiro', icon: '🌊', preset: { hair: 'wolf', hairColor: '#5a1f22', accent: '#2a8a62', eye: '#a8303a', gender: 'm' } },
-    { id: 'boar', series: 'slayer', name: 'Hashibira Inosuke', icon: '🐗', preset: { hair: 'short', hairColor: '#2a3a5a', accent: '#3a4a7a', eye: '#3adf8a', gender: 'm' } },
     { id: 'thunder', series: 'slayer', name: 'Agatsuma Zenitsu', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
+    { id: 'soundpillar', series: 'slayer', name: 'Uzui Tengen', icon: '🥁', preset: { hair: 'long', hairColor: '#f2f2f6', accent: '#7a2a8a', eye: '#d8304a', gender: 'm' } },
     { id: 'flamepillar', series: 'slayer', name: 'Rengoku Kyojuro', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
     { id: 'toji', series: 'jujutsu', name: 'Fushiguro Toji', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
@@ -283,7 +284,6 @@
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
-    { id: 'demongirl', series: 'slayer', name: 'Kamado Nezuko', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
 // nhóm trang phục trong menu
   const SERIES = {
@@ -327,17 +327,16 @@
     avenger:      { name: 'Lôi kiếm xuyên tâm',    icon: '⚡', kind: 'dash', cd: 13, c: '#9a8aff', len: 13, w: 1.1, dmg: 40, knock: 6, eff: { stun: 900 }, desc: 'Lướt 13 m mang điện, làm choáng kẻ trúng đòn.' },
     crowcloak:    { name: 'Hắc hoả',               icon: '🖤', kind: 'orb',  cd: 14, c: '#4a1060', speed: 26, life: 1.8, size: 1.1, aoe: 3.4, dmg: 28, knock: 6, eff: { bleed: 7000 }, desc: 'Ngọn lửa đen nổ lan, thiêu đốt 7 giây.' },
     copyninja:    { name: 'Lôi thiết trảm',        icon: '🔷', kind: 'dash', cd: 12, c: '#7ae8ff', len: 16, w: 1.0, dmg: 44, knock: 7, eff: { weak: 4000 }, desc: 'Lướt cực xa 16 m, làm đối thủ giảm tấn công.' },
-    waterblade:   { name: 'Thuỷ kiếm xoay vòng',   icon: '🌊', kind: 'cone', cd: 11, c: '#4ab8ff', delay: 300, len: 6.5, arc: 230, dmg: 40, knock: 13, eff: { slow: 2500 }, desc: 'Vòng nước chém quét rộng, làm chậm.' },
-    boar:         { name: 'Nanh thú loạn trảm',    icon: '🐗', kind: 'nova', cd: 12, c: '#b8d8ff', delay: 150, r: 4.4, dmg: 13, knock: 3, hits: 4, every: 150, eff: { bleed: 3000 }, desc: 'Song kiếm chém loạn 4 nhịp quanh người, gây chảy máu.' },
-    thunder:      { name: 'Nhất thiểm lôi quang',  icon: '🌟', kind: 'dash', cd: 14, c: '#ffe84a', charge: 450, len: 19, w: 1.2, dmg: 48, knock: 8, eff: { stun: 600 }, desc: 'Thủ thế rồi chớp 19 m, chém một đường chí mạng.' },
-    flamepillar:  { name: 'Viêm hổ bộc phá',       icon: '🐯', kind: 'dash', cd: 15, c: '#ff5a10', charge: 350, len: 14, w: 2.4, dmg: 44, knock: 15, eff: { bleed: 4000 }, desc: 'Lao tới như hổ lửa, quét rộng và thiêu đốt.' },
+    waterblade:   { name: 'Thủy Xa', icon: '🌊', kind: 'nova', fx: 'waterwheel', pose: ['flip', 0.7], cd: 10, c: '#4ab8ff', delay: 260, r: 5, rad: 5, dmg: 34, knock: 5, up: 800, sbreak: 1, desc: 'Lộn người chém vòng cung, tạo VÒNG XOÁY NƯỚC quanh thân: hất tung nhẹ kẻ địch tầm gần (5 m) và phá vỡ lá chắn, khiên, giáp trong phạm vi.' },
+    thunder:      { name: 'Điện Phích Xung', icon: '⚡', kind: 'dash', trail: 1, cd: 12, c: '#ffe84a', charge: 220, len: 22, w: 1.3, dmg: 58, knock: 6, eff: { stun: 1000, slow: 2000 }, desc: 'Thủ thế rồi lướt thẳng cực nhanh 22 m xuyên qua mục tiêu, để lại VỆT SÉT gây sát thương lớn và làm choáng / giật tê kẻ trúng đòn.' },
+    flamepillar:  { name: 'Bất Tri Hỏa', icon: '🔥', kind: 'dash', cd: 12, c: '#ff5a10', charge: 200, len: 17, w: 2.2, dmg: 44, knock: 5, endR: 3.2, endDmg: 26, endKnock: 8, eff: { bleed: 4000 }, desc: 'Lao thẳng về phía trước như ngọn lửa bùng nổ, chém XUYÊN hàng ngũ kẻ địch (17 m), gây sát thương lửa kèm thiêu đốt 4 giây và nổ ở điểm dừng.' },
+    soundpillar:  { name: 'Nhất Trọng: Tốc Hành Chấn Âm', icon: '🥁', kind: 'dash', recast: 3, gap: 650, cd: 12, c: '#c24aff', len: 8, w: 1.7, dmg: 28, knock: 5, stagger: 1000, eff: { stun: 250 }, desc: 'Lướt chém 8 m bằng song đao nối xích, tạo SÓNG ÂM đẩy lùi nhẹ và làm mất nhịp đòn đánh của kẻ trúng đòn (không đánh thường được 1 giây). Dùng liền 3 lần rồi mới hồi chiêu.' },
     // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
     toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
     // ghost: xuyên tường, vật cản, bay hết bản đồ · hitR: bán kính trúng đòn · at: ms gồng trước khi bắn
     satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 13, hitR: 6.8, shape: 'hollow', pierce: 1, ghost: 1, dmg: 234, knock: 30, pose: ['kame', 1.5],
                     desc: 'Hợp nhất cầu xanh "Thương" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
     kaiju8:       { name: 'Biến thân', icon: '👹', kind: 'buff', cd: 25, c: '#7ae8ff', dur: 15, atk: 0, def: 0, spd: 0 },
-    demongirl:    { name: 'Huyết viêm bùng nổ',    icon: '🩸', kind: 'nova', cd: 15, c: '#ff4a8a', delay: 450, r: 6.5, dmg: 28, knock: 11, heal: 35, eff: { bleed: 5000 }, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 35 máu.' },
   };
   // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
   const SECOND = {
@@ -347,24 +346,23 @@
     orangegi:     { name: 'Quả cầu nguyên khí',    icon: '🌕', kind: 'orb', cd: 22, c: '#9ae8ff', speed: 14, life: 2.6, grav: 6, lob: 6, size: 2.2, aoe: 6.5, dmg: 70, knock: 20, desc: 'Gom năng lượng thành quả cầu khổng lồ, nổ cực rộng 6,5 m.' },
     catgod:       { name: 'Huỷ diệt',              icon: '☠️', kind: 'beam', cd: 18, c: '#d08aff', charge: 500, len: 20, w: 0.8, dmg: 58, knock: 8, eff: { weak: 5000 }, desc: 'Chỉ tay huỷ diệt: tia mảnh 20 m, làm đối thủ yếu đi 5 giây.' },
     prince:       { name: 'Final Flash',           icon: '💛', kind: 'beam', cd: 24, c: '#fff27a', charge: 1300, len: 50, w: 3.4, dmg: 115, knock: 34, ki: 2, desc: 'Dang hai tay gồng 1,3 giây rồi phóng luồng chưởng vàng khổng lồ dài 50 m, rộng gần 7 m – chiêu mạnh nhất của Hoàng tử.' },
-    strawhat:     { name: 'Bazooka cao su',        icon: '💥', kind: 'cone', cd: 13, c: '#ff9a7a', delay: 350, len: 7, arc: 45, dmg: 50, knock: 26, desc: 'Hai tay co giãn đẩy mạnh, hất văng kẻ địch cực xa.' },
+    strawhat:     { name: 'Búa cao su khổng lồ',   icon: '🔨', kind: 'cone', fx: 'giantfist', pose: ['smash', 0.9], cd: 13, c: '#ff9a7a', delay: 520, len: 7, arc: 60, dmg: 50, knock: 10, eff: { stun: 700 }, desc: 'Vươn cánh tay phình to khổng lồ lên trời rồi giáng thẳng xuống trước mặt, đập nát mặt đất và làm choáng.' },
     threeblade:   { name: 'Tam thiên thế giới',    icon: '🌀', kind: 'dash', cd: 15, c: '#7affb0', charge: 300, len: 14, w: 1.6, dmg: 50, knock: 10, eff: { bleed: 3000 }, desc: 'Xoay ba thanh kiếm rồi lướt 14 m, chém chảy máu.' },
     cook:         { name: 'Cước xoáy quỷ lửa',     icon: '🔥', kind: 'nova', cd: 14, c: '#ff7a1a', delay: 200, r: 4.5, dmg: 15, knock: 6, hits: 3, every: 160, eff: { bleed: 3000 }, desc: 'Chân rực lửa xoáy 3 vòng quanh người, gây bỏng.' },
     foxninja:     { name: 'Phong độn: Rasen shuriken', icon: '🌪️', kind: 'orb', cd: 16, c: '#bfe8ff', speed: 24, life: 1.6, size: 1.4, shape: 'disc', aoe: 4.5, dmg: 46, knock: 14, desc: 'Ném phi tiêu gió xoắn ốc, nổ lốc rộng 4,5 m.' },
     avenger:      { name: 'Hoả cầu hào hoả',       icon: '🔥', kind: 'orb', cd: 13, c: '#ff6a1a', speed: 24, life: 1.5, size: 1.6, aoe: 4, dmg: 40, knock: 10, eff: { bleed: 4000 }, desc: 'Phun quả cầu lửa lớn, nổ rộng 4 m và gây bỏng.' },
     crowcloak:    { name: 'Nguyệt độc',            icon: '👁️', kind: 'cone', cd: 18, c: '#c81e28', delay: 400, len: 9, arc: 40, dmg: 20, knock: 2, eff: { stun: 2000 }, mobStun: 1, desc: 'Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2 giây.' },
     copyninja:    { name: 'Thuỷ long đạn',         icon: '🐉', kind: 'beam', cd: 15, c: '#4ab8ff', charge: 600, len: 22, w: 1.8, dmg: 44, knock: 14, eff: { slow: 2500 }, desc: 'Gọi rồng nước phun thẳng 22 m, làm chậm.' },
-    waterblade:   { name: 'Nhật vũ thần lạc',      icon: '☀️', kind: 'dash', cd: 14, c: '#ff8a2a', charge: 300, len: 12, w: 1.6, dmg: 46, knock: 10, eff: { bleed: 3000 }, desc: 'Vũ điệu thần lửa: lướt 12 m chém rực lửa.' },
-    boar:         { name: 'Đột kích heo rừng',     icon: '🐗', kind: 'rush', cd: 12, c: '#b8d8ff', range: 14, time: 330, mult: 3.5, knock: 18, desc: 'Lao thẳng vào mục tiêu trong 14 m: gấp 3,5 lần đòn vũ khí đang cầm.' },
-    thunder:      { name: 'Lôi thất liên',         icon: '⚡', kind: 'strikes', cd: 16, c: '#ffe84a', n: 6, range: 16, r: 2, delay: 500, dmg: 24, knock: 5, eff: { stun: 500 }, desc: 'Chớp sấm liên hoàn đánh 6 điểm quanh kẻ địch trong 16 m.' },
-    flamepillar:  { name: 'Cửu thức: Luyện ngục', icon: '🔆', kind: 'nova', cd: 18, c: '#ff5a10', delay: 600, r: 7.5, dmg: 48, knock: 18, eff: { bleed: 4000 }, desc: 'Bùng nổ lửa luyện ngục bán kính 7,5 m.' },
+    waterblade:   { name: 'Tĩnh Thủy Lưu', icon: '💧', kind: 'stance', pose: ['raise', 1.6], cd: 16, c: '#8ae0ff', dur: 1800, dodges: 2, reduce: 0.6, cdmg: 50, clen: 11, cw: 1.6, cknock: 8, desc: 'Vào tư thế phòng thủ uyển chuyển 1,8 giây: NÉ 2 đòn đầu, sau đó giảm 60% sát thương. Bấm E lần nữa trong lúc đó để PHẢN ĐÒN lướt tới 11 m.' },
+    thunder:      { name: 'Lôi Cầu Giới', icon: '🌩️', kind: 'murad', cd: 14, c: '#ffe84a', rad: 9, n: 7, every: 140, dmg: 24, knock: 2, eff: { stun: 300 }, haste: { spd: 0.35, asp: 1.5, dur: 4 }, desc: 'Vẽ vùng sét bán kính 9 m rồi hoá tia chớp (không thể bị chọn làm mục tiêu): chớp chém qua lại 7 nhát giữa các kẻ địch trong vùng, cuối cùng trở về đúng chỗ cũ. Sau đó +35% tốc chạy, +50% tốc đánh trong 4 giây.' },
+    flamepillar:  { name: 'Viêm Hổ', icon: '🐯', kind: 'cone', fx: 'tiger', pose: ['smash', 0.8], cd: 13, c: '#ff5a10', delay: 350, len: 10, arc: 80, dmg: 58, knock: 7, eff: { bleed: 3000 }, desc: 'Tung nhát chém rực lửa tạo luồng HỎA HỔ quét hình quạt phía trước 10 m, hất lùi nhẹ và gây sát thương lớn ở cự ly trung bình.' },
+    soundpillar:  { name: 'Tứ Trọng: Hưởng Trảm Liên Hoàn', icon: '🎶', kind: 'nova', fx: 'beat', pose: ['smash', 1.2], cd: 14, c: '#ff4aa8', delay: 180, r: 5, rad: 5, dmg: 15, knock: 2, hits: 5, every: 170, beat: 1, desc: 'Quạt chém dồn dập theo nhịp quanh thân (5 m, 5 nhịp). Mỗi nhịp trúng địch cộng 1 NHỊP ÂM (tối đa 5): +12% tốc độ đánh mỗi nhịp trong 6 giây, nhát kết thúc mạnh thêm 20% mỗi nhịp.' },
     // frenzy: lướt tới rồi chém liên hoàn N nhát quanh điểm đến (bán kính frR, cách nhau every ms)
     toji:         { name: 'Cuồng loạn',            icon: '⚔️', kind: 'dash', cd: 12, c: '#b07aff', len: 12, w: 1.4, dmg: 22, knock: 2, frenzy: 5, frR: 3.4, every: 110, pose: ['thrust', 0.3],
                     desc: 'Lao vút 12 m tới kẻ địch rồi chém điên cuồng liên hoàn 5 nhát quanh điểm đến (rộng 3,4 m): mỗi nhát gây sát thương lớn, kẻ trúng bị dồn ép không kịp thoát.' },
     // sure: tất trúng – không đỡ được · full: boss cũng bị khoá đủ thời gian
     satoru:       { name: 'Vô lượng không xứ',     icon: '🌌', kind: 'nova', cd: 30, c: '#bfe8ff', delay: 600, r: 10, dmg: 20, knock: 0, eff: { stun: 7000 }, mobStun: 1, sure: 1, full: 1, pose: ['kame', 1.1],
                     desc: 'Bành trướng lãnh địa: vòm vô tận trùm 10 m quanh Gojo. MỌI đối tượng bên trong (người chơi, quái, cả boss) bị nhồi thông tin vô hạn – ĐỨNG YÊN hoàn toàn 7 giây, không né, không đỡ được.' },
-    demongirl:    { name: 'Cước quỷ',              icon: '🦶', kind: 'rush', cd: 12, c: '#ff4a8a', range: 14, time: 320, mult: 4, knock: 20, desc: 'Lao tới tung cú đá quỷ: gấp 4 lần đòn vũ khí đang cầm.' },
   };
   // bán kính chiêu lưu ở K.rad (K.r của chiêu phím 3 là chiêu thứ hai – phím 4)
   const radOf = (K) => { if (K && typeof K.r === 'number') K.rad = K.r; };
@@ -389,7 +387,7 @@
                    { len: 24, dmg: 80, eff: { weak: 6000 }, ki: 1, desc: 'Chỉ tay huỷ diệt: tia mảnh 24 m, làm đối thủ yếu đi 6 giây.' }],
     // ---- Hải tặc
     strawhat:     [{ hits: 9, every: 85, dmg: 20, len: 10, desc: 'Gatling: cánh tay co giãn đấm 9 phát liên tiếp, tầm 10 m.' },
-                   { dmg: 88, knock: 36, len: 8.5, arc: 55, desc: 'Bazooka: hai tay co giãn đẩy mạnh tầm 8,5 m, hất văng kẻ địch cực xa.' }],
+                   { dmg: 88, knock: 14, len: 8.5, arc: 65, desc: 'Búa cao su khổng lồ: cánh tay phình to giáng thẳng từ trên xuống tầm 8,5 m, đập nát mặt đất và làm choáng 0,7 giây.' }],
     // Kiếm sĩ tam đao: lướt chém trúng mọi kẻ trên đường lướt · dịch chuyển tới chém 5 nhát
     threeblade:   [{ name: 'Sư tử ca ca', icon: '🦁', kind: 'dash', charge: 250, len: 17, w: 1.9, dmg: 92, knock: 12, eff: { bleed: 3000 }, cd: 10,
                      desc: 'Tra kiếm thủ thế rồi lướt 17 m: MỌI kẻ địch trên đường lướt nhận sát thương cực lớn và chảy máu.' },
@@ -402,13 +400,17 @@
     crowcloak:    [{ dmg: 34, eff: { bleed: 9000 }, desc: 'Ngọn lửa đen nổ lan, thiêu đốt 9 giây.' }, { eff: { stun: 2500 }, desc: 'Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây.' }],
     copyninja:    [{ dmg: 54, eff: { weak: 4000, stun: 500 }, desc: 'Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công.' }, { dmg: 54, w: 2.2 }],
     // ---- Diệt quỷ
-    waterblade:   [{ dmg: 48 }, { dmg: 56 }],
-    boar:         [{ hits: 5, desc: 'Song kiếm chém loạn 5 nhịp quanh người, gây chảy máu.' }, { mult: 4.5, desc: 'Lao thẳng vào mục tiêu trong 14 m: gấp 4,5 lần đòn vũ khí đang cầm.' }],
-    thunder:      [{ len: 24, dmg: 60, desc: 'Thủ thế rồi chớp 24 m, chém một đường chí mạng.' }, { n: 7, desc: 'Chớp sấm liên hoàn đánh 7 điểm quanh kẻ địch trong 16 m.' }],
-    flamepillar:  [{ dmg: 54, w: 2.8 }, { rad: 9, dmg: 60, desc: 'Bùng nổ lửa luyện ngục bán kính 9 m.' }],
-    demongirl:    [{ dmg: 36, heal: 45, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 45 máu.' }, { mult: 5, desc: 'Lao tới tung cú đá quỷ: gấp 5 lần đòn vũ khí đang cầm.' }],
   };
   for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
+  // ---- Diệt quỷ (phím C)
+  SPECIALS.waterblade.kc = { name: 'Hinokami Kagura: Vũ Điệu', icon: '🔥', kind: 'spiral', cd: 26, c: '#ff7a1a', charge: 300, time: 560, len: 13, hits: 7, every: 80, rad: 2.6, dmg: 24, crit: 1.7, knock: 2, eff: { bleed: 3000 },
+    desc: 'Nhật Chi Hô Hấp: lao theo đường XOẮN ỐC thiêu đốt, chém liên hoàn 7 nhát quanh đường đi (2,6 m). Mục tiêu đơn hoặc cụm nhỏ (≤2 kẻ) chịu SÁT THƯƠNG BẠO KÍCH x1,7, kèm bỏng 3 giây.' };
+  SPECIALS.thunder.kc = { name: 'Thần Tốc: Phích Lịch Nhất Thiểm', icon: '⚡', kind: 'godspeed', cd: 26, c: '#ffe84a', ui: '#ffe84a', charge: 1200, len: 28, time: 150, w: 1.7, dmg: 150, knock: 12, bossMul: 1.3, eff: { stun: 1200 },
+    desc: 'Hạ thấp người tụ sét vào chân 1,2 giây (bất khả xâm phạm), rồi phóng một đường chém thần tốc 28 m xuyên qua mọi kẻ địch: sát thương cực lớn, choáng 1,2 giây. Boss chịu thêm 30%.' };
+  SPECIALS.flamepillar.kc = { name: 'Cửu Thức: Luyện Ngục', icon: '🔆', kind: 'inferno', cd: 32, c: '#ff5a10', charge: 1000, leap: 6, r: 8, dmg: 90, knock: 14, eff: { bleed: 4000 }, zoneDur: 3500, zoneEvery: 500, zoneDmg: 6,
+    desc: 'Tụ lực ngọn lửa khổng lồ 1 giây rồi lao bổ chém diện rộng (8 m): sát thương nổ cực mạnh và để lại VÙNG NHIỆT cháy 3,5 giây trên mặt đất.' };
+  SPECIALS.soundpillar.kc = { name: 'Ngũ Trọng: Minh Âm Bạo Kích', icon: '💥', kind: 'sonicblast', cd: 28, c: '#d84aff', range: 16, fly: 500, hold: 900, pulses: 3, pulseDmg: 10, r: 5.5, dmg: 75, knock: 14, eff: { stun: 1600 },
+    desc: 'Quăng song đao quay cuồng tới mục tiêu (16 m) tạo LỐC ÂM THANH quét diện rộng 5,5 m, rồi KÍCH NỔ chấn động ở trung tâm: sát thương lớn và choáng / mất cân bằng 1,6 giây.' };
   // ---- Mikasa (phím C): quấn khăn đỏ, đốt hết khí gas, hoá vệt sáng bạc – đỏ xé toạc không gian
   SPECIALS.redscarf.kc = { name: 'Xé gió Ackerman', icon: '☄️', kind: 'streak', cd: 26, c: '#ff3a4a', ui: '#e8eef8', charge: 450, len: 28, w: 2.6, time: 280, dmg: 95, knock: 10, eff: { bleed: 4000 }, mobStun: 0,
     desc: 'Mikasa quấn chặt chiếc khăn choàng đỏ, kích hoạt toàn bộ lượng khí gas còn lại rồi hoá thành một vệt sáng bạc – đỏ xé toạc không gian: lao thẳng 28 m, bất tử trong lúc lao, chém xuyên mọi kẻ địch trên đường và gây chảy máu.' };
@@ -429,11 +431,11 @@
     desc: 'Áp tay xuống đất kết ấn nhẫn thuật triệu hồi: một con GẤU XÁM khổng lồ hiện ra trong làn khói, giáng xuống làm văng kẻ địch xung quanh (3,2 m) rồi lao vào cắn xé kẻ địch gần nhất trong 12 giây. Mỗi cú vả móng làm chảy máu. Triệu hồi lại thì con cũ biến mất.' };
   // icon chiêu thức theo nguyên tác: [phím 3, phím 4]
   const SKILL_ICON = {
-    scout: ['🪝', '🗿'], redscarf: ['🪝', '⚡'],
-    orangegi: ['🐢', '🔴'], catgod: ['🪐', '☠️'], prince: ['💪', '🌟'], 
-    strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], cook: ['🦵', '🔥'],
-    foxninja: ['🌀', '💠'], avenger: ['⚡', '🐉'], crowcloak: ['🌑', '🌕'], copyninja: ['🤚', '🐻'],
-    waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '🌌'], kaiju8: ['👹', '💥'],
+    scout: ['🪝', '🗿'], redscarf: ['🪝', '🧨'],
+    orangegi: ['🔵', '🔴'], catgod: ['🪐', '☠️'], prince: ['💪', '🌟'], 
+    strawhat: ['👊', '🔨'], threeblade: ['🦁', '👹'], cook: ['🦵', '🔥'],
+    foxninja: ['🌀', '🌪️'], avenger: ['⚡', '🤜'], crowcloak: ['🌑', '🌕'], copyninja: ['⚡', '🐻'],
+    waterblade: ['🌊', '💧'], thunder: ['⚡', '🌩️'], flamepillar: ['🔥', '🐯'], soundpillar: ['🥁', '🎶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '♾️'], kaiju8: ['👹', '💥'],
   };
   // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
   SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'buff', cd: 15, c: '#ff2a2a', dur: 10, atk: 0.2, def: 0, spd: 0.2, hpCost: 0.1, aura: '#ff2a2a', label: '🔴 Kaioken',
@@ -449,8 +451,8 @@
   // ---- Sasuke: phím 3 Chidori – tia sét ríu rít trên tay, lướt đâm xuyên · phím 4 Kirin – rồng sét từ mây giông giáng xuống
   SPECIALS.avenger = { name: 'Chidori', icon: '⚡', kind: 'dash', cd: 12, c: '#8ad8ff', charge: 650, len: 15, w: 1.2, dmg: 60, knock: 9, eff: { stun: 1200 }, chidori: 1, pose: ['chidori', 1.05],
     desc: 'Dồn chakra lôi vào tay phải – tiếng ngàn chim ríu rít – rồi lướt 15 m đâm xuyên mọi kẻ trên đường: sát thương lớn, choáng 1,2 giây.',
-    r: { name: 'Kirin', icon: '🐉', kind: 'strikes', cd: 22, c: '#bfe8ff', n: 1, range: 26, r: 6.5, rad: 6.5, delay: 1500, dmg: 115, knock: 14, eff: { stun: 1500 }, kirin: 1, pose: ['raise', 1.6],
-      desc: 'Giơ tay gọi mây giông, khoá kẻ địch gần nhất trong 26 m: sau 1,5 giây rồng sét Kirin giáng thẳng xuống, nổ rộng 6,5 m, sát thương cực lớn và choáng 1,5 giây.' } };
+    r: { name: 'Susanoo: Phong ấn lôi thủ', icon: '🤜', kind: 'strikes', cd: 20, c: '#a64aff', n: 1, range: 20, r: 4.5, rad: 4.5, delay: 900, dmg: 80, knock: 4, sure: 1, sbreak: 1, eff: { root: 2200, silence: 2200, stun: 400 }, mobStun: 1, susa: 1, pose: ['raise', 1.1],
+      desc: 'Triệu hồi cánh tay Susanoo khổng lồ phủ điện tím giáng xuống quanh kẻ địch gần nhất trong 20 m: tạo ẤN PHONG ẤN 4,5 m – kẻ trong ấn bị đứng im và câm lặng 2,2 giây; xung điện XUYÊN PHÒNG NGỰ (không đỡ được, phá khiên và giáp).' } };
   // ---- Kafka (Quái vật số 8): phím 3 biến thân thành quái vật – sóng chấn bùng nổ · phím 4 giải phóng sức mạnh +100% tấn công 5 giây
   // morph: dựng mô hình khác thay thân người · burst: nổ quanh người lúc dùng · stack: buff riêng, cộng dồn với biến thân
   SPECIALS.kaiju8 = { name: 'Biến thân: Quái vật số 8', icon: '👹', kind: 'buff', cd: 26, c: '#7ae8ff', dur: 15, atk: 0.6, def: 0.4, spd: 0.2, scale: 1.24, healPct: 0.15, morph: 'kaiju8form', burst: { r: 6, dmg: 45, knock: 24 }, label: '👹 Quái vật số 8', pose: ['scream', 1.0],
@@ -532,8 +534,8 @@
     desc: 'Đấm mạnh xuống đất làm nứt toác mặt đất bán kính 5,5 m: gây sát thương và LÀM CHẬM kẻ địch 3 giây.' };
   SPECIALS.leesin.kc = { name: 'Kim cang', icon: '🛡️', kind: 'lsshield', cd: 18, c: '#ffd86a', ui: '#ffd86a', pct: 0.1, dur: 4,
     desc: 'Vận nội công tạo LỚP GIÁP bằng 10% máu tối đa trong 4 giây, chặn sát thương nhận vào.' };
-  SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 1, every: 85, dmg: 14, fdmg: 120, fknock: 6, air: 900, launch: 8.5,
-    desc: 'Vô ảnh cước: lao tới kẻ địch gần nhất phía trước (6 m) tung MỘT cú đá cực mạnh, hất mục tiêu bay lên khoảng 1,5 m và hất tung gần 1 giây.' };
+  SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 1, every: 85, dmg: 14, fdmg: 120, fknock: 6, fly: 3, air: 900, launch: 8.5,
+    desc: 'Vô ảnh cước: lao tới kẻ địch gần nhất phía trước (6 m) tung MỘT cú đá cực mạnh, hất mục tiêu bay lên khoảng 1,5 m, văng ra xa 3 m và hất tung gần 1 giây.' };
   // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
   SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 10, gap: 280, at: 80, pose: ['shoot', 0.3],
     desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 10 phát rồi hồi chiêu.' };
@@ -584,7 +586,7 @@
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
-    waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
+    waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
     toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', leesin: 'monkwrap',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
@@ -599,12 +601,22 @@
   //  dodge: tỉ lệ né hoàn toàn · dr: giảm % mọi sát thương nhận · spDr: giảm % sát thương từ chiêu đặc biệt
   //  knockMul: hệ số hất văng · pierce: đòn xuyên khiên · hakaiCh+hakai: tỉ lệ trừ thêm % máu hiện tại · mark: đánh dấu (ms, +15% sát thương nhận)
   //  spd: +% tốc chạy · dashCd: hệ số hồi lướt
+  // Sasuke C: Hỏa độn – thổi lửa liên tục 4 giây theo hướng nhìn
+  SPECIALS.avenger.kc = { name: 'Hỏa độn: Hào hỏa diệt thất', icon: '🔥', kind: 'breath', cd: 22, c: '#ff6a1a', dur: 4000, every: 250, len: 9, arc: 50, dmg: 7, knock: 1, eff: { bleed: 2000 },
+    desc: 'Kết ấn rồi thổi luồng lửa dài 9 m liên tục 4 giây theo hướng nhìn (xoay người để quét lửa): mỗi 0,25 giây gây sát thương và thiêu đốt kẻ trong luồng lửa.' };
+  // ---- Zoro: C Quỷ Trảm · Z Cửu Kiếm Phái Asura
+  SPECIALS.threeblade.kc = { name: 'Quỷ Trảm (Oni Giri)', icon: '👹', kind: 'onigiri', cd: 18, c: '#3affa0', charge: 350, len: 13, time: 190, w: 1.8, dmg: 95, knock: 8, bossMul: 1, eff: { bleed: 3000 },
+    desc: 'Bắt chéo ba thanh kiếm thành hình chữ thập quanh thân rồi lao thẳng 13 m: một cú lướt qua chém đồng loạt từ ba hướng mọi kẻ trên đường, sát thương lớn và chảy máu 3 giây.' };
+  SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 40, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
+    desc: 'Bùng nổ sức mạnh: hào quang quỷ bao phủ, ảo ảnh ba đầu sáu tay cầm chín thanh kiếm trong 10 giây. Mỗi đòn đánh thường chém 3 lần liên tiếp, tầm chém rộng hơn; +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.' };
+  // icon chiêu C / Z cho đúng nguyên tác (đặt sau khi mọi chiêu đã được khai báo)
+  const fixIcon = (k, key, ic) => { const K = SPECIALS[k] && SPECIALS[k][key]; if (K) K.icon = ic; };
+  fixIcon('waterblade', 'kc', '☀️'); fixIcon('thunder', 'kc', '🌟'); fixIcon('copyninja', 'kc', '🌩️'); fixIcon('scout', 'z', '🗣️'); fixIcon('orangegi', 'z', '✨');
   const PASSIVE = {
     waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
     thunder:      { stunCh: 0.2, stun: 500, txt: '20% mỗi đòn chém gây choáng 0,5 giây' },
+    soundpillar:  { stunCh: 0.12, stun: 400, txt: 'Nhịp âm: 12% mỗi đòn chém làm choáng 0,4 giây' },
     flamepillar:  { burn: 3000, txt: 'Mọi nhát chém đều gây bỏng 3 giây' },
-    boar:         { bleed: 3000, txt: 'Song đao răng cưa gây chảy máu 3 giây' },
-    demongirl:    { regen: 0.01, txt: 'Sức hồi phục của quỷ: hồi 1% máu mỗi giây' },
     threeblade:   { low: 0.5, lowAtk: 0.2, txt: 'Enma hút khí: máu dưới 50% thì +20% sát thương' },
     cook:         { spd: 0.1, burn: 2500, txt: '+10% tốc chạy, cước rực lửa gây bỏng 2,5 giây' },
     foxninja:     { regen: 0.02, regenLow: 0.3, txt: 'Cửu Vĩ: máu dưới 30% thì hồi 2% máu mỗi giây' },
@@ -626,7 +638,7 @@
     toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
   };
   const SAIYAN = {
-    outfits: { orangegi: 1, prince: 1, strawhat: 1 }, // phím T: Goku, Vegeta (Saiyan) và Luffy (Gear)
+    outfits: { orangegi: 1, prince: 1, strawhat: 1, foxninja: 1 }, // phím T: Goku, Vegeta (Saiyan) và Luffy (Gear)
     charge: 1000,  // ms gồng hét trước khi biến hình
     cd: 2.5,       // giây giữa 2 lần biến hình
     per: 0.1,      // +10% mỗi dạng
@@ -640,6 +652,13 @@
       { name: 'Bản năng vô cực',  short: 'UI',    hair: '#e4eaf4', aura: '#cfe4ff', spark: '#ffffff', eye: '#d8e4ff', style: 'base', verb: 'BẢN NĂNG VÔ CỰC' },
     ],
     byOutfit: {
+      // Naruto (phím C): Hiền nhân thuật (áo choàng đỏ, viền mắt cam) → Cửu Vĩ Kurama (thân sáng vàng, vân đen) → Baryon (đỏ cam, khói tím)
+      foxninja: [
+        { name: 'Thường' },
+        { name: 'Hiền nhân thuật', short: 'Tiên', aura: '#ff9a2a', eye: '#ffb020', style: 'base', verb: 'TIÊN NHÂN THUẬT' },
+        { name: 'Cửu Vĩ – Kurama', short: 'Cửu Vĩ', hair: '#ffd23a', aura: '#ffc42a', spark: '#fff0a0', eye: '#ff7a10', style: 'base', verb: 'CỬU VĨ HÓA' },
+        { name: 'Chế độ Baryon', short: 'Baryon', hair: '#ffb02a', aura: '#ff5a2a', spark: '#d8a0ff', eye: '#c8a0ff', style: 'base', scale: 1.05, verb: 'CHẾ ĐỘ BARYON' },
+      ],
       // Vegeta: luôn giữ chỏm tóc lửa chữ M, chỉ đổi màu; SSJ2 dựng cao hơn
       prince: [
         { name: 'Thường' },

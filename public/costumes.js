@@ -1185,17 +1185,34 @@ export const COSTUMES = {
     },
   },
   // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
+  // Akaza (theo bản thiết kế): thân cơ bắp da xám nhạt phủ sọc xanh chàm, áo gilê ngắn đỏ hồng (sau lưng hoa văn chữ 凵 đen),
+  // đai thừng xanh có tua, quần thụng trắng ngang bắp chân, chân trần đeo vòng hạt đỏ, đầu ngón tay xanh chàm
   akaza: {
-    spec: () => base('#dbd7e4', '#ece8e4', '#dbd7e4', { skin: '#dbd7e4', sleeve: '#dbd7e4', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),
+    spec: () => base('#dbd7e4', '#f0eee8', '#dbd7e4', { skin: '#dbd7e4', sleeve: '#dbd7e4', sleeveShort: true, leg: '#f0eee8', shin: '#dbd7e4', scale: 1.04 }),
     dress(k) {
-      const INK = '#2a3a8a', VEST = '#9a2a72', tp = k.tp;
-      for (const s of [-1, 1]) { k.box(tp, 0.1, 0.5, 0.025, VEST, s * 0.14, 0.36, 0.128, 0, 0, s * 0.05, true); k.box(tp, 0.018, 0.5, 0.028, '#d86aaa', s * 0.092, 0.36, 0.131, 0, 0, s * 0.05); }
-      k.box(tp, 0.42, 0.52, 0.025, VEST, 0, 0.36, -0.138, 0, 0, 0, true);
-      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) k.box(tp, 0.075, 0.017, 0.008, INK, s * 0.045, 0.44 - i * 0.1, 0.137, 0, 0, s * (0.5 - i * 0.25)); // hoa văn ngực
-      k.box(tp, 0.017, 0.36, 0.008, INK, 0, 0.3, 0.137);
-      for (const a of [k.L, k.R]) { for (const y of [-0.1, -0.2]) put(a.sh, M(G.tor(0.06, 0.012, 16), INK), 0, y, 0, Math.PI / 2); for (const y of [-0.07, -0.15, -0.23]) put(a.el, M(G.tor(0.052, 0.011, 16), INK), 0, y, 0, Math.PI / 2); }
-      k.belt('#b8905a', 0.055, 0.05, 1.13); k.box(k.body, 0.04, 0.3, 0.02, '#b8905a', 0.07, -0.12, 0.17, -0.06, 0, -0.08, true);
-      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.095, 0.08, 0.3, 12), '#ece8e4', { outline: true }), 0, -0.16, 0); put(lg.knee, M(G.tor(0.075, 0.014, 14), '#8a2a3a'), 0, -0.34, 0, Math.PI / 2); }
+      const SK = '#dbd7e4', INK = '#26357a', VEST = '#a83a5a', VEST2 = '#7a2440', ROPE = '#4a7ab0', tp = k.tp;
+      muscles(k, SK, { bulk: 1.12, line: '90,90,120', hi: '250,250,255', noShorts: true });
+      // sọc xanh chàm trên thân: hàng ngang ở ngực/bụng, sọc dọc giữa
+      for (const [y, w] of [[0.5, 0.15], [0.4, 0.17], [0.3, 0.2], [0.2, 0.22], [0.1, 0.2]]) for (const s2 of [-1, 1]) k.box(tp, w / 2, 0.018, 0.01, INK, s2 * w / 4 + s2 * 0.015, y, 0.15 + (y > 0.35 ? 0.01 : 0));
+      k.box(tp, 0.022, 0.55, 0.01, INK, 0, 0.32, 0.152);
+      for (const y of [0.45, 0.3, 0.15]) k.box(tp, 0.36, 0.018, 0.01, INK, 0, y, -0.152);
+      for (const a of [k.L, k.R]) { for (const y of [-0.08, -0.17, -0.26]) put(a.sh, M(G.tor(0.088, 0.012, 16), INK), 0, y, 0, Math.PI / 2); for (const y of [-0.05, -0.13, -0.21]) put(a.el, M(G.tor(0.075, 0.011, 16), INK), 0, y, 0, Math.PI / 2);
+        put(a.hand, M(G.sph(0.078, 12, 9), INK, { outline: true }), 0, -0.03, 0.01).scale.set(1, 0.8, 1); } // đầu ngón tay xanh chàm
+      // áo gilê ngắn mở ngực
+      for (const s2 of [-1, 1]) { k.box(tp, 0.1, 0.34, 0.03, VEST, s2 * 0.15, 0.44, 0.13, 0, 0, s2 * 0.06, true); k.box(tp, 0.012, 0.34, 0.034, VEST2, s2 * 0.1, 0.44, 0.132, 0, 0, s2 * 0.06); k.sph(tp, 0.085, VEST, s2 * 0.2, 0.57, 0).scale.set(1.1, 0.55, 1.15); }
+      k.box(tp, 0.44, 0.36, 0.03, VEST, 0, 0.44, -0.15, 0, 0, 0, true);
+      k.box(tp, 0.03, 0.2, 0.01, BLACK, -0.09, 0.44, -0.168); k.box(tp, 0.03, 0.2, 0.01, BLACK, 0.09, 0.44, -0.168); k.box(tp, 0.21, 0.03, 0.01, BLACK, 0, 0.35, -0.168); // hoa văn sau lưng
+      k.box(tp, 0.03, 0.12, 0.01, BLACK, -0.035, 0.46, -0.168); k.box(tp, 0.03, 0.12, 0.01, BLACK, 0.035, 0.46, -0.168);
+      // đai thừng xanh, nút thắt và tua
+      k.belt(ROPE, 0.05, 0.05, 1.16); k.belt('#6a9ad0', 0.02, 0.075, 1.18);
+      k.sph(k.body, 0.035, ROPE, 0.0, 0.04, k.br * 0.88 + 0.03);
+      for (const s2 of [-1, 1]) { k.box(k.body, 0.016, 0.16, 0.016, ROPE, s2 * 0.035, -0.06, k.br * 0.88 + 0.04, 0, 0, s2 * 0.1); k.cone(k.body, 0.025, 0.07, ROPE, s2 * 0.043, -0.17, k.br * 0.88 + 0.04, Math.PI, 0, 0, 6); }
+      // quần thụng trắng phồng tới bắp chân; cổ chân đeo vòng hạt đỏ
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.sph(0.125, 14, 10), '#f0eee8', { outline: true }), 0, -0.24, 0.015).scale.set(1.12, 1.7, 1.0);
+        put(lg.knee, M(G.sph(0.12, 14, 10), '#f0eee8', { outline: true }), 0, -0.06, 0).scale.set(1.15, 1.3, 1.15);
+        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; put(lg.knee, M(G.sph(0.022, 8, 6), '#c8304a'), Math.sin(a) * 0.07, -0.36, Math.cos(a) * 0.07); }
+      }
     },
   },
   // Anh Bảy: áo đấu đỏ sọc ngang đỏ sẫm số 7, quần đỏ sẫm, tất đỏ, giày vàng, băng đội trưởng
@@ -1740,7 +1757,7 @@ export const COSTUMES = {
 
   /* ---------- Kiếm sĩ diệt quỷ ---------- */
   waterblade: {
-    spec: () => base('#23232c', '#23232c', '#c9a06a', { shin: '#e8e4d8' }),
+    spec: () => base('#3a2626', '#4c2b27', '#5a3a2a', { shin: '#ece8dc' }),
     dress(k) {
       k.haori('#2a8a62');
       const check = (par, x0, y0, z, nx, ny) => { for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if ((i + j) % 2 === 0) k.box(par, 0.07, 0.08, 0.012, BLACK, x0 + i * 0.07, y0 - j * 0.08, z); };
@@ -1748,35 +1765,60 @@ export const COSTUMES = {
       for (const s of [-1, 1]) check(k.tp, s * 0.095, 0.54, 0.15, 2, 7);
       k.belt(WHITE, 0.08, 0.05, 1.2);
       for (const s of [-1, 1]) { k.box(k.hh, 0.055, 0.11, 0.012, WHITE, s * 0.3, -0.13, 0.02, 0, s * 1.2, 0, true); k.sph(k.hh, 0.019, '#d8302a', s * 0.31, -0.115, 0.022, false); }
+      // hanafuda: hoa tai hình chữ nhật trắng, đĩa mặt trời đỏ
+      for (const s of [-1, 1]) { k.box(k.hh, 0.03, 0.1, 0.012, '#f2eee6', s * 0.305, -0.1, 0.04); k.cyl(k.hh, 0.022, 0.022, 0.016, '#d8302a', s * 0.305, -0.065, 0.048, Math.PI / 2); }
+      // hòm gỗ sau lưng: viền sắt đen, quai vải be
+      const WOOD = '#8a5a34';
+      k.box(k.tp, 0.34, 0.46, 0.2, WOOD, 0, 0.26, -0.29);
+      for (const y of [0.07, 0.45]) k.box(k.tp, 0.352, 0.03, 0.212, '#2a2220', 0, y, -0.29);
+      k.box(k.tp, 0.03, 0.46, 0.212, '#2a2220', -0.17, 0.26, -0.29); k.box(k.tp, 0.03, 0.46, 0.212, '#2a2220', 0.17, 0.26, -0.29);
+      k.box(k.tp, 0.1, 0.14, 0.012, '#6a4020', 0, 0.28, -0.396); k.box(k.tp, 0.03, 0.05, 0.02, '#2a2220', 0.08, 0.28, -0.4);
+      for (const s of [-1, 1]) k.box(k.tp, 0.04, 0.5, 0.012, '#c8b890', s * 0.12, 0.3, 0.158);
       k.katana(BLACK, '#2a2a34');
     },
   },
-  boar: {
-    spec: (p) => base(p.skin, '#3a4a7a', '#7a5a3a', { sleeve: p.skin, shin: '#8a6a48', noHair: true, noFace: true }),
+  // Tengen Uzui (theo bản thiết kế): thân cơ bắp, áo đồng phục cộc tay xanh đen cổ chữ V, vòng tay vàng, bao cổ tay tím,
+  // thắt lưng trắng, tạp dề lụa xanh – vàng, quần thụng đen, xà cạp trắng, tất tím; băng trán bạc gắn đá hồng và xích; hai vỏ đao đỏ bắt chéo sau lưng
+  soundpillar: {
+    spec: (p) => base('#1c2a26', '#1a1e22', '#3a2a5a', { sleeve: p.skin, sleeveShort: true, shin: '#ece8dc', scale: 1.1 }),
     dress(k, p) {
-      const FUR = '#a9a093', FUR2 = '#756b60', PINK = '#e8a6ac';
-      k.sph(k.hh, 0.315, FUR, 0, 0.02, 0).scale.set(1.06, 1.02, 1);
-      const tuft = (x, y, z, len, r, col) => { const v = new THREE.Vector3(x, y, z).normalize(), m = k.cone(k.hh, r, len, col, v.x * 0.33, v.y * 0.32 + 0.02, v.z * 0.31, 0, 0, 0, 5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().add(new THREE.Vector3(0, -0.5, 0)).normalize()); };
-      for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; tuft(Math.sin(a), -0.5, Math.cos(a) * 0.9, 0.22, 0.07, i % 2 ? FUR : FUR2); } // bờm cổ
-      for (let i = 0; i < 11; i++) { const a = -0.2 - (i / 10) * 2.74; tuft(Math.cos(a), Math.sin(a) * 0.85, 0.55, 0.16, 0.055, i % 2 ? FUR2 : FUR); } // viền lông quanh má
-      for (const x of [-0.12, 0, 0.12]) tuft(x * 2, 1, 0.35, 0.14, 0.05, FUR2);
-      k.cyl(k.hh, 0.12, 0.15, 0.17, '#d99aa0', 0, -0.075, 0.3, Math.PI / 2).scale.x = 0.9; k.cyl(k.hh, 0.118, 0.118, 0.025, PINK, 0, -0.075, 0.388, Math.PI / 2).scale.x = 0.9;
-      for (const s of [-1, 1]) {
-        k.sph(k.hh, 0.027, '#7a2a3a', s * 0.042, -0.075, 0.402, false).scale.set(0.8, 1.3, 0.5);
-        k.cone(k.hh, 0.032, 0.17, '#f6f0e0', s * 0.165, -0.12, 0.3, 0.35, 0, -s * 0.5, 7);
-        k.sph(k.hh, 0.08, '#2a2420', s * 0.135, 0.09, 0.262, false).scale.z = 0.5; k.sph(k.hh, 0.068, '#6ab8ea', s * 0.135, 0.09, 0.285, false).scale.z = 0.55;
-        k.sph(k.hh, 0.025, '#12344a', s * 0.13, 0.088, 0.32, false).scale.z = 0.4; k.sph(k.hh, 0.012, WHITE, s * 0.13 - 0.018, 0.11, 0.328, false);
-        k.cone(k.hh, 0.115, 0.27, FUR2, s * 0.23, 0.32, -0.02, 0, 0, -s * 0.55, 5); k.cone(k.hh, 0.062, 0.17, PINK, s * 0.222, 0.31, 0.055, 0, 0, -s * 0.55, 5).scale.z = 0.4;
-      }
-      for (const s of [-1, 1]) k.sph(k.tp, 0.095, p.skin, s * 0.08, 0.45, 0.06).scale.set(1, 0.65, 0.75);
-      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.cone(k.body, 0.065, 0.2, '#9a8a7a', Math.sin(a) * (k.br + 0.03), -0.08, Math.cos(a) * (k.br + 0.0) * 0.8, Math.PI + Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25, 5); }
-      k.wrist('#9a8a7a', -0.23, 0.08); k.katana('#8a8a92', '#b8c0cc', 0.2, 0.02, 1.05); k.katana('#8a8a92', '#b8c0cc', -0.2, 0.02, 1.05, 0.02, 0.1);
+      const skin = p.skin, UNI = '#1c2a26', GO = '#e0b030', GO2 = '#a87a1e', PU = '#4a3a7a', SIL = '#d8dce6', GEM = '#e8b8e8', tp = k.tp, hh = k.hh;
+      // tay cơ bắp cuồn cuộn
+      const mm = (par, r, x, y, z, sx, sy, sz) => { const q = put(par, M(G.sph(r * 1.22, 16, 12), skin, { outline: true, ot: 1.07 }), x, y, z); q.scale.set(sx, sy, sz); return q; };
+      for (const a of [k.L, k.R]) { mm(a.sh, 0.103, 0, -0.012, 0, 1.02, 1.04, 1.0); mm(a.sh, 0.077, 0, -0.165, 0.008, 1.0, 1.42, 1.02); mm(a.el, 0.068, 0, -0.09, 0, 1.0, 1.5, 1.0); }
+      for (const s of [-1, 1]) k.sph(tp, 0.075, UNI, s * 0.19, 0.56, 0).scale.set(1.3, 0.8, 1.1); // vai áo rộng
+      // cổ chữ V để lộ ngực
+      k.box(tp, 0.085, 0.17, 0.02, skin, 0, 0.51, 0.15, 0, 0, 0); for (const s of [-1, 1]) k.box(tp, 0.05, 0.22, 0.024, UNI, s * 0.058, 0.5, 0.156, 0, 0, s * 0.22);
+      k.box(tp, 0.03, 0.2, 0.02, UNI, 0, 0.3, 0.152); for (let i = 0; i < 3; i++) k.sph(tp, 0.014, GO, 0.0, 0.36 - i * 0.1, 0.165, false);
+      k.box(tp, 0.08, 0.015, 0.01, WHITE, 0.11, 0.48, 0.16); // bảng tên
+      k.cyl(tp, 0.09, 0.1, 0.07, UNI, 0, 0.66, 0); k.tor(tp, 0.095, 0.012, WHITE, 0, 0.69, 0, Math.PI / 2, 0, 0); // cổ áo đứng viền trắng
+      // vòng tay vàng ở bắp tay, bao cổ tay tím có khoen vàng
+      for (const a of [k.L, k.R]) { put(a.sh, M(G.cyl(0.108, 0.108, 0.09, 16), GO, { outline: true }), 0, -0.2, 0); put(a.sh, M(G.tor(0.11, 0.01, 16), GO2), 0, -0.165, 0, Math.PI / 2); put(a.sh, M(G.tor(0.11, 0.01, 16), GO2), 0, -0.235, 0, Math.PI / 2);
+        put(a.el, M(G.cyl(0.078, 0.072, 0.12, 12), PU, { outline: true }), 0, -0.2, 0); for (const y of [-0.13, -0.15]) put(a.el, M(G.tor(0.08, 0.008, 12), GO), 0, y, 0, Math.PI / 2); }
+      // thắt lưng trắng + khoá bạc
+      k.belt(WHITE, 0.07, 0.05, 1.2); k.box(k.body, 0.08, 0.05, 0.02, SIL, 0, 0.05, k.br * 0.88 + 0.02, 0, 0, 0, true);
+      // tạp dề lụa xanh – vàng trước và sau
+      const apron = (z, rx) => { const g = put(k.body, new THREE.Group(), 0, -0.01, z, rx); k.box(g, 0.44, 0.42, 0.02, '#2f7a4a', 0, -0.21, 0, 0, 0, 0, true); for (let i = 0; i < 4; i++) k.box(g, 0.44, 0.022, 0.024, GO, 0, -0.06 - i * 0.1, 0, 0, 0, (i % 2 ? 0.12 : -0.12)); k.box(g, 0.44, 0.03, 0.024, '#5a3a8a', 0, -0.41, 0); };
+      apron(-0.17, -0.12);
+      for (const s of [-1, 1]) { const g = put(k.body, new THREE.Group(), s * 0.13, -0.01, 0.2, 0.16, 0, s * 0.12); k.box(g, 0.17, 0.4, 0.02, '#2f7a4a', 0, -0.2, 0, 0, 0, 0, true); for (let i = 0; i < 3; i++) k.box(g, 0.17, 0.02, 0.024, GO, 0, -0.08 - i * 0.11, 0, 0, 0, s * 0.2); k.box(g, 0.17, 0.03, 0.024, '#5a3a8a', 0, -0.39, 0); } // hai vạt lụa trước, hở giữa
+      // quần thụng đen phồng to, bó vào xà cạp dưới gối
+      for (const l of [k.LL, k.LR]) { put(l.hip, M(G.sph(0.13, 14, 10), '#1a1e22', { outline: true }), 0, -0.27, 0.0).scale.set(1.1, 1.55, 1.12); put(l.knee, M(G.sph(0.125, 14, 10), '#1a1e22', { outline: true }), 0, -0.02, 0.01).scale.set(1.2, 1.25, 1.2); for (let i = 0; i < 4; i++) put(l.knee, M(G.tor(0.072, 0.008, 12), '#d8d4c8'), 0, -0.15 - i * 0.07, 0, Math.PI / 2 + (i % 2 ? 0.15 : -0.15)); }
+      // băng trán bạc + đá hồng lục giác + chuỗi hạt và xích hai bên
+      k.tor(hh, 0.282, 0.05, SIL, 0, 0.12, 0, Math.PI / 2, 0, 0).scale.set(0.96, 1, 1);
+      k.box(hh, 0.36, 0.11, 0.03, SIL, 0, 0.12, 0.268, 0, 0, 0, true);
+      for (const s of [-1, 1]) { put(hh, M(G.cyl(0.045, 0.045, 0.025, 6), GEM, { outline: true }), s * 0.085, 0.12, 0.29, Math.PI / 2); put(hh, M(G.cyl(0.025, 0.025, 0.03, 6), '#fff0ff'), s * 0.085, 0.12, 0.3, Math.PI / 2); k.sph(hh, 0.02, GEM, s * 0.15, 0.09, 0.27, false); }
+      for (const s of [-1, 1]) for (let i = 0; i < 8; i++) put(hh, M(G.sph(0.016, 8, 6), i % 2 ? '#f2f0f6' : '#c8ccd6'), s * 0.29, 0.06 - i * 0.045, 0.02); // chuỗi hạt rủ cạnh tai
+      for (let i = 0; i < 9; i++) { const u = i / 8, x = -0.25 + u * 0.5; put(hh, M(G.tor(0.022, 0.006, 8), '#b8bcc8'), x, 0.16 - Math.sin(u * Math.PI) * 0.06, -0.29, 0, i % 2 ? Math.PI / 2 : 0, 0); } // xích vắt sau đầu
+      // hai vỏ đao đỏ bắt chéo sau lưng + đai xích trắng chữ X
+      for (const s of [-1, 1]) { const g = put(tp, new THREE.Group(), 0, 0.3, -0.2, 0, 0, s * 0.55); k.box(g, 0.07, 0.95, 0.04, '#9a1e22', 0, 0, 0, 0, 0, 0, true); k.cyl(g, 0.045, 0.045, 0.03, '#2a8a6a', 0, 0.49, 0); k.box(g, 0.028, 0.8, 0.045, '#f4f4f8', 0, 0, -0.005); }
     },
   },
   thunder: {
-    spec: () => base('#2a2a34', '#2a2a34', '#c9a06a', { shin: '#e8e4d8' }),
+    spec: () => base('#2a211e', '#2b211e', '#3a2a22', { shin: '#f2b52a' }),
     dress(k) {
-      k.haori('#f5b82a');
+      k.haori('#f6c02e');
+      // vạt áo chuyển cam ở gấu (theo bản thiết kế)
+      for (const s of [-1, 1]) k.box(k.body, 0.132, 0.2, 0.038, '#f08a1c', s * 0.14, -0.33, 0.118, 0, 0, s * 0.08, true); k.box(k.body, 0.424, 0.2, 0.038, '#f08a1c', 0, -0.33, -0.135, 0.08, 0, 0, true);
       for (const [x, y, z, par] of [[0.12, 0.48, 0.152, 'tp'], [-0.14, 0.3, 0.152, 'tp'], [0.13, 0.12, 0.152, 'tp'], [-0.1, 0.46, -0.162, 'tp'], [0.1, 0.24, -0.162, 'tp'], [-0.02, 0.1, -0.162, 'tp'], [-0.14, -0.2, 0.142, 'body'], [0.1, -0.26, -0.166, 'body'], [-0.1, -0.36, -0.17, 'body']]) put(k[par], M(G.cone(0.042, 0.062, 3), WHITE, { outline: false }), x, y, z).scale.z = 0.15;
       k.belt(WHITE, 0.08, 0.05, 1.2); k.katana(WHITE, '#f5e8c8');
     },
@@ -1974,17 +2016,6 @@ export const COSTUMES = {
       k.box(hh, 0.25, 0.1, 0.05, '#08090b', 0, -0.105, 0.2); // khoang miệng
       k.box(hh, 0.27, 0.016, 0.03, P, 0, -0.05, 0.222); k.box(hh, 0.25, 0.016, 0.03, P, 0, -0.16, 0.215); // lợi hàm
       for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.033, z = 0.232 - Math.abs(i - 3) * 0.006; k.box(hh, 0.025, 0.045, 0.015, T, x, -0.078, z); k.box(hh, 0.025, 0.04, 0.015, T, x, -0.135, z - 0.004); }
-    },
-  },
-  demongirl: {
-    spec: () => base('#f2a8bc', '#f2a8bc', '#c9a06a', { shin: '#2a2a34', skirt: { c: '#f2a8bc', r0: 0.17, r1: 0.3, h: 0.5, y: -0.24 } }),
-    dress(k, p) {
-      k.haori('#3a2a2c'); k.belt('#e8603a', 0.15, 0.08, 1.24);
-      for (let i = 0; i < 4; i++) k.box(k.body, 0.035, 0.035, 0.02, WHITE, -0.09 + i * 0.06, 0.08, 0.19, 0, 0, Math.PI / 4);
-      k.cyl(k.hh, 0.04, 0.04, 0.25, '#7ab04a', 0, -0.13, 0.285, 0, 0, Math.PI / 2); for (const s of [-1, 0, 1]) k.tor(k.hh, 0.042, 0.008, '#4a7a2a', s * 0.07, -0.13, 0.285, 0, Math.PI / 2, 0);
-      for (const s of [-1, 1]) k.box(k.hh, 0.18, 0.018, 0.014, '#c8303a', s * 0.2, -0.13, 0.21, 0, s * 0.75, 0);
-      k.box(k.hh, 0.1, 0.09, 0.03, '#f27aa0', 0.2, 0.16, 0.17, 0, 0.7, 0.5, true);
-      for (const [x, y] of [[-0.18, -0.26], [0.18, -0.26], [0, -0.34]]) k.cone(k.hh, 0.075, 0.24, '#e8661a', x, y - 0.12, -0.2, Math.PI + 0.15, 0, 0, 6);
     },
   },
 };

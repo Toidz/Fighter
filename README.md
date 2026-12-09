@@ -56,7 +56,7 @@ Mở trình duyệt: <http://localhost:3000>
   Bấm T ở dạng cuối để trở về thường; chết thì mất biến hình. Hồi 2,5 giây giữa 2 lần biến. Trên điện thoại có ô T.
 - **Nhân vật mới 👑 Hoàng tử Saiyan** (bộ bó xanh, giáp trắng quai vàng, tóc dựng như lửa): 3 – *Pháo Galick* (chưởng tím 38 m), 4 – *Final Flash* (gồng 1,3 giây, chưởng vàng khổng lồ 50 m).
 - **Nâng cấp chiêu thức theo nguyên tác:** mọi chiêu nhân vật mạnh thêm (hệ số sát thương 1,3 → 1,5) và nhiều chiêu được chỉnh cho giống bản gốc (Gatling 8 đấm, Chidori choáng lâu hơn, Rasen shuriken nổ 6 m, Hắc hoả thiêu 9 giây, Luyện ngục 9 m…). Chưởng của nhóm 🐉 Võ sĩ khí công to, dài và hất văng mạnh hơn hẳn, có vòng xoắn, rãnh cháy và nổ lớn cuối luồng chưởng; Kamehameha ở rương đỏ cũng mạnh hơn (95 sát thương, 38 m).
-- **Sửa lỗi:** chiêu nổ quanh người / gọi sét của các nhân vật có chiêu thứ hai (Khổng lồ cuồng nộ, Nữ khổng lồ pha lê, Hoa tiêu sấm sét, Nữ y nhẫn, Kiếm sĩ đầu heo, Thiếu nữ quỷ) trước đây không gây sát thương.
+- **Sửa lỗi:** chiêu nổ quanh người / gọi sét của các nhân vật có chiêu thứ hai (Khổng lồ cuồng nộ, Nữ khổng lồ pha lê, Hoa tiêu sấm sét, Nữ y nhẫn, …) trước đây không gây sát thương.
 - **Phím F – Uống bia 🍺** (mọi nhân vật, hồi chiêu 20 giây): giải choáng, đóng băng, làm chậm, thiêu đốt / chảy máu và giảm tấn công; dùng được ngay cả khi đang bị choáng.
 - **Cục máu** to gấp 1,5 lần cho dễ thấy, hồi 175 máu. Không còn thông báo chữ hiện giữa màn hình trong trận. Sức boss giảm (hệ số `power` 1,5).
 - **Map 🏜️ Sa mạc – Boss 🛡️ K'Sante** (giống tướng trong Liên Minh Huyền Thoại): *Lướt khiên* (lướt tới, tạo giáp chặn 12% máu trong 4 giây), *Mở đường* (gồng 1 giây giảm 60% sát thương nhận rồi lao tới đẩy văng + choáng 1,5 giây), *Tất tay* (đổi dạng đấu sĩ → sát thủ 10 giây: sát thương gấp 3, chạy nhanh hơn, nhận thêm 20% sát thương). *Khô máu* (máu dưới 50%: đập 2 khiên Ntofo xuống đất tạo sóng chấn bán kính 7 hất văng người chơi, đá vỡ lộ ra 2 lưỡi đao vàng – gấp đôi sát thương tới cuối trận, hào quang đỏ máu). Hạ được rơi *Khiên Ntofo*.
@@ -121,11 +121,11 @@ Mở trình duyệt: <http://localhost:3000>
 | 🐉 Bảy viên ngọc | Goku: **Quyền khí công** · Vegeta, Beerus: **Quyền Saiyan** |
 | 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** |
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** |
-| 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Inosuke: song đao răng cưa · Nezuko: **Quyền phá địa** |
+| 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Tengen: **Song đao Âm trụ** (mỗi tay một thanh) |
 | 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) |
 | 🦖 Quái vật số 8 | Kafka: **Quyền quái vật** (tay không) |
 
-Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji, Nezuko) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
+Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
 
 Đòn đánh thường bằng vũ khí đặc trưng có hiệu ứng riêng theo màu vũ khí: kiếm/gậy chém ra 2 lớp vệt năng lượng (lõi trắng, viền màu) kèm tia lửa; nắm đấm tay không bắn ra vòng sóng xung kích; kunai/kiếm đâm ra vệt sáng dài.
 
@@ -136,8 +136,7 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji, Nezuko
 | Tanjiro | Đòn chém thứ 3 liên tiếp (trong 2 giây) thành **Hinokami**, gây bỏng 3 giây; +30% sát thương lên quái/boss |
 | Zenitsu | 20% mỗi đòn gây choáng 0,5 giây |
 | Rengoku | Mọi nhát chém gây bỏng 3 giây |
-| Inosuke | Song đao gây chảy máu 3 giây |
-| Nezuko | Hồi 1% máu tối đa mỗi giây |
+| Tengen | 12% mỗi đòn chém gây choáng 0,4 giây |
 | Zoro | Máu dưới 50% thì +20% sát thương |
 | Sanji | Sanji: +10% tốc chạy, đòn gây bỏng 2,5 giây |
 | Naruto | Cửu Vĩ: máu dưới 30% thì hồi 2% máu mỗi giây |
@@ -174,7 +173,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 👒 Hải tặc mũ rơm | 3: Đấm cao su liên hoàn / 4: Bazooka cao su | Gatling: cánh tay co giãn đấm 8 phát liên tiếp, tầm 8 m. / Hai tay co giãn đẩy mạnh, hất văng kẻ địch cực xa. | 11s / 13s |
+| 👒 Hải tặc mũ rơm | 3: Đấm cao su liên hoàn / 4: Búa cao su khổng lồ | Gatling: cánh tay co giãn đấm liên tiếp. / Cánh tay phình to vươn lên trời rồi giáng thẳng xuống trước mặt (to hơn theo Gear), đập nát mặt đất, choáng 0,7 giây. | 11s / 13s |
 | ⚔️ Kiếm sĩ tam đao | 3: Sư tử ca ca / 4: Cửu kiếm Ashura | Lướt 17 m, mọi kẻ trên đường nhận sát thương lớn và chảy máu. / Dịch chuyển tới mục tiêu trong 18 m và chém liền 5 nhát. | 10s / 14s |
 | 🦌 Bác sĩ tuần lộc | 3: Quái thú hoá / 4: Thuốc Rumble | Biến thành quái thú 9 giây: trâu hơn, đánh mạnh +70%, hồi 300 máu. / Nuốt viên Rumble: hồi 275 máu và húc văng kẻ ở gần. | 22s / 18s |
 | 🌩️ Hoa tiêu sấm sét | 3: Sấm sét giáng trời / 4: Lốc xoáy thời tiết | Gọi sét đánh tối đa 6 kẻ địch trong 22 m, làm choáng. / Gậy thời tiết tạo lốc xoáy quanh mình 8,5 m, làm chậm. | 14s / 15s |
@@ -185,7 +184,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
 | 🦊 Ninja áo cam | 3: Rasengan / 4: Phong độn: Rasen shuriken | Gồng quả cầu xoáy trên lòng bàn tay rồi lướt 11 m ấn vào đối thủ, nổ xoáy rộng 5 m. / Giơ tay gồng 1,1 giây tụ phi tiêu gió khổng lồ rồi ném, chạm đích bùng thành quả cầu gió rộng 8 m (chảy máu 4 giây). |
-| ⚡ Nhẫn giả lôi kiếm | 3: Chidori / 4: Kirin | Tay phải toé sét ríu rít tiếng ngàn chim, lướt 15 m đâm xuyên, choáng 1,2 giây. / Gọi mây giông, khoá kẻ địch gần nhất trong 26 m: rồng sét giáng xuống nổ rộng 6,5 m, choáng 1,5 giây. |
+| ⚡ Nhẫn giả lôi kiếm (Sasuke) | Q: Chidori / E: Susanoo: Phong ấn lôi thủ / C: Hỏa độn | Tay phải toé sét ríu rít tiếng ngàn chim, lướt 15 m đâm xuyên, choáng 1,2 giây. / Cánh tay Susanoo tím khổng lồ giáng xuống quanh kẻ địch gần nhất (20 m): ấn phong ấn 4,5 m – đứng im + câm lặng 2,2 giây, xung điện xuyên phòng ngự (không đỡ được, phá khiên/giáp). / Thổi lửa 9 m liên tục 4 giây theo hướng nhìn, thiêu đốt. | 12s / 20s / 22s |
 | 🐦 Nhẫn giả mây đỏ | 3: Hắc hoả / 4: Nguyệt độc | Ngọn lửa đen nổ lan, thiêu đốt 9 giây. / Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây. | 14s / 18s |
 | 🌸 Nữ y nhẫn | 3: Quyền phá địa / 4: Y thuật hồi sinh | Đấm vỡ mặt đất quanh mình 7 m và hồi 150 máu. / Chữa thương tức thì: hồi 400 máu. | 14s / 20s |
 | 📕 Nhẫn giả tóc bạc | Q: Lôi thiết trảm / E: Triệu hồi: Gấu xám / C: Song Lôi Thiết | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Nhẫn thuật triệu hồi gấu xám khổng lồ: giáng xuống làm văng kẻ địch trong 3,2 m rồi tự cắn xé kẻ địch gần nhất 12 giây (mạnh theo tấn công của Kakashi, gây chảy máu). / C: ảnh phân thân đứng đầu kia, hai Raikiri nối thành đường sét dài 26 m, Kakashi lao dọc đường sét xẻ đôi kẻ địch (boss chịu thêm 60%) và khống chế bất động 1,8 giây. | 12s / 18s / 24s |
@@ -194,11 +193,10 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🌊 Kiếm sĩ thuỷ | 3: Thuỷ kiếm xoay vòng / 4: Nhật vũ thần lạc | Vòng nước chém quét rộng, làm chậm. / Vũ điệu thần lửa: lướt 12 m chém rực lửa. | 11s / 14s |
-| 🐗 Kiếm sĩ đầu heo | 3: Nanh thú loạn trảm / 4: Đột kích heo rừng | Song kiếm chém loạn 5 nhịp quanh người, gây chảy máu. / Lao thẳng vào mục tiêu trong 14 m: gấp 4,5 lần đòn vũ khí đang cầm. | 12s / 12s |
-| 🌟 Kiếm sĩ lôi | 3: Nhất thiểm lôi quang / 4: Lôi thất liên | Thủ thế rồi chớp 24 m, chém một đường chí mạng. / Chớp sấm liên hoàn đánh 7 điểm quanh kẻ địch trong 16 m. | 14s / 16s |
-| 🔆 Viêm trụ | 3: Viêm hổ bộc phá / 4: Cửu thức: Luyện ngục | Lao tới như hổ lửa, quét rộng và thiêu đốt. / Bùng nổ lửa luyện ngục bán kính 9 m. | 15s / 18s |
-| 🎋 Thiếu nữ quỷ | 3: Huyết viêm bùng nổ / 4: Cước quỷ | Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 225 máu. / Lao tới tung cú đá quỷ: gấp 5 lần đòn vũ khí đang cầm. | 15s / 12s |
+| 🌊 Kiếm sĩ thuỷ (Tanjiro) | Q: Thủy Xa / E: Tĩnh Thủy Lưu / C: Hinokami Kagura | Lộn người chém vòng xoáy nước 5 m: hất tung nhẹ, phá khiên/giáp. / Thế thủ 1,8 giây: né 2 đòn đầu, giảm 60% sát thương; bấm E lần nữa để phản đòn lướt 11 m. / Lao xoắn ốc 13 m chém liên hoàn 7 nhát; mục tiêu đơn / cụm ≤2 kẻ nhận bạo kích x1,7, bỏng 3 giây. | 10s / 16s / 26s |
+| 🌟 Kiếm sĩ lôi (Zenitsu) | Q: Điện Phích Xung / E: Lôi Cầu Giới / C: Thần Tốc Phích Lịch Nhất Thiểm | Lướt thẳng 22 m để lại vệt sét, choáng 1 giây. / Kiểu chiêu cuối Murad: vùng sét 9 m, hoá tia chớp chém qua lại 7 nhát giữa các kẻ địch rồi về chỗ cũ; sau đó +35% tốc chạy, +50% tốc đánh 4 giây. / Tụ sét 1,2 giây rồi chém thần tốc 28 m xuyên mọi kẻ địch, choáng 1,2 giây. | 12s / 14s / 26s |
+| 🔆 Viêm trụ (Rengoku) | Q: Bất Tri Hỏa / E: Viêm Hổ / C: Cửu Thức: Luyện Ngục | Lao 17 m như ngọn lửa, chém xuyên hàng ngũ, bỏng 4 giây, nổ ở điểm dừng. / Hỏa hổ quét hình quạt 10 m, hất lùi nhẹ. / Tụ lửa 1 giây rồi lao bổ chém diện rộng 8 m, để lại vùng nhiệt cháy 3,5 giây. | 12s / 13s / 32s |
+| 🥁 Âm trụ (Tengen) | Q: Nhất Trọng / E: Tứ Trọng / C: Ngũ Trọng: Minh Âm Bạo Kích | Lướt chém 8 m tạo sóng âm làm kẻ địch mất nhịp (không đánh thường được 1 giây), dùng liền 3 lần. / Chém dồn dập 5 nhịp quanh thân; mỗi nhịp trúng cộng 1 Nhịp Âm (+12% tốc đánh, tối đa 5), nhát cuối mạnh thêm 20% mỗi nhịp. / Ném song đao tạo lốc âm thanh 5,5 m rồi kích nổ ở trung tâm, choáng 1,6 giây. | 12s / 14s / 28s |
 
 **🤝 Anh em**
 
@@ -214,8 +212,9 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 - **Đánh thường:** tay không / găng võ đánh liên hoàn đấm phải – đấm trái – đá – đá xoay. Đang nhảy mà đánh = đòn nhảy (+30% sát thương, hất mạnh); vừa lướt mà đánh = đòn lướt (+20% sát thương, xa hơn 1,2 m).
 - **Goku / Vegeta:** mỗi dạng biến hình, chưởng (Kamehameha / Final Flash) to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.
-- **Luffy:** biến hình C qua Gear 2 → 3 → 4 → 5, mỗi Gear một ngoại hình; Gatling và Bazooka đổi theo Gear.
+- **Luffy:** biến hình C qua Gear 2 → 3 → 4 → 5, mỗi Gear một ngoại hình; Gatling và Búa cao su khổng lồ to hơn theo Gear.
 - **Zoro:** Q Sư tử ca ca hiệu ứng chém đậm hơn; E Tam kiếm phái (15 giây, +50% tấn công, ba kiếm, đòn đánh ra ba đường kiếm khí).
+- **Zoro C – Quỷ Trảm (Oni Giri):** ba kiếm bắt chéo hình chữ thập quanh thân rồi lao 13 m, một cú lướt qua chém đồng loạt từ ba hướng, chảy máu 3 giây. **Z – Cửu Kiếm Phái: Asura:** 10 giây ảo ảnh ba đầu sáu tay (chín kiếm), mỗi đòn đánh thường chém 3 lần, tầm rộng hơn, +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.
 - **Sanji:** Q đá lửa hất mục tiêu lên cao, choáng; E cước xoáy, miễn khống chế 5 giây.
 - **Sasuke:** Q Chidori lướt 3 lần rồi mới hồi chiêu; E Susanoo hoàn thể (14 giây, giảm 60% sát thương, miễn khống chế, chém kiếm khổng lồ).
 - **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 3 ảo ảnh, tàng hình 5 giây, đánh không lộ diện.
@@ -227,7 +226,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 - **Sylas** (nhóm Liên Minh Huyền Thoại, xích gông thòng xuống đất): đánh thường bằng nắm đấm; nội tại – mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh kế tiếp xoay người quật xích 4,5 m. Q Quất xích (đập 9 m rồi nổ, làm chậm); E lướt ngắn 3,5 m, bấm lại trong 3,5 giây để phóng xích 22 m đu tới và làm choáng; R Đồ vương (hồi máu theo máu đã mất); T cướp chiêu E của người chơi khác. Riêng Sylas dùng Z / V cho 2 kỹ năng rương đỏ.
 - **Yasuo** (Liên Minh Huyền Thoại, kiếm khách gió, trang bị sẵn Kiếm Kẻ Bất Dung Thứ): nội tại 30% chí mạng. Q Đâm thép 6,5 m – đâm trúng 2 lần thì có nội tại lốc trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành lốc xoáy hất tung 1,5 giây; E Quét kiếm lướt 8 m, dùng liên tiếp 5 lần (trúng cũng tính cho nội tại Q; khi đang có lốc thì hất tung mục tiêu 1,5 giây); bấm Q ngay trong lúc lướt E thành lướt kiếm xoay vòng quanh người (có lốc thì hất tung); C Tường gió: chém kiếm từ dưới lên dựng tường chặn mọi sát thương (kể cả boss) trong 4,5 giây; tay trái luôn cầm vỏ kiếm sát hông; Z Chung kết chỉ dùng được khi có kẻ địch đang bị hất tung: phóng lên không trung, giữ các mục tiêu lơ lửng và chém 4 nhát.
-- **Lee Sin** (Liên Minh Huyền Thoại, nhà sư mù, đánh tay không): nội tại 12% cú đấm gây choáng 0,6 giây. Q Sóng âm bay 21 m – trúng thì trong 3 giây bấm Q lần nữa để lao tới đá; E Địa chấn đấm xuống đất bán kính 5,5 m, làm chậm 3 giây; C Kim cang tạo giáp bằng 10% máu tối đa trong 4 giây; Z Vô ảnh cước lao tới kẻ địch phía trước, tung loạt cước rồi đá văng lên trời, hất tung 1 giây.
+- **Lee Sin** (Liên Minh Huyền Thoại, nhà sư mù, đánh tay không): nội tại 12% cú đấm gây choáng 0,6 giây. Q Sóng âm bay 21 m – trúng thì trong 3 giây bấm Q lần nữa để lao tới đá; E Địa chấn đấm xuống đất bán kính 5,5 m, làm chậm 3 giây; C Kim cang tạo giáp bằng 10% máu tối đa trong 4 giây; Z Vô ảnh cước lao tới kẻ địch phía trước, tung một cú đá cực mạnh: mục tiêu vừa bị hất tung gần 1 giây vừa văng xa 3 m.
 - **Bấm liền chiêu**: phím chiêu bấm lúc chiêu trước còn đang thực hiện được nhớ lại 0,9 giây và tự chạy ngay khi xong, không bị khựng.
 - **Thanos – dịch chuyển đấm**, **Gojo C** Bành trướng lãnh địa, **Thor C** Sức mạnh thần sấm, **Toji C** Thiên dữ trảm (5 lượt, chảy máu 5%/s), **Levi E** xoay 20 vòng.
 
@@ -273,3 +272,8 @@ public/gfx.js      Vật liệu toon (cel-shading), viền đen
 - Cân bằng vũ khí: sửa bảng `WEAPONS` trong `public/shared.js` (sát thương, tầm, hồi chiêu, thời gian animation…).
 - Thêm map: thêm mục vào `MAPS` + nhánh trong `genMap()` (shared.js) và `buildMap()` (maps.js).
 - Server dùng mô hình "client báo vị trí, server quyết định sát thương/đạn/khiên" nên đủ cho chơi với bạn bè; chưa có chống gian lận vị trí.
+
+
+**Đòn đánh thường theo combo:** kiếm chém 3 nhịp (chém ngang → chém ngược → bổ xuống), giáo/dao đâm – chém – đâm, búa đập – quét – đập; song kiếm (Tengen) tay phải → tay trái → hai tay chém chéo; tay không đấm luân phiên phải – trái rồi móc hàm, đá. Ngừng đánh quá 1,1 giây thì combo bắt đầu lại.
+
+**Naruto – phím C biến hình:** Thường → Hiền nhân thuật (áo choàng đỏ, viền mắt cam) → Cửu Vĩ Kurama (thân sáng vàng, vân đen) → Chế độ Baryon (đỏ cam, khói tím) → trở về thường; mỗi dạng +10% chỉ số như các dạng Saiyan.

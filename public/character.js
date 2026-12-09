@@ -28,8 +28,8 @@ const FACE_STYLE = {
   copyninja: { eye: 'narrow', brow: 'flat', mouth: 'neutral', marks: ['kakashi'] },
   waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.25 },
   thunder: { eye: 'round', brow: 'none', mouth: 'frown', iris: 1.25, eyeColor: '#f0a01a' },
+  soundpillar: { eye: 'sharp', brow: 'flat', mouth: 'smirk', iris: 1.1, eyeColor: '#b02a3a' },
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
-  demongirl: { eye: 'round', mouth: 'neutral' },
   toji: { eye: 'sharp', brow: 'flat', mouth: 'none', iris: 0.9 },
   kaiju8: { eye: 'round', brow: 'thick', mouth: 'grin', marks: ['bags'] },
   satoru: { eye: 'sharp', brow: 'base', mouth: 'neutral', pupil: 'sixeyes', marks: ['lashes'], iris: 1.2, leftEye: '#ff6ad0' },
@@ -565,6 +565,15 @@ export function buildWeapon(key) {
       P(shapeGeo('kunaiS', [[-0.022, 0], [-0.03, 0.14], [0, 0.24], [0.03, 0.14], [0.022, 0]], 0.008, 0.004).g, STEEL, 0.2, 0.05, 0, 0, 0, 0.1);
       break;
     }
+    case 'soundcleaver': { EDGE_FWD(); // đao Âm trụ: lưỡi rộng đen ánh vàng, sống có khấc, cán quấn đỏ, chắn tay xanh, xích ở chuôi
+      wrap(-0.16, 0.12, 0.032, '#8a1a1e', '#e8d8b0'); P(G.cyl(0.04, 0.03, 0.05, 10), GOLD, 0, -0.19);
+      P(G.cyl(0.075, 0.075, 0.03, 14), '#2a8a6a', 0, 0.14); P(G.tor(0.075, 0.01, 14), GOLD, 0, 0.14, 0, Math.PI / 2, 0, 0, { outline: false });
+      SH(shapeGeo('clvblade', [[-0.045, 0], [-0.05, 0.42], ['q', -0.02, 0.47, -0.052, 0.52], [-0.056, 0.7], ['q', -0.026, 0.75, -0.058, 0.8], [-0.05, 0.98], ['q', 0.04, 1.1, 0.14, 0.92], ['q', 0.17, 0.5, 0.1, 0.12], [0.06, 0]], 0.014), '#26262c', 0, 0.16, 0, { ot: 1.03 });
+      SH(shapeGeo('clvedge', [[0.065, 0.06], ['q', 0.13, 0.4, 0.152, 0.72], [0.14, 0.9], [0.1, 0.94], ['q', 0.1, 0.55, 0.04, 0.12]], 0.018), '#e0b85a', 0, 0.16, 0, { outline: false });
+      for (let i = 0; i < 4; i++) P(G.box(0.022, 0.03, 0.03), '#e8d8b0', -0.005, 0.32 + i * 0.07, 0, 0, 0, 0, { outline: false }); // chữ khắc
+      for (let i = 0; i < 5; i++) P(G.tor(0.018, 0.005, 8), '#c8ccd6', 0, -0.23 - i * 0.04, 0, i % 2 ? 0 : Math.PI / 2, 0, 0, { outline: false }); // xích
+      break;
+    }
     case 'dualdao': {
       wrap(-0.1, 0.1, 0.03, DARK, RED); P(G.box(0.24, 0.035, 0.07), GOLD, 0, 0.12);
       for (const sd of [-1, 1]) {
@@ -985,6 +994,12 @@ function outfitSpec(p) {
 /* ---------------------------------------------------------------- Keyframe animation */
 const IDLE = [-0.5, 0.2, -1.0, 0, 0, 0, -0.1, 0.15, -0.3]; // arx arz are ty tx lz alx alz ale
 const KEYS = {
+  // chém ngược tay (nhịp 2 của combo kiếm): kiếm vắt qua vai trái rồi quét ra phải
+  backslash: [[0, ...IDLE], [0.3, -1.6, -0.9, -0.6, 0.8, -0.05, 0, -0.4, 0.4, -0.5], [0.55, -1.4, 1.0, -0.2, -0.8, 0.25, 0.25, -0.3, 0.5, -0.4], [0.8, -1.0, 0.6, -0.4, -0.4, 0.1, 0.1, -0.2, 0.3, -0.3], [1, ...IDLE]],
+  // chém bằng tay trái (song kiếm)
+  slashL: [[0, ...IDLE], [0.28, -0.6, 0.8, -0.5, 0.9, -0.12, 0.05, -2.7, 0.8, -0.8], [0.5, -0.2, 0.5, -0.4, -1.0, 0.35, -0.35, -0.9, -0.6, -0.3], [0.75, -0.1, 0.3, -0.3, -0.6, 0.2, -0.2, -0.7, -0.5, -0.4], [1, ...IDLE]],
+  // song đao: hai tay giơ cao dang rộng rồi chém bắt chéo xuống cùng lúc
+  dualslash: [[0, ...IDLE], [0.28, -2.6, 0.9, -0.7, 0, -0.15, 0, -2.6, 0.9, -0.7], [0.5, -0.8, -0.7, -0.3, 0, 0.35, 0.3, -0.8, -0.7, -0.3], [0.75, -0.6, -0.5, -0.4, 0, 0.2, 0.2, -0.6, -0.5, -0.4], [1, ...IDLE]],
   slash: [[0, ...IDLE], [0.28, -2.7, 0.8, -0.8, -0.9, -0.12, -0.05, -0.6, 0.8, -0.5], [0.5, -0.9, -0.6, -0.3, 1.0, 0.35, 0.35, -0.2, 0.5, -0.4], [0.75, -0.7, -0.5, -0.4, 0.6, 0.2, 0.2, -0.1, 0.3, -0.3], [1, ...IDLE]],
   // chém hất từ dưới lên (Yasuo tường gió): hạ kiếm sát đất phía sau rồi vung vút lên trời
   upslash: [[0, ...IDLE], [0.32, 0.8, 0.35, -0.2, -0.5, 0.4, 0.15, -0.4, 0.3, -0.6], [0.52, -2.95, 0.15, -0.1, 0.3, -0.28, 0.05, -0.5, 0.3, -0.6], [0.82, -2.8, 0.15, -0.15, 0.25, -0.22, 0.05, -0.5, 0.3, -0.6], [1, ...IDLE]],
@@ -1037,7 +1052,9 @@ function kf(keys, p) {
   }
   return keys[keys.length - 1].slice(1);
 }
-const IDLE_BY = { gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
+// chuỗi đòn đánh thường theo kiểu vũ khí
+const COMBO = { slash: ['slash', 'backslash', 'chop'], sweep: ['sweep', 'backslash', 'chop'], chop: ['chop', 'sweep', 'chop'], thrust: ['thrust', 'slash', 'thrust'], dualslash: ['slash', 'slashL', 'dualslash'], smash: ['smash', 'sweep', 'smash'] };
+const IDLE_BY = { soundcleaver: [-0.7, 0.35, -0.9, 0, 0, 0, -0.7, 0.35, -0.9], gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
 IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = IDLE_BY.infinityfist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
@@ -1386,7 +1403,7 @@ export class Fighter {
     const add = (par, mesh) => { par.add(mesh); this.lookAdd.push(mesh); return mesh; };
     const P = (par, g, c, x, y, z, rx = 0, ry = 0, rz = 0, o = {}) => add(par, put(new THREE.Group(), M(g, c, { outline: o.outline !== false, emissive: o.emissive, opacity: o.opacity }), x, y, z, rx, ry, rz));
     const arms = [this.L, this.R];
-    if (id === 'santoryu') {
+    if (id === 'santoryu' || id === 'asura') {
       for (const o of this.torsoPivot.children) if (o.isMesh && o !== this.torsoMesh) { this.lookHide.push(o); o.visible = false; } // cởi áo
       paint(this.torsoMesh, skin);
       for (const a of arms) for (const o of meshes(a.sh)) if (o.material.color.getHexString() !== hx(skin)) paint(o, skin);
@@ -1398,16 +1415,48 @@ export class Fighter {
       const sword = (par, x, y, z, rx, ry, rz) => { const g = new THREE.Group(); put(g, M(G.box(0.045, 0.92, 0.012), '#e8eef6', { outline: true }), 0, 0.56, 0); put(g, M(G.cyl(0.026, 0.026, 0.2, 8), '#1a1a22'), 0, 0, 0); put(g, M(G.cyl(0.06, 0.06, 0.02, 12), '#e7b94b'), 0, 0.105, 0); g.position.set(x, y, z); g.rotation.set(rx, ry, rz); add(par, g); };
       sword(this.headC, -0.3, -0.14, 0.25, 0, 0, -Math.PI / 2);       // thanh ngậm miệng
       sword(this.L.hand, 0, 0, 0.02, Math.PI / 2 + 0.2, 0, 0);          // thanh tay trái
+      if (id === 'asura') { // ảo ảnh ba đầu sáu tay, chín thanh kiếm
+        const ghost = (g, c) => g.traverse((o) => { if (o.isMesh && !o.userData.outline) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; o.material.emissive && o.material.emissive.set(c); } });
+        for (const s of [-1, 1]) {
+          const h = new THREE.Group(); h.position.set(s * 0.33, 1.95, -0.05); h.rotation.y = s * 1.2; add(this.group, h);
+          put(h, M(G.sph(0.2, 14, 10), skin), 0, 0, 0); put(h, M(new THREE.SphereGeometry(0.21, 14, 8, 0, Math.PI * 2, 0, 1.3), '#3aa06a'), 0, 0.03, 0); // đầu phụ tóc xanh
+          sword(h, 0.18, -0.1, 0.12, 0, 0, -Math.PI / 2); ghost(h, '#5a0a1a');
+          for (const yy of [0.42, 0.22]) { // hai cánh tay phụ mỗi bên, mỗi tay một kiếm
+            const a = new THREE.Group(); a.position.set(s * 0.26, yy, -0.04); a.rotation.set(-0.9, 0, s * (yy > 0.3 ? 1.3 : 0.7)); add(this.torsoPivot, a);
+            put(a, M(G.cyl(0.05, 0.045, 0.55, 8), skin), 0, -0.27, 0); put(a, M(G.sph(0.06, 8, 6), skin), 0, -0.55, 0);
+            sword(a, 0, -0.56, 0, Math.PI / 2, 0, 0); ghost(a, '#5a0a1a');
+          }
+        }
+      }
+    } else if (id === 'fox1') { // Hiền nhân thuật: áo choàng đỏ cam viền lửa đen
+      const CL = '#c8361a';
+      P(this.torsoPivot, G.box(0.46, 0.95, 0.03), CL, 0, 0.15, -0.17, 0.06, 0, 0);
+      for (const s of [-1, 1]) P(this.torsoPivot, G.box(0.13, 0.9, 0.03), CL, s * 0.17, 0.15, 0.15, -0.04, 0, s * 0.05);
+      for (let i = 0; i < 6; i++) P(this.torsoPivot, G.cone(0.04, 0.12, 3), '#17161d', -0.2 + i * 0.08, -0.27, -0.19, 0, 0, 0, { outline: false });
+      for (const s of [-1, 1]) P(this.headC, G.box(0.07, 0.03, 0.01), '#e8701a', s * 0.1, 0.03, 0.28, 0, 0, 0, { outline: false }); // viền mắt cam
+    } else if (id === 'fox2' || id === 'fox3') { // Cửu Vĩ: toàn thân sáng vàng vân đen · Baryon: đỏ cam
+      const headSet = new Set(); this.headC.traverse((o) => headSet.add(o)); this.head.traverse((o) => headSet.add(o));
+      const body = id === 'fox2' ? '#ffc42a' : '#ff7a2a', line = id === 'fox2' ? '#1a1410' : '#4a1030';
+      for (const o of meshes(this.body)) if (!headSet.has(o)) paint(o, body);
+      for (const a of arms) for (let i = 0; i < 3; i++) P(i < 2 ? a.sh : a.el, G.tor(0.075, 0.012, 14), line, 0, -0.1 - i * 0.05, 0, Math.PI / 2, 0, 0, { outline: false });
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; P(this.torsoPivot, G.sph(0.03, 8, 6), line, Math.sin(a) * 0.09, 0.62, Math.cos(a) * 0.09, 0, 0, 0, { outline: false }); } // vòng ấn quanh cổ
+      P(this.torsoPivot, G.tor(0.08, 0.012, 18), line, 0, 0.3, 0.16, 0, 0, 0, { outline: false }); P(this.torsoPivot, G.tor(0.08, 0.012, 18), line, 0, 0.35, -0.17, 0, 0, 0, { outline: false }); // ấn xoáy bụng + lưng
+      for (const s of [-1, 1]) P(this.headC, G.cone(0.06, 0.22, 6), id === 'fox2' ? '#ffd23a' : '#ff8a3a', s * 0.17, 0.33, -0.02, 0, 0, -s * 0.45); // hai "sừng" tóc dựng
+      if (id === 'fox3') for (let i = 0; i < 8; i++) P(this.torsoPivot, G.sph(0.07, 10, 8), '#c8a0ff', Math.sin(i) * 0.3, 0.7 + (i % 3) * 0.08, Math.cos(i) * 0.25 - 0.05, 0, 0, 0, { outline: false, opacity: 0.6 }); // khói tím Baryon
     } else if (id === 'gear2') { // da ửng hồng, bốc hơi
-      for (const o of meshes(this.body)) if (o.material.color.getHexString() === hx(skin)) paint(o, '#ff9a8a');
+      for (const o of meshes(this.body)) if (o.material.color.getHexString() === hx(skin)) paint(o, '#f08a7c');
     } else if (id === 'gear3') { // nắm đấm và cẳng tay khổng lồ
-      for (const a of arms) { P(a.hand, G.sph(0.27, 18, 14), skin, 0, -0.06, 0.03).scale.set(1, 1.05, 1.1); for (let i = 0; i < 4; i++) P(a.hand, G.sph(0.085, 10, 8), skin, (i - 1.5) * 0.12, -0.2, 0.22); P(a.el, G.cap(0.12, 0.14), skin, 0, -0.14, 0); }
-    } else if (id === 'gear4') { // Boundman: tay haki đen, hoa văn lửa đỏ, ngực phồng
+      const HK = '#4a1a30'; // nắm đấm haki tím đen khổng lồ (theo bản thiết kế)
+      for (const a of arms) { P(a.hand, G.sph(0.27, 18, 14), HK, 0, -0.06, 0.03).scale.set(1, 1.05, 1.1); for (let i = 0; i < 4; i++) P(a.hand, G.sph(0.085, 10, 8), HK, (i - 1.5) * 0.12, -0.2, 0.22); P(a.el, G.cap(0.12, 0.14), HK, 0, -0.14, 0); P(a.hand, G.box(0.3, 0.012, 0.012), '#2a0e1c', 0, -0.14, 0.27); }
+    } else if (id === 'gear4') { // Boundman: tay + chân haki đen, hoa văn lửa đỏ, hình xăm ngực
+      for (const lg of [this.LL, this.LR]) for (const o of [...meshes(lg.hip), ...meshes(lg.knee)]) if (o.material.color.getHexString() === hx(skin)) paint(o, '#241216');
+      for (const sd of [-1, 1]) { P(this.torsoPivot, G.tor(0.05, 0.012, 12), '#241216', sd * 0.05, 0.56, 0.13, 0, 0, 0, { outline: false }); P(this.torsoPivot, G.box(0.1, 0.014, 0.01), '#241216', sd * 0.07, 0.5, 0.15, 0, 0, sd * 0.5, { outline: false }); }
       for (const a of arms) { for (const o of meshes(a.sh)) paint(o, '#241216'); P(a.hand, G.sph(0.17, 16, 12), '#241216', 0, -0.02, 0.02); for (let i = 0; i < 3; i++) P(a.el, G.tor(0.075 + i * 0.006, 0.014, 14), '#c81e28', 0, -0.06 - i * 0.08, 0, Math.PI / 2 + (i % 2 ? 0.3 : -0.3), 0, 0, { outline: false, emissive: '#701018' }); }
-      for (const s of [-1, 1]) { P(this.torsoPivot, G.sph(0.15, 16, 12), '#241216', s * 0.13, 0.5, 0.03).scale.set(1.2, 0.85, 0.9); P(this.torsoPivot, G.tor(0.09, 0.016, 16), '#c81e28', s * 0.13, 0.5, 0.17, 0, 0, 0, { outline: false, emissive: '#701018' }); }
+      for (const s of [-1, 1]) { P(this.torsoPivot, G.sph(0.13, 16, 12), '#241216', s * 0.17, 0.55, 0.0).scale.set(1.2, 0.85, 0.9); for (let i = 0; i < 3; i++) P(this.torsoPivot, G.box(0.09, 0.016, 0.01), '#241216', s * (0.05 + i * 0.035), 0.6 - i * 0.05, 0.142, 0, 0, s * (0.4 + i * 0.25), { outline: false }); } // hình xăm lửa đen trên ngực
     } else if (id === 'gear5') { // Nika: toàn thân trắng, khăn mây lượn quanh vai
       const headSet = new Set(); this.headC.traverse((o) => headSet.add(o)); // giữ nguyên mũ rơm, đầu
-      for (const o of meshes(this.body)) if (!headSet.has(o) && o.material.color.getHexString() !== hx(skin)) paint(o, '#f6f6f2');
+      const vv = new THREE.Vector3(); this.group.updateMatrixWorld(true);
+      for (const o of meshes(this.body)) if (!headSet.has(o) && o.material.color.getHexString() !== hx(skin) && this.group.worldToLocal(o.getWorldPosition(vv)).y > 0.14) paint(o, o.material.color.getHexString() === 'ffcc33' ? '#b79ae0' : '#f6f6f2'); // khăn thắt lưng tím
       for (let i = 0; i < 16; i++) { const a = (i / 15) * Math.PI * 1.7 + Math.PI * 0.65; P(this.torsoPivot, G.sph(0.09 + (i % 3) * 0.025, 12, 9), '#ffffff', Math.sin(a) * 0.46, 0.66 + Math.sin(i * 1.3) * 0.07, Math.cos(a) * 0.34 - 0.04, 0, 0, 0, { outline: false, emissive: '#9a9aa8' }); }
     }
   }
@@ -1455,6 +1504,9 @@ export class Fighter {
     this.wkey = wkey; this.W = W;
     this.wobj = buildWeapon(wkey);
     (W.hand === 'L' ? this.L : this.R).hand.add(this.wobj);
+    if (this.wobj2 && this.wobj2.parent) this.wobj2.parent.remove(this.wobj2);
+    this.wobj2 = W.dual ? buildWeapon(wkey) : null; // song đao: tay trái cầm thanh thứ hai
+    if (this.wobj2) this.L.hand.add(this.wobj2);
     this.idleVec = IDLE_BY[wkey] || IDLE;
   }
   setSlot(i, instant) {
@@ -1475,7 +1527,10 @@ export class Fighter {
       else if (mv === 'dash') kind = brawl ? 'dashpunch' : 'dashslash';
       else if (brawl) { // liên hoàn: thẳng phải – thẳng trái – móc hàm – đá tống (chân: đá tống – đá cao – đá tống – đá hất)
         this.combo = this.time - (this.comboAt || 0) < 1.1 ? (this.combo || 0) + 1 : 0; this.comboAt = this.time;
-        kind = (key === 'blackleg' || key === 'goldboot' ? ['kick', 'highkick', 'kick', 'risekick'] : key === 'shackles' ? ['punchR', 'punchL', 'punchR', 'uppercut'] : ['punchR', 'punchL', 'uppercut', 'kick'])[this.combo % 4];
+        kind = (key === 'blackleg' || key === 'goldboot' ? ['kick', 'highkick', 'kick', 'risekick'] : key === 'shackles' ? ['punchR', 'punchL', 'punchR', 'uppercut'] : ['punchR', 'punchL', 'punchR', 'punchL', 'uppercut', 'kick'])[this.combo % (key === 'blackleg' || key === 'goldboot' || key === 'shackles' ? 4 : 6)];
+      } else if (COMBO[kind]) { // combo vũ khí cận chiến: mỗi nhịp một đường chém khác nhau, nhịp cuối mạnh nhất
+        this.combo = this.time - (this.comboAt || 0) < 1.1 ? (this.combo || 0) + 1 : 0; this.comboAt = this.time;
+        const ch = COMBO[kind]; kind = ch[this.combo % ch.length];
       }
     }
     this.atk = { kind, t: 0, dur: W.dur };

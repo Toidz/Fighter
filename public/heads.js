@@ -75,6 +75,19 @@ const HAIRDO = {
     lock2(head, c, tip, [Math.PI, 0.7, 0.29], [Math.PI, 1.4, 0.36], [Math.PI, 2.05, 0.34], 0.2);
   },
   // Rengoku: bờm lửa vàng ngọn đỏ, hai lọn mái dài trước tai
+  // Tengen: tóc trắng bạc vuốt ngược, búi nhỏ sau gáy, vài lọn rủ hai bên mặt
+  soundpillar(head, c) {
+    const sh = '#c8ccd8';
+    skull(head, c, 0.9, 1.75);
+    for (const az of [-0.9, -0.45, 0, 0.45, 0.9]) lock2(head, c, sh, [az, 0.62, 0.3], [az * 0.5, 0.12, 0.37], [Math.PI - az * 0.7, 1.05, 0.35], 0.2); // vuốt ngược qua đỉnh ra sau
+    both((s) => {
+      lock2(head, c, sh, [s * 0.55, 0.55, 0.3], [s * 0.85, 0.9, 0.36], [s * 0.95, 1.7, 0.33], 0.12, {}, 0.4); // lọn rủ trước tai
+      lock(head, c, [s * 1.4, 0.7, 0.29], [s * 1.75, 1.3, 0.34], [s * 1.9, 1.9, 0.33], 0.16);
+      lock(head, c, [s * 2.2, 0.8, 0.29], [s * 2.5, 1.5, 0.34], [s * 2.6, 2.0, 0.32], 0.17);
+    });
+    lock2(head, c, sh, [Math.PI, 0.6, 0.29], [Math.PI, 1.3, 0.37], [Math.PI, 1.85, 0.36], 0.22);
+    lock(head, c, [Math.PI, 1.4, 0.36], [Math.PI, 1.6, 0.44], [Math.PI, 1.8, 0.47], 0.1); // búi nhỏ
+  },
   flamepillar(head, c) {
     const tip = '#e0321a';
     skull(head, c, 0.9, 1.9);
@@ -218,7 +231,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -256,6 +269,14 @@ const blob = (g, c, ...pts) => { g.fillStyle = c; path(g, pts); g.closePath(); g
 const mirror = (fn) => { for (const s of [-1, 1]) fn((d) => 128 + s * d, s); };
 
 export const FACE_PAINT = {
+  // Tengen: hoa văn đỏ quanh mắt trái (cánh hoa + chấm), lông mày mảnh
+  soundpillar(g) {
+    const R = '#c8202e', x = 179, y = 130;
+    for (let i = 0; i < 7; i++) { const a = -2.6 + i * 0.55; g.fillStyle = R; g.beginPath(); g.ellipse(x + Math.cos(a) * 36, y + Math.sin(a) * 30, 7 - (i % 2) * 2, 5, a, 0, 7); g.fill(); }
+    blob(g, R, [x - 18, 76], [x - 4, 66], [x + 10, 70], [x + 4, 84], [x - 10, 86]);
+    for (const [dx, dy, r] of [[18, 60, 5], [28, 74, 4], [-28, 70, 3.5], [36, 96, 3]]) { g.beginPath(); g.arc(x + dx, y - 130 + dy + 30, r, 0, 7); g.fill(); }
+    mirror((X) => line(g, 'rgba(60,40,40,0.8)', 3, [X(26), 106], [X(50), 98, X(80), 104]));
+  },
   // Rengoku: lông mày đen rất rậm, đuôi chẻ đôi vểnh lên
   flamepillar(g) {
     mirror((X) => {

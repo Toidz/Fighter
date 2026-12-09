@@ -547,7 +547,7 @@ function handle(p, m) {
     case 'sp': { // chiêu của trang phục: phím E, hoặc phím R (m.r = 1) nếu trang phục có chiêu thứ hai
       const second = m.r === 1;
       const eqOk = !second && p.yaDashAt && now() - p.yaDashAt < ((SPECIALS[p.profile.outfit] || {}).eqWin || 0); // Yasuo: Q ngay sau E không cần chờ hồi chiêu
-      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || (second && titanOn(p)) || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || (second && titanOn(p)) || (p.stanceUntil > now() && ((SPECIALS[p.profile.outfit] || {}).r || {}).kind === 'stance' && second) || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
       if (r && r.demo) { p.spCd = Math.min(p.spCd, now() + DEMO_CD); p.rCd = Math.min(p.rCd, now() + DEMO_CD); p.spCh = p.rCh = 0; } // demo: hồi chiêu nhanh
       break;
     }
@@ -1394,7 +1394,8 @@ function useDragonKick(room, p, K, m) {
     const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
     if (d > K.range + 2 + (tg.rad || 0)) return;
     if (i < K.kicks - 1) { damage(room, p, tg, K.dmg, dx / d, dz / d, 0, wk, { eff: { stun: 350 } }); if (tg.mob) tg.stunUntil = Math.max(tg.stunUntil || 0, now() + 350); return; }
-    damage(room, p, tg, K.fdmg, dx / d, dz / d, K.fknock, wk, { eff: { stun: K.air } });
+    const kb = K.fly ? K.fly * 6 / (tg.mob ? 0.7 : 1.3) : K.fknock; // văng xa đúng K.fly mét (người chơi: kx*1,3 giảm dần e^-6t; quái: kx*0,7)
+    damage(room, p, tg, K.fdmg, dx / d, dz / d, kb, wk, { eff: { stun: K.air } });
     if (!wallBlocks(room, p, tg) && knockUp(room, tg, K.air, K.launch)) bcast(room, { t: 'yaup', id: p.id, ids: [tg.id], k: 'ls' });
   } });
   return true;
@@ -1420,6 +1421,119 @@ function useZ(room, p, m) {
   bcast(room, { t: 'zsk', id: p.id });
   return true;
 }
+// ---- Diệt quỷ: hiệu ứng phụ của chiêu (hất tung, phá khiên, giảm giáp, mất nhịp) + tăng tốc
+function afterHit(room, p, K, hits) {
+  const t = now();
+  for (const tg of hits) {
+    if (!tg.alive) continue;
+    if (K.up) knockUp(room, tg, K.up);
+    if (K.sbreak) { tg.shieldBroken = true; tg.shield = 0; tg.armor = 0; if (!tg.mob) tg.flags &= ~C.F_BLOCK; }
+    if (K.vuln) tg.vulnUntil = t + K.vuln;
+    if (K.stagger) tg.nextAtk = Math.max(tg.nextAtk || 0, t + K.stagger);
+  }
+  if (K.up && hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+}
+function setHaste(room, p, H) {
+  const t = now();
+  if (H.asp) { p.asp = H.asp; p.aspUntil = t + H.dur * 1000; }
+  if (H.spd) { p.buff = { atk: 0, def: 0, spd: H.spd, dur: H.dur }; p.buffUntil = t + H.dur * 1000; }
+  bcast(room, { t: 'haste', id: p.id, spd: H.spd || 0, asp: H.asp || 0, dur: H.dur });
+}
+// Zenitsu E (kiểu chiêu cuối Murad): chớp chém qua lại giữa các kẻ địch trong vùng, bất khả xâm phạm, rồi về chỗ cũ
+function useMurad(room, p, K, id, second, yaw) {
+  const t = now(), wk = 'sp_' + id + (second ? '.r' : ''), ck = second ? 'rCd' : 'spCd';
+  const foes = targets(room).filter((o) => o !== p && !friendly(p, o) && o.alive && !invis(o, t) && Math.hypot(o.x - p.x, o.z - p.z) < K.rad + (o.rad || 0))
+    .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
+  if (!foes.length) return false; // không có ai trong vùng: không tính hồi chiêu
+  if (p.veh) dismount(room, p);
+  const seq = []; for (let i = 0; i < K.n; i++) seq.push(foes[i % foes.length]);
+  const dur = K.n * K.every + 150, ox = p.x, oz = p.z;
+  p[ck] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = t + dur;
+  p.godUntil = Math.max(p.godUntil || 0, t + dur); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + dur);
+  bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(ox), y: r2(p.y), z: r2(oz), yaw: r2(yaw), k: 'murad', ids: seq.map((o) => o.id), every: K.every / 1000 });
+  seq.forEach((tg, i) => room.actions.push({ at: t + 80 + i * K.every, fn: () => {
+    if (!p.alive || !tg.alive) return;
+    const dx = tg.x - ox, dz = tg.z - oz, d = Math.hypot(dx, dz) || 1;
+    damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk);
+  } }));
+  room.actions.push({ at: t + dur, fn: () => { if (!p.alive) return; if (p.bot) { p.x = ox; p.z = oz; } if (K.haste) setHaste(room, p, K.haste); } });
+  return true;
+}
+// Tanjiro E: thế thủ Tĩnh Thủy Lưu; bấm lần nữa để phản đòn lướt tới
+function useStance(room, p, K, id, second, yaw) {
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : ''), ck = second ? 'rCd' : 'spCd';
+  p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
+  if (p.stanceUntil > t) { // phản đòn
+    p.stanceUntil = 0; p.stDodge = 0; p.stReduce = 0; p[ck] = t + K.cd * 1000; p.nextAtk = t + 450; p.godUntil = Math.max(p.godUntil || 0, t + 350);
+    if (p.veh) dismount(room, p);
+    const x = p.x, y = p.y, z = p.z, len = S.lineLen(map, x, z, yaw, K.clen);
+    bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), k: 'counter', len: r2(len) });
+    room.actions.push({ at: t + 80, fn: () => { if (!p.alive) return; afterHit(room, p, K, beamHit(room, p, x, y, z, yaw, len, K.cw, K.cdmg, K.cknock, wk)); if (p.bot) { p.x = x + Math.sin(yaw) * len; p.z = z + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); } } });
+    return true;
+  }
+  p[ck] = t + K.cd * 1000; p.stanceUntil = t + K.dur; p.stDodge = K.dodges; p.stReduce = K.reduce;
+  bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), k: 'stance', dur: K.dur / 1000 });
+  return true;
+}
+// Tanjiro C: Vũ Điệu Hinokami – lao xoắn ốc, chém liên hoàn; mục tiêu đơn / cụm nhỏ nhận bạo kích
+function useSpiral(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + p.profile.outfit + '.c', yw = aimYaw(p, m);
+  if (p.veh) dismount(room, p);
+  p.yaw = yw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.charge + K.time + 250); p.godUntil = Math.max(p.godUntil || 0, t + K.charge + K.time);
+  const len0 = S.lineLen(map, p.x, p.z, yw, K.len);
+  bcast(room, { t: 'spc', id: p.id, k: 'spiral', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yw), len: r2(len0), ch: K.charge / 1000, tm: K.time / 1000 });
+  room.actions.push({ at: t + K.charge, fn: () => {
+    if (!p.alive) return;
+    const sx = p.x, sz = p.z, sy = p.y, len = S.lineLen(map, sx, sz, yw, K.len), fx = Math.sin(yw), fz = Math.cos(yw);
+    const foes = targets(room).filter((o) => !friendly(p, o) && o.alive && !invis(o, now()) && (() => { const dx = o.x - sx, dz = o.z - sz, al = dx * fx + dz * fz; return al > -1 && al < len + 2 && Math.abs(dx * fz - dz * fx) < K.rad + 1.5; })());
+    const dm = K.dmg * (foes.length <= 2 ? K.crit : 1);
+    for (let i = 0; i < K.hits; i++) room.actions.push({ at: now() + i * K.every, fn: () => {
+      if (!p.alive) return;
+      const d = len * (i + 1) / K.hits, a = i * 1.9, cx = sx + fx * d + Math.sin(a) * 0.8, cz = sz + fz * d + Math.cos(a) * 0.8;
+      areaHit(room, p, cx, sy + 0.9, cz, K.rad, dm, K.knock, wk, { flat: 1 });
+    } });
+    if (p.bot) { p.x = sx + fx * len; p.z = sz + fz * len; S.resolveCircles(map, p, C.PLAYER_R); }
+  } });
+  return true;
+}
+// Sasuke C: Hỏa độn – thổi lửa liên tục theo hướng nhìn hiện tại
+function useBreath(room, p, K, m) {
+  const t = now(), wk = 'sp_' + p.profile.outfit + '.c';
+  if (p.veh) dismount(room, p);
+  p.yaw = aimYaw(p, m); p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.dur);
+  bcast(room, { t: 'spc', id: p.id, k: 'breath', dur: K.dur / 1000 });
+  for (let at = 300; at <= K.dur; at += K.every) room.actions.push({ at: t + at, fn: () => { if (p.alive) coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.dmg, K.knock, wk); } });
+  return true;
+}
+// Rengoku C: Luyện Ngục – tụ lửa rồi lao bổ chém diện rộng, để lại vùng nhiệt
+function useInferno(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + p.profile.outfit + '.c', yw = aimYaw(p, m);
+  if (p.veh) dismount(room, p);
+  p.yaw = yw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.charge + 900); p.godUntil = Math.max(p.godUntil || 0, t + K.charge + 500);
+  bcast(room, { t: 'spc', id: p.id, k: 'inferno', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yw), ch: K.charge / 1000, leap: K.leap, r: K.r });
+  room.actions.push({ at: t + K.charge + 250, fn: () => {
+    if (!p.alive) return;
+    const lp = S.lineLen(map, p.x, p.z, yw, K.leap), cx = p.x + Math.sin(yw) * lp, cz = p.z + Math.cos(yw) * lp, y = p.y;
+    explode(room, p, cx, y + 0.8, cz, K.r, K.dmg, K.knock, wk, K.c);
+    bcast(room, { t: 'spc', id: p.id, k: 'infzone', x: r2(cx), z: r2(cz), r: K.r * 0.8, dur: K.zoneDur / 1000 });
+    for (let at = K.zoneEvery; at <= K.zoneDur; at += K.zoneEvery) room.actions.push({ at: now() + at, fn: () => { if (p.alive) areaHit(room, p, cx, y + 0.8, cz, K.r * 0.8, K.zoneDmg, 0, wk, { flat: 1, maxY: y + 2.5 }); } });
+    if (p.bot) { p.x = cx; p.z = cz; S.resolveCircles(map, p, C.PLAYER_R); }
+  } });
+  return true;
+}
+// Tengen C: Minh Âm Bạo Kích – ném song đao tạo lốc âm, rồi kích nổ ở trung tâm
+function useSonicBlast(room, p, K, m) {
+  const t = now(), wk = 'sp_' + p.profile.outfit + '.c', wp = 'sp_' + p.profile.outfit + '.r', yw = aimYaw(p, m);
+  if (p.veh) dismount(room, p);
+  p.yaw = yw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.fly + K.hold + 300);
+  let tg = null, best = Infinity;
+  for (const o of targets(room)) { if (o === p || friendly(p, o) || !o.alive || invis(o, t)) continue; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d > K.range || Math.abs(angDiff(Math.atan2(dx, dz), yw)) > 0.9) continue; if (d < best) { best = d; tg = o; } }
+  const cx = tg ? tg.x : p.x + Math.sin(yw) * 9, cz = tg ? tg.z : p.z + Math.cos(yw) * 9, y = p.y;
+  bcast(room, { t: 'spc', id: p.id, k: 'sonic', x: r2(p.x), y: r2(y), z: r2(p.z), tx: r2(cx), tz: r2(cz), fly: K.fly / 1000, hold: K.hold / 1000, r: K.r });
+  for (let i = 0; i < K.pulses; i++) room.actions.push({ at: t + K.fly + (i + 0.5) * K.hold / K.pulses, fn: () => { if (p.alive) areaHit(room, p, cx, y + 0.8, cz, K.r, K.pulseDmg, 0, wp, { flat: 1 }); } });
+  room.actions.push({ at: t + K.fly + K.hold, fn: () => { if (p.alive) explode(room, p, cx, y + 0.8, cz, K.r, K.dmg, K.knock, wk, K.c); } });
+  return true;
+}
 function useC(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
   if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
@@ -1428,7 +1542,11 @@ function useC(room, p, m) {
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
-  if (K.kind === 'railine') return raiLine(room, p, K, m);
+  if (K.kind === 'railine' || K.kind === 'godspeed' || K.kind === 'onigiri') return raiLine(room, p, K, m);
+  if (K.kind === 'spiral') return useSpiral(room, p, K, m);
+  if (K.kind === 'inferno') return useInferno(room, p, K, m);
+  if (K.kind === 'breath') return useBreath(room, p, K, m);
+  if (K.kind === 'sonicblast') return useSonicBlast(room, p, K, m);
   if (K.kind === 'hover') { p.hover = !p.hover; bcast(room, { t: 'spc', id: p.id, on: p.hover ? 1 : 0 }); return true; } // Phi Giáp: bật/tắt bay
   if (K.kind === 'lsshield') { // Lee Sin: giáp bằng K.pct máu tối đa
     p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + K.dur * 1000;
@@ -1475,6 +1593,8 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'buff' && K.titan && titanOn(p)) return endTitan(room, p); // bấm E lần nữa: Eren chui ra khỏi gáy Titan
   if (K.kind === 'sonic') return useSonic(room, p, K, yaw);
   if (K.kind === 'beast') return summonBear(room, p, K, id, second, yaw);
+  if (K.kind === 'stance') return useStance(room, p, K, id, second, yaw);
+  if (K.kind === 'murad') return useMurad(room, p, K, id, second, yaw);
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (K.stackQ) p.yaDashAt = t; // Yasuo E: bấm Q trong lúc lướt → Q xoay vòng
@@ -1490,7 +1610,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   const gear = id === 'strawhat' ? p.form || 0 : 0;
   if (gear && K.kind === 'cone') {
     const G = S.GEAR[gear];
-    K = { ...K, dmg: K.dmg * (G.dmg || 1), knock: K.knock * (G.knock || 1), len: K.len + (G.len || 0), arc: K.arc * (G.arc || 1), hits: (K.hits || 1) + (G.hits || 0), every: (K.every || 0) * (G.every || 1) };
+    K = { ...K, dmg: K.dmg * (G.dmg || 1), knock: K.knock * (G.knock || 1), len: K.len + (G.len || 0), arc: K.arc * (G.arc || 1), hits: (K.hits || 1) + (K.fx === 'giantfist' ? 0 : G.hits || 0), every: (K.every || 0) * (G.every || 1) };
     msg.gear = gear;
   }
   if (K.ccImm) { p.ccImmUntil = t + K.ccImm; p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.rootUntil = 0; }
@@ -1500,6 +1620,7 @@ function useSpecial(room, p, yaw, second, want, m) {
     if (p.reN < K.recast) { p[second ? 'rCd' : 'spCd'] = t + (K.gap || 750); msg.re = K.recast - p.reN; } else p.reN = 0;
   }
   const later = (ms, fn) => room.actions.push({ at: now() + ms, fn: () => { if (p.alive) fn(); } });
+  if (K.haste && K.kind !== 'dash') setHaste(room, p, K.haste);
   const heal = () => { if (K.heal || K.healPct) { p.hp = Math.min(p.maxHp, p.hp + (K.healPct ? p.maxHp * K.healPct : K.heal * C.DMGX)); msg.hp = p.hp; } };
   const times = (n, first, every, fn) => { for (let i = 0; i < n; i++) later(first + i * every, fn); };
   switch (K.kind) {
@@ -1647,6 +1768,9 @@ function useSpecial(room, p, yaw, second, want, m) {
         break;
       }
       if (p.buffUntil > t && p.buff && p.buff.triple) K = { ...K, w: K.w * 1.5, dmg: K.dmg }; // Tam kiếm phái: đường chém to hơn
+      if (K.side && p.bot) yaw += (Math.random() < 0.5 ? -1 : 1) * 0.9; // Zenitsu: lướt né chéo
+      if (K.startR) explode(room, p, p.x, p.y + 0.8, p.z, K.startR, K.startDmg, K.knock, wk, K.c); // vùng sét tại điểm xuất phát
+      if (K.haste) later(250, () => setHaste(room, p, K.haste));
       const go = () => {
         const x = p.x, z = p.z, y = p.y; let len = S.lineLen(map, x, z, yaw, K.len);
         if (K.frenzy) { // Cuồng loạn: dừng ngay trước kẻ địch gần hướng lướt nhất
@@ -1659,6 +1783,7 @@ function useSpecial(room, p, yaw, second, want, m) {
         if (K.frenzy) times(K.frenzy, 240, K.every || 110, () => areaHit(room, p, ex, y + 0.8, ez, K.frR, K.dmg, K.knock, wk, { flat: 1 })); // Toji Cuồng loạn: chém liên hoàn ở điểm đến
         else times(K.hits || 1, 90, 110, () => {
           const storm = K.stackQ && yaReady(p), h = beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, storm ? 0 : K.knock, wk, storm ? { eff: { stun: SPECIALS.yasuo.air } } : undefined);
+          afterHit(room, p, K, h);
           if (storm) { for (const tg of h) if (!wallBlocks(room, p, tg)) knockUp(room, tg, SPECIALS.yasuo.air); if (h.length) bcast(room, { t: 'yaup', id: p.id, ids: h.map((o) => o.id) }); } // có lốc: E hất tung 1,5 giây
           else if (K.stackQ && h.length) yaStack(room, p);
         });
@@ -1714,16 +1839,22 @@ function useSpecial(room, p, yaw, second, want, m) {
     case 'nova':
       if (K.god) p.godUntil = t + K.god;
       heal();
-      times(K.hits || 1, K.delay, K.every || 0, () => {
+      for (let i = 0; i < (K.hits || 1); i++) later(K.delay + i * (K.every || 0), () => {
         bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.rad, c: K.c, g: 1 });
-        areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, K.dmg, K.knock, wk);
+        const last = i === (K.hits || 1) - 1, dm = K.beat && last ? K.dmg * (1 + 0.2 * (p.beat || 0)) : K.dmg;
+        const h = areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, dm, K.knock, wk);
+        afterHit(room, p, K, h);
+        if (K.beat && h.length) { // Nhịp Âm: mỗi nhịp trúng cộng dồn tốc độ đánh
+          p.beat = Math.min(5, (now() < (p.beatUntil || 0) ? p.beat || 0 : 0) + 1); p.beatUntil = now() + 6000;
+          setHaste(room, p, { asp: 1 + 0.12 * p.beat, dur: 6 }); bcast(room, { t: 'spc', id: p.id, beat: p.beat });
+        }
       });
       break;
     case 'cone':
       p.nextAtk = t + K.delay + (K.hits || 1) * (K.every || 0);
-      times(K.hits || 1, K.delay, K.every || 0, () => {
-        bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, gear, len: r2(K.len), arc: K.arc, k: 'cone', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) });
-        coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk);
+      for (let i = 0; i < (K.hits || 1); i++) later(K.delay + i * (K.every || 0), () => {
+        bcast(room, { t: 'spfx', id: p.id, o: id, r: second ? 1 : 0, gear, len: r2(K.len), arc: K.arc, k: 'cone', i, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) });
+        afterHit(room, p, K, coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk));
       });
       break;
     case 'orb':
@@ -1737,6 +1868,7 @@ function useSpecial(room, p, yaw, second, want, m) {
       const pts = list.map((o) => [r2(o.x), r2(o.z)]);
       while (pts.length < K.n) { const a = yaw + (Math.random() - 0.5) * 1.4, d = 5 + Math.random() * 9; pts.push([r2(p.x + Math.sin(a) * d), r2(p.z + Math.cos(a) * d)]); }
       msg.pts = pts;
+      if (K.sbreak) later(K.delay - 20, () => { for (const [x, z] of pts) afterHit(room, p, { sbreak: 1 }, targets(room).filter((o) => o !== p && !friendly(p, o) && o.alive && Math.hypot(o.x - x, o.z - z) < K.rad + (o.rad || 0))); }); // xuyên phòng ngự: phá khiên, giáp trước khi giật
       later(K.delay, () => { for (const [x, z] of pts) explode(room, p, x, 0.5, z, K.rad, K.dmg, K.knock, wk, K.c); });
       break;
     }
@@ -1801,7 +1933,7 @@ function doAttack(room, att, slot, yaw, pitch, mv) {
     else { wk = 'fist'; empty = 1; sendAmmo(att, slot); }
   }
   const w = WEAPONS[wk];
-  att.nextAtk = t + w.cd * 1000 - 30;
+  att.nextAtk = t + (w.cd * 1000) / (att.aspUntil > t ? att.asp || 1 : 1) - 30;
   att.lastAtkAt = t;
   att.yaw = yaw;
   att.slot = slot;
@@ -1827,6 +1959,7 @@ function executeAction(room, a) {
     if (B && B.triple) sp = { ...sp, range: sp.range + 1.6, arc: Math.max(sp.arc, 170) };
     if (B && B.titan) sp = { ...sp, range: sp.range * 2.6, arc: 130 }; // Eren Titan: tầm đấm khổng lồ
     const hit = meleeHit(room, att, a.yaw, sp, a.wk);
+    if (B && B.asura) for (let i = 1; i <= B.asura; i++) room.actions.push({ at: now() + i * 75, fn: () => { if (att.alive) meleeHit(room, att, a.yaw, sp, a.wk); } }); // Asura: chín kiếm – mỗi đòn chém thêm nhiều nhát
     if (B && B.giant) { // Susanoo: nhát kiếm khổng lồ phía trước
       const gx = att.x + Math.sin(a.yaw) * 5, gz = att.z + Math.cos(a.yaw) * 5;
       bcast(room, { t: 'boom', x: r2(gx), y: 0, z: r2(gz), r: 4.8, c: B.c, g: 1 });
@@ -1887,6 +2020,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
 
 // sát thương diện rộng. opt.maxY: chỉ trúng mục tiêu đứng thấp (nhảy để né); opt.skip: bỏ qua id đã trúng
 function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
+  const hits = [];
   for (const tg of targets(room)) {
     if (friendly(att, tg)) continue;
     if (opt && opt.skip && opt.skip.has(tg.id)) continue;
@@ -1895,8 +2029,9 @@ function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
     if (d > r + (tg.rad || C.PLAYER_R) || Math.abs(tg.y + 0.9 - y) > r + 1.2) continue;
     const f = opt && opt.flat ? 1 : 1 - 0.5 * Math.min(1, d / r);
     const fx = opt && opt.fx;
-    damage(room, att, tg, fx && fx.pct ? dmg : Math.round(dmg * f), dx / (d || 1), dz / (d || 1), knock, wk, fx);
+    hits.push(tg); damage(room, att, tg, fx && fx.pct ? dmg : Math.round(dmg * f), dx / (d || 1), dz / (d || 1), knock, wk, fx);
   }
+  return hits;
 }
 function explode(room, att, x, y, z, r, dmg, knock, wk, color, opt) {
   bcast(room, { t: 'boom', x: r2(x), y: r2(Math.max(0, y)), z: r2(z), r, c: color || '', fx: (opt && opt.vfx) || undefined });
@@ -1904,6 +2039,7 @@ function explode(room, att, x, y, z, r, dmg, knock, wk, color, opt) {
 }
 
 // fx: { pct: sát thương chuẩn theo % máu tối đa, tr: sát thương chuẩn cố định, eff: hiệu ứng thêm, once: Set (mỗi mục tiêu chỉ dính 1 lần), noEff }
+const fx_pure = (fx) => !!(fx && (fx.tr || fx.pct));
 function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (!tg.alive || dmg <= 0) return;
   if (fx && fx.once) { if (fx.once.has(tg.id)) return; fx.once.add(tg.id); }
@@ -1914,6 +2050,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   // sức mạnh nội tại của nhân vật nguyên tác (PA: người đánh, PT: người nhận; wHit: đòn của vũ khí đặc trưng)
   const PA = !att.mob && att.profile ? S.PASSIVE[att.profile.outfit] : null, PT = !tg.mob && tg.profile ? S.PASSIVE[tg.profile.outfit] : null;
   const wHit = !!(PA && wk === S.SIG_WEAPON[att.profile.outfit]), ps = [];
+  if (tg.stanceUntil > now() && !fx_pure(fx) && (tg.stDodge || 0) > 0) { tg.stDodge--; bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌊 NÉ' }); return; } // Tĩnh Thủy Lưu: né
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
@@ -1941,6 +2078,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (PT && PT.dr) dmg *= 1 - PT.dr;                                          // Titan nữ: da pha lê
     if (PT && PT.spDr && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= 1 - PT.spDr; // Toji: thiên dữ chú phược
     if (tg.pmarkUntil > now()) dmg *= 1.15;                                     // bị Itachi đánh dấu
+    if (tg.stanceUntil > now()) dmg *= 1 - (tg.stReduce || 0);                  // Tĩnh Thủy Lưu: giảm sát thương
+    if (tg.vulnUntil > now()) dmg *= 1.25;                                      // Thứ Xé Đôi: giảm giáp
+    const SK = typeof wk === 'string' && wk.startsWith('sp_') ? spKey(wk) : null;
+    if (SK && SK.lowBonus && (tg.hp < tg.maxHp * 0.5 || tg.stunUntil > now() || tg.slowUntil > now() || tg.rootUntil > now() || tg.freezeUntil > now())) dmg *= 1 + SK.lowBonus; // giảm máu / bị khống chế: thêm sát thương
   }
   if (wHit && PA.knockMul) knock *= PA.knockMul; // Sakura: hất văng gấp đôi
   dmg = Math.max(1, Math.round(dmg));
@@ -2251,13 +2392,15 @@ function moveMob(m, mx, mz, speed, dt, t, sp) {
 
 // sát thương hình nón (phun lửa / hơi thở băng)
 function coneHit(room, att, x, z, yaw, len, arc, dmg, knock, wk, fx) {
+  const hits = [];
   for (const tg of targets(room)) {
     if (friendly(att, tg) || tg.y > 3.5) continue;
     const dx = tg.x - x, dz = tg.z - z, d = Math.hypot(dx, dz);
     if (d > len + (tg.rad || C.PLAYER_R)) continue;
     if (d > 1.5 && Math.abs(angDiff(Math.atan2(dx, dz), yaw)) > (arc * Math.PI) / 360) continue;
-    damage(room, att, tg, dmg, dx / (d || 1), dz / (d || 1), knock, wk, fx);
+    hits.push(tg); damage(room, att, tg, dmg, dx / (d || 1), dz / (d || 1), knock, wk, fx);
   }
+  return hits;
 }
 const isDragon = (m) => m.bt === 'firedragon' || m.bt === 'icedragon';
 // thực hiện 1 kỹ năng boss; trả về false nếu không dùng được lúc này
