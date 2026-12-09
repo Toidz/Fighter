@@ -16,22 +16,16 @@ const FACE_STYLE = {
   threeblade: { eye: 'sharp', brow: 'angry', mouth: 'smirk', marks: ['scarL'] },
   strawhat: { eye: 'round', brow: 'flat', mouth: 'grin' },
   cook: { eye: 'sharp', brow: 'curl', mouth: 'smirk' },
-  reindeer: { eye: 'round', mouth: 'smile' },
-  navigator: { eye: 'round', mouth: 'smile' },
   scout: { eye: 'sharp', brow: 'angry', mouth: 'frown', iris: 1.16, browColor: '#2a1c14' },
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
   redscarf: { eye: 'narrow', brow: 'flat', mouth: 'neutral', iris: 1.14, browColor: '#14161c' },
   orangegi: { eye: 'round', brow: 'thick', mouth: 'grin' },
   prince: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
-  scholar: { eye: 'round', mouth: 'smile' },
-  monk: { eye: 'round', mouth: 'smile' },
-  namek: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
   catgod: { eye: 'narrow', brow: 'flat', mouth: 'smirk' },
   foxninja: { eye: 'round', brow: 'thick', mouth: 'smirk' },
   avenger: { eye: 'sharp', brow: 'angry', mouth: 'frown', eyeColor: '#22202c' },
   crowcloak: { eye: 'narrow', brow: 'flat', mouth: 'neutral', pupil: 'sharingan' },
   copyninja: { eye: 'narrow', brow: 'flat', mouth: 'neutral', marks: ['kakashi'] },
-  medic: { eye: 'round', mouth: 'smile' },
   waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.25 },
   thunder: { eye: 'round', brow: 'none', mouth: 'frown', iris: 1.25, eyeColor: '#f0a01a' },
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
@@ -901,7 +895,10 @@ export function buildWeapon(key) {
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
-      P(G.box(0.24, 0.24, 0.46), '#8e97a4', 0, 0.42, 0);
+      P(G.box(0.24, 0.24, 0.46), '#7a828e', 0, 0.42, 0);
+      for (const s of [-1, 1]) for (const z of [-0.12, 0, 0.12]) glow(G.box(0.014, 0.1, 0.05), '#6ac8ff', s * 0.124, 0.42, z); // rune sáng
+      glow(G.box(0.2, 0.012, 0.012), '#6ac8ff', 0, 0.55, 0.0); glow(G.sph(0.03, 8, 6), '#6ac8ff', 0, 0.42, 0.24); // tia điện nhỏ
+      P(G.cyl(0.04, 0.04, 0.05, 10), '#4a2e1a', 0, -0.2);
       for (const z of [-0.21, 0.21]) P(G.box(0.27, 0.27, 0.05), '#c8cfd8', 0, 0.42, z);
       for (const s of [-1, 1]) glow(G.box(0.012, 0.15, 0.3), '#9ad8ff', s * 0.122, 0.42, 0);
       P(G.tor(0.06, 0.012, 12), '#4a2e1a', 0, -0.24, 0, 0, Math.PI / 2, 0);
@@ -1254,14 +1251,27 @@ export class Fighter {
         put(hh, M(G.sph(0.06, 8, 6), a, { outline: true }), 0, 0.34, 0);
         break;
       case 'strawhat': {
-        B(0.11, 0.5, 0.02, p.skin, 0, 0.36, 0.132); // áo gi lê mở
-        for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) if (sd > 0) put(tp, M(G.sph(0.018, 6, 5), '#ffd24a', { outline: false }), 0.075, 0.2 + i * 0.13, 0.14);
+        B(0.17, 0.52, 0.022, p.skin, 0, 0.36, 0.132); // áo sơ mi đỏ mở toang để lộ ngực
+        for (const sd of [-1, 1]) B(0.1, 0.5, 0.03, a, sd * 0.125, 0.36, 0.13, 0, 0, sd * 0.08, tp); // hai vạt áo
+        for (let i = 0; i < 3; i++) put(tp, M(G.sph(0.018, 6, 5), '#ffd24a', { outline: false }), 0.17, 0.2 + i * 0.13, 0.15);
+        // sẹo chữ X trên ngực + múi bụng
+        B(0.012, 0.3, 0.012, '#c8806a', 0, 0.42, 0.14, 0, 0, 0.6); B(0.012, 0.3, 0.012, '#c8806a', 0, 0.42, 0.14, 0, 0, -0.6);
+        for (const y of [0.18, 0.26]) B(0.14, 0.008, 0.01, '#d9a88c', 0, y, 0.14); B(0.008, 0.2, 0.01, '#d9a88c', 0, 0.2, 0.14);
+        // tay áo đỏ 3/4 loe rộng ở cổ tay
+        for (const arm of [this.L, this.R]) {
+          put(arm.sh, M(G.cyl(0.088, 0.086, 0.32, 12), a, { outline: true }), 0, -0.16, 0);
+          put(arm.el, M(G.cyl(0.086, 0.13, 0.22, 14), a, { outline: true }), 0, -0.09, 0);
+        }
+        // quần bò xanh bạc màu, gấu quần lông trắng; dép rơm
+        for (const lg of [this.LL, this.LR]) { put(lg.knee, M(G.tor(0.115, 0.045, 14), '#f4f1ea', { outline: true }), 0, 0.0, 0, Math.PI / 2); put(lg.knee, M(G.box(0.13, 0.03, 0.2), '#a8844e', { outline: true }), 0, -0.42, 0.06); }
         put(body, M(G.cyl(br * 1.17, br * 1.17, 0.13, 14), '#ffcc33', { outline: true }), 0, 0.04, 0).scale.z = 0.72;
         B(0.08, 0.26, 0.025, '#ffcc33', -0.1, -0.12, 0.14, 0, 0, -0.15, body);
         put(hh, M(G.cyl(0.46, 0.46, 0.035, 26), '#f0cf6a', { outline: true, ot: 1.04 }), 0, 0.22, -0.02, -0.12);
         put(hh, M(G.sph(0.27, 20, 12), '#f0cf6a', { outline: true, ot: 1.05 }), 0, 0.26, -0.02).scale.set(1, 0.72, 1);
         put(hh, M(G.cyl(0.275, 0.285, 0.07, 22), '#d8302a'), 0, 0.27, -0.02, -0.12);
-        B(0.06, 0.012, 0.012, '#7a2a2a', -0.11, -0.075, 0.258, 0, 0, 0, hh); // sẹo dưới mắt
+        for (const r of [0.2, 0.3, 0.4]) put(hh, M(G.tor(r, 0.008, 18), '#b8963a', { outline: false }), 0, 0.225 - (r - 0.2) * 0.01, -0.02, Math.PI / 2 - 0.12);
+        for (const r of [0.12, 0.2]) put(hh, M(G.tor(r, 0.007, 14), '#b8963a', { outline: false }), 0, 0.3 + (0.2 - r) * 0.2, -0.02, Math.PI / 2);
+        B(0.06, 0.012, 0.012, '#7a2a2a', -0.11, -0.075, 0.258, 0, 0, 0.7, hh); B(0.06, 0.012, 0.012, '#7a2a2a', -0.11, -0.075, 0.258, 0, 0, -0.7, hh); // sẹo chữ X dưới mắt
         break;
       }
       case 'orangegi':

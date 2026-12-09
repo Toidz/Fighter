@@ -1302,6 +1302,23 @@ function mikasaStreak(room, p, K, m) {
   } });
   return true;
 }
+// Kakashi C: ảnh phân thân + hai Raikiri nối thành đường sét dài – xẻ đôi kẻ địch, khống chế bất động
+function raiLine(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + p.profile.outfit + '.c', yw = aimYaw(p, m);
+  if (p.veh) dismount(room, p);
+  p.yaw = yw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.charge + K.time + 250);
+  p.godUntil = Math.max(p.godUntil || 0, t + K.charge + K.time + 150);
+  const len0 = S.lineLen(map, p.x, p.z, yw, K.len);
+  bcast(room, { t: 'spc', id: p.id, k: 'railine', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yw), len: r2(len0), ch: K.charge / 1000, tm: K.time / 1000 });
+  room.actions.push({ at: t + K.charge, fn: () => {
+    if (!p.alive) return;
+    const sx = p.x, sy = p.y, sz = p.z, len = S.lineLen(map, sx, sz, yw, K.len);
+    const hits = beamHit(room, p, sx, sy, sz, yw, len, K.w, K.dmg, K.knock, wk);
+    for (const tg of hits) if (tg.kind === 'boss' && tg.alive) damage(room, p, tg, K.dmg * (K.bossMul - 1), Math.sin(yw), Math.cos(yw), 0, wk); // vật thể lớn bị chém sâu hơn
+    if (p.bot) { p.x = sx + Math.sin(yw) * len; p.z = sz + Math.cos(yw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
+  } });
+  return true;
+}
 // Kakashi E: nhẫn thuật triệu hồi gấu xám – hiện ra trước mặt, giáng xuống làm văng kẻ địch rồi tự đi cắn xé
 function summonBear(room, p, K, id, second, yaw) {
   const t = now(), map = S.genMap(room.map), wk = 'sp_copyninja.r';
@@ -1411,6 +1428,7 @@ function useC(room, p, m) {
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
+  if (K.kind === 'railine') return raiLine(room, p, K, m);
   if (K.kind === 'hover') { p.hover = !p.hover; bcast(room, { t: 'spc', id: p.id, on: p.hover ? 1 : 0 }); return true; } // Phi Giáp: bật/tắt bay
   if (K.kind === 'lsshield') { // Lee Sin: giáp bằng K.pct máu tối đa
     p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + K.dur * 1000;

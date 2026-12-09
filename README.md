@@ -98,7 +98,7 @@ Mở trình duyệt: <http://localhost:3000>
 
 ## ✨ Hiệu ứng đánh thường & giao diện
 
-- Đòn đánh thường của mọi nhân vật anime có vệt năng lượng **màu riêng theo nhân vật** (3 lớp như Toji), kèm hiệu ứng theo nguyên tác: sét (Zenitsu, Sasuke, Kakashi, Nami), lửa (Rengoku, Sanji), nước xoáy (Tanjiro), bá khí đen đỏ (Luffy), khí công (Goku, Vegeta…), vô hạn tím (Gojo, Beerus), quái thú (Kafka). Đòn chém của Toji giữ nguyên.
+- Đòn đánh thường của mọi nhân vật anime có vệt năng lượng **màu riêng theo nhân vật** (3 lớp như Toji), kèm hiệu ứng theo nguyên tác: sét (Zenitsu, Sasuke, Kakashi), lửa (Rengoku, Sanji), nước xoáy (Tanjiro), bá khí đen đỏ (Luffy), khí công (Goku, Vegeta…), vô hạn tím (Gojo, Beerus), quái thú (Kafka). Đòn chém của Toji giữ nguyên.
 - Lưỡi katana (Tanjiro, Zenitsu, Rengoku, Zoro) cầm đúng chiều: mép sắc quay ra trước.
 - **Bảng chỉ số boss** ở góc phải màn hình: máu, tấn công, phòng thủ, % giảm sát thương nhận, trạng thái Cuồng nộ / Khô máu.
 - Bỏ dòng nhắc "E Xuống xe" khi đang lái xe.
@@ -118,14 +118,14 @@ Mở trình duyệt: <http://localhost:3000>
 | Nhóm | Vũ khí |
 |---|---|
 | 🗼 Diệt khổng lồ | Eren, Mikasa, Levi: **Song kiếm cơ động** |
-| 🐉 Bảy viên ngọc | Goku, Piccolo, Krillin, Gohan: **Quyền khí công** · Vegeta, Beerus: **Quyền Saiyan** |
-| 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** · Nami: **Gậy thời tiết** · Chopper: **Móng guốc** |
-| 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** · Sakura: **Quyền phá địa** |
+| 🐉 Bảy viên ngọc | Goku: **Quyền khí công** · Vegeta, Beerus: **Quyền Saiyan** |
+| 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** |
+| 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** |
 | 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Inosuke: song đao răng cưa · Nezuko: **Quyền phá địa** |
 | 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) |
 | 🦖 Quái vật số 8 | Kafka: **Quyền quái vật** (tay không) |
 
-Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Beerus, Luffy, Sanji, Chopper, Sakura, Nezuko) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
+Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji, Nezuko) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
 
 Đòn đánh thường bằng vũ khí đặc trưng có hiệu ứng riêng theo màu vũ khí: kiếm/gậy chém ra 2 lớp vệt năng lượng (lõi trắng, viền màu) kèm tia lửa; nắm đấm tay không bắn ra vòng sóng xung kích; kunai/kiếm đâm ra vệt sáng dài.
 
@@ -139,18 +139,17 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Bee
 | Inosuke | Song đao gây chảy máu 3 giây |
 | Nezuko | Hồi 1% máu tối đa mỗi giây |
 | Zoro | Máu dưới 50% thì +20% sát thương |
-| Sanji / Nami / Chopper | Sanji: +10% tốc chạy, đòn gây bỏng 2,5 giây · Nami: 20% gọi sét choáng 0,45 giây · Chopper: mỗi đòn trúng hồi 3% máu |
+| Sanji | Sanji: +10% tốc chạy, đòn gây bỏng 2,5 giây |
 | Naruto | Cửu Vĩ: máu dưới 30% thì hồi 2% máu mỗi giây |
 | Sasuke / Itachi / Kakashi | Sasuke: làm chậm 1,5 giây · Itachi: đánh dấu 4 giây, mục tiêu nhận thêm 15% sát thương từ mọi nguồn · Kakashi: 15% né hoàn toàn mọi đòn |
-| Sakura | Hất văng gấp đôi, hồi 1% máu mỗi giây |
 | Eren / Mikasa / Levi | Lướt hồi nhanh hơn 40%; Levi thêm 15% chí mạng (x1,8) |
-| Piccolo / Krillin / Gohan / Beerus | Piccolo: hồi 1% máu mỗi giây · Krillin: đòn đấm xuyên khiên · Gohan: máu dưới 40% thì +20% sát thương · Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
+| Beerus | Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
 | Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
 | Kafka | Hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5 |
 | Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken, Siêu Vegeta và 3 dạng Gear (xem phần biến hình) |
 
-Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi, Gohan ✌️ Ma Xuyên Pháo) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.
+Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.
 
 **🗼 Trinh sát diệt khổng lồ**
 
@@ -189,7 +188,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | ⚡ Nhẫn giả lôi kiếm | 3: Chidori / 4: Kirin | Tay phải toé sét ríu rít tiếng ngàn chim, lướt 15 m đâm xuyên, choáng 1,2 giây. / Gọi mây giông, khoá kẻ địch gần nhất trong 26 m: rồng sét giáng xuống nổ rộng 6,5 m, choáng 1,5 giây. |
 | 🐦 Nhẫn giả mây đỏ | 3: Hắc hoả / 4: Nguyệt độc | Ngọn lửa đen nổ lan, thiêu đốt 9 giây. / Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây. | 14s / 18s |
 | 🌸 Nữ y nhẫn | 3: Quyền phá địa / 4: Y thuật hồi sinh | Đấm vỡ mặt đất quanh mình 7 m và hồi 150 máu. / Chữa thương tức thì: hồi 400 máu. | 14s / 20s |
-| 📕 Nhẫn giả tóc bạc | 3: Lôi thiết trảm / 4: Triệu hồi: Gấu xám | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Nhẫn thuật triệu hồi gấu xám khổng lồ: giáng xuống làm văng kẻ địch trong 3,2 m rồi tự cắn xé kẻ địch gần nhất 12 giây (mạnh theo tấn công của Kakashi, gây chảy máu). | 12s / 18s |
+| 📕 Nhẫn giả tóc bạc | Q: Lôi thiết trảm / E: Triệu hồi: Gấu xám / C: Song Lôi Thiết | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Nhẫn thuật triệu hồi gấu xám khổng lồ: giáng xuống làm văng kẻ địch trong 3,2 m rồi tự cắn xé kẻ địch gần nhất 12 giây (mạnh theo tấn công của Kakashi, gây chảy máu). / C: ảnh phân thân đứng đầu kia, hai Raikiri nối thành đường sét dài 26 m, Kakashi lao dọc đường sét xẻ đôi kẻ địch (boss chịu thêm 60%) và khống chế bất động 1,8 giây. | 12s / 18s / 24s |
 
 **👺 Kiếm sĩ diệt quỷ**
 

@@ -152,6 +152,13 @@ const HAIRDO = {
       lock(head, c, [s * 1.5, 0.9, 0.3], [s * 1.7, 1.2, 0.34], [s * 2.0, 1.5, 0.34], 0.12);   // tóc trên tai vuốt ra sau
     });
   },
+  // Thor: tóc đỏ đồng vuốt ngược buộc sau gáy, hai bím tóc rủ hai bên má
+  thor(head, c) {
+    skull(head, c, 0.98, 1.95, 0.297);
+    for (const az of [-0.8, -0.4, 0, 0.4, 0.8]) lock(head, c, [az * 0.6, 0.95, 0.3], [az * 0.5, 0.7, 0.32], [az * 0.25, 0.4, 0.31], 0.14);
+    lock(head, c, [Math.PI, 1.3, 0.29], [Math.PI, 1.9, 0.4], [Math.PI, 2.4, 0.46], 0.22, { th: 0.9 });
+    both((s) => { lock(head, c, [s * 1.45, 0.9, 0.3], [s * 1.55, 1.5, 0.36], [s * 1.6, 2.2, 0.38], 0.12); lock(head, c, [s * 0.9, 1.1, 0.3], [s * 1.0, 1.8, 0.37], [s * 1.05, 2.4, 0.36], 0.07); });
+  },
   // Lee Sin: tóc đen cắt sát đầu
   leesin(head, c) {
     skull(head, c, 0.88, 1.8, 0.293);
@@ -211,7 +218,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], scout: ['short'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
