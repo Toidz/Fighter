@@ -82,6 +82,8 @@ input[type=range]{width:100%;accent-color:#ff6ac9}
 .pl{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.07)}
 .pl small{display:block;color:#a9b1ff;font-size:11px}.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:3px solid;font-size:20px}
 .tag{font-style:normal;font-size:10px;padding:1px 6px;border-radius:6px;background:#555a8a}.tag.me{background:#2f8fe0}
+#lb-random{flex-direction:column;gap:8px}#lb-roll{text-align:center;padding:10px;border:2px dashed #ffb43a;border-radius:12px;font-size:20px;font-weight:800}#lb-roll small{display:block;font-size:12px;font-weight:400;color:#a9b1ff}#btn-ready.on{background:#1f9a52}
+.mapc.tenkaichi{background:linear-gradient(135deg,rgba(255,150,30,.55),rgba(80,170,255,.4))}
 #lb-host{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 select{padding:8px;border-radius:10px;background:#1c1b45;color:#fff;border:1px solid rgba(255,255,255,.2);font:inherit}
 /* hud */
@@ -165,7 +167,7 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
 .tab::-webkit-scrollbar,#panelR::-webkit-scrollbar{width:6px}.tab::-webkit-scrollbar-thumb,#panelR::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}
 #outfits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ocard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:12px;transition:.15s}
-.ocard .oi{font-size:24px}.ocard:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.ocard .oimg{width:100%;max-width:90px;aspect-ratio:1;object-fit:contain;border-radius:10px;background:radial-gradient(circle at 50% 35%,rgba(150,170,255,.35),rgba(20,20,50,.25))}#lb-roll img{display:block;width:120px;height:120px;margin:0 auto 4px}.ocard:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
 .ocard.on{border-color:#ff9ae0;background:linear-gradient(160deg,rgba(255,106,201,.35),rgba(106,141,255,.25));box-shadow:0 0 14px rgba(255,106,201,.5)}
 #wfilter{display:flex;gap:6px;margin:10px 0 8px}
 .wcard{position:relative;transition:.15s}.wcard:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
@@ -398,7 +400,7 @@ body.touch .tm .hb{height:4px;margin-top:1px}
 .confetti{position:fixed;top:-20px;z-index:74;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) translateX(var(--dx)) rotate(var(--r));opacity:.2}}
 body.touch #slay{top:4%}body.touch #slay .sl-name{font-size:30px}body.touch #slay .sl-in{padding:8px 22px}body.touch #slay .sl-what{font-size:13px}
-#lb-hall{margin-top:0}
+#lb-hall{margin-top:0;flex-shrink:0}
 </style>
 <script type="importmap">{"imports":{"three":"__THREE_URL__"}}</script>
 <script src="/shared.js"></script>
@@ -500,6 +502,13 @@ body.touch #slay{top:4%}body.touch #slay .sl-name{font-size:30px}body.touch #sla
       <label style="font-size:13px">Tối đa:&nbsp;<b id="lb-maxv">6</b>&nbsp;<input type="range" id="lb-max" min="2" max="12" value="6" style="width:110px"></label>
       <button class="btn small ghost" id="btn-addbot">🤖 + Bot</button>
       <button class="btn small ghost" id="btn-rmbot">− Bot</button>
+    </div>
+    <div id="lb-random" style="display:none">
+      <div id="lb-roll"></div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-roll" style="flex:1">🎲 RANDOM NHÂN VẬT</button>
+        <button type="button" class="btn" id="btn-ready" style="flex:1">✅ SẴN SÀNG</button>
+      </div>
     </div>
     <div id="lb-wait" style="display:none;color:#a9b1ff">Đang chờ chủ phòng bắt đầu trận…</div>
     <div class="row">

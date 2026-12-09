@@ -66,9 +66,11 @@ put(podium, new THREE.Mesh(G.cyl(1.25, 1.35, 0.14, 40), new THREE.MeshToonMateri
 const pRing = put(podium, new THREE.Mesh(G.tor(1.2, 0.03, 48), new THREE.MeshBasicMaterial({ color: '#ff7ad9' })), 0, 0.01, 0, Math.PI / 2);
 const pivot = new THREE.Group(); pScene.add(pivot);
 let pFighter = null, pvState = { run: false, block: false, yaw: 0.35, drag: false };
-function rebuildPreview() {
+let pvRoll = ''; // random anime: bục xem trước hiện nhân vật vừa bốc được
+function rebuildPreview(roll = '') {
   if (pFighter) pivot.remove(pFighter.group);
-  pFighter = new Fighter(profile); pivot.add(pFighter.group);
+  const o = roll && S.OUTFITS.find((x) => x.id === roll); pvRoll = o ? roll : '';
+  pFighter = new Fighter(o ? { ...profile, skin: '#ffdcc2', acc: 'none', ...o.preset, outfit: roll, weapons: [S.SIG_WEAPON[roll] || 'fist', 'fist'] } : profile); pivot.add(pFighter.group);
   pFighter.group.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; });
 }
 
@@ -298,7 +300,7 @@ function buildOutfits() {
     const h = document.createElement('div'); h.className = 'ohead'; h.textContent = S.SERIES[key] + (key === 'basic' ? '' : ' · có chiêu phím E'); root.appendChild(h);
     for (const o of list) {
       const b = document.createElement('button'); b.className = 'ocard' + (profile.outfit === o.id ? ' on' : '');
-      b.innerHTML = `<span class="oi">${o.icon}</span><b>${esc(o.name)}</b>`;
+      b.innerHTML = `<img class="oimg" data-thumb="${o.id}" alt=""><b>${o.icon} ${esc(o.name)}</b>`;
       if (SPS[o.id]) b.title = SPS[o.id].name + ' – ' + SPS[o.id].desc + (S.PASSIVE[o.id] ? '\n🌟 Nội tại: ' + S.PASSIVE[o.id].txt : '');
       b.onclick = () => {
         profile.outfit = o.id;
@@ -308,6 +310,29 @@ function buildOutfits() {
       root.appendChild(b);
     }
   }
+  fillThumbs();
+}
+/* ---------- ảnh xem trước nhân vật: chụp từ chính mô hình 3D, mỗi nhân vật 1 lần ---------- */
+const thumbs = new Map(); let thumbR = null, thumbBusy = false;
+function shootThumb(id) {
+  if (!thumbR) {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setSize(180, 180);
+    const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight('#ffffff', '#667088', 1.6 * Math.PI * 0.6));
+    const sun = new THREE.DirectionalLight('#ffffff', 2); sun.position.set(2, 4, 3); scene.add(sun);
+    const cam = new THREE.PerspectiveCamera(17, 1, 0.1, 50); cam.position.set(0.9, 1.8, 4.6); cam.lookAt(0, 1.5, 0);
+    thumbR = { r, scene, cam };
+  }
+  const o = S.OUTFITS.find((x) => x.id === id), { r, scene, cam } = thumbR;
+  const f = new Fighter(S.cleanProfile({ gender: 'm', hair: 'short', ...o.preset, outfit: id, weapons: ['fist', 'fist'] }));
+  f.group.traverse((x) => { if (x.isMesh && x.geometry.type === 'TorusGeometry' && x.getWorldPosition(new THREE.Vector3()).y < 0.2) x.visible = false; }); // ẩn vòng dưới chân
+  scene.add(f.group); r.render(scene, cam); thumbs.set(id, r.domElement.toDataURL('image/png')); scene.remove(f.group);
+}
+function fillThumbs() {
+  for (const img of document.querySelectorAll('img[data-thumb]')) if (thumbs.has(img.dataset.thumb)) img.src = thumbs.get(img.dataset.thumb);
+  if (thumbBusy) return;
+  const next = S.OUTFITS.find((o) => !thumbs.has(o.id)); if (!next) return;
+  thumbBusy = true; // chụp lần lượt để menu không bị khựng
+  setTimeout(() => { try { shootThumb(next.id); } catch (e) { console.error(e); thumbs.set(next.id, ''); } thumbBusy = false; fillThumbs(); }, 0);
 }
 // tab "Kho vũ khí": chỉ để xem – vũ khí và kỹ năng chỉ có được khi mở rương trong trận
 function buildArsenal() {
@@ -528,13 +553,14 @@ function renderLobby() {
   const nT = (S.MODES[r.mode] || S.MODES.solo).teams;
   const list = nT ? r.players.slice().sort((a, b) => a.team - b.team) : r.players;
   list.forEach((p) => {
-    const ou = S.OUTFITS.find((o) => o.id === p.profile.outfit);
+    const ra = mp.randomAnime, ou = S.OUTFITS.find((o) => o.id === (ra ? p.roll : p.profile.outfit)) || { icon: '❔', name: 'Chưa random', preset: {} };
+    const look = ra ? Object.assign({ hairColor: '#555', accent: '#888', gender: 'm' }, ou.preset) : p.profile;
     const d = document.createElement('div'); d.className = 'pl';
     const tc = nT ? teamColor(p.team) : null;
     if (tc) d.style.boxShadow = 'inset 4px 0 0 ' + tc;
     const canSwap = nT && (p.id === net.id || (host && p.bot));
     const tb = nT ? `<button class="tbtn" ${canSwap ? '' : 'disabled'} style="background:${tc}" title="${canSwap ? 'Bấm để đổi đội' : ''}">Đội ${esc(TEAMS[p.team] ? TEAMS[p.team].name : '?')}${canSwap ? ' ⇄' : ''}</button>` : '';
-    d.innerHTML = `<span class="av" style="background:${p.profile.hairColor};border-color:${p.profile.accent}">${p.profile.gender === 'f' ? '👧' : '👦'}</span><div><b>${esc(p.name)}</b> ${p.id === r.host ? '👑' : ''}${p.bot ? ' <i class="tag">BOT</i>' : ''}${p.id === net.id ? ' <i class="tag me">Bạn</i>' : ''}<small>${ou.icon} ${esc(ou.name)}</small>${tb}</div>`;
+    d.innerHTML = `<span class="av" style="background:${look.hairColor};border-color:${look.accent}">${look.gender === 'f' ? '👧' : '👦'}</span><div><b>${esc(p.name)}</b> ${p.id === r.host ? '👑' : ''}${p.bot ? ' <i class="tag">BOT</i>' : ''}${p.id === net.id ? ' <i class="tag me">Bạn</i>' : ''}<small>${ou.icon} ${esc(ou.name)}${ra ? (p.ready ? ' · ✅ Sẵn sàng' : ' · ⏳ Đang chọn') : ''}</small>${tb}</div>`;
     if (canSwap) d.querySelector('.tbtn').onclick = () => send({ t: 'team', id: p.id === net.id ? 0 : p.id });
     L.appendChild(d);
   });
@@ -545,6 +571,19 @@ function renderLobby() {
   $('lb-host').style.display = host ? 'flex' : 'none';
   $('lb-wait').style.display = host ? 'none' : 'block';
   $('btn-start').disabled = r.players.length < 2;
+  const roll = mp.randomAnime ? ((r.players.find((p) => p.id === net.id) || {}).roll || '') : '';
+  if (roll !== pvRoll) rebuildPreview(roll);
+  // random anime: không có nút bắt đầu, đủ người sẵn sàng là vào trận
+  $('btn-start').style.display = mp.randomAnime ? 'none' : '';
+  $('lb-random').style.display = mp.randomAnime ? 'flex' : 'none';
+  if (mp.randomAnime) {
+    $('lb-wait').style.display = 'none';
+    const me = r.players.find((p) => p.id === net.id) || {}, o = S.OUTFITS.find((x) => x.id === me.roll);
+    $('lb-roll').innerHTML = (o ? `<img data-thumb="${o.id}" alt="">${o.icon} ${esc(o.name)}` : '❔ Bạn chưa có nhân vật') + `<small>${r.players.length < 2 ? 'Cần ít nhất 2 người chơi (chủ phòng có thể thêm bot)' : 'Trận bắt đầu khi tất cả người chơi sẵn sàng'}</small>`;
+    fillThumbs();
+    $('btn-roll').disabled = !!me.ready; $('btn-ready').disabled = !me.roll;
+    $('btn-ready').classList.toggle('on', !!me.ready); $('btn-ready').textContent = me.ready ? '✖ HUỶ SẴN SÀNG' : '✅ SẴN SÀNG';
+  }
 }
 function showMenu(on) {
   document.body.classList.toggle('nomenu', !on);
@@ -558,7 +597,7 @@ function setScreen(s) {
   document.body.classList.toggle('ingame', s === 'game');
   if (s !== 'game') { if (document.pointerLockElement) document.exitPointerLock(); $('pause').style.display = 'none'; $('result').style.display = 'none'; }
   if (s === 'lobby') renderLobby();
-  if (s === 'menu') send({ t: 'list' });
+  if (s === 'menu') { send({ t: 'list' }); if (pvRoll) rebuildPreview(); }
 }
 function wireMenu() {
   document.querySelectorAll('.tabs button').forEach((b) => {
@@ -586,6 +625,8 @@ function wireMenu() {
   $('btn-leave').onclick = () => send({ t: 'leave' });
   $('demo-exit').onclick = (e) => { e.stopPropagation(); send({ t: 'leave' }); };
   $('btn-addbot').onclick = () => send({ t: 'addbot' });
+  $('btn-roll').onclick = () => { audio(); send({ t: 'roll' }); };
+  $('btn-ready').onclick = () => { audio(); send({ t: 'ready' }); };
   $('btn-rmbot').onclick = () => send({ t: 'rmbot' });
   $('btn-start').onclick = () => { audio(); send({ t: 'start' }); };
   $('lb-map').onchange = (e) => send({ t: 'cfg', map: e.target.value });

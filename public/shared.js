@@ -244,50 +244,50 @@
     { id: 'racer',   name: 'Tay đua',   icon: '🏎️' },
     { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
     // trang phục cosplay (theo nhóm): preset = kiểu tóc/màu gợi ý khi chọn. Mỗi bộ có 1 chiêu đặc biệt (phím E)
-    { id: 'scout', series: 'aot', name: 'Lính trinh sát', icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
-    { id: 'redscarf', series: 'aot', name: 'Nữ binh khăn đỏ', icon: '🧣', preset: { hair: 'bob', hairColor: '#1d1b22', accent: '#b8202a', eye: '#4a4a5a', gender: 'f' } },
-    { id: 'bladecaptain', series: 'aot', name: 'Đội trưởng song kiếm', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
-    { id: 'titanrage', series: 'aot', name: 'Khổng lồ cuồng nộ', icon: '👊', preset: { hair: 'long', hairColor: '#2b2220', accent: '#8a3a30', eye: '#3adf8a', gender: 'm' } },
-    { id: 'titanfemale', series: 'aot', name: 'Nữ khổng lồ pha lê', icon: '💎', preset: { hair: 'bob', hairColor: '#f5d04c', accent: '#7ad8ff', eye: '#3aa0ff', gender: 'f' } },
-    { id: 'orangegi', series: 'dragon', name: 'Võ sĩ cam', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'namek', series: 'dragon', name: 'Chiến binh da xanh', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'catgod', series: 'dragon', name: 'Thần mèo huỷ diệt', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
-    { id: 'monk', series: 'dragon', name: 'Tiểu võ tăng', icon: '🟠', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#2a3a8a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'prince', series: 'dragon', name: 'Hoàng tử Saiyan', icon: '👑', preset: { hair: 'flame', hairColor: '#17151d', accent: '#2a3a9a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'scholar', series: 'dragon', name: 'Võ sinh áo tím', icon: '📘', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#c8302a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'strawhat', series: 'pirate', name: 'Hải tặc mũ rơm', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'threeblade', series: 'pirate', name: 'Kiếm sĩ tam đao', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'reindeer', series: 'pirate', name: 'Bác sĩ tuần lộc', icon: '🦌', preset: { hair: 'short', hairColor: '#7a4a2a', accent: '#ee6a8a', eye: '#4a2a1a', gender: 'm' } },
-    { id: 'navigator', series: 'pirate', name: 'Hoa tiêu sấm sét', icon: '🌩️', preset: { hair: 'long', hairColor: '#ff9a3c', accent: '#3a8ad8', eye: '#a86a2a', gender: 'f' } },
-    { id: 'cook', series: 'pirate', name: 'Đầu bếp cước lửa', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f5d04c', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
-    { id: 'foxninja', series: 'ninja', name: 'Ninja áo cam', icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
-    { id: 'avenger', series: 'ninja', name: 'Nhẫn giả lôi kiếm', icon: '⚡', preset: { hair: 'wolf', hairColor: '#22243a', accent: '#7a4ac0', eye: '#c8202a', gender: 'm' } },
-    { id: 'crowcloak', series: 'ninja', name: 'Nhẫn giả mây đỏ', icon: '🐦', preset: { hair: 'pony', hairColor: '#1d1b22', accent: '#c81e28', eye: '#c8202a', gender: 'm' } },
-    { id: 'medic', series: 'ninja', name: 'Nữ y nhẫn', icon: '🌸', preset: { hair: 'bob', hairColor: '#ff9ab8', accent: '#c8303a', eye: '#3adf8a', gender: 'f' } },
-    { id: 'copyninja', series: 'ninja', name: 'Nhẫn giả tóc bạc', icon: '📕', preset: { hair: 'spiky', hairColor: '#d8dce8', accent: '#2a3a6a', eye: '#4a4a5a', gender: 'm' } },
-    { id: 'waterblade', series: 'slayer', name: 'Kiếm sĩ thuỷ', icon: '🌊', preset: { hair: 'wolf', hairColor: '#5a1f22', accent: '#2a8a62', eye: '#a8303a', gender: 'm' } },
-    { id: 'boar', series: 'slayer', name: 'Kiếm sĩ đầu heo', icon: '🐗', preset: { hair: 'short', hairColor: '#2a3a5a', accent: '#3a4a7a', eye: '#3adf8a', gender: 'm' } },
-    { id: 'thunder', series: 'slayer', name: 'Kiếm sĩ lôi', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
-    { id: 'flamepillar', series: 'slayer', name: 'Viêm trụ', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
-    { id: 'toji', series: 'jujutsu', name: 'Toji – Sát thủ thiên dữ', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
-    { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru – Kẻ mạnh nhất', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
-    { id: 'thor', series: 'myth', name: 'Thor – Thần sấm', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
-    { id: 'akaza', series: 'slayer', name: 'Akaza – Thượng huyền tam', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
-    { id: 'sylas', series: 'lol', name: 'Sylas – Kẻ phá xiềng', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
-    { id: 'kaiju8', series: 'kaiju', name: 'Kafka – Quái vật số 8', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
-    { id: 'demongirl', series: 'slayer', name: 'Thiếu nữ quỷ', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
+    { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
+    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#1d1b22', accent: '#b8202a', eye: '#4a4a5a', gender: 'f' } },
+    { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
+    { id: 'titanrage', series: 'aot', name: 'Eren Titan', icon: '👊', preset: { hair: 'long', hairColor: '#2b2220', accent: '#8a3a30', eye: '#3adf8a', gender: 'm' } },
+    { id: 'titanfemale', series: 'aot', name: 'Annie – Nữ Titan', icon: '💎', preset: { hair: 'bob', hairColor: '#f5d04c', accent: '#7ad8ff', eye: '#3aa0ff', gender: 'f' } },
+    { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'namek', series: 'dragon', name: 'Piccolo', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'catgod', series: 'dragon', name: 'Beerus', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
+    { id: 'monk', series: 'dragon', name: 'Krillin', icon: '🟠', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#2a3a8a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'prince', series: 'dragon', name: 'Vegeta', icon: '👑', preset: { hair: 'flame', hairColor: '#17151d', accent: '#2a3a9a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'scholar', series: 'dragon', name: 'Son Gohan', icon: '📘', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#c8302a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'strawhat', series: 'pirate', name: 'Monkey D. Luffy', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'threeblade', series: 'pirate', name: 'Roronoa Zoro', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'reindeer', series: 'pirate', name: 'Chopper', icon: '🦌', preset: { hair: 'short', hairColor: '#7a4a2a', accent: '#ee6a8a', eye: '#4a2a1a', gender: 'm' } },
+    { id: 'navigator', series: 'pirate', name: 'Nami', icon: '🌩️', preset: { hair: 'long', hairColor: '#ff9a3c', accent: '#3a8ad8', eye: '#a86a2a', gender: 'f' } },
+    { id: 'cook', series: 'pirate', name: 'Sanji', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f5d04c', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
+    { id: 'foxninja', series: 'ninja', name: 'Uzumaki Naruto', icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
+    { id: 'avenger', series: 'ninja', name: 'Uchiha Sasuke', icon: '⚡', preset: { hair: 'wolf', hairColor: '#22243a', accent: '#7a4ac0', eye: '#c8202a', gender: 'm' } },
+    { id: 'crowcloak', series: 'ninja', name: 'Uchiha Itachi', icon: '🐦', preset: { hair: 'pony', hairColor: '#1d1b22', accent: '#c81e28', eye: '#c8202a', gender: 'm' } },
+    { id: 'medic', series: 'ninja', name: 'Haruno Sakura', icon: '🌸', preset: { hair: 'bob', hairColor: '#ff9ab8', accent: '#c8303a', eye: '#3adf8a', gender: 'f' } },
+    { id: 'copyninja', series: 'ninja', name: 'Hatake Kakashi', icon: '📕', preset: { hair: 'spiky', hairColor: '#d8dce8', accent: '#2a3a6a', eye: '#4a4a5a', gender: 'm' } },
+    { id: 'waterblade', series: 'slayer', name: 'Kamado Tanjiro', icon: '🌊', preset: { hair: 'wolf', hairColor: '#5a1f22', accent: '#2a8a62', eye: '#a8303a', gender: 'm' } },
+    { id: 'boar', series: 'slayer', name: 'Hashibira Inosuke', icon: '🐗', preset: { hair: 'short', hairColor: '#2a3a5a', accent: '#3a4a7a', eye: '#3adf8a', gender: 'm' } },
+    { id: 'thunder', series: 'slayer', name: 'Agatsuma Zenitsu', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
+    { id: 'flamepillar', series: 'slayer', name: 'Rengoku Kyojuro', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
+    { id: 'toji', series: 'jujutsu', name: 'Fushiguro Toji', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
+    { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
+    { id: 'thor', series: 'myth', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
+    { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
+    { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
+    { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
+    { id: 'demongirl', series: 'slayer', name: 'Kamado Nezuko', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
 // nhóm trang phục trong menu
   const SERIES = {
     basic:  'Thường',
     friends: '🤝 Anh em',
-    aot:    '🗼 Trinh sát diệt khổng lồ',
-    dragon: '🐉 Võ sĩ khí công',
-    pirate: '🏴‍☠️ Băng hải tặc',
-    ninja:  '🍥 Làng nhẫn giả',
-    slayer: '👺 Kiếm sĩ diệt quỷ',
-    jujutsu: '🌀 Chú thuật hồi chiến',
-    kaiju:  '🦖 Quái vật số 8',
+    aot:    '🗼 Attack on Titan',
+    dragon: '🐉 Dragon Ball',
+    pirate: '🏴‍☠️ One Piece',
+    ninja:  '🍥 Naruto',
+    slayer: '👺 Kimetsu no Yaiba',
+    jujutsu: '🌀 Jujutsu Kaisen',
+    kaiju:  '🦖 Kaiju No. 8',
     myth:   '⚡ Thần thoại',
     lol:    '🏰 Liên Minh Huyền Thoại',
   };
@@ -666,6 +666,7 @@
     stadium:  { name: 'Sân World Cup', icon: '🏟️', desc: 'Sân vận động World Cup: mặt cỏ kẻ sọc, khung thành, bảng quảng cáo, khán đài kín người. Boss: ⚽ Anh Bảy.', half: 70, seed: 99 },
     jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
     italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
+    tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Chế độ RANDOM ANIME trên võ đài Dragon Ball: mỗi người bấm random một nhân vật anime rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -860,6 +861,11 @@
       scatter('fkwall', 6, 1.6, 1.6, 1.9, 1.9, { ring: 12, cols: (o) => along(o, [-0.9, 0, 0.9], 0.45) });
       scatter('ballbag', 6, 0.5, 0.5, 0.6, 0.6, { ring: 10 });
       scatter('cooler', 8, 0.55, 0.55, 0.8, 0.8, { ring: 14 });
+    } else if (id === 'tenkaichi') {
+      // võ đài để trống; trang trí đặt quanh mép sàn đấu
+      for (const x of [-33, 33]) for (let z = -30; z <= 30; z += 15) fixed('palm', x, z, 0.4, 8, 0);
+      for (const x of [-31, -16, 16, 31]) for (const z of [-33, 33]) fixed('dbflag', x, z, 0.35, 6, 0);
+      for (const x of [-31.5, 31.5]) for (const z of [-22, -7, 7, 22]) fixed('stonelantern', x, z, 0.5, 2.2, 0);
     } else if (id === 'italy') {
       fixed('fountain', -13, -12, 3.6, 1.3, 0);
       fixed('belltower', 17, -17, 3.4, 18, 0);
@@ -900,14 +906,15 @@
       let c = 0, tr = 0;
       while (c < n && tr++ < n * 80) { const x = (R() * 2 - 1) * (half - edge), z = (R() * 2 - 1) * (half - edge); if (Math.hypot(x, z) < minC || !okSpot(x, z, gap)) continue; pickups.push({ k, x, z }); c++; }
     };
-    place('mythic', 5, 18, 10, 8);   // rương thần thoại (đỏ)
+    if (!meta.randomAnime) { place('mythic', 5, 18, 10, 8);   // rương thần thoại (đỏ)
     place('chest', 26, 9, 6, 6);     // rương vũ khí (vàng)
     place('item', 24, 8, 6, 6);      // rương chỉ số (xanh tím) – nhiều gấp 1,5
+    }
     place('hp', 13, 12, 0, 6);       // cục máu
     place('ammo', 20, 8, 0, 6);      // hộp đạn cho vũ khí tầm xa
     // chỗ đỗ phương tiện (loại xe được server chọn ngẫu nhiên mỗi trận); trong văn phòng không có xe
     const vspots = [];
-    for (let tr = 0; id !== 'office' && vspots.length < 14 && tr < 1200; tr++) {
+    for (let tr = 0; id !== 'office' && !meta.randomAnime && vspots.length < 14 && tr < 1200; tr++) {
       const x = (R() * 2 - 1) * (half - 8), z = (R() * 2 - 1) * (half - 8);
       if (!free(x, z, 2.4) || vspots.some((v) => Math.hypot(v[0] - x, v[1] - z) < 14)) continue;
       if (pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 3)) continue;
@@ -996,5 +1003,9 @@
     };
   }
 
-  return { GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  // nhân vật anime dùng cho chế độ random
+  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'kaiju'];
+  const ANIME_POOL = OUTFITS.filter((o) => ANIME_SERIES.includes(o.series) && o.preset).map((o) => o.id);
+
+  return { ANIME_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

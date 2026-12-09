@@ -358,9 +358,32 @@ function pushRoomList() {
 }
 function roomInfo(r) {
   return { t: 'room', id: r.id, name: r.name, map: r.map, mode: r.mode, max: r.max, host: r.host, state: r.state,
-    players: [...r.players.values()].map((p) => ({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team })) };
+    players: [...r.players.values()].map((p) => ({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team, roll: p.roll || '', ready: p.bot || !!p.ready })) };
 }
-function pushRoom(r) { bcast(r, roomInfo(r)); pushRoomList(); }
+function pushRoom(r) {
+  if (isRandom(r)) for (const p of r.players.values()) if (p.bot && !p.roll) rollChar(r, p);
+  bcast(r, roomInfo(r)); pushRoomList();
+}
+/* ------------------------------------------------------------ Random anime */
+const isRandom = (r) => !!(S.MAPS[r.map] || {}).randomAnime && !r.demo;
+function rollChar(room, p) {
+  const used = new Set([...room.players.values()].map((x) => x.roll));
+  let pool = S.ANIME_POOL.filter((id) => !used.has(id)); // không trùng người khác
+  if (!pool.length) pool = S.ANIME_POOL;
+  p.roll = rand(pool);
+}
+function animeProfile(base, id) {
+  const o = S.OUTFITS.find((x) => x.id === id);
+  return S.cleanProfile({ name: base.name, skin: '#ffdcc2', acc: 'none', ...o.preset, outfit: id, weapons: FISTS() });
+}
+// mọi người chơi (không tính bot) đã sẵn sàng thì tự bắt đầu
+function tryAutoStart(r) {
+  if (!isRandom(r) || r.state !== 'lobby' || r.players.size < 2) return;
+  const all = [...r.players.values()];
+  if (all.some((x) => !x.bot && !(x.ready && x.roll))) return;
+  if (teamCount(r) && new Set(all.map((x) => x.team)).size < 2) return;
+  startGame(r);
+}
 
 function handle(p, m) {
   const r = p.room;
@@ -382,7 +405,7 @@ function handle(p, m) {
       if (m.quick) { // chơi nhanh với bot
         const want = clamp(parseInt(m.bots, 10) || 3, 1, room.max - 1);
         for (let i = 0; i < want; i++) addBot(room);
-        startGame(room);
+        if (isRandom(room)) pushRoom(room); else startGame(room); // random anime: vào phòng chờ để bấm random
       }
       break;
     }
@@ -430,7 +453,7 @@ function handle(p, m) {
       break;
     case 'cfg':
       if (r && r.host === p.id && r.state === 'lobby') {
-        if (S.MAPS[m.map]) r.map = m.map;
+        if (S.MAPS[m.map] && m.map !== r.map) { r.map = m.map; for (const q of r.players.values()) { q.roll = ''; q.ready = false; } }
         if (MODES[m.mode] && m.mode !== r.mode) { r.mode = m.mode; reassignTeams(r); }
         if (m.max) r.max = clamp(parseInt(m.max, 10) || r.max, Math.max(2, r.players.size), 12);
         pushRoom(r);
@@ -442,8 +465,14 @@ function handle(p, m) {
         if (tg && (tg === p || tg.bot)) { tg.team = (tg.team + 1) % teamCount(r); pushRoom(r); }
       }
       break;
+    case 'roll': // random anime: bốc nhân vật (đã sẵn sàng thì khoá)
+      if (r && r.state === 'lobby' && isRandom(r) && !p.ready) { rollChar(r, p); pushRoom(r); }
+      break;
+    case 'ready':
+      if (r && r.state === 'lobby' && isRandom(r) && p.roll) { p.ready = !p.ready; pushRoom(r); tryAutoStart(r); }
+      break;
     case 'addbot':
-      if (r && r.host === p.id && r.state === 'lobby' && r.players.size < r.max) { addBot(r); pushRoom(r); }
+      if (r && r.host === p.id && r.state === 'lobby' && r.players.size < r.max) { addBot(r); pushRoom(r); tryAutoStart(r); }
       break;
     case 'rmbot':
       if (r && r.host === p.id && r.state === 'lobby') {
@@ -452,7 +481,7 @@ function handle(p, m) {
       }
       break;
     case 'start':
-      if (r && r.host === p.id && r.state === 'lobby') {
+      if (r && r.host === p.id && r.state === 'lobby' && !isRandom(r)) {
         if (r.players.size < 2) return send(p, { t: 'err', msg: 'Cần ít nhất 2 người chơi (có thể thêm bot).' });
         if (teamCount(r) && new Set([...r.players.values()].map((x) => x.team)).size < 2) return send(p, { t: 'err', msg: 'Chế độ đội cần ít nhất 2 đội có người.' });
         startGame(r);
@@ -545,10 +574,12 @@ function leaveRoom(p) {
   r.players.delete(p.id);
   if (r.state === 'playing' && p.alive) { p.alive = false; bcast(r, { t: 'dead', id: p.id, by: 0, w: '' }); dropAll(r, p); checkEnd(r); }
   p.profile.weapons = FISTS(); freshState(p);
+  p.roll = ''; p.ready = false; p.baseProfile = null;
   const humans = [...r.players.values()].filter((x) => !x.bot);
   if (!humans.length) { rooms.delete(r.id); pushRoomList(); return; }
   if (r.host === p.id) r.host = humans[0].id;
   pushRoom(r);
+  tryAutoStart(r);
 }
 
 const BOT_NAMES = ['Sakura', 'Kenji', 'Mika', 'Ryu', 'Hana', 'Daichi', 'Yuki', 'Taro', 'Akira', 'Rin', 'Sora', 'Mai'];
@@ -588,6 +619,7 @@ function startGame(room) {
   room.pk = map.pickups.filter((p) => p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
   room.hpGoal = room.players.size * HPK.per; room.hpAt = room.goAt + HPK.every; refillHp(room, false);
   for (const p of room.players.values()) {
+    if (isRandom(room)) { if (!p.roll) rollChar(room, p); p.baseProfile = p.profile; p.profile = animeProfile(p.profile, p.roll); }
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
     const sig = S.SIG_WEAPON[p.profile.outfit]; // nhân vật cosplay: vào trận đã cầm vũ khí đặc trưng ở ô 1
     if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
@@ -712,7 +744,8 @@ function checkEnd(room) {
 
 function resetRoom(room) {
   room.state = 'lobby'; room.projs = []; room.actions = []; room.mobs = new Map(); room.drops = new Map(); room.veh = new Map();
-  for (const p of room.players.values()) { p.alive = false; p.hp = C.HP; p.shield = C.SHIELD; p.flags = 0; p.profile.weapons = FISTS(); freshState(p); }
+  for (const p of room.players.values()) { if (p.baseProfile) { p.profile = p.baseProfile; p.baseProfile = null; } p.roll = ''; p.ready = false; // ván sau bốc lại
+    p.alive = false; p.hp = C.HP; p.shield = C.SHIELD; p.flags = 0; p.profile.weapons = FISTS(); freshState(p); }
   bcast(room, { t: 'lobby' });
   pushRoom(room);
 }

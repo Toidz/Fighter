@@ -8,6 +8,7 @@ const DEG = Math.PI / 180;
 const rnd = S.rng(777);
 
 const THEMES = {
+  tenkaichi: { top: '#2f8fe8', hor: '#cdeaff', fog: '#d4ecff', near: 60, far: 200, hemi: ['#ffffff', '#9ac870', 0.55], sun: ['#fff4d8', 0.85, [30, 55, 30]], ground: '#6cb04a', tile: 6 },
   italy:    { top: '#4a9ae6', hor: '#ffe9c4', fog: '#f4e2c4', near: 45, far: 165, hemi: ['#fff6e4', '#c8a070', 0.55], sun: ['#ffe4b0', 0.85, [35, 45, 20]], ground: '#a89a86', tile: 5 },
   beach:    { top: '#3d9bff', hor: '#cdeeff', fog: '#cfeaff', near: 45, far: 170, hemi: ['#ffffff', '#f0d9a0', 0.5], sun: ['#fff1cc', 0.8, [30, 55, 25]], ground: '#efd9a0', tile: 6 },
   street:   { top: '#080c26', hor: '#323a78', fog: '#20254f', near: 25, far: 115, hemi: ['#8d9cff', '#2a2a3a', 0.6], sun: ['#aab9ff', 0.55, [-25, 50, 20]], ground: '#2c2d33', tile: 5 },
@@ -610,6 +611,13 @@ mk('clothesline', (o) => { // dây phơi quần áo
   return g;
 });
 
+mk('dbflag', () => { // cờ giải đấu
+  const g = new THREE.Group();
+  put(g, m(G.cyl(0.08, 0.1, 6, 8), '#8a5d34'), 0, 3, 0); put(g, m(G.sph(0.16, 10, 8), '#ffc63a'), 0, 6.05, 0);
+  put(g, m(G.box(0.06, 2.4, 1.1), '#e8501a'), 0, 4.5, 0.6); put(g, m(G.cyl(0.36, 0.36, 0.09, 20), '#ffffff'), 0, 4.8, 0.6, 0, 0, Math.PI / 2);
+  return g;
+});
+
 /* --------------------------------------------------------------- Nhà */
 const STY = {
   italy:     { wall: '#e9b96e', roof: '#b04a2a', floor: '#c9a47a', trim: '#2f6a4a' },
@@ -1029,6 +1037,34 @@ export function buildMap(scene, id) {
     }
     // quảng trường tròn giữa thị trấn
     for (const [rad, c, y] of [[11, '#8a7a68', 0.016], [10, '#c9b498', 0.02], [4, '#a86a4a', 0.024]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(rad, 48), toon(c)); d.rotation.x = -Math.PI / 2; d.position.y = y; d.receiveShadow = true; grp.add(d); }
+  }
+
+  if (id === 'tenkaichi') {
+    const box = (w, h, d, c, x, y, z, par = grp) => put(par, m(G.box(w, h, d), c, { cast: false }), x, y, z);
+    // sàn đấu lát đá vuông, viền gạch
+    decal(62, 62, '#b8a888', 0, 0, 0.012); decal(60, 60, '#8a7a62', 0, 0, 0.016);
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) decal(4.85, 4.85, (i + j) % 2 ? '#b9ad92' : '#a89a7e', -27.5 + i * 5, -27.5 + j * 5, 0.022);
+    // tường trắng mái ngói đỏ + khán đài đông người
+    const L = half + 0.8, shirts = ['#e24b4b', '#ffd24a', '#4ab0ff', '#4cc27a', '#b06aff', '#ff8a2a', '#f4f4f4'];
+    for (let s = 0; s < 4; s++) {
+      const side = new THREE.Group(); side.rotation.y = s * Math.PI / 2; grp.add(side);
+      box(L * 2 + 1, 2.4, 0.8, '#f2ecdc', 0, 1.2, L, side); box(L * 2 + 1.4, 0.4, 1.4, '#c8442a', 0, 2.55, L, side);
+      for (let x = -L; x <= L; x += 11) box(1.2, 3.1, 1.2, '#e8dcc0', x, 1.55, L, side);
+      if (s === 0) continue; // phía bắc là đền
+      for (let row = 0; row < 4; row++) {
+        box(L * 2, 1.2, 2, '#b0a890', 0, 1.6 + row * 1.2, L + 2 + row * 2, side);
+        for (let x = -L + 1; x < L; x += 1.7) { const y = 2.55 + row * 1.2, z = L + 2 + row * 2; box(0.7, 0.7, 0.45, shirts[Math.floor(rnd() * 7)], x + rnd() * 0.4, y, z, side); box(0.45, 0.45, 0.45, '#f0c8a0', x + rnd() * 0.4, y + 0.6, z, side); }
+      }
+    }
+    // đền chính phía bắc (z dương): 2 tầng mái cong, cột đỏ
+    const T0 = new THREE.Group(); T0.position.z = half + 9; grp.add(T0);
+    box(40, 8, 8, '#f4ead2', 0, 4, 0, T0);
+    for (let x = -18; x <= 18; x += 6) box(1, 8, 1, '#c8342a', x, 4, -4.4, T0);
+    box(5, 5.5, 0.3, '#5a2418', 0, 2.75, -4.2, T0);
+    const roof = (w, d, y) => { box(w, 0.7, d, '#d8601e', 0, y, 0, T0); box(w * 0.86, 0.9, d * 0.7, '#e8782a', 0, y + 0.7, 0, T0); box(w * 0.7, 0.6, 0.9, '#a83a14', 0, y + 1.4, 0, T0); for (const sx of [-1, 1]) put(T0, m(G.cone(0.8, 3, 4), '#d8601e', { cast: false }), sx * w / 2, y + 0.9, -d / 2 + 0.6, 0, 0, -sx * 0.9); };
+    roof(46, 12, 8.4); box(22, 4.5, 6, '#f4ead2', 0, 12, 0, T0); roof(28, 9, 14.5);
+    const tex = canvasTex(1024, 192, (g, w, h) => { g.fillStyle = '#fdf6e4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a8281a'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); g.fillStyle = '#1a1410'; g.font = 'bold 116px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('天下一武道会', w / 2, h / 2 + 4); });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(18, 3.4), new THREE.MeshBasicMaterial({ map: tex })); sign.position.set(0, 7, half + 4.4); sign.rotation.y = Math.PI; grp.add(sign);
   }
 
   if (id === 'office') {
