@@ -42,6 +42,7 @@ const FACE_STYLE = {
   satoru: { eye: 'sharp', brow: 'base', mouth: 'neutral', pupil: 'sixeyes', marks: ['lashes'], iris: 1.2, leftEye: '#ff6ad0' },
   akaza: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#c8507a' },
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
+  yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
@@ -849,7 +850,7 @@ export function buildWeapon(key) {
       break;
     }
     // ---- vũ khí đặc trưng của nhân vật cosplay ----
-    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': { EDGE_FWD();
+    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
@@ -857,6 +858,7 @@ export function buildWeapon(key) {
         nichirin:     ['#1a2a3a', '#2a7a5a', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
         thunderblade: ['#e8a01a', '#fff4c0', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
+        yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }
@@ -1468,19 +1470,21 @@ export class Fighter {
   // động tác không gắn với vũ khí (vd. chưởng Kamehameha)
   playAnim(kind, dur) { this.atk = { kind, t: 0, dur }; }
   // Levi thức tỉnh: mắt đổi đỏ và phát sáng
-  setRage(on) {
-    if (!!this.rage === on || !this.face) return;
-    this.rage = on;
-    this.face.material.map = faceTexture(on ? { ...this.hairP, eye: '#ff1414' } : this.hairP);
+  setRage(on, col) {
+    col = col || '#ff1414';
+    if (!this.face || (!!this.rage === on && (!on || this.rageCol === col))) return;
+    this.rage = on; this.rageCol = col;
+    this.face.material.map = faceTexture(on ? { ...this.hairP, eye: col } : this.hairP);
     this.face.material.needsUpdate = true;
     if (!this.eyeGlow) {
       this.eyeGlow = new THREE.Group();
       for (const s of [-1, 1]) for (const [r, o] of [[0.022, 1], [0.045, 0.4]]) {
-        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 14), new THREE.MeshBasicMaterial({ color: '#ff1010', transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const m = new THREE.Mesh(new THREE.CircleGeometry(r, 14), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }));
         m.scale.y = 0.6; m.position.set(s * 0.1, 0.005, 0.292); m.rotation.y = s * 0.34; m.renderOrder = 3; this.eyeGlow.add(m);
       }
       this.face.parent.add(this.eyeGlow);
     }
+    if (on) this.eyeGlow.children.forEach((m) => m.material.color.set(col));
     this.eyeGlow.visible = on;
   }
   get attacking() { return !!this.atk; }
@@ -1579,7 +1583,7 @@ export class Fighter {
     { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;
       let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
       this.lean.position.z = z; }
-    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 20 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // xoay trọn vòng (Levi: 10 vòng)
+    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // xoay trọn vòng (Levi: 10 vòng)
     Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
     const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;

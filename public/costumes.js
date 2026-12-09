@@ -1073,6 +1073,32 @@ export const COSTUMES = {
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; k.box(k.body, 0.09, 0.2 + (i % 3) * 0.06, 0.02, '#3a2a20', Math.sin(a) * 0.17, -0.1, Math.cos(a) * 0.13, Math.cos(a) * 0.12, a, 0, true); } // vạt rách
     },
   },
+  // Yasuo (Liên Minh Huyền Thoại): ngực trần cơ bắp, khăn vải xanh nhạt quấn chéo ngực và đuôi vải dài sau lưng, giáp vai đen bên trái, quần tối thắt đai trắng kem có dải buông
+  yasuo: {
+    spec: () => base('#d9a47a', '#2c2a34', '#1c1a20', { skin: '#d9a47a', sleeve: '#d9a47a', sleeveShort: true, leg: '#2c2a34', shin: '#2c2a34', scale: 1.06 }),
+    dress(k) {
+      const skin = '#d9a47a', BLUE = '#8fc8e8', BL2 = '#c4e6f8', IRON = '#3a3e4a', CREAM = '#e8e0d0', tp = k.tp;
+      for (const s of [-1, 1]) { k.sph(tp, 0.1, skin, s * 0.092, 0.44, 0.082, false).scale.set(1.15, 0.72, 0.55); for (let i = 0; i < 3; i++) k.sph(tp, 0.037, skin, s * 0.04, 0.29 - i * 0.075, 0.108, false).scale.set(1, 0.8, 0.45); }
+      k.box(tp, 0.11, 0.74, 0.024, BLUE, 0.02, 0.38, 0.146, 0, 0, 0.6, true); // khăn xanh quấn chéo ngực
+      k.box(tp, 0.11, 0.7, 0.024, BLUE, -0.02, 0.38, -0.142, 0, 0, -0.6, true);
+      k.tor(tp, 0.11, 0.032, BL2, 0, 0.62, 0, Math.PI / 2, 0, 0); // khăn quanh cổ
+      put(tp, M(G.sph(0.06, 10, 8), BL2, { outline: true }), 0.13, 0.62, 0.03).scale.set(1.2, 0.8, 1);
+      // giáp vai đen bên trái (tay không cầm kiếm)
+      const sh = k.L.sh;
+      put(sh, M(G.sph(0.135, 14, 10), IRON, { outline: true }), 0, 0.0, 0).scale.set(1.15, 0.78, 1.15);
+      put(sh, M(G.tor(0.12, 0.018, 18), '#c8a85a'), 0, -0.03, 0, Math.PI / 2);
+      for (const [x, z] of [[0, 0.08], [0, -0.08], [-0.07, 0]]) put(sh, M(G.cone(0.03, 0.11, 5), IRON, { outline: true }), x, 0.1, z);
+      // đai lưng + dải vải buông
+      k.belt('#1c1a20', 0.06, 0.06, 1.14); k.belt(CREAM, 0.07, 0.0, 1.12);
+      k.box(k.body, 0.06, 0.32, 0.02, CREAM, -0.09, -0.17, 0.15, -0.05, 0, 0.06, true); k.box(k.body, 0.05, 0.26, 0.02, BLUE, 0.04, -0.15, 0.15, -0.05, 0, -0.08, true);
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.098, 0.084, 0.2, 12), CREAM, { outline: true }), 0, -0.3, 0); put(lg.hip, M(G.cyl(0.112, 0.112, 0.07, 12), '#3a3844', { outline: true }), 0, -0.34, 0); }
+      k.wrist(CREAM, -0.2, 0.11);
+      // đuôi khăn xanh dài phấp phới sau lưng
+      const h = 1.15, geom = new THREE.PlaneGeometry(0.26, h, 6, 12); geom.translate(0, -h / 2, 0);
+      const mesh = M(geom, BLUE, { side: THREE.DoubleSide }); mesh.position.set(-0.12, 0.62, -0.16); mesh.frustumCulled = false; tp.add(mesh);
+      k.fighter.cape = { mesh, h, lift: 0, base: Float32Array.from(geom.attributes.position.array) };
+    },
+  },
   // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
   akaza: {
     spec: () => base('#dbd7e4', '#ece8e4', '#dbd7e4', { skin: '#dbd7e4', sleeve: '#dbd7e4', sleeveShort: true, leg: '#ece8e4', shin: '#ece8e4' }),

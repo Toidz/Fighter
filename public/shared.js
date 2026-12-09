@@ -59,7 +59,7 @@
     bay: { desc: 'Siêu sao sân cỏ áo đỏ số 7: cao lớn, cơ bắp, lúc nào cũng cười tươi. Sút bóng cực mạnh, bật nhảy cao, hô "Siuuu" làm đối thủ đứng hình.', tip: 'Thấy vệt đỏ kéo dài thì né sang bên – bóng lửa bay xuyên cả bản đồ. Khi mắt Anh Bảy rực đỏ, hãy chạy, uống bia (X) nếu bị choáng.', melee: 'Sút bóng',
       skills: { firekick: ['Sút bóng lửa', 'Sút quả bóng lửa bay thẳng xuyên cả bản đồ (xuyên tường) vào mục tiêu.'], siu: ['Siuuuuuu!', 'Bật nhảy tới chỗ mục tiêu, tiếp đất hô "Siuuuuuuu" – mọi kẻ địch quanh đó bị choáng 5 giây.'], volley: ['Vô lê bóng vàng', 'Nhảy lên vô lê liền 3 quả bóng vàng vào mục tiêu, nổ khi chạm.'], rage: ['Truy sát', 'Mắt rực đỏ, tăng 100% tốc chạy trong 20 giây, đuổi theo mọi kẻ địch; mỗi cú sút cực mạnh và gây choáng.'] } },
     thanos: { desc: 'Titan điên cuồng: cao lớn, cơ bắp cuồn cuộn, da tím, giáp xanh vàng. Tay trái đeo Găng tay Vô Cực phát sáng sáu viên đá sức mạnh, tay phải cầm đại đao hai lưỡi. Khi bị hạ lần đầu sẽ đứng dậy với 50% máu rồi búng tay – mọi người trên bản đồ mất 70% máu HIỆN TẠI – sau đó ném đại đao đi, chỉ dùng găng tay: lướt đấm, bắn chưởng từ xa và hồi 10% máu mỗi 10 giây.', tip: 'Thấy vòng vàng lan rộng 50 m là Thanos sắp đấm đất: chạy xa không kịp – hãy NHẢY LÊN đúng lúc nắm đấm giáng xuống để né hoàn toàn. Lúc có khiên vàng quanh người thì đừng phí đòn, hãy lùi ra xa. Khi hắn hồi sinh và giơ tay lên, bật Khiên bất bại (rương đỏ) để sống sót cú búng tay.', melee: 'Chém đại đao',
-      skills: { tslash: ['Lướt chém', 'Lao thẳng về phía mục tiêu, kẻ trúng bị hất văng, kết thúc bằng một nhát chém quét rộng.'], groundpunch: ['Giáng quyền huỷ diệt', 'Tích lực rồi đấm xuống đất: mọi mục tiêu đang đứng trên mặt đất trong 50 m chịu sát thương lớn và bị hất tung lên không. Nhảy lên đúng lúc để né.'], stoneshield: ['Khiên bất bại', 'Khiên đá sức mạnh bao quanh người 5 giây, miễn nhiễm mọi sát thương (hồi chiêu 20 giây).'] } },
+      skills: { tslash: ['Lướt chém', 'Lao thẳng về phía mục tiêu, kẻ trúng bị hất văng, kết thúc bằng một nhát chém quét rộng.'], groundpunch: ['Giáng quyền huỷ diệt', 'Tích lực rồi đấm xuống đất: mọi mục tiêu đang đứng trên mặt đất trong 50 m chịu sát thương lớn và bị hất tung lên không. Nhảy lên đúng lúc để né.'], tblink: ['Dịch chuyển – Đấm', 'Dùng Đá Không gian mở cổng, hiện ra ngay sau lưng mục tiêu rồi giáng một cú đấm cực mạnh (cả hai pha).'], stoneshield: ['Khiên bất bại', 'Khiên đá sức mạnh bao quanh người 5 giây, miễn nhiễm mọi sát thương (hồi chiêu 20 giây).'] } },
     gojo: { desc: 'Chú thuật sư mạnh nhất: tóc trắng dựng, bịt mắt đen, đồng phục cao chuyên. Đánh tay không, sở hữu Vô Hạ Hạn và Lục Nhãn. Khi bị hạ lần đầu sẽ dùng Thuật thức đảo chuyển hồi sinh (50% máu) rồi bắn Hư Thức: Tử vào một người bất kỳ – mất 70% máu.', tip: 'Lúc có màn chắn Vô Hạ Hạn đừng đánh cận chiến. Thấy quả cầu xanh thì chạy ra xa ngay kẻo bị hút vào. Lãnh địa (vòm đen) phải chạy ra khỏi vòng trước khi khép lại. Khi Gojo hồi sinh, ai bị khoá mục tiêu hãy bật Khiên bất bại hoặc chuẩn bị bình máu.', melee: 'Liên hoàn quyền',
       skills: { ult: ['', 'Bành trướng lãnh địa: Vô Lượng Không Xứ – vòm đen trùm vùng rất rộng, ai bên trong bị choáng 3 giây và mất 40% máu tối đa.'], infinity: ['Vô Hạ Hạn', 'Màn chắn vô cực 5 giây: giảm 85% sát thương nhận và liên tục đẩy văng kẻ đứng sát.'], blue: ['Thuật thức thuận chuyển: Thương', 'Quả cầu xanh xuất hiện chỗ mục tiêu, hút mọi người trong 7 m vào giữa rồi nổ.'], red: ['Thuật thức đảo chuyển: Hách', 'Bắn quả cầu đỏ nổ rộng 4,5 m, hất văng cực xa.'], purple: ['Hư Thức: Tử', 'Hợp nhất Thương và Hách thành khối cầu tím khổng lồ quét thẳng 44 m, xuyên mọi vật cản.'] } },
     emiu: { desc: 'Nữ kiếm sĩ cao ráo, quyến rũ nhất khu rừng hoa: kính mát đen, môi đỏ, áo croptop hở eo, váy xoè. Cầm trường kiếm Hoa Anh Đào, ra đòn nhanh và biết tàng hình.', tip: 'Thấy vòng hồng dưới chân là cô ấy sắp nhảy tới – chạy ra khỏi vòng. Trúng Sát kiếm thì uống bia (F) ngay để giải. Khi cô ấy biến mất, đứng sát đồng đội và giơ khiên.', melee: 'Chém trường kiếm',
@@ -160,6 +160,8 @@
     // vũ khí của Toji: dao găm trang bị sẵn khi vào trận (không có trong rương) + 3 vũ khí hiếm trong rương vàng
     tojidagger: { name: 'Đao xích Thiên Nghịch', icon: '⛓️', type: 'melee', anim: 'slash', dmg: 34, range: 3.1, arc: 130, cd: 0.42, dur: 0.4, hit: 0.46, knock: 6, wt: 1.1, color: '#a040ff', noLoot: 1, sig: 1, heavy: 1,
                   desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
+    yasuosword: { name: 'Kiếm Kẻ Bất Dung Thứ', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 3.0, arc: 110, cd: 0.36, dur: 0.34, hit: 0.44, knock: 4, wt: 1.05, color: '#7ad0ff', noLoot: 1, sig: 1,
+                  desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
                   desc: 'Đoản mâu vô hiệu hoá chú thuật: đâm XUYÊN mọi khiên bất bại, giáp và màn chắn của boss.' },
     playcloud:  { name: 'Du Vân', icon: '🪭', type: 'melee', anim: 'sweep', dmg: 36, range: 4.0, arc: 210, cd: 0.95, dur: 0.85, hit: 0.52, knock: 15, wt: 0.98, color: '#ff5a4a', rare: 1,
@@ -284,6 +286,7 @@
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
+    { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
     { id: 'demongirl', series: 'slayer', name: 'Kamado Nezuko', icon: '🎋', preset: { hair: 'long', hairColor: '#1d1b22', accent: '#f27aa0', eye: '#ff6a9a', gender: 'f' } },
   ];
@@ -355,7 +358,7 @@
     anhquoc:      { name: 'Dậm tạ địa chấn',       icon: '🏋️', kind: 'nova', cd: 15, c: '#ffa23a', delay: 450, r: 6.5, dmg: 36, knock: 16, eff: { stun: 1000 }, desc: 'Nện quả tạ xuống đất: nổ rộng 6,5 m quanh mình, hất văng và gây choáng.' },
     scout:        { name: 'Cơ động lập thể',       icon: '🪝', kind: 'dash', cd: 11, c: '#bfe8ff', len: 16, w: 1.3, dmg: 34, knock: 8, desc: 'Bắn móc thiết bị cơ động, lướt vút 16 m chém xuyên.' },
     redscarf:     { name: 'Vũ điệu song kiếm',     icon: '🗡️', kind: 'nova', cd: 13, c: '#ff4a5a', delay: 200, r: 4.6, dmg: 14, knock: 4, hits: 3, every: 160, eff: { bleed: 3000 }, desc: 'Xoay người chém 3 vòng quanh mình, gây chảy máu.' },
-    bladecaptain: { name: 'Lốc xoáy Ackerman',     icon: '🌪️', kind: 'dash', cd: 5, c: '#0b0a0f', ui: '#c9c6d6', len: 15, w: 2.4, rad: 3.8, dmg: 18, knock: 1, hits: 10, spin: 10, time: 1000, pose: ['odmspin', 1.05], desc: 'Xoay song kiếm 10 vòng, vừa chém vừa di chuyển theo hướng bạn điều khiển (WASD), chém 10 nhát quanh người gây sát thương cực mạnh.' },
+    bladecaptain: { name: 'Lốc xoáy Ackerman',     icon: '🌪️', kind: 'dash', cd: 5, c: '#0b0a0f', ui: '#c9c6d6', len: 30, w: 2.4, rad: 3.8, dmg: 18, knock: 1, hits: 20, spin: 20, time: 2000, pose: ['odmspin', 2.05], desc: 'Xoay song kiếm 20 vòng (gấp đôi trước), vừa chém vừa di chuyển theo hướng bạn điều khiển (WASD), chém 20 nhát quanh người trong 2 giây gây sát thương cực mạnh.' },
     titanrage:    { name: 'Quyền khổng lồ',        icon: '🤜', kind: 'cone', cd: 13, c: '#ffb060', delay: 300, len: 5.5, arc: 80, dmg: 52, knock: 22, desc: 'Một cú đấm khổng lồ phía trước, hất văng cực mạnh.' },
     titanfemale:  { name: 'Tiếng thét gọi bầy',    icon: '😱', kind: 'nova', cd: 17, c: '#a8f0ff', delay: 400, r: 9, dmg: 14, knock: 4, eff: { stun: 1200 }, mobStun: 1, pose: ['scream', 1.2], shout: 'AAAAAAA!', desc: 'Thét chói tai: kẻ địch trong 9 m bị choáng 1,2 giây.' },
     orangegi:     { name: 'Quả cầu nguyên khí',    icon: '🌕', kind: 'orb', cd: 22, c: '#9ae8ff', speed: 14, life: 2.6, grav: 6, lob: 6, size: 2.2, aoe: 6.5, dmg: 70, knock: 20, desc: 'Gom năng lượng thành quả cầu khổng lồ, nổ cực rộng 6,5 m.' },
@@ -529,6 +532,21 @@
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
   SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
     desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
+  SPECIALS.satoru.kc = { name: 'Bành trướng lãnh địa', icon: '🌌', kind: 'domain', cd: 45, c: '#bfe8ff', ui: '#bfe8ff', rad: 24, delay: 1600, dmg: 40, knock: 0, eff: { stun: 6000, silence: 6000, root: 6000 }, mobStun: 1, sure: 1, full: 1, say: 'Bành trướng lãnh địa… Vô Lượng Không Xứ',
+    desc: 'Chắp tay bành trướng lãnh địa Vô Lượng Không Xứ như nguyên tác: vòm trời sao khép lại bán kính 24 m, mọi kẻ địch bên trong bị nhồi vô hạn thông tin – TẤT TRÚNG, đứng im, câm lặng 6 giây, không thể né hay chạy. Gojo bất tử trong lúc niệm.' };
+  SPECIALS.thor.kc = { name: 'Sức mạnh thần sấm', icon: '⚡', kind: 'thunder', cd: 32, c: '#6ad0ff', ui: '#6ad0ff', dur: 10, atk: 0.5, rad: 10, boltR: 3.6, every: 650, n: 3, delay: 380, dmg: 58, knock: 12,
+    desc: 'Mắt chuyển xanh rực sáng 10 giây: +50% sát thương, liên tục gọi sét đánh xuống trong bán kính 10 m quanh Thor (ưu tiên kẻ địch), mỗi tia làm vỡ nát mặt đất và gây sát thương cực mạnh. Nhảy lên đúng lúc để né sét.' };
+  SPECIALS.toji.kc = { name: 'Thiên dữ trảm', icon: '🩸', kind: 'blinkslash', blink: 1, charges: 5, gap: 450, cd: 28, c: '#ff4a5a', ui: '#ff4a5a', range: 26, time: 170, hits: 3, every: 130, mult: 1.6, min: 30, knock: 2, eff: { bleed: 5000, bleedPct: 0.05 },
+    desc: 'Vừa dịch chuyển ra sau lưng mục tiêu gần nhất vừa chém liên hoàn 3 nhát. Dùng liên tiếp 5 lần rồi mới hồi chiêu. Mỗi nhát gây CHẢY MÁU TRONG 5 giây: mục tiêu mất 5% máu tối đa mỗi giây.' };
+  // ---- Yasuo: Q Đâm thép (2 lần trúng → Q lốc hất tung) · E Quét kiếm (5 lượt) · C Tường gió · Z Chung kết (cần mục tiêu đang bị hất tung)
+  SPECIALS.yasuo = { name: 'Đâm thép', icon: '🗡️', kind: 'steel', cd: 1.1, c: '#7ad0ff', ui: '#7ad0ff', delay: 150, len: 6.5, wide: 0.9, dmg: 34, knock: 2, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 52, tknock: 3, air: 1500, stackMs: 6000, pose: ['thrust', 0.35],
+    desc: 'Đâm kiếm thẳng 6,5 m. Khi ĐÂM TRÚNG 2 LẦN, đòn Q kế tiếp thành LỐC XOÁY: cuốn bay 15 m, hất tung mục tiêu lên không 1,5 giây (choáng).' };
+  SPECIALS.yasuo.r = { name: 'Quét kiếm', icon: '💨', kind: 'dash', cd: 9, c: '#7ad0ff', len: 8, w: 1.5, dmg: 28, knock: 2, recast: 5, gap: 450, stackQ: 1, pose: ['dashslash', 0.35],
+    desc: 'Lướt thẳng 8 m chém mọi kẻ địch trên đường. Dùng liên tiếp được 5 lần rồi mới hồi chiêu. Lướt trúng cũng tính 1 lần cho nội tại Q lốc.' };
+  SPECIALS.yasuo.kc = { name: 'Tường gió', icon: '🌬️', kind: 'windwall', cd: 22, c: '#bfe8ff', ui: '#bfe8ff', dur: 4.5, width: 15, dist: 2.8,
+    desc: 'Dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
+  SPECIALS.yasuo.z = { name: 'Chung kết', icon: '⚔️', kind: 'lastbreath', cd: 40, c: '#9fe6ff', range: 30, blink: 1, time: 150, hits: 4, every: 170, dmg: 52, knock: 2, eff: { stun: 900 }, mobStun: 1,
+    desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo dịch chuyển tới mục tiêu bị hất tung gần nhất và chém 4 nhát liên hoàn lên mọi kẻ địch đang lơ lửng quanh đó, bất tử trong lúc chém.' };
   // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
   SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 10, gap: 280, at: 80, pose: ['shoot', 0.3],
     desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 10 phát rồi hồi chiêu.' };
@@ -580,7 +598,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -621,6 +639,7 @@
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
+    yasuo:        { crit: 0.3, txt: 'Kiếm khách gió: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     superman:     { dr: 0.15, txt: 'Thân thép: nhận ít hơn 15% sát thương' },
     thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },
     satoru:       { dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
