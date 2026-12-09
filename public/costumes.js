@@ -1431,24 +1431,55 @@ export const COSTUMES = {
       k.box(k.tp, 0.1, 0.16, 0.02, WHITE, -0.045, 0.36, -0.23, 0.12, 0, 0.45); k.box(k.tp, 0.1, 0.16, 0.02, '#3a5ab0', 0.045, 0.36, -0.232, 0.12, 0, -0.45);
     },
   },
-  titanrage: {
-    spec: () => base('#c9886a', '#a8664e', '#8a503e', { skin: '#d9a082', scale: 1.14 }),
-    dress(k) {
-      for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) k.box(k.tp, 0.11, 0.028, 0.02, '#8a3a30', s * 0.075, 0.3 - i * 0.075, 0.13, 0, 0, s * 0.22); k.sph(k.tp, 0.1, '#d9a082', s * 0.085, 0.45, 0.06).scale.set(1, 0.65, 0.75); }
-      k.pads('#c9886a', 0.12); k.belt('#7a4636', 0.08);
-      k.box(k.hh, 0.2, 0.065, 0.03, '#f2ecd8', 0, -0.13, 0.245, 0, 0, 0, true); for (let i = -3; i <= 3; i++) k.box(k.hh, 0.006, 0.068, 0.032, '#7a3a30', i * 0.028, -0.13, 0.247);
-      for (const s of [-1, 1]) { k.cone(k.hh, 0.045, 0.2, '#d9a082', s * 0.31, 0.03, 0, 0, 0, -s * 1.15, 6); k.box(k.hh, 0.09, 0.02, 0.02, '#3aff8a', s * 0.1, 0.0, 0.272); }
-      for (const a of [k.L, k.R]) k.sph(a.hand, 0.092, '#d9a082', 0, 0, 0);
-    },
-  },
-  titanfemale: {
-    spec: () => base('#c87866', '#b86456', '#e8d8c0', { skin: '#f0c4a8', scale: 1.12 }),
-    dress(k) {
-      for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) k.box(k.tp, 0.09, 0.016, 0.02, '#8a3436', s * 0.07, 0.42 - i * 0.09, 0.128, 0, 0, s * 0.5); k.box(k.LL.hip, 0.016, 0.34, 0.02, '#8a3436', s * 0.03, -0.22, 0.082); k.box(k.LR.hip, 0.016, 0.34, 0.02, '#8a3436', s * 0.03, -0.22, 0.082); k.box(k.hh, 0.012, 0.09, 0.02, '#c8585a', s * 0.16, -0.09, 0.22, 0, s * 0.5, s * 0.4); }
-      // mảnh tinh thể cứng
-      for (const a of [k.L, k.R]) k.cyl(a.el, 0.07, 0.075, 0.16, '#a8e8ff', 0, -0.2, 0);
-      for (const l of [k.LL, k.LR]) k.cone(l.knee, 0.075, 0.16, '#a8e8ff', 0, 0.03, 0.05, 0.4);
-      k.belt('#8a3436', 0.06);
+  // Titan Tiến Công của Eren: da nâu đỏ lộ thớ cơ, tóc đen dài rối, hàm răng nhe rộng, mắt xanh lục rực sáng. Dùng làm mô hình biến hình của Eren và cho 5 Titan triệu hồi (p.bossLook)
+  erentitan: {
+    spec: () => base('#c98a66', '#a8664e', '#8a503e', { skin: '#c98a66', noHair: true, noFace: true }),
+    dress(k, p) {
+      const npc = !!(p && p.bossLook), SK = npc ? p.skin || '#c98a66' : '#c98a66', SK2 = '#a2604a', MU = '#b8453a', MU2 = '#8e2f2c', HR = npc ? p.hairColor || '#2a1e16' : '#2a1e16', TE = '#f4f0e4', EY = '#3aff8a', SH = '#4a3224', tp = k.tp, hh = k.hh;
+      const m = (par, r, col, x, y, z, sx, sy, sz, o = true) => { const q = put(par, M(G.sph(r, 16, 12), col, { outline: o, ot: 1.05 }), x, y, z); q.scale.set(sx, sy, sz); return q; };
+      // thân: ngực nở, eo thon, thớ cơ đỏ lộ ra
+      put(tp, M(G.cyl(0.31, 0.2, 0.7, 18), SK, { outline: true, ot: 1.04 }), 0, 0.3, 0).scale.z = 0.72;
+      for (const s2 of [-1, 1]) {
+        m(tp, 0.14, SK, s2 * 0.11, 0.47, 0.1, 1.1, 0.75, 0.6);          // ngực
+        m(tp, 0.1, SK2, s2 * 0.23, 0.34, -0.02, 0.7, 1.6, 0.9);         // xô
+        m(tp, 0.1, SK, s2 * 0.13, 0.63, -0.01, 1.8, 0.7, 1.1);          // cầu vai
+        for (let i = 0; i < 4; i++) m(tp, 0.046, i % 2 ? MU : MU2, s2 * 0.05, 0.33 - i * 0.08, 0.155 - i * 0.012, 1, 0.8, 0.5, false); // múi bụng đỏ
+        for (let i = 0; i < 3; i++) k.box(tp, 0.12, 0.022, 0.02, MU, s2 * 0.1, 0.52 - i * 0.08, 0.17, 0, 0, s2 * 0.25);                  // thớ cơ ngực
+        k.box(tp, 0.014, 0.4, 0.014, MU2, s2 * 0.12, 0.34, -0.19, 0, 0, s2 * 0.2);                                                      // thớ cơ lưng
+      }
+      put(k.body, M(G.cyl(0.21, 0.19, 0.26, 16), SH, { outline: true }), 0, -0.02, 0).scale.z = 0.78; // khố da
+      put(tp, M(G.cyl(0.11, 0.14, 0.16, 12), SK, { outline: true }), 0, 0.68, 0);                      // cổ bạnh
+      // tay: vai u, bắp tay đồ sộ, cẳng tay lộ cơ đỏ, nắm đấm to
+      for (const a2 of [k.L, k.R]) {
+        m(a2.sh, 0.14, SK, 0, 0, 0, 1.05, 1, 1);
+        put(a2.sh, M(G.cyl(0.105, 0.09, 0.32, 12), SK, { outline: true }), 0, -0.17, 0); m(a2.sh, 0.09, SK2, 0, -0.16, 0.05, 0.9, 1.3, 0.7, false);
+        put(a2.el, M(G.cyl(0.092, 0.075, 0.32, 12), SK, { outline: true }), 0, -0.16, 0);
+        for (let i = 0; i < 3; i++) k.box(a2.el, 0.025, 0.2, 0.02, MU, (i - 1) * 0.05, -0.15, 0.085, 0, 0, 0);
+        m(a2.hand, 0.11, SK, 0, -0.01, 0, 1, 1, 1);
+        for (let i = -1; i <= 1; i++) m(a2.hand, 0.035, SK2, i * 0.05, -0.08, 0.07, 1, 0.8, 1, false);
+      }
+      // chân: đùi to, bắp chân, bàn chân lớn
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.cyl(0.135, 0.105, 0.46, 12), SK, { outline: true }), 0, -0.22, 0); put(lg.hip, M(G.cyl(0.14, 0.13, 0.2, 12), SH, { outline: true }), 0, -0.06, 0);
+        m(lg.hip, 0.09, SK2, 0, -0.2, 0.07, 0.9, 1.6, 0.6, false);
+        put(lg.knee, M(G.cyl(0.105, 0.08, 0.42, 12), SK, { outline: true }), 0, -0.21, 0);
+        k.box(lg.knee, 0.18, 0.1, 0.34, SK2, 0, -0.45, 0.06, 0, 0, 0, true);
+      }
+      // đầu: sọ to, gờ mày nặng, mắt lục sâu, hàm nhe răng rộng, tai nhọn, tóc dài rối
+      m(hh, 0.3, SK, 0, -0.01, 0.01, 1.02, 1.1, 1.06);
+      k.box(hh, 0.4, 0.07, 0.09, SK2, 0, 0.1, 0.22, -0.2, 0, 0, true);                                  // gờ mày
+      for (const s2 of [-1, 1]) {
+        m(hh, 0.06, '#06080a', s2 * 0.1, 0.04, 0.26, 1.2, 0.8, 0.5, false);                               // hốc mắt
+        put(hh, M(G.sph(0.034, 8, 6), EY, { emissive: EY, cast: false }), s2 * 0.1, 0.04, 0.285);
+        k.cone(hh, 0.05, 0.22, SK, s2 * 0.31, 0.02, 0, 0, 0, -s2 * 1.2, 6);                                // tai nhọn
+        k.box(hh, 0.07, 0.016, 0.02, MU, s2 * 0.17, -0.05, 0.25, 0, 0, s2 * 0.5);                          // vết cơ má
+      }
+      k.box(hh, 0.07, 0.09, 0.07, SK2, 0, -0.03, 0.3, 0.2, 0, 0, true);                                   // mũi
+      k.box(hh, 0.26, 0.12, 0.06, '#1a0a0a', 0, -0.14, 0.275);                                            // khoang miệng
+      for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 0.034, z = 0.31 - Math.abs(i - 3.5) * 0.008; k.box(hh, 0.028, 0.05, 0.016, TE, x, -0.1, z); k.box(hh, 0.028, 0.045, 0.016, TE, x, -0.185, z - 0.002); }
+      m(hh, 0.33, HR, 0, 0.09, -0.05, 1.02, 0.82, 1.08);                                                  // tóc phủ đỉnh
+      for (let i = 0; i < 9; i++) { const az = (i / 9) * 6.28; k.cone(hh, 0.085, 0.42, HR, Math.sin(az) * 0.26, 0.04 - Math.abs(Math.cos(az)) * 0.05, -0.12 + Math.cos(az) * 0.2, -2.0 + Math.cos(az) * 0.6, 0, Math.sin(az) * 0.5, 6); } // tóc dài xoã
+      for (const [x, z] of [[-0.09, 0.2], [0.04, 0.22], [0.14, 0.18]]) k.cone(hh, 0.05, 0.2, HR, x, 0.2, z, 0.5, 0, 0, 5);               // mái rủ
     },
   },
 

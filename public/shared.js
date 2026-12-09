@@ -257,10 +257,8 @@
     { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
     // trang phục cosplay (theo nhóm): preset = kiểu tóc/màu gợi ý khi chọn. Mỗi bộ có 1 chiêu đặc biệt (phím E)
     { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
-    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#1d1b22', accent: '#b8202a', eye: '#4a4a5a', gender: 'f' } },
+    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#15181f', accent: '#b8202a', eye: '#5a7c88', skin: '#f5ddcb', gender: 'f' } },
     { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
-    { id: 'titanrage', series: 'aot', name: 'Eren Titan', icon: '👊', preset: { hair: 'long', hairColor: '#2b2220', accent: '#8a3a30', eye: '#3adf8a', gender: 'm' } },
-    { id: 'titanfemale', series: 'aot', name: 'Annie – Nữ Titan', icon: '💎', preset: { hair: 'bob', hairColor: '#f5d04c', accent: '#7ad8ff', eye: '#3aa0ff', gender: 'f' } },
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
     { id: 'namek', series: 'dragon', name: 'Piccolo', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'catgod', series: 'dragon', name: 'Beerus', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
@@ -322,11 +320,9 @@
     // jump: bật nhảy lên trước khi ra đòn (vận tốc), at: ms từ lúc bấm tới lúc phóng đạn
     anhhoang:     { name: 'Đập cầu sấm sét',       icon: '🏸', kind: 'orb',  cd: 10, c: '#c8e632', speed: 46, life: 0.75, size: 1, shape: 'shuttle', aoe: 2.4, dmg: 50, knock: 22, eff: { stun: 800 }, jump: 9, at: 330, pose: ['smashjump', 0.75], desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 2,4 m, hất văng và gây choáng.',
       r: { name: 'Ném vợt', icon: '🎾', kind: 'orb', cd: 12, c: '#7ad8ff', speed: 25, life: 1.2, size: 1, shape: 'racket', pierce: 1, dmg: 40, knock: 10, eff: { slow: 2000 }, pose: ['throw', 0.5], desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2 giây.' } },
-    scout:        { name: 'Hoá khổng lồ',         icon: '🗿', kind: 'buff', cd: 24, c: '#ffd27a', dur: 9, atk: 0.8, def: 0.4, spd: 0.15, scale: 1.9, heal: 30, desc: 'Biến lớn 9 giây: +80% sát thương, giảm 40% sát thương nhận, hồi 30 máu.' },
-    redscarf:     { name: 'Trảm xoáy khăn đỏ',     icon: '🧣', kind: 'dash', cd: 11, c: '#ff4a5a', len: 12, w: 1.4, dmg: 42, knock: 9, eff: { bleed: 3000 }, desc: 'Lướt 12 m chém xuyên, gây chảy máu.' },
+    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
     bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    titanrage:    { name: 'Gầm thét địa chấn',     icon: '💥', kind: 'nova', cd: 14, c: '#ffb060', delay: 500, r: 7, dmg: 38, knock: 18, eff: { slow: 3000 }, desc: 'Giậm đất nổ tung bán kính 7 m, hất văng và làm chậm.' },
-    titanfemale:  { name: 'Kết tinh phản kích',    icon: '💎', kind: 'nova', cd: 18, c: '#a8f0ff', delay: 350, r: 5.5, dmg: 32, knock: 15, god: 2500, desc: 'Bọc tinh thể miễn sát thương 2.5 giây và nổ mảnh pha lê.' },
     orangegi:     { name: 'Sóng khí công',         icon: '🔵', kind: 'beam', cd: 14, c: '#5ad8ff', charge: 700, len: 30, w: 1.3, dmg: 48, knock: 14, desc: 'Gồng khí rồi phóng luồng sóng xanh dài 30 m.' },
     namek:        { name: 'Tia khoan xoắn ốc',     icon: '🌀', kind: 'beam', cd: 15, c: '#e8b0ff', charge: 900, len: 42, w: 0.6, dmg: 60, knock: 10, desc: 'Gồng lâu, tia mảnh cực xa 42 m, sát thương rất lớn.' },
     catgod:       { name: 'Cầu huỷ diệt',          icon: '🟣', kind: 'orb',  cd: 18, c: '#b04aff', speed: 15, life: 2.6, size: 1.5, aoe: 5.2, dmg: 55, knock: 17, desc: 'Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m.' },
@@ -359,11 +355,7 @@
   const SECOND = {
     anhhue:       { name: 'Một trăm phần trăm!',   icon: '🍻', kind: 'cone', cd: 14, c: '#ffd84a', delay: 250, len: 7, arc: 90, dmg: 30, knock: 12, eff: { slow: 2500, weak: 3000 }, desc: 'Hắt cả cốc bia về phía trước 7 m: kẻ trúng say khướt, chậm chạp và yếu đi.' },
     anhquoc:      { name: 'Dậm tạ địa chấn',       icon: '🏋️', kind: 'nova', cd: 15, c: '#ffa23a', delay: 450, r: 6.5, dmg: 36, knock: 16, eff: { stun: 1000 }, desc: 'Nện quả tạ xuống đất: nổ rộng 6,5 m quanh mình, hất văng và gây choáng.' },
-    scout:        { name: 'Cơ động lập thể',       icon: '🪝', kind: 'dash', cd: 11, c: '#bfe8ff', len: 16, w: 1.3, dmg: 34, knock: 8, desc: 'Bắn móc thiết bị cơ động, lướt vút 16 m chém xuyên.' },
-    redscarf:     { name: 'Vũ điệu song kiếm',     icon: '🗡️', kind: 'nova', cd: 13, c: '#ff4a5a', delay: 200, r: 4.6, dmg: 14, knock: 4, hits: 3, every: 160, eff: { bleed: 3000 }, desc: 'Xoay người chém 3 vòng quanh mình, gây chảy máu.' },
     bladecaptain: { name: 'Lốc xoáy Ackerman',     icon: '🌪️', kind: 'dash', cd: 5, c: '#0b0a0f', ui: '#c9c6d6', len: 30, w: 2.4, rad: 3.8, dmg: 18, knock: 1, hits: 20, spin: 20, time: 2000, pose: ['odmspin', 2.05], desc: 'Xoay song kiếm 20 vòng (gấp đôi trước), vừa chém vừa di chuyển theo hướng bạn điều khiển (WASD), chém 20 nhát quanh người trong 2 giây gây sát thương cực mạnh.' },
-    titanrage:    { name: 'Quyền khổng lồ',        icon: '🤜', kind: 'cone', cd: 13, c: '#ffb060', delay: 300, len: 5.5, arc: 80, dmg: 52, knock: 22, desc: 'Một cú đấm khổng lồ phía trước, hất văng cực mạnh.' },
-    titanfemale:  { name: 'Tiếng thét gọi bầy',    icon: '😱', kind: 'nova', cd: 17, c: '#a8f0ff', delay: 400, r: 9, dmg: 14, knock: 4, eff: { stun: 1200 }, mobStun: 1, pose: ['scream', 1.2], shout: 'AAAAAAA!', desc: 'Thét chói tai: kẻ địch trong 9 m bị choáng 1,2 giây.' },
     orangegi:     { name: 'Quả cầu nguyên khí',    icon: '🌕', kind: 'orb', cd: 22, c: '#9ae8ff', speed: 14, life: 2.6, grav: 6, lob: 6, size: 2.2, aoe: 6.5, dmg: 70, knock: 20, desc: 'Gom năng lượng thành quả cầu khổng lồ, nổ cực rộng 6,5 m.' },
     namek:        { name: 'Lưới đạn địa ngục',     icon: '💚', kind: 'strikes', cd: 16, c: '#b8ff6a', n: 6, range: 20, r: 2.4, delay: 900, dmg: 28, knock: 6, desc: 'Bắn loạt đạn khí vây quanh, nổ cùng lúc tại 6 điểm trong 20 m.' },
     catgod:       { name: 'Huỷ diệt',              icon: '☠️', kind: 'beam', cd: 18, c: '#d08aff', charge: 500, len: 20, w: 0.8, dmg: 58, knock: 8, eff: { weak: 5000 }, desc: 'Chỉ tay huỷ diệt: tia mảnh 20 m, làm đối thủ yếu đi 5 giây.' },
@@ -408,12 +400,6 @@
                    { rad: 7.5, dmg: 44, eff: { stun: 1300 }, desc: 'Nện quả tạ xuống đất: nổ rộng 7,5 m quanh mình, hất văng và gây choáng 1,3 giây.' }],
     anhhoang:     [{ aoe: 3, dmg: 62, desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 3 m, hất văng và gây choáng.' },
                    { dmg: 50, eff: { slow: 2500 }, desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2,5 giây.' }],
-    scout:        [{ atk: 1.0, def: 0.5, heal: 45, desc: 'Biến thành Titan 9 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 45 máu.' },
-                   { len: 18, dmg: 42, desc: 'Bắn móc thiết bị cơ động, lướt vút 18 m chém xuyên.' }],
-    redscarf:     [{ dmg: 52, len: 14, desc: 'Lướt 14 m chém xuyên, gây chảy máu.' }, { hits: 4, desc: 'Xoay người chém 4 vòng quanh mình, gây chảy máu.' }],
-    titanrage:    [{ rad: 8.5, dmg: 46, knock: 22, desc: 'Giậm đất nổ tung bán kính 8,5 m, hất văng và làm chậm.' }, { dmg: 64, knock: 28, len: 6.5 }],
-    titanfemale:  [{ god: 3000, dmg: 40, desc: 'Bọc tinh thể miễn sát thương 3 giây và nổ mảnh pha lê.' },
-                   { eff: { stun: 1600 }, rad: 10, desc: 'Thét chói tai: kẻ địch trong 10 m bị choáng 1,6 giây.' }],
     // ---- Võ sĩ khí công: chưởng to, dài, lực hất cực mạnh (ki: luồng chưởng hoành tráng hơn)
     orangegi:     [{ name: 'Kamehameha', charge: 750, len: 40, w: 2.0, dmg: 70, knock: 28, ki: 1, desc: 'Ka… me… ha… me… HA! Gồng khí rồi phóng luồng chưởng xanh khổng lồ dài 40 m, hất văng cực mạnh.' },
                    { size: 3, aoe: 9, dmg: 110, knock: 32, desc: 'Gom năng lượng vạn vật thành quả cầu nguyên khí khổng lồ, nổ cực rộng 9 m.' }],
@@ -452,12 +438,27 @@
     demongirl:    [{ dmg: 36, heal: 45, desc: 'Lửa máu bùng nổ quanh mình, thiêu đốt và hồi 45 máu.' }, { mult: 5, desc: 'Lao tới tung cú đá quỷ: gấp 5 lần đòn vũ khí đang cầm.' }],
   };
   for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
+  // ---- Mikasa (phím C): quấn khăn đỏ, đốt hết khí gas, hoá vệt sáng bạc – đỏ xé toạc không gian
+  SPECIALS.redscarf.kc = { name: 'Xé gió Ackerman', icon: '☄️', kind: 'streak', cd: 26, c: '#ff3a4a', ui: '#e8eef8', charge: 450, len: 28, w: 2.6, time: 280, dmg: 95, knock: 10, eff: { bleed: 4000 }, mobStun: 0,
+    desc: 'Mikasa quấn chặt chiếc khăn choàng đỏ, kích hoạt toàn bộ lượng khí gas còn lại rồi hoá thành một vệt sáng bạc – đỏ xé toạc không gian: lao thẳng 28 m, bất tử trong lúc lao, chém xuyên mọi kẻ địch trên đường và gây chảy máu.' };
+  // ---- Eren (Titan Tiến Công): C và Z chỉ dùng được khi đã hoá Titan (phím E)
+  SPECIALS.scout.r = { name: 'Titan Tiến Công', icon: '🗿', kind: 'buff', titan: 1, cd: 45, c: '#ffd23a', ui: '#ffd23a', dur: 25, atk: 1.0, def: 0.5, spd: 0.3, scale: 4.6, healPct: 0.3, cc: 1, morph: 'erentitan', bolt: 1, burst: { r: 10, dmg: 70, knock: 26 }, hitR: 2.4, hitH: 8, label: '🗿 Titan Tiến Công', pose: ['raise', 1.0],
+    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan khổng lồ 25 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan).' };
+  SPECIALS.redscarf.r = { name: 'Giáo Sét', icon: '⚡', kind: 'orb', cd: 14, c: '#ffe85a', ui: '#ffe85a', speed: 38, life: 0.9, size: 1.5, shape: 'tspear', aoe: 3.4, dmg: 36, knock: 10, count: 4, spread: 0.11, at: 420, jump: 11, eff: { stun: 600 }, pose: ['flip', 0.95],
+    desc: 'Lấy cảm hứng từ trận chiến tại cảng Paradis và Liberio: Mikasa bật lên, lộn ngược người trên không rồi phóng cùng lúc 4 mũi Giáo Sét gắn trên hai cánh tay, nổ rộng 3,4 m và làm choáng 0,6 giây.' };
+  SPECIALS.scout.kc = { name: 'Quyền Tiến Công', icon: '👊', kind: 'titanpunch', needTitan: 1, cd: 7, c: '#ffb060', ui: '#ffb060', delay: 700, len: 14, arc: 70, dmg: 130, knock: 30, eff: { stun: 1200 }, mobStun: 1, roar: 'UOOOOOOOH!',
+    desc: 'CHỈ dùng khi đang là Titan. Dồn toàn bộ trọng lượng cơ thể vào một cú đấm thẳng (hoặc móc hàm) cực mạnh kèm tiếng gầm đặc trưng của Titan Tiến Công: sát thương khổng lồ, hất văng và làm choáng 1,2 giây.' };
+  SPECIALS.scout.z = { name: 'Tiếng gầm Thủy Tổ', icon: '🌋', kind: 'founding', needTitan: 1, cd: 40, c: '#ffe27a', delay: 900, len: 34, arc: 110, rad: 11, dmg: 90, knock: 40, eff: { stun: 1800 }, mobStun: 1, n: 5, mini: 0.2, life: 22000, roar: 'AAAAAAAAH!',
+    desc: 'CHỈ dùng khi đang là Titan. Tiếng gầm vang dội khắp chiến trường khi năng lượng Thủy Tổ bùng phát: làn sóng chấn động quét nghiền mọi thứ phía trước 34 m (hất văng, choáng 1,8 giây) và triệu hồi 5 Titan tự động tìm kiếm kẻ địch trong 22 giây, mỗi con có máu, sát thương và phòng thủ bằng 20% của Eren.' };
+  // Kakashi phím E: Nhẫn thuật triệu hồi – gấu xám (thay Thuỷ long đạn)
+  SPECIALS.copyninja.r = { name: 'Triệu hồi: Gấu xám', icon: '🐻', kind: 'beast', cd: 18, c: '#cfc8bc', ui: '#cfc8bc', delay: 450, dist: 2.8, rad: 3.2, dmg: 30, knock: 10, eff: { bleed: 3000 }, pose: ['smash', 0.6],
+    desc: 'Áp tay xuống đất kết ấn nhẫn thuật triệu hồi: một con GẤU XÁM khổng lồ hiện ra trong làn khói, giáng xuống làm văng kẻ địch xung quanh (3,2 m) rồi lao vào cắn xé kẻ địch gần nhất trong 12 giây. Mỗi cú vả móng làm chảy máu. Triệu hồi lại thì con cũ biến mất.' };
   // icon chiêu thức theo nguyên tác: [phím 3, phím 4]
   const SKILL_ICON = {
-    scout: ['⚡', '🪝'], redscarf: ['🧣', '⚔️'], titanrage: ['🗯️', '🤜'], titanfemale: ['💎', '📢'],
+    scout: ['🪝', '🗿'], redscarf: ['🪝', '⚡'],
     orangegi: ['🐢', '🔴'], namek: ['🌀', '☄️'], catgod: ['🪐', '☠️'], monk: ['🥏', '☀️'], prince: ['💪', '🌟'], scholar: ['🔆', '✌️'],
     strawhat: ['👊', '🤲'], threeblade: ['🦁', '👹'], reindeer: ['🦌', '💊'], navigator: ['🌩️', '🌪️'], cook: ['🦵', '🔥'],
-    foxninja: ['🌀', '💠'], avenger: ['⚡', '🐉'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐉'],
+    foxninja: ['🌀', '💠'], avenger: ['⚡', '🐉'], crowcloak: ['🌑', '🌕'], medic: ['💢', '💚'], copyninja: ['🤚', '🐻'],
     waterblade: ['🌊', '☀️'], boar: ['⚔️', '🐗'], thunder: ['⚡', '🌩️'], flamepillar: ['🐯', '🔥'], demongirl: ['🩸', '🦶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '🌌'], kaiju8: ['👹', '💥'],
   };
   // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
@@ -605,7 +606,7 @@
   // (cộng dồn: dạng cuối +40%). Bấm thêm lần nữa ở dạng cuối để trở về thường.
   // vũ khí đặc trưng: mỗi nhân vật cosplay vào trận đã cầm sẵn ở ô 1
   const SIG_WEAPON = {
-    scout: 'odmblades', redscarf: 'odmblades', bladecaptain: 'odmblades', titanrage: 'titanfist', titanfemale: 'crystalfist',
+    scout: 'odmblades', redscarf: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', namek: 'kigauntlet', catgod: 'saiyanglove', monk: 'kigauntlet', prince: 'saiyanglove', scholar: 'kigauntlet',
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
@@ -639,11 +640,9 @@
     crowcloak:    { mark: 4000, txt: 'Kunai đánh dấu mục tiêu 4 giây: nhận thêm 15% sát thương từ mọi nguồn' },
     copyninja:    { dodge: 0.15, txt: 'Sharingan: 15% né hoàn toàn mọi đòn' },
     medic:        { knockMul: 2, regen: 0.01, txt: 'Hất văng gấp đôi, Bách hào: hồi 1% máu mỗi giây' },
-    scout:        { dashCd: 0.6, txt: 'Thiết bị cơ động: lướt hồi nhanh hơn 40%' },
+    scout:        { dashCd: 0.6, regen: 0.01, txt: 'Thiết bị cơ động: lướt hồi nhanh hơn 40%; Tái sinh Titan: hồi 1% máu mỗi giây' },
     redscarf:     { dashCd: 0.6, txt: 'Thiết bị cơ động: lướt hồi nhanh hơn 40%' },
     bladecaptain: { dashCd: 0.6, crit: 0.15, txt: 'Lướt hồi nhanh hơn 40%, 15% chí mạng (x1,8 sát thương)' },
-    titanrage:    { regen: 0.015, txt: 'Tái sinh Titan: hồi 1,5% máu mỗi giây' },
-    titanfemale:  { dr: 0.15, txt: 'Da pha lê: nhận ít hơn 15% sát thương' },
     namek:        { regen: 0.01, txt: 'Tái sinh người Namek: hồi 1% máu mỗi giây' },
     monk:         { pierce: 1, txt: 'Đòn đấm xuyên khiên đỡ' },
     scholar:      { low: 0.4, lowAtk: 0.2, txt: 'Cơn giận tiềm ẩn: máu dưới 40% thì +20% sát thương' },

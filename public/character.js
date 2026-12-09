@@ -20,8 +20,7 @@ const FACE_STYLE = {
   navigator: { eye: 'round', mouth: 'smile' },
   scout: { eye: 'sharp', brow: 'angry', mouth: 'frown', iris: 1.12 },
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
-  redscarf: { eye: 'narrow', brow: 'flat', mouth: 'neutral' },
-  titanrage: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
+  redscarf: { eye: 'narrow', brow: 'flat', mouth: 'neutral', iris: 1.14, browColor: '#14161c' },
   orangegi: { eye: 'round', brow: 'thick', mouth: 'grin' },
   prince: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
   scholar: { eye: 'round', mouth: 'smile' },
@@ -1027,6 +1026,7 @@ const KEYS = {
   // Chidori: khom người, tay phải chúc xuống ra sau toé sét, tay trái nắm cổ tay phải → lao tới đâm
   chidori: [[0, ...IDLE], [0.2, 0.45, 0.35, -0.5, -0.55, 0.35, 0, -0.85, -0.75, -1.25], [0.6, 0.45, 0.35, -0.5, -0.55, 0.35, 0, -0.85, -0.75, -1.25], [0.72, -1.62, -0.05, 0, 0.6, 0.35, 0.5, -0.6, 0.3, -0.4], [0.92, -1.62, -0.05, 0, 0.6, 0.35, 0.5, -0.6, 0.3, -0.4], [1, ...IDLE]],
   // giơ thẳng tay phải lên trời (tụ Rasen shuriken / gọi mây giông) rồi vung xuống
+  flip: [[0, ...IDLE], [0.15, -1.3, 0.9, -0.3, 0, 0, 0, -1.3, -0.9, -0.3], [0.85, -1.3, 1.3, -0.1, 0, 0, 0, -1.3, -1.3, -0.1], [1, ...IDLE]],
   raise: [[0, ...IDLE], [0.15, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.8, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.9, -1.2, -0.25, -0.2, 0.7, 0.28, 0.3, -0.2, 0.2, -0.4], [1, ...IDLE]],
 };
 function kf(keys, p) {
@@ -1590,6 +1590,10 @@ export class Fighter {
       let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
       this.lean.position.z = z; }
     this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // xoay trọn vòng (Levi: 10 vòng)
+    if (this.atk && this.atk.kind === 'flip' && !this.dead) { // lộn ngược người trên không: xoay trọn một vòng quanh hông
+      const u = Math.min(1, this.atk.t / this.atk.dur), e = u < 0.15 ? 0 : u > 0.85 ? 1 : (u - 0.15) / 0.7, ang = -e * Math.PI * 2;
+      this.lean.rotation.x = ang; this.lean.position.y = 1.0 - Math.cos(ang) * 1.0 + Math.sin(Math.PI * e) * 0.5; this.flipOn = true;
+    } else if (this.flipOn) { this.flipOn = false; this.lean.rotation.x = 0; this.lean.position.y = 0; }
     Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
     const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;

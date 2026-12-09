@@ -123,6 +123,23 @@ const HAIRDO = {
     lock(head, c, [Math.PI, 0.55, 0.29], [Math.PI, 0.5, 0.56], [Math.PI, 1.7, 0.66], 0.2); // đuôi ngựa cao
     lock(head, c, [Math.PI, 0.5, 0.5], [Math.PI, 1.5, 0.7], [Math.PI, 2.5, 0.72], 0.17);
   },
+  // Mikasa: tóc đen xanh ngắn rối ngang cằm, mái chẻ lệch rủ che trán, hai lọn dài ôm má, vài sợi dựng và một túm đuôi nhỏ nhô lên sau đầu (theo ảnh nguyên tác)
+  redscarf(head, c) {
+    skull(head, c, 0.92, 2.05, 0.296);
+    // mái: chẻ lệch về bên phải nhân vật, vài sợi vắt chéo trán
+    for (const [az, end, w, bend] of [[0.05, 1.42, 0.1, 0.2], [-0.2, 1.36, 0.12, -0.28], [-0.5, 1.5, 0.12, -0.2], [0.32, 1.46, 0.11, 0.3], [0.62, 1.55, 0.12, 0.18], [-0.78, 1.6, 0.12, -0.12]]) lock(head, c, [az * 0.4, 0.35, 0.3], [az * 0.9, 0.95, 0.35], [az + bend, end, 0.325], w);
+    both((s) => {
+      lock(head, c, [s * 0.5, 0.5, 0.3], [s * 0.78, 1.15, 0.37], [s * 0.86, 2.05, 0.36], 0.085); // lọn dài ôm má
+      lock(head, c, [s * 0.95, 0.7, 0.3], [s * 1.35, 1.35, 0.36], [s * 1.5, 2.15, 0.37], 0.19);  // tóc bên che tai
+      lock(head, c, [s * 1.55, 0.95, 0.3], [s * 1.95, 1.6, 0.36], [s * 2.1, 2.3, 0.36], 0.18);
+      lock(head, c, [s * 0.2, 0.3, 0.3], [s * 0.4, 0.1, 0.42], [s * 0.55, 0.05, 0.5], 0.08);        // sợi dựng trên đỉnh
+    });
+    // gáy: tóc cắt lởm chởm, đuôi hơi vểnh ra
+    for (const az of [-2.7, -2.2, -3.14, 2.2, 2.7, 3.14]) lock(head, c, [az, 1.0, 0.3], [az, 1.7, 0.36], [az * 0.97, 2.35, 0.37], 0.16);
+    // túm tóc buộc nhỏ nhô lên sau đỉnh đầu
+    lock(head, c, [Math.PI, 0.65, 0.29], [Math.PI, 0.4, 0.44], [Math.PI - 0.45, 0.05, 0.6], 0.17);
+    lock(head, c, [Math.PI - 0.25, 0.6, 0.29], [Math.PI - 0.5, 0.35, 0.42], [Math.PI - 0.95, 0.15, 0.54], 0.12);
+  },
   // Lee Sin: tóc đen cắt sát đầu
   leesin(head, c) {
     skull(head, c, 0.88, 1.8, 0.293);
@@ -182,7 +199,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {

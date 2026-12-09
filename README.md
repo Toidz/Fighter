@@ -117,7 +117,7 @@ Mở trình duyệt: <http://localhost:3000>
 
 | Nhóm | Vũ khí |
 |---|---|
-| 🗼 Diệt khổng lồ | Eren, Mikasa, Levi: **Song kiếm cơ động** · Titan Eren: **Quyền khổng lồ** · Titan nữ: **Quyền pha lê** |
+| 🗼 Diệt khổng lồ | Eren, Mikasa, Levi: **Song kiếm cơ động** |
 | 🐉 Bảy viên ngọc | Goku, Piccolo, Krillin, Gohan: **Quyền khí công** · Vegeta, Beerus: **Quyền Saiyan** |
 | 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** · Nami: **Gậy thời tiết** · Chopper: **Móng guốc** |
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** · Sakura: **Quyền phá địa** |
@@ -125,7 +125,7 @@ Mở trình duyệt: <http://localhost:3000>
 | 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) |
 | 🦖 Quái vật số 8 | Kafka: **Quyền quái vật** (tay không) |
 
-Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Beerus, Luffy, Sanji, Chopper, Sakura, Nezuko, 2 Titan) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
+Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Beerus, Luffy, Sanji, Chopper, Sakura, Nezuko) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
 
 Đòn đánh thường bằng vũ khí đặc trưng có hiệu ứng riêng theo màu vũ khí: kiếm/gậy chém ra 2 lớp vệt năng lượng (lõi trắng, viền màu) kèm tia lửa; nắm đấm tay không bắn ra vòng sóng xung kích; kunai/kiếm đâm ra vệt sáng dài.
 
@@ -144,7 +144,6 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Piccolo, Krillin, Gohan, Bee
 | Sasuke / Itachi / Kakashi | Sasuke: làm chậm 1,5 giây · Itachi: đánh dấu 4 giây, mục tiêu nhận thêm 15% sát thương từ mọi nguồn · Kakashi: 15% né hoàn toàn mọi đòn |
 | Sakura | Hất văng gấp đôi, hồi 1% máu mỗi giây |
 | Eren / Mikasa / Levi | Lướt hồi nhanh hơn 40%; Levi thêm 15% chí mạng (x1,8) |
-| Titan Eren / Titan nữ | Titan Eren: hồi 1,5% máu mỗi giây · Titan nữ: nhận ít hơn 15% sát thương |
 | Piccolo / Krillin / Gohan / Beerus | Piccolo: hồi 1% máu mỗi giây · Krillin: đòn đấm xuyên khiên · Gohan: máu dưới 40% thì +20% sát thương · Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
 | Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
@@ -157,11 +156,9 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🪽 Lính trinh sát | 3: Hoá khổng lồ / 4: Cơ động lập thể | Biến thành Titan 9 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 225 máu. / Bắn móc thiết bị cơ động, lướt vút 18 m chém xuyên. | 24s / 11s |
-| 🧣 Nữ binh khăn đỏ | 3: Trảm xoáy khăn đỏ / 4: Vũ điệu song kiếm | Lướt 14 m chém xuyên, gây chảy máu. / Xoay người chém 4 vòng quanh mình, gây chảy máu. | 11s / 13s |
+| 🪽 Eren (Lính trinh sát) | Q: Bộ cơ động bay vút / E: Titan Tiến Công / C: Quyền Tiến Công / Z: Tiếng gầm Thủy Tổ | Q như Levi (bay vút 5 lần). E: sét vàng giáng xuống, hoá Titan khổng lồ 25 giây (+100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn khống chế). **C, Z chỉ dùng khi đang là Titan**: C đấm thẳng/móc hàm kèm tiếng gầm; Z gầm Thủy Tổ làm chấn động phía trước và triệu hồi 5 Titan tự tìm địch (mỗi con 20% chỉ số của Eren). | 12 / 45 / 7 / 40 s |
+| 🧣 Mikasa (Nữ binh khăn đỏ) | Q: Bộ cơ động bay vút / E: Giáo Sét / C: Xé gió Ackerman | Q như Levi. E: lộn ngược người trên không, phóng cùng lúc 4 mũi Giáo Sét (choáng nhẹ). C: quấn khăn, hoá vệt sáng bạc – đỏ lao xuyên 28 m, bất tử khi lao, chém xuyên và gây chảy máu. | 12 / 14 / 26 s |
 | 🌪️ Đội trưởng song kiếm | 3: Lốc kiếm cơ động / 4: Trảm gáy chớp nhoáng | Xoay như lốc lao 15 m, chém 4 lần liên tiếp. / Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 5 lần đòn vũ khí đang cầm. | 13s / 12s |
-| 👊 Khổng lồ cuồng nộ | 3: Gầm thét địa chấn / 4: Quyền khổng lồ | Giậm đất nổ tung bán kính 8,5 m, hất văng và làm chậm. / Một cú đấm khổng lồ phía trước, hất văng cực mạnh. | 14s / 13s |
-| 💎 Nữ khổng lồ pha lê | 3: Kết tinh phản kích / 4: Tiếng thét gọi bầy | Bọc tinh thể miễn sát thương 3 giây và nổ mảnh pha lê. / Thét chói tai: kẻ địch trong 10 m bị choáng 1,6 giây. | 18s / 17s |
 
 **🐉 Võ sĩ khí công**
 
@@ -192,7 +189,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | ⚡ Nhẫn giả lôi kiếm | 3: Chidori / 4: Kirin | Tay phải toé sét ríu rít tiếng ngàn chim, lướt 15 m đâm xuyên, choáng 1,2 giây. / Gọi mây giông, khoá kẻ địch gần nhất trong 26 m: rồng sét giáng xuống nổ rộng 6,5 m, choáng 1,5 giây. |
 | 🐦 Nhẫn giả mây đỏ | 3: Hắc hoả / 4: Nguyệt độc | Ngọn lửa đen nổ lan, thiêu đốt 9 giây. / Ảo thuật mắt đỏ: kẻ nhìn trúng trong 9 m phía trước bị choáng 2,5 giây. | 14s / 18s |
 | 🌸 Nữ y nhẫn | 3: Quyền phá địa / 4: Y thuật hồi sinh | Đấm vỡ mặt đất quanh mình 7 m và hồi 150 máu. / Chữa thương tức thì: hồi 400 máu. | 14s / 20s |
-| 📕 Nhẫn giả tóc bạc | 3: Lôi thiết trảm / 4: Thuỷ long đạn | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Gọi rồng nước phun thẳng 22 m, làm chậm. | 12s / 15s |
+| 📕 Nhẫn giả tóc bạc | 3: Lôi thiết trảm / 4: Triệu hồi: Gấu xám | Lôi thiết: lướt cực xa 16 m, choáng ngắn và làm đối thủ giảm tấn công. / Nhẫn thuật triệu hồi gấu xám khổng lồ: giáng xuống làm văng kẻ địch trong 3,2 m rồi tự cắn xé kẻ địch gần nhất 12 giây (mạnh theo tấn công của Kakashi, gây chảy máu). | 12s / 18s |
 
 **👺 Kiếm sĩ diệt quỷ**
 
