@@ -297,7 +297,9 @@ function buildOutfits() {
   const root = $('outfits'); root.innerHTML = '';
   for (const key in S.SERIES) {
     const list = S.OUTFITS.filter((o) => (o.series || 'basic') === key);
-    const h = document.createElement('div'); h.className = 'ohead'; h.textContent = S.SERIES[key] + (key === 'basic' ? '' : ' · có chiêu phím E'); root.appendChild(h);
+    // tiêu đề nhóm: bấm để ẩn / hiện nhân vật của nhóm đó
+    const h = document.createElement('button'); h.type = 'button'; h.className = 'ohead'; h.dataset.s = key; h.innerHTML = '<span>' + esc(S.SERIES[key]) + '</span><em>' + list.length + '</em><i></i>'; root.appendChild(h);
+    h.onclick = () => { if (closedSeries.has(key)) closedSeries.delete(key); else closedSeries.add(key); saveClosed(); filterOutfits(); };
     for (const o of list) {
       const b = document.createElement('button'); b.className = 'ocard' + (profile.outfit === o.id ? ' on' : '');
       b.innerHTML = `<img class="oimg" data-thumb="${o.id}" alt=""><b>${o.icon} ${esc(o.name)}</b>`;
@@ -307,10 +309,34 @@ function buildOutfits() {
         if (o.preset) Object.assign(profile, o.preset); // đổi luôn tóc/màu cho hợp
         changed(); const sc = $('tab-char').scrollTop; buildMenu(); $('tab-char').scrollTop = sc;
       };
+      b.dataset.find = plain([o.name, o.id, S.SERIES[key], SPS[o.id] ? SPS[o.id].name : ''].join(' '));
       root.appendChild(b);
     }
   }
   fillThumbs();
+  filterOutfits();
+}
+// nhóm đang thu gọn (nhớ lại cho lần mở sau)
+const closedSeries = new Set((() => { try { return JSON.parse(localStorage.getItem('ab_closed') || '[]'); } catch (e) { return []; } })());
+const saveClosed = () => { try { localStorage.setItem('ab_closed', JSON.stringify([...closedSeries])); } catch (e) {} };
+// bỏ dấu tiếng Việt để gõ "anh hue" vẫn ra "Anh Huế"
+const plain = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+// lọc theo từ khoá: mọi từ gõ vào đều phải có trong tên / nhóm / tên chiêu; ẩn luôn tiêu đề nhóm không còn ai
+function filterOutfits() {
+  const box = $('ofind'); if (!box) return;
+  const words = plain(box.value).split(/s+/).filter(Boolean);
+  let head = null, inHead = 0, total = 0, folded = false;
+  const closeHead = () => { if (head) head.classList.toggle('hide', !inHead); };
+  for (const el of $('outfits').children) {
+    if (el.classList.contains('ohead')) { closeHead(); head = el; inHead = 0; folded = !words.length && closedSeries.has(el.dataset.s); el.classList.toggle('closed', folded); continue; } // đang tìm kiếm thì luôn mở
+    const ok = words.every((w) => el.dataset.find.includes(w));
+    el.classList.toggle('hide', !ok || folded);
+    if (ok) { inHead++; total++; }
+  }
+  closeHead();
+  $('ofindbar').classList.toggle('has', !!box.value);
+  $('ofold').textContent = closedSeries.size >= Object.keys(S.SERIES).length ? '▾ Mở tất cả' : '▸ Thu gọn tất cả';
+  $('ofind-none').style.display = total ? 'none' : 'block';
 }
 /* ---------- ảnh xem trước nhân vật: chụp từ chính mô hình 3D, mỗi nhân vật 1 lần ---------- */
 const thumbs = new Map(); let thumbR = null, thumbBusy = false;
@@ -636,6 +662,15 @@ function wireMenu() {
   $('btn-resume').onclick = () => { if (touch.on) $('pause').style.display = 'none'; else canvas.requestPointerLock(); };
   $('btn-quit').onclick = () => send({ t: 'leave' });
   $('menubtn').onclick = () => showMenu(document.body.classList.contains('nomenu'));
+  $('ofind').addEventListener('input', () => {
+    filterOutfits();
+    // đang cuộn xuống dưới thì kéo danh sách kết quả lên ngay dưới ô tìm
+    const gap = $('ofindbar').getBoundingClientRect().bottom - ($('outfits').offsetParent ? $('outfits').getBoundingClientRect().top : 0);
+    if (gap > 0) $('tab-char').scrollTop -= gap + 30;
+  });
+  $('ofind').addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('ofind').value = ''; filterOutfits(); } });
+  $('ofold').onclick = () => { const all = Object.keys(S.SERIES); if (closedSeries.size >= all.length) closedSeries.clear(); else all.forEach((k) => closedSeries.add(k)); saveClosed(); filterOutfits(); };
+  $('ofind-x').onclick = () => { $('ofind').value = ''; filterOutfits(); $('ofind').focus(); };
   // xoay nhân vật bằng chuột / vuốt ở menu
   canvas.addEventListener('pointerdown', (e) => { if (screen !== 'game') { pvState.drag = true; pvState.lx = e.clientX; } });
   addEventListener('pointerup', () => { pvState.drag = false; });
@@ -2257,6 +2292,7 @@ function hoverSet(p, on, K) {
 }
 function missileFx(m, p, K) {
   const g = game, tg = m.tg ? ent(m.tg) : null, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+  if (p.fighter.mech) p.fighter.mech.podT = 1.4;
   if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 3, p.z, K); sfx.launch(); }
   for (let i = 0; i < K.n; i++) {
     const s = i % 2 ? 1 : -1, grp = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.42, 8), bmat('#d8dde6'));
@@ -2754,11 +2790,53 @@ function crowFx(x, y, z, n) {
     addFx(b, 1.1 + Math.random() * 0.5, (u) => { b.position.set(x + Math.sin(a) * sp * u * 1.4, y + 1 + vy * u, z + Math.cos(a) * sp * u * 1.4); b.rotation.y = a; wings[0].rotation.z = Math.sin(u * 60) * 0.9; wings[1].rotation.z = -wings[0].rotation.z; });
   }
 }
+// mặt đất vỡ tung: đá tảng văng theo đường vòng cung rồi rơi, vết nứt toả ra, bụi mù
+function rockSmash(x, z, K) {
+  const g = game, geo = new THREE.DodecahedronGeometry(1, 0), cols = ['#8a7458', '#6a5844', '#a89070', '#5a5048'];
+  for (let i = 0; i < 42; i++) {
+    const a = Math.random() * 6.28, d = Math.random() * 1.6, v = 2 + Math.random() * 7, up = 5 + Math.random() * 9, size = 0.1 + Math.random() * 0.34, life = 1 + Math.random() * 0.7;
+    const rock = new THREE.Mesh(geo, bmat(cols[i % 4])); rock.scale.setScalar(size);
+    addFx(rock, life, (u) => { const t = u * life, y = up * t - 11 * t * t; rock.position.set(x + Math.sin(a) * (d + v * Math.min(t, 0.9)), Math.max(size * 0.5, y), z + Math.cos(a) * (d + v * Math.min(t, 0.9))); if (y > 0) { rock.rotation.x += 0.2; rock.rotation.z += 0.15; } rock.material.opacity = 1; });
+  }
+  const crack = new THREE.Group(), mat = bmat('#2a2018', 0.9);
+  for (let i = 0; i < 11; i++) { let cx = 0, cz = 0, a = (i / 11) * 6.28; for (let j = 0; j < 4; j++) { const len = 0.7 + Math.random() * 1.1, seg = new THREE.Mesh(new THREE.BoxGeometry(0.17 - j * 0.035, 0.03, len), mat); a += (Math.random() - 0.5) * 0.9; seg.position.set(cx + Math.sin(a) * len / 2, 0, cz + Math.cos(a) * len / 2); seg.rotation.y = a; cx += Math.sin(a) * len; cz += Math.cos(a) * len; crack.add(seg); } }
+  crack.position.set(x, 0.06, z); addFx(crack, 2.6, (u) => { mat.opacity = u < 0.6 ? 0.9 : 0.9 * (1 - u) / 0.4; });
+  for (let i = 0; i < 3; i++) later(i * 0.08, () => groundRing(x, 0, z, i % 2 ? '#ffe0b0' : '#b09a78', K.rad - i * 1.5, 0.6));
+  for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, d = Math.random() * K.rad * 0.7; burst(x + Math.sin(a) * d, 0.4, z + Math.cos(a) * d, '#c8b090', 5, 3, 0.9, 0.35, -1); }
+  if (Math.hypot(x - g.L.x, z - g.L.z) < 50) { sfx.smash(); sfx.boom(1); noise(0.9, 0.3, 500); g.shake = Math.max(g.shake, 1.1); }
+}
+// laser mắt: hai tia đỏ từ mắt, quét theo hướng nhìn
+function eyeBeamFx(m, p, K) {
+  const g = game, dur = (K.delay + K.ticks * K.every) / 1000, eyes = p.fighter.glareEyes || [], up = new THREE.Vector3(0, 1, 0);
+  eyes.forEach((e) => { e.visible = true; }); later(dur, () => eyes.forEach((e) => { e.visible = false; }));
+  const rays = [-1, 1].map((side) => {
+    const grp = new THREE.Group(), outer = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.12, 1, 8), bmat(K.c, 0.65)), inner = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.045, 1, 6), bmat('#fff4e0', 0.95)); grp.add(outer, inner);
+    const from = new THREE.Vector3(), to = new THREE.Vector3(), d = new THREE.Vector3();
+    addFx(grp, dur, (u) => {
+      grp.visible = u * dur >= K.delay / 1000 && p.alive; if (!grp.visible) return;
+      const yaw = p === g.me ? g.L.yaw : p.yaw, e = eyes[side < 0 ? 0 : 1];
+      if (e) e.getWorldPosition(from); else from.set(p.x, p.y + 1.7, p.z);
+      const len = S.lineLen(g.map, p.x, p.z, yaw, K.len);
+      to.set(p.x + Math.sin(yaw) * len + Math.cos(yaw) * side * 0.18, p.y + 0.7, p.z + Math.cos(yaw) * len - Math.sin(yaw) * side * 0.18);
+      d.copy(to).sub(from); const L = d.length(); grp.position.copy(from).addScaledVector(d, 0.5); grp.quaternion.setFromUnitVectors(up, d.normalize()); grp.scale.set(1 + Math.sin(g.t * 50) * 0.15, L, 1);
+      if (Math.random() < 0.7) burst(to.x, to.y, to.z, Math.random() < 0.5 ? '#ff6a1a' : '#ffd23a', 4, 4, 0.35, 0.13, 3);
+    });
+    return grp;
+  });
+  if (p === g.me) { g.L.aimT = dur; g.L.yaw = m.yaw; }
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 45) { tone(900, dur, 'sawtooth', 0.06, 300); noise(dur, 0.1, 3200); }
+}
 // Thor: bật lên trời, giáng búa, sét đánh khắp vùng
 function skySlamFx(m, p, K) {
   const g = game, dur = K.time / 1000;
   if (p === g.me) { const L = g.L; L.rush = { tg: 0, t: 0, dur, sx: L.x, sy: L.y, sz: L.z, tx: m.lx, ty: 0, tz: m.lz, yaw: m.yaw, leap: K.jump }; L.yaw = m.yaw; }
-  warnDisk(m.lx, m.lz, K.rad, dur, K.c); bolt(m.x, m.z, K.c);
+  warnDisk(m.lx, m.lz, K.rad, dur, K.c);
+  if (K.rocks) { // Superman: đấm vỡ mặt đất, đất đá văng
+    burst(m.x, 0.2, m.z, '#b09a78', 24, 6, 0.6, 0.18, 6);
+    later(dur, () => rockSmash(m.lx, m.lz, K));
+    return;
+  }
+  bolt(m.x, m.z, K.c);
   for (let i = 1; i <= 3; i++) later(dur * i * 0.22, () => bolt(p.x, p.z, '#ffffff'));
   later(dur, () => {
     for (let i = 0; i < 5; i++) later(i * 0.06, () => bolt(m.lx + (i - 2) * 0.35, m.lz + Math.sin(i) * 0.4, i % 2 ? '#ffffff' : K.c));
@@ -2774,6 +2852,7 @@ function onSpecial(m) {
   if (K.kind === 'club' || K.kind === 'snacks') { p.fighter.playAnim(K.pose[0], K.pose[1]); mixiSkillFx(m, p, K); return; }
   if (m.st && p === g.me) stolenCast(m, K);
   if (K.kind === 'skyslam') skySlamFx(m, p, K);
+  if (K.kind === 'eyebeam') eyeBeamFx(m, p, K);
   if (K.kind === 'airpunch') for (let i = 0; i < K.n; i++) later(0.1 + (i * K.every) / 1000, () => { p.fighter.playAnim(i % 2 ? 'punchL' : 'thrust', 0.24); const y = p === g.me ? g.L.yaw : p.yaw; burst(p.x + Math.sin(y) * 0.9, p.y + 1.3, p.z + Math.cos(y) * 0.9, i % 2 ? '#ffffff' : K.c, 8, 4, 0.3, 0.14, 0); });
   if (K.flurry) for (let i = 0; i < 26; i++) later(K.delay / 1000 * 0.7 + i * 0.05, () => { const a = Math.random() * 6.28, d = 1 + Math.random() * (K.rad - 1.5), x = m.x + Math.sin(a) * d, z = m.z + Math.cos(a) * d, c = ['#8ab8ff', '#ffffff', '#d09aff'][i % 3]; boom(x, 0.6 + Math.random() * 2, z, 1.1, c, 0); burst(x, 1.4, z, c, 14, 7, 0.5, 0.16, 3); });
   if (m.fc) K = { ...K, c: m.fc, w: m.fw, len: m.fl }; // chưởng Saiyan theo dạng biến hình

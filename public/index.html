@@ -254,13 +254,25 @@ body.touch #ult b{font-size:20px}
 .dmg.spn{font-size:20px;color:#fff;white-space:nowrap;text-shadow:0 0 10px var(--c,#fa0),0 0 18px var(--c,#fa0),0 2px 0 #000;animation-duration:.9s}
 .dmg.heal{color:#ff6a8a;text-shadow:0 2px 0 #4a0a1a,0 0 10px #ff2a5a;font-size:30px}
 @media(max-width:1000px){#panelR{display:none}#panelL{width:min(480px,94vw)}}
-/* nút ẩn/hiện menu (điện thoại, màn hình hẹp) */
+/* nút ẩn/hiện menu (màn chọn nhân vật và phòng chờ) */
 #menubtn{display:none;position:fixed;top:6px;right:196px;z-index:31;height:34px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(135deg,#ff6ac9,#6a8dff);font-weight:700;font-size:13px;white-space:nowrap}
-body.touch:not(.ingame) #menubtn{display:block}
+body:not(.ingame) #menubtn{display:block}
 body.touch:not(.ingame) #lobbyp{max-height:calc(100% - 96px)}
 @media(max-width:1000px){body:not(.ingame) #menubtn{display:block}body:not(.ingame) #lobbyp{max-height:calc(100% - 96px)}}
 @media(max-width:600px){body #panelL,body.touch #panelL{top:48px}}
 body.nomenu #panelL,body.nomenu #panelR,body.nomenu #lobbyp{display:none}
+/* ô tìm nhân vật: ghim trên đầu danh sách khi cuộn */
+#ofindbar{position:sticky;top:-2px;z-index:3;display:flex;gap:6px;padding:6px 0;background:#1b1b3c}
+#ofind{flex:1;min-width:0}
+#ofind-x{flex:none;width:34px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);visibility:hidden}
+#ofindbar.has #ofind-x{visibility:visible}
+#ofind-none{display:none;color:#a9b1ff;font-size:13px;padding:8px 2px}
+.ocard.hide,.ohead.hide{display:none}
+#ofold{margin:0 0 4px;font-size:12px}
+button.ohead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.14);background:none;padding:6px 2px;cursor:pointer}
+button.ohead span{flex:1}button.ohead em{font-style:normal;font-size:11px;color:#a9b1ff}
+button.ohead i:before{content:"▾";font-style:normal;color:#a9b1ff}button.ohead.closed i:before{content:"▸"}
+button.ohead:hover{background:rgba(255,255,255,.06)}
 /* máu đồng đội */
 #team{position:absolute;left:14px;top:352px;width:176px;display:none;flex-direction:column;gap:4px}
 .tm{background:rgba(0,0,0,.55);border-left:3px solid var(--c,#4aa8ff);border-radius:8px;padding:3px 8px 5px;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000}
@@ -424,7 +436,11 @@ body.touch #slay{top:4%}body.touch #slay .sl-name{font-size:30px}body.touch #sla
     <div class="tab" id="tab-char">
       <h4>Tên nhân vật</h4><input type="text" id="in-name" maxlength="14" placeholder="Nhập tên…">
       <h4>Giới tính</h4><div class="row" id="gender"></div>
-      <h4>Trang phục</h4><div id="outfits"></div>
+      <h4>Trang phục</h4>
+      <div id="ofindbar"><input type="text" id="ofind" placeholder="🔍 Tìm nhân vật (vd: goku, anh, ninja…)" autocomplete="off"><button type="button" id="ofind-x" title="Xoá">✕</button></div>
+      <button type="button" class="chip" id="ofold">▸ Thu gọn tất cả</button>
+      <div id="ofind-none">Không tìm thấy nhân vật nào.</div>
+      <div id="outfits"></div>
       <h4>Màu trang phục</h4><div class="row" id="sw-accent"></div>
       <h4>Kiểu tóc</h4><div class="row" id="hairs"></div>
       <h4>Màu tóc</h4><div class="row" id="sw-hairColor"></div>

@@ -1278,6 +1278,11 @@ function useSpecial(room, p, yaw, second, want, m) {
       }
       break;
     }
+    case 'eyebeam': { // Superman: hai tia laser mắt, quét theo hướng đang nhìn
+      p.nextAtk = t + K.delay + K.ticks * K.every;
+      times(K.ticks, K.delay, K.every, () => { const y = p.bot ? yaw : p.yaw; beamHit(room, p, p.x, p.y, p.z, y, S.lineLen(map, p.x, p.z, y, K.len), K.wide, K.dmg, K.knock, wk); });
+      break;
+    }
     case 'hammer': { // Thor: ném búa – lực xoay (m.pw 0..1) quyết định tầm; trúng thì búa về tay và hồi chiêu ngay
       const pw = clamp(Number.isFinite(+(m && m.pw)) ? +m.pw : 0.6, 0, 1), range = S.lineLen(map, p.x, p.z, yaw, K.min + (K.max - K.min) * pw);
       const sx = Math.sin(yaw), sz = Math.cos(yaw); let tg = null, best = range;

@@ -188,6 +188,8 @@
                     desc: 'Trường kiếm của Kẻ Hủy Diệt Giấc Mơ: lưỡi dài, chém rộng và rất nhanh, nhẹ tay nên chạy nhanh hơn.' },
     shackles:     { name: 'Nắm đấm gông xiềng', icon: '⛓️', type: 'melee', anim: 'thrust', dmg: 24, range: 2.6, arc: 100, cd: 0.46, dur: 0.42, hit: 0.46, knock: 7, wt: 1.04, color: '#6ad8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Đấm bằng đôi gông tay; sau mỗi chiêu được quật xích một vòng.' },
+    steelfist:    { name: 'Nắm đấm thép',    icon: '👊', type: 'melee', anim: 'thrust', dmg: 25, range: 2.5, arc: 85, cd: 0.42, dur: 0.38, hit: 0.46, knock: 12, wt: 1.06, color: '#ffd23a', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Nắm đấm của người đàn ông thép: hất văng mạnh.' },
     demonfist:    { name: 'Quyền quỷ',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 7, wt: 1.1, color: '#7ac8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của Thượng huyền: liên hoàn cực nhanh.' },
     // Anh Bảy: giày vàng – đá bóng (cận chiến bằng chân); Thor: búa Mjölnir
@@ -272,8 +274,9 @@
     { id: 'flamepillar', series: 'slayer', name: 'Rengoku Kyojuro', icon: '🔆', preset: { hair: 'long', hairColor: '#f5c02a', accent: '#e8501a', eye: '#ffb02a', gender: 'm' } },
     { id: 'toji', series: 'jujutsu', name: 'Fushiguro Toji', icon: '🐍', preset: { hair: 'toji', hairColor: '#141216', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
-    { id: 'phigiap', series: 'mecha', name: 'Iron Man', icon: '🦾', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#b81820', eye: '#9ae8ff', gender: 'm' } },
-    { id: 'thor', series: 'myth', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
+    { id: 'phigiap', series: 'marvel', name: 'Iron Man', icon: '🦾', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#b81820', eye: '#9ae8ff', gender: 'm' } },
+    { id: 'thor', series: 'marvel', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#e2b860', accent: '#c81e28', eye: '#3a8ad8', skin: '#f2c8a8', gender: 'm' } },
+    { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
@@ -290,8 +293,8 @@
     slayer: '👺 Kimetsu no Yaiba',
     jujutsu: '🌀 Jujutsu Kaisen',
     kaiju:  '🦖 Kaiju No. 8',
-    mecha: '🦾 Cơ giáp',
-    myth:   '⚡ Thần thoại',
+    marvel: '🦸 Marvel',
+    dc:     '🦇 DC',
     lol:    '🏰 Liên Minh Huyền Thoại',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
@@ -538,6 +541,13 @@
       desc: 'Gọi điện thoại: mọi kẻ địch trong 10 m bị choáng 5 giây (boss choáng 2,5 giây).' },
     z: { name: 'Gọi anh em', icon: '🤝', kind: 'summon', cd: 30, c: '#e0202a', names: ['ranbo', 'Nhím', 'Ben', 'Lê Khôi', 'Khó Tránh'],
       desc: 'Triệu hồi 5 anh em (ranbo, Nhím, Ben, Lê Khôi, Khó Tránh) chạy cực nhanh đi tìm và đánh kẻ địch trong 20 giây.' } };
+  // ---- Superman: Q laser từ mắt · E nhảy đấm xuống đất · C bay cách đất 1 m
+  SPECIALS.superman = { name: 'Nhãn quang nhiệt', icon: '👁️', kind: 'eyebeam', cd: 10, c: '#ff2a1a', delay: 180, len: 28, wide: 0.55, ticks: 8, every: 130, dmg: 11, knock: 3, eff: { bleed: 3000 }, pose: ['glare', 1.35],
+    desc: 'Mắt rực đỏ bắn hai tia laser nhiệt xa 28 m trong hơn 1 giây, quét theo hướng nhìn và thiêu đốt.',
+    r: { name: 'Cú đấm địa chấn', icon: '💥', kind: 'skyslam', cd: 15, c: '#ffb060', time: 800, jump: 7, range: 10, rad: 7.5, dmg: 66, knock: 22, eff: { stun: 900 }, mobStun: 1, rocks: 1, pose: ['dashpunch', 1.1],
+      desc: 'Nhảy vút lên rồi đấm thẳng xuống đất phía trước: mặt đất vỡ tung, đất đá văng, mọi kẻ trong 7,5 m bị hất và choáng.' } };
+  SPECIALS.superman.kc = { name: 'Bay', icon: '🕊️', kind: 'hover', cd: 1, c: '#7ac8ff', ui: '#7ac8ff', h: 1,
+    desc: 'Bay lơ lửng cao 1 m, vẫn di chuyển và tấn công được. Bấm C lần nữa để hạ xuống.' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
@@ -565,7 +575,7 @@
     strawhat: 'hakifist', threeblade: 'enma', reindeer: 'hoofglove', navigator: 'climatact', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', medic: 'medicglove', copyninja: 'ninjakunai',
     waterblade: 'nichirin', boar: 'dualdao', thunder: 'thunderblade', flamepillar: 'flameblade', demongirl: 'medicglove',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', akaza: 'demonfist', sylas: 'shackles',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -606,6 +616,7 @@
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
+    superman:     { dr: 0.15, txt: 'Thân thép: nhận ít hơn 15% sát thương' },
     thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },
     satoru:       { dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },

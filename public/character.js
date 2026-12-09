@@ -883,7 +883,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1407,6 +1407,19 @@ export class Fighter {
     });
   }
 
+  // áo choàng: tấm vải nhiều đốt, phấp phới liên tục; chạy / bay thì tung ra sau
+  updateCape(dt, speed) {
+    const c = this.cape, g = c.mesh.geometry, p = g.attributes.position, base = c.base;
+    c.lift += (((this.hover ? 0.75 : 0) + Math.min(1, speed) * 0.65) - c.lift) * Math.min(1, dt * 6);
+    const t0 = this.time * (6 + c.lift * 5);
+    for (let i = 0; i < p.count; i++) {
+      const x = base[i * 3], y = base[i * 3 + 1], u = -y / c.h; // u: 0 ở vai → 1 ở gấu áo
+      const wave = Math.sin(t0 - u * 5.5 + x * 5) * (0.035 + c.lift * 0.075) * u;
+      p.setXYZ(i, x * (1 + u * (0.3 + c.lift * 0.25)) + Math.sin(t0 * 0.6 - u * 3) * 0.02 * u, y * (1 - c.lift * 0.3 * u), -u * (0.1 + c.lift * 0.8) + wave);
+    }
+    p.needsUpdate = true; g.computeVertexNormals();
+  }
+
   equip(wkey) {
     const W = S.WEAPONS[wkey];
     if (this.wobj && this.wobj.parent) this.wobj.parent.remove(this.wobj);
@@ -1558,6 +1571,7 @@ export class Fighter {
     const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;
     if (this.chains) this.updateChains(sp);
+    if (this.cape) this.updateCape(dt, sp);
 
     this.R.sh.rotation.set(cur.arx, 0, -cur.arz); this.R.el.rotation.x = cur.are;
     this.L.sh.rotation.set(cur.alx, 0, cur.alz); this.L.el.rotation.x = cur.ale;
@@ -1582,6 +1596,17 @@ export class Fighter {
     if (this.aura && this.aura.visible) { // hào quang bốc lên
       this.aura.visible = !this.dead;
       this.aura.children.forEach((m, i) => { const u = this.time * (6 + i * 2.3), [sx, sy] = m.userData.s; m.scale.set(sx * (1 + Math.sin(u) * 0.07), sy * (1 + Math.sin(u * 1.7 + i) * 0.12), sx * (1 + Math.cos(u) * 0.07)); m.rotation.y += dt * (i % 2 ? -3 : 3); m.material.opacity = [0.13, 0.11, 0.08][i] * (0.7 + Math.sin(u * 2.3) * 0.3) * (this.slim ? 0.65 : 1); });
+    }
+    if (this.mech) { // cơ giáp: xoè cánh khi bay, mở hộp tên lửa, lõi sáng dần khi tụ đại pháo
+      const m = this.mech, k = Math.min(1, dt * 8);
+      m.wingT += ((this.hover ? 1 : 0) - m.wingT) * k;
+      for (const w of m.wings) { w.g.rotation.z = w.s * (-1.35 + m.wingT * 1.7); w.g.scale.setScalar(0.65 + m.wingT * 0.55); }
+      for (const f of m.flames) { f.visible = m.wingT > 0.5 && !this.dead; f.scale.y = 0.8 + Math.random() * 0.5; }
+      m.podT = Math.max(0, m.podT - dt);
+      for (const l of m.lids) l.rotation.x += ((m.podT > 0 ? -1.9 : 0) - l.rotation.x) * Math.min(1, dt * 14);
+      const a = this.atk && this.atk.kind === 'corebeam' && !this.dead ? this.atk : null;
+      m.glow.visible = !!a;
+      if (a) m.glow.scale.setScalar(0.4 + Math.min(1, a.t / (a.dur * 0.47)) * 2 + Math.sin(this.time * 40) * 0.12);
     }
     // ngã khi chết
     if (this.dead) {
