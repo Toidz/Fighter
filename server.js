@@ -547,7 +547,7 @@ function handle(p, m) {
     case 'sp': { // chiêu của trang phục: phím E, hoặc phím R (m.r = 1) nếu trang phục có chiêu thứ hai
       const second = m.r === 1;
       const eqOk = !second && p.yaDashAt && now() - p.yaDashAt < ((SPECIALS[p.profile.outfit] || {}).eqWin || 0); // Yasuo: Q ngay sau E không cần chờ hồi chiêu
-      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || (second && titanOn(p)) || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
       if (r && r.demo) { p.spCd = Math.min(p.spCd, now() + DEMO_CD); p.rCd = Math.min(p.rCd, now() + DEMO_CD); p.spCh = p.rCh = 0; } // demo: hồi chiêu nhanh
       break;
     }
@@ -1237,6 +1237,14 @@ function useLastBreath(room, p, K, m) {
 // ---- Eren Titan Tiến Công / Mikasa
 const titanOn = (p) => !!(p.buff && p.buff.titan && p.buffUntil > now());
 const aimYaw = (p, m) => (m && Number.isFinite(+m.y) && m.y !== undefined ? +m.y : p.yaw);
+// E lần hai: Eren chui ra khỏi gáy Titan, thân Titan tan thành hơi nước
+function endTitan(room, p) {
+  const t = now();
+  p.buffUntil = t; p.buff = null; p.ccImmUntil = Math.min(p.ccImmUntil || 0, t); p.rad = 0; p.h = 0;
+  p.godUntil = Math.max(p.godUntil || 0, t + 700); p.nextAtk = Math.max(p.nextAtk || 0, t + 500);
+  bcast(room, { t: 'titanexit', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw) });
+  return true;
+}
 // C của Eren (đang là Titan): cú đấm thẳng nghiền nát phía trước kèm tiếng gầm
 function titanPunch(room, p, K, m) {
   const t = now(), wk = 'sp_' + p.profile.outfit + '.c', yw = aimYaw(p, m);
@@ -1446,7 +1454,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'rush') return useRush(room, p, id, K, yaw, second, want);
   if (K.kind === 'blink') return useBlink(room, p, K, second, m);
   if (K.kind === 'odmfly') return titanOn(p) ? false : useFly(room, p, id, K, second); // đang là Titan: không dùng bộ cơ động
-  if (K.kind === 'buff' && K.titan && titanOn(p)) return false;
+  if (K.kind === 'buff' && K.titan && titanOn(p)) return endTitan(room, p); // bấm E lần nữa: Eren chui ra khỏi gáy Titan
   if (K.kind === 'sonic') return useSonic(room, p, K, yaw);
   if (K.kind === 'beast') return summonBear(room, p, K, id, second, yaw);
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');

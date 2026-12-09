@@ -1531,6 +1531,17 @@ function kirinFx(x, z, K, d) {
   });
 }
 // Quái vật số 8: biến thân – hơi nóng và đá vụn bùng ra, tia sét xanh chạy quanh người
+function titanExitFx(m) {
+  const g = game, p = g.players.get(m.id); if (!p) return;
+  p.buffT = 0; p.buffK = null; if (p === g.me) { g.L.buffT = 0; g.L.buffK = null; }
+  const big = p.fighter.buffS || 4.6, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
+  // thân Titan bốc hơi nước trắng, Eren bật ra từ gáy
+  for (let i = 0; i < 8; i++) later(i * 0.07, () => { if (game) burst(m.x + (Math.random() - 0.5) * 3, m.y + Math.random() * big * 1.6, m.z + (Math.random() - 0.5) * 3, '#ffffff', 10, 5, 1.0, 0.45, 3); });
+  burst(m.x - fx * 1.2, m.y + big * 1.5, m.z - fz * 1.2, '#ffd23a', 30, 8, 0.7, 0.2, -2);
+  groundRing(m.x, m.y, m.z, '#ffffff', 7, 0.7); groundRing(m.x, m.y, m.z, '#ffd23a', 4, 0.6); bolt(m.x - fx * 1.2, m.z - fz * 1.2, '#ffd23a');
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 60) { sfx.roar(); g.shake = Math.max(g.shake, 0.5); }
+  p.fighter.playAnim('scream', 0.8);
+}
 function titanBoltFx(m, p, K) {
   const g = game;
   for (let i = 0; i < 4; i++) later(i * 0.1, () => { if (game) bolt(m.x + (i ? (Math.random() - 0.5) * 5 : 0), m.z + (i ? (Math.random() - 0.5) * 5 : 0), i % 2 ? '#fff4b0' : '#ffd23a'); });
@@ -1862,6 +1873,7 @@ function gameMsg(m) {
     case 'bsk': bossSkillFx(m); break;
     case 'launch': g.L.vy = m.v; g.L.grounded = false; break; // bị đá hất lên trời
     case 'zsk': onZ(m); break;
+    case 'titanexit': titanExitFx(m); break;
     case 'syw': onSylasKing(m); break;
     case 'spc': onMixiCall(m); break;
     case 'syh': onSylasHeal(m); break;
@@ -2424,7 +2436,7 @@ function odmFlyFx(m, p) {
   const g = game, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
   for (const s of [-1, 1]) { // hai dây cáp móc lên phía trước
     const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), bmat('#0b0a0f'));
-    const end = new THREE.Vector3(m.x + fx * 7 + fz * s * 2.2, m.y + 7.5, m.z + fz * 7 - fx * s * 2.2), a = new THREE.Vector3(), d = new THREE.Vector3();
+    const end = new THREE.Vector3(m.x + fx * 3 + fz * s * 1.2, m.y + 6, m.z + fz * 3 - fx * s * 1.2), a = new THREE.Vector3(), d = new THREE.Vector3();
     addFx(cable, 0.4, () => { a.set(p.x + fz * s * 0.27, p.y + 0.78, p.z - fx * s * 0.27); d.copy(end).sub(a); const l = d.length(); cable.scale.y = l; cable.position.copy(a).addScaledVector(d, 0.5); cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); });
   }
   for (let i = 0; i < 6; i++) later(i * 0.06, () => burst(p.x - fx * 0.4, p.y + 0.8, p.z - fz * 0.4, i % 2 ? '#0b0a0f' : '#3a3844', 6, 2.5, 0.45, 0.065, -1));
@@ -2755,26 +2767,34 @@ function tryLastBreath(K) {
 // ---- Eren Titan: đấm / móc hàm với tiếng gầm Titan Tiến Công
 function titanPunchFx(m, p, K) {
   const g = game, d = K.delay / 1000, big = p.fighter.buffS || 1;
-  p.fighter.playAnim('smash', d + 0.3);
+  p.fighter.playAnim('punchR', d + 0.3);
   const near = Math.hypot(p.x - g.L.x, p.z - g.L.z) < 70;
   if (near) { sayLine(p.x, p.y + 2.2 * big, p.z, K.roar, K.c); sfx.roar(); }
   later(d, () => {
     if (!game) return; const hx = p.x + Math.sin(m.yaw) * K.len * 0.5, hz = p.z + Math.cos(m.yaw) * K.len * 0.5;
-    groundRing(hx, 0, hz, K.c, 6, 0.5); boom(hx, 0.5, hz, 3, K.c, 1); rockSmash(hx, hz, { rad: 4 }); burst(hx, 1.5, hz, '#ffffff', 24, 9, 0.6, 0.22, 2);
+    groundRing(hx, 0, hz, K.c, 6, 0.5); boom(hx, 1.5, hz, 3, K.c, 1); burst(hx, 1.5, hz, '#ffffff', 24, 9, 0.6, 0.22, 2);
     if (near) { g.shake = Math.max(g.shake, 0.8); sfx.smash(); }
   });
 }
 // ---- Eren Titan: tiếng gầm Thủy Tổ – chấn động nghiền nát phía trước
 function foundingFx(m, p, K) {
   const g = game, d = K.delay / 1000, big = p.fighter.buffS || 1, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw);
-  p.fighter.playAnim('scream', d + 0.8);
+  p.fighter.playAnim('punchR', d / 0.46); // dồn hết sức vào một cú đấm thẳng (đòn trúng ở ~46% hoạt ảnh)
   const near = Math.hypot(p.x - g.L.x, p.z - g.L.z) < 80;
   if (near) { sayLine(p.x, p.y + 2.2 * big, p.z, K.roar, K.c); sfx.roar(); tone(45, d + 0.8, 'sawtooth', 0.2, -10); }
-  for (let i = 0; i < 6; i++) later(i * d / 6, () => { if (game) { groundRing(p.x, 0, p.z, i % 2 ? '#ffffff' : K.c, 3 + i, 0.5); burst(p.x, 1 + Math.random() * 3, p.z, K.c, 8, 6, 0.6, 0.2, 0); } });
+  for (let i = 0; i < 6; i++) later(i * d / 6, () => { if (game) { groundRing(p.x, 0, p.z, i % 2 ? '#ffffff' : K.c, 3 + i * 0.5, 0.4); burst(p.x + sx * 2, p.y + 1 + Math.random() * 2 * big, p.z + sz * 2, K.c, 8, 4, 0.5, 0.18, 0); } }); // gồng sức dồn vào nắm đấm
   later(d, () => {
     if (!game) return;
-    for (let i = 1; i <= 8; i++) later(i * 0.06, () => { if (!game) return; const dd = K.len * i / 8, x = p.x + sx * dd, z = p.z + sz * dd; groundRing(x, 0, z, i % 2 ? '#ffffff' : K.c, 3 + i * 0.7, 0.5); rockSmash(x, z, { rad: 3 + i * 0.4 }); burst(x, 1, z, '#8a7a60', 10, 7, 0.8, 0.3, 4); if (i % 3 === 0) bolt(x + (Math.random() - 0.5) * 6, z + (Math.random() - 0.5) * 6, K.c); });
-    if (near) g.shake = Math.max(g.shake, 1.0);
+    const hx = p.x + sx * 3 * big * 0.6, hz = p.z + sz * 3 * big * 0.6, hy = p.y + 2.6 * big;
+    boom(hx, hy, hz, 3, K.c, 1); burst(hx, hy, hz, '#ffffff', 30, 10, 0.5, 0.25, 0);
+    // sóng xung kích dựng đứng lao thẳng về phía trước, nghiền nát mọi thứ trên đường
+    for (let i = 0; i < 5; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffffff' : K.c, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }), ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 6, 40), mat);
+      ring.rotation.y = m.yaw;
+      later(i * 0.07, () => { if (game) addFx(ring, 0.5, (u) => { const dd = 2 + u * K.len; ring.position.set(p.x + sx * dd, hy - u * hy * 0.6, p.z + sz * dd); ring.scale.setScalar(2 + u * (K.rad * 0.9)); mat.opacity = 0.8 * (1 - u); }); });
+    }
+    for (let i = 1; i <= 8; i++) later(i * 0.05, () => { if (!game) return; const dd = K.len * i / 8, x = p.x + sx * dd, z = p.z + sz * dd; burst(x, 1.2, z, '#cfc4a8', 14, 8, 0.8, 0.35, 3); if (i % 3 === 0) bolt(x + (Math.random() - 0.5) * 6, z + (Math.random() - 0.5) * 6, K.c); });
+    if (near) { g.shake = Math.max(g.shake, 1.0); sfx.smash(); }
   });
 }
 // ---- Mikasa: quấn khăn, hoá vệt sáng bạc – đỏ xé không gian
@@ -3036,7 +3056,11 @@ function trySpecial(second) {
   const base = SPS[me.profile.outfit], K = second ? base && base.r : base;
   if (K && K.kind === 'rush') { tryRush(!!second); return; }
   if (K && K.kind === 'blink') { tryBlinkSp(K, !!second); return; }
-  if (titanNow(me) && K && (K.kind === 'odmfly' || K.titan)) { toast('🗿 Đang là Titan – không dùng được chiêu này'); return; }
+  if (titanNow(me) && K && K.titan) { // bấm E lần nữa: chui ra khỏi gáy Titan
+    if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0) return;
+    L.yaw = me.yaw = camYaw; send({ t: 'sp', r: 1, y: +camYaw.toFixed(3) }); return;
+  }
+  if (titanNow(me) && K && K.kind === 'odmfly') { toast('🗿 Đang là Titan – không dùng được bộ cơ động'); return; }
   if (K && K.kind === 'odmfly') { tryFly(K, !!second); return; }
   if (K && K.kind === 'sonic' && L.lsMark) { if (performance.now() < L.lsMark.until) { tryResonate(K); return; } L.lsMark = null; }
   if (!K) { toast('👕 Trang phục này không có chiêu đặc biệt – hãy chọn trang phục cosplay.'); return; }

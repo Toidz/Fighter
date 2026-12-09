@@ -123,20 +123,34 @@ const HAIRDO = {
     lock(head, c, [Math.PI, 0.55, 0.29], [Math.PI, 0.5, 0.56], [Math.PI, 1.7, 0.66], 0.2); // đuôi ngựa cao
     lock(head, c, [Math.PI, 0.5, 0.5], [Math.PI, 1.5, 0.7], [Math.PI, 2.5, 0.72], 0.17);
   },
-  // Mikasa (theo ảnh nguyên tác): tóc đen nâu ngắn ngang cằm, rẽ ngôi lệch, mái dài xoã hai bên mắt, hai lọn dài ôm má xuống tận quai hàm, một lọn vểnh ra phía trái, gáy cắt ngắn gọn, KHÔNG có túm đuôi
+  // Mikasa (theo ảnh mùa cuối): tóc đen ngắn xoã, mái dài rẽ lệch vuốt chéo qua trán che một phần mắt, vài sợi rủ giữa hai mắt, hai lọn bên dài tới cằm, một sợi vểnh nhọn trên đỉnh đầu bên trái, gáy cắt ngắn lởm chởm
   redscarf(head, c) {
-    skull(head, c, 0.9, 2.0, 0.297);
-    // mái rẽ ngôi lệch: các lọn toả sang hai bên, hai sợi dài rủ giữa hai mắt
-    for (const [az, end, w, bend] of [[0.12, 1.5, 0.1, -0.12], [0.4, 1.5, 0.12, 0.22], [0.7, 1.58, 0.12, 0.2], [-0.12, 1.45, 0.11, -0.2], [-0.42, 1.52, 0.12, -0.25], [-0.72, 1.6, 0.12, -0.18]]) lock(head, c, [az * 0.4, 0.3, 0.3], [az * 0.9, 0.9, 0.35], [az + bend, end, 0.326], w);
-    for (const az of [-0.2, 0.22]) lock(head, c, [az * 0.4, 0.3, 0.3], [az * 0.8, 1.0, 0.35], [az * 0.9, 1.72, 0.332], 0.05); // sợi mảnh rủ giữa mắt
+    skull(head, c, 0.95, 2.05, 0.298);
+    // mái dày vuốt chéo từ trái sang phải, phủ kín trán tới sát lông mày
+    for (const [az, end, w, bend] of [[-0.95, 1.5, 0.2, 0.5], [-0.6, 1.5, 0.2, 0.55], [-0.25, 1.45, 0.19, 0.6], [0.1, 1.45, 0.18, 0.45], [0.45, 1.5, 0.17, 0.25], [0.8, 1.55, 0.17, 0.1]]) lock(head, c, [az * 0.4, 0.3, 0.3], [az * 0.9, 0.9, 0.35], [az + bend, end, 0.328], w, { th: 0.6 });
+    for (const az of [-0.05, 0.3]) lock(head, c, [az * 0.4, 0.3, 0.3], [az * 0.8, 1.0, 0.35], [az * 0.9, 1.85, 0.334], 0.06); // sợi mảnh rủ giữa hai mắt
     both((s) => {
-      lock(head, c, [s * 0.55, 0.5, 0.3], [s * 0.82, 1.2, 0.37], [s * 0.9, 2.25, 0.355], 0.1);  // lọn dài ôm má tới quai hàm
-      lock(head, c, [s * 1.0, 0.7, 0.3], [s * 1.4, 1.4, 0.37], [s * 1.5, 2.2, 0.37], 0.2);      // tóc bên che tai
-      lock(head, c, [s * 1.6, 0.95, 0.3], [s * 2.0, 1.6, 0.36], [s * 2.15, 2.25, 0.36], 0.19);
+      lock(head, c, [s * 0.7, 0.5, 0.3], [s * 0.95, 1.25, 0.372], [s * 1.0, 2.3, 0.358], 0.14, { th: 0.55 });  // lọn dài ôm má tới cằm
+      lock(head, c, [s * 1.1, 0.7, 0.3], [s * 1.45, 1.4, 0.375], [s * 1.55, 2.3, 0.372], 0.24, { th: 0.55 });
+      lock(head, c, [s * 1.7, 0.95, 0.3], [s * 2.05, 1.6, 0.365], [s * 2.2, 2.25, 0.365], 0.22, { th: 0.55 });
     });
-    lock(head, c, [1.05, 0.7, 0.3], [1.5, 1.3, 0.42], [1.95, 1.9, 0.5], 0.07); // lọn mảnh vểnh ra phía trái nhân vật
-    // gáy cắt ngắn gọn
-    for (const az of [-2.7, -2.2, -3.14, 2.2, 2.7, 3.14]) lock(head, c, [az, 1.0, 0.3], [az, 1.6, 0.35], [az * 0.98, 2.1, 0.36], 0.16);
+    lock(head, c, [-0.9, 0.25, 0.3], [-1.0, 0.1, 0.42], [-1.15, -0.1, 0.55], 0.08); // sợi vểnh nhọn trên đỉnh đầu
+    for (const az of [-2.7, -2.2, -3.14, 2.2, 2.7, 3.14]) lock(head, c, [az, 1.0, 0.3], [az, 1.6, 0.35], [az * 0.98, 2.15, 0.37], 0.18);
+  },
+  // Eren (theo ảnh nguyên tác mùa cuối): tóc nâu vuốt ngược hết ra sau để lộ trán, búi thấp sau gáy, hai bên mai cạo gọn, vài lọn dài mảnh rủ hai bên má
+  scout(head, c) {
+    skull(head, c, 0.98, 1.75, 0.297);
+    // vài lọn mái dài vuốt ngược từ chân tóc ra sau đỉnh đầu
+    for (const az of [-0.9, -0.45, 0, 0.45, 0.9]) lock(head, c, [az * 0.6, 0.98, 0.3], [az * 0.5, 0.75, 0.32], [az * 0.25, 0.45, 0.31], 0.13);
+    // búi tóc thấp buộc sau gáy (cục tròn)
+    lock(head, c, [Math.PI, 1.35, 0.29], [Math.PI, 1.75, 0.4], [Math.PI, 1.95, 0.5], 0.34, { th: 1.0, grow: 1.0 });
+    lock(head, c, [Math.PI - 0.25, 1.45, 0.29], [Math.PI - 0.35, 1.8, 0.4], [Math.PI - 0.6, 2.05, 0.5], 0.1);
+    lock(head, c, [Math.PI + 0.25, 1.45, 0.29], [Math.PI + 0.35, 1.8, 0.4], [Math.PI + 0.6, 2.05, 0.5], 0.09);
+    both((s) => {
+      lock(head, c, [s * 0.75, 0.95, 0.3], [s * 0.85, 1.3, 0.37], [s * 0.9, 1.8, 0.36], 0.05);   // lọn mảnh rủ bên má
+      lock(head, c, [s * 0.95, 0.9, 0.3], [s * 1.05, 1.3, 0.365], [s * 1.12, 1.7, 0.355], 0.045);
+      lock(head, c, [s * 1.5, 0.9, 0.3], [s * 1.7, 1.2, 0.34], [s * 2.0, 1.5, 0.34], 0.12);   // tóc trên tai vuốt ra sau
+    });
   },
   // Lee Sin: tóc đen cắt sát đầu
   leesin(head, c) {
@@ -197,7 +211,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], scout: ['short'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {

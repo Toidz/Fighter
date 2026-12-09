@@ -256,8 +256,8 @@
     { id: 'racer',   name: 'Tay đua',   icon: '🏎️' },
     { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
     // trang phục cosplay (theo nhóm): preset = kiểu tóc/màu gợi ý khi chọn. Mỗi bộ có 1 chiêu đặc biệt (phím E)
-    { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
-    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#241c1c', accent: '#b8202a', eye: '#4a4a52', skin: '#f5ddcb', gender: 'f' } },
+    { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#4a3426', accent: '#2f6a4a', eye: '#7cb4bc', gender: 'm' } },
+    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#14161c', accent: '#b8202a', eye: '#4a4c58', skin: '#f5ddcb', gender: 'f' } },
     { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
     { id: 'namek', series: 'dragon', name: 'Piccolo', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
@@ -320,9 +320,9 @@
     // jump: bật nhảy lên trước khi ra đòn (vận tốc), at: ms từ lúc bấm tới lúc phóng đạn
     anhhoang:     { name: 'Đập cầu sấm sét',       icon: '🏸', kind: 'orb',  cd: 10, c: '#c8e632', speed: 46, life: 0.75, size: 1, shape: 'shuttle', aoe: 2.4, dmg: 50, knock: 22, eff: { stun: 800 }, jump: 9, at: 330, pose: ['smashjump', 0.75], desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 2,4 m, hất văng và gây choáng.',
       r: { name: 'Ném vợt', icon: '🎾', kind: 'orb', cd: 12, c: '#7ad8ff', speed: 25, life: 1.2, size: 1, shape: 'racket', pierce: 1, dmg: 40, knock: 10, eff: { slow: 2000 }, pose: ['throw', 0.5], desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2 giây.' } },
-    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 11, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn. Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 12, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
     orangegi:     { name: 'Sóng khí công',         icon: '🔵', kind: 'beam', cd: 14, c: '#5ad8ff', charge: 700, len: 30, w: 1.3, dmg: 48, knock: 14, desc: 'Gồng khí rồi phóng luồng sóng xanh dài 30 m.' },
     namek:        { name: 'Tia khoan xoắn ốc',     icon: '🌀', kind: 'beam', cd: 15, c: '#e8b0ff', charge: 900, len: 42, w: 0.6, dmg: 60, knock: 10, desc: 'Gồng lâu, tia mảnh cực xa 42 m, sát thương rất lớn.' },
     catgod:       { name: 'Cầu huỷ diệt',          icon: '🟣', kind: 'orb',  cd: 18, c: '#b04aff', speed: 15, life: 2.6, size: 1.5, aoe: 5.2, dmg: 55, knock: 17, desc: 'Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m.' },
@@ -443,13 +443,13 @@
     desc: 'Mikasa quấn chặt chiếc khăn choàng đỏ, kích hoạt toàn bộ lượng khí gas còn lại rồi hoá thành một vệt sáng bạc – đỏ xé toạc không gian: lao thẳng 28 m, bất tử trong lúc lao, chém xuyên mọi kẻ địch trên đường và gây chảy máu.' };
   // ---- Eren (Titan Tiến Công): C và Z chỉ dùng được khi đã hoá Titan (phím E)
   SPECIALS.scout.r = { name: 'Titan Tiến Công', icon: '🗿', kind: 'buff', titan: 1, cd: 45, c: '#ffd23a', ui: '#ffd23a', dur: 25, atk: 1.0, def: 0.5, spd: 0.3, scale: 4.6, healPct: 0.3, cc: 1, morph: 'erentitan', bolt: 1, burst: { r: 10, dmg: 70, knock: 26 }, hitR: 2.4, hitH: 8, label: '🗿 Titan Tiến Công', pose: ['raise', 1.0],
-    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan khổng lồ 25 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan).' };
+    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan khổng lồ 25 giây: +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan). Bấm E lần nữa khi đang là Titan: Eren chui ra khỏi gáy Titan.' };
   SPECIALS.redscarf.r = { name: 'Giáo Sét', icon: '⚡', kind: 'orb', cd: 14, c: '#ffe85a', ui: '#ffe85a', speed: 38, life: 0.9, size: 1.5, shape: 'tspear', aoe: 3.4, dmg: 36, knock: 10, count: 4, spread: 0.11, at: 420, jump: 11, eff: { stun: 600 }, pose: ['flip', 0.95],
     desc: 'Lấy cảm hứng từ trận chiến tại cảng Paradis và Liberio: Mikasa bật lên, lộn ngược người trên không rồi phóng cùng lúc 4 mũi Giáo Sét gắn trên hai cánh tay, nổ rộng 3,4 m và làm choáng 0,6 giây.' };
   SPECIALS.scout.kc = { name: 'Quyền Tiến Công', icon: '👊', kind: 'titanpunch', needTitan: 1, cd: 7, c: '#ffb060', ui: '#ffb060', delay: 700, len: 14, arc: 70, dmg: 130, knock: 30, eff: { stun: 1200 }, mobStun: 1, roar: 'UOOOOOOOH!',
     desc: 'CHỈ dùng khi đang là Titan. Dồn toàn bộ trọng lượng cơ thể vào một cú đấm thẳng (hoặc móc hàm) cực mạnh kèm tiếng gầm đặc trưng của Titan Tiến Công: sát thương khổng lồ, hất văng và làm choáng 1,2 giây.' };
   SPECIALS.scout.z = { name: 'Tiếng gầm Thủy Tổ', icon: '🌋', kind: 'founding', needTitan: 1, cd: 40, c: '#ffe27a', delay: 900, len: 34, arc: 110, rad: 11, dmg: 90, knock: 40, eff: { stun: 1800 }, mobStun: 1, n: 5, mini: 0.2, life: 22000, roar: 'AAAAAAAAH!',
-    desc: 'CHỈ dùng khi đang là Titan. Tiếng gầm vang dội khắp chiến trường khi năng lượng Thủy Tổ bùng phát: làn sóng chấn động quét nghiền mọi thứ phía trước 34 m (hất văng, choáng 1,8 giây) và triệu hồi 5 Titan tự động tìm kiếm kẻ địch trong 22 giây, mỗi con có máu, sát thương và phòng thủ bằng 20% của Eren.' };
+    desc: 'CHỈ dùng khi đang là Titan. Tiếng gầm vang dội khắp chiến trường khi năng lượng Thủy Tổ bùng phát, Titan dồn hết sức vào một cú đấm thẳng: làn sóng chấn động quét nghiền mọi thứ phía trước 34 m (hất văng, choáng 1,8 giây) và triệu hồi 5 Titan tự động tìm kiếm kẻ địch trong 22 giây, mỗi con có máu, sát thương và phòng thủ bằng 20% của Eren.' };
   // Kakashi phím E: Nhẫn thuật triệu hồi – gấu xám (thay Thuỷ long đạn)
   SPECIALS.copyninja.r = { name: 'Triệu hồi: Gấu xám', icon: '🐻', kind: 'beast', cd: 18, c: '#cfc8bc', ui: '#cfc8bc', delay: 450, dist: 2.8, rad: 3.2, dmg: 30, knock: 10, eff: { bleed: 3000 }, pose: ['smash', 0.6],
     desc: 'Áp tay xuống đất kết ấn nhẫn thuật triệu hồi: một con GẤU XÁM khổng lồ hiện ra trong làn khói, giáng xuống làm văng kẻ địch xung quanh (3,2 m) rồi lao vào cắn xé kẻ địch gần nhất trong 12 giây. Mỗi cú vả móng làm chảy máu. Triệu hồi lại thì con cũ biến mất.' };
@@ -558,8 +558,8 @@
     desc: 'Đấm mạnh xuống đất làm nứt toác mặt đất bán kính 5,5 m: gây sát thương và LÀM CHẬM kẻ địch 3 giây.' };
   SPECIALS.leesin.kc = { name: 'Kim cang', icon: '🛡️', kind: 'lsshield', cd: 18, c: '#ffd86a', ui: '#ffd86a', pct: 0.1, dur: 4,
     desc: 'Vận nội công tạo LỚP GIÁP bằng 10% máu tối đa trong 4 giây, chặn sát thương nhận vào.' };
-  SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 6, every: 85, dmg: 14, fdmg: 90, fknock: 2, air: 1000, launch: 12,
-    desc: 'Tung loạt cước nhanh không thấy bóng vào kẻ địch gần nhất phía trước (6 m), cú cuối ĐÁ VĂNG mục tiêu lên trời, HẤT TUNG 1 giây.' };
+  SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 1, every: 85, dmg: 14, fdmg: 120, fknock: 6, air: 900, launch: 8.5,
+    desc: 'Vô ảnh cước: lao tới kẻ địch gần nhất phía trước (6 m) tung MỘT cú đá cực mạnh, hất mục tiêu bay lên khoảng 1,5 m và hất tung gần 1 giây.' };
   // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
   SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 10, gap: 280, at: 80, pose: ['shoot', 0.3],
     desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 10 phát rồi hồi chiêu.' };
