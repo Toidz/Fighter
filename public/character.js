@@ -20,7 +20,7 @@ const FACE_STYLE = {
   navigator: { eye: 'round', mouth: 'smile' },
   scout: { eye: 'sharp', brow: 'angry', mouth: 'frown', iris: 1.12 },
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
-  redscarf: { eye: 'narrow', brow: 'flat', mouth: 'neutral', iris: 1.14, browColor: '#14161c' },
+  redscarf: { eye: 'narrow', brow: 'flat', mouth: 'neutral', iris: 1.14, browColor: '#1d1818' },
   orangegi: { eye: 'round', brow: 'thick', mouth: 'grin' },
   prince: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
   scholar: { eye: 'round', mouth: 'smile' },

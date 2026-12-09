@@ -257,7 +257,7 @@
     { id: 'idol',    name: 'Thần tượng', icon: '🎤' },
     // trang phục cosplay (theo nhóm): preset = kiểu tóc/màu gợi ý khi chọn. Mỗi bộ có 1 chiêu đặc biệt (phím E)
     { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#6b3e26', accent: '#2f6a4a', eye: '#3adf8a', gender: 'm' } },
-    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#15181f', accent: '#b8202a', eye: '#5a7c88', skin: '#f5ddcb', gender: 'f' } },
+    { id: 'redscarf', series: 'aot', name: 'Mikasa Ackerman', icon: '🧣', preset: { hair: 'bob', hairColor: '#241c1c', accent: '#b8202a', eye: '#4a4a52', skin: '#f5ddcb', gender: 'f' } },
     { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
     { id: 'namek', series: 'dragon', name: 'Piccolo', icon: '🟢', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#6a3a9a', eye: '#2a2a2a', gender: 'm' } },
