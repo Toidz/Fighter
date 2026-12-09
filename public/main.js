@@ -717,7 +717,7 @@ function addPlayer(p) {
   game.scene.add(f.group);
   const team = p.team === undefined ? -1 : p.team, tc = teamColor(team);
   const tag = document.createElement('div'); tag.className = 'ptag';
-  tag.innerHTML = `<span ${tc ? `style="color:${tc}"` : ''}>${tc ? '◆ ' : ''}${esc(p.name)}</span><div class="hb"><i></i></div>`; $('tags').appendChild(tag);
+  tag.innerHTML = `<span ${tc ? `style="color:${tc}"` : ''}>${tc ? '◆ ' : ''}${esc(p.name)}</span><div class="hb"><i></i></div><div class="pb"></div>`; $('tags').appendChild(tag);
   if (tc) f.ring.material = new THREE.MeshBasicMaterial({ color: tc, transparent: true, opacity: 0.85 });
   if (p.id === net.id) tag.style.display = 'none'; // không hiện tên của chính mình
   const o = { id: p.id, name: p.name, profile: p.profile, bot: p.bot, team, fighter: f, x: p.x, y: 0, z: p.z, yaw: p.yaw, tx: p.x, ty: 0, tz: p.z, tyaw: p.yaw, sp: 0, flags: 2, slot: 0, hp: p.mh || C.HP, mh: p.mh || C.HP, sh: C.SHIELD, alive: true, tag, veh: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 } };
@@ -1876,7 +1876,8 @@ function gameMsg(m) {
     case 'kamex': kameBeam(m); break;
     case 'skill': onSkill(m); break;
     case 'sp': onSpecial(m); break;
-    case 'yaq': { const p = g.players.get(m.id); if (p) { if (p === g.me) g.L.yaStk = m.n; dmgText(p.x, p.y + 3.2, p.z, m.n >= 2 ? '🌪️ Q LỐC SẴN SÀNG!' : '🌪️ Q 1/2', 'ammo'); if (m.n >= 2) { groundRing(p.x, p.y, p.z, '#bfe8ff', 2.4, 0.6); burst(p.x, p.y + 1.2, p.z, '#bfe8ff', 24, 6, 0.6, 0.14, 2); } } break; }
+    case 'yaup': for (const id of m.ids || []) { const o = g.players.get(id) || g.mobs.get(id); if (!o) continue; burst(o.x, o.y + 0.6, o.z, '#dff6ff', 16, 7, 0.5, 0.12, 6); groundRing(o.x, o.y, o.z, '#bfe8ff', 1.8, 0.4); dmgText(o.x, o.y + 2.8, o.z, '🌪️ HẤT TUNG', 'ammo'); } break;
+    case 'yaq': { const p = g.players.get(m.id); if (p) { p.yaN = m.n; p.yaEnd = m.n ? performance.now() / 1000 + (m.d || 6) : 0; if (p === g.me) g.L.yaStk = m.n; if (!m.n) break; dmgText(p.x, p.y + 3.2, p.z, m.n >= 2 ? '🌪️ Q LỐC SẴN SÀNG!' : '🌪️ Q 1/2', 'ammo'); if (m.n >= 2) { groundRing(p.x, p.y, p.z, '#bfe8ff', 2.4, 0.6); burst(p.x, p.y + 1.2, p.z, '#bfe8ff', 24, 6, 0.6, 0.14, 2); } } break; }
     case 'tfs': onTransformStart(m); break;
     case 'tf': onTransform(m); break;
     case 'spfx': onSpecialHit(m); break;
@@ -3061,8 +3062,20 @@ function steelFx(m, p, K) {
 }
 // Yasuo: Tường gió
 function windWallFx(m, p, K) {
-  const g = game, w = m.w || K.width, dur = m.d || K.dur, px = Math.cos(m.yaw), pz = -Math.sin(m.yaw);
-  p.fighter.playAnim('sweep', 0.5);
+  const g = game, w = m.w || K.width, dur = m.d || K.dur, px = Math.cos(m.yaw), pz = -Math.sin(m.yaw), rise = m.rise !== undefined ? m.rise : (K.rise || 0) / 1000;
+  // chém một đường kiếm từ dưới lên, luồng gió bốc theo lưỡi kiếm rồi dựng thành tường
+  p.fighter.playAnim('upslash', rise + 0.3); if (p === g.me) g.L.yaw = m.yaw;
+  const sx = p.x, sy = p.y, sz = p.z;
+  later(rise * 0.55, () => {
+    if (!game) return;
+    for (let i = 0; i < 3; i++) crescent(sx, sy, sz, m.yaw, i === 1 ? '#ffffff' : K.c, 2.5 - i * 0.3, 170, Math.PI / 2 + (i - 1) * 0.12, 0.3, 1.05);
+    for (let i = 0; i < 10; i++) burst(sx + Math.sin(m.yaw) * (0.6 + i * 0.22), sy + 0.2 + i * 0.32, sz + Math.cos(m.yaw) * (0.6 + i * 0.22), i % 2 ? '#ffffff' : '#bfe8ff', 2, 3, 0.4, 0.1, 4);
+    if (Math.hypot(sx - g.L.x, sz - g.L.z) < 50) sfx.swing();
+  });
+  later(rise, () => { if (game) windWallBuild(m, p, K, w, dur, px, pz); });
+}
+function windWallBuild(m, p, K, w, dur, px, pz) {
+  const g = game;
   const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#cfeeff', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, 4.2), mat); pl.position.y = 2.1; grp.add(pl);
   const em = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false });
@@ -3441,8 +3454,17 @@ function updateCamera(dt) {
   $('cross').className = view.aim > 0.4 ? 'aim' : '';
   g.flash = Math.max(0, g.flash - dt * 3); $('vig').style.opacity = g.flash;
 }
+// biểu tượng nội tại (Yasuo: lốc 6 giây) trên thanh máu
+function buffHtml(p) {
+  const left = (p.yaEnd || 0) - performance.now() / 1000;
+  if (p.yaN >= 2 && left > 0) return `<b class="bf ya" title="Nội tại lốc: Q lốc xoáy, E hất tung">🌪️<i>${Math.ceil(left)}</i><s style="--f:${(left / 6).toFixed(2)}"></s></b>`;
+  if (p.yaN === 1 && left > 0) return '<b class="bf ya dim" title="Nội tại lốc 1/2">🌪️<i>1/2</i></b>';
+  return '';
+}
+const setBuff = (el, h) => { if (el && el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } };
 function updateTags() {
   const g = game;
+  if (g.me) setBuff($('buffs'), buffHtml(g.me));
   const place = (p, h, maxD, pct) => {
     tmpV.set(p.x, p.y + h, p.z).project(g.cam);
     const d = Math.hypot(p.x - g.cam.position.x, p.z - g.cam.position.z);
@@ -3457,6 +3479,7 @@ function updateTags() {
     const pv = p.veh ? g.veh.get(p.veh) : null;
     place(p, 2.3 + (pv ? VEH[pv.k].seat - 0.84 : 0), ally ? 140 : 70, (p.hp / (p.mh || C.HP)) * 100);
     p.tag.classList.toggle('ally', ally);
+    setBuff(p.tag.lastChild, buffHtml(p));
   }
   for (const o of g.mobs.values()) if (o.tag && o.alive) place(o, 2.2, 40, (o.hp / o.max) * 100);
   // thanh máu boss khi ở gần

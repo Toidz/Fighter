@@ -540,11 +540,11 @@
     desc: 'Vừa dịch chuyển ra sau lưng mục tiêu gần nhất vừa chém liên hoàn 3 nhát. Dùng liên tiếp 5 lần rồi mới hồi chiêu. Mỗi nhát gây CHẢY MÁU TRONG 5 giây: mục tiêu mất 5% máu tối đa mỗi giây.' };
   // ---- Yasuo: Q Đâm thép (2 lần trúng → Q lốc hất tung) · E Quét kiếm (5 lượt) · C Tường gió · Z Chung kết (cần mục tiêu đang bị hất tung)
   SPECIALS.yasuo = { name: 'Đâm thép', icon: '🗡️', kind: 'steel', cd: 1.1, c: '#7ad0ff', ui: '#7ad0ff', delay: 150, len: 6.5, wide: 0.9, dmg: 34, knock: 2, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 52, tknock: 3, air: 1500, stackMs: 6000, pose: ['thrust', 0.35],
-    desc: 'Đâm kiếm thẳng 6,5 m. Khi ĐÂM TRÚNG 2 LẦN, đòn Q kế tiếp thành LỐC XOÁY: cuốn bay 15 m, hất tung mục tiêu lên không 1,5 giây (choáng).' };
+    desc: 'Đâm kiếm thẳng 6,5 m. Khi ĐÂM TRÚNG 2 LẦN sẽ có nội tại LỐC trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành LỐC XOÁY cuốn bay 15 m, hất tung mục tiêu lên không 1,5 giây.' };
   SPECIALS.yasuo.r = { name: 'Quét kiếm', icon: '💨', kind: 'dash', cd: 9, c: '#7ad0ff', len: 8, w: 1.5, dmg: 28, knock: 2, recast: 5, gap: 450, stackQ: 1, pose: ['dashslash', 0.35],
-    desc: 'Lướt thẳng 8 m chém mọi kẻ địch trên đường. Dùng liên tiếp được 5 lần rồi mới hồi chiêu. Lướt trúng cũng tính 1 lần cho nội tại Q lốc.' };
-  SPECIALS.yasuo.kc = { name: 'Tường gió', icon: '🌬️', kind: 'windwall', cd: 22, c: '#bfe8ff', ui: '#bfe8ff', dur: 4.5, width: 15, dist: 2.8,
-    desc: 'Dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
+    desc: 'Lướt thẳng 8 m chém mọi kẻ địch trên đường. Dùng liên tiếp được 5 lần rồi mới hồi chiêu. Lướt trúng cũng tính 1 lần cho nội tại Q lốc. Khi đang có LỐC, mọi mục tiêu bị lướt trúng bị HẤT TUNG 1,5 giây.' };
+  SPECIALS.yasuo.kc = { name: 'Tường gió', icon: '🌬️', kind: 'windwall', cd: 22, c: '#bfe8ff', ui: '#bfe8ff', dur: 4.5, width: 15, dist: 2.8, rise: 260,
+    desc: 'Chém một đường kiếm từ dưới lên, dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
   SPECIALS.yasuo.z = { name: 'Chung kết', icon: '⚔️', kind: 'lastbreath', cd: 40, c: '#9fe6ff', range: 30, blink: 1, time: 150, hits: 4, every: 170, dmg: 52, knock: 2, eff: { stun: 900 }, mobStun: 1,
     desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo dịch chuyển tới mục tiêu bị hất tung gần nhất và chém 4 nhát liên hoàn lên mọi kẻ địch đang lơ lửng quanh đó, bất tử trong lúc chém.' };
   // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay

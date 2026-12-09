@@ -989,6 +989,8 @@ function outfitSpec(p) {
 const IDLE = [-0.5, 0.2, -1.0, 0, 0, 0, -0.1, 0.15, -0.3]; // arx arz are ty tx lz alx alz ale
 const KEYS = {
   slash: [[0, ...IDLE], [0.28, -2.7, 0.8, -0.8, -0.9, -0.12, -0.05, -0.6, 0.8, -0.5], [0.5, -0.9, -0.6, -0.3, 1.0, 0.35, 0.35, -0.2, 0.5, -0.4], [0.75, -0.7, -0.5, -0.4, 0.6, 0.2, 0.2, -0.1, 0.3, -0.3], [1, ...IDLE]],
+  // chém hất từ dưới lên (Yasuo tường gió): hạ kiếm sát đất phía sau rồi vung vút lên trời
+  upslash: [[0, ...IDLE], [0.32, 0.8, 0.35, -0.2, -0.5, 0.4, 0.15, -0.4, 0.3, -0.6], [0.52, -2.95, 0.15, -0.1, 0.3, -0.28, 0.05, -0.5, 0.3, -0.6], [0.82, -2.8, 0.15, -0.15, 0.25, -0.22, 0.05, -0.5, 0.3, -0.6], [1, ...IDLE]],
   sweep: [[0, ...IDLE], [0.35, -1.45, 1.5, -0.4, -1.4, 0, -0.05, -0.8, 1.2, -0.3], [0.52, -1.4, -0.9, -0.2, 1.4, 0.15, 0.3, -0.3, 0.6, -0.3], [0.8, -1.3, -0.6, -0.3, 1.0, 0.1, 0.2, -0.2, 0.4, -0.3], [1, ...IDLE]],
   smash: [[0, ...IDLE], [0.55, -3.0, 0.2, -0.6, -0.1, -0.3, -0.1, -2.7, 0.2, -0.5], [0.63, -0.4, 0, -0.2, 0, 0.7, 0.5, -0.6, 0, -0.2], [0.85, -0.4, 0, -0.2, 0, 0.6, 0.45, -0.6, 0, -0.2], [1, ...IDLE]],
   thrust: [[0, ...IDLE], [0.3, 0.4, 0.2, -0.3, -0.6, -0.05, -0.2, -0.9, -0.3, -0.5], [0.47, -0.7, 0, -0.1, 0.3, 0.18, 0.6, -0.9, -0.3, -0.4], [0.75, -0.7, 0, -0.1, 0.3, 0.15, 0.55, -0.9, -0.3, -0.4], [1, ...IDLE]],
@@ -1125,6 +1127,7 @@ export class Fighter {
       put(body, sk, 0, k.y !== undefined ? k.y : -0.1 - k.h / 2 + 0.14, 0).scale.z = 0.9;
     }
     this.upright = null; // vật cầm tay luôn dựng đứng (cốc bia)
+    this.holdL = null;   // tư thế tay trái cố định [alx, alz, ale]
     if (COSTUMES[p.outfit]) dressCostume(p.outfit, { fighter: this, tp, body, hh, f, br, shape }, p);
     else this.dress(p, O, tp, body, hh, f, tr, br);
 
@@ -1549,6 +1552,7 @@ export class Fighter {
       else if (A.kind === 'jumpkick') { lrx = pr < 0.35 ? -0.6 : -1.5; lrk = pr < 0.35 ? 1.6 : 0.05; llx = 0.35; llk = 1.7; }
       else if (A.kind === 'dashpunch' || A.kind === 'dashslash') { lrx = -0.9; lrk = 0.9; llx = 0.85; llk = 0.35; by -= 0.14; }
       else if (A.kind === 'jumpslash') { lrx = -0.7; lrk = 1.4; llx = -0.2; llk = 1.2; }
+      else if (A.kind === 'upslash') { if (pr < 0.4) { lrx = -0.75; lrk = 1.2; llx = 0.35; llk = 0.9; by -= 0.18; } else { lrx = -0.25; lrk = 0.2; llx = 0.3; llk = 0.25; by += 0.04; } }
       // chân khi ra đòn: bước dồn trọng tâm theo cú đấm, co gối rồi tống thẳng khi đá
       const wind = pr < 0.32, held = pr < 0.74;
       if (A.kind === 'kick') {
@@ -1578,6 +1582,7 @@ export class Fighter {
     if (this.hurtT > 0) { tx -= 0.5 * (this.hurtT / 0.3); hx -= 0.3 * (this.hurtT / 0.3); }
     if (this.stunT > 0) { tx = 0.35; hx = 0.45; arx = 0.1; are = -0.2; alx = 0.1; ale = -0.2; ty = Math.sin(this.time * 3) * 0.25; }
     if (this.dead) { arx = -0.2; arz = 1.0; are = -0.3; alx = -0.3; alz = 1.0; ale = -0.2; lrx = -0.1; llx = -0.2; lrk = 0; llk = 0; tx = 0; ty = 0; }
+    else if (this.holdL && this.stunT <= 0 && this.blockT < 0.05 && !c.ride) [alx, alz, ale] = this.holdL; // tay trái luôn giữ vật sát người (Yasuo: vỏ kiếm)
 
     // lao người theo đòn đánh: lùi nhẹ khi lấy đà, chồm mạnh tới lúc chạm
     { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;

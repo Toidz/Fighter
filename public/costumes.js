@@ -1097,6 +1097,15 @@ export const COSTUMES = {
       const h = 1.15, geom = new THREE.PlaneGeometry(0.26, h, 6, 12); geom.translate(0, -h / 2, 0);
       const mesh = M(geom, BLUE, { side: THREE.DoubleSide }); mesh.position.set(-0.12, 0.62, -0.16); mesh.frustumCulled = false; tp.add(mesh);
       k.fighter.cape = { mesh, h, lift: 0, base: Float32Array.from(geom.attributes.position.array) };
+      // tay trái nắm vỏ kiếm ngay miệng vỏ, giữ sát hông, thân vỏ chĩa chéo ra sau
+      k.fighter.holdL = [-0.35, 0.08, -0.7];
+      const sc = new THREE.Group(); put(k.L.hand, sc, 0.05, -0.01, 0.01);
+      sc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.65, -0.75).normalize());
+      k.box(sc, 0.05, 0.84, 0.07, '#1e1a24', 0, 0.24, 0, 0, 0, 0, true);                 // thân vỏ sơn đen
+      for (const y of [0.12, 0.4]) k.box(sc, 0.056, 0.03, 0.076, '#8fc8e8', 0, y, 0);      // đai xanh
+      k.box(sc, 0.058, 0.07, 0.08, '#c8a85a', 0, -0.17, 0, 0, 0, 0, true);                // miệng vỏ đồng
+      k.box(sc, 0.056, 0.05, 0.078, '#c8a85a', 0, 0.66, 0, 0, 0, 0, true);                // chuôi vỏ
+      k.box(sc, 0.012, 0.3, 0.012, CREAM, 0.03, -0.02, 0.03, 0.2, 0, 0.15);              // dây buộc buông
     },
   },
   // Akaza: da nhợt có hoa văn xanh đậm, tóc hồng ngắn, áo gile hồng tím không tay, quần trắng rộng, thắt lưng thừng, chân trần
