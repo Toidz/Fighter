@@ -2169,7 +2169,7 @@ function updateLocal(dt) {
   // chuột phải: ngắm · Q: khiên
   const wantBlock = can && !V && mouse.r && !attacking && L.swapT <= 0 && !L.broken && me.sh > 1;
   if (wantBlock !== L.blocking) { L.blocking = wantBlock; sendState(true); }
-  let speed = C.SPEED * S.spdMul(me) * (V ? V.speed : wpn.wt) * (L.blocking ? 0.5 : 1) * (attacking && !V ? 0.6 : 1) * (L.speedT > 0 ? 1.8 : 1) * (L.buffT > 0 && L.buffK ? 1 + (L.buffK.spd || 0) : 1) * (L.slowT > 0 ? 0.5 : 1) * (L.aiming ? (V ? 0.8 : 0.55) : 1);
+  let speed = C.SPEED * S.spdMul(me) * (V ? V.speed : wpn.wt) * (L.blocking ? 0.5 : 1) * (attacking && !V ? 0.6 : 1) * (L.speedT > 0 ? 1.8 : 1) * (L.buffT > 0 && L.buffK ? 1 + (L.buffK.spd || 0) : 1) * (L.slowT > 0 ? 0.5 : 1) * (L.aiming ? (V ? 0.8 : 0.55) : 1) * (L.hover && !V ? 1 + ((cSkill() || {}).spd || 0) : 1); // Superman, Iron Man: bay nhanh hơn
   if (!me.alive || L.chargeT > 0) speed = 0;
   if (L.freezeT > 0 || L.rootT > 0) { speed = 0; L.vx = L.vz = 0; L.dashT = 0; } // đóng băng / đứng im
   const grounded = L.grounded, k = Math.min(1, dt * (V ? 3.5 : grounded ? 14 : 4));
@@ -2185,6 +2185,7 @@ function updateLocal(dt) {
   L.vy -= 24 * dt; const prevY = L.y; L.y += L.vy * dt;
   const gy = S.groundAt(g.map, L.x, L.z, Math.max(prevY, L.y));
   if (L.y <= gy) { L.y = gy; L.vy = 0; L.grounded = true; } else L.grounded = false;
+  if (L.odmCap > 0) { if (L.grounded) L.odmCap = 0; else if (L.y > L.odmCap) { L.y = L.odmCap; if (L.vy > 0) L.vy = 0; } } // bộ cơ động: tối đa 2 m
   if (L.hangT > 0) { L.hangT -= dt; L.y += (L.hangY - L.y) * Math.min(1, dt * 12); L.vy = 0; L.grounded = false; } // bị giữ trên không
   if (L.hover && me.alive && !L.veh) { L.y = prevY + (gy + 1 - prevY) * Math.min(1, dt * 7); L.vy = 0; L.grounded = true; } // Phi Giáp bay cách đất 1 m
   if (L.rush) moveRush(dt);
@@ -2467,7 +2468,8 @@ function tryFly(K, second) {
   if (L.stunT > 0 || L.freezeT > 0 || L.rootT > 0 || L.rush || (L.blinkGap || 0) > 0) return;
   if (!(L[ck] > 0)) L[ck] = K.charges;
   if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
-  L.vy = K.up; L.grounded = false; L.dashT = 0.4; L.dvx = Math.sin(camYaw) * K.fwd; L.dvz = Math.cos(camYaw) * K.fwd;
+  const odmG = S.groundAt(g.map, L.x, L.z, L.y); if (L.grounded || !(L.odmCap > 0)) L.odmCap = odmG + 2; // trần 2 m tính từ mặt đất, đu nhiều lần cũng không vượt
+  L.vy = Math.min(K.up, Math.sqrt(48 * Math.max(0, L.odmCap - L.y))); L.grounded = false; L.dashT = 0.4; L.dvx = Math.sin(camYaw) * K.fwd; L.dvz = Math.cos(camYaw) * K.fwd;
   L.yaw = me.yaw = camYaw; L[ck]--; L.blinkGap = 0.25; L.invisT = 0;
   if (L[ck] <= 0) L[cdk] = g.demo ? 1.2 : K.cd;
   send({ t: 'sp', r: second ? 1 : 0, y: +camYaw.toFixed(3) }); sendState(true); updateHud();

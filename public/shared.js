@@ -314,9 +314,9 @@
     // jump: bật nhảy lên trước khi ra đòn (vận tốc), at: ms từ lúc bấm tới lúc phóng đạn
     anhhoang:     { name: 'Đập cầu sấm sét',       icon: '🏸', kind: 'orb',  cd: 10, c: '#c8e632', speed: 46, life: 0.75, size: 1, shape: 'shuttle', aoe: 2.4, dmg: 50, knock: 22, eff: { stun: 800 }, jump: 9, at: 330, pose: ['smashjump', 0.75], desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 2,4 m, hất văng và gây choáng.',
       r: { name: 'Ném vợt', icon: '🎾', kind: 'orb', cd: 12, c: '#7ad8ff', speed: 25, life: 1.2, size: 1, shape: 'racket', pierce: 1, dmg: 40, knock: 10, eff: { slow: 2000 }, pose: ['throw', 0.5], desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2 giây.' } },
-    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 10.9, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang, 2,5 m cao). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 10.9, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang, 2,5 m cao). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 10.9, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang, 2,5 m cao). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 10.9, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang; độ cao tối đa 2 m, đu liên tiếp cũng không vượt quá 2 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 10.9, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang; độ cao tối đa 2 m, đu liên tiếp cũng không vượt quá 2 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 10.9, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang; độ cao tối đa 2 m, đu liên tiếp cũng không vượt quá 2 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
     orangegi:     { name: 'Sóng khí công',         icon: '🔵', kind: 'beam', cd: 14, c: '#5ad8ff', charge: 700, len: 30, w: 1.3, dmg: 48, knock: 14, desc: 'Gồng khí rồi phóng luồng sóng xanh dài 30 m.' },
     catgod:       { name: 'Cầu huỷ diệt',          icon: '🟣', kind: 'orb',  cd: 18, c: '#b04aff', speed: 15, life: 2.6, size: 1.5, aoe: 5.2, dmg: 55, knock: 17, desc: 'Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m.' },
     prince:       { name: 'Pháo Galick',           icon: '🟣', kind: 'beam', cd: 13, c: '#b45aff', charge: 650, len: 38, w: 1.9, dmg: 72, knock: 26, ki: 1, desc: 'Gồng khí tím rồi bắn Pháo Galick: luồng chưởng dài 38 m, hất văng cực mạnh.' },
@@ -543,8 +543,8 @@
     desc: 'Dồn năng lượng lò phản ứng ngực rồi bắn tia laser cực lớn dài 42 m.' };
   SPECIALS.phigiap.z = { name: 'Tên lửa tự dẫn', icon: '🚀', kind: 'missiles', cd: 12, c: '#ff8a2a', n: 4, range: 45, rad: 2.2, dmg: 45, knock: 7,
     desc: 'Bộ phóng trên vai bắn 4 tên lửa tự đuổi theo kẻ địch gần nhất.' };
-  SPECIALS.phigiap.kc = { name: 'Phản lực bay', icon: '🛫', kind: 'hover', cd: 1, c: '#ffb43a', ui: '#ffb43a', h: 1,
-    desc: 'Bay lơ lửng cao 1 m, vẫn di chuyển và tấn công được. Bấm C lần nữa để hạ xuống.' };
+  SPECIALS.phigiap.kc = { name: 'Phản lực bay', icon: '🛫', kind: 'hover', cd: 1, spd: 0.3, c: '#ffb43a', ui: '#ffb43a', h: 1,
+    desc: 'Bay lơ lửng cao 1 m, vẫn di chuyển và tấn công được. Khi bay tăng 30% tốc chạy. Bấm C lần nữa để hạ xuống.' };
   SPECIALS.domixi = { name: 'Chày trừng phạt', icon: '🏏', kind: 'club', cd: 10, c: '#d89a4a', range: 14, ahead: 6, delay: 800, rad: 4.5, dmg: 60, knock: 14, shout: 0, say: 'Hãy nhận một chày từ ta', pose: ['smash', 0.9],
     desc: 'Triệu hồi cây chày khổng lồ giáng xuống mục tiêu (14 m), gây sát thương rộng 4,5 m. "Hãy nhận một chày từ ta!"',
     r: { name: 'Khô gà bã mía', icon: '🍗', kind: 'snacks', cd: 9, c: '#ffb040', n: 5, min: 2.5, max: 8, delay: 650, rad: 2.6, dmg: 30, knock: 9, pose: ['throw', 0.6],
@@ -558,8 +558,8 @@
     desc: 'Mắt rực đỏ bắn hai tia laser nhiệt xa 28 m trong hơn 1 giây, quét theo hướng nhìn và thiêu đốt.',
     r: { name: 'Cú đấm địa chấn', icon: '💥', kind: 'skyslam', cd: 15, c: '#ffb060', time: 800, jump: 7, range: 10, rad: 7.5, dmg: 66, knock: 22, eff: { stun: 900 }, mobStun: 1, rocks: 1, pose: ['dashpunch', 1.1],
       desc: 'Nhảy vút lên rồi đấm thẳng xuống đất phía trước: mặt đất vỡ tung, đất đá văng, mọi kẻ trong 7,5 m bị hất và choáng.' } };
-  SPECIALS.superman.kc = { name: 'Bay', icon: '🕊️', kind: 'hover', cd: 1, c: '#7ac8ff', ui: '#7ac8ff', h: 1,
-    desc: 'Bay lơ lửng cao 1 m, vẫn di chuyển và tấn công được. Bấm C lần nữa để hạ xuống.' };
+  SPECIALS.superman.kc = { name: 'Bay', icon: '🕊️', kind: 'hover', cd: 1, spd: 0.3, c: '#7ac8ff', ui: '#7ac8ff', h: 1,
+    desc: 'Bay lơ lửng cao 1 m, vẫn di chuyển và tấn công được. Khi bay tăng 30% tốc chạy. Bấm C lần nữa để hạ xuống.' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
