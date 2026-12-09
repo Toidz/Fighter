@@ -1533,7 +1533,7 @@ function susanooArmFx(x, z, K, d) {
   });
 }
 // Sasuke C: Hỏa độn – luồng lửa thổi từ miệng theo hướng nhìn
-function breathFx(m, p, K) {
+function fireBreathFx(m, p, K) {
   const g = game, near = Math.hypot(p.x - g.L.x, p.z - g.L.z) < 50;
   p.fighter.playAnim('kame', 0.4); spName(p.x, p.y + 2.9, p.z, K);
   if (near) { noise(m.dur, 0.12, 900); tone(160, 0.4, 'sawtooth', 0.08, -60); }
@@ -2994,7 +2994,7 @@ function onMixiCall(m) {
   if (m.beat !== undefined) { dmgText(p.x, p.y + 3.1, p.z, '🎵 NHỊP ÂM x' + m.beat, 'ammo'); groundRing(p.x, p.y, p.z, '#ff4aa8', 1.5 + m.beat * 0.5, 0.35); return; }
   if (m.k === 'spiral') { spiralFx(m, p, K); return; }
   if (m.k === 'inferno') { infernoFx(m, p, K); return; }
-  if (m.k === 'breath') { breathFx(m, p, K); return; }
+  if (m.k === 'breath') { fireBreathFx(m, p, K); return; }
   if (m.k === 'infzone') { infZoneFx(m, K); return; }
   if (m.k === 'sonic') { sonicBlastFx(m, p, K); return; }
   if (K.kind === 'ackerman') { ackermanFx(p, K); return; }
