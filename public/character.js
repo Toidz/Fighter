@@ -1043,6 +1043,7 @@ const KEYS = {
   drink: [[0, ...IDLE], [0.22, -0.5, 0.2, -1.0, 0, -0.04, 0, -1.45, -0.6, -1.3], [0.42, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [0.8, -0.5, 0.25, -1.0, 0, -0.24, 0, -1.45, -0.6, -1.3], [1, ...IDLE]],
   // bật nhảy đập cầu: tay trái chỉ lên cầu, tay phải vung vợt từ sau gáy rồi đập mạnh xuống
   smashjump: [[0, ...IDLE], [0.3, -3.0, 0.35, -1.5, -0.55, -0.28, 0, -2.7, -0.25, -0.15], [0.4, -3.05, 0.3, -1.3, -0.6, -0.3, 0, -2.75, -0.25, -0.15], [0.48, -0.5, -0.35, -0.1, 0.85, 0.45, 0.25, -0.3, 0.15, -0.4], [0.78, -0.6, -0.3, -0.2, 0.6, 0.3, 0.15, -0.3, 0.15, -0.4], [1, ...IDLE]],
+  dance: [[0, ...IDLE], [0.1, -2.8, 0.5, -0.4, 0.3, 0, 0, -2.8, 0.5, -0.4], [0.22, -2.6, 0.9, -0.9, -0.3, 0, 0, -2.9, 0.2, -0.2], [0.34, -2.8, 0.5, -0.4, 0.3, 0, 0, -2.8, 0.5, -0.4], [0.46, -2.9, 0.2, -0.2, -0.3, 0, 0, -2.6, 0.9, -0.9], [0.58, -2.8, 0.5, -0.4, 0.3, 0, 0, -2.8, 0.5, -0.4], [0.7, -2.6, 0.9, -0.9, -0.3, 0, 0, -2.9, 0.2, -0.2], [0.82, -2.8, 0.5, -0.4, 0.3, 0, 0, -2.8, 0.5, -0.4], [0.92, -2.9, 0.2, -0.2, -0.3, 0, 0, -2.6, 0.9, -0.9], [1, ...IDLE]], // vũ công: giơ hai tay lắc lư
   throw: [[0, ...IDLE], [0.3, -2.3, 0.7, -1.6, -0.8, -0.1, 0, -0.1, 0.15, -0.3], [0.47, -1.3, -0.2, -0.2, 0.8, 0.2, 0.3, -0.1, 0.15, -0.3], [0.7, -1.0, 0, -0.4, 0.3, 0.1, 0.1, -0.1, 0.15, -0.3], [1, ...IDLE]],
   // Rasengan: tay phải ngửa ra trước ngực, tay trái úp trên tụ cầu xoáy → lao tới ấn thẳng
   rasengan: [[0, ...IDLE], [0.2, -1.25, 0.1, -0.9, -0.35, 0.12, 0, -1.15, -0.55, -1.15], [0.62, -1.25, 0.1, -0.9, -0.35, 0.12, 0, -1.15, -0.55, -1.15], [0.74, -1.62, -0.05, 0, 0.6, 0.32, 0.5, -0.6, 0.3, -0.4], [0.92, -1.62, -0.05, 0, 0.6, 0.32, 0.5, -0.6, 0.3, -0.4], [1, ...IDLE]],
@@ -1094,7 +1095,7 @@ export class Fighter {
     const p = O.skin ? { ...this.profile, skin: O.skin } : this.profile, f = p.gender === 'f', a = p.accent, skin = p.skin;
     const root = this.group; this.baseScale = 0.88 * (O.scale || 1); root.scale.setScalar(this.baseScale);
     this.lean = new THREE.Group(); root.add(this.lean);
-    const body = this.body = new THREE.Group(); body.position.y = 0.95; this.lean.add(body);
+    const body = this.body = new THREE.Group(); body.position.y = this.bodyY = 0.95; this.lean.add(body); // bodyY: chân dài hơn thì thân nâng cao
     const tp = this.torsoPivot = new THREE.Group(); body.add(tp);
 
     const tr = f ? 0.17 : 0.21, br = f ? 0.125 : 0.16, sx = f ? 0.235 : 0.285, lx = f ? 0.1 : 0.115;
@@ -1599,8 +1600,9 @@ export class Fighter {
     else if (!grounded) { lrx = -0.6; lrk = 0.9; llx = 0.3; llk = 0.6; arx -= 0.5; alx -= 0.7; by += 0.03; }
     if (c.ride) {
       by = 0; tx = 0.08;
-      if (c.ride === 'car') { lrx = llx = -1.45; lrk = llk = 0.25; } else { lrx = llx = -1.3; lrk = llk = 1.25; }
-      if (!this.atk) { arx = alx = -0.95; are = ale = -0.45; arz = alz = 0.12; }
+      if (c.ride === 'car') { lrx = llx = -1.45; lrk = llk = 0.25; } else if (c.ride === 'chair') { lrx = llx = -1.5; lrk = llk = 1.45; } else { lrx = llx = -1.3; lrk = llk = 1.25; }
+      if (c.ride === 'chair') { tx = 0.02; if (!this.atk) { const w = Math.sin(this.time * 6) * 0.35 * Math.min(1, c.wheel || 0); arx = alx = -0.15 + w; are = ale = -0.55; arz = alz = 0.32; } } // xe lăn: hai tay đẩy bánh
+      else if (!this.atk) { arx = alx = -0.95; are = ale = -0.45; arz = alz = 0.12; }
     }
     if (c.dash && !c.ride) { tx = 0.55; lrx = -1.0; llx = 0.9; lrk = 0.2; llk = 0.3; arx = 0.8; alx = 0.8; are = -0.3; ale = -0.3; }
     if (this.blockT > 0.05 && this.noShield) { // nhân vật nguyên tác: không dùng khiên – hai tay bắt chéo che trước mặt
@@ -1687,7 +1689,7 @@ export class Fighter {
     this.LL.hip.rotation.x = cur.llx; this.LL.knee.rotation.x = cur.llk;
     this.torsoPivot.rotation.set(cur.tx, cur.ty, 0);
     this.head.rotation.set(cur.hx, -cur.ty * 0.5, 0);
-    this.body.position.y = 0.95 + cur.by;
+    this.body.position.y = this.bodyY + cur.by;
     this.body.position.z = cur.lz * 0.45;
 
     // khiên + vũ khí tay trái (cung) ẩn khi đỡ

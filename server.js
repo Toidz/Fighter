@@ -191,6 +191,9 @@ const SEC = { frac: 0.25, rad: 0.45, h: 1.9, range: 16, heal: 0.3, healAfter: 20
     book:   { k: 'sp', speed: 18, life: 1.5, grav: 12, lob: 4, r: 0.5, count: 1, spread: 0, aoe: 1.6, c: '#c8302a', shape: 'book', size: 1 },
     bottle: { k: 'sp', speed: 17, life: 1.6, grav: 12, lob: 4.5, r: 0.45, count: 1, spread: 0, aoe: 2.2, c: '#7ad8ff', shape: 'waterbottle', size: 1 },
   } };
+// vũ công của Tú Sena: 5 cô gái nhảy múa – vừa nhảy vừa tung tiền, lại gần thì tát
+const DANCER = { frac: 0.12, rad: 0.45, h: 2.0, range: 14, slap: 2.2, slapStun: 650, spd: 0.92, atkK: 0.3, danceCd: 6500, danceDur: 2400,
+  money: { k: 'sp', speed: 20, life: 0.9, grav: 0, r: 0.45, count: 3, spread: 0.16, aoe: 0, c: '#3ad860', shape: 'money', size: 1 } };
 BOSS_TYPES.ksante = { hp: 620, rad: 0.95, h: 3.7, speed: 5.0, melee: { dmg: 24, range: 3.4, arc: 140, knock: 12, at: 360, cd: 1050, w: 'ntofo' },
   eff: {},
   // Khô máu: máu dưới 50% thì đập 2 khiên Ntofo xuống đất (sóng chấn hất văng), đá vỡ lộ ra 2 lưỡi đao vàng – gấp đôi sát thương tới cuối trận
@@ -264,6 +267,7 @@ BOSS_TYPES.bay = { hp: 620, rad: 0.85, h: 4.4, speed: 5.4, melee: { dmg: 26, ran
 BOSS_TYPES.tusena = { hp: 640, rad: 0.85, h: 4.3, speed: 5.2, melee: { dmg: 28, range: 3.6, arc: 140, knock: 16, at: 430, cd: 1050, w: 'tuchay' },
   eff: {},
   skills: [
+    { k: 'dancers', first: 11000, cd: 32000, max: 60, n: 5 },
     { k: 'djset', first: 16000, cd: 28000, max: 20, r: 20, warn: 1200, dur: 5000, every: 1000, pct: 0.04, mobDmg: 8, stun: 1100, c: '#ff3ac8' }, // DJ 5 giây: mỗi giây choáng 1,1 s + mất 4% máu tối đa (đủ 5 nhịp = 20%)
     { k: 'donate', first: 9000, cd: 17000, max: 30, r: 30, warn: 1700, pct: 0.1, mobDmg: 30, stun: 1500, c: '#ffd23a' },
     { k: 'motchay', first: 4000, cd: 9000, min: 5, max: 40, warn: 520, dmg: 60, knock: 26, stun: 900, c: '#ff8a3a' },
@@ -345,7 +349,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -570,6 +574,9 @@ function handle(p, m) {
         p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.bleedUntil = 0; p.markUntil = 0; p.weakUntil = 0; p.shieldBroken = false;
         bcast(r, { t: 'beer', id: p.id });
       }
+      break;
+    case 'wchair': // Yasuo phím X: ngồi xe lăn (bật / tắt)
+      if (r && r.state === 'playing' && p.alive && p.profile && p.profile.outfit === 'yasuo') { p.wchair = !p.wchair; bcast(r, { t: 'wch', id: p.id, on: p.wchair ? 1 : 0 }); }
       break;
     case 'syw': // Sylas phím R: Đồ vương
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasKing(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
@@ -2255,7 +2262,7 @@ function bossRevive(room, m) {
   } });
 }
 function bossDefeated(room, m) {
-  for (const o of room.mobs.values()) if (o.kind === 'sec' && o.owner === m.id && o.alive) { o.alive = false; o.deadAt = now(); bcast(room, { t: 'mdead', id: o.id, by: 0 }); } // sếp gục, thư ký bỏ chạy
+  for (const o of room.mobs.values()) if ((o.kind === 'sec' || o.kind === 'dancer') && o.owner === m.id && o.alive) { o.alive = false; o.deadAt = now(); bcast(room, { t: 'mdead', id: o.id, by: 0 }); } // sếp gục, thư ký bỏ chạy
   // phần thưởng: vũ khí huyền thoại của boss + 1 vũ khí hiếm + 1 rương thần thoại (không hồi lại)
   addDrop(room, S.BOSSES[m.bt].drop, m.x, m.z);
   addDrop(room, rand(RARE), m.x + 2, m.z);
@@ -2786,6 +2793,18 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       } });
       return true;
     }
+    case 'dancers': { // Tú Sena gọi 5 cô vũ công lên sân khấu (thay những cô đã gục)
+      const have = [...room.mobs.values()].filter((o) => o.alive && o.kind === 'dancer' && o.owner === m.id).map((o) => o.slot);
+      if (have.length >= K.n) return false;
+      for (let i = 0; i < K.n; i++) {
+        if (have.includes(i)) continue;
+        const a = m.yaw + Math.PI + (i - (K.n - 1) / 2) * 0.62, pos = { x: m.x + Math.sin(a) * 3.2, y: 0, z: m.z + Math.cos(a) * 3.2 };
+        S.resolveCircles(map, pos, DANCER.rad); spawnDancer(room, m, i, pos.x, pos.z, a + Math.PI);
+      }
+      bcast(room, { t: 'bsk', id: m.id, k: 'dancers', x: r2(m.x), z: r2(m.z) });
+      m.busyUntil = t + 900;
+      return true;
+    }
     case 'secretaries': { // gọi thư ký (thay những cô đã gục)
       const have = [...room.mobs.values()].filter((o) => o.alive && o.kind === 'sec' && o.owner === m.id).map((o) => o.slot);
       if (have.length >= K.n) return false;
@@ -2922,6 +2941,61 @@ function spawnSecretary(room, boss, slot, x, z, yaw) {
   room.mobs.set(m.id, m);
   bcast(room, { t: 'mob', ...mobInfo(m) });
 }
+function spawnDancer(room, boss, slot, x, z, yaw) {
+  const T = BOSS_TYPES[boss.bt], t = now(), hp = Math.round(boss.maxHp * DANCER.frac);
+  const m = { id: nextPid++, mob: true, kind: 'dancer', sw: String(slot % 5), slot, owner: boss.id, team: boss.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp, maxHp: hp,
+    rad: DANCER.rad, h: DANCER.h, alive: true, until: Infinity, born: t, nextAtk: t + 800 + slot * 150, nextDance: t + 1500 + slot * 700, danceUntil: 0, kx: 0, kz: 0, lastAtkAt: 0, dmgMul: boss.dmgMul,
+    atk: T.melee.dmg * DANCER.atkK, speed: T.speed * DANCER.spd, rangedDef: (T.rangedDef || 0) * DANCER.frac };
+  room.mobs.set(m.id, m);
+  bcast(room, { t: 'mob', ...mobInfo(m) });
+}
+function dancerThink(room, m, dt, t, map) {
+  const boss = room.mobs.get(m.owner);
+  if (!boss || !boss.alive) { m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0 }); return; }
+  const wk = 'boss_tusena';
+  if (t < m.danceUntil) { // đang nhảy: xoay người, rải tiền ra xung quanh
+    m.yaw += dt * 7; m.sp = 0;
+    if (t >= (m.nextSpray || 0)) {
+      m.nextSpray = t + 600;
+      fireWeapon(room, m, m.yaw, { ...DANCER.money, count: 6, spread: Math.PI / 3, life: 0.7 }, m.atk * 0.6, 3, wk, 0, 0);
+    }
+    return;
+  }
+  const tg = nearestFoe(room, m, t, 70);
+  let mx = 0, mz = 0;
+  if (tg) {
+    const dx = tg.x - m.x, dz = tg.z - m.z, d = Math.hypot(dx, dz) - ((tg.rad || C.PLAYER_R) - C.PLAYER_R), want = Math.atan2(dx, dz);
+    const wall = S.lineBlocked(map, m.x, m.z, tg.x, tg.z);
+    m.yaw += clamp(angDiff(want, m.yaw), -9 * dt, 9 * dt);
+    if (!wall && t >= m.nextAtk && Math.abs(angDiff(want, m.yaw)) < 0.6 && Math.abs(tg.y - m.y) < 2.5) {
+      if (t >= m.nextDance && d < 18) { // nhảy múa tung tiền
+        m.nextDance = t + DANCER.danceCd + Math.random() * 2500; m.danceUntil = t + DANCER.danceDur; m.nextSpray = t + 300; m.nextAtk = t + DANCER.danceDur + 400;
+        bcast(room, { t: 'bsk', id: m.id, k: 'dance', d: DANCER.danceDur / 1000 });
+        return;
+      } else if (d < DANCER.slap) { // tát cháy má, choáng nhẹ (mỗi mục tiêu tối đa 1 lần choáng / 2,5 s)
+        m.nextAtk = t + 1300; m.lastAtkAt = t;
+        bcast(room, { t: 'bsk', id: m.id, k: 'slap' });
+        room.actions.push({ at: t + 200, fn: () => {
+          if (!m.alive) return;
+          const st = now(), stun = tg.alive && !(tg.slapImm > st); if (stun) tg.slapImm = st + 2500;
+          const hits = meleeHit(room, m, m.yaw, { dmg: m.atk, range: DANCER.slap + 0.2, arc: 120, knock: 5 }, wk, stun ? { eff: { stun: DANCER.slapStun } } : undefined);
+          bcast(room, { t: 'bskx', id: m.id, k: 'slap', x: r2(m.x + Math.sin(m.yaw) * 1.1), z: r2(m.z + Math.cos(m.yaw) * 1.1), h: hits ? 1 : 0 });
+        } });
+      } else if (d < DANCER.range) { // ném xấp tiền
+        m.nextAtk = t + 1700 + Math.random() * 800; m.lastAtkAt = t;
+        bcast(room, { t: 'bsk', id: m.id, k: 'secthrow' });
+        room.actions.push({ at: t + 240, fn: () => { if (m.alive) fireWeapon(room, m, tg.alive ? Math.atan2(tg.x - m.x, tg.z - m.z) : m.yaw, DANCER.money, m.atk, 4, wk, DANCER.range + 4); } });
+      }
+    }
+    if (d > 1.4 || wall) [mx, mz] = steer(m, tg.x, tg.z, t, map);
+  } else if (Math.hypot(boss.x - m.x, boss.z - m.z) > 4) [mx, mz] = steer(m, boss.x, boss.z, t, map);
+  for (const o of room.mobs.values()) {
+    if (o === m || !o.alive) continue;
+    const ex = m.x - o.x, ez = m.z - o.z, e = Math.hypot(ex, ez), min = m.rad + o.rad + 0.1;
+    if (e < min && e > 1e-3) { mx += (ex / e) * 1.2; mz += (ez / e) * 1.2; }
+  }
+  moveMob(m, mx, mz, m.speed, dt, t, 0.6);
+}
 // sếp ra chiêu: thư ký đã có mặt đủ 20 giây được hồi máu
 function healSecretaries(room, boss, t) {
   for (const o of room.mobs.values()) {
@@ -2969,6 +3043,7 @@ function tickMobs(room, dt, t, map) {
     if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
     else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan') zombieThink(room, m, dt, t);
     else if (m.kind === 'sec') secThink(room, m, dt, t, map);
+    else if (m.kind === 'dancer') dancerThink(room, m, dt, t, map);
     else bossThink(room, m, dt, t, map);
     if (m.alive) S.resolveCircles(map, m, m.rad);
   }
