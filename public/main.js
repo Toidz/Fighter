@@ -1942,13 +1942,13 @@ function onSkill(m) {
 // đạn của chiêu đặc biệt: cầu / đĩa / lưỡi kiếm khí
 function spMesh(m) {
   const g = new THREE.Group(), s = m.sz || 1, c = m.c || '#ffffff';
-  if (m.sh === 'zedstar') { // phi tiêu bóng tối: 3 cánh thép đen viền đỏ, xoay tít
+  if (m.sh === 'zedstar') { // phi tiêu bóng tối: 3 cánh thép đen viền tím, xoay tít
     const spin = new THREE.Group(); spin.scale.setScalar(s); g.add(spin);
     for (let i = 0; i < 3; i++) { const pv = new THREE.Group(); pv.rotation.y = (i / 3) * Math.PI * 2; spin.add(pv);
       const b = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.62, 3), bmat('#2a2a32')); b.rotation.x = Math.PI / 2; b.rotation.z = 0.5; b.position.z = 0.3; pv.add(b);
-      const e = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.5, 3), bmat('#ff2a2a', 0.85)); e.rotation.x = Math.PI / 2; e.position.set(0.07, 0, 0.32); pv.add(e); }
-    spin.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 12), bmat('#c81e28')));
-    g.userData.spin = spin; g.userData.trail = '#ff2a2a';
+      const e = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.5, 3), bmat('#b07aff', 0.85)); e.rotation.x = Math.PI / 2; e.position.set(0.07, 0, 0.32); pv.add(e); }
+    spin.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 12), bmat('#7a3acc')));
+    g.userData.spin = spin; g.userData.trail = '#b07aff';
   } else if (m.sh === 'tspear') { // Giáo Sét: cọc sét vàng – trắng xoáy, bay theo +Z
     const core = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * s, 0.05 * s, 2.4 * s, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })), tip = new THREE.Mesh(new THREE.ConeGeometry(0.16 * s, 0.7 * s, 6), new THREE.MeshBasicMaterial({ color: '#fff6a0' })), glow = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.2 * s, 2.6 * s, 8), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
     for (const q of [core, glow]) q.rotation.x = Math.PI / 2; tip.rotation.x = Math.PI / 2; tip.position.z = 1.5 * s; g.add(core, tip, glow); g.userData.trail = '#ffe85a';
@@ -3270,11 +3270,11 @@ function zedShadowMsg(m) {
     return;
   }
   if (p.zsh) p.zsh.end = 0; // thay dư ảnh cũ
-  const f = new Fighter(p.profile), body = new THREE.MeshBasicMaterial({ color: '#16101a', transparent: true, opacity: 0.82 }), rim = new THREE.MeshBasicMaterial({ color: '#ff1a2a', side: THREE.BackSide, transparent: true, opacity: 0.9 });
+  const f = new Fighter(p.profile), body = new THREE.MeshBasicMaterial({ color: '#16101a', transparent: true, opacity: 0.82 }), rim = new THREE.MeshBasicMaterial({ color: '#9a4aff', side: THREE.BackSide, transparent: true, opacity: 0.9 });
   f.group.traverse((o) => { if (o.isMesh) { o.material = o.material && o.material.side === THREE.BackSide ? rim : body; o.castShadow = false; } });
   const sh = { f, x: m.x, y: m.y, z: m.z, yaw: m.yaw, end: now + m.d, swapped: 0 };
   p.zsh = sh; f.group.position.set(m.x, m.y, m.z); f.group.rotation.y = m.yaw;
-  blinkFx(m.x, m.y, m.z); burst(m.x, m.y + 1, m.z, '#ff2a2a', 16, 4, 0.5, 0.12, -1);
+  blinkFx(m.x, m.y, m.z); burst(m.x, m.y + 1, m.z, '#b07aff', 16, 4, 0.5, 0.12, -1);
   let last = now;
   addFx(f.group, m.d + 0.3, () => {
     const t = performance.now() / 1000, dt = Math.min(0.05, t - last); last = t;
@@ -3282,7 +3282,7 @@ function zedShadowMsg(m) {
     const o = p === g.me ? g.L : p; // dư ảnh luôn quay về hướng Zed đang nhìn
     f.group.position.set(sh.x, sh.y, sh.z); f.group.rotation.y = o.yaw; f.update(dt, { speed: 0, grounded: true });
     body.opacity = 0.7 + Math.sin(t * 9) * 0.1;
-    if (Math.random() < 0.3) burst(sh.x + (Math.random() - 0.5) * 0.6, sh.y + Math.random() * 1.8, sh.z + (Math.random() - 0.5) * 0.6, Math.random() < 0.7 ? '#1a0a1a' : '#ff2a2a', 1, 0.8, 0.5, 0.1, -2);
+    if (Math.random() < 0.3) burst(sh.x + (Math.random() - 0.5) * 0.6, sh.y + Math.random() * 1.8, sh.z + (Math.random() - 0.5) * 0.6, Math.random() < 0.7 ? '#1a0a1a' : '#b07aff', 1, 0.8, 0.5, 0.1, -2);
   });
 }
 function tryZedShadow(K) {
@@ -3346,7 +3346,7 @@ function zedMarkFx(m, p, K) {
   later(0.26, () => { if (game && o) { crescent(o.x, o.y, o.z, p.yaw, K.c, 1.8, 160, 0.4, 0.25, 1.1); burst(o.x, o.y + 1.2, o.z, K.c, 18, 6, 0.4, 0.12, 0); } });
   if (!o) return;
   // dấu ấn tử thần trên đầu mục tiêu trong 4 giây
-  const mk = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#ff1a2a', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+  const mk = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#9a4aff', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 6, 32), mat); mk.add(ring);
   for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.36, 3), mat); const pv = new THREE.Group(); pv.rotation.z = (i / 3) * Math.PI * 2; b.position.y = 0.2; pv.add(b); mk.add(pv); }
   const gr = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.85, 32), mat); gr.rotation.x = -Math.PI / 2;

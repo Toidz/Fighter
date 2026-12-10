@@ -574,11 +574,11 @@ export function buildWeapon(key) {
       for (let i = 0; i < 5; i++) P(G.tor(0.018, 0.005, 8), '#c8ccd6', 0, -0.23 - i * 0.04, 0, i % 2 ? 0 : Math.PI / 2, 0, 0, { outline: false }); // xích
       break;
     }
-    case 'zedblade': { EDGE_FWD(); // lưỡi dao cẳng tay của Zed: ốp thép đen trên nắm tay, hai lưỡi cong sắc vươn ra trước, viền đỏ
-      P(G.box(0.1, 0.16, 0.12), '#26262e', 0, 0.02, 0); P(G.box(0.104, 0.03, 0.124), '#c81e28', 0, 0.08, 0, 0, 0, 0, { outline: false });
+    case 'zedblade': { EDGE_FWD(); // lưỡi dao cẳng tay của Tử Thần: ốp thép đen trên nắm tay, hai lưỡi cong sắc vươn ra trước, viền tím
+      P(G.box(0.1, 0.16, 0.12), '#26262e', 0, 0.02, 0); P(G.box(0.104, 0.03, 0.124), '#7a3acc', 0, 0.08, 0, 0, 0, 0, { outline: false });
       SH(shapeGeo('zedbl1', [[-0.04, 0], [-0.03, 0.4], ['q', 0.0, 0.62, 0.1, 0.78], ['q', 0.08, 0.45, 0.05, 0]], 0.014), '#3a3c46', 0, 0.1, 0.025, { ot: 1.04 });
       SH(shapeGeo('zedbl2', [[-0.03, 0], [-0.02, 0.3], ['q', 0.01, 0.46, 0.08, 0.58], ['q', 0.06, 0.32, 0.04, 0]], 0.012), '#3a3c46', 0, 0.1, -0.03, { ot: 1.04 });
-      SH(shapeGeo('zededge', [[0.05, 0.02], ['q', 0.08, 0.45, 0.1, 0.78], ['q', 0.055, 0.5, 0.035, 0.03]], 0.018), '#ff2a2a', 0, 0.1, 0.025, { outline: false, emissive: '#a00' });
+      SH(shapeGeo('zededge', [[0.05, 0.02], ['q', 0.08, 0.45, 0.1, 0.78], ['q', 0.055, 0.5, 0.035, 0.03]], 0.018), '#b07aff', 0, 0.1, 0.025, { outline: false, emissive: '#5a1aa0' });
       break;
     }
     case 'dualdao': {
