@@ -617,6 +617,13 @@ export function buildWeapon(key) {
       P(G.cone(0.08, 0.3, 4), STEEL, 0, 1.42, 0, 0, Math.PI / 4); P(G.sph(0.05, 8, 6), '#ff8a4a', 0, 1.12, 0.17, 0, 0, 0, { outline: false, emissive: '#a03010' });
       break;
     }
+    case 'tuchay': { // Chày Tú Sena: cán gỗ quấn băng hồng, đầu chày to tròn, 2 vòng đèn LED hồng – xanh
+      P(G.cyl(0.036, 0.042, 0.62, 10), WOOD, 0, 0.2); wrap(-0.14, 0.12, 0.045, '#ff3ac8', DARK); P(G.sph(0.05, 10, 8), '#ff3ac8', 0, -0.17);
+      P(G.cyl(0.07, 0.125, 0.62, 14), '#c8945a', 0, 0.78); P(G.sph(0.125, 14, 10), '#c8945a', 0, 1.09).scale.y = 0.8;
+      for (let i = 0; i < 4; i++) P(G.tor(0.1 + i * 0.008, 0.006, 12), '#9a6a3a', 0, 0.6 + i * 0.12, 0, Math.PI / 2, 0, 0, { outline: false }); // vân gỗ
+      glow(G.tor(0.104, 0.014, 16), '#ff3ac8', 0, 0.66, 0, Math.PI / 2); glow(G.tor(0.122, 0.014, 16), '#3ae8ff', 0, 0.96, 0, Math.PI / 2);
+      break;
+    }
     case 'bosslaptop': // Laptop của Sếp: cầm cạnh máy, màn hình sáng
       P(G.box(0.46, 0.4, 0.035), '#8a94a6', 0, 0.29, -0.015); P(G.box(0.46, 0.4, 0.025), '#2f3542', 0, 0.29, 0.028);
       P(G.box(0.4, 0.33, 0.008), '#7ad8ff', 0, 0.29, 0.045, 0, 0, 0, { outline: false, emissive: '#2a80c0' });

@@ -259,6 +259,16 @@ BOSS_TYPES.bay = { hp: 620, rad: 0.85, h: 4.4, speed: 5.4, melee: { dmg: 26, ran
     { k: 'firekick', first: 5000, cd: 11000, max: 160, warn: 900, len: 160, width: 1.8, dmg: 55, knock: 26, c: '#ff6a1a' },
     { k: 'volley', first: 3000, cd: 8000, max: 36, los: 1, warn: 650, n: 3, spread: 0.12, dmg: 24, knock: 10, aoe: 2.6, c: '#ffd23a' },
   ] };
+// Tú Sena: Chan đê (dội xô nước – sóng cuốn trôi), Đánh DJ (bàn DJ + trang phục Krixi: choáng, mất 20% máu trong 20 m),
+// Donate cho tao (kéo mọi mục tiêu trong 30 m vào tầm đánh, choáng, hút 10% máu hồi cho hắn), Một chày (dịch chuyển tới vung chày)
+BOSS_TYPES.tusena = { hp: 640, rad: 0.85, h: 4.3, speed: 5.2, melee: { dmg: 28, range: 3.6, arc: 140, knock: 16, at: 430, cd: 1050, w: 'tuchay' },
+  eff: {},
+  skills: [
+    { k: 'djset', first: 16000, cd: 26000, max: 20, r: 20, warn: 2200, dur: 2600, pct: 0.2, mobDmg: 40, stun: 2500, c: '#ff3ac8' },
+    { k: 'donate', first: 9000, cd: 17000, max: 30, r: 30, warn: 1700, pct: 0.1, mobDmg: 30, stun: 1500, c: '#ffd23a' },
+    { k: 'motchay', first: 4000, cd: 9000, min: 5, max: 40, warn: 520, dmg: 60, knock: 26, stun: 900, c: '#ff8a3a' },
+    { k: 'chande', first: 6000, cd: 10000, max: 26, los: 1, warn: 900, len: 26, width: 3.2, dmg: 36, knock: 10, carry: 12, slow: 2500, c: '#3ab8ff' },
+  ] };
 /* ------------------------------------------------ Bảng vinh danh: người chơi tiêu diệt boss (lưu ra file) */
 const HALL_FILE = process.env.HALL_FILE || path.join(__dirname, 'data', 'hall.json');
 let hall = { players: {}, records: {}, recent: [], total: 0 };
@@ -2427,6 +2437,16 @@ function coneHit(room, att, x, z, yaw, len, arc, dmg, knock, wk, fx) {
   return hits;
 }
 const isDragon = (m) => m.bt === 'firedragon' || m.bt === 'icedragon';
+// kéo / đẩy một mục tiêu tới (x, z) trong ms mili giây; người chơi thật tự trượt tới ở client, bot và quái dời thẳng
+function pullTo(room, o, x, z, ms) {
+  const t = now(); if (!o.alive || o.ccImmUntil > t || o.godUntil > t) return false;
+  const map = S.genMap(room.map), h = map.half - 1.5, pos = { x: clamp(x, -h, h), y: 0, z: clamp(z, -h, h) };
+  S.resolveCircles(map, pos, o.rad || C.PLAYER_R);
+  if (o.veh) dismount(room, o);
+  if (!o.mob && o.conn) send(o, { t: 'yank', x: r2(pos.x), z: r2(pos.z), d: ms / 1000 });
+  else { o.x = pos.x; o.z = pos.z; if (o.mob) { o.kx = o.kz = 0; o.path = null; } }
+  return true;
+}
 // thực hiện 1 kỹ năng boss; trả về false nếu không dùng được lúc này
 // kiểu boss theo pha: Thanos sau hồi sinh dùng bộ chiêu/đòn đánh riêng (p2)
 const bossT = (m) => { const T = BOSS_TYPES[m.bt]; return m.p2 && T.p2 ? (T.p2c || (T.p2c = { ...T, ...T.p2 })) : T; };
@@ -2701,6 +2721,68 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
     case 'rage': { // truy sát: x2 tốc chạy 20 giây, mắt rực đỏ, cú sút gây choáng
       m.rageUntil = t + K.dur; m.rageK = K; m.busyUntil = t + 600;
       bcast(room, { t: 'bsk', id: m.id, k: 'rage', d: K.dur / 1000, c: K.c });
+      return true;
+    }
+    case 'chande': { // Tú Sena: dội xô nước – làn sóng lớn quét thẳng, kẻ trúng bị cuốn trôi theo dòng nước
+      m.charge = null; m.yaw = want; m.busyUntil = t + K.warn + 500; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 600);
+      bcast(room, { t: 'bsk', id: m.id, k: 'chande', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, w: K.width, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        const sx = Math.sin(want), sz = Math.cos(want);
+        bcast(room, { t: 'bskx', id: m.id, k: 'chande', x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, w: K.width, c: K.c });
+        const hits = beamHit(room, m, m.x, m.y, m.z, want, K.len, K.width, dmg, K.knock, wk, { eff: { slow: K.slow } });
+        for (const o of hits) if (o.alive && o !== m) pullTo(room, o, o.x + sx * K.carry, o.z + sz * K.carry, 750);
+      } });
+      return true;
+    }
+    case 'djset': { // Tú Sena: triệu hồi bàn DJ, cởi trần khoác đồ Krixi, bật nhạc – choáng + mất K.pct máu tối đa mọi mục tiêu trong K.r
+      m.charge = null; m.yaw = want; m.busyUntil = t + K.warn + K.dur; m.nextAtk = Math.max(m.nextAtk, t + K.warn + K.dur + 100);
+      bcast(room, { t: 'bsk', id: m.id, k: 'djset', x: r2(m.x), z: r2(m.z), yaw: r2(want), r: K.r, d: K.warn / 1000, a: (K.warn + K.dur) / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        bcast(room, { t: 'bskx', id: m.id, k: 'djset', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
+        areaHit(room, m, m.x, 1.5, m.z, K.r, K.mobDmg, 3, wk, { fx: { pct: K.pct, once: new Set(), eff: { stun: K.stun } }, maxY: 8 });
+        for (const o of room.mobs.values()) if (o.alive && o !== m && !friendly(m, o) && Math.hypot(o.x - m.x, o.z - m.z) < K.r) o.stunUntil = Math.max(o.stunUntil || 0, now() + K.stun * (o.kind === 'boss' ? 0.5 : 1));
+      } });
+      return true;
+    }
+    case 'donate': { // Tú Sena: xin donate – kéo mọi mục tiêu trong K.r vào tầm đánh, choáng, hút K.pct máu tối đa của từng người hồi cho hắn
+      m.charge = null; m.busyUntil = t + K.warn + 700; m.nextAtk = Math.max(m.nextAtk, t + K.warn + 450);
+      bcast(room, { t: 'bsk', id: m.id, k: 'donate', x: r2(m.x), z: r2(m.z), r: K.r, d: K.warn / 1000, c: K.c });
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        const fx = { pct: K.pct, once: new Set(), eff: { stun: K.stun } }, list = [], pts = [];
+        for (const o of targets(room)) {
+          if (o === m || friendly(m, o) || !o.alive) continue;
+          if (Math.hypot(o.x - m.x, o.z - m.z) <= K.r + (o.rad || C.PLAYER_R)) list.push(o);
+        }
+        if (!list.length) return;
+        let heal = 0;
+        for (const o of list) {
+          const dx = o.x - m.x, dz = o.z - m.z, d = Math.hypot(dx, dz), reach = m.rad + (o.rad || C.PLAYER_R) + 1.0;
+          const a = d > 0.05 ? Math.atan2(dx, dz) : m.yaw;
+          pts.push([r2(o.x), r2(o.z), o.id]);
+          if (d > reach) pullTo(room, o, m.x + Math.sin(a) * reach, m.z + Math.cos(a) * reach, 380);
+          const hp0 = o.hp; damage(room, m, o, K.mobDmg, 0, 0, 0, wk, fx); heal += Math.max(0, hp0 - o.hp);
+          if (o.mob && o.alive) o.stunUntil = Math.max(o.stunUntil || 0, now() + K.stun * (o.kind === 'boss' ? 0.5 : 1));
+        }
+        if (heal > 0 && m.alive) { m.hp = Math.min(m.maxHp, m.hp + heal); bcast(room, { t: 'mheal', id: m.id, hp: Math.ceil(m.hp) }); }
+        bcast(room, { t: 'bskx', id: m.id, k: 'donate', x: r2(m.x), z: r2(m.z), pts, h: Math.round(heal), c: K.c });
+      } });
+      return true;
+    }
+    case 'motchay': { // Tú Sena: dịch chuyển tới sát mục tiêu rồi vung một chày cực mạnh (hất văng + choáng ngắn)
+      const pos = blinkSpot(map, m, tg) || { x: tg.x - Math.sin(tg.yaw || 0) * 1.9, y: 0, z: tg.z - Math.cos(tg.yaw || 0) * 1.9 }; S.resolveCircles(map, pos, m.rad);
+      m.path = null; m.charge = null;
+      bcast(room, { t: 'bsk', id: m.id, k: 'motchay', x: r2(m.x), z: r2(m.z), x2: r2(pos.x), z2: r2(pos.z), d: K.warn / 1000, c: K.c });
+      m.x = pos.x; m.z = pos.z; m.yaw = Math.atan2(tg.x - m.x, tg.z - m.z);
+      m.busyUntil = t + K.warn + 450; m.nextAtk = t + K.warn + 800;
+      room.actions.push({ at: t + K.warn, fn: () => {
+        if (!m.alive) return;
+        if (tg.alive && Math.hypot(tg.x - m.x, tg.z - m.z) < 6) m.yaw = Math.atan2(tg.x - m.x, tg.z - m.z);
+        bcast(room, { t: 'bskx', id: m.id, k: 'motchay', x: r2(m.x), z: r2(m.z), yaw: r2(m.yaw), c: K.c });
+        meleeHit(room, m, m.yaw, { dmg: K.dmg, range: 4.6, arc: 170, knock: K.knock }, wk, { eff: { stun: K.stun } });
+      } });
       return true;
     }
     case 'secretaries': { // gọi thư ký (thay những cô đã gục)

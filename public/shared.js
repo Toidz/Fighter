@@ -53,9 +53,12 @@
     gojo:       { name: 'Gojo Satoru',          icon: '🌀', color: '#7ab8ff', drop: 'infinityfist' },
     bay:        { name: 'Anh Bảy',              icon: '⚽', color: '#e0203a', drop: 'goldboot' },
     thanos:     { name: 'Thanos',               icon: '🟣', color: '#a06ad8', drop: 'thanosblade' },
+    tusena:     { name: 'Tú Sena',              icon: '🎧', color: '#ff3ac8', drop: 'tuchay' },
   };
   // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
   const BOSS_INFO = {
+    tusena: { desc: 'Tuyển thủ Liên Minh chuyển nghề streamer: áo hoodie đen, tai nghe gaming, tay cầm cây chày gỗ to tướng. Lúc lên nhạc thì cởi trần, khoác bộ cánh tiên Krixi, đứng sau bàn DJ mà quẩy.', tip: 'Thấy vệt xanh dài phía trước là sắp bị dội xô nước – né ngang ngay kẻo bị cuốn trôi. Khi bàn DJ hiện ra, chạy thật xa khỏi vòng hồng 20 m trước khi nhạc "drop". Nghe xin donate thì đứng ngoài 30 m; bị kéo vào thì uống bia (X) giải choáng rồi chạy. Vòng cam dưới chân là hắn sắp dịch chuyển tới vung chày.', melee: 'Vung chày',
+      skills: { chande: ['Chan đê', 'Cầm xô nước dội xuống mục tiêu: một làn sóng lớn quét thẳng 26 m phía trước, kẻ trúng bị cuốn trôi theo dòng nước và bị làm chậm.'], djset: ['Đánh DJ', 'Triệu hồi bàn DJ, cởi trần khoác trang phục tiên Krixi rồi bật nhạc: mọi mục tiêu trong 20 m bị choáng 2,5 giây và mất 20% máu tối đa.'], donate: ['Donate cho tao', '"Thằng nào có tiền thì donate cho tao, ít thì 5 quả trứng, nhiều thì 1 quả tên lửa!" – kéo mọi mục tiêu trong 30 m vào tầm đánh, gây choáng và hút 10% máu tối đa của từng người để hồi máu cho hắn.'], motchay: ['Một chày', 'Dịch chuyển tới sát mục tiêu rồi vung một chày cực mạnh: sát thương rất lớn, hất văng và choáng ngắn.'] } },
     bay: { desc: 'Siêu sao sân cỏ áo đỏ số 7: cao lớn, cơ bắp, lúc nào cũng cười tươi. Sút bóng cực mạnh, bật nhảy cao, hô "Siuuu" làm đối thủ đứng hình.', tip: 'Thấy vệt đỏ kéo dài thì né sang bên – bóng lửa bay xuyên cả bản đồ. Khi mắt Anh Bảy rực đỏ, hãy chạy, uống bia (X) nếu bị choáng.', melee: 'Sút bóng',
       skills: { firekick: ['Sút bóng lửa', 'Sút quả bóng lửa bay thẳng xuyên cả bản đồ (xuyên tường) vào mục tiêu.'], siu: ['Siuuuuuu!', 'Bật nhảy tới chỗ mục tiêu, tiếp đất hô "Siuuuuuuu" – mọi kẻ địch quanh đó bị choáng 5 giây.'], volley: ['Vô lê bóng vàng', 'Nhảy lên vô lê liền 3 quả bóng vàng vào mục tiêu, nổ khi chạm.'], rage: ['Truy sát', 'Mắt rực đỏ, tăng 100% tốc chạy trong 20 giây, đuổi theo mọi kẻ địch; mỗi cú sút cực mạnh và gây choáng.'] } },
     thanos: { desc: 'Titan điên cuồng: cao lớn, cơ bắp cuồn cuộn, da tím, giáp xanh vàng. Tay trái đeo Găng tay Vô Cực phát sáng sáu viên đá sức mạnh, tay phải cầm đại đao hai lưỡi. Khi bị hạ lần đầu sẽ đứng dậy với 50% máu rồi búng tay – mọi người trên bản đồ mất 70% máu HIỆN TẠI – sau đó ném đại đao đi, chỉ dùng găng tay: lướt đấm, bắn chưởng từ xa và hồi 10% máu mỗi 10 giây.', tip: 'Thấy vòng vàng lan rộng 50 m là Thanos sắp đấm đất: chạy xa không kịp – hãy NHẢY LÊN đúng lúc nắm đấm giáng xuống để né hoàn toàn. Lúc có khiên vàng quanh người thì đừng phí đòn, hãy lùi ra xa. Khi hắn hồi sinh và giơ tay lên, bật Khiên bất bại (rương đỏ) để sống sót cú búng tay.', melee: 'Chém đại đao',
@@ -79,7 +82,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo', stadium: 'bay', titan: 'thanos' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo', stadium: 'bay', titan: 'thanos', stream: 'tusena' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -192,6 +195,8 @@
                     desc: 'Găng chứa sức mạnh Vô Hạ Hạn của Gojo: đấm cực nhanh, hất văng rất xa, nhẹ tay nên chạy nhanh hơn.' },
     thanosblade:  { name: 'Đại đao Thanos', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 40, range: 4.0, arc: 160, cd: 0.7, dur: 0.6, hit: 0.5, knock: 16, wt: 0.9, color: '#a06ad8', noLoot: 1, legend: 1,
                     desc: 'Đại đao hai lưỡi của Titan điên: tầm chém dài, quét rộng, hất văng mạnh.' },
+    tuchay:       { name: 'Chày Tú Sena',    icon: '🪵', type: 'melee', anim: 'smash', dmg: 44, range: 3.6, arc: 140, cd: 0.9, dur: 0.75, hit: 0.58, knock: 20, wt: 0.92, color: '#ff3ac8', noLoot: 1, legend: 1,
+                    desc: 'Cây chày gỗ to tướng của Tú Sena, đầu chày quấn đèn LED hồng: nện cực nặng, hất văng rất xa.' },
     emsword:      { name: 'Kiếm Hoa Anh Đào', icon: '🌸', type: 'melee', anim: 'slash', dmg: 30, range: 3.6, arc: 150, cd: 0.5, dur: 0.42, hit: 0.45, knock: 8, wt: 1.08, color: '#ff7ab0', noLoot: 1, legend: 1,
                     desc: 'Trường kiếm của Kẻ Hủy Diệt Giấc Mơ: lưỡi dài, chém rộng và rất nhanh, nhẹ tay nên chạy nhanh hơn.' },
     shackles:     { name: 'Nắm đấm gông xiềng', icon: '⛓️', type: 'melee', anim: 'thrust', dmg: 24, range: 2.6, arc: 100, cd: 0.46, dur: 0.42, hit: 0.46, knock: 7, wt: 1.04, color: '#6ad8ff', noLoot: 1, sig: 1, glove: 1,
@@ -711,6 +716,7 @@
     forest:   { name: 'Rừng hoa',    icon: '🌺', desc: 'Khu rừng rậm rạp, cây cổ thụ, anh đào, phượng tím và thảm hoa rực rỡ, 6 nhà gỗ. Boss: 🌸 Kẻ Hủy Diệt Giấc Mơ.', half: 70, seed: 88 },
     stadium:  { name: 'Sân World Cup', icon: '🏟️', desc: 'Sân vận động World Cup: mặt cỏ kẻ sọc, khung thành, bảng quảng cáo, khán đài kín người. Boss: ⚽ Anh Bảy.', half: 70, seed: 99 },
     titan:    { name: 'Hành tinh Titan', icon: '🟣', desc: 'Hành tinh Titan hoang tàn dưới bầu trời tím cam: tàn tích đá đen, tinh thể phát sáng, đá tảng sắc nhọn và mặt trăng khổng lồ. Boss: 🟣 Thanos.', half: 70, seed: 111 },
+    stream:   { name: 'Phòng Stream', icon: '🎧', desc: 'Studio livestream về đêm: sàn LED nhấp nháy, dàn loa thùng, cột đèn neon, bàn ghế gaming, màn hình lớn chiếu trận Liên Minh, 6 phòng stream. Boss: 🎧 Tú Sena.', half: 66, seed: 135 },
     jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
     italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
     tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Chế độ RANDOM ANIME trên võ đài Dragon Ball: mỗi người bấm random một nhân vật anime rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1 },
@@ -896,6 +902,16 @@
       scatter('titanrock', 36, 1.0, 2.2, 1.2, 2.8);
       scatter('titancrystal', 14, 0.7, 0.7, 2.2, 3.8);
       scatter('skull', 8, 0.55, 0.55, 0.7, 0.7);
+    } else if (id === 'stream') {
+      // sân khấu giữa để trống cho boss; 4 cột đèn neon, dàn loa thùng, bàn gaming, thùng đồ, khối LED
+      for (const [x, z] of [[-18, -18], [18, -18], [-18, 18], [18, 18]]) fixed('neonpillar', x, z, 0.8, 7, 0);
+      for (const [x, z, ry] of [[-9, -12, 0], [9, -12, 0], [-9, 12, Math.PI], [9, 12, Math.PI]]) fixed('speakerstack', x, z, 1.2, 3.4, ry);
+      houses('streamroom', 6, 10, 8, 4, 22);
+      scatter('gamingdesk', 14, 1.3, 1.3, 1.2, 1.2, { ring: 16 });
+      scatter('speakerstack', 10, 1.2, 1.2, 3.4, 3.4, { ring: 20 });
+      scatter('neonpillar', 12, 0.6, 0.6, 4, 6, { ring: 18 });
+      scatter('crate', 16, 0.75, 0.75, 1.2, 1.2, { ring: 12 });
+      scatter('ledcube', 14, 0.7, 0.7, 1.4, 1.4, { ring: 12 });
     } else if (id === 'stadium') {
       // sân 104 x 68: khung thành hai đầu, bảng quảng cáo quanh sân, cabin dự bị, cờ góc, máy quay, túi bóng, hàng rào hình nhân đá phạt
       const along = (o, ds, r) => ds.map((d) => ({ x: o.x + Math.sin(o.ry) * d, z: o.z + Math.cos(o.ry) * d, r, h: o.h }));
