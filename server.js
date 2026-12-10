@@ -561,7 +561,7 @@ function handle(p, m) {
     case 'sp': { // chiêu của trang phục: phím E, hoặc phím R (m.r = 1) nếu trang phục có chiêu thứ hai
       const second = m.r === 1;
       const eqOk = !second && p.yaDashAt && now() - p.yaDashAt < ((SPECIALS[p.profile.outfit] || {}).eqWin || 0); // Yasuo: Q ngay sau E không cần chờ hồi chiêu
-      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || (second && titanOn(p)) || (p.stanceUntil > now() && ((SPECIALS[p.profile.outfit] || {}).r || {}).kind === 'stance' && second) || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && (eqOk || (second && titanOn(p)) || (second && zedCanSwap(p)) || (p.stanceUntil > now() && ((SPECIALS[p.profile.outfit] || {}).r || {}).kind === 'stance' && second) || now() >= (second ? p.rCd : p.spCd) - 300) && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useSpecial(r, p, Number.isFinite(m.y) ? m.y : p.yaw, second, m.tg, m);
       if (r && r.demo) { p.spCd = Math.min(p.spCd, now() + DEMO_CD); p.rCd = Math.min(p.rCd, now() + DEMO_CD); p.spCh = p.rCh = 0; } // demo: hồi chiêu nhanh
       break;
     }
@@ -923,7 +923,7 @@ function beamHit(room, att, x, y, z, yaw, len, width, dmg, knock, wk, fx) {
     if (friendly(att, tg)) continue;
     const dx = tg.x - x, dz = tg.z - z, along = dx * sx + dz * sz;
     if (along < 0 || along > len + (tg.rad || C.PLAYER_R)) continue;
-    if (Math.abs(dx * sz - dz * sx) > width + (tg.rad || C.PLAYER_R) || Math.abs(tg.y - y) > 2.2) continue;
+    if (Math.abs(dx * sz - dz * sx) > width + (tg.rad || C.PLAYER_R) || tg.y - y > 2.2 || tg.y - y < -3.2) continue; // bắn từ trên cao xuống vẫn trúng
     hits.push(tg); damage(room, att, tg, dmg, sx, sz, knock, wk, fx);
   }
   return hits;
@@ -1094,6 +1094,20 @@ function useBlinkC(room, p, K, m) {
   const w = WEAPONS[p.profile.weapons[p.slot || 0]] || WEAPONS.fist, dmg = Math.max(w.dmg * K.mult, K.min || 0);
   bcast(room, { t: 'spc', id: p.id, x: r2(ox), y: r2(p.y), z: r2(oz), yaw: r2(p.yaw), tg: tg.id, n: p.cCh });
   blinkStrike(room, p, tg, K, dmg, wk, map);
+  return true;
+}
+// Toji C: chỉ dịch chuyển (ra sau lưng mục tiêu, hoặc tới trước mặt), K.charges lượt; người chơi tự đặt vị trí ở client
+function useTojiBlink(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), lim = map.half - 1;
+  if (t < (p.cGap || 0) - 100) return false;
+  if (!(p.cCh > 0)) p.cCh = K.charges;
+  p.cCh--; p.cGap = t + K.gap; p.invisUntil = 0;
+  if (p.cCh <= 0) p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  if (p.veh) dismount(room, p);
+  const ox = p.x, oz = p.z; let nx, nz;
+  if (p.bot) { [nx, nz] = S.blinkDest(map, p.x, p.z, p.yaw, K.dist); p.x = nx; p.z = nz; }
+  else { nx = clamp(+(m && m.x2) || p.x, -lim, lim); nz = clamp(+(m && m.z2) || p.z, -lim, lim); }
+  bcast(room, { t: 'spc', id: p.id, k: 'tblink', x: r2(ox), y: r2(p.y), z: r2(oz), x2: r2(nx), z2: r2(nz), n: p.cCh });
   return true;
 }
 // Levi: bay bằng bộ cơ động, K.charges lượt (client tự điều khiển chuyển động)
@@ -1417,11 +1431,79 @@ function useDragonKick(room, p, K, m) {
   } });
   return true;
 }
+// ---- Zed: dư ảnh bóng tối (một dư ảnh mỗi lúc; E hoặc Z tạo mới thì thay dư ảnh cũ)
+const zedSh = (p) => (p.zShadow && p.zShadow.until > now() ? p.zShadow : null);
+const zedCanSwap = (p) => { const sh = zedSh(p); return !!(sh && !sh.swapped && p.profile.outfit === 'zed'); };
+function zedShadowAt(room, p, x, z, yaw, ms) {
+  const y = S.groundAt(S.genMap(room.map), x, z, 3);
+  p.zShadow = { x, y, z, yaw, until: now() + ms, swapped: 0 };
+  bcast(room, { t: 'zsh', id: p.id, x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), d: ms / 1000 });
+}
+function useZedShadow(room, p, K, yaw) {
+  const t = now(), sh = zedSh(p), map = S.genMap(room.map);
+  if (sh && !sh.swapped) { // bấm lần 2: đổi chỗ với dư ảnh (người chơi tự dịch chuyển ở client)
+    const ox = p.x, oz = p.z, oy = p.y;
+    if (p.bot) { p.x = sh.x; p.z = sh.z; p.y = sh.y; }
+    Object.assign(sh, { x: ox, y: S.groundAt(map, ox, oz, oy + 0.5), z: oz, swapped: 1 });
+    bcast(room, { t: 'zsh', id: p.id, sw: 1, x: r2(sh.x), y: r2(sh.y), z: r2(sh.z), yaw: r2(sh.yaw), d: (sh.until - t) / 1000 });
+    return true;
+  }
+  if (t < (p.rCd || 0) - 300) return false;
+  p.rCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
+  if (p.veh) dismount(room, p);
+  const [x, z] = S.blinkDest(map, p.x, p.z, yaw, K.dist);
+  bcast(room, { t: 'sp', id: p.id, o: p.profile.outfit, r: 1, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) });
+  zedShadowAt(room, p, x, z, yaw, K.dur);
+  return true;
+}
+function useZedSpin(room, p, K) {
+  const t = now(), wk = 'sp_zed.c', sh = zedSh(p);
+  p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.delay + 200);
+  bcast(room, { t: 'spc', id: p.id, k: 'zedspin', x: r2(p.x), y: r2(p.y), z: r2(p.z), sh: sh ? 1 : 0 });
+  room.actions.push({ at: t + K.delay, fn: () => {
+    if (!p.alive) return;
+    const hit = new Set(areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }).map((o) => o.id));
+    const s2 = zedSh(p); if (s2) areaHit(room, p, s2.x, s2.y + 0.9, s2.z, K.rad, K.dmg, K.knock, wk, { flat: 1, skip: hit });
+  } });
+  return true;
+}
+function useZedMark(room, p, K, m) {
+  const t = now(), wk = 'sp_zed.z', map = S.genMap(room.map), want = m && m.tg;
+  let tg = null, best = Infinity;
+  for (const o of targets(room)) {
+    if (o === p || friendly(p, o) || !o.alive || invis(o, t)) continue;
+    const d = Math.hypot(o.x - p.x, o.z - p.z) - (o.rad || 0); if (d > K.range + 1) continue;
+    if (want && o.id === want) { tg = o; break; }
+    const da = Math.abs(angDiff(Math.atan2(o.x - p.x, o.z - p.z), p.yaw)), sc = d + da * 4;
+    if (da < 1.3 && sc < best) { best = sc; tg = o; }
+  }
+  if (!tg) return false;
+  p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  if (p.veh) dismount(room, p);
+  const ox = p.x, oz = p.z, yaw0 = p.yaw;
+  p.invisUntil = 0; p.lastAtkAt = t; p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.nextAtk = t + 500;
+  p.godUntil = Math.max(p.godUntil || 0, t + K.god); // không thể bị chọn làm mục tiêu lúc lao
+  zedShadowAt(room, p, ox, oz, yaw0, K.shDur);
+  if (p.bot) { const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1; p.x = tg.x + (dx / d) * 1.2; p.z = tg.z + (dz / d) * 1.2; S.resolveCircles(map, p, C.PLAYER_R); }
+  tg.zMark = { by: p.id, sum: 0, until: t + K.delay };
+  const mk = tg.zMark;
+  bcast(room, { t: 'zsk', id: p.id, tg: tg.id, x: r2(ox), y: r2(p.y), z: r2(oz), yaw: r2(p.yaw), d: K.delay / 1000 });
+  room.actions.push({ at: t + 260, fn: () => { if (!p.alive || !tg.alive) return; const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1; damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk); } });
+  room.actions.push({ at: t + K.delay, fn: () => {
+    if (tg.zMark !== mk) return; tg.zMark = null;
+    if (!tg.alive) return;
+    const pop = Math.round(mk.sum * K.pct);
+    bcast(room, { t: 'zsk', id: p.id, pop: pop, tg: tg.id });
+    if (pop > 0) damage(room, p, tg, pop, 0, 0, 0, wk, { tr: 1 });
+  } });
+  return true;
+}
 function useZ(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
   if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
   if (K.kind === 'lastbreath') return useLastBreath(room, p, K, m);
   if (K.kind === 'dragonkick') return useDragonKick(room, p, K, m);
+  if (K.kind === 'zedmark') return useZedMark(room, p, K, m);
   if (K.needTitan && !titanOn(p)) return false; // Eren: Z chỉ dùng khi đang là Titan
   if (K.kind === 'founding') return useFounding(room, p, K, m);
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
@@ -1578,6 +1660,7 @@ function useC(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
   if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
   if (K.kind === 'blinkslash') return useBlinkC(room, p, K, m);
+  if (K.kind === 'tojiblink') return useTojiBlink(room, p, K, m);
   if (K.needTitan && !titanOn(p)) return false; // Eren: C chỉ dùng khi đang là Titan
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
@@ -1588,6 +1671,7 @@ function useC(room, p, m) {
   if (K.kind === 'inferno') return useInferno(room, p, K, m);
   if (K.kind === 'breath') return useBreath(room, p, K, m);
   if (K.kind === 'sonicblast') return useSonicBlast(room, p, K, m);
+  if (K.kind === 'zedspin') return useZedSpin(room, p, K);
   if (K.kind === 'hover') { p.hover = !p.hover; bcast(room, { t: 'spc', id: p.id, on: p.hover ? 1 : 0 }); return true; } // Phi Giáp: bật/tắt bay
   if (K.kind === 'lsshield') { // Lee Sin: giáp bằng K.pct máu tối đa
     p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + K.dur * 1000;
@@ -1636,6 +1720,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'beast') return summonBear(room, p, K, id, second, yaw);
   if (K.kind === 'stance') return useStance(room, p, K, id, second, yaw);
   if (K.kind === 'murad') return useMurad(room, p, K, id, second, yaw);
+  if (K.kind === 'zedshadow') return useZedShadow(room, p, K, yaw);
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (K.stackQ) p.yaDashAt = t; // Yasuo E: bấm Q trong lúc lướt → Q xoay vòng
@@ -1901,6 +1986,7 @@ function useSpecial(room, p, yaw, second, want, m) {
     case 'orb':
       if (K.jump && p.bot && p.y < 0.05) p.vy = K.jump; // bot cũng bật nhảy (người chơi tự nhảy ở client)
       p.nextAtk = Math.max(p.nextAtk || 0, t + (K.at || 150) + 200);
+      if (K.zshadow) { const sh = zedSh(p); if (sh) { const tg = aimFoe(room, p, yaw, K.speed * K.life), sy = tg ? Math.atan2(tg.x - sh.x, tg.z - sh.z) : yaw; msg.sh = 1; later(K.at || 150, () => fireWeapon(room, { id: p.id, team: p.team, x: sh.x, y: sh.y, z: sh.z }, sy, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: K.hitR * 2, count: 1, spread: 0, aoe: 0, c: K.c, shape: K.shape, size: K.size, pierce: 1 }, K.dmg, K.knock, wk, K.speed * K.life)); } }
       later(K.at || 150, () => fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: K.grav || 0, lob: K.lob || 0, r: K.hitR ? K.hitR * 2 : 0.45 * K.size + (K.shape === 'slash' ? 0.35 : 0), ghost: K.ghost || 0, count: K.count || 1, spread: K.spread || 0, aoe: K.aoe || 0, c: K.c, shape: K.shape || '', size: K.size, pierce: K.pierce || 0 }, K.dmg, K.knock, wk, K.speed * K.life));
       break;
     case 'strikes': {
@@ -2021,7 +2107,8 @@ function meleeHit(room, att, yaw, spec, wk, fx) {
   for (const tg of targets(room)) {
     if (friendly(att, tg)) continue;
     const dx = tg.x - att.x, dz = tg.z - att.z, d = Math.hypot(dx, dz);
-    if (d - (tg.rad || C.PLAYER_R) > spec.range || Math.abs(tg.y - att.y) > vy + (att.hover || tg.hover ? 3.4 : 0)) continue; // đang bay 3 m: vẫn đánh trúng / bị đánh từ mặt đất
+    const dyM = tg.y - att.y, hv = att.hover || tg.hover ? 3.4 : 0; // đang bay 3 m: vẫn đánh trúng / bị đánh từ mặt đất; đứng cao hơn (nhảy, đu) vẫn chém trúng mục tiêu bên dưới tới 3,2 m
+    if (d - (tg.rad || C.PLAYER_R) > spec.range || dyM > vy + hv || dyM < -Math.max(vy + hv, 3.2)) continue;
     if (d > 0.9 + (tg.rad || 0) && Math.abs(angDiff(Math.atan2(dx, dz), yaw)) > (spec.arc * Math.PI) / 360) continue;
     if (d > 1.4 && S.lineBlocked(map, att.x, att.z, tg.x, tg.z)) continue;
     hit.add(tg.id);
@@ -2035,8 +2122,10 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   const t = now();
   const mx = att.x + Math.sin(yaw) * 0.7, my = att.y + (att.veh ? 2.0 : att.kind === 'boss' ? 2.4 : 1.35), mz = att.z + Math.cos(yaw) * 0.7;
   let best = null;
+  // đang ở trên cao (bay, nhảy lên rồi mới ra đòn): nón hỗ trợ ngắm rộng hơn, không có mục tiêu thì đạn chúc xuống ngang người dưới đất
+  const gy0 = att.mob ? 0 : S.groundAt(S.genMap(room.map), att.x, att.z, att.y || 0), high = !att.mob && (att.y || 0) - gy0 > 0.6;
   if (pitch === undefined) { // hỗ trợ ngắm: nếu có mục tiêu trong nón ~12° thì bắn hướng về mục tiêu
-    let bestA = 0.21;
+    let bestA = high ? 0.6 : 0.21;
     for (const tg of targets(room)) {
       if (friendly(att, tg) || invis(tg, t)) continue;
       const dx = tg.x - att.x, dz = tg.z - att.z;
@@ -2051,6 +2140,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
     let hs = P.speed, vy;
     if (pitch !== undefined) { hs = P.speed * Math.cos(pitch); vy = P.speed * Math.sin(pitch) + (P.grav ? P.lob * 0.35 || 0 : 0); }
     else if (best) { const tt = best.d / P.speed; vy = best.dy / tt + 0.5 * P.grav * tt; }
+    else if (high && !P.lob) { const reach = Math.max(4, Math.min(range || 20, hs * P.life) * 0.6), tt = reach / hs; vy = (gy0 + 1.1 - my) / tt + 0.5 * (P.grav || 0) * tt; }
     else vy = P.lob || (P.grav ? 2.2 : 0);
     if (P.ghost) vy = 0; // Hư thức: Tử – bay thẳng ngang, không rơi
     const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0, onHit: P.onHit || null };
@@ -2114,6 +2204,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (tg.kind === 'boss' && tg.def && !soul) dmg *= 100 / (100 + tg.def); // phòng thủ boss theo tổng phòng thủ người chơi
     if (tg.rangedDef && WEAPONS[wk] && WEAPONS[wk].type === 'ranged') dmg *= 1 - tg.rangedDef; // giáp chống đạn (Anh Thuận, thư ký)
     if (tg.veh) { const v = room.veh.get(tg.veh); if (v && VEHICLES[v.k].armor) dmg *= 1 - VEHICLES[v.k].armor; }
+    if (PA && PA.dmgUp) dmg *= 1 + PA.dmgUp;                                    // Superman, Iron Man: +40% sát thương
+    if (wHit && PA.lowHit && tg.hp < tg.maxHp * 0.5) dmg *= 1 + PA.lowHit;     // Zed: khinh thường kẻ yếu
     if (PA && PA.lowAtk && att.hp < att.maxHp * PA.low) dmg *= 1 + PA.lowAtk; // Zoro, Gohan: máu thấp đánh mạnh hơn
     if (wHit && PA.boss && tg.mob) dmg *= 1 + PA.boss;                         // Tanjiro: diệt quỷ
     if (wHit && PA.crit && Math.random() < PA.crit) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); } // Levi
@@ -2156,6 +2248,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (room.players.has(src)) { tg.dmgBy = tg.dmgBy || {}; tg.dmgBy[src] = (tg.dmgBy[src] || 0) + Math.min(final, tg.hp); }
   }
   tg.hp = Math.max(0, tg.hp - final);
+  if (tg.zMark && tg.zMark.by === (att.owner || att.id) && final > 0) tg.zMark.sum += final; // Zed: dấu ấn tử thần ghi lại sát thương
+  if (final > 0 && (!tg.mob || tg.kind === 'boss') && att.profile && att.profile.outfit === 'zed' && typeof wk === 'string' && wk.startsWith('sp_zed') && att.rCd > t) { att.rCd -= 1000; send(att, { t: 'zcdr' }); } // mỗi đòn chiêu trúng tướng: E hồi nhanh 1 giây
   if (tg.dummy) { tg.lastHurt = now(); if (tg.hp <= 0) tg.hp = tg.maxHp; } // hình nhân demo: không bao giờ gục, đứng yên 3 giây thì hồi đầy máu
   if (tg.hp <= 0 && tg.kind === 'boss' && !tg.revived && BOSS_TYPES[tg.bt] && BOSS_TYPES[tg.bt].revive) bossRevive(room, tg); // Gojo: hồi sinh 1 lần
   const by = att.owner || att.id;

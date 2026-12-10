@@ -166,6 +166,8 @@
                   desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
     yasuosword: { name: 'Kiếm Kẻ Bất Dung Thứ', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 3.0, arc: 110, cd: 0.36, dur: 0.34, hit: 0.44, knock: 4, wt: 1.05, color: '#7ad0ff', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
+    zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
+                  desc: 'Hai lưỡi dao gắn trên cẳng tay của Zed: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
                   desc: 'Đoản mâu vô hiệu hoá chú thuật: đâm XUYÊN mọi khiên bất bại, giáp và màn chắn của boss.' },
     playcloud:  { name: 'Du Vân', icon: '🪭', type: 'melee', anim: 'sweep', dmg: 36, range: 4.0, arc: 210, cd: 0.95, dur: 0.85, hit: 0.52, knock: 15, wt: 0.98, color: '#ff5a4a', rare: 1,
@@ -287,6 +289,7 @@
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
+    { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
   ];
@@ -521,8 +524,8 @@
     desc: 'Chắp tay bành trướng lãnh địa Vô Lượng Không Xứ như nguyên tác: vòm trời sao khép lại bán kính 24 m, mọi kẻ địch bên trong bị nhồi vô hạn thông tin – TẤT TRÚNG, đứng im, câm lặng 6 giây, không thể né hay chạy. Gojo bất tử trong lúc niệm.' };
   SPECIALS.thor.kc = { name: 'Sức mạnh thần sấm', icon: '⚡', kind: 'thunder', cd: 32, c: '#6ad0ff', ui: '#6ad0ff', dur: 10, atk: 0.5, rad: 10, boltR: 3.6, every: 650, n: 3, delay: 380, dmg: 58, knock: 12,
     desc: 'Mắt chuyển xanh rực sáng 10 giây: +50% sát thương, liên tục gọi sét đánh xuống trong bán kính 10 m quanh Thor (ưu tiên kẻ địch), mỗi tia làm vỡ nát mặt đất và gây sát thương cực mạnh. Nhảy lên đúng lúc để né sét.' };
-  SPECIALS.toji.kc = { name: 'Thiên dữ trảm', icon: '🩸', kind: 'blinkslash', blink: 1, charges: 5, gap: 450, cd: 28, c: '#ff4a5a', ui: '#ff4a5a', range: 26, time: 170, hits: 3, every: 130, mult: 1.6, min: 30, knock: 2, eff: { bleed: 5000, bleedPct: 0.05 },
-    desc: 'Vừa dịch chuyển ra sau lưng mục tiêu gần nhất vừa chém liên hoàn 3 nhát. Dùng liên tiếp 5 lần rồi mới hồi chiêu. Mỗi nhát gây CHẢY MÁU TRONG 5 giây: mục tiêu mất 5% máu tối đa mỗi giây.' };
+  SPECIALS.toji.kc = { name: 'Thiên dữ ảnh bộ', icon: '👣', kind: 'tojiblink', charges: 4, gap: 250, cd: 16, c: '#ff4a5a', ui: '#ff4a5a', range: 26, dist: 10,
+    desc: 'Dịch chuyển tức thời (KHÔNG chém): có kẻ địch phía trước trong 26 m thì hiện ra ngay sau lưng nó, không có thì lướt tới 10 m theo hướng nhìn. Dùng liên tiếp 4 lần rồi mới hồi chiêu.' };
   // ---- Yasuo: Q Đâm thép (2 lần trúng → Q lốc hất tung) · E Quét kiếm (5 lượt) · C Tường gió · Z Chung kết (cần mục tiêu đang bị hất tung)
   SPECIALS.yasuo = { name: 'Đâm thép', icon: '🗡️', kind: 'steel', cd: 1.1, c: '#7ad0ff', ui: '#7ad0ff', delay: 150, len: 6.5, wide: 0.9, dmg: 34, knock: 2, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 52, tknock: 3, air: 1500, stackMs: 6000, eqWin: 900, eqR: 3.4, pose: ['thrust', 0.35],
     desc: 'Đâm kiếm thẳng 6,5 m. Khi ĐÂM TRÚNG 2 LẦN sẽ có nội tại LỐC trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành LỐC XOÁY cuốn bay 15 m, hất tung mục tiêu lên không 1,5 giây.' };
@@ -541,13 +544,19 @@
     desc: 'Vận nội công tạo LỚP GIÁP bằng 10% máu tối đa trong 4 giây, chặn sát thương nhận vào.' };
   SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 1, every: 85, dmg: 14, fdmg: 120, fknock: 6, fly: 3, air: 900, launch: 8.5,
     desc: 'Vô ảnh cước: lao tới kẻ địch gần nhất phía trước (6 m) tung MỘT cú đá cực mạnh, hất mục tiêu bay lên khoảng 1,5 m, văng ra xa 3 m và hất tung gần 1 giây.' };
-  // Phi Giáp: Q đạn quang (10 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
-  SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 10, gap: 280, at: 80, pose: ['shoot', 0.3],
-    desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 10 phát rồi hồi chiêu.' };
+  // ---- Zed: Q Phi tiêu sắc lẹm · E Phân thân bóng tối (bấm lại để đổi chỗ) · C Đường kiếm bóng tối · Z Dấu ấn tử thần
+  //      Dư ảnh còn sống thì cùng tung Q và C với Zed. Mỗi đòn chiêu trúng tướng địch: hồi chiêu E giảm 1 giây.
+  SPECIALS.zed = { name: 'Phi tiêu sắc lẹm', icon: '✴️', kind: 'orb', cd: 6, c: '#ff3a3a', ui: '#ff3a3a', speed: 44, life: 0.5, size: 1.2, hitR: 0.6, shape: 'zedstar', pierce: 1, dmg: 44, knock: 2, at: 120, zshadow: 1, pose: ['throw', 0.35],
+    desc: 'Phóng phi tiêu lớn bay thẳng 22 m về phía mục tiêu, XUYÊN qua mọi kẻ địch trên đường. Nếu có dư ảnh, dư ảnh cũng phóng một phi tiêu về cùng mục tiêu.' };
+  SPECIALS.zed.r = { name: 'Phân thân bóng tối', icon: '👥', kind: 'zedshadow', cd: 14, c: '#c81e28', ui: '#c81e28', dist: 8, dur: 5000,
+    desc: 'Phóng dư ảnh bóng tối tới 8 m phía trước, tồn tại 5 giây. Bấm E LẦN NỮA (khi dư ảnh còn) để ĐỔI CHỖ với dư ảnh. Dư ảnh bắt chước Q và C của Zed. Mỗi đòn chiêu của Zed trúng tướng địch (người chơi, boss) giảm 1 giây hồi chiêu E.' };
+  // Phi Giáp: Q đạn quang (20 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
+  SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 20, gap: 280, at: 80, pose: ['shoot', 0.3],
+    desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 20 phát rồi hồi chiêu.' };
   SPECIALS.phigiap.r = { name: 'Đại pháo lõi', icon: '💥', kind: 'beam', cd: 15, c: '#8fe4ff', charge: 800, len: 42, w: 3.2, dmg: 80, knock: 28, ki: 2, pose: ['corebeam', 1.7],
     desc: 'Dồn năng lượng lò phản ứng ngực rồi bắn tia laser cực lớn dài 42 m.' };
-  SPECIALS.phigiap.z = { name: 'Tên lửa tự dẫn', icon: '🚀', kind: 'missiles', cd: 12, c: '#ff8a2a', n: 4, range: 45, rad: 2.2, dmg: 45, knock: 7,
-    desc: 'Bộ phóng trên vai bắn 4 tên lửa tự đuổi theo kẻ địch gần nhất.' };
+  SPECIALS.phigiap.z = { name: 'Tên lửa tự dẫn', icon: '🚀', kind: 'missiles', cd: 12, c: '#ff8a2a', n: 7, range: 45, rad: 2.2, dmg: 45, knock: 7,
+    desc: 'Bộ phóng trên vai bắn 7 tên lửa tự đuổi theo kẻ địch gần nhất.' };
   SPECIALS.phigiap.kc = { name: 'Phản lực bay', icon: '🛫', kind: 'hover', cd: 1, spd: 0.3, c: '#ffb43a', ui: '#ffb43a', h: 3,
     desc: 'Bay lơ lửng cao 3 m (nghiêng người lao đi khi di chuyển), vẫn di chuyển và tấn công được. Khi bay tăng 30% tốc chạy. Bấm C lần nữa để hạ xuống.' };
   SPECIALS.domixi = { name: 'Chày trừng phạt', icon: '🏏', kind: 'club', cd: 10, c: '#d89a4a', range: 14, ahead: 6, delay: 800, rad: 4.5, dmg: 60, knock: 14, shout: 0, say: 'Hãy nhận một chày từ ta', pose: ['smash', 0.9],
@@ -592,7 +601,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', leesin: 'monkwrap',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', leesin: 'monkwrap', zed: 'zedblade',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -614,6 +623,10 @@
     desc: 'Bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba thanh kiếm bổ thẳng xuống: mặt đất NỨT TOÁC, sát thương lớn trong 4,5 m quanh điểm đáp, choáng 0,6 giây và chảy máu 3 giây.' };
   SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 40, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
     desc: 'Bùng nổ sức mạnh: hào quang quỷ bao phủ, ảo ảnh ba đầu sáu tay cầm chín thanh kiếm trong 10 giây. Mỗi đòn đánh thường chém 3 lần liên tiếp, tầm chém rộng hơn; +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.' };
+  SPECIALS.zed.kc = { name: 'Đường kiếm bóng tối', icon: '🌀', kind: 'zedspin', cd: 6, c: '#ff3a3a', ui: '#ff3a3a', delay: 120, rad: 4, dmg: 66, knock: 4, eff: { slow: 1500 },
+    desc: 'Xoay người chém một vòng quanh mình bán kính 4 m, làm chậm kẻ trúng 1,5 giây. Dư ảnh (nếu có) cũng xoay chém cùng lúc tại chỗ của nó.' };
+  SPECIALS.zed.z = { name: 'Dấu ấn tử thần', icon: '💀', kind: 'zedmark', cd: 40, c: '#ff1a2a', range: 10, dmg: 60, knock: 2, delay: 4000, pct: 0.7, shDur: 6000, god: 450,
+    desc: 'Lao vào kẻ địch gần nhất phía trước (10 m), không thể bị chọn làm mục tiêu trong lúc lao, chém và để lại DẤU ẤN TỬ THẦN; chỗ Zed đứng trước khi lao để lại một dư ảnh (bấm E để đổi chỗ về). Sau 4 giây dấu ấn nổ, gây thêm 70% tổng sát thương Zed đã gây lên mục tiêu kể từ lúc đánh dấu (sát thương chuẩn).' };
   // icon chiêu C / Z cho đúng nguyên tác (đặt sau khi mọi chiêu đã được khai báo)
   const fixIcon = (k, key, ic) => { const K = SPECIALS[k] && SPECIALS[k][key]; if (K) K.icon = ic; };
   fixIcon('waterblade', 'kc', '☀️'); fixIcon('thunder', 'kc', '🌟'); fixIcon('copyninja', 'kc', '🌩️'); fixIcon('scout', 'z', '🗣️'); fixIcon('orangegi', 'z', '✨');
@@ -637,7 +650,9 @@
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
     yasuo:        { crit: 0.3, txt: 'Kiếm khách gió: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
-    superman:     { dr: 0.15, txt: 'Thân thép: nhận ít hơn 15% sát thương' },
+    superman:     { dr: 0.15, dmgUp: 0.4, txt: 'Thân thép: nhận ít hơn 15% sát thương, gây thêm 40% sát thương' },
+    phigiap:      { dmgUp: 0.4, txt: 'Giáp Mark: gây thêm 40% sát thương' },
+    zed:          { lowHit: 0.3, txt: 'Khinh thường kẻ yếu: đòn chém vào mục tiêu dưới 50% máu gây thêm 30% sát thương' },
     thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },
     satoru:       { spMul: 0.7, dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spMul: 0.7, spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
