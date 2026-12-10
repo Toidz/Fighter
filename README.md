@@ -73,6 +73,29 @@ Mở trình duyệt: <http://localhost:3000>
 - **Tuyệt kỹ boss** (lần đầu sau 15 giây, hồi 24 giây; có chữ báo trên màn hình và vùng cảnh báo): trúng mất **70% máu tối đa**, bỏ qua khiên đỡ, phòng thủ và giáp xe (Khiên bất bại vẫn chặn được). 👹 Diệt Thế Chấn (nhảy để né) · 🐉 Thiên Hỏa Diệt Thế · 🧊 Kỷ Băng Hà (nhảy để né, đóng băng) · ⚡ Chưởng Tối Thượng · 🐒 Định Hải Thần Châm.
 - **Hiệu ứng từ đòn boss** (đỡ bằng khiên thì không dính): 👹 chảy máu + boss hồi máu · 🐉 chảy máu + giảm tấn công · 🧊 làm chậm, hơi thở/vòng băng còn đóng băng · ⚡ giảm tấn công + giảm tốc chạy · 🐒 làm chậm + boss hồi máu. Chảy máu: 4 máu/giây. Giảm tấn công: còn 60% sát thương.
 
+## ❄️ Map Cầu Băng (ARAM) – 5 đấu 5
+
+Chọn map **Cầu Băng (ARAM)** ở tab *Trận đấu*. Phòng tự chuyển sang chế độ 2 đội, tối đa 10 người; thiếu người thì bot vào cho đủ **5 đấu 5**. Mỗi người bấm **🎲 Random nhân vật** để nhận một nhân vật anime ngẫu nhiên, rồi bấm **Sẵn sàng**.
+
+- **Bản đồ:** một cây cầu băng dài, hai đầu là **tế đàn** của mỗi đội. Map không có boss, không có rương vũ khí, rương chỉ số, rương kỹ năng hay vật phẩm hồi máu. Chỉ có **rương lõi** (khối bát diện tím).
+- **Trụ:** mỗi đội có 3 trụ nằm trên đường giữa: trụ phụ ngoài và trụ phụ trong (**10 000 máu** mỗi trụ), trụ chính (**50 000 máu**).
+  - Phải phá lần lượt: trụ phụ ngoài → trụ phụ trong → trụ chính. Trụ phía sau được bảo vệ 🛡️ khi trụ phía trước còn đứng.
+  - Trụ ưu tiên bắn lính địch.
+  - Trụ bắn người chơi trong tầm **10 m** khi không có lính, hoặc khi người đó đánh tướng đội chủ nhà đang đứng trong tầm trụ. Mỗi phát trừ **20% máu tối đa** của mục tiêu.
+  - Trụ chính hồi **5% máu mỗi giây** nếu 1 giây liền không bị đánh.
+  - **Phá trụ chính là thắng.**
+- **Lính:** mỗi đội ra 3 lính sau mỗi 30 giây. Lính tự tiến lên, đánh lính, tướng và trụ địch.
+- **Hồi sinh:** bị hạ thì sau **15 giây** hồi sinh ở tế đàn của đội.
+- **Tế đàn:** đứng ở tế đàn nhà thì hồi máu liên tục. Đứng ở tế đàn đối phương thì bị đốt máu.
+- **Rương lõi:** có 9 rương rải dọc cầu; rương bị nhặt sẽ xuất hiện lại sau 25 giây. Nhặt đủ **3 rương** thì được chọn **1 trong 3 lõi** ngẫu nhiên (bấm phím **1 / 2 / 3** hoặc nhấp chuột). Các loại lõi:
+  - +10% tấn công
+  - +10% máu
+  - +10% tốc chạy
+  - +10% phòng thủ
+  - Khiên bất tử 10 giây
+  - Một kỹ năng thần thoại vào ô **R / T**
+- Tuỳ chỉnh mọi con số ở `ARAM` trong `public/shared.js` và `AMIN` (lính) trong `server.js`.
+
 ## 🐍 Toji – Sát thủ thiên dữ (nhóm 🌀 Chú thuật hồi chiến)
 
 - Dáng cơ bắp, áo thun đen bó sát, quần dài ống rộng, chú linh "con sâu" quấn quanh người, sẹo khoé miệng. Kiểu tóc mới: **Tóc Toji** và **Bổ mái** (chọn được cho mọi nhân vật).
@@ -264,7 +287,7 @@ public/shared.js   Dữ liệu dùng chung: vũ khí, map, va chạm (server và
 public/main.js     Client: menu, mạng, vòng lặp game, hiệu ứng
 public/character.js  Nhân vật anime, trang phục, mô hình 26 vũ khí, khung xương + animation
 public/vehicles.js   Mô hình phương tiện: xe máy, ô tô, ngựa, chó
-public/maps.js     8 bản đồ
+public/maps.js     các bản đồ (gồm map ARAM Cầu Băng)
 public/icons.js    Ảnh biểu tượng vũ khí chụp từ mô hình 3D
 public/costumes.js Mô hình 25 trang phục cosplay + Anh Huế, Anh Quốc, Anh Đạt, Anh Tiền, Anh Hoàng, boss Anh Thuận, boss Kẻ Hủy Diệt Giấc Mơ
 public/gfx.js      Vật liệu toon (cel-shading), viền đen

@@ -21,6 +21,7 @@ const THEMES = {
   stream:   { top: '#07041a', hor: '#3a1458', fog: '#1c0c30', near: 34, far: 135, hemi: ['#d8b0ff', '#2a1a40', 0.66], sun: ['#ffb8ec', 0.55, [-30, 50, 22]], ground: '#262033', tile: 4 },
   titan:    { top: '#1b1038', hor: '#d9854a', fog: '#6e4f78', near: 40, far: 150, hemi: ['#ffd2b0', '#46385a', 0.62], sun: ['#ffb070', 0.8, [-40, 34, 26]], ground: '#6e6275', tile: 5 },
   stadium:  { top: '#3f8fe8', hor: '#d8ecff', fog: '#dcecff', near: 70, far: 220, hemi: ['#ffffff', '#7ab85a', 0.55], sun: ['#fff6e0', 0.85, [30, 60, -20]], ground: '#4f9a3c', tile: 6 },
+  aram:     { top: '#1c2c5a', hor: '#a8c8ea', fog: '#9ab8da', near: 50, far: 170, hemi: ['#eef6ff', '#4a5a7a', 0.68], sun: ['#e8f2ff', 0.8, [30, 55, -25]], ground: '#3a4660', tile: 5 },
   office:   { top: '#c4d2e6', hor: '#eef2f8', fog: '#e4e9f1', near: 34, far: 140, hemi: ['#ffffff', '#9aa4b8', 0.62], sun: ['#ffffff', 0.55, [18, 46, 14]], ground: '#8d97a8', tile: 4 },
 };
 
@@ -115,6 +116,18 @@ function building(w, h, d, kind, tint) {
 const OBJ = {};
 const mk = (name, fn) => { OBJ[name] = fn; };
 
+// ---- Cầu Băng (ARAM)
+mk('icerock', (o) => { const g = new THREE.Group(); put(g, M(G.sph(o.r, 9, 7), '#cfe2f4', { outline: true }), 0, o.h * 0.35, 0).scale.set(1, (o.h * 0.9) / o.r, 0.85); put(g, M(G.sph(o.r * 0.6, 8, 6), '#ffffff', { outline: false }), o.r * 0.2, o.h * 0.75, 0).scale.set(1, 0.35, 0.8); return g; });
+mk('icespike', (o) => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const a = i * 2.1, r = i ? o.r * 0.45 : 0; put(g, M(G.cone(o.r * (i ? 0.45 : 0.75), o.h * (i ? 0.6 : 1), 5), i ? '#bfe0ff' : '#9ac8f0', { outline: true, emissive: i ? '#2a5a8a' : '#1a3a6a' }), Math.sin(a) * r, o.h * (i ? 0.3 : 0.5), Math.cos(a) * r, Math.cos(a) * 0.25 * (i ? 1 : 0), 0, Math.sin(a) * 0.25 * (i ? 1 : 0)); } return g; });
+mk('altar', (o) => { // tế đàn: bệ tròn bậc thang, vòng sáng màu đội, 4 cột pha lê
+  const g = new THREE.Group(), c = (S.TEAMS[o.team] || {}).color || '#ffffff', A = S.ARAM;
+  put(g, m(G.cyl(A.altarR, A.altarR + 0.4, 0.25, 40), '#c8d4e2', { cast: false }), 0, 0.12, 0); put(g, m(G.cyl(A.altarR * 0.55, A.altarR * 0.6, 0.4, 32), '#e8eef6', { cast: false }), 0, 0.2, 0);
+  const ring = put(g, new THREE.Mesh(new THREE.TorusGeometry(A.altarR - 0.3, 0.12, 6, 64), new THREE.MeshBasicMaterial({ color: c })), 0, 0.3, 0, Math.PI / 2); ring.userData.glow = 1;
+  for (const i of [1, 2]) { const a = i * Math.PI / 2 + Math.PI / 4, // chỉ 2 cột phía sau, không che tầm nhìn lúc hồi sinh
+    x = Math.sin(a) * (A.altarR - 0.6), z = Math.cos(a) * (A.altarR - 0.6); put(g, M(G.cyl(0.35, 0.45, 3.2, 6), '#9aaabe', { outline: true }), x, 1.6, z); put(g, M(new THREE.OctahedronGeometry(0.5), c, { emissive: c, outline: true }), x, 3.8, z); }
+  put(g, M(new THREE.OctahedronGeometry(1.1), c, { emissive: c, outline: true }), 0, 8.5, 0); // pha lê lơ lửng trên cao: mốc nhìn từ xa, không che camera lúc hồi sinh
+  return g;
+});
 mk('palm', (o) => {
   const g = new THREE.Group(); let x = 0, y = 0; const H = o.h;
   for (let i = 0; i < 6; i++) { const sg = H / 6; put(g, m(G.cyl(0.2 - i * 0.015, 0.25 - i * 0.015, sg + 0.05, 8), i % 2 ? '#a07a50' : '#8f6b43'), x, y + sg / 2, 0, 0, 0, -0.04 * i); x += Math.sin(0.04 * i) * sg; y += sg; }
@@ -806,6 +819,13 @@ export function makePickup(kind) {
     const ring = M(G.tor(0.68, 0.045, 28), '#ffa020', { emissive: '#c07000', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
     beam('#ffa020', 3.5);
     g.userData.update = (t) => { box.position.y = 0.68 + Math.sin(t * 2.6) * 0.09; box.rotation.y = t * 1.2; ring.scale.setScalar(1 + Math.sin(t * 4) * 0.07); };
+  } else if (kind === 'core') { // rương lõi (ARAM): pha lê tím xoay trên bệ đá
+    const ped = M(G.cyl(0.5, 0.65, 0.5, 8), '#8a7aa8', { outline: true }); ped.position.y = 0.25; g.add(ped);
+    const gem = M(new THREE.OctahedronGeometry(0.42), '#c8a0ff', { emissive: '#7a3ad0', outline: true, ot: 1.1 }); gem.position.y = 1.2; g.add(gem);
+    const sm = []; for (let i = 0; i < 3; i++) { const q = M(new THREE.OctahedronGeometry(0.13), '#ffffff', { emissive: '#c8a0ff', outline: false }); g.add(q); sm.push(q); }
+    const ring = M(G.tor(0.8, 0.05, 28), '#c8a0ff', { emissive: '#8a4ae0', outline: false, cast: false }); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; g.add(ring);
+    beam('#b890ff', 5);
+    g.userData.update = (t) => { gem.position.y = 1.2 + Math.sin(t * 2.4) * 0.15; gem.rotation.y = t * 1.6; sm.forEach((q, i) => { const a = t * 2 + i * 2.09; q.position.set(Math.sin(a) * 0.7, 1.2 + Math.sin(t * 3 + i) * 0.2, Math.cos(a) * 0.7); }); ring.scale.setScalar(1 + Math.sin(t * 4) * 0.07); };
   } else {
     // rương thường (vàng) hoặc rương thần thoại (đỏ)
     const my = kind === 'mythic', it = kind === 'item';
@@ -1121,6 +1141,24 @@ export function buildMap(scene, id) {
     }
     ups.push((t) => { lant.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.4 + i) * 0.1; }); });
     ringPosts('#8c6a40', '#8c6a40', 0.6, 7);
+  }
+
+  if (id === 'aram') {
+    const hx = map.halfX, A = S.ARAM;
+    // mặt cầu đá phủ tuyết, vạch giữa, hai mép lan can đá
+    decal(hx * 2 + 1, half * 2, '#dfe7f0', 0, 0, 0.012);
+    for (let z = -half + 2; z < half; z += 4) decal(hx * 2 - 1, 0.12, '#c6d2e0', 0, z, 0.018);
+    for (let z = -half + 3; z < half; z += 6) decal(0.25, 3, '#b0c0d4', 0, z, 0.02);
+    for (const sd of [-1, 1]) {
+      for (let z = -half; z <= half; z += 2.6) { const h = 0.9 + (Math.abs(Math.sin(z * 1.7)) * 0.4); put(grp, m(G.box(0.8, h, 2.4), '#a8b8cc', { cast: false, outline: true }), sd * (hx + 0.45), h / 2, z); }
+      // vách băng và núi tuyết hai bên vực
+      for (let z = -half - 10; z <= half + 10; z += 7) { const h = 6 + rnd() * 10, r = 4 + rnd() * 4; put(grp, m(G.cone(r, h, 6), rnd() < 0.5 ? '#c8dcf0' : '#9ab4d4', { cast: false }), sd * (hx + 9 + rnd() * 10), h / 2 - 3, z); }
+      for (let z = -half - 30; z <= half + 30; z += 18) { const h = 30 + rnd() * 30; put(grp, m(G.cone(14 + rnd() * 8, h, 7), '#e8f0fa', { cast: false }), sd * (hx + 40 + rnd() * 30), h / 2 - 6, z); }
+    }
+    // hai đầu cầu: tường thành băng phía sau tế đàn
+    for (const team of [0, 1]) { const zz = A.sideZ(team, half + 1); put(grp, m(G.box(hx * 2 + 6, 7, 2), '#b8c8dc', { cast: false, outline: true }), 0, 3.5, zz); put(grp, m(G.box(hx * 2 + 6, 0.5, 2.4), (S.TEAMS[team] || {}).color || '#fff', { cast: false }), 0, 7.2, zz); }
+    // vực sâu tối dưới chân cầu (ngoài mép)
+    for (const sd of [-1, 1]) decal(60, half * 2 + 60, '#1a2238', sd * (hx + 31), 0, 0.01);
   }
 
   if (id === 'italy') {

@@ -10,7 +10,7 @@ import { badmintonRacket } from './costumes.js';
 
 const S = window.SHARED, C = S.C, W = S.WEAPONS, SPS = S.SPECIALS, SK = S.SKILLS, VEH = S.VEHICLES, ST = S.STATS, TEAMS = S.TEAMS;
 // biểu tượng/màu cho các nguồn sát thương không phải vũ khí
-const EXTRA = { boss: { icon: '👹', color: '#ff4040' }, zombie: { icon: '🧟', color: '#7fdc6a' }, mixi: { icon: '🎮', color: '#e0202a' }, fireball: { icon: '🔥', color: '#ff7a2a' }, kame: { icon: '🌊', color: '#5ad8ff' }, bleed: { icon: '🩸', color: '#d0102a' } };
+const EXTRA = { boss: { icon: '👹', color: '#ff4040' }, zombie: { icon: '🧟', color: '#7fdc6a' }, mixi: { icon: '🎮', color: '#e0202a' }, fireball: { icon: '🔥', color: '#ff7a2a' }, kame: { icon: '🌊', color: '#5ad8ff' }, bleed: { icon: '🩸', color: '#d0102a' }, tower: { icon: '🗼', color: '#9ad8ff' }, aminion: { icon: '🪖', color: '#cfd6e6' } };
 const BS = S.BOSSES;
 const bossOf = (k) => (typeof k === 'string' && k.startsWith('boss_') ? BS[k.slice(5)] : null);
 const vehOf = (k) => (typeof k === 'string' && k.startsWith('veh_') ? VEH[k.slice(4)] : null);
@@ -713,6 +713,7 @@ function startGame(m) {
   setScreen('game'); onResize(); updateHud();
   $('result').style.display = 'none'; $('pause').style.display = 'none';
   $('click2play').style.display = touch.on ? 'none' : 'block';
+  $('c2pline').innerHTML = game.map.aram ? '❄️ <b>ARAM</b>: phá 2 trụ phụ rồi trụ chính đối phương · nhặt 3 <b style="color:#c08aff">rương lõi</b> để chọn 1 lõi (phím 1/2/3) · về tế đàn để hồi máu' : '<b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng';
   setupDemo();
 }
 function addPlayer(p) {
@@ -810,6 +811,8 @@ function addMob(m) {
   else if (m.k === 'bear') f = new Bear();
   else if (m.k === 'titan') { f = new Fighter(TITAN_PROFILE(m.sw)); f.group.scale.multiplyScalar(3.2 + ((+m.sw || 0) % 3) * 0.25); }
   else if (m.k === 'decoy') { const own = game.players.get(m.o); f = new Fighter(own ? own.profile : ZOMBIE_PROFILE); }
+  else if (m.k === 'tower') f = makeTower(m.tm, m.sw);
+  else if (m.k === 'aminion') { f = new Fighter(MINION_PROFILE(m.tm)); f.group.scale.multiplyScalar(0.82); }
   else { f = new Fighter(ZOMBIE_PROFILE); f.idleVec = ZOMBIE_IDLE; }
   f.group.position.set(m.x, 0, m.z);
   game.scene.add(f.group);
@@ -818,7 +821,10 @@ function addMob(m) {
     const own = game.players.get(m.o);
     tag = document.createElement('div'); tag.className = 'ptag zom';
     tag.innerHTML = m.k === 'titan' ? `<span style="color:#ffb060">🗿 Titan${own ? ' · ' + esc(own.name) : ''}</span><div class="hb"><i></i></div>` : m.k === 'bear' ? `<span style="color:#cfc8bc">🐻 Gấu xám${own ? ' · ' + esc(own.name) : ''}</span><div class="hb"><i></i></div>` : m.k === 'mixi' ? `<span style="color:#ff5a64">🎮 ${esc(m.sw)}</span><div class="hb"><i></i></div>` : m.k === 'decoy' ? `<span>${own ? esc(own.name) : '???'}</span><div class="hb"><i></i></div>` : sec ? '<span style="color:#ff8ac0">💼 Thư ký</span><div class="hb"><i></i></div>' : dancer ? '<span style="color:#ff3ac8">💃 Vũ công</span><div class="hb"><i></i></div>' : clone ? '<span style="color:#ffcc33">🐒 Phân thân</span><div class="hb"><i></i></div>' : `<span>🧟 ${own ? esc(own.name) : 'Xác sống'}</span><div class="hb"><i></i></div>`; $('tags').appendChild(tag);
+    if (m.k === 'tower' || m.k === 'aminion') { const tc = teamColor(m.tm) || '#fff', mine = game.me && game.me.team === m.tm; tag.innerHTML = `<span style="color:${tc}">${m.k === 'tower' ? (m.sw === 'main' ? '🏰 Trụ chính' : '🗼 Trụ phụ') : '🪖 Lính'}${mine ? ' (đội bạn)' : ''}</span><div class="hb"><i></i></div>`; }
     if (m.k === 'decoy') crowFx(m.x, 0, m.z, 6);
+    else if (m.k === 'tower') {}
+    else if (m.k === 'aminion') burst(m.x, 1, m.z, teamColor(m.tm) || '#fff', 10, 3, 0.5, 0.12, -1);
     else if (m.k === 'bear') { summonSmoke(m.x, m.z, 2.4); f.playAnim('roar', 0.9); }
     else if (m.k === 'titan') { for (let i = 0; i < 3; i++) bolt(m.x + (Math.random() - 0.5) * 3, m.z + (Math.random() - 0.5) * 3, '#ffd23a'); summonSmoke(m.x, m.z, 4); groundRing(m.x, 0, m.z, '#ffd23a', 7, 0.7); f.playAnim('roar', 1.0); if (Math.hypot(m.x - game.L.x, m.z - game.L.z) < 60) { game.shake = Math.max(game.shake, 0.5); sfx.roar(); } }
     else if (dancer) { burst(m.x, 1, m.z, '#ff3ac8', 18, 4, 0.8, 0.16, -1); burst(m.x, 1.4, m.z, '#ffd23a', 12, 3, 0.7, 0.12, 0); f.playAnim('dance', 1.2); }
@@ -830,6 +836,8 @@ function addMob(m) {
   if (boss && m.km) later(0, () => { const ob = game.mobs.get(m.id); if (ob) ksanteBlades(ob); }); // vào giữa trận: boss đã Khô máu
   const o = { id: m.id, k: m.k, bt, mob: true, owner: m.o, name: boss ? BS[bt].name : m.k === 'titan' ? 'Titan' : m.k === 'bear' ? 'Gấu xám' : clone ? 'Phân thân' : sec ? 'Thư ký' : dancer ? 'Vũ công' : m.k === 'mixi' ? m.sw : 'Xác sống', fighter: f, x: m.x, y: 0, z: m.z, yaw: 0, tx: m.x, ty: 0, tz: m.z, tyaw: 0, sp: 0, flags: 2, hp: m.hp, max: m.max, alive: true, tag, removeAt: 0 };
   if (m.k === 'titan') o.tagH = f.group.scale.y * 1.9;
+  if (m.k === 'tower') { o.tagH = m.sw === 'main' ? 9.4 : 7.6; o.team = m.tm; o.name = m.sw === 'main' ? 'Trụ chính' : 'Trụ phụ'; }
+  if (m.k === 'aminion') { o.tagH = 1.9; o.team = m.tm; o.name = 'Lính'; }
   if (boss) Object.assign(o, { atk: m.atk || 0, def: m.def || 0 });
   game.mobs.set(m.id, o);
   if (boss) game.boss = o;
@@ -844,6 +852,7 @@ function onMobDead(m) {
   if (o.k === 'decoy') { crowFx(o.x, 0, o.z, 10); removeMob(o); return; }
   if (m.exp && (o.k === 'bear' || o.k === 'titan')) { summonSmoke(o.x, o.z, 1.8); removeMob(o); return; } // hết giờ: biến mất trong làn khói
   if (m.exp) { burst(o.x, 0.8, o.z, '#6a8a5a', 16, 4, 0.6, 0.14, 2); burst(o.x, 0.8, o.z, '#2a2a2a', 10, 3, 0.6, 0.12, 2); removeMob(o); return; }
+  if (o.k === 'tower') { o.fighter.die(); o.removeAt = Infinity; for (let i = 0; i < 4; i++) later(i * 0.15, () => { if (game) { boom(o.x, 1 + i * 1.5, o.z, 2.5, teamColor(o.team) || '#fff', 0); burst(o.x, 2 + i * 1.5, o.z, '#d8e4f0', 30, 8, 1, 0.25, 6); } }); if (Math.hypot(o.x - g.L.x, o.z - g.L.z) < 60) { sfx.smash(); g.shake = Math.max(g.shake, 0.7); } return; }
   o.fighter.die(); burst(o.x, o.y + 1, o.z, o.k === 'boss' ? (BS[o.bt] || BS.demon).color : o.k === 'clone' ? '#ffcc33' : o.k === 'sec' || o.k === 'dancer' ? '#ff8ac0' : '#7fdc6a', o.k === 'boss' ? 60 : 16, o.k === 'boss' ? 10 : 6, 1.0, 0.16, 4);
   o.removeAt = o.k === 'boss' ? 0 : g.t + 2.5;
   const by = ent(m.by);
@@ -946,6 +955,7 @@ function kameBeam(m) {
 
 function exitGame() {
   if (!game) return;
+  if ($('corepanel')) $('corepanel').style.display = 'none';
   game.scene.traverse((o) => { if (o.geometry && o.userData.own) o.geometry.dispose(); });
   $('tags').innerHTML = ''; $('hint').style.display = 'none'; $('bossbar').style.display = 'none'; $('bossst').style.display = 'none'; $('invisfx').style.opacity = 0;
   document.querySelectorAll('.dmg').forEach((e) => e.remove());
@@ -2098,6 +2108,7 @@ function gameMsg(m) {
         const v = g.veh.get(e[0]); if (!v) continue;
         if (!e[4]) { v.tx = e[1]; v.tz = e[2]; v.tyaw = e[3]; }
       }
+      if (g.map.aram) { const tw = (t) => [...g.mobs.values()].filter((o) => o.k === 'tower' && o.team === t && o.alive).length; $('alive').textContent = TEAMS.slice(0, 2).map((T, t) => (t === (g.me && g.me.team) ? '▶ ' : '') + T.name + ': 🗼 ' + tw(t) + '/3').join('   ·   '); updateHud(); break; }
       $('alive').textContent = '🧍 Còn sống: ' + alive + (g.boss && g.boss.alive ? ' · 👹 Boss còn sống' : S.BOSS_BY_MAP[g.mapId] ? ' · 👹 Boss đã bị hạ' : '');
       updateHud(); break;
     }
@@ -2125,6 +2136,12 @@ function gameMsg(m) {
     case 'yank': { const L = g.L; L.yank = { sx: L.x, sz: L.z, tx: m.x, tz: m.z, t: 0, dur: Math.max(0.05, m.d || 0.3) }; L.rush = null; L.dashT = 0; L.spinT = 0; break; } // bị kéo / cuốn đi (Tú Sena)
     case 'zsk': onZ(m); break;
     case 'zsh': zedShadowMsg(m); break;
+    case 'twr': towerShotFx(m); break;
+    case 'twdown': { const t = TEAMS[m.team]; aramNote((m.tk === 'main' ? '🏰 TRỤ CHÍNH' : '🗼 Trụ phụ') + ' đội ' + (t ? t.name : '') + ' đã bị phá!', t ? t.color : '#fff'); break; }
+    case 'mrg': { const o = g.mobs.get(m.id); if (o) { o.hp = m.hp; if (Math.random() < 0.5) burst(o.x, 3 + Math.random() * 4, o.z, '#6aff9a', 4, 2, 0.7, 0.14, -3); } break; }
+    case 'respawn': onRespawn(m); break;
+    case 'coreopt': showCores(m.opts); break;
+    case 'core': { const p = g.players.get(m.id); if (!p) break; burst(p.x, p.y + 1.2, p.z, '#c8a0ff', 30, 6, 0.8, 0.14, -2); groundRing(p.x, p.y, p.z, '#c8a0ff', 2.6, 0.6); if (m.k === 'god') { p.godT = 10; if (p === g.me) g.L.godT = 10; } if (p === g.me) { const C2 = coreInfo(m.k); dmgText(p.x, p.y + 2.8, p.z, C2.icon + ' ' + C2.name, 'ammo'); sfx.mythic(); } break; }
     case 'zcdr': g.L.rCd = Math.max(0, (g.L.rCd || 0) - 1); updateHud(); break; // Zed: chiêu trúng tướng → E hồi nhanh 1 giây
     case 'titanexit': titanExitFx(m); break;
     case 'syw': onSylasKing(m); break;
@@ -2220,6 +2237,9 @@ function onPickup(m) {
     if (pk.k === 'ammo') {
       burst(pk.x, 0.9, pk.z, '#ffb020', 20, 5, 0.6, 0.12, 4); groundRing(pk.x, 0, pk.z, '#ffa020', 1.8, 0.5);
       if (mine) { sfx.pick(); dmgText(pk.x, 1.7, pk.z, '+' + m.n + ' đạn', 'ammo'); }
+    } else if (pk.k === 'core') {
+      burst(pk.x, 1.0, pk.z, '#c8a0ff', 30, 7, 0.9, 0.14, 3); groundRing(pk.x, 0, pk.z, '#c8a0ff', 2.6, 0.6);
+      if (mine) { sfx.chest(); dmgText(pk.x, 1.9, pk.z, '💠 Rương lõi ' + m.n + '/' + S.ARAM.coreNeed, 'ammo'); }
     } else if (pk.k === 'hp') {
       burst(pk.x, 1.2, pk.z, '#ff3355', 24, 6, 0.7, 0.14, 3); burst(pk.x, 1.2, pk.z, '#ffffff', 8, 4, 0.6, 0.1, 3); groundRing(pk.x, 0, pk.z, '#ff5a7a', 2.2, 0.6);
       if (mine) { sfx.heal(); dmgText(pk.x, 1.8, pk.z, '+' + (m.h || 35) + ' ❤', 'heal'); g.flash = 0; }
@@ -2318,7 +2338,8 @@ function onDead(m) {
   v.alive = false; v.fighter.die(); sfx.die(); v.fighter.group.visible = true;
   if (v.form) { v.form = 0; v.fighter.setForm(0); }
   v.freezeT = v.bleedT = v.weakT = v.buffT = v.powT = v.rageT = 0; v.hover = false; if (v === g.me) g.L.hover = false; if (v === g.me) g.L.buffT = g.L.powT = 0; if (v === g.me) g.L.freezeT = g.L.bleedT = g.L.weakT = g.L.slowT = 0;
-  if (v === g.me) { g.skills = [null, null]; g.L.godT = 0; g.L.invisT = 0; g.L.speedT = 0; g.L.veh = 0; g.L.aiming = false; }
+  if (v === g.me && m.rs) g.respawnAt = performance.now() + m.rs * 1000;
+  if (v === g.me) { if (!m.rs) g.skills = [null, null]; g.L.godT = 0; g.L.invisT = 0; g.L.speedT = 0; g.L.veh = 0; g.L.aiming = false; }
   if (v.veh) { const vv = g.veh.get(v.veh); if (vv) vv.rider = 0; v.veh = 0; }
   burst(v.x, v.y + 1, v.z, '#ffffff', 22, 7, 0.9, 0.14, 4); burst(v.x, v.y + 1, v.z, v.profile.accent, 14, 6, 0.9, 0.12, 4);
   v.tag.style.display = 'none';
@@ -3176,6 +3197,65 @@ function onZ(m) {
     addFx(grp, K.dur, (u) => { grp.visible = p.alive; grp.position.set(p.x, p.y + 0.07, p.z); grp.rotation.y = u * 14; const s = Math.min(1, u * 25); grp.scale.setScalar(s); mat.opacity = 0.85 * (u > 0.9 ? (1 - u) * 10 : 1); });
   }
 }
+// ---- ARAM: trụ, lính, hồi sinh, lõi
+const MINION_PROFILE = (t) => ({ name: 'Lính', gender: 'm', outfit: 'street', hair: 'short', hairColor: '#2a2a30', skin: '#e8c4a8', eye: '#222', accent: t === 0 ? '#d83a4a' : '#3a7ad8', acc: 'none', weapons: ['sword', 'fist'] });
+function makeTower(team, tk) {
+  const g = new THREE.Group(), main = tk === 'main', c = teamColor(team) || '#ffffff', H = main ? 7.6 : 6;
+  const stone = '#b8c4d4', dark = '#6a7688';
+  const add = (geo, col, x, y, z, o = {}) => { const mm = M(geo, col, { outline: true, ...o }); mm.position.set(x, y, z); g.add(mm); return mm; };
+  add(G.cyl(main ? 2.0 : 1.6, main ? 2.3 : 1.9, 0.6, 8), dark, 0, 0.3, 0);
+  const body = new THREE.Group(); g.add(body);
+  const pb = (geo, col, y, o) => { const mm = M(geo, col, { outline: true, ...o }); mm.position.y = y; body.add(mm); return mm; };
+  pb(G.cyl(main ? 1.15 : 0.9, main ? 1.45 : 1.15, H - 1.6, 8), stone, 0.6 + (H - 1.6) / 2);
+  for (const y of [1.4, H * 0.55]) pb(G.cyl(main ? 1.3 : 1.05, main ? 1.3 : 1.05, 0.28, 8), c, y, { emissive: c });
+  pb(G.cyl(main ? 1.6 : 1.3, main ? 1.2 : 0.95, 0.5, 8), dark, H - 0.8);
+  for (let i = 0; i < 4; i++) { const sp = M(G.cone(0.22, 1.1, 4), stone, { outline: true }); const a = i * Math.PI / 2 + Math.PI / 4, r = main ? 1.3 : 1.05; sp.position.set(Math.sin(a) * r, H - 0.2, Math.cos(a) * r); sp.rotation.set(Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35); body.add(sp); }
+  const gem = M(new THREE.OctahedronGeometry(main ? 0.9 : 0.65), c, { emissive: c, outline: true }); gem.position.y = H + 0.9; body.add(gem);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(main ? 1.3 : 1, 0.06, 6, 32), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.7 })); halo.rotation.x = Math.PI / 2; halo.position.y = H + 0.9; body.add(halo);
+  const T = { group: g, gem, body, dead: false, t: Math.random() * 6, hurtT: 0, H,
+    update(dt) { this.t += dt; if (!this.dead) { gem.rotation.y += dt * 1.5; gem.position.y = H + 0.9 + Math.sin(this.t * 2) * 0.15; halo.rotation.z += dt; halo.scale.setScalar(1 + Math.sin(this.t * 3) * 0.06); }
+      else { this.deadT = Math.min(1, (this.deadT || 0) + dt * 1.5); body.scale.y = 1 - this.deadT * 0.82; body.rotation.z = this.deadT * 0.18; gem.visible = halo.visible = false; }
+      if (this.hurtT > 0) { this.hurtT -= dt; body.position.x = (Math.random() - 0.5) * 0.08; } else body.position.x = 0; },
+    playAnim() {}, playAttack() { return 0.3; }, hurt() { this.hurtT = 0.15; }, stun() {}, die() { this.dead = true; }, revive() { this.dead = false; }, equip() {}, setSlot() {} };
+  return T;
+}
+function towerShotFx(m) {
+  const g = game, tw = g.mobs.get(m.id), tg = ent(m.tg); if (!tw || !tg) return;
+  const c = teamColor(tw.team) || '#ffffff', H = tw.fighter.H || 6;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 9), new THREE.MeshBasicMaterial({ color: '#ffffff' })), glow = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 9), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, depthWrite: false })); ball.add(glow);
+  const s = new THREE.Vector3(tw.x, H + 0.9, tw.z);
+  addFx(ball, 0.38, (u) => { const e = new THREE.Vector3(tg.x, tg.y + 1.1, tg.z); ball.position.copy(s).lerp(e, u); ball.position.y += Math.sin(u * Math.PI) * 1.2; if (Math.random() < 0.7) burst(ball.position.x, ball.position.y, ball.position.z, c, 1, 1, 0.3, 0.12, 0);
+    if (u > 0.97 && !ball.userData.hit) { ball.userData.hit = 1; burst(tg.x, tg.y + 1.1, tg.z, c, 18, 6, 0.4, 0.14, 0); burst(tg.x, tg.y + 1.1, tg.z, '#ffffff', 8, 4, 0.3, 0.1, 0); } });
+  if (tg === g.me) { tone(220, 0.25, 'square', 0.06, -80); g.shake = Math.max(g.shake, 0.25); }
+}
+function aramNote(text, color) { const el = document.createElement('div'); el.className = 'kf boss'; el.style.color = color; el.textContent = text; $('killfeed').appendChild(el); setTimeout(() => el.remove(), 6000); }
+function onRespawn(m) {
+  const g = game, p = g.players.get(m.id); if (!p) return;
+  p.alive = true; p.hp = m.hp; p.mh = m.mh; p.x = p.tx = m.x; p.z = p.tz = m.z; p.y = p.ty = 0; p.yaw = p.tyaw = m.yaw;
+  p.fighter.revive(); p.fighter.group.visible = true; if (p.tag) p.tag.style.display = '';
+  burst(m.x, 1, m.z, '#ffffff', 30, 6, 0.8, 0.14, -2); groundRing(m.x, 0, m.z, teamColor(p.team) || '#ffffff', 2.4, 0.8);
+  if (p === g.me) {
+    const L = g.L; Object.assign(L, { x: m.x, z: m.z, y: 0, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, yaw: m.yaw, stunT: 0, freezeT: 0, slowT: 0, rootT: 0, bleedT: 0, weakT: 0, hangT: 0, dashT: 0, rush: null, chargeT: 0, grounded: true, hover: false });
+    camYaw = m.yaw; g.respawnAt = 0; $('spect').style.display = 'none'; g.specId = 0; sendState(true); updateHud();
+  }
+}
+const CORE_TXT = { atk: ['⚔️', 'Lõi Sức mạnh', '+10% tấn công'], hp: ['❤️', 'Lõi Sinh lực', '+10% máu tối đa'], spd: ['👟', 'Lõi Tốc độ', '+10% tốc chạy'], def: ['🛡️', 'Lõi Kiên cố', '+10% phòng thủ'], god: ['🔰', 'Lõi Bất tử', 'Khiên bất tử 10 giây (có hiệu lực ngay)'] };
+function coreInfo(k) {
+  if (k.startsWith('sk:')) { const K = SK[k.slice(3)] || { icon: '✨', name: k.slice(3), desc: '' }; return { icon: K.icon, name: 'Lõi ' + K.name, desc: 'Kỹ năng thần thoại vào ô R/T: ' + (K.desc || '') }; }
+  const [icon, name, desc] = CORE_TXT[k] || ['💠', k, '']; return { icon, name, desc };
+}
+function showCores(opts) {
+  const g = game; if (!g) return; g.coreOpts = opts;
+  let el = $('corepanel'); if (!el) { el = document.createElement('div'); el.id = 'corepanel'; el.style.cssText = 'position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;gap:12px;z-index:30;pointer-events:auto'; document.body.appendChild(el); }
+  el.innerHTML = '';
+  const head = document.createElement('div'); head.textContent = '💠 Chọn 1 lõi (phím 1 / 2 / 3)'; head.style.cssText = 'position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;font-weight:800;color:#e8d8ff;text-shadow:0 2px 4px #000'; el.appendChild(head);
+  opts.forEach((k, i) => { const C2 = coreInfo(k), b = document.createElement('button');
+    b.style.cssText = 'width:190px;padding:12px 10px;border-radius:14px;border:2px solid #b890ff;background:rgba(30,16,60,.88);color:#fff;cursor:pointer;text-align:center;font:inherit';
+    b.innerHTML = '<div style="font-size:30px">' + C2.icon + '</div><div style="font-weight:800;margin:4px 0">' + (i + 1) + '. ' + esc(C2.name) + '</div><div style="font-size:12px;opacity:.85">' + esc(C2.desc) + '</div>';
+    b.onclick = (e) => { e.stopPropagation(); chooseCore(i); }; el.appendChild(b); });
+  el.style.display = 'flex'; sfx.mythic();
+}
+function chooseCore(i) { const g = game; if (!g || !g.coreOpts) return; g.coreOpts = null; send({ t: 'core', i }); const el = $('corepanel'); if (el) el.style.display = 'none'; }
 // ---- Zed: dư ảnh bóng tối
 const zedShadowOf = (p) => (p && p.zsh && p.zsh.end > performance.now() / 1000 ? p.zsh : null);
 function zedShadowMsg(m) {
@@ -4412,7 +4492,7 @@ function updateCamera(dt) {
     let s = g.players.get(g.specId);
     if (!s || !s.alive) { s = [...g.players.values()].find((p) => p.alive) || g.me; g.specId = s ? s.id : 0; }
     target = s;
-    if (s) $('spect').textContent = '👁 Đang xem: ' + s.name + '  (nhấp chuột để đổi người)';
+    if (s) $('spect').textContent = (g.respawnAt ? '⏳ Hồi sinh ở tế đàn sau ' + Math.max(0, Math.ceil((g.respawnAt - performance.now()) / 1000)) + ' giây · ' : '') + '👁 Đang xem: ' + s.name + '  (nhấp chuột để đổi người)';
   }
   if (!target) return;
   g.focus = { x: target.x, z: target.z };
@@ -4540,7 +4620,7 @@ function updateHud() {
     const sk = $(id), k = g.skills[sl] || '', cd = L.skCd[sl];
     if (sk.dataset.k !== k) {
       sk.dataset.k = k;
-      sk.innerHTML = k ? `<kbd>${key}</kbd><span>${SK[k].icon}</span><small>${esc(SK[k].name)}</small><em></em><i></i>` : `<kbd>${key}</kbd><span style="opacity:.35">🔒</span><small>Rương đỏ</small><em></em><i></i>`;
+      sk.innerHTML = k ? `<kbd>${key}</kbd><span>${SK[k].icon}</span><small>${esc(SK[k].name)}</small><em></em><i></i>` : `<kbd>${key}</kbd><span style="opacity:.35">🔒</span><small>${g.map && g.map.aram ? 'Lõi' : 'Rương đỏ'}</small><em></em><i></i>`;
     }
     sk.classList.toggle('has', !!k); sk.classList.toggle('ready', !!k && cd <= 0);
     sk.lastChild.style.height = (k ? Math.min(100, (cd / C.SKILL_CD) * 100) : 0) + '%';
@@ -4688,6 +4768,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyO') { view.fp = !view.fp; if (!view.fp) camElev = Math.max(-0.3, camElev); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   // 1/2 vũ khí · Q/E 2 chiêu nhân vật · F nhặt / mở rương / lên-xuống xe · R/T kỹ năng nhặt được · C kỹ năng đặc biệt (biến hình) · X uống bia · chuột phải khiên
+  if (game.coreOpts && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) { chooseCore(+e.code.slice(5) - 1); return; }
   if (e.code === 'Digit1') swapWeapon(0); if (e.code === 'Digit2') swapWeapon(1);
   if (e.code === 'Tab') swapWeapon(1 - L.slot);
   if (e.code === 'KeyF') tryPickup();

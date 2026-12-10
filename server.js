@@ -399,6 +399,7 @@ function pushRoom(r) {
   bcast(r, roomInfo(r)); pushRoomList();
 }
 /* ------------------------------------------------------------ Random anime */
+const isAramMap = (id) => !!(S.MAPS[id] || {}).aram;
 const isRandom = (r) => !!(S.MAPS[r.map] || {}).randomAnime && !r.demo;
 function rollChar(room, p) {
   const used = new Set([...room.players.values()].map((x) => x.roll));
@@ -433,6 +434,7 @@ function handle(p, m) {
         host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
         mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000,
       };
+      if (isAramMap(room.map)) { room.mode = 'team2'; room.max = 10; }
       rooms.set(id, room);
       p.profile = S.cleanProfile(m.profile);
       joinRoom(p, room);
@@ -490,6 +492,7 @@ function handle(p, m) {
         if (S.MAPS[m.map] && m.map !== r.map) { r.map = m.map; for (const q of r.players.values()) { q.roll = ''; q.ready = false; } }
         if (MODES[m.mode] && m.mode !== r.mode) { r.mode = m.mode; reassignTeams(r); }
         if (m.max) r.max = clamp(parseInt(m.max, 10) || r.max, Math.max(2, r.players.size), 12);
+        if (isAramMap(r.map)) { if (r.mode !== 'team2') { r.mode = 'team2'; reassignTeams(r); } r.max = 10; } // ARAM: luôn 5 đấu 5
         pushRoom(r);
       }
       break;
@@ -501,6 +504,9 @@ function handle(p, m) {
       break;
     case 'roll': // random anime: bốc nhân vật (đã sẵn sàng thì khoá)
       if (r && r.state === 'lobby' && isRandom(r) && !p.ready) { rollChar(r, p); pushRoom(r); }
+      break;
+    case 'core': // ARAM: chọn 1 trong 3 lõi
+      if (r && r.aram && r.state === 'playing') pickCore(r, p, m.i | 0);
       break;
     case 'ready':
       if (r && r.state === 'lobby' && isRandom(r) && p.roll) { p.ready = !p.ready; pushRoom(r); tryAutoStart(r); }
@@ -639,10 +645,12 @@ function addBot(room) {
   balanceTeam(room, b);
 }
 
-function mobInfo(m) { return { id: m.id, k: m.kind, bt: m.bt || '', sw: m.sw || '', o: m.owner || 0, x: r2(m.x), z: r2(m.z), hp: Math.ceil(m.hp), max: m.maxHp, km: m.khomau ? 1 : 0, atk: m.kind === 'boss' ? Math.round(m.atk) : undefined, def: m.kind === 'boss' ? Math.round(m.def || 0) : undefined }; }
+function mobInfo(m) { return { id: m.id, tm: m.team, k: m.kind, bt: m.bt || '', sw: m.sw || '', o: m.owner || 0, x: r2(m.x), z: r2(m.z), hp: Math.ceil(m.hp), max: m.maxHp, km: m.khomau ? 1 : 0, atk: m.kind === 'boss' ? Math.round(m.atk) : undefined, def: m.kind === 'boss' ? Math.round(m.def || 0) : undefined }; }
 const vehInfo = (v) => ({ id: v.id, k: v.k, x: r2(v.x), z: r2(v.z), yaw: r2(v.yaw), rider: v.rider });
 
 function startGame(room) {
+  room.aram = isAramMap(room.map);
+  if (room.aram) aramTeams(room);
   room.state = 'playing'; room.projs = []; room.actions = []; room.seq = 0; room.goAt = now() + 3600;
   room.mobs = new Map(); room.drops = new Map(); room.veh = new Map(); room.dseq = 0; room.pkseq = 10000; room.bossKiller = 0; room.lastSideMsg = 0;
   const map = S.genMap(room.map);
@@ -655,7 +663,7 @@ function startGame(room) {
   let i = 0;
   const list = [];
   room.pk = map.pickups.filter((p) => p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
-  room.hpGoal = room.players.size * HPK.per; room.hpAt = room.goAt + HPK.every; refillHp(room, false);
+  room.hpGoal = room.aram ? 0 : room.players.size * HPK.per; // ARAM: không có cục máu room.hpAt = room.goAt + HPK.every; refillHp(room, false);
   for (const p of room.players.values()) {
     if (isRandom(room)) { if (!p.roll) rollChar(room, p); p.baseProfile = p.profile; p.profile = animeProfile(p.profile, p.roll); }
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
@@ -663,7 +671,8 @@ function startGame(room) {
     if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
     p.dmgMul = 1; p.maxHp = maxHpOf(p); // nhân vật nguyên tác: máu 2000, tấn công 100 (SIG_STATS)
     let sx, sz, sy;
-    if (n) { // cả đội xuất phát cạnh nhau
+    if (room.aram) { const sp = map.spawns[p.team * S.ARAM.size + ((teamIdx[p.team] = (teamIdx[p.team] || 0) + 1) - 1) % S.ARAM.size]; sx = sp[0]; sz = sp[1]; sy = sp[2]; p.coreN = 0; p.coreOpts = null; }
+    else if (n) { // cả đội xuất phát cạnh nhau
       const sp = map.spawns[(base + Math.round(p.team * map.spawns.length / n)) % map.spawns.length];
       const j = teamIdx[p.team] = (teamIdx[p.team] || 0) + 1;
       const off = (j % 2 ? 1 : -1) * Math.ceil((j - 1) / 2) * 2.4;
@@ -674,6 +683,7 @@ function startGame(room) {
     list.push({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), mh: p.maxHp });
   }
   if (map.boss) spawnBoss(room, map.boss[0], map.boss[1], room.players.size);
+  if (room.aram) aramStart(room);
   let vid = 0;
   for (const [x, z, yaw] of map.vspots) { vid++; room.veh.set(vid, { id: vid, k: rand(VEH_KEYS), x, z, yaw, rider: 0, ramAt: {} }); }
   bcast(room, { t: 'start', map: room.map, mode: room.mode, players: list, countdown: 3,
@@ -756,7 +766,7 @@ function endGame(room, msg) {
 // Có boss: trận chỉ kết thúc khi boss bị hạ (người kết liễu / đội của họ thắng),
 // hoặc khi mọi người chơi đều đã chết (boss thắng). Không có boss: người/đội sống sót cuối cùng thắng.
 function checkEnd(room) {
-  if (room.state !== 'playing' || room.demo) return;
+  if (room.state !== 'playing' || room.demo || room.aram) return; // ARAM: chỉ kết thúc khi trụ chính bị phá
   const alive = [...room.players.values()].filter((p) => p.alive);
   const boss = [...room.mobs.values()].find((m) => m.kind === 'boss');
   const sides = new Set(alive.map((p) => (p.team >= 0 ? 't' + p.team : 'p' + p.id)));
@@ -780,7 +790,155 @@ function checkEnd(room) {
   }
 }
 
+/* ------------------------------------------------------------ ARAM */
+const AR = S.ARAM;
+// mỗi đội đúng 5 người: thiếu thì thêm bot, người thật giữ đội đã chọn nếu còn chỗ
+function aramTeams(room) {
+  while (room.players.size < AR.size * 2) addBot(room);
+  const cnt = [0, 0], list = [...room.players.values()].sort((a, b) => (a.bot ? 1 : 0) - (b.bot ? 1 : 0));
+  for (const p of list) { if (!(p.team === 0 || p.team === 1) || cnt[p.team] >= AR.size) p.team = cnt[0] <= cnt[1] ? 0 : 1; cnt[p.team]++; }
+}
+function aramStart(room) {
+  room.towers = [];
+  for (const team of [0, 1]) for (const T of AR.towers) {
+    const z = AR.sideZ(team, T.z);
+    const m = { id: nextPid++, mob: true, kind: 'tower', sw: T.tk, tk: T.tk, team, x: 0, y: 0, z, yaw: team ? Math.PI : 0, sp: 0, flags: 0, hp: T.hp, maxHp: T.hp,
+      rad: 1.6, h: 7, alive: true, home: { x: 0, z }, nextAtk: room.goAt, kx: 0, kz: 0, lastHitAt: 0, lastAtkAt: 0, dmgMul: 1, tg: 0, force: 0, forceUntil: 0, rgAt: 0 };
+    room.mobs.set(m.id, m); room.towers.push(m);
+  }
+  room.waveAt = room.goAt + 4000; room.altarAt = 0;
+}
+// trụ phía sau chỉ bị đánh khi trụ phía trước (cùng đội) đã đổ: phụ ngoài → phụ trong → chính
+function towerGuarded(room, tw) {
+  const i = AR.towers.findIndex((T) => T.tk === tw.tk);
+  return i > 0 && room.towers.some((o) => o.team === tw.team && o.alive && o.tk === AR.towers[i - 1].tk);
+}
+const enemyOf = (tw, o) => o && o.alive && o.team !== tw.team && (o.team === 0 || o.team === 1);
+const inTower = (tw, o) => Math.hypot(o.x - tw.x, o.z - tw.z) < AR.range + (o.rad || C.PLAYER_R);
+function towerAggro(room, att, vic, t) {
+  for (const tw of room.towers || []) if (tw.alive && tw.team === vic.team && inTower(tw, vic) && inTower(tw, att)) { tw.force = att.id; tw.forceUntil = t + 3000; }
+}
+function towerThink(room, tw, t) {
+  tw.x = tw.home.x; tw.z = tw.home.z; tw.kx = tw.kz = 0; tw.y = 0; tw.stunUntil = 0;
+  if (tw.tk === 'main' && tw.hp < tw.maxHp && t >= tw.rgAt) { // trụ chính: không bị đánh trong 1 giây vừa qua thì hồi 5% máu
+    tw.rgAt = t + 1000;
+    if (t - (tw.lastHitAt || 0) >= 1000) { tw.hp = Math.min(tw.maxHp, tw.hp + tw.maxHp * AR.mainRegen); bcast(room, { t: 'mrg', id: tw.id, hp: Math.ceil(tw.hp) }); }
+  }
+  if (t < tw.nextAtk) return;
+  const ok = (o) => enemyOf(tw, o) && inTower(tw, o) && !invis(o, t) && o.kind !== 'tower';
+  let tg = null;
+  if (tw.forceUntil > t) { const f = room.players.get(tw.force); if (ok(f)) tg = f; }
+  if (!tg) { const cur = room.players.get(tw.tg) || room.mobs.get(tw.tg); if (ok(cur)) tg = cur; }
+  if (!tg) { // ưu tiên lính địch trong tầm; không có lính mới bắn tướng
+    let bd = Infinity;
+    for (const o of room.mobs.values()) if (o.kind === 'aminion' && ok(o)) { const d = Math.hypot(o.x - tw.x, o.z - tw.z); if (d < bd) { bd = d; tg = o; } }
+    if (!tg) for (const o of room.players.values()) if (ok(o)) { const d = Math.hypot(o.x - tw.x, o.z - tw.z); if (d < bd) { bd = d; tg = o; } }
+  }
+  if (!tg) { tw.tg = 0; return; }
+  tw.tg = tg.id; tw.nextAtk = t + AR.shotEvery; tw.yaw = Math.atan2(tg.x - tw.x, tg.z - tw.z);
+  bcast(room, { t: 'twr', id: tw.id, tg: tg.id });
+  room.actions.push({ at: t + 380, fn: () => {
+    if (!tw.alive || !tg.alive) return;
+    const dx = tg.x - tw.x, dz = tg.z - tw.z, d = Math.hypot(dx, dz) || 1;
+    if (tg.mob) damage(room, tw, tg, tg.maxHp * 0.4, dx / d, dz / d, 2, 'tower', { tr: 1, noEff: 1 });
+    else damage(room, tw, tg, 1, dx / d, dz / d, 2, 'tower', { pct: AR.shotPct, noEff: 1 }); // 20% máu tối đa của mục tiêu
+  } });
+}
+function towerDown(room, tw, by) {
+  bcast(room, { t: 'twdown', id: tw.id, team: tw.team, tk: tw.tk, by });
+  if (tw.tk !== 'main' || room.state !== 'playing') return;
+  const win = 1 - tw.team, w = room.players.get(by) && room.players.get(by).team === win ? room.players.get(by) : [...room.players.values()].find((p) => p.team === win);
+  endGame(room, { w: w ? { id: w.id, name: w.profile.name } : null, team: win, aram: 1 });
+}
+// lính: đi dọc cầu về phía nhà đối phương, gặp địch (lính, tướng, trụ) trong 7 m thì đánh
+const AMIN = { hp: 2400, dmg: 25, towerDmg: 60, speed: 3.4, range: 1.6, aggro: 7, cd: 1100 };
+function spawnWave(room, t) {
+  for (const team of [0, 1]) for (let i = 0; i < AR.waveN; i++) {
+    const m = { id: nextPid++, mob: true, kind: 'aminion', team, x: (i - (AR.waveN - 1) / 2) * 2, y: 0, z: AR.sideZ(team, 41), yaw: team ? Math.PI : 0, sp: 0, flags: 0,
+      hp: AMIN.hp, maxHp: AMIN.hp, rad: 0.45, h: 1.6, alive: true, nextAtk: t + 500, kx: 0, kz: 0, lastAtkAt: 0, dmgMul: 1 };
+    room.mobs.set(m.id, m); bcast(room, { t: 'mob', ...mobInfo(m) });
+  }
+}
+function minionThink(room, m, dt, t, map) {
+  m.x += m.kx * dt; m.z += m.kz * dt; const e = Math.exp(-dt * 6); m.kx *= e; m.kz *= e;
+  if (t < (m.stunUntil || 0)) { m.sp = 0; return; }
+  let tg = null, bd = AMIN.aggro;
+  for (const o of targets(room)) {
+    if (!enemyOf(m, o) || invis(o, t) || (o.kind === 'tower' && towerGuarded(room, o))) continue;
+    const d = Math.hypot(o.x - m.x, o.z - m.z) - (o.rad || 0); if (d < bd) { bd = d; tg = o; }
+  }
+  const dir = m.team === 0 ? 1 : -1;
+  if (!tg) { m.yaw = dir > 0 ? 0 : Math.PI; m.x += -m.x * Math.min(1, dt * 0.3); m.z += dir * AMIN.speed * dt; m.sp = 1; return; }
+  m.yaw = Math.atan2(tg.x - m.x, tg.z - m.z);
+  if (bd > AMIN.range) { m.x += Math.sin(m.yaw) * AMIN.speed * dt; m.z += Math.cos(m.yaw) * AMIN.speed * dt; m.sp = 1; return; }
+  m.sp = 0;
+  if (t < m.nextAtk) return;
+  m.nextAtk = t + AMIN.cd; m.lastAtkAt = t;
+  bcast(room, { t: 'matk', id: m.id, w: 'fist' });
+  room.actions.push({ at: t + 250, fn: () => { if (!m.alive || !tg.alive) return; const dx = tg.x - m.x, dz = tg.z - m.z, d = Math.hypot(dx, dz) || 1;
+    if (d - (tg.rad || C.PLAYER_R) < AMIN.range + 0.8) damage(room, m, tg, tg.kind === 'tower' ? AMIN.towerDmg : AMIN.dmg, dx / d, dz / d, 1, 'aminion'); } });
+}
+function aramTick(room, t) {
+  if (t >= room.waveAt) { room.waveAt = t + AR.wave; spawnWave(room, t); }
+  if (t < room.altarAt) return;
+  room.altarAt = t + 500;
+  for (const p of room.players.values()) { // tế đàn: hồi máu đội nhà, thiêu đốt kẻ địch xông vào
+    if (!p.alive || !(p.team === 0 || p.team === 1)) continue;
+    for (const team of [0, 1]) {
+      if (Math.hypot(p.x, p.z - AR.sideZ(team, AR.altarZ)) > AR.altarR) continue;
+      if (team === p.team) { if (p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * AR.heal / 2); bcast(room, { t: 'rg', id: p.id, hp: Math.ceil(p.hp) }); } }
+      else { const nx = room.towers.find((o) => o.team === team && o.tk === 'main'); if (nx) damage(room, nx, p, 1, 0, 0, 0, 'tower', { pct: AR.burn / 2, noEff: 1 }); }
+    }
+  }
+}
+function aramRespawn(room, p) {
+  if (room.state !== 'playing' || p.room !== room || p.alive) return;
+  const map = S.genMap(room.map), sp = map.spawns[p.team * AR.size + Math.floor(Math.random() * AR.size)];
+  p.form = 0; p.maxHp = maxHpOf(p);
+  Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, godUntil: now() + 1500 });
+  bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
+}
+// lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
+const CORE_STATS = ['atk', 'hp', 'spd', 'def', 'god'];
+function offerCore(room, p) {
+  const pool = CORE_STATS.filter((k) => !(k === 'spd' && p.st.spd >= STATS.spd.max - 1e-6));
+  const sks = SKILL_KEYS.filter((k) => !p.skills.includes(k)).sort(() => Math.random() - 0.5).slice(0, 4).map((k) => 'sk:' + k);
+  const opts = [...pool, ...sks].sort(() => Math.random() - 0.5).slice(0, 3);
+  p.coreOpts = opts;
+  if (p.bot) pickCore(room, p, Math.floor(Math.random() * opts.length));
+  else send(p, { t: 'coreopt', opts });
+}
+function pickCore(room, p, i) {
+  const k = p.coreOpts && p.coreOpts[i]; if (!k) return;
+  p.coreOpts = null;
+  if (k.startsWith('sk:')) { // kỹ năng thần thoại: ô trống trước, đủ 2 ô thì thay lần lượt
+    let sl = p.skills.indexOf(null); if (sl < 0) { sl = p.skNext; p.skNext = 1 - p.skNext; }
+    p.skills[sl] = k.slice(3); p.skillCd[sl] = 0;
+    bcast(room, { t: 'skset', id: p.id, s: sl, k: p.skills[sl] });
+  } else if (k === 'god') p.godUntil = Math.max(p.godUntil || 0, now() + 10000);
+  else if (k === 'spd') p.st.spd = Math.min(STATS.spd.max, Math.round((p.st.spd + 0.1) * 1000) / 1000);
+  else { // máu / tấn công / phòng thủ: +10% chỉ số hiện tại
+    const cur = (k === 'hp' ? S.baseHp(p) : k === 'atk' ? S.baseAtk(p) : C.DEF) + p.st[k], inc = Math.max(1, Math.round(cur * 0.1));
+    p.st[k] += inc; if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + inc); }
+  }
+  if (!k.startsWith('sk:')) bcast(room, { t: 'stat', id: p.id, k: k === 'god' ? 'hp' : k, st: p.st, mh: p.maxHp, hp: p.hp });
+  bcast(room, { t: 'core', id: p.id, k });
+}
+// bot ARAM: máu thấp về tế đàn; không có địch gần thì nhặt rương lõi gần hoặc đi về phía trụ địch còn đứng
+function aramBotGoal(room, b, tg, nearest) {
+  const home = { x: 0, z: AR.sideZ(b.team, AR.altarZ) };
+  if (b.hp < b.maxHp * 0.3 || (b.ai.home && b.hp < b.maxHp * 0.9)) { b.ai.home = 1; return home; }
+  b.ai.home = 0;
+  if (tg && Math.hypot(tg.x - b.x, tg.z - b.z) < 10) return null;
+  const core = nearest(room.pk.filter((pk) => pk.k === 'core' && pk.on), 12); if (core) return core;
+  if (tg) return null;
+  const tw = (room.towers || []).filter((o) => o.alive && o.team !== b.team).sort((a, c) => Math.abs(a.z - b.z) - Math.abs(c.z - b.z))[0];
+  return tw ? { x: tw.x + (b.id % 3 - 1) * 3, z: tw.z - (b.team === 0 ? 1 : -1) * 6 } : null;
+}
+
 function resetRoom(room) {
+  room.aram = false; room.towers = [];
   room.state = 'lobby'; room.projs = []; room.actions = []; room.mobs = new Map(); room.drops = new Map(); room.veh = new Map();
   for (const p of room.players.values()) { if (p.baseProfile) { p.profile = p.baseProfile; p.baseProfile = null; } p.roll = ''; p.ready = false; // ván sau bốc lại
     p.alive = false; p.hp = C.HP; p.shield = C.SHIELD; p.flags = 0; p.profile.weapons = FISTS(); freshState(p); }
@@ -931,7 +1089,7 @@ function beamHit(room, att, x, y, z, yaw, len, width, dmg, knock, wk, fx) {
 // ---- Yasuo: hất tung, tường gió
 const isAir = (o) => o.y > 1.0 || (o.airUntil || 0) > now();
 function knockUp(room, tg, ms, v) {
-  const t = now(); if (!tg.alive || tg.ccImmUntil > t || tg.godUntil > t) return false;
+  const t = now(); if (tg.kind === 'tower' || !tg.alive || tg.ccImmUntil > t || tg.godUntil > t) return false;
   if (tg.kind === 'boss') ms *= 0.5;
   tg.airUntil = t + ms;
   if (tg.mob) { tg.hop = { start: t, end: t + ms }; tg.stunUntil = Math.max(tg.stunUntil || 0, t + ms); }
@@ -2177,6 +2335,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const pure = !!(fx && (fx.tr || (fx.pct && !tg.mob)));
   if (!(fx && fx.noEff) && wallBlocks(room, att, tg)) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌬️ CHẮN' }); return; }
   const nullify = wk === 'invspear', soul = wk === 'splitsoul';
+  if (tg.kind === 'tower' && towerGuarded(room, tg)) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: 0, kx: 0, kz: 0, st: 0, w: wk, ps: '🛡️ PHÁ TRỤ PHÍA TRƯỚC TRƯỚC' }); return; }
   if (tg.godUntil > now() && !nullify) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk }); return; }
   // sức mạnh nội tại của nhân vật nguyên tác (PA: người đánh, PT: người nhận; wHit: đòn của vũ khí đặc trưng)
   const PA = !att.mob && att.profile ? S.PASSIVE[att.profile.outfit] : null, PT = !tg.mob && tg.profile ? S.PASSIVE[tg.profile.outfit] : null;
@@ -2248,6 +2407,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (room.players.has(src)) { tg.dmgBy = tg.dmgBy || {}; tg.dmgBy[src] = (tg.dmgBy[src] || 0) + Math.min(final, tg.hp); }
   }
   tg.hp = Math.max(0, tg.hp - final);
+  if (tg.kind === 'tower') tg.lastHitAt = t;
+  if (room.aram && !att.mob && !tg.mob && att.team !== tg.team && final > 0) towerAggro(room, att, tg, t); // đánh tướng địch ngay dưới trụ của nó: trụ nhắm vào kẻ đánh
   if (tg.zMark && tg.zMark.by === (att.owner || att.id) && final > 0) tg.zMark.sum += final; // Zed: dấu ấn tử thần ghi lại sát thương
   if (final > 0 && (!tg.mob || tg.kind === 'boss') && att.profile && att.profile.outfit === 'zed' && typeof wk === 'string' && wk.startsWith('sp_zed') && att.rCd > t) { att.rCd -= 1000; send(att, { t: 'zcdr' }); } // mỗi đòn chiêu trúng tướng: E hồi nhanh 1 giây
   if (tg.dummy) { tg.lastHurt = now(); if (tg.hp <= 0) tg.hp = tg.maxHp; } // hình nhân demo: không bao giờ gục, đứng yên 3 giây thì hồi đầy máu
@@ -2304,10 +2465,12 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
       tg.deadAt = t;
       bcast(room, { t: 'mdead', id: tg.id, by, w: wk });
       if (tg.kind === 'boss') { room.bossKiller = by; recordBossKill(room, tg, by); bossDefeated(room, tg); checkEnd(room); }
+      if (tg.kind === 'tower') towerDown(room, tg, by);
     } else {
       if (tg.veh) dismount(room, tg);
       tg.form = 0; // chết thì mất trạng thái biến hình
-      bcast(room, { t: 'dead', id: tg.id, by, w: wk });
+      bcast(room, { t: 'dead', id: tg.id, by, w: wk, rs: room.aram ? S.ARAM.respawn / 1000 : 0 });
+      if (room.aram) room.actions.push({ at: t + S.ARAM.respawn, fn: () => aramRespawn(room, tg) });
       dropAll(room, tg);
       checkEnd(room);
     }
@@ -3134,6 +3297,8 @@ function tickMobs(room, dt, t, map) {
   navBudget = 4; // tối đa 4 lần tìm đường mỗi nhịp, tránh giật server khi nhiều quái bị tường chắn
   for (const [id, m] of room.mobs) {
     if (!m.alive) { if (m.kind !== 'boss' && t - (m.deadAt || t) > 3000) room.mobs.delete(id); continue; }
+    if (m.kind === 'tower') { towerThink(room, m, t); continue; }
+    if (m.kind === 'aminion') { minionThink(room, m, dt, t, map); S.resolveCircles(map, m, m.rad); continue; }
     m.x += m.kx * dt; m.z += m.kz * dt; const e = Math.exp(-dt * 6); m.kx *= e; m.kz *= e;
     if (m.hop && m.airUntil) { const u = (t - m.hop.start) / (m.hop.end - m.hop.start); if (u >= 1) { m.y = 0; m.hop = null; } else m.y = Math.sin(Math.max(0, u) * Math.PI) * 3; }
     if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
@@ -3177,6 +3342,11 @@ function tickRoom(room, dt) {
         } else if (pk.k === 'ammo') {
           if (!giveAmmo(room, p, pk)) continue;
           pk.on = false; pk.at = t + 20000;
+        } else if (pk.k === 'core') {
+          pk.on = false; pk.at = t + S.ARAM.coreBack;
+          p.coreN = (p.coreN || 0) + 1;
+          bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 4, n: Math.min(p.coreN, S.ARAM.coreNeed) });
+          if (p.coreN >= S.ARAM.coreNeed) { p.coreN = 0; offerCore(room, p); }
         } else if (pk.k === 'item') {
           pk.on = false; pk.at = t + 40000;
           bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 3 });
@@ -3198,6 +3368,7 @@ function tickRoom(room, dt) {
     botThink(room, p, dt, map);
   }
   if (room.state === 'playing') tickMobs(room, dt, t, map);
+  if (room.state === 'playing' && room.aram && t >= room.goAt) aramTick(room, t);
 
   for (const p of room.players.values()) {
     if (p.rad && !(p.alive && titanOn(p))) { p.rad = 0; p.h = 0; } // hết dạng Titan: trả hitbox về người thường
@@ -3267,6 +3438,7 @@ function botThink(room, b, dt, map) {
   for (const p of targets(room)) {
     if (friendly(b, p)) continue;
     let d = Math.hypot(p.x - b.x, p.z - b.z);
+    if (room.aram && (d > 16 || (p.kind === 'tower' && towerGuarded(room, p)))) continue; // ARAM: chỉ đánh kẻ ở gần, bỏ qua trụ còn được bảo vệ
     if (invis(p, t) && d > 2.5) continue;
     if (p.kind === 'boss') { if (d > 9 && p.aggro !== b.id) continue; d += 3; }
     if (d < score) { score = d; tg = p; }
@@ -3288,7 +3460,8 @@ function botThink(room, b, dt, map) {
   const ideal = w.type === 'melee' ? Math.max(1.3, w.range * 0.7) + tr : 10;
   let goal = null;
   const nearest = (list, maxD) => { let g = null, bdd = maxD; for (const o of list) { const dd = Math.hypot(o.x - b.x, o.z - b.z); if (dd < bdd) { bdd = dd; g = o; } } return g; };
-  if (b.hp < b.maxHp * 0.7) goal = nearest(room.pk.filter((pk) => pk.k === 'hp' && pk.on), 32);
+  if (room.aram) goal = aramBotGoal(room, b, tg, nearest);
+  else if (b.hp < b.maxHp * 0.7) goal = nearest(room.pk.filter((pk) => pk.k === 'hp' && pk.on), 32);
   if (!goal && needAmmo && bd > 5) goal = nearest(room.pk.filter((pk) => pk.k === 'ammo' && pk.on), 40);
   if (!goal && unarmed && bd > 5) goal = nearest([...room.pk.filter((pk) => pk.k === 'chest' && pk.on), ...room.drops.values()], 60);
   if (!goal && !b.skills[1] && bd > 10) goal = nearest(room.pk.filter((pk) => pk.k === 'mythic' && pk.on), 35);

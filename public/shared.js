@@ -735,6 +735,7 @@
     jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
     italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
     tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Chế độ RANDOM ANIME trên võ đài Dragon Ball: mỗi người bấm random một nhân vật anime rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1 },
+    aram:     { name: 'Cầu Băng (ARAM)', icon: '❄️', desc: 'ARAM 5 đấu 5 trên một cây cầu băng hẹp, RANDOM nhân vật anime (thiếu người thì bot vào thay). Mỗi đội 3 trụ (2 trụ phụ 10.000 máu, 1 trụ chính 50.000 máu), phá trụ chính đối phương là thắng. Gục thì 15 giây sau hồi sinh ở tế đàn. Không có cục máu hay rương vũ khí – chỉ có rương lõi: nhặt đủ 3 rương được chọn 1 trong 3 lõi.', half: 64, halfX: 11, seed: 5, noBoss: 1, randomAnime: 1, aram: 1 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -759,6 +760,7 @@
   function genMap(id) {
     if (mapCache[id]) return mapCache[id];
     const meta = MAPS[id] || MAPS.beach;
+    if (meta.aram) return (mapCache[id] = genAram(id, meta));
     const R = rng(meta.seed);
     const half = meta.half;
     const spawns = [];
@@ -1017,12 +1019,32 @@
     return m;
   }
 
+  // Cầu Băng (ARAM): một đường thẳng dọc trục z, rộng 2×halfX; trụ là quái (máy chủ tạo) – ở đây chỉ có khối va chạm của trụ (tw: không chặn tầm nhìn/đạn)
+  function genAram(id, meta) {
+    const R = rng(meta.seed), half = meta.half, hx = meta.halfX, obs = [], cols = [], spawns = [], pickups = [];
+    for (const team of [0, 1]) {
+      const az = ARAM.sideZ(team, ARAM.altarZ);
+      for (let i = 0; i < ARAM.size; i++) { const a = (i / ARAM.size) * Math.PI * 2; spawns.push([Math.sin(a) * 2.6, az + Math.cos(a) * 2.6, team ? Math.PI : 0]); }
+      obs.push({ k: 'altar', x: 0, z: az, r: 0, h: 0, ry: team ? Math.PI : 0, team });
+      for (const T of ARAM.towers) cols.push({ x: 0, z: ARAM.sideZ(team, T.z), r: 1.1, h: 7, tw: 1 });
+    }
+    // tảng băng, cột đá ven cầu (chỉ sát mép, giữa cầu thoáng)
+    for (let z = -half + 4; z < half - 4; z += 5 + R() * 3) for (const s of [-1, 1]) {
+      if (R() < 0.45) continue;
+      const r = 0.8 + R() * 0.9, x = s * (hx - 0.4 - R() * 1.2), h = R() < 0.5 ? 1.1 : 2.2 + R() * 2.5;
+      const o = { k: h < 1.6 ? 'icerock' : 'icespike', x, z, r, h, ry: R() * 6.28 }; obs.push(o); cols.push({ x, z, r, h });
+    }
+    ARAM.cores.forEach(([x, z]) => pickups.push({ k: 'core', x, z }));
+    pickups.forEach((p, i) => { p.id = i + 1; });
+    return { id, name: meta.name, half, halfX: hx, aram: 1, obstacles: obs, cols, spawns, pickups, boss: null, vspots: [] };
+  }
+
   // đường thẳng (x1,z1)->(x2,z2) có bị tường/vật cao chặn không
   function lineBlocked(map, x1, z1, x2, z2) {
     const dx = x2 - x1, dz = z2 - z1, L2 = dx * dx + dz * dz;
     if (L2 < 1) return false;
     for (const c of map.cols) {
-      if (c.h <= 1.6) continue;
+      if (c.h <= 1.6 || c.tw) continue;
       let t = ((c.x - x1) * dx + (c.z - z1) * dz) / L2; t = Math.max(0, Math.min(1, t));
       if (Math.hypot(x1 + dx * t - c.x, z1 + dz * t - c.z) < c.r) return true;
     }
@@ -1049,17 +1071,17 @@
         p.x = c.x + (dx / d) * min; p.z = c.z + (dz / d) * min;
       }
     }
-    const lim = map.half - 0.6;
-    p.x = Math.max(-lim, Math.min(lim, p.x));
+    const lim = map.half - 0.6, limX = (map.halfX || map.half) - 0.6;
+    p.x = Math.max(-limX, Math.min(limX, p.x));
     p.z = Math.max(-lim, Math.min(lim, p.z));
   }
 
   // điểm đến khi dịch chuyển: lùi dần cho tới khi không kẹt trong vật cản
   function blinkDest(map, x, z, yaw, dist) {
-    const lim = map.half - 1;
+    const lim = map.half - 1, limX = (map.halfX || map.half) - 1;
     for (let d = dist; d > 0.4; d -= 0.5) {
       const nx = x + Math.sin(yaw) * d, nz = z + Math.cos(yaw) * d;
-      if (Math.abs(nx) > lim || Math.abs(nz) > lim) continue;
+      if (Math.abs(nx) > limX || Math.abs(nz) > lim) continue;
       let ok = true;
       for (const c of map.cols) if (Math.hypot(nx - c.x, nz - c.z) < c.r + 0.5) { ok = false; break; }
       if (ok) return [nx, nz];
@@ -1090,7 +1112,16 @@
 
   // nhân vật anime dùng cho chế độ random
   const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'kaiju'];
+  // ARAM: đội 0 ở phía z âm, đội 1 ở phía z dương (vị trí trụ theo z của đội 1, đội 0 lấy đối xứng)
+  const ARAM = {
+    size: 5, respawn: 15000, range: 10, shotEvery: 1200, shotPct: 0.2, mainRegen: 0.05,
+    towers: [{ tk: 'outer', z: 18, hp: 10000 }, { tk: 'inner', z: 32, hp: 10000 }, { tk: 'main', z: 45, hp: 50000 }],
+    altarZ: 58, altarR: 6, heal: 0.1, burn: 0.3,
+    cores: [[-6, -26], [6, -26], [-7, -9], [7, -9], [0, 0], [-7, 9], [7, 9], [-6, 26], [6, 26]], coreNeed: 3, coreBack: 25000,
+    wave: 30000, waveN: 3,
+    sideZ: (team, z) => (team === 0 ? -z : z),
+  };
   const ANIME_POOL = OUTFITS.filter((o) => ANIME_SERIES.includes(o.series) && o.preset).map((o) => o.id);
 
-  return { ANIME_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { ARAM, ANIME_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });
