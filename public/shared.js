@@ -166,8 +166,8 @@
                   desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
     yasuosword: { name: 'Kiếm Kẻ Bất Dung Thứ', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 3.0, arc: 110, cd: 0.36, dur: 0.34, hit: 0.44, knock: 4, wt: 1.05, color: '#7ad0ff', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
-    zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#a46aff', noLoot: 1, sig: 1, dual: 1,
-                  desc: 'Hai lưỡi dao gắn trên cẳng tay của Tử Thần: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
+    zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
+                  desc: 'Hai lưỡi dao gắn trên cẳng tay của Zed: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
                   desc: 'Đoản mâu vô hiệu hoá chú thuật: đâm XUYÊN mọi khiên bất bại, giáp và màn chắn của boss.' },
     playcloud:  { name: 'Du Vân', icon: '🪭', type: 'melee', anim: 'sweep', dmg: 36, range: 4.0, arc: 210, cd: 0.95, dur: 0.85, hit: 0.52, knock: 15, wt: 0.98, color: '#ff5a4a', rare: 1,
@@ -289,7 +289,7 @@
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
-    { id: 'zed', series: 'orig', name: 'Tử Thần Bóng Tối', icon: '💀', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#7a3acc', eye: '#b07aff', skin: '#d8b49a', gender: 'm' } },
+    { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
   ];
@@ -307,7 +307,6 @@
     marvel: '🦸 Marvel',
     dc:     '🦇 DC',
     lol:    '🏰 Liên Minh Huyền Thoại',
-    orig:   '✨ Nhân vật nguyên bản',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -545,12 +544,12 @@
     desc: 'Vận nội công tạo LỚP GIÁP bằng 10% máu tối đa trong 4 giây, chặn sát thương nhận vào.' };
   SPECIALS.leesin.z = { name: 'Vô ảnh cước', icon: '🐉', kind: 'dragonkick', cd: 35, c: '#ff8a2a', range: 6, kicks: 1, every: 85, dmg: 14, fdmg: 120, fknock: 6, fly: 3, air: 900, launch: 8.5,
     desc: 'Vô ảnh cước: lao tới kẻ địch gần nhất phía trước (6 m) tung MỘT cú đá cực mạnh, hất mục tiêu bay lên khoảng 1,5 m, văng ra xa 3 m và hất tung gần 1 giây.' };
-  // ---- Tử Thần Bóng Tối (id zed): Q Phi tiêu sắc lẹm · E Phân thân bóng tối (bấm lại để đổi chỗ) · C Đường kiếm bóng tối · Z Dấu ấn tử thần
-  //      Dư ảnh còn sống thì cùng tung Q và C với Tử Thần. Mỗi đòn chiêu trúng tướng địch: hồi chiêu E giảm 1 giây.
-  SPECIALS.zed = { name: 'Phi tiêu sắc lẹm', icon: '✴️', kind: 'orb', cd: 6, c: '#a46aff', ui: '#a46aff', speed: 44, life: 0.5, size: 1.2, hitR: 0.6, shape: 'zedstar', pierce: 1, dmg: 44, knock: 2, at: 120, zshadow: 1, pose: ['throw', 0.35],
+  // ---- Zed: Q Phi tiêu sắc lẹm · E Phân thân bóng tối (bấm lại để đổi chỗ) · C Đường kiếm bóng tối · Z Dấu ấn tử thần
+  //      Dư ảnh còn sống thì cùng tung Q và C với Zed. Mỗi đòn chiêu trúng tướng địch: hồi chiêu E giảm 1 giây.
+  SPECIALS.zed = { name: 'Phi tiêu sắc lẹm', icon: '✴️', kind: 'orb', cd: 6, c: '#ff3a3a', ui: '#ff3a3a', speed: 44, life: 0.5, size: 1.2, hitR: 0.6, shape: 'zedstar', pierce: 1, dmg: 44, knock: 2, at: 120, zshadow: 1, pose: ['throw', 0.35],
     desc: 'Phóng phi tiêu lớn bay thẳng 22 m về phía mục tiêu, XUYÊN qua mọi kẻ địch trên đường. Nếu có dư ảnh, dư ảnh cũng phóng một phi tiêu về cùng mục tiêu.' };
-  SPECIALS.zed.r = { name: 'Phân thân bóng tối', icon: '👥', kind: 'zedshadow', cd: 14, c: '#7a3acc', ui: '#7a3acc', dist: 8, dur: 5000,
-    desc: 'Phóng dư ảnh bóng tối tới 8 m phía trước, tồn tại 5 giây. Bấm E LẦN NỮA (khi dư ảnh còn) để ĐỔI CHỖ với dư ảnh. Dư ảnh bắt chước Q và C của Tử Thần. Mỗi đòn chiêu của Tử Thần trúng tướng địch (người chơi, boss) giảm 1 giây hồi chiêu E.' };
+  SPECIALS.zed.r = { name: 'Phân thân bóng tối', icon: '👥', kind: 'zedshadow', cd: 14, c: '#c81e28', ui: '#c81e28', dist: 8, dur: 5000,
+    desc: 'Phóng dư ảnh bóng tối tới 8 m phía trước, tồn tại 5 giây. Bấm E LẦN NỮA (khi dư ảnh còn) để ĐỔI CHỖ với dư ảnh. Dư ảnh bắt chước Q và C của Zed. Mỗi đòn chiêu của Zed trúng tướng địch (người chơi, boss) giảm 1 giây hồi chiêu E.' };
   // Phi Giáp: Q đạn quang (20 phát), E đại pháo lõi, Z tên lửa tự dẫn, C bay
   SPECIALS.phigiap = { name: 'Đạn quang', icon: '✋', kind: 'orb', cd: 7, c: '#9ae8ff', speed: 52, life: 0.65, size: 0.9, dmg: 18, knock: 4, recast: 20, gap: 280, at: 80, pose: ['shoot', 0.3],
     desc: 'Giơ tay bắn đạn năng lượng từ lòng bàn tay. Bắn được 20 phát rồi hồi chiêu.' };
@@ -624,10 +623,10 @@
     desc: 'Bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba thanh kiếm bổ thẳng xuống: mặt đất NỨT TOÁC, sát thương lớn trong 4,5 m quanh điểm đáp, choáng 0,6 giây và chảy máu 3 giây.' };
   SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 40, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
     desc: 'Bùng nổ sức mạnh: hào quang quỷ bao phủ, ảo ảnh ba đầu sáu tay cầm chín thanh kiếm trong 10 giây. Mỗi đòn đánh thường chém 3 lần liên tiếp, tầm chém rộng hơn; +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.' };
-  SPECIALS.zed.kc = { name: 'Đường kiếm bóng tối', icon: '🌀', kind: 'zedspin', cd: 6, c: '#a46aff', ui: '#a46aff', delay: 120, rad: 4, dmg: 66, knock: 4, eff: { slow: 1500 },
+  SPECIALS.zed.kc = { name: 'Đường kiếm bóng tối', icon: '🌀', kind: 'zedspin', cd: 6, c: '#ff3a3a', ui: '#ff3a3a', delay: 120, rad: 4, dmg: 66, knock: 4, eff: { slow: 1500 },
     desc: 'Xoay người chém một vòng quanh mình bán kính 4 m, làm chậm kẻ trúng 1,5 giây. Dư ảnh (nếu có) cũng xoay chém cùng lúc tại chỗ của nó.' };
-  SPECIALS.zed.z = { name: 'Dấu ấn tử thần', icon: '💀', kind: 'zedmark', cd: 40, c: '#9a4aff', range: 10, dmg: 60, knock: 2, delay: 4000, pct: 0.7, shDur: 6000, god: 450,
-    desc: 'Lao vào kẻ địch gần nhất phía trước (10 m), không thể bị chọn làm mục tiêu trong lúc lao, chém và để lại DẤU ẤN TỬ THẦN; chỗ Tử Thần đứng trước khi lao để lại một dư ảnh (bấm E để đổi chỗ về). Sau 4 giây dấu ấn nổ, gây thêm 70% tổng sát thương Tử Thần đã gây lên mục tiêu kể từ lúc đánh dấu (sát thương chuẩn).' };
+  SPECIALS.zed.z = { name: 'Dấu ấn tử thần', icon: '💀', kind: 'zedmark', cd: 40, c: '#ff1a2a', range: 10, dmg: 60, knock: 2, delay: 4000, pct: 0.7, shDur: 6000, god: 450,
+    desc: 'Lao vào kẻ địch gần nhất phía trước (10 m), không thể bị chọn làm mục tiêu trong lúc lao, chém và để lại DẤU ẤN TỬ THẦN; chỗ Zed đứng trước khi lao để lại một dư ảnh (bấm E để đổi chỗ về). Sau 4 giây dấu ấn nổ, gây thêm 70% tổng sát thương Zed đã gây lên mục tiêu kể từ lúc đánh dấu (sát thương chuẩn).' };
   // icon chiêu C / Z cho đúng nguyên tác (đặt sau khi mọi chiêu đã được khai báo)
   const fixIcon = (k, key, ic) => { const K = SPECIALS[k] && SPECIALS[k][key]; if (K) K.icon = ic; };
   fixIcon('waterblade', 'kc', '☀️'); fixIcon('thunder', 'kc', '🌟'); fixIcon('copyninja', 'kc', '🌩️'); fixIcon('scout', 'z', '🗣️'); fixIcon('orangegi', 'z', '✨');

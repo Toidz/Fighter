@@ -1232,52 +1232,47 @@ export const COSTUMES = {
       k.box(sc, 0.012, 0.3, 0.012, CREAM, 0.03, -0.02, 0.03, 0.2, 0, 0.15);              // dây buộc buông
     },
   },
-  // Tử Thần Bóng Tối (thiết kế riêng): mũ trùm vải đen tím có chóp nhọn sau gáy, mặt nạ xương trắng khắc vạch tím,
-  // hai mắt tím rực, khăn che hàm, áo choàng vai nhiều lớp, dây da chéo ngực có ngọc tím, áo choàng dài rách gấu phấp phới
+  // Zed: ninja bóng tối – mũ giáp kín đen có mào lưỡi dao, khe mắt đỏ rực, giáp ngực nhiều lớp viền đỏ, giáp vai gai nhọn, khăn đỏ quanh hông
   zed: {
-    spec: () => base('#241c32', '#1a1424', '#120e18', { skin: '#241c32', sleeve: '#2c2340', leg: '#1a1424', shin: '#2c2340', noFace: true, noHair: true, noEars: true, scale: 1.06 }),
+    spec: () => base('#24242c', '#1c1c22', '#141418', { skin: '#24242c', sleeve: '#2e2e38', leg: '#1c1c22', shin: '#2e2e38', noFace: true, noHair: true, noEars: true, scale: 1.06 }),
     dress(k) {
-      const VOID = '#16121e', CL = '#241c32', CL2 = '#33284a', PL = '#4a4458', SV = '#a6a2b4', BONE = '#ece6d8', VIO = '#a46aff', tp = k.tp, hh = k.hh;
-      const glow = (par, geo, x, y, z, rx = 0, ry = 0, rz = 0) => put(par, M(geo, VIO, { emissive: '#8a3aff', outline: false }), x, y, z, rx, ry, rz);
-      // mũ trùm: phủ rộng hơn đầu, vành trước, chóp nhọn rủ sau gáy
-      k.sph(hh, 0.33, CL, 0, 0.03, -0.1).scale.set(1.04, 1.06, 1.0);
-      k.tor(hh, 0.245, 0.04, CL2, 0, 0.02, 0.2, 0, 0, 0).scale.set(1.05, 1.2, 1);           // vành mũ ôm quanh mặt
-      k.cone(hh, 0.16, 0.42, CL, 0, 0.12, -0.36, -1.9, 0, 0, 6);                                // chóp mũ rủ ra sau
-      k.cone(hh, 0.07, 0.2, CL2, 0, 0.01, -0.55, -2.2, 0, 0, 6);
-      // bóng tối trong lòng mũ + mặt nạ xương
-      k.sph(hh, 0.235, VOID, 0, 0.01, 0.08, false).scale.set(1, 1.1, 0.8);
-      k.sph(hh, 0.19, BONE, 0, 0.04, 0.17).scale.set(0.95, 1.12, 0.62);                        // mặt nạ hình trứng
-      k.box(hh, 0.012, 0.13, 0.01, '#5a3a8a', 0, 0.16, 0.29, -0.25, 0, 0);                    // vạch khắc giữa trán
+      const DK = '#1e1e26', ST = '#3a3c48', ST2 = '#5a5e6c', RED = '#c81e28', tp = k.tp, hh = k.hh;
+      const glowR = (par, geo, x, y, z, rx = 0, ry = 0, rz = 0) => put(par, M(geo, '#ff3a3a', { emissive: '#ff1a1a', outline: false }), x, y, z, rx, ry, rz);
+      // mũ giáp kín
+      k.sph(hh, 0.298, DK, 0, 0.01, -0.01).scale.set(1, 1.02, 0.96);
+      k.box(hh, 0.3, 0.12, 0.09, ST, 0, -0.12, 0.215, 0.15, 0, 0, true);            // ốp hàm thép
+      k.box(hh, 0.24, 0.018, 0.03, RED, 0, -0.06, 0.262, 0.15, 0, 0, true);
       for (const s of [-1, 1]) {
-        k.sph(hh, 0.05, VOID, s * 0.066, 0.05, 0.26, false).scale.set(1.25, 0.8, 0.5);         // hốc mắt
-        glow(hh, G.sph(0.026, 10, 8), s * 0.066, 0.05, 0.282);                                  // mắt tím rực
-        k.box(hh, 0.01, 0.1, 0.01, '#5a3a8a', s * 0.068, -0.04, 0.272, -0.3, 0, s * 0.12);        // vệt "nước mắt" dưới mắt
+        glowR(hh, G.box(0.11, 0.026, 0.012), s * 0.075, 0.04, 0.288, 0, 0, s * 0.3); // khe mắt đỏ xếch
+        k.box(hh, 0.13, 0.04, 0.03, ST, s * 0.08, 0.085, 0.268, 0, 0, s * 0.3, true); // gờ mày
+        // sừng lưỡi dao hai bên vuốt ra sau
+        const hn = new THREE.Group(); put(hh, hn, s * 0.24, 0.1, 0.02, 0, 0, 0); hn.rotation.set(-0.9, s * 0.25, s * -0.55);
+        put(hn, M(G.cone(0.06, 0.55, 4), ST2, { outline: true }), 0, 0.26, 0);
+        put(hn, M(G.cone(0.025, 0.4, 4), RED, { outline: false }), 0, 0.27, 0.035);
       }
-      k.box(hh, 0.26, 0.11, 0.05, CL2, 0, -0.15, 0.21, 0.12, 0, 0, true);                       // khăn che hàm
-      k.box(hh, 0.27, 0.014, 0.055, VIO, 0, -0.1, 0.215, 0.12, 0, 0);
-      // áo choàng vai nhiều lớp (hai tầng nón vải) + viền tím
-      for (const [r, y, c] of [[0.36, 0.6, CL], [0.31, 0.52, CL2]]) { const cp = k.cyl(tp, r * 0.55, r, 0.18, c, 0, y, 0); cp.scale.z = 0.8; }
-      k.tor(tp, 0.31, 0.012, VIO, 0, 0.43, 0, Math.PI / 2).scale.y = 0.8;
-      // dây da chéo ngực + ngọc tím
-      for (const s of [-1, 1]) k.box(tp, 0.05, 0.6, 0.02, '#3a2a22', 0, 0.26, 0.13, 0, 0, s * 0.55, true);
-      k.sph(tp, 0.05, SV, 0, 0.27, 0.145).scale.z = 0.5; glow(tp, G.sph(0.03, 10, 8), 0, 0.27, 0.165);
-      // giáp vai bạc hình lưỡi liềm
+      // mào lưỡi dao giữa đỉnh đầu
+      for (let i = 0; i < 3; i++) k.box(hh, 0.035, 0.14 + i * 0.04, 0.16, i === 1 ? RED : ST2, 0, 0.29 - i * 0.03, 0.1 - i * 0.14, -0.35 - i * 0.35, 0, 0, true);
+      // giáp ngực nhiều lớp, viền đỏ, ngọc đỏ giữa ngực
+      for (const s of [-1, 1]) { k.box(tp, 0.17, 0.16, 0.06, ST, s * 0.09, 0.46, 0.1, -0.05, s * 0.2, 0, true); k.box(tp, 0.15, 0.016, 0.012, RED, s * 0.09, 0.385, 0.13, -0.05, s * 0.2, 0); }
+      glowR(tp, G.box(0.06, 0.06, 0.02), 0, 0.5, 0.14, 0, 0, Math.PI / 4);
+      for (let i = 0; i < 3; i++) k.box(tp, 0.2 - i * 0.012, 0.05, 0.03, i % 2 ? ST : DK, 0, 0.3 - i * 0.065, 0.11, -0.04, 0, 0, true);
+      k.tor(tp, 0.13, 0.03, ST, 0, 0.63, 0, Math.PI / 2);
+      // giáp vai nhiều lớp có gai
       for (const a of [k.L, k.R]) {
-        put(a.sh, M(G.sph(0.14, 12, 8), PL, { outline: true }), 0, 0.03, 0).scale.set(1.15, 0.6, 1.1);
-        put(a.sh, M(G.tor(0.13, 0.022, 14, Math.PI), SV), 0, 0.06, 0, Math.PI / 2, 0, 0).scale.set(1.15, 1.1, 1); // viền bạc ôm mép ngoài giáp vai
-        // giáp cẳng tay bạc + khe tím phát sáng (nơi gắn lưỡi dao)
-        put(a.el, M(G.cyl(0.078, 0.068, 0.24, 10), PL, { outline: true }), 0, -0.13, 0);
-        glow(a.el, G.box(0.02, 0.16, 0.01), 0, -0.13, 0.076);
+        put(a.sh, M(G.sph(0.15, 12, 8), ST, { outline: true }), 0, 0.03, 0).scale.set(1.2, 0.7, 1.15);
+        put(a.sh, M(G.sph(0.13, 12, 8), DK, { outline: true }), 0, -0.06, 0).scale.set(1.2, 0.6, 1.1);
+        for (const z of [-0.06, 0.06]) put(a.sh, M(G.cone(0.035, 0.2, 4), ST2, { outline: true }), 0, 0.15, z);
+        put(a.sh, M(G.tor(0.12, 0.014, 14), RED), 0, -0.02, 0, Math.PI / 2);
+        // giáp cẳng tay thép (nơi gắn lưỡi dao)
+        put(a.el, M(G.cyl(0.078, 0.068, 0.24, 10), ST, { outline: true }), 0, -0.13, 0);
+        put(a.el, M(G.tor(0.078, 0.012, 12), RED), 0, -0.03, 0, Math.PI / 2);
       }
-      // đai lưng tím, vạt áo trước/sau rách gấu
-      k.belt(VOID, 0.06, 0.06, 1.14); k.belt(VIO, 0.025, 0.06, 1.15);
-      for (const [x, h] of [[-0.08, 0.34], [0, 0.42], [0.08, 0.3]]) k.box(k.body, 0.08, h, 0.02, CL, x, -0.02 - h / 2, 0.15, -0.06, 0, 0, true);
-      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.sph(0.075, 10, 8), PL, { outline: true }), 0, 0, 0.07).scale.set(1, 1.1, 0.7); put(lg.knee, M(G.cyl(0.09, 0.08, 0.2, 10), CL2, { outline: true }), 0, -0.22, 0); }
-      // áo choàng dài phấp phới sau lưng (rách gấu: mép dưới lởm chởm)
-      const h = 1.25, geom = new THREE.PlaneGeometry(0.56, h, 8, 12); geom.translate(0, -h / 2, 0);
-      const pos = geom.attributes.position; for (let i = 0; i < pos.count; i++) { if (pos.getY(i) < -h + 0.01) pos.setY(i, -h + ((i % 2) ? 0.14 : 0) + (i % 3) * 0.04); }
-      const mesh = M(geom, CL, { side: THREE.DoubleSide }); mesh.position.set(0, 0.6, -0.2); mesh.frustumCulled = false; tp.add(mesh);
-      k.fighter.cape = { mesh, h, lift: 0, base: Float32Array.from(geom.attributes.position.array) };
+      // đai + khăn đỏ thắt hông, vạt giáp trước/sau
+      k.belt(ST, 0.06, 0.06, 1.14); k.belt(RED, 0.05, 0.0, 1.13);
+      k.box(k.body, 0.16, 0.3, 0.02, DK, 0, -0.18, 0.15, -0.06, 0, 0, true); k.box(k.body, 0.16, 0.02, 0.022, RED, 0, -0.33, 0.158, -0.06, 0, 0, true);
+      k.box(k.body, 0.2, 0.32, 0.02, DK, 0, -0.18, -0.15, 0.06, 0, 0, true);
+      k.box(k.body, 0.07, 0.36, 0.015, RED, 0.12, -0.2, 0.13, -0.04, 0, 0.12, true); // đuôi khăn đỏ buông
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.sph(0.075, 10, 8), ST, { outline: true }), 0, 0, 0.07).scale.set(1, 1.1, 0.7); put(lg.knee, M(G.cyl(0.09, 0.08, 0.2, 10), ST, { outline: true }), 0, -0.22, 0); }
     },
   },
   // Lee Sin: nhà sư mù cởi trần, băng bịt mắt đỏ thắt nút sau gáy có hai đuôi vải dài, tay và cổ chân quấn vải, quần xanh đậm thắt đai đỏ, chuỗi tràng hạt
