@@ -264,7 +264,7 @@ BOSS_TYPES.bay = { hp: 620, rad: 0.85, h: 4.4, speed: 5.4, melee: { dmg: 26, ran
 BOSS_TYPES.tusena = { hp: 640, rad: 0.85, h: 4.3, speed: 5.2, melee: { dmg: 28, range: 3.6, arc: 140, knock: 16, at: 430, cd: 1050, w: 'tuchay' },
   eff: {},
   skills: [
-    { k: 'djset', first: 16000, cd: 26000, max: 20, r: 20, warn: 2200, dur: 2600, pct: 0.2, mobDmg: 40, stun: 2500, c: '#ff3ac8' },
+    { k: 'djset', first: 16000, cd: 28000, max: 20, r: 20, warn: 1200, dur: 5000, every: 1000, pct: 0.04, mobDmg: 8, stun: 1100, c: '#ff3ac8' }, // DJ 5 giây: mỗi giây choáng 1,1 s + mất 4% máu tối đa (đủ 5 nhịp = 20%)
     { k: 'donate', first: 9000, cd: 17000, max: 30, r: 30, warn: 1700, pct: 0.1, mobDmg: 30, stun: 1500, c: '#ffd23a' },
     { k: 'motchay', first: 4000, cd: 9000, min: 5, max: 40, warn: 520, dmg: 60, knock: 26, stun: 900, c: '#ff8a3a' },
     { k: 'chande', first: 6000, cd: 10000, max: 26, los: 1, warn: 900, len: 26, width: 3.2, dmg: 36, knock: 10, carry: 12, slow: 2500, c: '#3ab8ff' },
@@ -2738,10 +2738,11 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
     case 'djset': { // Tú Sena: triệu hồi bàn DJ, cởi trần khoác đồ Krixi, bật nhạc – choáng + mất K.pct máu tối đa mọi mục tiêu trong K.r
       m.charge = null; m.yaw = want; m.busyUntil = t + K.warn + K.dur; m.nextAtk = Math.max(m.nextAtk, t + K.warn + K.dur + 100);
       bcast(room, { t: 'bsk', id: m.id, k: 'djset', x: r2(m.x), z: r2(m.z), yaw: r2(want), r: K.r, d: K.warn / 1000, a: (K.warn + K.dur) / 1000, c: K.c });
-      room.actions.push({ at: t + K.warn, fn: () => {
+      const n = Math.round(K.dur / K.every);
+      for (let i = 0; i < n; i++) room.actions.push({ at: t + K.warn + i * K.every, fn: () => { // nhạc chạy suốt K.dur: mỗi nhịp đánh lại cả vùng
         if (!m.alive) return;
-        bcast(room, { t: 'bskx', id: m.id, k: 'djset', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c });
-        areaHit(room, m, m.x, 1.5, m.z, K.r, K.mobDmg, 3, wk, { fx: { pct: K.pct, once: new Set(), eff: { stun: K.stun } }, maxY: 8 });
+        bcast(room, { t: 'bskx', id: m.id, k: 'djset', x: r2(m.x), z: r2(m.z), r: K.r, c: K.c, n: i });
+        areaHit(room, m, m.x, 1.5, m.z, K.r, K.mobDmg, 2, wk, { fx: { pct: K.pct, once: new Set(), eff: { stun: K.stun } }, maxY: 8 });
         for (const o of room.mobs.values()) if (o.alive && o !== m && !friendly(m, o) && Math.hypot(o.x - m.x, o.z - m.z) < K.r) o.stunUntil = Math.max(o.stunUntil || 0, now() + K.stun * (o.kind === 'boss' ? 0.5 : 1));
       } });
       return true;
@@ -2771,7 +2772,7 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
       } });
       return true;
     }
-    case 'motchay': { // Tú Sena: dịch chuyển tới sát mục tiêu rồi vung một chày cực mạnh (hất văng + choáng ngắn)
+    case 'motchay': { // Tú Sena: dịch chuyển tới sát mục tiêu rồi phang một gậy bóng chày cực mạnh (hất văng + choáng ngắn)
       const pos = blinkSpot(map, m, tg) || { x: tg.x - Math.sin(tg.yaw || 0) * 1.9, y: 0, z: tg.z - Math.cos(tg.yaw || 0) * 1.9 }; S.resolveCircles(map, pos, m.rad);
       m.path = null; m.charge = null;
       bcast(room, { t: 'bsk', id: m.id, k: 'motchay', x: r2(m.x), z: r2(m.z), x2: r2(pos.x), z2: r2(pos.z), d: K.warn / 1000, c: K.c });
