@@ -225,7 +225,7 @@ const FIREBALL = { k: 'fireball', speed: 30, life: 1.8, grav: 0, r: 0.6, count: 
 const KAME = { len: 38, width: 1.8, dmg: 95, knock: 22, charge: 700 }; // Kamehameha (rương đỏ): mạnh hơn, to hơn
 
 // Gojo Satoru: Vô Hạ Hạn, Thương (hút), Hách (đẩy), Hư Thức: Tử; tuyệt kỹ Vô Lượng Không Xứ; bị hạ lần đầu thì hồi sinh và bắn Tử
-BOSS_TYPES.gojo = { hp: 600, rad: 0.85, h: 4.2, speed: 5.5, melee: { dmg: 24, range: 3.2, arc: 140, knock: 13, at: 200, cd: 780, w: 'infinityfist' },
+BOSS_TYPES.gojo = { atkMul: 0.8, hp: 600, rad: 0.85, h: 4.2, speed: 5.5, melee: { dmg: 24, range: 3.2, arc: 140, knock: 13, at: 200, cd: 780, w: 'infinityfist' },
   eff: {},
   revive: { hp: 0.5, delay: 1800, warn: 1600, pct: 0.7, width: 2.8, c: '#a04aff' }, // hồi sinh 50% máu, khoá 1 người bất kỳ, trúng mất 70% máu
   skills: [
@@ -2021,7 +2021,7 @@ function meleeHit(room, att, yaw, spec, wk, fx) {
   for (const tg of targets(room)) {
     if (friendly(att, tg)) continue;
     const dx = tg.x - att.x, dz = tg.z - att.z, d = Math.hypot(dx, dz);
-    if (d - (tg.rad || C.PLAYER_R) > spec.range || Math.abs(tg.y - att.y) > vy) continue;
+    if (d - (tg.rad || C.PLAYER_R) > spec.range || Math.abs(tg.y - att.y) > vy + (att.hover || tg.hover ? 3.4 : 0)) continue; // đang bay 3 m: vẫn đánh trúng / bị đánh từ mặt đất
     if (d > 0.9 + (tg.rad || 0) && Math.abs(angDiff(Math.atan2(dx, dz), yaw)) > (spec.arc * Math.PI) / 360) continue;
     if (d > 1.4 && S.lineBlocked(map, att.x, att.z, tg.x, tg.z)) continue;
     hit.add(tg.id);
@@ -2095,9 +2095,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
-  if (pure) dmg = fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg; // fx.cur: theo % máu hiện tại
+  const BM = att.kind === 'boss' && BOSS_TYPES[att.bt] ? BOSS_TYPES[att.bt].atkMul || 1 : 1; // boss Gojo: giảm 20% mọi sát thương
+  if (pure) dmg = (fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg) * BM; // fx.cur: theo % máu hiện tại
   else {
-    dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1);
+    dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1) * BM;
     if (att.form) dmg *= S.formMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng
     if (tg.form) dmg /= S.formMul(tg);   // …và +10% phòng thủ mỗi dạng
     if (att.alloutUntil > now()) dmg *= att.alloutMult || 1; // K'Sante Tất tay
@@ -2118,6 +2119,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (wHit && PA.crit && Math.random() < PA.crit) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); } // Levi
     if (PT && PT.dr) dmg *= 1 - PT.dr;                                          // Titan nữ: da pha lê
     if (PT && PT.spDr && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= 1 - PT.spDr; // Toji: thiên dữ chú phược
+    if (PA && PA.spMul && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= PA.spMul;  // Toji, Gojo: chiêu giảm 30% sát thương
     if (tg.pmarkUntil > now()) dmg *= 1.15;                                     // bị Itachi đánh dấu
     if (tg.stanceUntil > now()) dmg *= 1 - (tg.stReduce || 0);                  // Tĩnh Thủy Lưu: giảm sát thương
     if (tg.vulnUntil > now()) dmg *= 1.25;                                      // Thứ Xé Đôi: giảm giáp

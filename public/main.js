@@ -2391,9 +2391,9 @@ function updateLocal(dt) {
   L.vy -= 24 * dt; const prevY = L.y; L.y += L.vy * dt;
   const gy = S.groundAt(g.map, L.x, L.z, Math.max(prevY, L.y));
   if (L.y <= gy) { L.y = gy; L.vy = 0; L.grounded = true; } else L.grounded = false;
-  if (L.odmCap > 0) { if (L.grounded) L.odmCap = 0; else if (L.y > L.odmCap) { L.y = L.odmCap; if (L.vy > 0) L.vy = 0; } } // bộ cơ động: tối đa 2 m
+  if (L.odmCap > 0) { if (L.grounded) L.odmCap = 0; else if (L.y > L.odmCap) { L.y = L.odmCap; if (L.vy > 0) L.vy = 0; } } // bộ cơ động: tối đa 5 m
   if (L.hangT > 0) { L.hangT -= dt; L.y += (L.hangY - L.y) * Math.min(1, dt * 12); L.vy = 0; L.grounded = false; } // bị giữ trên không
-  if (L.hover && me.alive && !L.veh) { L.y = prevY + (gy + 1 - prevY) * Math.min(1, dt * 7); L.vy = 0; L.grounded = true; } // Phi Giáp bay cách đất 1 m
+  if (L.hover && me.alive && !L.veh) { L.y = prevY + (gy + (L.hoverH || 1) - prevY) * Math.min(1, dt * 4); L.vy = 0; L.grounded = true; } // Iron Man / Superman bay cách đất K.h m
   if (L.rush) moveRush(dt);
   if (L.yank) moveYank(dt);
   if (me.alive && !(L.rush && L.rush.leap)) S.resolveCircles(g.map, L, V ? V.r : C.PLAYER_R);
@@ -2729,7 +2729,7 @@ function tryFly(K, second) {
   if (L.stunT > 0 || L.freezeT > 0 || L.rootT > 0 || L.rush || (L.blinkGap || 0) > 0) return;
   if (!(L[ck] > 0)) L[ck] = K.charges;
   if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
-  const odmG = S.groundAt(g.map, L.x, L.z, L.y); if (L.grounded || !(L.odmCap > 0)) L.odmCap = odmG + 2; // trần 2 m tính từ mặt đất, đu nhiều lần cũng không vượt
+  const odmG = S.groundAt(g.map, L.x, L.z, L.y); if (L.grounded || !(L.odmCap > 0)) L.odmCap = odmG + 5; // trần 5 m tính từ mặt đất, đu nhiều lần cũng không vượt
   L.vy = Math.min(K.up, Math.sqrt(48 * Math.max(0, L.odmCap - L.y))); L.grounded = false; L.dashT = 0.4; L.dvx = Math.sin(camYaw) * K.fwd; L.dvz = Math.cos(camYaw) * K.fwd;
   L.yaw = me.yaw = camYaw; L[ck]--; L.blinkGap = 0.25; L.invisT = 0;
   if (L[ck] <= 0) L[cdk] = g.demo ? 1.2 : K.cd;
@@ -2755,7 +2755,7 @@ function ackermanFx(p, K) {
 }
 // Phi Giáp: bật / tắt bay
 function hoverSet(p, on, K) {
-  p.hover = on; if (p === game.me) game.L.hover = on;
+  p.hover = on; if (p === game.me) { game.L.hover = on; game.L.hoverH = K.h || 1; }
   groundRing(p.x, 0, p.z, K.c, 2.4, 0.5); burst(p.x, p.y + 0.1, p.z, on ? '#ffd27a' : '#cfcfcf', 20, 4, 0.6, 0.1, on ? 6 : -1);
   if (Math.hypot(p.x - game.L.x, p.z - game.L.z) < 45) { if (on) { spName(p.x, p.y + 3, p.z, K); sfx.dash(); } else noise(0.2, 0.15, 800); }
 }
@@ -4492,6 +4492,58 @@ function updateTeam() {
 // nháy sáng 1 ô HUD (thay cho thông báo khi nhặt đồ)
 function flashHud(id) { const el = $(id); if (!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 
+/* ============================================================ Khoá mục tiêu: V khoá / bấm lại đổi mục tiêu · B huỷ khoá */
+const LOCK_R = 45, LOCK_KEEP = 60; // tầm khoá · quá tầm này thì tự huỷ
+function lockOk(o, r) {
+  const g = game, L = g.L;
+  return !!o && o.alive && o !== g.me && !isAlly(o) && !(o.mob && o.owner === net.id) && !(!o.mob && (o.flags & C.F_INVIS)) && !(o.invisT > 0)
+    && (g.players.get(o.id) === o || g.mobs.get(o.id) === o) && Math.hypot(o.x - L.x, o.z - L.z) <= r;
+}
+function lockFoes() {
+  const g = game;
+  return [...g.players.values(), ...g.mobs.values()].filter((o) => lockOk(o, LOCK_R));
+}
+function lockMarker() {
+  const g = game; if (g.lockMk) return g.lockMk;
+  const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#ff3a3a', transparent: true, opacity: 0.9, depthTest: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 32), mat); grp.add(ring);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 4), mat); cone.rotation.x = Math.PI; cone.position.y = 0.95; grp.add(cone);
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.06), mat), a = (i * Math.PI) / 2; t.position.set(Math.sin(a) * 0.75, Math.cos(a) * 0.75, 0); t.rotation.z = -a; ring.add(t); }
+  grp.renderOrder = 999; grp.traverse((m) => { m.renderOrder = 999; }); grp.visible = false;
+  g.scene.add(grp); g.lockMk = grp; grp.userData.ring = ring; return grp;
+}
+function lockLabel(o) {
+  let el = $('lockTag');
+  if (!el) { el = document.createElement('div'); el.id = 'lockTag'; el.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:8px;background:rgba(0,0,0,.55);color:#ff6a6a;font:600 14px system-ui;pointer-events:none;z-index:20;display:none'; document.body.appendChild(el); }
+  el.style.display = o ? 'block' : 'none'; if (o) el.textContent = '🎯 Đang khoá: ' + (o.name || 'Mục tiêu') + '   (V đổi · B huỷ)';
+}
+function lockNext() {
+  const g = game, L = g.L; if (!g.me || !g.me.alive || g.over) return;
+  const list = lockFoes(); if (!list.length) { lockClear(); return; }
+  const cur = g.lockId ? ent(g.lockId) : null;
+  let pick;
+  if (!cur || !lockOk(cur, LOCK_KEEP)) { // khoá lần đầu: ưu tiên kẻ gần và nằm trước tầm nhìn
+    const score = (o) => { let da = Math.atan2(o.x - L.x, o.z - L.z) - camYaw; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da))); return Math.hypot(o.x - L.x, o.z - L.z) + da * 12; };
+    pick = list.sort((a, b) => score(a) - score(b))[0];
+  } else { // đang khoá: chuyển sang kẻ kế tiếp theo khoảng cách (vòng lại từ đầu)
+    const d = (o) => Math.hypot(o.x - L.x, o.z - L.z); list.sort((a, b) => d(a) - d(b));
+    const others = list.filter((o) => o !== cur); if (!others.length) return;
+    pick = list[(list.indexOf(cur) + 1) % list.length]; if (pick === cur || !pick) pick = others[0];
+  }
+  g.lockId = pick.id; lockMarker(); lockLabel(pick); sfx.blink();
+}
+function lockClear() { const g = game; if (!g) return; g.lockId = 0; if (g.lockMk) g.lockMk.visible = false; lockLabel(null); }
+function lockTick(dt) {
+  const g = game; if (!g || !g.lockId) return;
+  const o = ent(g.lockId);
+  if (!g.me || !g.me.alive || g.over || !lockOk(o, LOCK_KEEP)) { lockClear(); return; }
+  const L = g.L, want = Math.atan2(o.x - L.x, o.z - L.z); let da = want - camYaw; da = Math.atan2(Math.sin(da), Math.cos(da));
+  camYaw += da * Math.min(1, dt * 10); // camera (và hướng đánh) luôn bám theo mục tiêu
+  const mk = lockMarker(), sc = (o.fighter && o.fighter.buffS) || 1, top = (o.k === 'boss' ? 4.6 : 2.3) * sc;
+  mk.visible = true; mk.position.set(o.x, o.y + top + 0.35 + Math.sin(performance.now() / 200) * 0.08, o.z); mk.quaternion.copy(g.cam.quaternion);
+  mk.userData.ring.rotation.z += dt * 2.5;
+}
+
 /* ============================================================ Input */
 addEventListener('keydown', (e) => {
   if (!game) return;
@@ -4512,7 +4564,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') { if (orbK()) startOrb(); else castKey(() => skillR()); }
   const sy = isSylas(); // Sylas: R / T là chiêu của mình, 2 kỹ năng rương đỏ chuyển sang Z / V
   if (e.code === 'KeyZ') { if (sy) trySkill(0); else castKey(() => tryZ()); }
-  if (e.code === 'KeyV' && sy) trySkill(1);
+  if (e.code === 'KeyV') { if (sy) trySkill(1); else lockNext(); } // V: khoá / đổi mục tiêu (Sylas: V vẫn là kỹ năng rương đỏ)
+  if (e.code === 'KeyB') lockClear(); // B: huỷ khoá mục tiêu
   if (e.code === 'KeyR') { if (sy) syKing(); else castKey(() => trySkill(0)); }
   if (e.code === 'KeyT') { if (sy) sySteal(); else castKey(() => trySkill(1)); }
   if (e.code === 'KeyC') castKey(() => { if (cSkill()) tryC(); else tryTransform(); });
@@ -4634,9 +4687,10 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (game && screen === 'game') {
-    try { updateGame(dt); hammerTick(dt); orbTick(); } catch (e) { console.error(e); }
+    try { updateGame(dt); hammerTick(dt); orbTick(); lockTick(dt); } catch (e) { console.error(e); }
     renderer.render(game.scene, game.cam);
   } else {
+    if ($('lockTag')) lockLabel(null); // rời trận: ẩn nhãn khoá mục tiêu
     pivot.rotation.y = pvState.yaw; if (!pvState.drag) pvState.yaw += dt * 0.35;
     if (pFighter) pFighter.update(dt, { speed: pvState.run ? 1 : 0, grounded: true, blocking: pvState.block });
     pRing.material.color.setHSL((now / 6000) % 1, 0.8, 0.65);

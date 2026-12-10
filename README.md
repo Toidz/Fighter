@@ -155,7 +155,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🪽 Eren (Lính trinh sát) | Q: Bộ cơ động bay vút / E: Titan Tiến Công / C: Quyền Tiến Công / Z: Tiếng gầm Thủy Tổ | Q như Levi (bay vút 5 lần, độ cao tối đa 2 m kể cả khi đu liên tiếp). E: sét vàng giáng xuống, hoá Titan khổng lồ 25 giây (+100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn khống chế). **C, Z chỉ dùng khi đang là Titan**: C đấm thẳng/móc hàm kèm tiếng gầm; Z gầm Thủy Tổ làm chấn động phía trước và triệu hồi 5 Titan tự tìm địch (mỗi con 20% chỉ số của Eren). | 12 / 45 / 7 / 40 s |
+| 🪽 Eren (Lính trinh sát) | Q: Bộ cơ động bay vút / E: Titan Tiến Công / C: Quyền Tiến Công / Z: Tiếng gầm Thủy Tổ | Q như Levi (bay vút 5 lần, độ cao tối đa 5 m kể cả khi đu liên tiếp). E: sét vàng giáng xuống, hoá Titan khổng lồ 25 giây (+100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn khống chế). **C, Z chỉ dùng khi đang là Titan**: C đấm thẳng/móc hàm kèm tiếng gầm; Z gầm Thủy Tổ làm chấn động phía trước và triệu hồi 5 Titan tự tìm địch (mỗi con 20% chỉ số của Eren). | 12 / 20 / 7 / 40 s |
 | 🧣 Mikasa (Nữ binh khăn đỏ) | Q: Bộ cơ động bay vút / E: Giáo Sét / C: Xé gió Ackerman | Q như Levi. E: lộn ngược người trên không, phóng cùng lúc 4 mũi Giáo Sét (choáng nhẹ). C: quấn khăn, hoá vệt sáng bạc – đỏ lao xuyên 28 m, bất tử khi lao, chém xuyên và gây chảy máu. | 12 / 14 / 26 s |
 | 🌪️ Đội trưởng song kiếm | 3: Lốc kiếm cơ động / 4: Trảm gáy chớp nhoáng | Xoay như lốc lao 15 m, chém 4 lần liên tiếp. / Phóng tới mục tiêu trong 16 m và chém một nhát chí mạng: gấp 5 lần đòn vũ khí đang cầm. | 13s / 12s |
 

@@ -1596,7 +1596,15 @@ export class Fighter {
       are -= 0.3 * sp; ale -= 0.5 * sp;
       by += Math.abs(Math.cos(ph)) * 0.05 * sp; tx += 0.12 * sp;
     }
-    if (this.hover) { lrx = 0.14; llx = 0.04; lrk = 0.12; llk = 0.3; by += Math.sin(this.time * 4) * 0.03; } // bay: chân duỗi thẳng, nhấp nhô
+    this.flyT = (this.flyT || 0) + (((this.hover && !this.atk && !this.dead) ? Math.min(1, sp) : 0) - (this.flyT || 0)) * Math.min(1, dt * 5);
+    if (this.hover) { // bay: đứng yên thì lơ lửng chân duỗi, dang nhẹ tay; lao đi thì nghiêng người ra trước, tay phải vươn thẳng
+      const f = this.flyT;
+      lrx = 0.14 * (1 - f) + 0.08 * f; llx = 0.04 * (1 - f) + 0.16 * f; lrk = 0.12 * (1 - f) + 0.05 * f; llk = 0.3 * (1 - f) + 0.35 * f;
+      arz += 0.25 * (1 - f); alz += 0.25 * (1 - f);
+      arx += (-2.85 - arx) * f; arz += (0.05 - arz) * f; are += (0 - are) * f;
+      alx += (0.25 - alx) * f; alz += (0.18 - alz) * f; ale += (-0.15 - ale) * f;
+      tx *= 1 - f; hx -= 0.9 * f; by += Math.sin(this.time * 4) * 0.03 * (1 - f * 0.6);
+    }
     else if (!grounded) { lrx = -0.6; lrk = 0.9; llx = 0.3; llk = 0.6; arx -= 0.5; alx -= 0.7; by += 0.03; }
     if (c.ride) {
       by = 0; tx = 0.08;
@@ -1691,6 +1699,7 @@ export class Fighter {
     this.head.rotation.set(cur.hx, -cur.ty * 0.5, 0);
     this.body.position.y = this.bodyY + cur.by;
     this.body.position.z = cur.lz * 0.45;
+    this.body.rotation.x = (this.flyT || 0) * 1.25; // bay: thân ngả gần nằm ngang theo hướng lao
 
     // khiên + vũ khí tay trái (cung) ẩn khi đỡ
     this.shield.visible = this.blockT > 0.2 && !this.noShield;
