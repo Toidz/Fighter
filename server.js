@@ -1702,7 +1702,7 @@ function yoneSlash(room, p, K, m) {
     const h = meleeHit(room, p, yaw, { dmg: K.dmg, range: K.range, arc: K.arc, knock: K.knock }, wk);
     if (!h.size) return;
     p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = now() + K.dur * 1000;
-    bcast(room, { t: 'spc', id: p.id, k: 'yoneshield', a: p.armor, d: K.dur, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
+    bcast(room, { t: 'spc', id: p.id, k: 'yoneshield', a: p.armor, d: K.dur, ids: [...h], x: r2(p.x), y: r2(p.y), z: r2(p.z) });
   } });
   return true;
 }
@@ -2183,6 +2183,19 @@ function useSpecial(room, p, yaw, second, want, m) {
           bcast(room, { t: 'yaeq', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.eqR, s: storm ? 1 : 0 });
           if (storm && hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
           else if (!storm && hits.length) yaStack(room, p);
+        });
+        break;
+      }
+      if (storm && K.q3) { // Yone Q3: lướt chém, mục tiêu trên đường lướt bị hất tung
+        yaClear(room, p); msg.n = 0;
+        const sx = p.x, sz = p.z, sy = p.y, len = S.lineLen(map, sx, sz, yaw, K.dlen);
+        msg.k = 'q3'; msg.len = r2(len); msg.d = K.dtime; p.nextAtk = t + K.dtime + 250;
+        if (p.bot) { p.x = sx + Math.sin(yaw) * len; p.z = sz + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
+        later(K.dtime * 0.6, () => {
+          if (!p.alive) return;
+          const h = beamHit(room, p, sx, sy, sz, yaw, len + 0.6, K.dw, K.tdmg, 0, wk, { eff: { stun: K.air } });
+          for (const tg of h) knockUp(room, tg, K.air);
+          if (h.length) bcast(room, { t: 'yaup', id: p.id, ids: h.map((o) => o.id) });
         });
         break;
       }

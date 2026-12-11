@@ -542,11 +542,12 @@
     desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo phóng lên không trung tới mục tiêu bị hất tung gần nhất, GIỮ mọi kẻ địch đang lơ lửng quanh đó trên không và chém 4 nhát liên hoàn, bất tử trong lúc chém.' };
   // ---- Yone: Q Chọc thẳng (trúng 2 lần → Q lốc hất tung) · E Xuất hồn (7 giây, hồn về gây thêm 20% sát thương đã gây) · C Giáp hồn (chém trúng → giáp 30% máu) · Z Phong ấn số mệnh (lướt, dồn mục tiêu lại, hất tung)
   SPECIALS.yone = { name: 'Chọc thẳng', icon: '🗡️', kind: 'steel', cd: 1.3, c: '#ff4a5a', ui: '#ff4a5a', delay: 150, len: 7, wide: 1.0, dmg: 40, knock: 3, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 56, tknock: 3, air: 1500, stackMs: 6000, pose: ['thrust', 0.35],
-    desc: 'Chọc kiếm thẳng về phía trước 7 m. Khi CHỌC TRÚNG 2 LẦN sẽ có nội tại LỐC trong 6 giây (🌪️ trên thanh máu): Q kế tiếp thành LỐC XOÁY cuốn bay 15 m, hất tung mục tiêu 1,5 giây.' };
+    q3: 1, dlen: 9, dtime: 260, dw: 1.7,
+    desc: 'Chọc kiếm thẳng về phía trước 7 m. Khi CHỌC TRÚNG 2 LẦN (🌀 trên thanh máu, giữ 6 giây): Q kế tiếp thành LƯỚT CHÉM 9 m, mọi mục tiêu trên đường lướt bị HẤT TUNG 1,5 giây.' };
   SPECIALS.yone.r = { name: 'Xuất hồn', icon: '👻', kind: 'soul', cd: 16, c: '#4ab8ff', ui: '#4ab8ff', dist: 5, dur: 7000, pct: 0.2,
     desc: 'Hồn Yone rời khỏi xác, lướt tới 5 m; xác đứng lại chỗ cũ. Sau 7 giây (hoặc bấm E lần nữa) hồn tự thu về xác và gây thêm 20% TỔNG sát thương Yone đã gây lên từng mục tiêu trong thời gian đó.' };
   SPECIALS.yone.kc = { name: 'Giáp hồn', icon: '🛡️', kind: 'yonew', cd: 14, c: '#ff4a5a', ui: '#ff4a5a', delay: 180, range: 4.2, arc: 140, dmg: 46, knock: 4, pct: 0.3, dur: 4,
-    desc: 'Chém một đường kiếm rộng phía trước 4,2 m. Nếu CHÉM TRÚNG, Yone nhận LỚP GIÁP bằng 30% máu tối đa trong 4 giây.' };
+    desc: 'Hồn Yone xuất ra khỏi xác, cùng chém một đường kiếm hồn rộng phía trước 4,2 m. Nếu CHÉM TRÚNG, hồn kẻ địch bị rút về Yone thành LỚP GIÁP bằng 30% máu tối đa trong 4 giây.' };
   SPECIALS.yone.z = { name: 'Phong ấn số mệnh', icon: '⚔️', kind: 'fatesealed', cd: 35, c: '#ff3a5a', len: 14, w: 1.8, time: 220, dmg: 90, air: 1200,
     desc: 'Lướt thẳng 14 m chém xuyên qua mọi kẻ địch trên đường: các mục tiêu trúng đòn (kể cả boss) bị DỒN LẠI một chỗ ngay trước mặt Yone và HẤT TUNG 1,2 giây.' };
   // ---- Lee Sin: Q Sóng âm (trúng → bấm lại để lao tới đá) · E Địa chấn (làm chậm) · C Kim cang (giáp 10% máu) · Z Vô ảnh cước (hất tung 1 giây)

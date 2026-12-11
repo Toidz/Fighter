@@ -22,13 +22,13 @@ Phím X = bật/tắt xe lăn (lăn nhanh +15%, không nhảy; đang dính hiệ
 
 ## Yone (commit `75e5263`, `bd2edb1`)
 
-- **Q Chọc thẳng** (`kind: 'steel'`, dùng chung cơ chế với Yasuo): trúng 2 lần → Q lốc hất tung 1,5 giây.
+- **Q Chọc thẳng** (`kind: 'steel'`, dùng chung bộ đếm với Yasuo, cờ `q3`): trúng 2 lần → Q3 lướt chém 9 m, hất tung 1,5 giây (không phải lốc như Yasuo). Server: nhánh `storm && K.q3`; client: `yoneQ3Fx`.
 - **E Xuất hồn** (`kind: 'soul'`):
   - Xác đứng lại, hồn lướt 5 m.
   - Sau 7 giây (hoặc bấm E lần nữa) hồn về xác.
   - Gây thêm 20% sát thương đã gây lên từng mục tiêu (sát thương chuẩn).
   - Server: `p.soul`, cộng dồn trong `damage()`, xử lý trong `useSoul`, `soulReturn`.
-- **C Giáp hồn** (`kind: 'yonew'`): chém trúng thì nhận giáp 30% máu tối đa, kéo dài 4 giây.
+- **C Giáp hồn** (`kind: 'yonew'`): bóng hồn xanh (`yoneSpirit`) xuất ra cùng chém; trúng thì hồn địch bay về Yone (`yoneSoulDrain`) và nhận giáp 30% máu tối đa trong 4 giây.
 - **Z Phong ấn số mệnh** (`kind: 'fatesealed'`): lướt 14 m, dồn mọi mục tiêu trúng đòn lại (kể cả boss) và hất tung 1,2 giây.
 - Ngoại hình theo ảnh mẫu:
   - mặt nạ quỷ đỏ có sừng
