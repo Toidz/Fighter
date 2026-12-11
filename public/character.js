@@ -37,6 +37,9 @@ const FACE_STYLE = {
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
+  ekko: { eye: 'sharp', brow: 'flat', mouth: 'grin', browColor: '#2a1a12', iris: 1.05 },
+  chaukungfu: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#141216' },
+  monkeyking: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#a8742a', iris: 1.1 },
   leesin: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1612' },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
@@ -735,6 +738,12 @@ export function buildWeapon(key) {
       for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
       glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
       break;
+    case 'ruyistaff': { // Như Ý Kim Cô Bổng (Ngộ Không): thân đỏ sẫm, hai đầu bịt vàng dài chạm hoa văn
+      P(G.cyl(0.032, 0.032, 2.5, 12), '#8a1a16', 0, 0.5);
+      for (const y of [-0.66, 1.66]) { P(G.cyl(0.046, 0.046, 0.42, 12), GOLD, 0, y); for (const d of [-0.15, 0, 0.15]) P(G.tor(0.048, 0.01, 12), '#fff0a0', 0, y + d, 0, Math.PI / 2, 0, 0, { outline: false }); }
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
     case 'ruyi': { // Gậy Như Ý: thân đỏ, hai đầu bịt vàng
       P(G.cyl(0.034, 0.034, 2.6, 12), '#b8201a', 0, 0.55);
       for (const y of [-0.75, 1.85]) { P(G.cyl(0.05, 0.05, 0.28, 12), GOLD, 0, y); P(G.tor(0.05, 0.012, 12), '#fff0a0', 0, y + (y < 0 ? 0.15 : -0.15), 0, Math.PI / 2, 0, 0, { outline: false }); }
@@ -872,6 +881,16 @@ export function buildWeapon(key) {
       break;
     }
     // ---- vũ khí đặc trưng của nhân vật cosplay ----
+    case 'ekkoblade': { EDGE_FWD(); // Ekko: kiếm bản to xanh ngọc như mái chèo, chuôi quấn vải, vòng ngọc ở đuôi chuôi, khung kim loại kẹp lưỡi
+      wrap(-0.24, 0.12, 0.027, '#5a5e66', '#c8c2b0');
+      P(G.tor(0.06, 0.017, 14), '#3ac8b0', 0, -0.4, 0); P(G.cyl(0.03, 0.03, 0.05, 10), IRON, 0, -0.33);
+      P(G.box(0.13, 0.1, 0.08), IRON, 0, 0.12); P(G.cyl(0.035, 0.035, 0.09, 12), '#3ac8b0', 0, 0.12, 0, Math.PI / 2, 0, 0, { outline: false });
+      P(G.box(0.2, 1.0, 0.035), '#3ec8b4', 0, 0.68);
+      P(G.box(0.141, 0.141, 0.035), '#3ec8b4', 0, 1.15, 0, 0, 0, Math.PI / 4).scale.set(1.0, 1.0, 1);
+      glow(G.box(0.15, 0.9, 0.006), '#9af6e8', -0.01, 0.68, 0.02);
+      for (const y of [0.4, 0.82]) { P(G.box(0.24, 0.05, 0.06), IRON, 0, y); P(G.cyl(0.02, 0.02, 0.062, 8), '#2a2e36', 0, y, 0, Math.PI / 2, 0, 0, { outline: false }); }
+      break;
+    }
     case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
@@ -920,7 +939,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1588,7 +1607,7 @@ export class Fighter {
   update(dt, c) {
     this.time += dt;
     const T = this.tgt, cur = this.cur;
-    const sp = Math.min(1.3, c.speed || 0), grounded = c.grounded !== false;
+    const sp = this.cloud ? 0 : Math.min(1.3, c.speed || 0), grounded = this.cloud || c.grounded !== false; // đứng trên mây Cân Đẩu: không chạy, không tư thế rơi
     if (sp > 0.05) this.phase += dt * (5 + sp * 6);
     this.hurtT = Math.max(0, this.hurtT - dt); this.stunT = Math.max(0, this.stunT - dt);
     if (this.swapT > 0) { this.swapT -= dt; if (this.swapT <= 0.18 && this.swapTo) { this.equip(this.swapTo); this.swapTo = null; } }

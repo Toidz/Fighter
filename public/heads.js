@@ -137,6 +137,22 @@ const HAIRDO = {
     lock(head, c, [Math.PI, 0.5, 0.5], [Math.PI, 1.5, 0.7], [Math.PI, 2.5, 0.72], 0.17);
   },
   // Yone: tóc đen dài buộc búi cao phía sau, mái rẽ hai bên, vài lọn rủ xuống má
+  // Ekko: hai bên cạo sát, mớ tóc tết dreadlock bạc trắng dựng lên toả ra, đầu mỗi lọn bịt ống kim loại xám
+  ekko(head, c) {
+    skull(head, '#2a1c14', 0.75, 1.7, 0.294);
+    for (const [az, th] of [[0, 0.5], [0.5, 0.55], [-0.5, 0.55], [1.0, 0.75], [-1.0, 0.75], [0.25, 0.22], [-0.25, 0.22], [0.8, 0.25], [-0.8, 0.25], [Math.PI, 0.45], [2.3, 0.6], [-2.3, 0.6], [1.6, 0.5], [-1.6, 0.5]])
+      lock2(head, c, '#6a6e78', [az, th, 0.27], [az, th * 0.6, 0.42], [az * 1.05, th * 0.9 + 0.18, 0.53], 0.09, { th: 1 }, 0.8);
+  },
+  // Tôn Ngộ Không: tóc lông khỉ vàng nâu xù dựng, mái lởm chởm, tóc mai dày xuống má
+  monkeyking(head, c) {
+    skull(head, c, 0.95, 1.9, 0.298);
+    for (const [az, end, w] of [[-0.7, 1.15, 0.14], [-0.35, 1.2, 0.14], [0, 1.1, 0.14], [0.35, 1.2, 0.14], [0.7, 1.15, 0.13]]) lock(head, c, [az * 0.4, 0.35, 0.3], [az * 0.9, 0.85, 0.36], [az * 1.1, end, 0.35], w);
+    both((s) => {
+      lock(head, c, [s * 1.2, 0.8, 0.29], [s * 1.45, 1.3, 0.35], [s * 1.5, 1.85, 0.34], 0.15);
+      for (const th of [0.6, 1.0]) lock(head, c, [s * 1.9, th, 0.29], [s * 2.1, th + 0.2, 0.38], [s * 2.25, th + 0.1, 0.47], 0.12, { th: 0.5 });
+    });
+    for (const az of [2.6, Math.PI, -2.6]) lock(head, c, [az, 0.9, 0.29], [az, 1.4, 0.36], [az, 1.85, 0.37], 0.16);
+  },
   yone(head, c) {
     skull(head, c, 0.9, 1.85, 0.298);
     for (const [az, end, w] of [[0.3, 1.3, 0.12], [-0.3, 1.3, 0.12], [0.6, 1.45, 0.12], [-0.6, 1.45, 0.12]]) lock(head, c, [az * 0.4, 0.4, 0.3], [az * 0.9, 0.95, 0.34], [az, end, 0.31], w);
@@ -242,7 +258,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -343,6 +359,25 @@ export const FACE_PAINT = {
     blob(g, 'rgba(26,18,14,0.75)', [98, 202], [128, 192, 158, 202], [150, 198, 128, 197], [106, 198, 98, 202]);
     blob(g, 'rgba(26,18,14,0.8)', [114, 230], [128, 226, 142, 230], [136, 248, 128, 248], [120, 248, 114, 230]);
     line(g, '#9a5a50', 3, [150, 92], [172, 150]);
+  },
+  // Ekko: vệt sơn trắng từ trán chạy qua mắt phải xuống gò má, chừa lỗ quanh mắt
+  ekko(g) {
+    const x = 84;
+    g.fillStyle = 'rgba(244,240,232,0.94)'; g.beginPath();
+    g.moveTo(x + 8, 36); g.quadraticCurveTo(x + 32, 80, x + 36, 118); g.quadraticCurveTo(x + 42, 162, x + 22, 198); g.quadraticCurveTo(x - 6, 180, x - 18, 150); g.quadraticCurveTo(x - 32, 108, x - 8, 66); g.closePath();
+    g.moveTo(x + 25, 135); g.ellipse(x, 135, 25, 16, 0, 0, Math.PI * 2);
+    g.fill('evenodd');
+  },
+  // Tôn Ngộ Không: tóc mai + râu quai nón lông khỉ vàng nâu ôm quanh mặt, lông mày lông xù
+  monkeyking(g) {
+    g.fillStyle = 'rgba(196,146,66,0.95)'; g.beginPath();
+    g.moveTo(26, 96); g.quadraticCurveTo(30, 206, 92, 240); g.quadraticCurveTo(128, 258, 164, 240); g.quadraticCurveTo(226, 206, 230, 96);
+    g.lineTo(208, 104); g.quadraticCurveTo(204, 168, 164, 206); g.quadraticCurveTo(150, 232, 128, 234); g.quadraticCurveTo(106, 232, 92, 206); g.quadraticCurveTo(52, 168, 48, 104); g.closePath(); g.fill();
+    for (let i = 0; i < 36; i++) { // sợi lông ở mép trong
+      const u = i / 35, a = Math.PI * (0.05 + u * 0.9), x = 128 - Math.cos(a) * 82, y = 112 + Math.sin(a) * 112;
+      line(g, i % 2 ? '#a8742a' : '#e0b860', 3, [x, y], [x + (128 - x) * 0.1, y - 8]);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = 128 + s * (26 + i * 9); line(g, '#b8842e', 4, [x, 112 - Math.sin(i / 5 * 3) * 5], [x + s * 5, 99 - Math.sin(i / 5 * 3) * 7]); }
   },
   // Yone: râu lún phún nhẹ, vết sẹo đỏ nhạt chéo qua mắt trái
   yone(g) {

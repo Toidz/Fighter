@@ -169,6 +169,8 @@
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
                   desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
+    ekkoblade:  { name: 'Kiếm thời gian Z-Drive', icon: '⏳', type: 'melee', anim: 'slash', dmg: 34, range: 3.2, arc: 110, cd: 0.4, dur: 0.36, hit: 0.44, knock: 5, wt: 1.04, color: '#3ee8c8', noLoot: 1, sig: 1,
+                  desc: 'Thanh kiếm bản to màu xanh ngọc, chuôi quấn vải, vòng ngọc ở đuôi chuôi, khung kim loại kẹp lưỡi. Ekko được trang bị sẵn khi vào trận.' },
     zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
                   desc: 'Hai lưỡi dao gắn trên cẳng tay của Zed: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
@@ -184,6 +186,8 @@
                     desc: 'Vũ khí của Anh Thuận: đập laptop cực nhanh, hất văng mạnh.' },
     ruyi:         { name: 'Gậy Như Ý',       icon: '🐒', type: 'melee', anim: 'sweep', dmg: 30, range: 5.0, arc: 220, cd: 1.0, dur: 0.85, hit: 0.52, knock: 12, wt: 1.0, color: '#ffcc33', noLoot: 1, legend: 1,
                     desc: 'Gậy thần của Tôn Ngộ Không: tầm quét 5 m gần như vòng tròn.' },
+    ruyistaff:    { name: 'Như Ý Kim Cô Bổng', icon: '🐒', type: 'melee', anim: 'sweep', dmg: 32, range: 4.2, arc: 200, cd: 0.7, dur: 0.6, hit: 0.4, knock: 8, wt: 1.04, color: '#ffcc33', noLoot: 1, sig: 1,
+                    desc: 'Gậy đỏ hai đầu bịt vàng của Tề Thiên Đại Thánh: quét rộng gần nửa vòng tròn.' },
     goldgauntlet: { name: 'Găng Kim Quang',  icon: '✊', type: 'melee', anim: 'thrust', dmg: 26, range: 2.6, arc: 80, cd: 0.42, dur: 0.38, hit: 0.47, knock: 9, wt: 1.08, color: '#ffd700', noLoot: 1, legend: 1,
                     desc: 'Găng năng lượng của Chiến Thần: đấm cực nhanh và cực đau.' },
     firestaff:    { name: 'Trượng Hỏa Long', icon: '🐉', type: 'ranged', anim: 'shoot', dmg: 26, cd: 0.9, dur: 0.5, hit: 0.2, knock: 7, wt: 1.0, color: '#ff6a2a', noLoot: 1, legend: 1,
@@ -208,6 +212,8 @@
                     desc: 'Đấm bằng đôi gông tay; sau mỗi chiêu được quật xích một vòng.' },
     steelfist:    { name: 'Nắm đấm thép',    icon: '👊', type: 'melee', anim: 'thrust', dmg: 25, range: 2.5, arc: 85, cd: 0.42, dur: 0.38, hit: 0.46, knock: 12, wt: 1.06, color: '#ffd23a', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của người đàn ông thép: hất văng mạnh.' },
+    kungfufist:   { name: 'Quyền Kung Fu',   icon: '👊', type: 'melee', anim: 'thrust', dmg: 25, range: 2.5, arc: 90, cd: 0.32, dur: 0.32, hit: 0.44, knock: 7, wt: 1.12, color: '#ffe6a0', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Tay không của cao thủ Kung Fu: đấm liên hoàn cực nhanh.' },
     monkwrap:     { name: 'Quyền thiền sư',  icon: '🥋', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 8, wt: 1.1, color: '#ffb040', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Đôi tay quấn vải của nhà sư mù: đấm nhanh, dứt khoát.' },
     demonfist:    { name: 'Quyền quỷ',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 7, wt: 1.1, color: '#7ac8ff', noLoot: 1, sig: 1, glove: 1,
@@ -294,8 +300,11 @@
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
+    { id: 'ekko', series: 'lol', name: 'Ekko', icon: '⏳', preset: { hair: 'short', hairColor: '#e8dcc0', accent: '#3ee8c8', eye: '#5a8a7a', skin: '#6b4228', gender: 'm' } },
     { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
+    { id: 'monkeyking', series: 'taydu', name: 'Tôn Ngộ Không', icon: '🐒', preset: { hair: 'short', hairColor: '#c49448', accent: '#ffcc22', eye: '#ffc61a', skin: '#dcae84', gender: 'm' } },
+    { id: 'chaukungfu', series: 'kungfu', name: 'Châu Tinh Trì', icon: '🥋', preset: { hair: 'short', hairColor: '#141216', accent: '#c8302a', eye: '#2a1a12', skin: '#e6bc96', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
   ];
 // nhóm trang phục trong menu
@@ -312,6 +321,8 @@
     marvel: '🦸 Marvel',
     dc:     '🦇 DC',
     lol:    '🏰 Liên Minh Huyền Thoại',
+    taydu:  '🐒 Tây Du Ký',
+    kungfu: '🥋 Tuyệt Đỉnh Kung Fu',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -327,9 +338,9 @@
     // jump: bật nhảy lên trước khi ra đòn (vận tốc), at: ms từ lúc bấm tới lúc phóng đạn
     anhhoang:     { name: 'Đập cầu sấm sét',       icon: '🏸', kind: 'orb',  cd: 10, c: '#c8e632', speed: 46, life: 0.75, size: 1, shape: 'shuttle', aoe: 2.4, dmg: 50, knock: 22, eff: { stun: 800 }, jump: 9, at: 330, pose: ['smashjump', 0.75], desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 2,4 m, hất văng và gây choáng.',
       r: { name: 'Ném vợt', icon: '🎾', kind: 'orb', cd: 12, c: '#7ad8ff', speed: 25, life: 1.2, size: 1, shape: 'racket', pierce: 1, dmg: 40, knock: 10, eff: { slow: 2000 }, pose: ['throw', 0.5], desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2 giây.' } },
-    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 15.5, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang; độ cao tối đa 5 m, đu liên tiếp cũng không vượt quá 5 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 15.5, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang; độ cao tối đa 5 m, đu liên tiếp cũng không vượt quá 5 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
-    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 15.5, fwd: 7.5, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần tối đa 3 m ngang; độ cao tối đa 5 m, đu liên tiếp cũng không vượt quá 5 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    scout:        { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 15.5, fwd: 14, dash: 0.5, cap: 6, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần đu xa khoảng 7 m; độ cao tối đa 6 m, đu liên tiếp cũng không vượt quá 6 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    redscarf:     { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 15.5, fwd: 14, dash: 0.5, cap: 6, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần đu xa khoảng 7 m; độ cao tối đa 6 m, đu liên tiếp cũng không vượt quá 6 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
+    bladecaptain: { name: 'Bộ cơ động bay vút',    icon: '🪝', kind: 'odmfly', cd: 12, c: '#0b0a0f', ui: '#c9c6d6', charges: 5, up: 15.5, fwd: 14, dash: 0.5, cap: 6, desc: 'Phóng móc bộ cơ động lập thể bay vút lên và lao theo hướng nhìn (mỗi lần đu xa khoảng 7 m; độ cao tối đa 6 m, đu liên tiếp cũng không vượt quá 6 m). Dùng được 5 lần (kể cả khi đang trên không) rồi mới hồi chiêu.' },
     orangegi:     { name: 'Sóng khí công',         icon: '🔵', kind: 'beam', cd: 14, c: '#5ad8ff', charge: 700, len: 30, w: 1.3, dmg: 48, knock: 14, desc: 'Gồng khí rồi phóng luồng sóng xanh dài 30 m.' },
     catgod:       { name: 'Cầu huỷ diệt',          icon: '🟣', kind: 'orb',  cd: 18, c: '#b04aff', speed: 15, life: 2.6, size: 1.5, aoe: 5.2, dmg: 55, knock: 17, desc: 'Ném quả cầu khổng lồ bay chậm, nổ rộng 5 m.' },
     prince:       { name: 'Pháo Galick',           icon: '🟣', kind: 'beam', cd: 13, c: '#b45aff', charge: 650, len: 38, w: 1.9, dmg: 72, knock: 26, ki: 1, desc: 'Gồng khí tím rồi bắn Pháo Galick: luồng chưởng dài 38 m, hất văng cực mạnh.' },
@@ -347,7 +358,7 @@
     // blink: dịch chuyển ra sau lưng mục tiêu (không lao) · min: sát thương tối thiểu (tay không vẫn đau) · eff.silence: câm lặng (không dùng được chiêu)
     toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
     // ghost: xuyên tường, vật cản, bay hết bản đồ · hitR: bán kính trúng đòn · at: ms gồng trước khi bắn
-    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 20, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 13, hitR: 6.8, shape: 'hollow', pierce: 1, ghost: 1, dmg: 234, knock: 30, pose: ['kame', 1.5],
+    satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 6, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 13, hitR: 6.8, shape: 'hollow', pierce: 1, ghost: 1, dmg: 234, knock: 30, pose: ['kame', 1.5],
                     desc: 'Hợp nhất cầu xanh "Thương" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
     kaiju8:       { name: 'Biến thân', icon: '👹', kind: 'buff', cd: 25, c: '#7ae8ff', dur: 15, atk: 0, def: 0, spd: 0 },
   };
@@ -532,6 +543,35 @@
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
   SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
     desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
+  // ---- Ekko: Q thiết bị thời gian (đi rồi về) · E vùng hội tụ (chỉ Ekko thấy) · C lướt lên gõ · Z quay về chỗ cái bóng thời gian
+  SPECIALS.ekko = { name: 'Dây năng lượng thời gian', icon: '⏳', kind: 'timewinder', cd: 7, c: '#3ee8c8', ui: '#7affe8', len: 13, w: 1.3, speed: 24, hold: 250, dmg: 48, knock: 3, eff: { slow: 1200 }, pose: ['throw', 0.5],
+    desc: 'Phóng quả cầu năng lượng xanh nối dây về tay Ekko, bay thẳng 13 m rồi tự quay về: gây sát thương và làm chậm mọi kẻ trên đường – cả lượt đi lẫn lượt về.',
+    r: { name: 'Vùng hội tụ', icon: '🌀', kind: 'ekkozone', cd: 16, c: '#7affe8', ui: '#7affe8', dist: 7, rad: 6, arm: 4000, win: 3000, pct: 0.3, shield: 4, dmg: 30, knock: 0, eff: { stun: 3000 }, mobStun: 1, pose: ['raise', 0.5],
+      desc: 'Đánh dấu một vùng tròn bán kính 6 m phía trước – chỉ Ekko nhìn thấy. Sau 4 giây vùng kích hoạt (giữ 3 giây): Ekko bước vào vùng thì nhận giáp ảo bằng 30% máu tối đa (4 giây), mọi kẻ địch đứng trong vùng bị choáng 3 giây (boss nửa thời gian).' },
+    kc: { name: 'Gõ thời không', icon: '🏏', kind: 'ekkodash', cd: 9, c: '#3ee8c8', ui: '#7affe8', charge: 120, len: 8, time: 220, rad: 2.6, dmg: 70, knock: 10, eff: { stun: 700 }, mobStun: 1,
+      desc: 'Lướt vụt 8 m về phía trước rồi vung kiếm gõ mạnh xuống: nổ năng lượng thời gian 2,6 m, choáng 0,7 giây.' },
+    z: { name: 'Hồi quy thời gian', icon: '⏪', kind: 'chronobreak', cd: 40, c: '#3ee8c8', ui: '#7affe8', lag: 3, maxD: 45, delay: 250, rad: 3, dmg: 110, knock: 16, hpPct: 0.3,
+      desc: 'Cái bóng thời gian luôn đi theo sau, lặp lại mọi chuyển động của Ekko trễ 3 giây. Bấm Z: Ekko tua ngược thời gian về đúng chỗ cái bóng, đất nổ tung 3 m quanh người và hồi 30% máu tối đa.' } };
+  // ---- Tôn Ngộ Không: Q gậy như ý hoá lớn đập nứt đất · E xoay gậy lướt tới đập xuống · C cân đẩu vân · Z tàng hình + phân thân
+  SPECIALS.monkeyking = { name: 'Như Ý hoá lớn', icon: '🏮', kind: 'ruyislam', cd: 9, c: '#ffcc33', ui: '#ffd75a', delay: 650, len: 15, w: 2.2, dmg: 85, knock: 12, eff: { stun: 800 }, mobStun: 1,
+    desc: 'Giơ cao Gậy Như Ý, gậy hoá lớn dài 15 m rồi đập mạnh xuống phía trước: mặt đất nứt toác, kẻ địch dọc đường gậy chịu sát thương lớn và bị choáng 0,8 giây.',
+    r: { name: 'Thân ngoại hoá thân', icon: '🐒', kind: 'monkeyclone', cd: 18, c: '#ffcc33', ui: '#ffd75a', invis: 4000, life: 9000, mul: 2.5,
+      desc: 'Nhổ một sợi lông hoá phân thân: phân thân tự chạy tới mục tiêu gần nhất và vung gậy đánh trong 9 giây, còn Ngộ Không tàng hình 4 giây (tấn công sẽ lộ diện).' },
+    kc: { name: 'Cân đẩu vân', icon: '☁️', kind: 'hover', cd: 1, spd: 0.45, c: '#fff4c0', ui: '#ffd75a', h: 3,
+      desc: 'Gọi mây Cân Đẩu bay tới dưới chân, đứng trên mây bay cao 3 m, lướt nhanh hơn 45%, vẫn đánh được. Bấm C lần nữa để nhảy xuống.' },
+    z: { name: 'Xoay gậy giáng thế', icon: '🌀', kind: 'ruyispin', cd: 16, c: '#ffcc33', ui: '#ffd75a', charge: 450, time: 260, len: 10, w: 1.6, dmg: 30, knock: 4, endR: 3.6, endDmg: 80, endKnock: 18,
+      desc: 'Xoay tít Gậy Như Ý trước người, rồi lướt tới 10 m và giáng gậy xuống đất: quét trúng kẻ địch trên đường lướt, nổ chấn động 3,6 m ở điểm đáp.' },
+  };
+  // ---- Châu Tinh Trì: Q lướt đấm choáng · E cước Thiếu Lâm hất văng · C thế phản đòn · Z Như Lai thần chưởng
+  SPECIALS.chaukungfu = { name: 'Tốc quyền', icon: '👊', kind: 'dash', cd: 9, c: '#ffe6a0', ui: '#ffd75a', len: 8, stopAt: 1, w: 1.4, dmg: 55, knock: 2, eff: { stun: 2000 }, mobStun: 1, pose: ['superpunch', 0.45],
+    desc: 'Lướt tới kẻ địch gần hướng nhìn nhất (tối đa 8 m), dừng ngay trước mặt và tung cú đấm: mục tiêu bị choáng 2 giây.',
+    r: { name: 'Thiếu Lâm cước', icon: '🦶', kind: 'dash', cd: 11, c: '#ff8a3a', ui: '#ffb060', len: 9, stopAt: 1, w: 1.6, dmg: 70, knock: 6, up: 1200, pose: ['highkick', 0.5],
+      desc: 'Lao tới kẻ địch gần hướng nhìn nhất (tối đa 9 m), dừng trước mặt tung cú đá Thiếu Lâm hất tung mục tiêu lên không 1,2 giây.' },
+    kc: { name: 'Phản đòn', icon: '🔄', kind: 'counter', cd: 14, c: '#ffd24a', ui: '#ffd75a', dur: 2500, reach: 14, rad: 2.2, dmg: 140, knock: 20, eff: { stun: 1200 }, mobStun: 1,
+      desc: 'Vào thế thủ 2,5 giây: đòn đầu tiên trúng Châu Tinh Trì bị vô hiệu, ông lập tức lướt tới (trong 14 m) đánh trả kẻ ra đòn, gây sát thương lớn và choáng 1,2 giây.' },
+    z: { name: 'Như Lai thần chưởng', icon: '🖐️', kind: 'buddhapalm', cd: 15, c: '#ffcc33', ui: '#ffd75a', jump: 5, kickAt: 650, bounce: 3, diveAt: 1700, delay: 2000, rad: 10, dmg: 200, knock: 10, air: 1200,
+      desc: 'Bật cao 5 m, đạp vào con hạc đang bay ngang bật lên thêm 3 m, lơ lửng lấy thế rồi chúi đầu lao xuống giơ tay chưởng (cả chiêu 2 giây): bàn tay Phật khổng lồ giáng xuống quanh Châu Tinh Trì – sát thương cực lớn, hất tung mọi kẻ địch trong 10 m, mặt đất in hằn dấu bàn tay.' },
+  };
   // ---- Gojo phím C: bật cao 3 m, lộn người giữa không trung rồi bắn chưởng Hách vào mục tiêu
   // ---- Sanji phím C: Hoả cước – sút quả cầu lửa bay xa vào mục tiêu (dùng chung hàm bắn trễ với Gojo C)
   SPECIALS.cook.kc = { name: 'Hoả cước: Sút cầu lửa', icon: '☄️', kind: 'fireshot', cd: 10, c: '#ff6a1a', ui: '#ffa040', delay: 280, range: 40, speed: 30, life: 1.5, size: 1.5, hitR: 1, shape: 'fireball', aoe: 3.5, dmg: 70, knock: 18, eff: { bleed: 3000 },
@@ -650,7 +690,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -699,6 +739,9 @@
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
     yone:         { crit: 0.3, txt: 'Thợ săn quỷ: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
+    ekko:         { crit: 0.2, txt: 'Cộng hưởng Z-Drive: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
+    chaukungfu:   { crit: 0.2, txt: 'Kỳ tài võ học: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
+    monkeyking:   { crit: 0.2, txt: 'Hoả nhãn kim tinh: 20% mỗi nhát gậy chí mạng (x1,8 sát thương)' },
     yasuo:        { crit: 0.3, txt: 'Kiếm khách gió: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     superman:     { dr: 0.15, dmgUp: 0.4, txt: 'Thân thép: nhận ít hơn 15% sát thương, gây thêm 40% sát thương' },
     phigiap:      { dmgUp: 0.4, txt: 'Giáp Mark: gây thêm 40% sát thương' },
