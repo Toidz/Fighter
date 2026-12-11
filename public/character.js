@@ -36,6 +36,7 @@ const FACE_STYLE = {
   akaza: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#c8507a' },
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
+  yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
   leesin: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1612' },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
@@ -871,7 +872,7 @@ export function buildWeapon(key) {
       break;
     }
     // ---- vũ khí đặc trưng của nhân vật cosplay ----
-    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': { EDGE_FWD();
+    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
@@ -880,6 +881,7 @@ export function buildWeapon(key) {
         thunderblade: ['#e8a01a', '#fff4c0', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
+        yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#eef2f8', '#ff4a5a', 'square', 0.03],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }

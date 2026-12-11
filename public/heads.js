@@ -136,6 +136,17 @@ const HAIRDO = {
     lock(head, c, [Math.PI, 0.55, 0.29], [Math.PI, 0.5, 0.56], [Math.PI, 1.7, 0.66], 0.2); // đuôi ngựa cao
     lock(head, c, [Math.PI, 0.5, 0.5], [Math.PI, 1.5, 0.7], [Math.PI, 2.5, 0.72], 0.17);
   },
+  // Yone: tóc đen dài buộc búi cao phía sau, mái rẽ hai bên, vài lọn rủ xuống má
+  yone(head, c) {
+    skull(head, c, 0.9, 1.85, 0.298);
+    for (const [az, end, w] of [[0.3, 1.3, 0.12], [-0.3, 1.3, 0.12], [0.6, 1.45, 0.12], [-0.6, 1.45, 0.12]]) lock(head, c, [az * 0.4, 0.4, 0.3], [az * 0.9, 0.95, 0.34], [az, end, 0.31], w);
+    both((s) => {
+      lock(head, c, [s * 0.35, 0.45, 0.3], [s * 0.7, 1.15, 0.36], [s * 0.8, 2.0, 0.35], 0.08); // lọn rủ hai bên má
+      lock(head, c, [s * 1.2, 0.8, 0.29], [s * 1.5, 1.25, 0.34], [s * 1.7, 2.0, 0.33], 0.15);
+    });
+    lock(head, c, [Math.PI, 0.4, 0.29], [Math.PI, 0.3, 0.5], [Math.PI, 0.7, 0.58], 0.24); // búi tóc cao
+    lock(head, c, [Math.PI, 0.6, 0.5], [Math.PI, 1.6, 0.66], [Math.PI, 2.6, 0.6], 0.16);  // đuôi tóc dài
+  },
   // Mikasa (theo ảnh mùa cuối): tóc đen ngắn xoã, mái dài rẽ lệch vuốt chéo qua trán che một phần mắt, vài sợi rủ giữa hai mắt, hai lọn bên dài tới cằm, một sợi vểnh nhọn trên đỉnh đầu bên trái, gáy cắt ngắn lởm chởm
   redscarf(head, c) {
     skull(head, c, 0.95, 2.05, 0.298);
@@ -231,7 +242,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -332,6 +343,12 @@ export const FACE_PAINT = {
     blob(g, 'rgba(26,18,14,0.75)', [98, 202], [128, 192, 158, 202], [150, 198, 128, 197], [106, 198, 98, 202]);
     blob(g, 'rgba(26,18,14,0.8)', [114, 230], [128, 226, 142, 230], [136, 248, 128, 248], [120, 248, 114, 230]);
     line(g, '#9a5a50', 3, [150, 92], [172, 150]);
+  },
+  // Yone: râu lún phún nhẹ, vết sẹo đỏ nhạt chéo qua mắt trái
+  yone(g) {
+    blob(g, 'rgba(30,22,18,0.22)', [40, 170], [60, 210, 96, 200], [128, 194, 160, 200], [196, 210, 216, 170], [214, 248, 128, 252], [42, 248, 40, 170]);
+    blob(g, 'rgba(26,18,14,0.6)', [102, 202], [128, 194, 154, 202], [148, 199, 128, 198], [108, 199, 102, 202]);
+    line(g, '#a8504a', 3, [86, 84], [104, 150]);
   },
   // Toji: cười nhe răng
   toji(g) {

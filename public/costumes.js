@@ -1232,6 +1232,33 @@ export const COSTUMES = {
       k.box(sc, 0.012, 0.3, 0.012, CREAM, 0.03, -0.02, 0.03, 0.2, 0, 0.15);              // dây buộc buông
     },
   },
+  // Yone: kimono đỏ sẫm mở cổ chữ V, áo trong trắng, đai đỏ, hakama đen, quấn băng cẳng chân; mặt nạ quỷ Azakana đỏ đeo lệch bên đầu, thanh quỷ kiếm đỏ đeo chéo sau lưng
+  yone: {
+    spec: () => base('#5a1a22', '#17151c', '#141218', { skin: '#e2b494', sleeve: '#5a1a22', sleeveShort: false, leg: '#17151c', shin: '#e8e0d0', scale: 1.08 }),
+    dress(k) {
+      const skin = '#e2b494', RED = '#c8202e', DRED = '#5a1a22', WH = '#efe8dc', BK = '#17151c', tp = k.tp;
+      const tri = (col, w, y0, y1, z) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-w, y0, z, 0, y1, z + 0.004, w, y0, z], 3)); g.computeVertexNormals(); put(tp, M(g, col, { side: THREE.DoubleSide }), 0, 0, 0); };
+      tri(WH, 0.11, 0.62, 0.3, 0.128); tri(skin, 0.075, 0.62, 0.38, 0.132); // cổ chữ V: áo trong trắng, da ngực
+      for (const s of [-1, 1]) k.box(tp, 0.05, 0.42, 0.02, RED, s * 0.07, 0.44, 0.13, 0, 0, s * 0.42, true); // viền cổ áo đỏ chéo
+      k.belt(RED, 0.1, 0.06, 1.18); k.belt(BK, 0.03, 0.12, 1.2);                                                // đai đỏ, dây đen
+      k.box(k.body, 0.08, 0.36, 0.02, RED, 0.07, -0.16, 0.152, -0.05, 0, -0.05, true);                          // dải đai buông
+      for (const s of [-1, 1]) { k.box(k.body, 0.2, 0.46, 0.03, DRED, s * 0.12, -0.22, 0.12, -0.06, 0, s * 0.06, true); k.box(k.body, 0.2, 0.46, 0.03, DRED, s * 0.12, -0.22, -0.12, 0.06, 0, -s * 0.06, true); } // vạt áo dài phủ hông
+      for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.07, 0.1, 0.2, 12), DRED, { outline: true }), 0, -0.14, 0); // tay áo rộng
+      k.wrist('#e8e0d0', -0.2, 0.12);
+      for (const lg of [k.LL, k.LR]) for (let i = 0; i < 4; i++) put(lg.knee, M(G.tor(0.075, 0.012, 14), '#c8c0b0'), 0, -0.1 - i * 0.07, 0, Math.PI / 2 + 0.2); // băng quấn
+      // mặt nạ quỷ Azakana đeo lệch bên trái đầu: mặt đỏ, sừng ngà, mắt đen
+      const mk = new THREE.Group(); put(k.hh, mk, 0.22, 0.06, 0.08, 0, 0.95, 0.15);
+      put(mk, M(G.sph(0.12, 14, 10), RED, { outline: true }), 0, 0, 0).scale.set(1, 1.1, 0.45);
+      for (const s of [-1, 1]) { k.cone(mk, 0.025, 0.14, '#efe2c2', s * 0.06, 0.13, 0.0, 0, 0, -s * 0.35); k.box(mk, 0.04, 0.016, 0.01, '#120a0c', s * 0.04, 0.02, 0.055, 0, 0, s * 0.3); }
+      k.box(mk, 0.08, 0.012, 0.01, '#efe2c2', 0, -0.06, 0.054);
+      // quỷ kiếm Azakana đeo chéo sau lưng, lưỡi đỏ phát sáng
+      const sw = new THREE.Group(); put(tp, sw, 0, 0.36, -0.17, 0, 0, 0.75);
+      k.box(sw, 0.05, 0.8, 0.06, '#1a1418', 0, -0.1, 0, 0, 0, 0, true);                          // vỏ đen
+      for (const y of [-0.35, 0.1]) k.box(sw, 0.056, 0.03, 0.066, RED, 0, y, 0);
+      k.cyl(sw, 0.026, 0.026, 0.22, '#2a1a1e', 0, 0.41, 0); k.box(sw, 0.12, 0.02, 0.1, '#2a2230', 0, 0.3, 0); // chuôi + chắn
+      put(sw, new THREE.Mesh(G.box(0.07, 0.82, 0.08), new THREE.MeshBasicMaterial({ color: '#ff3a4a', transparent: true, opacity: 0.25, depthWrite: false })), 0, -0.1, 0); // hào quang đỏ
+    },
+  },
   // Zed: ninja bóng tối – mũ giáp kín đen có mào lưỡi dao, khe mắt đỏ rực, giáp ngực nhiều lớp viền đỏ, giáp vai gai nhọn, khăn đỏ quanh hông
   // Alistar Bò Sữa: bò trắng đốm đen to lớn, đầu bò mõm hồng đeo khoen vàng, sừng cong, vòng cổ da đeo chuông bò, móng guốc đen, đuôi chùm
   alistar: {
