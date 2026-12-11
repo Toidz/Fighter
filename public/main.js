@@ -65,14 +65,17 @@ const GFX_OPTS = [ // [khoá, tên, [[giá trị, nhãn], …]]
   ['dist',   '🔭 Tầm nhìn',          [[220, 'Gần'], [420, 'Vừa'], [700, 'Xa']]],
   ['fps',    '⏱️ Giới hạn FPS',      [[30, '30'], [60, '60'], [0, 'Không']]],
   ['showFps','📊 Hiện FPS',          [[0, 'Tắt'], [1, 'Bật']]],
+  ['notify', '🔔 Thông báo',         [[1, 'Bật'], [0, 'Tắt']]], // bảng hạ gục, gợi ý, thông báo nhỏ, chữ nhắc giữa màn hình
+  ['spname', '💬 Tên chiêu',         [[1, 'Bật'], [0, 'Tắt']]], // chữ tên chiêu bay lên khi ai đó tung chiêu
 ];
+const UI_OPTS = ['showFps', 'notify', 'spname']; // tuỳ chọn giao diện: không làm đổi mức đồ hoạ
 const GFX_LV = {
   ultralow: { name: 'Cực thấp',   pr: 0.5,  shadow: 0,    part: 0.25, dist: 220, fps: 30 },
   low:      { name: 'Thấp',       pr: 0.75, shadow: 0,    part: 0.5,  dist: 420, fps: 60 },
   medium:   { name: 'Trung bình', pr: 1,    shadow: 1024, part: 0.5,  dist: 700, fps: 60 },
   high:     { name: 'Cao',        pr: 2,    shadow: 2048, part: 1,    dist: 700, fps: 0 },
 };
-const gfx = (() => { const d = { lv: 'high', ...GFX_LV.high, showFps: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem('ab_gfx2') || '{}') }; } catch (e) { return d; } })();
+const gfx = (() => { const d = { lv: 'high', ...GFX_LV.high, showFps: 0, notify: 1, spname: 1 }; try { return { ...d, ...JSON.parse(localStorage.getItem('ab_gfx2') || '{}') }; } catch (e) { return d; } })();
 const saveGfx = () => { try { localStorage.setItem('ab_gfx2', JSON.stringify(gfx)); } catch (e) {} };
 function applyGfx() {
   const on = gfx.shadow > 0, type = gfx.shadow >= 2048 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -89,11 +92,12 @@ function applyGfx() {
     const F = g.scene.fog; if (F) { if (!g.fog0) g.fog0 = { near: F.near, far: F.far }; F.far = Math.min(g.fog0.far, gfx.dist * 0.95); F.near = Math.min(g.fog0.near, F.far * 0.5); }
   }
   const fb = document.getElementById('fpsbox'); if (fb) fb.style.display = gfx.showFps ? 'block' : 'none';
+  document.body.classList.toggle('nonoti', !+gfx.notify); document.body.classList.toggle('nospn', !+gfx.spname);
   document.querySelectorAll('#gfxpanel [data-gfx]').forEach((b) => b.classList.toggle('on', b.dataset.gfx === gfx.lv));
   document.querySelectorAll('#gfxpanel [data-k]').forEach((b) => b.classList.toggle('on', String(gfx[b.dataset.k]) === b.dataset.v));
 }
 function setGfx(lv) { if (!GFX_LV[lv]) return; Object.assign(gfx, GFX_LV[lv], { lv }); saveGfx(); applyGfx(); }
-function setGfxOpt(k, v) { gfx[k] = v; if (k !== 'showFps') gfx.lv = 'custom'; saveGfx(); applyGfx(); }
+function setGfxOpt(k, v) { gfx[k] = v; if (!UI_OPTS.includes(k)) gfx.lv = 'custom'; saveGfx(); applyGfx(); }
 function buildGfxPanel() {
   let h = '<b>🖥️ Chất lượng đồ hoạ</b><div class="gfxrow">' + Object.entries(GFX_LV).map(([k, L]) => `<button type="button" data-gfx="${k}">${L.name}</button>`).join('') + '</div><b>⚙️ Tuỳ chỉnh (giảm lag, tăng FPS)</b>';
   for (const [k, name, vals] of GFX_OPTS) h += `<div class="gfxopt"><span>${name}</span><div class="gfxrow">` + vals.map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}">${l}</button>`).join('') + '</div></div>';
@@ -596,7 +600,8 @@ function setupDemo() {
   $('click2play').style.display = 'none';
   const bt = $('demobtns'); bt.innerHTML = '';
   $('demotitle').innerHTML = g.bossDemo ? '🎬 <b>DEMO CHIÊU BOSS</b> – ' + esc((BS[g.bossDemo] || {}).name || '') + ' (bạn bất tử)' : '🎬 <b>DEMO CHIÊU THỨC</b> – hình nhân không bao giờ gục, hồi chiêu nhanh';
-  $('demotitle').innerHTML += '<small class="dk">(I: ẩn bảng)</small>'; bar.classList.remove('mini');
+  $('demotitle').innerHTML += '<small class="dk">' + (touch.on ? '(chạm để ẩn bảng)' : '(I: ẩn bảng)') + '</small>'; bar.classList.remove('mini');
+  $('demotitle').onclick = () => bar.classList.add('mini'); bar.querySelector('.dmini').onclick = () => bar.classList.remove('mini'); bar.querySelector('.dmini').innerHTML = '🎬 <b>Demo</b> – ' + (touch.on ? 'chạm vào đây' : 'bấm <b>I</b>') + ' để hiện bảng'; // điện thoại: chạm tiêu đề để thu gọn, chạm dòng nhỏ để hiện lại
   if (g.bossDemo) { // nút cho từng chiêu của boss
     const T = bossData && bossData.types[g.bossDemo], I = S.BOSS_INFO[g.bossDemo] || { skills: {} };
     const add = (label, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = (e) => { e.stopPropagation(); send({ t: 'bdcast', i }); }; bt.appendChild(b); };
@@ -5751,10 +5756,12 @@ if (touch.on) {
     mouse.r = !mouse.r; updateHud();
   }, { passive: false });
   // chạm ô vũ khí để đổi vũ khí, chạm ô kỹ năng để dùng kỹ năng
-  [['slsp', () => trySpecial()], ['slr', () => skillR()], ['slz', () => tryZ()], ['slw', () => syKing()], ['slh', () => sySteal()], ['slt', () => (cSkill() ? tryC() : tryTransform())], ['slf', () => tryBeer()], ['sl0', () => swapWeapon(0)], ['sl1', () => swapWeapon(1)], ['slsk', () => trySkill(0)], ['slsk2', () => trySkill(1)]].forEach(([id, fn]) => {
+  // chạm ô = bấm đúng phím như bàn phím (bấm xuống / thả ra): chiêu giữ để tụ lực (búa Thor, cầu Beerus), Sylas C/Z, phím X (xe lăn, chuông bò, bia)…
+  [['slsp', 'KeyQ'], ['slr', 'KeyE'], ['slz', 'KeyZ'], ['slw', 'KeyC'], ['slh', 'KeyZ'], ['slt', 'KeyC'], ['slf', 'KeyX'], ['sl0', 'Digit1'], ['sl1', 'Digit2'], ['slsk', 'KeyR'], ['slsk2', 'KeyT']].forEach(([id, code]) => {
     const el = $(id);
-    el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); audio(); el.classList.add('tap'); if (game && game.me && game.me.alive) fn(); }, { passive: false });
-    el.addEventListener('touchend', () => el.classList.remove('tap')); el.addEventListener('touchcancel', () => el.classList.remove('tap'));
+    const up = () => { el.classList.remove('tap'); if (keys[code]) dispatchEvent(new KeyboardEvent('keyup', { code })); };
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); audio(); el.classList.add('tap'); if (game && game.me && game.me.alive) dispatchEvent(new KeyboardEvent('keydown', { code })); }, { passive: false });
+    el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
   });
   $('tpause').addEventListener('touchstart', (e) => { e.preventDefault(); if (game && !game.over) $('pause').style.display = 'flex'; }, { passive: false });
   // vào trận → tự bật toàn màn hình (cần thao tác chạm của người chơi)
