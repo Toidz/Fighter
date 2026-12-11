@@ -583,7 +583,7 @@
       desc: 'Lao tới mục tiêu trong 14 m, húc bằng sừng: sát thương gấp 3 đòn đánh (tối thiểu 60) và HẤT VĂNG kẻ địch đi rất xa.' } };
   SPECIALS.alistar.kc = { name: 'Dậm chân', icon: '🦶', kind: 'stomp', cd: 7, c: '#f0c8d8', ui: '#f0c8d8', rad: 1, dmg: 90, knock: 8,
     desc: 'Dậm móng guốc xuống đất: gây sát thương lên mọi mục tiêu trong 1 m quanh Alistar.' };
-  SPECIALS.alistar.z = { name: 'Ý chí bất khuất', icon: '🐮', kind: 'buff', cd: 30, c: '#ffd86a', ui: '#ffd86a', dur: 7, atk: 0, def: 0.5, spd: 0, cc: 1, cleanse: 1,
+  SPECIALS.alistar.z = { name: 'Ý chí bất khuất', icon: '🐮', kind: 'buff', cd: 30, c: '#ffd86a', ui: '#ffd86a', dur: 7, atk: 0, def: 0.5, spd: 0, cc: 1, cleanse: 1, bells: 6,
     desc: 'Gầm lên: GIẢI TRỪ mọi hiệu ứng khống chế đang chịu (dùng được cả khi bị choáng, câm lặng), miễn khống chế và giảm 50% sát thương nhận vào trong 7 giây.' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {

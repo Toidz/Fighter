@@ -3282,6 +3282,29 @@ function onZ(m) {
   p.fighter.playAnim('scream', 0.8);
   groundRing(p.x, p.y, p.z, K.c, 4, 0.8); boom(p.x, p.y, p.z, 2.4, K.c, 1); burst(p.x, p.y + 1.2, p.z, K.c, 40, 8, 0.9, 0.18, -2);
   if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 3.1, p.z, K); sfx.roar(); }
+  if (K.bells) { // Alistar Z: các chiếc chuông bò vàng bay vòng quanh người suốt thời gian hiệu lực
+    const grp = new THREE.Group(), gold = bmat('#e8b83a'), dark = bmat('#7a5a1a'), bells = [];
+    for (let i = 0; i < K.bells; i++) {
+      const b = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.22, 12), gold); b.add(body);
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.018, 6, 16), dark); lip.rotation.x = Math.PI / 2; lip.position.y = -0.11; b.add(lip);
+      const clap = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), dark); clap.position.y = -0.13; b.add(clap);
+      const top = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 12), dark); top.position.y = 0.14; b.add(top);
+      grp.add(b); bells.push(b);
+    }
+    const near = Math.hypot(p.x - g.L.x, p.z - g.L.z) < 40;
+    if (near) for (let i = 0; i < 3; i++) later(0.15 + i * 0.22, () => tone(1480 - i * 120, 0.5, 'triangle', 0.08, 1420 - i * 120));
+    addFx(grp, K.dur, (u) => {
+      grp.visible = p.alive; const t = u * K.dur, sc = (p.fighter.buffS || 1) * Math.min(1, t * 4) * (u > 0.94 ? (1 - u) / 0.06 : 1);
+      grp.position.set(p.x, p.y, p.z);
+      bells.forEach((b, i) => {
+        const a = t * 2.4 + (i / bells.length) * Math.PI * 2, r = 1.25 + Math.sin(t * 3 + i) * 0.12;
+        b.position.set(Math.sin(a) * r * sc, (1.0 + Math.sin(t * 4 + i * 1.7) * 0.35 + (i % 2) * 0.5) * (p.fighter.buffS || 1), Math.cos(a) * r * sc);
+        b.rotation.set(Math.sin(t * 9 + i) * 0.5, -a, Math.cos(t * 7 + i) * 0.35); b.scale.setScalar(Math.max(0.001, sc));
+      });
+      if (grp.visible && Math.random() < 0.25) { const b = bells[(Math.random() * bells.length) | 0]; burst(p.x + b.position.x, p.y + b.position.y - 0.1, p.z + b.position.z, '#ffe27a', 1, 0.6, 0.3, 0.05, 1); }
+    });
+  }
   if (K.compass) { // la bàn tuyết 12 cánh dưới chân
     const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: K.c, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
     const bar = (len, w, a, off) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, len), mat); b.position.set(Math.sin(a) * off, 0, Math.cos(a) * off); b.rotation.y = a; grp.add(b); };
