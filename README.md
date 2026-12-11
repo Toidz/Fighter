@@ -124,6 +124,7 @@ Chọn map **Cầu Băng (ARAM)** ở tab *Trận đấu*. Phòng tự chuyển 
 
 - Đòn đánh thường của mọi nhân vật anime có vệt năng lượng **màu riêng theo nhân vật** (3 lớp như Toji), kèm hiệu ứng theo nguyên tác: sét (Zenitsu, Sasuke, Kakashi), lửa (Rengoku, Sanji), nước xoáy (Tanjiro), bá khí đen đỏ (Luffy), khí công (Goku, Vegeta…), vô hạn tím (Gojo, Beerus), quái thú (Kafka). Đòn chém của Toji giữ nguyên.
 - Lưỡi katana (Tanjiro, Zenitsu, Rengoku, Zoro) cầm đúng chiều: mép sắc quay ra trước.
+- **Chỉ số boss** = tổng chỉ số mọi người chơi trong trận (kể cả bot): máu × 1,5, tấn công × 1,3, phòng thủ × 1,5.
 - **Bảng chỉ số boss** ở góc phải màn hình: máu, tấn công, phòng thủ, % giảm sát thương nhận, trạng thái Cuồng nộ / Khô máu.
 - Bỏ dòng nhắc "E Xuống xe" khi đang lái xe.
 
@@ -252,6 +253,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Yasuo** (Liên Minh Huyền Thoại, kiếm khách gió, trang bị sẵn Kiếm Kẻ Bất Dung Thứ): nội tại 30% chí mạng. Q Đâm thép 6,5 m – đâm trúng 2 lần thì có nội tại lốc trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành lốc xoáy hất tung 1,5 giây; E Quét kiếm lướt 8 m, dùng liên tiếp 5 lần (trúng cũng tính cho nội tại Q; khi đang có lốc thì hất tung mục tiêu 1,5 giây); bấm Q ngay trong lúc lướt E thành lướt kiếm xoay vòng quanh người (có lốc thì hất tung); C Tường gió: chém kiếm từ dưới lên dựng tường chặn mọi sát thương (kể cả boss) trong 4,5 giây; tay trái luôn cầm vỏ kiếm sát hông; Z Chung kết chỉ dùng được khi có kẻ địch đang bị hất tung: phóng lên không trung, giữ các mục tiêu lơ lửng và chém 4 nhát. Phím X: ngồi xe lăn / đứng dậy (lăn nhanh hơn 15%, không nhảy được); đang dính hiệu ứng xấu thì X vẫn là uống bia.
 - **Lee Sin** (Liên Minh Huyền Thoại, nhà sư mù, đánh tay không): nội tại 12% cú đấm gây choáng 0,6 giây. Q Sóng âm bay 21 m – trúng thì trong 3 giây bấm Q lần nữa để lao tới đá; E Địa chấn đấm xuống đất bán kính 5,5 m, làm chậm 3 giây; C Kim cang tạo giáp bằng 10% máu tối đa trong 4 giây; Z Vô ảnh cước lao tới kẻ địch phía trước, tung một cú đá cực mạnh: mục tiêu vừa bị hất tung gần 1 giây vừa văng xa 3 m.
 - **Zed** (Liên Minh Huyền Thoại, ninja bóng tối, mũ giáp kín, hai lưỡi dao cẳng tay – mỗi đòn chém liền hai tay): nội tại đòn chém vào mục tiêu dưới 50% máu gây thêm 30%. Q Phi tiêu sắc lẹm bay thẳng 22 m, xuyên mọi kẻ trên đường. E Phân thân bóng tối: dư ảnh xuất hiện 8 m phía trước trong 5 giây, bấm E lần nữa để đổi chỗ; dư ảnh bắt chước Q và C. C Đường kiếm bóng tối: xoay chém quanh người 4 m, làm chậm. Z Dấu ấn tử thần: lao ra sau lưng kẻ địch phía trước (10 m), bất tử lúc lao, để lại dư ảnh ở chỗ cũ; sau 4 giây dấu ấn nổ gây thêm 70% tổng sát thương Zed đã gây lên mục tiêu trong lúc đánh dấu. Mỗi đòn chiêu trúng tướng địch (người chơi, boss) giảm 1 giây hồi chiêu E.
+- **Alistar Bò Sữa** (Liên Minh Huyền Thoại, trang phục bò sữa: bò trắng đốm đen to lớn, mõm hồng đeo khoen vàng, sừng cong, chuông bò ở cổ, nắm đấm móng guốc): nội tại da bò dày – nhận ít hơn 10% sát thương. **Q Nghiền nát**: đập xuống đất, sát thương 4,5 m quanh người và hất tung kẻ địch 1 giây. **E Húc**: lao tới mục tiêu trong 14 m, húc gấp 3 đòn đánh (tối thiểu 60) và hất văng rất xa. **C Dậm chân**: sát thương mọi mục tiêu trong 1 m quanh Alistar. **Z Ý chí bất khuất**: gầm lên giải trừ mọi khống chế (dùng được cả khi đang bị choáng / câm lặng), miễn khống chế và giảm 50% sát thương nhận vào trong 7 giây. **X**: đứng gõ chuông bò (biểu cảm, thay cho uống bia).
 - **Đánh từ trên cao**: khi đang bay, đang nhảy hoặc đu bộ cơ động, đòn cận chiến với xuống mục tiêu dưới đất tới 3,2 m, chưởng tia vẫn trúng, đạn/chiêu bắn tự chúc xuống mục tiêu bên dưới (Mikasa Giáo Sét, Anh Hoàng đập cầu, Iron Man, Superman…).
 - **Bấm liền chiêu**: phím chiêu bấm lúc chiêu trước còn đang thực hiện được nhớ lại 0,9 giây và tự chạy ngay khi xong, không bị khựng.
 - **Thanos – dịch chuyển đấm**, **Gojo C** Bành trướng lãnh địa, **Thor C** Sức mạnh thần sấm, **Toji C** Thiên dữ ảnh bộ (dịch chuyển 4 lần liên tiếp, không chém: ra sau lưng kẻ địch phía trước, không có thì lướt 10 m), **Levi E** xoay 20 vòng.
@@ -265,6 +267,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | Chuột trái (giữ) | Tấn công |
 | Chuột phải (giữ) | Giơ khiên (đã bỏ chế độ ngắm) |
 | O | Bật/tắt **góc nhìn thứ nhất** (bắn theo đúng tâm màn hình) |
+| P | Đổi khoảng cách camera: **Gần / Xa / Xa hơn** (lưu lại cho lần sau) |
 | Space | Nhảy (có thể nhảy lên thùng, ghế thấp) |
 | Shift | Lướt nhanh |
 | 1 / 2 / Tab / lăn chuột | Đổi vũ khí |

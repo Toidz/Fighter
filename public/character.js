@@ -918,7 +918,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1012,6 +1012,7 @@ function outfitSpec(p) {
 /* ---------------------------------------------------------------- Keyframe animation */
 const IDLE = [-0.5, 0.2, -1.0, 0, 0, 0, -0.1, 0.15, -0.3]; // arx arz are ty tx lz alx alz ale
 const KEYS = {
+  bell: [[0, ...IDLE], [0.12, -1.15, 0.1, -1.35, 0, 0, 0, -1.45, 0.12, -0.35], [0.25, -0.55, 0.1, -0.7, 0, 0, 0, -1.45, 0.12, -0.35], [0.4, -1.15, 0.1, -1.35, 0, 0, 0, -1.45, 0.12, -0.35], [0.55, -0.55, 0.1, -0.7, 0, 0, 0, -1.45, 0.12, -0.35], [0.7, -1.15, 0.1, -1.35, 0, 0, 0, -1.45, 0.12, -0.35], [0.85, -0.55, 0.1, -0.7, 0, 0, 0, -1.45, 0.12, -0.35], [1, ...IDLE]], // Alistar: tay trái giơ chuông bò, tay phải gõ 3 nhịp
   // chém ngược tay (nhịp 2 của combo kiếm): kiếm vắt qua vai trái rồi quét ra phải
   backslash: [[0, ...IDLE], [0.3, -1.6, -0.9, -0.6, 0.8, -0.05, 0, -0.4, 0.4, -0.5], [0.55, -1.4, 1.0, -0.2, -0.8, 0.25, 0.25, -0.3, 0.5, -0.4], [0.8, -1.0, 0.6, -0.4, -0.4, 0.1, 0.1, -0.2, 0.3, -0.3], [1, ...IDLE]],
   // chém bằng tay trái (song kiếm)

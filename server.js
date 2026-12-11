@@ -127,7 +127,7 @@ const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
 // ===== BOSS: mỗi map 1 boss (S.BOSS_BY_MAP). Máu / tấn công / phòng thủ = tổng chỉ số người chơi trong map × hệ số tương ứng
-const BOSS = { power: 1.5, hpMul: 3, atkMul: 1.5, defMul: 1, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
+const BOSS = { power: 1.5, hpMul: 1.5, atkMul: 1.3, defMul: 1.5, hpPer: 320, dmgPer: 0.15, grace: 25000, sight: 18 }; // grace: sau thời gian này boss tự đi săn khắp bản đồ
 // Tuyệt kỹ (ult): sát thương chuẩn = ULT.pct máu tối đa của người chơi (bỏ qua khiên đỡ, phòng thủ, giáp xe)
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
@@ -580,6 +580,9 @@ function handle(p, m) {
         p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.bleedUntil = 0; p.markUntil = 0; p.weakUntil = 0; p.shieldBroken = false;
         bcast(r, { t: 'beer', id: p.id });
       }
+      break;
+    case 'bell': // Alistar phím X: đứng gõ chuông bò (biểu cảm)
+      if (r && r.state === 'playing' && p.alive && p.profile && p.profile.outfit === 'alistar' && now() >= (p.bellAt || 0)) { p.bellAt = now() + 1500; bcast(r, { t: 'bell', id: p.id }); }
       break;
     case 'wchair': // Yasuo phím X: ngồi xe lăn (bật / tắt)
       if (r && r.state === 'playing' && p.alive && p.profile && p.profile.outfit === 'yasuo') { p.wchair = !p.wchair; bcast(r, { t: 'wch', id: p.id, on: p.wchair ? 1 : 0 }); }
@@ -1660,7 +1663,7 @@ function useZedMark(room, p, K, m) {
 }
 function useZ(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
-  if (!K || t < (p.zCd || 0) - 300 || silenced(p)) return false;
+  if (!K || t < (p.zCd || 0) - 300 || (silenced(p) && !K.cleanse)) return false; // K.cleanse (Alistar): dùng được cả khi bị câm lặng
   if (K.kind === 'lastbreath') return useLastBreath(room, p, K, m);
   if (K.kind === 'dragonkick') return useDragonKick(room, p, K, m);
   if (K.kind === 'zedmark') return useZedMark(room, p, K, m);
@@ -1677,6 +1680,7 @@ function useZ(room, p, m) {
   if (K.kind === 'missiles') return fireMissiles(room, p, K);
   p.buff = K; p.buffUntil = t + K.dur * 1000;
   if (K.cc) { p.ccImmUntil = t + K.dur * 1000; p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.rootUntil = 0; }
+  if (K.cleanse) { p.silenceUntil = 0; p.hangUntil = 0; p.airUntil = 0; p.weakUntil = 0; } // Alistar: giải trừ mọi khống chế
   bcast(room, { t: 'zsk', id: p.id });
   return true;
 }
@@ -1833,6 +1837,11 @@ function useC(room, p, m) {
   if (K.kind === 'sonicblast') return useSonicBlast(room, p, K, m);
   if (K.kind === 'zedspin') return useZedSpin(room, p, K);
   if (K.kind === 'hover') { p.hover = !p.hover; bcast(room, { t: 'spc', id: p.id, on: p.hover ? 1 : 0 }); return true; } // Phi Giáp: bật/tắt bay
+  if (K.kind === 'stomp') { // Alistar: dậm chân – sát thương mọi mục tiêu quanh người K.rad m
+    bcast(room, { t: 'spc', id: p.id, k: 'stomp', x: r2(p.x), y: r2(p.y), z: r2(p.z) });
+    room.actions.push({ at: t + 120, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, K.dmg, K.knock, 'sp_' + p.profile.outfit + '.c', { flat: 1 }); } });
+    return true;
+  }
   if (K.kind === 'lsshield') { // Lee Sin: giáp bằng K.pct máu tối đa
     p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + K.dur * 1000;
     bcast(room, { t: 'spc', id: p.id, a: p.armor, d: K.dur });
@@ -2245,8 +2254,8 @@ function executeAction(room, a) {
     const B = att.buffUntil > now() ? att.buff : null;
     if (B && B.triple) sp = { ...sp, range: sp.range + 1.6, arc: Math.max(sp.arc, 170) };
     if (B && B.titan) sp = { ...sp, range: sp.range * 2.6, arc: 130 }; // Eren Titan: tầm đấm khổng lồ
-    const hit = meleeHit(room, att, a.yaw, sp, a.wk);
-    if (B && B.asura) for (let i = 1; i <= B.asura; i++) room.actions.push({ at: now() + i * 75, fn: () => { if (att.alive) meleeHit(room, att, a.yaw, sp, a.wk); } }); // Asura: chín kiếm – mỗi đòn chém thêm nhiều nhát
+    const hit = meleeHit(room, att, a.yaw, sp, a.wk, undefined, a.pitch);
+    if (B && B.asura) for (let i = 1; i <= B.asura; i++) room.actions.push({ at: now() + i * 75, fn: () => { if (att.alive) meleeHit(room, att, a.yaw, sp, a.wk, undefined, a.pitch); } }); // Asura: chín kiếm – mỗi đòn chém thêm nhiều nhát
     if (B && B.giant) { // Susanoo: nhát kiếm khổng lồ phía trước
       const gx = att.x + Math.sin(a.yaw) * 5, gz = att.z + Math.cos(a.yaw) * 5;
       bcast(room, { t: 'boom', x: r2(gx), y: 0, z: r2(gz), r: 4.8, c: B.c, g: 1 });
@@ -2260,8 +2269,9 @@ function executeAction(room, a) {
   } else fireWeapon(room, att, a.yaw, w.proj, w.dmg, w.knock, a.wk, w.range, a.pitch);
 }
 
-function meleeHit(room, att, yaw, spec, wk, fx) {
+function meleeHit(room, att, yaw, spec, wk, fx, pitch) {
   const map = S.genMap(room.map);
+  if (pitch !== undefined && !att.mob && (att.hover || (att.y || 0) - S.groundAt(map, att.x, att.z, att.y || 0) > 0.8)) return meleeAim3d(room, att, yaw, pitch, spec, wk, fx, map);
   const vy = att.kind === 'boss' ? 3.4 : Math.max(1.7, (att.h || 0) * 0.6);
   const hit = new Set();
   for (const tg of targets(room)) {
@@ -2277,6 +2287,24 @@ function meleeHit(room, att, yaw, spec, wk, fx) {
   return hit;
 }
 
+// đánh cận chiến khi đang bay / trên không: đòn đi theo tia ngắm 3D của tâm màn hình (chúc xuống đánh được mục tiêu bên dưới)
+function meleeAim3d(room, att, yaw, pitch, spec, wk, fx, map) {
+  const cp = Math.cos(pitch), ux = Math.sin(yaw) * cp, uy = Math.sin(pitch), uz = Math.cos(yaw) * cp;
+  const ox = att.x, oy = (att.y || 0) + 1.2, oz = att.z, reach = spec.range + 3.4, tanH = Math.tan(Math.min(spec.arc, 110) * Math.PI / 360);
+  const hit = new Set();
+  for (const tg of targets(room)) {
+    if (friendly(att, tg)) continue;
+    const r = tg.rad || C.PLAYER_R, vx = tg.x - ox, vy = (tg.y || 0) + (tg.kind === 'boss' ? 2 : 0.9) - oy, vz = tg.z - oz;
+    const along = vx * ux + vy * uy + vz * uz; if (along < -0.4 || along > reach + r) continue;
+    const perp = Math.hypot(vx - ux * along, vy - uy * along, vz - uz * along);
+    if (perp > r + 0.7 + Math.max(0, along) * tanH * 0.5) continue;
+    const dx = tg.x - att.x, dz = tg.z - att.z, d = Math.hypot(dx, dz);
+    if (d > 1.4 && S.lineBlocked(map, att.x, att.z, tg.x, tg.z)) continue;
+    hit.add(tg.id);
+    damage(room, att, tg, spec.dmg, dx / (d || 1), dz / (d || 1), spec.knock, wk, fx);
+  }
+  return hit;
+}
 // pitch: có giá trị khi người chơi đang ngắm (bắn chính xác theo tâm, không hỗ trợ ngắm)
 function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   const t = now();

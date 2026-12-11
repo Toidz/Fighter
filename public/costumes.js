@@ -1233,6 +1233,49 @@ export const COSTUMES = {
     },
   },
   // Zed: ninja bóng tối – mũ giáp kín đen có mào lưỡi dao, khe mắt đỏ rực, giáp ngực nhiều lớp viền đỏ, giáp vai gai nhọn, khăn đỏ quanh hông
+  // Alistar Bò Sữa: bò trắng đốm đen to lớn, đầu bò mõm hồng đeo khoen vàng, sừng cong, vòng cổ da đeo chuông bò, móng guốc đen, đuôi chùm
+  alistar: {
+    spec: () => base('#f4f2ee', '#f4f2ee', '#2a2420', { skin: '#f4f2ee', sleeve: '#f4f2ee', sleeveShort: true, leg: '#f4f2ee', shin: '#f4f2ee', noFace: true, noHair: true, noEars: true, scale: 1.22 }),
+    dress(k) {
+      const WH = '#f4f2ee', BK = '#1c1a1e', PK = '#f2a6b8', PK2 = '#d97890', HORN = '#efe2c2', GO = '#e8b83a', GO2 = '#9a7420', HOOF = '#2a2420', LEA = '#7a3a24', tp = k.tp, hh = k.hh;
+      muscles(k, WH, { bulk: 1.32, line: '170,160,160', hi: '255,255,255', noShorts: true });
+      const spot = (par, r, x, y, z, sx = 1.2, sy = 1, sz = 0.35) => { const q = k.sph(par, r, BK, x, y, z, false); q.scale.set(sx, sy, sz); return q; };
+      // đầu bò: mõm hồng to, lỗ mũi, khoen vàng, mắt tròn, lông mày dữ, tai bò, sừng cong
+      k.sph(hh, 0.29, WH, 0, 0.0, 0.0).scale.set(1.02, 0.98, 1.0);
+      const snout = k.sph(hh, 0.17, PK, 0, -0.11, 0.22); snout.scale.set(1.25, 0.82, 0.85);
+      for (const s of [-1, 1]) { k.sph(hh, 0.032, PK2, s * 0.065, -0.095, 0.36, false).scale.set(1, 1.3, 0.6); }
+      k.tor(hh, 0.055, 0.013, GO, 0, -0.17, 0.355, 0.25, 0, 0);
+      for (const s of [-1, 1]) {
+        k.sph(hh, 0.05, '#ffffff', s * 0.105, 0.07, 0.235, false);
+        k.sph(hh, 0.03, BK, s * 0.105, 0.07, 0.275, false);
+        k.sph(hh, 0.009, '#ffffff', s * 0.095, 0.082, 0.302, false);
+        k.box(hh, 0.1, 0.022, 0.02, BK, s * 0.105, 0.14, 0.26, 0, 0, s * -0.3);
+        const ear = k.sph(hh, 0.1, WH, s * 0.33, 0.06, -0.02); ear.scale.set(1.3, 0.45, 0.75); ear.rotation.z = s * -0.35;
+        const inner = k.sph(hh, 0.07, PK, s * 0.345, 0.055, 0.01, false); inner.scale.set(1.2, 0.3, 0.6); inner.rotation.z = s * -0.35;
+        k.cone(hh, 0.06, 0.2, HORN, s * 0.25, 0.22, 0.0, 0, 0, s * -1.05);
+        k.cone(hh, 0.04, 0.16, HORN, s * 0.36, 0.33, 0.0, 0, 0, s * -0.25);
+      }
+      spot(hh, 0.11, 0.13, 0.17, 0.19, 1.1, 0.9, 0.45);
+      spot(hh, 0.09, -0.17, 0.08, -0.2, 1.0, 1.0, 0.5);
+      // đốm đen trên thân, lưng, tay, chân
+      spot(tp, 0.1, 0.09, 0.47, 0.125); spot(tp, 0.08, -0.1, 0.26, 0.12); spot(tp, 0.12, -0.06, 0.45, -0.13); spot(tp, 0.09, 0.1, 0.2, -0.12);
+      for (const [a, s] of [[k.L, -1], [k.R, 1]]) {
+        const q = k.sph(a.sh, 0.07, BK, s * 0.03, -0.14, 0.055, false); q.scale.set(0.9, 1.3, 0.5);
+        put(a.el, M(G.cyl(0.08, 0.09, 0.11, 12), HOOF, { outline: true }), 0, -0.3, 0); // móng guốc ở nắm tay
+      }
+      for (const lg of [k.LL, k.LR]) { if (lg && lg.hip) { const q = k.sph(lg.hip, 0.08, BK, 0.03, -0.2, 0.07, false); q.scale.set(1, 1.3, 0.5); } }
+      // vòng cổ da + chuông bò vàng
+      k.tor(tp, 0.155, 0.028, LEA, 0, 0.62, 0.0, Math.PI / 2 - 0.3, 0, 0);
+      k.box(tp, 0.04, 0.05, 0.03, GO, 0, 0.58, 0.16, 0, 0, 0, true);
+      k.cyl(tp, 0.055, 0.085, 0.11, GO, 0, 0.5, 0.175);
+      k.tor(tp, 0.085, 0.012, GO2, 0, 0.445, 0.175, Math.PI / 2, 0, 0);
+      k.sph(tp, 0.022, GO2, 0, 0.435, 0.175, false);
+      // bụng hồng, đuôi chùm đen
+      const belly = k.sph(k.body, 0.12, PK, 0, -0.05, 0.12, false); belly.scale.set(1.2, 0.7, 0.4);
+      k.cyl(k.body, 0.016, 0.012, 0.42, WH, 0, -0.18, -0.24, 0.55, 0, 0);
+      k.sph(k.body, 0.05, BK, 0, -0.36, -0.36).scale.set(0.8, 1.4, 0.8);
+    },
+  },
   zed: {
     spec: () => base('#24242c', '#1c1c22', '#141418', { skin: '#24242c', sleeve: '#2e2e38', leg: '#1c1c22', shin: '#2e2e38', noFace: true, noHair: true, noEars: true, scale: 1.06 }),
     dress(k) {

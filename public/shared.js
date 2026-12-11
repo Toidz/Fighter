@@ -161,6 +161,7 @@
     crystalfist: { name: 'Quyền pha lê',       icon: '💎', type: 'melee', anim: 'thrust', dmg: 23, range: 2.5, arc: 80,  cd: 0.42, dur: 0.4,  hit: 0.46, knock: 9,  wt: 1.03, color: '#a8f0ff', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm bọc pha lê cứng: đấm chắc, hất văng.' },
     medicglove:  { name: 'Quyền phá địa',      icon: '🌸', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.38, hit: 0.46, knock: 10, wt: 1.05, color: '#ff8aa8', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm tụ chakra: một cú đấm đủ vỡ đá.' },
     hoofglove:   { name: 'Móng guốc',          icon: '🦌', type: 'melee', anim: 'thrust', dmg: 20, range: 2.3, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 8,  wt: 1.06, color: '#ee8aa0', noLoot: 1, sig: 1, glove: 1, desc: 'Móng guốc cứng của tuần lộc: đấm nhanh.' },
+    cowhoof:     { name: 'Móng bò thép',       icon: '🐮', type: 'melee', anim: 'thrust', dmg: 26, range: 2.5, arc: 100, cd: 0.4,  dur: 0.36, hit: 0.46, knock: 10, wt: 1.0,  color: '#f4f4f8', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm móng guốc to bè của Alistar Bò Sữa: đấm nặng, hất xa. Được trang bị sẵn khi vào trận.' },
     // vũ khí của Toji: dao găm trang bị sẵn khi vào trận (không có trong rương) + 3 vũ khí hiếm trong rương vàng
     tojidagger: { name: 'Đao xích Thiên Nghịch', icon: '⛓️', type: 'melee', anim: 'slash', dmg: 34, range: 3.1, arc: 130, cd: 0.42, dur: 0.4, hit: 0.46, knock: 6, wt: 1.1, color: '#a040ff', noLoot: 1, sig: 1, heavy: 1,
                   desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
@@ -290,6 +291,7 @@
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
+    { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
   ];
@@ -574,6 +576,15 @@
       desc: 'Nhảy vút lên rồi đấm thẳng xuống đất phía trước: mặt đất vỡ tung, đất đá văng, mọi kẻ trong 7,5 m bị hất và choáng.' } };
   SPECIALS.superman.kc = { name: 'Bay', icon: '🕊️', kind: 'hover', cd: 1, spd: 0.3, c: '#7ac8ff', ui: '#7ac8ff', h: 3,
     desc: 'Bay lơ lửng cao 3 m (nghiêng người lao đi khi di chuyển), vẫn di chuyển và tấn công được. Khi bay tăng 30% tốc chạy. Bấm C lần nữa để hạ xuống.' };
+  // ---- Alistar Bò Sữa: Q nghiền đất hất tung · E húc văng · C dậm quanh người · Z gầm giải khống chế · X gõ chuông bò
+  SPECIALS.alistar = { name: 'Nghiền nát', icon: '💢', kind: 'nova', cd: 10, c: '#f0c8d8', ui: '#f0c8d8', rad: 4.5, delay: 250, dmg: 44, knock: 2, up: 1000, slam: 1, pose: ['smash', 0.6],
+    desc: 'Đập mạnh hai nắm đấm xuống đất: sát thương quanh người 4,5 m và HẤT TUNG kẻ địch lên không 1 giây.',
+    r: { name: 'Húc', icon: '🐂', kind: 'rush', cd: 12, c: '#ffffff', range: 14, time: 280, mult: 3, min: 60, knock: 38, pose: ['dashpunch', 0.4],
+      desc: 'Lao tới mục tiêu trong 14 m, húc bằng sừng: sát thương gấp 3 đòn đánh (tối thiểu 60) và HẤT VĂNG kẻ địch đi rất xa.' } };
+  SPECIALS.alistar.kc = { name: 'Dậm chân', icon: '🦶', kind: 'stomp', cd: 7, c: '#f0c8d8', ui: '#f0c8d8', rad: 1, dmg: 90, knock: 8,
+    desc: 'Dậm móng guốc xuống đất: gây sát thương lên mọi mục tiêu trong 1 m quanh Alistar.' };
+  SPECIALS.alistar.z = { name: 'Ý chí bất khuất', icon: '🐮', kind: 'buff', cd: 30, c: '#ffd86a', ui: '#ffd86a', dur: 7, atk: 0, def: 0.5, spd: 0, cc: 1, cleanse: 1,
+    desc: 'Gầm lên: GIẢI TRỪ mọi hiệu ứng khống chế đang chịu (dùng được cả khi bị choáng, câm lặng), miễn khống chế và giảm 50% sát thương nhận vào trong 7 giây.' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
@@ -601,7 +612,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', leesin: 'monkwrap', zed: 'zedblade',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -653,6 +664,7 @@
     superman:     { dr: 0.15, dmgUp: 0.4, txt: 'Thân thép: nhận ít hơn 15% sát thương, gây thêm 40% sát thương' },
     phigiap:      { dmgUp: 0.4, txt: 'Giáp Mark: gây thêm 40% sát thương' },
     zed:          { lowHit: 0.3, txt: 'Khinh thường kẻ yếu: đòn chém vào mục tiêu dưới 50% máu gây thêm 30% sát thương' },
+    alistar:      { dr: 0.1, txt: 'Da bò dày: nhận ít hơn 10% sát thương' },
     thor:         { stunCh: 0.15, stun: 500, zap: 1, txt: 'Thần sấm: 15% mỗi nhát búa gọi sét gây choáng 0,5 giây' },
     satoru:       { spMul: 0.7, dodge: 0.2, dodgeTxt: '♾️ VÔ HẠ HẠN', txt: 'Vô Hạ Hạn: 20% mọi đòn đánh không thể chạm tới Gojo (né hoàn toàn)' },
     toji:         { spMul: 0.7, spDr: 0.2, txt: 'Thiên dữ chú phược: nhận ít hơn 20% sát thương từ chiêu đặc biệt' },
