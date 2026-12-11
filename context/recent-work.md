@@ -24,7 +24,7 @@ Phím X = bật/tắt xe lăn (lăn nhanh +15%, không nhảy; đang dính hiệ
 
 - **Q Chọc thẳng** (`kind: 'steel'`, dùng chung bộ đếm với Yasuo, cờ `q3`): trúng 2 lần → Q3 lướt chém 9 m, hất tung 1,5 giây (không phải lốc như Yasuo). Server: nhánh `storm && K.q3`; client: `yoneQ3Fx`.
 - **E Xuất hồn** (`kind: 'soul'`):
-  - Xác đứng lại, hồn lướt 5 m.
+  - Xác đứng lại, hồn lướt 5 m. Trong lúc xuất hồn, thân Yone thành hồn xanh trong suốt (`yoneGhostBody`, trả lại vật liệu gốc khi hồn về).
   - Sau 7 giây (hoặc bấm E lần nữa) hồn về xác.
   - Gây thêm 20% sát thương đã gây lên từng mục tiêu (sát thương chuẩn).
   - Server: `p.soul`, cộng dồn trong `damage()`, xử lý trong `useSoul`, `soulReturn`.
@@ -36,6 +36,10 @@ Phím X = bật/tắt xe lăn (lăn nhanh +15%, không nhảy; đang dính hiệ
   - hai lọn tóc dài trước ngực
   - váy hakama xanh đen viền đỏ
   - kiếm bạc tay phải, kiếm đỏ tay trái
+
+## Zed
+
+Bóng (E Phân thân bóng tối) có hình khác Zed: tím đen trong suốt, viền đỏ, mắt đỏ rực, vũng bóng tối dưới chân, khói (`zedShadowMsg`).
 
 ## Chưa kiểm được / có thể cần chỉnh
 

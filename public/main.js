@@ -3423,12 +3423,33 @@ function yoneSoulFx(m, p, K) {
     lm.opacity = 0.45 + Math.sin(performance.now() / 90) * 0.2;
   });
   p.fighter.playAnim('dashslash', 0.35); burst(m.x, m.y + 1.2, m.z, K.c, 26, 5, 0.6, 0.14, -1); groundRing(m.x, m.y, m.z, K.c, 2.4, 0.6);
-  if (near) { spName(m.x, m.y + 2.9, m.z, K); sfx.blink(); }
+  // hồn tách khỏi xác: nhiều bóng xanh mờ kéo từ xác về phía hồn
+  for (let i = 1; i <= 4; i++) later(i * 0.04, () => { if (!game) return; const k = i / 5, gx = m.x + (p.x - m.x) * k, gz = m.z + (p.z - m.z) * k; burst(gx, m.y + 1.1, gz, '#9fe0ff', 8, 2, 0.5, 0.14, 1); });
+  yoneGhostBody(p, body);
+  if (near) { spName(m.x, m.y + 2.9, m.z, K); sfx.blink(); tone(300, 0.5, 'sine', 0.08, 400); }
+}
+// trong lúc xuất hồn: thân Yone thành hồn xanh trong suốt, viền xanh sáng; hồn về xác thì trả lại như cũ
+function yoneGhostBody(p, body) {
+  const f = p.fighter; if (!f) return;
+  if (f.ghostRestore) f.ghostRestore();
+  const keep = new Map(), core = new THREE.MeshBasicMaterial({ color: '#6ac8ff', transparent: true, opacity: 0.55, depthWrite: false }), rim = new THREE.MeshBasicMaterial({ color: '#e8f8ff', side: THREE.BackSide, transparent: true, opacity: 0.8, depthWrite: false });
+  f.group.traverse((o) => { if (!o.isMesh || !o.material) return; keep.set(o, o.material); o.material = o.material.side === THREE.BackSide ? rim : core; });
+  const aura = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 2.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: '#4ab8ff', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
+  aura.position.y = 1.1; f.group.add(aura);
+  let done = false;
+  const restore = f.ghostRestore = () => { if (done) return; done = true; for (const [o, mt] of keep) o.material = mt; f.group.remove(aura); if (f.ghostRestore === restore) f.ghostRestore = null; };
+  addFx(new THREE.Group(), 30, () => {
+    if (done) return;
+    const t = performance.now() / 1000;
+    if (p.yoneBody !== body || t > body.end || !p.alive || p.fighter !== f) { restore(); return; }
+    core.opacity = 0.5 + Math.sin(t * 7) * 0.1; rim.opacity = 0.65 + Math.sin(t * 11) * 0.2; aura.rotation.y += 0.05; aura.material.opacity = 0.12 + Math.sin(t * 5) * 0.05;
+  });
 }
 function yoneBack(m) { // hồn về xác: gây thêm sát thương đã ghi lại
   const g = game, p = g.players.get(m.id); if (!p) return;
   const K = (SPS[p.profile.outfit] || {}).r || { c: '#4ab8ff' };
   if (p.yoneBody) { p.yoneBody.end = 0; p.yoneBody = null; }
+  if (p.fighter && p.fighter.ghostRestore) p.fighter.ghostRestore();
   if (p === g.me) g.L.soulEnd = 0; else { p.x = p.tx = m.x; p.z = p.tz = m.z; }
   burst(m.x, m.y + 1.2, m.z, K.c, 30, 6, 0.6, 0.14, -1); burst(m.x, m.y + 1.2, m.z, '#ffffff', 10, 4, 0.4, 0.1, 0);
   for (const id of m.ids || []) { const o = g.players.get(id) || g.mobs.get(id); if (o) { burst(o.x, o.y + 1.2, o.z, '#ff3a4a', 16, 4, 0.5, 0.12, 0); burst(o.x, o.y + 1.2, o.z, K.c, 10, 3, 0.4, 0.1, 0); } }
@@ -3529,8 +3550,13 @@ function zedShadowMsg(m) {
     return;
   }
   if (p.zsh) p.zsh.end = 0; // thay dư ảnh cũ
-  const f = new Fighter(p.profile), body = new THREE.MeshBasicMaterial({ color: '#16101a', transparent: true, opacity: 0.82 }), rim = new THREE.MeshBasicMaterial({ color: '#ff1a2a', side: THREE.BackSide, transparent: true, opacity: 0.9 });
+  const f = new Fighter(p.profile), body = new THREE.MeshBasicMaterial({ color: '#2a0838', transparent: true, opacity: 0.5, depthWrite: false }), rim = new THREE.MeshBasicMaterial({ color: '#ff1a2a', side: THREE.BackSide, transparent: true, opacity: 0.75, depthWrite: false });
   f.group.traverse((o) => { if (o.isMesh) { o.material = o.material && o.material.side === THREE.BackSide ? rim : body; o.castShadow = false; } });
+  f.group.scale.setScalar(1.06);
+  const eyeM = new THREE.MeshBasicMaterial({ color: '#ff2030' }); // hai mắt đỏ rực
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), eyeM); e.scale.set(1.4, 0.6, 0.6); e.position.set(s * 0.095, 0.02, 0.262); f.headC.add(e); }
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), new THREE.MeshBasicMaterial({ color: '#12001a', transparent: true, opacity: 0.6, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.04; f.group.add(pool); // vũng bóng tối dưới chân
   const sh = { f, x: m.x, y: m.y, z: m.z, yaw: m.yaw, end: now + m.d, swapped: 0 };
   p.zsh = sh; f.group.position.set(m.x, m.y, m.z); f.group.rotation.y = m.yaw;
   blinkFx(m.x, m.y, m.z); burst(m.x, m.y + 1, m.z, '#ff2a2a', 16, 4, 0.5, 0.12, -1);
@@ -3540,8 +3566,8 @@ function zedShadowMsg(m) {
     if (p.zsh !== sh || t > sh.end) { if (!sh.gone) { sh.gone = 1; burst(sh.x, sh.y + 1, sh.z, '#2a1a2a', 18, 3, 0.6, 0.18, -1); } f.group.visible = false; return; }
     const o = p === g.me ? g.L : p; // dư ảnh luôn quay về hướng Zed đang nhìn
     f.group.position.set(sh.x, sh.y, sh.z); f.group.rotation.y = o.yaw; f.update(dt, { speed: 0, grounded: true });
-    body.opacity = 0.7 + Math.sin(t * 9) * 0.1;
-    if (Math.random() < 0.3) burst(sh.x + (Math.random() - 0.5) * 0.6, sh.y + Math.random() * 1.8, sh.z + (Math.random() - 0.5) * 0.6, Math.random() < 0.7 ? '#1a0a1a' : '#ff2a2a', 1, 0.8, 0.5, 0.1, -2);
+    body.opacity = 0.45 + Math.sin(t * 9) * 0.1; rim.opacity = 0.6 + Math.sin(t * 13) * 0.2; pool.scale.setScalar(1 + Math.sin(t * 5) * 0.08);
+    if (Math.random() < 0.7) burst(sh.x + (Math.random() - 0.5) * 0.8, sh.y + Math.random() * 1.9, sh.z + (Math.random() - 0.5) * 0.8, Math.random() < 0.75 ? '#2a0838' : '#ff2a2a', 1, 0.8, 0.6, 0.13, -2);
   });
 }
 function tryZedShadow(K) {
