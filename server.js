@@ -349,7 +349,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -587,7 +587,7 @@ function handle(p, m) {
     case 'wchair': // Yasuo phím X: ngồi xe lăn (bật / tắt)
       if (r && r.state === 'playing' && p.alive && p.profile && p.profile.outfit === 'yasuo') { p.wchair = !p.wchair; bcast(r, { t: 'wch', id: p.id, on: p.wchair ? 1 : 0 }); }
       break;
-    case 'syw': // Sylas phím R: Đồ vương
+    case 'syw': // Sylas phím C: Đồ vương
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasKing(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
       break;
     case 'syt': // Sylas phím T: cướp chiêu / tung chiêu đã cướp
@@ -1741,6 +1741,8 @@ function useZ(room, p, m) {
   if (K.kind === 'founding') return useFounding(room, p, K, m);
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
   p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  if (K.kind === 'kagebunshin') return useKageBunshin(room, p, K, m);
+  if (K.kind === 'blindbomb') return useBlindBomb(room, p, K, m);
   if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
     for (const o of room.mobs.values()) if (o.alive && o.kind === 'mixi' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
     K.names.forEach((n, i) => { const a = p.yaw + (i / K.names.length) * Math.PI * 2; spawnMinion(room, p, 'mixi', p.x + Math.sin(a) * 2.2, p.z + Math.cos(a) * 2.2, p.yaw, n); });
@@ -1891,6 +1893,60 @@ function useSonicBlast(room, p, K, m) {
   room.actions.push({ at: t + K.fly + K.hold, fn: () => { if (p.alive) explode(room, p, cx, y + 0.8, cz, K.r, K.dmg, K.knock, wk, K.c); } });
   return true;
 }
+const zYaw = (p, m) => (m && m.y !== undefined && Number.isFinite(+m.y) ? +m.y : p.yaw);
+// điểm nhắm: kẻ địch gần hướng nhìn nhất trong K.range, không có thì K.ahead m phía trước
+function aimPoint(room, p, K, yaw) {
+  const tg = aimFoe(room, p, yaw, K.range), d = tg ? 0 : S.lineLen(S.genMap(room.map), p.x, p.z, yaw, K.ahead);
+  return { tg, x: tg ? tg.x : p.x + Math.sin(yaw) * d, z: tg ? tg.z : p.z + Math.cos(yaw) * d };
+}
+// Naruto Z: K.n phân thân lao tới mục tiêu, lần lượt ném phi tiêu (mỗi phi tiêu trúng quanh K.rad m, bám theo mục tiêu)
+function useKageBunshin(room, p, K, m) {
+  const t = now(), yaw = zYaw(p, m), A = aimPoint(room, p, K, yaw);
+  p.yaw = yaw;
+  bcast(room, { t: 'zsk', id: p.id, tg: A.tg ? A.tg.id : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), tx: r2(A.x), tz: r2(A.z), yaw: r2(yaw) });
+  for (let i = 0; i < K.n; i++) room.actions.push({ at: t + K.dash + i * K.every, fn: () => {
+    if (!p.alive) return;
+    const on = A.tg && A.tg.alive, x = on ? A.tg.x : A.x, z = on ? A.tg.z : A.z, y = on ? A.tg.y || 0 : 0;
+    areaHit(room, p, x, y + 0.9, z, K.rad, K.dmg, K.knock, 'sp_foxninja.z', { flat: 1 });
+  } });
+  return true;
+}
+// Tengen Z: ném K.n viên đạn mù quanh mục tiêu; nổ gây sát thương và làm mù
+function useBlindBomb(room, p, K, m) {
+  const t = now(), yaw = zYaw(p, m), A = aimPoint(room, p, K, yaw), pts = [];
+  p.yaw = yaw;
+  for (let i = 0; i < K.n; i++) { const a = yaw + i * 2.1; pts.push(i ? [r2(A.x + Math.sin(a) * K.spread), r2(A.z + Math.cos(a) * K.spread)] : [r2(A.x), r2(A.z)]); }
+  bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), pts });
+  pts.forEach(([x, z], i) => room.actions.push({ at: t + K.fly + i * K.gap, fn: () => {
+    bcast(room, { t: 'boom', x, y: 0.4, z, r: K.rad, c: K.c, g: 1 });
+    areaHit(room, p, x, 0.9, z, K.rad, K.dmg, K.knock, 'sp_soundpillar.z', { flat: 1 });
+    blindArea(room, p, x, z, K.rad, K.blind);
+  } }));
+  return true;
+}
+// làm mù: người chơi tối màn hình; quái / boss / bot chỉ thấy kẻ đứng sát bên (nearestFoe). Không cộng dồn thời gian, boss nửa thời gian
+function blindArea(room, p, x, z, r, ms) {
+  const t = now();
+  for (const o of targets(room)) {
+    if (o === p || !o.alive || friendly(p, o) || o.godUntil > t || o.ccImmUntil > t || o.blindUntil > t) continue;
+    if (Math.hypot(o.x - x, o.z - z) > r + (o.rad || 0)) continue;
+    const d = ms * (o.kind === 'boss' ? 0.5 : 1);
+    o.blindUntil = t + d;
+    bcast(room, { t: 'blind', id: o.id, d: d / 1000 });
+  }
+}
+// Gojo C: bật cao (client tự nhảy), lộn người rồi bắn chưởng Hách vào mục tiêu
+function useFlipBlast(room, p, K, m) {
+  const t = now(), yaw = zYaw(p, m);
+  p.yaw = yaw; p.nextAtk = Math.max(p.nextAtk || 0, t + K.delay + 200);
+  bcast(room, { t: 'spc', id: p.id, k: 'flipblast', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), d: K.delay / 1000 });
+  room.actions.push({ at: t + K.delay, fn: () => {
+    if (!p.alive) return;
+    const tg = aimFoe(room, p, p.yaw, K.range), y = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : p.yaw;
+    fireWeapon(room, p, y, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: K.hitR || 0.9, count: 1, spread: 0, jit: 0, aoe: K.aoe, c: K.c, shape: 'hach', size: K.size }, K.dmg, K.knock, 'sp_satoru.c', K.range + 4);
+  } });
+  return true;
+}
 function useC(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
   if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
@@ -1898,6 +1954,7 @@ function useC(room, p, m) {
   if (K.kind === 'tojiblink') return useTojiBlink(room, p, K, m);
   if (K.needTitan && !titanOn(p)) return false; // Eren: C chỉ dùng khi đang là Titan
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+  if (K.kind === 'flipblast') return useFlipBlast(room, p, K, m);
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
@@ -1945,7 +2002,7 @@ function useC(room, p, m) {
     room.actions.push({ at: t + K.rise, fn: () => { (room.walls = room.walls || []).push({ owner: p, x1: cx - px * h, z1: cz - pz * h, x2: cx + px * h, z2: cz + pz * h, until: now() + K.dur * 1000 }); } });
     return true;
   }
-  if (K.kind === 'ackerman') { p.pow = K.atk; p.powUntil = t + K.dur * 1000; return true; } // Levi: +100% tấn công
+  if (K.kind === 'ackerman' || K.kind === 'godki') { p.pow = K.atk; p.powUntil = t + K.dur * 1000; return true; } // Levi: +100% tấn công · Beerus: +50% tấn công
   room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, 'sp_domixi.c', { flat: 1 }); } });
   return true;
 }
@@ -2000,6 +2057,10 @@ function useSpecial(room, p, yaw, second, want, m) {
       if (K.burst) { bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.burst.r, c: K.c, g: 1 }); areaHit(room, p, p.x, p.y + 0.6, p.z, K.burst.r, K.burst.dmg, K.burst.knock, wk); } // Quái vật số 8: sóng chấn khi biến thân
       if (K.hpCost) { p.hp = Math.max(1, p.hp - p.maxHp * K.hpCost); msg.hp = Math.ceil(p.hp); } // Kaioken: đốt máu
       break;
+    case 'kaioken': // Goku: mỗi lần bấm +1 cấp (tối đa K.max), đốt máu; không hết hạn – mất khi bị hạ
+      p.kaio = Math.min(K.max, (p.kaio || 0) + 1); msg.lv = p.kaio;
+      p.hp = Math.max(1, p.hp - p.maxHp * K.hpCost); msg.hp = Math.ceil(p.hp);
+      break;
     case 'amaterasu': { // lửa đen bám theo mục tiêu, cháy dữ dội
       let tg = null, best = Infinity;
       for (const o of targets(room)) {
@@ -2040,7 +2101,11 @@ function useSpecial(room, p, yaw, second, want, m) {
     }
     case 'airpunch': { // Akaza: quyền áp bay liên tiếp
       p.nextAtk = t + K.n * K.every + 200;
-      times(K.n, 150, K.every, () => fireWeapon(room, p, p.bot ? yaw : p.yaw, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.6, count: 1, spread: 0, jit: 0.12, aoe: 0, c: K.c, shape: 'airfist', size: 1 }, K.dmg, K.knock, wk, K.speed * K.life));
+      const lock = K.aim ? aimFoe(room, p, yaw, K.range) : null; if (lock) msg.tg = lock.id;
+      times(K.n, 150, K.every, () => {
+        const tg = lock && lock.alive ? lock : null, y = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : p.bot ? yaw : p.yaw;
+        fireWeapon(room, p, y, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: 0.6, count: 1, spread: 0, jit: tg ? 0.04 : 0.12, aoe: K.aoe || 0, c: K.c, shape: K.shape || 'airfist', size: K.size || 1 }, K.dmg, K.knock, wk, K.speed * K.life);
+      });
       break;
     }
     case 'club': { // Độ Mixi Q: chày khổng lồ giáng xuống mục tiêu (hoặc phía trước)
@@ -2474,6 +2539,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (att.weakUntil > now()) dmg *= WEAK_MUL;
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
     if (att.powUntil > now()) dmg *= 1 + att.pow;
+    if (att.kaio) dmg *= 1 + att.kaio * SPECIALS.orangegi.r.atk; // Kaioken cộng dồn
     if (tg.buffUntil > now()) dmg *= 1 - tg.buff.def;
     if (tg.st && !soul) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
     if (tg.minDef && !soul) dmg *= 100 / (100 + tg.minDef); // Titan của Eren: phòng thủ bằng 20% của Eren
@@ -2578,7 +2644,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   }
   bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: (eff.slow || 0) / 1000, fr: (eff.freeze || 0) / 1000, wn: (eff.weak || 0) / 1000, bl: (eff.bleed || 0) / 1000, bh: healed, ah: healed ? Math.ceil(att.hp) : undefined, u: fx && fx.pct ? 1 : 0, es: (eff.stun || 0) / 1000, mk: (eff.mark || 0) / 1000, si: (eff.silence || 0) / 1000, rt: (eff.root || 0) / 1000, ps: ps.length ? ps.join(' ') : undefined, nf: nullify && (tg.godUntil > t || tg.drUntil > t || tg.armorUntil > t) ? 1 : 0 });
   if (tg.hp <= 0) {
-    tg.alive = false;
+    tg.alive = false; tg.kaio = 0;
     if (tg.mob) {
       tg.deadAt = t;
       bcast(room, { t: 'mdead', id: tg.id, by, w: wk });
@@ -2791,7 +2857,7 @@ function nearestFoe(room, m, t, maxD) {
   for (const o of targets(room)) {
     if (friendly(m, o)) continue;
     const d = Math.hypot(o.x - m.x, o.z - m.z);
-    if (invis(o, t) && d > 3) continue;
+    if ((invis(o, t) || m.blindUntil > t) && d > 3) continue; // tàng hình / bị mù (đạn mù của Tengen): chỉ thấy kẻ đứng sát bên
     if (d < bd) { bd = d; tg = o; }
   }
   return tg;
@@ -3276,6 +3342,7 @@ function bossThink(room, m, dt, t, map) {
   // tự tìm mục tiêu gần nhất; đầu trận chỉ đánh kẻ lại gần (hoặc đã đánh nó) để người chơi kịp lấy đồ
   const hunting = t - room.goAt > BOSS.grace || t - m.lastHitAt < 8000 || m.rageUntil > t; // truy sát: săn khắp bản đồ
   const tg = nearestFoe(room, m, t, hunting ? 400 : BOSS.sight);
+  if (!tg && m.blindUntil > t) { m.sp = 0; return; } // bị mù: đứng ngơ ngác, không về chỗ cũ hồi máu
   const bd = tg ? Math.hypot(tg.x - m.x, tg.z - m.z) : 1e9;
   const spd = T.speed * (m.enraged ? 1.3 : 1) * (m.alloutUntil > t ? m.alloutSpd : 1) * (m.spinUntil > t ? m.spinSpd : 1) * (m.rageUntil > t ? m.rageK.spd : 1);
   if (!tg) { // về chỗ cũ + hồi máu
@@ -3557,7 +3624,7 @@ function botThink(room, b, dt, map) {
     if (friendly(b, p)) continue;
     let d = Math.hypot(p.x - b.x, p.z - b.z);
     if (room.aram && (d > 16 || (p.kind === 'tower' && towerGuarded(room, p)))) continue; // ARAM: chỉ đánh kẻ ở gần, bỏ qua trụ còn được bảo vệ
-    if (invis(p, t) && d > 2.5) continue;
+    if ((invis(p, t) || b.blindUntil > t) && d > 2.5) continue; // bị mù: chỉ thấy kẻ đứng sát bên
     if (p.kind === 'boss') { if (d > 9 && p.aggro !== b.id) continue; d += 3; }
     if (d < score) { score = d; tg = p; }
   }
@@ -3600,7 +3667,7 @@ function botThink(room, b, dt, map) {
   if (tg) { mx += fz * ai.strafe * 0.45; mz -= fx * ai.strafe * 0.45; }
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
-  const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
+  const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.kaio ? 1 + b.kaio * SPECIALS.orangegi.r.spd : 1) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01 && !(b.rootUntil > t)) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);

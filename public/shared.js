@@ -450,17 +450,24 @@
     foxninja: ['🌀', '🌪️'], avenger: ['⚡', '🤜'], crowcloak: ['🌑', '🌕'], copyninja: ['⚡', '🐻'],
     waterblade: ['🌊', '💧'], thunder: ['⚡', '🌩️'], flamepillar: ['🔥', '🐯'], soundpillar: ['🥁', '🎶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '♾️'], kaiju8: ['👹', '💥'],
   };
-  // Goku phím 4: Kaioken – đốt 10% máu tối đa, 10 giây +20% tấn công, +20% tốc chạy, hào quang đỏ
-  SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'buff', cd: 15, c: '#ff2a2a', dur: 10, atk: 0.2, def: 0, spd: 0.2, hpCost: 0.1, aura: '#ff2a2a', label: '🔴 Kaioken',
-    desc: 'Đốt 10% máu tối đa, bùng hào quang đỏ 10 giây: +20% tấn công, +20% tốc chạy.' };
+  // Goku phím E: Kaioken – mỗi lần bấm cộng dồn 1 cấp (tối đa x5), mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy;
+  // không giới hạn thời gian: giữ tới khi bị hạ (server: p.kaio, client: L.kaio / p.kaio)
+  SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'kaioken', cd: 6, c: '#ff2a2a', max: 5, atk: 0.2, spd: 0.1, hpCost: 0.1, aura: '#ff2a2a', pose: ['scream', 0.7],
+    desc: 'Bùng hào quang đỏ, mỗi lần bấm cộng dồn thêm 1 cấp Kaioken (tối đa x5): mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy. Không giới hạn thời gian – giữ tới khi bị hạ.' };
   // Vegeta phím 3: Siêu Vegeta – cường hoá toàn bộ chỉ số +10%, người to và cơ bắp hơn
   SPECIALS.prince = Object.assign({ r: SPECIALS.prince.r }, { name: 'Siêu Vegeta', icon: '💪', kind: 'buff', cd: 18, c: '#ffd23a', dur: 12, atk: 0.1, def: 0.1, spd: 0.1, healPct: 0.1, scale: 1.12, bulk: 1.22, label: '💪 Siêu Vegeta',
     desc: 'Dồn khí cường hoá cơ thể 12 giây: người to và cơ bắp hơn, +10% tấn công, phòng thủ, tốc chạy, hồi 10% máu.' });
+  // Vegeta phím E: Liên hoàn chưởng – hai tay thay nhau bắn 10 phát chưởng khí bám theo mục tiêu (dùng chung kind 'airpunch' với Akaza, K.aim: khoá mục tiêu)
+  SPECIALS.prince.r = { name: 'Liên hoàn chưởng', icon: '🌟', kind: 'airpunch', aim: 1, range: 32, n: 10, every: 110, speed: 34, life: 1.1, shape: 'ki', size: 0.9, aoe: 1.6, dmg: 13, knock: 3, cd: 14, c: '#ffe27a', pose: ['kame', 1.3],
+    desc: 'Dang hai tay thay nhau bắn liên tục 10 phát chưởng khí vàng vào kẻ địch gần hướng nhìn nhất trong 32 m (tự bám mục tiêu), mỗi phát nổ nhỏ 1,6 m.' };
   // ---- Naruto: phím 3 Rasengan – gồng quả cầu xoáy trên tay rồi lướt tới ấn vào đối thủ · phím 4 Phong độn: Rasen shuriken – gồng rồi ném phi tiêu gió khổng lồ
   SPECIALS.foxninja = { name: 'Rasengan', icon: '🌀', kind: 'dash', cd: 12, c: '#5ab8ff', charge: 550, len: 11, w: 1.4, dmg: 22, knock: 5, endR: 5, endDmg: 64, endKnock: 30, endFx: 'rasengan', pose: ['rasengan', 0.95],
     desc: 'Gồng quả cầu xoáy Rasengan trên lòng bàn tay rồi lướt 11 m ấn thẳng vào đối thủ: quả cầu nổ xoáy rộng 5 m, hất văng cực mạnh.',
     r: { name: 'Phong độn: Rasen shuriken', icon: '💠', kind: 'orb', cd: 20, c: '#bfeaff', at: 1100, speed: 21, life: 1.9, size: 3.4, hitR: 1.6, shape: 'rasenshuriken', aoe: 8, dmg: 105, knock: 24, eff: { bleed: 4000 }, pose: ['raise', 1.25],
       desc: 'Giơ cao tay gồng 1,1 giây tụ phi tiêu gió khổng lồ rít lên chói tai rồi ném đi: chạm đích bùng thành quả cầu gió rộng 8 m, hàng ngàn lưỡi gió cắt nát mọi thứ (chảy máu 4 giây).' } };
+  // ---- Naruto phím Z: Ảnh phân thân – 5 phân thân lao tới mục tiêu, lần lượt tung phi tiêu
+  SPECIALS.foxninja.z = { name: 'Ảnh phân thân: Phi tiêu liên hoàn', icon: '🍥', kind: 'kagebunshin', cd: 30, c: '#ffb040', n: 5, range: 28, ahead: 12, dash: 520, every: 150, rad: 2.6, dmg: 34, knock: 4, eff: { bleed: 2000 },
+    desc: 'Kết ấn gọi 5 ảnh phân thân: cả bọn lao tới kẻ địch gần hướng nhìn nhất trong 28 m rồi lần lượt tung phi tiêu vào mục tiêu – mỗi phi tiêu trúng quanh 2,6 m, gây chảy máu 2 giây.' };
   // ---- Sasuke: phím 3 Chidori – tia sét ríu rít trên tay, lướt đâm xuyên · phím 4 Kirin – rồng sét từ mây giông giáng xuống
   SPECIALS.avenger = { name: 'Chidori', icon: '⚡', kind: 'dash', cd: 12, c: '#8ad8ff', charge: 650, len: 15, w: 1.2, dmg: 60, knock: 9, eff: { stun: 1200 }, chidori: 1, pose: ['chidori', 1.05],
     desc: 'Dồn chakra lôi vào tay phải – tiếng ngàn chim ríu rít – rồi lướt 15 m đâm xuyên mọi kẻ trên đường: sát thương lớn, choáng 1,2 giây.',
@@ -504,7 +511,7 @@
   SPECIALS.thor.r = { name: 'Búa sấm giáng thế', icon: '🌩️', kind: 'skyslam', cd: 18, c: '#9ad8ff', time: 850, jump: 8, range: 11, rad: 15, dmg: 78, knock: 20, eff: { stun: 1000 }, mobStun: 1, pose: ['jumpslash', 1.45],
     desc: 'Bật vút lên trời rồi giáng búa xuống phía trước: đòn cực mạnh kèm sét đánh khắp 15 m quanh chỗ đáp, làm choáng 1 giây.' };
   // ---- Akaza: Phá hoại sát
-  SPECIALS.akaza = { name: 'Phá hoại sát: Không thức', icon: '💨', kind: 'airpunch', cd: 10, c: '#7ac8ff', n: 7, every: 120, speed: 38, life: 0.8, dmg: 14, knock: 6,
+  SPECIALS.akaza = { name: 'Phá hoại sát: Không thức', icon: '💨', kind: 'airpunch', cd: 10, c: '#7ac8ff', n: 7, every: 120, speed: 38, life: 0.8, dmg: 18.2, knock: 6,
     desc: 'Đấm vào khoảng không: 7 luồng quyền áp liên tiếp bay xa 30 m.',
     r: { name: 'Chung thức: Thanh ngân loạn tàn quang', icon: '🎆', kind: 'nova', cd: 24, c: '#8ab8ff', delay: 600, rad: 11, dmg: 15, knock: 5, hits: 9, every: 130, flurry: 1, pose: ['scream', 1.9],
       desc: 'Tuyệt kỹ: trăm cú đấm bùng nổ thành pháo hoa xanh khắp 11 m quanh mình, đánh 9 đợt liên tiếp.' },
@@ -513,7 +520,7 @@
   // ---- Goku: phím Z chỉ mở khi đang ở dạng Bản năng vô cực
   SPECIALS.orangegi.z = { name: 'Bản năng vô cực', icon: '🌌', kind: 'buff', cd: 28, c: '#e4f0ff', dur: 8, atk: 0.2, def: 0, spd: 0.35, dodgeAll: 1, cc: 1, needForm: 'Bản năng vô cực', label: '🌌 Bản năng vô cực',
     desc: 'Chỉ dùng được ở dạng Bản năng vô cực (bấm C tới dạng cuối). 8 giây cơ thể tự né mọi đòn, miễn khống chế, di chuyển lả lướt.' };
-  // ---- Sylas: Q quất xích · E lướt rồi bấm lại để phóng xích đu tới · R Đồ vương · T cướp chiêu E của đối thủ
+  // ---- Sylas: Q quất xích · E lướt rồi bấm lại để phóng xích đu tới · C Đồ vương · T cướp chiêu E của đối thủ
   SPECIALS.sylas = { name: 'Quất xích', icon: '⛓️', kind: 'chainslam', cd: 8, c: '#6ad8ff', delay: 300, len: 9, wide: 1.3, dmg: 34, endR: 3.8, endDmg: 46, knock: 6, eff: { slow: 2000 }, pose: ['smash', 0.8],
     desc: 'Giơ hai xích đập xuống phía trước 9 m rồi nổ năng lượng ở đầu xích, làm chậm 2 giây.',
     r: { name: 'Đào tẩu / Bắt cóc', icon: '🪝', kind: 'chaindash', cd: 11, c: '#8ae4ff', dash: 3.5, window: 3.5, len: 22, w: 1.3, speed: 46, dmg: 40, knock: 2, eff: { stun: 900 }, mobStun: 1, pose: ['dashslash', 0.35],
@@ -525,8 +532,18 @@
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
   SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
     desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
-  SPECIALS.satoru.kc = { name: 'Bành trướng lãnh địa', icon: '🌌', kind: 'domain', cd: 45, c: '#bfe8ff', ui: '#bfe8ff', rad: 24, delay: 1600, dmg: 40, knock: 0, eff: { stun: 6000, silence: 6000, root: 6000 }, mobStun: 1, sure: 1, full: 1, say: 'Bành trướng lãnh địa… Vô Lượng Không Xứ',
-    desc: 'Chắp tay bành trướng lãnh địa Vô Lượng Không Xứ như nguyên tác: vòm trời sao khép lại bán kính 24 m, mọi kẻ địch bên trong bị nhồi vô hạn thông tin – TẤT TRÚNG, đứng im, câm lặng 6 giây, không thể né hay chạy. Gojo bất tử trong lúc niệm.' };
+  // ---- Gojo phím C: bật cao 3 m, lộn người giữa không trung rồi bắn chưởng Hách vào mục tiêu
+  SPECIALS.satoru.kc = { name: 'Thuật thức đảo chuyển: Hách', icon: '🔴', kind: 'flipblast', cd: 14, c: '#ff3a4a', ui: '#ff6a6a', jump: 3, delay: 480, range: 32, speed: 34, life: 1.3, size: 2.8, hitR: 1.5, aoe: 6, dmg: 150, knock: 30,
+    desc: 'Bật cao 3 m, lộn người giữa không trung rồi bắn quả cầu Hách đỏ rực khổng lồ vào kẻ địch gần hướng nhìn nhất trong 32 m: nổ rộng 6 m, sát thương cực lớn, đẩy văng cực mạnh.' };
+  // ---- Gojo phím Z: Vô hạn chú lực – chú lực xanh bao quanh người, +50% sát thương 7 giây (buff chung của phím Z, hào quang theo K.aura)
+  SPECIALS.satoru.z = { name: 'Vô hạn chú lực', icon: '♾️', kind: 'buff', cd: 30, c: '#4ab8ff', ui: '#8ad8ff', dur: 7, atk: 0.5, def: 0, spd: 0, aura: '#3a9cff', auraHi: '#e0f6ff', label: '♾️ Vô hạn chú lực',
+    desc: 'Giải phóng chú lực vô hạn: chú lực xanh cuộn trào bao quanh người trong 7 giây, +50% sát thương.' };
+  // ---- Beerus phím C: Trạng thái thần – năng lượng tím bao bọc quanh người, +50% tấn công
+  SPECIALS.catgod.kc = { name: 'Trạng thái thần', icon: '🟣', kind: 'godki', cd: 28, c: '#a64aff', ui: '#c08aff', dur: 12, atk: 0.5,
+    desc: 'Tiến vào trạng thái Thần Huỷ Diệt 12 giây: năng lượng tím cuộn trào bao bọc quanh người, +50% tấn công.' };
+  // ---- Tengen phím Z: ném 4 viên đạn mù – mục tiêu bị mù 3 giây (boss nửa thời gian)
+  SPECIALS.soundpillar.z = { name: 'Đạn mù', icon: '💣', kind: 'blindbomb', cd: 30, c: '#9a7ab8', n: 4, range: 22, ahead: 10, fly: 550, gap: 90, spread: 2.6, rad: 3.4, dmg: 30, knock: 3, blind: 3000,
+    desc: 'Ném liền 4 viên đạn mù vào kẻ địch gần hướng nhìn nhất trong 22 m: mỗi viên nổ thành đám khói tím xám rộng 3,4 m – kẻ trúng bị MÙ 3 giây (người chơi tối sầm màn hình, quái và boss mất dấu mục tiêu; boss chỉ nửa thời gian).' };
   SPECIALS.thor.kc = { name: 'Sức mạnh thần sấm', icon: '⚡', kind: 'thunder', cd: 32, c: '#6ad0ff', ui: '#6ad0ff', dur: 10, atk: 0.5, rad: 10, boltR: 3.6, every: 650, n: 3, delay: 380, dmg: 58, knock: 12,
     desc: 'Mắt chuyển xanh rực sáng 10 giây: +50% sát thương, liên tục gọi sét đánh xuống trong bán kính 10 m quanh Thor (ưu tiên kẻ địch), mỗi tia làm vỡ nát mặt đất và gây sát thương cực mạnh. Nhảy lên đúng lúc để né sét.' };
   SPECIALS.toji.kc = { name: 'Thiên dữ ảnh bộ', icon: '👣', kind: 'tojiblink', charges: 4, gap: 250, cd: 16, c: '#ff4a5a', ui: '#ff4a5a', range: 26, dist: 10,

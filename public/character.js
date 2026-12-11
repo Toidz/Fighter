@@ -1709,7 +1709,7 @@ export class Fighter {
     this.head.rotation.set(cur.hx, -cur.ty * 0.5, 0);
     this.body.position.y = this.bodyY + cur.by;
     this.body.position.z = cur.lz * 0.45;
-    this.body.rotation.x = (this.flyT || 0) * 1.25; // bay: thân ngả gần nằm ngang theo hướng lao
+    this.body.rotation.x = (this.flyT || 0) * 1.25 + (this.flipX || 0); // bay: thân ngả gần nằm ngang theo hướng lao · flipX: lộn người (Gojo C)
 
     // khiên + vũ khí tay trái (cung) ẩn khi đỡ
     this.shield.visible = this.blockT > 0.2 && !this.noShield;
