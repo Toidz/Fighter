@@ -7,6 +7,7 @@ Game 3D chạy trên trình duyệt (Three.js), server Node.js **không cần c�
 ```bash
 cd anime-brawl
 node server.js          # cần Node.js 16 trở lên
+npm run dev             # chế độ lập trình (Node 22+): lưu file (Ctrl+S) là server tự khởi động lại và trình duyệt tự tải lại trang
 ```
 
 Mở trình duyệt: <http://localhost:3000>
@@ -171,7 +172,7 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji) **khô
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
 | Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
 | Kafka | Hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5 |
-| Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken, Siêu Vegeta và 3 dạng Gear (xem phần biến hình) |
+| Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken (Vegeta: biến hình Saiyan) và 3 dạng Gear (xem phần biến hình) |
 
 Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.
 
@@ -191,7 +192,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | 🟢 Chiến binh da xanh | 3: Tia khoan xoắn ốc / 4: Lưới đạn địa ngục | Gồng lâu, tia khoan xoắn ốc cực xa 55 m, xuyên mọi kẻ địch, sát thương rất lớn. / Bắn loạt đạn khí vây quanh, nổ cùng lúc tại 8 điểm trong 20 m. | 15s / 16s |
 | 🐈 Thần mèo huỷ diệt | 3: Cầu huỷ diệt / 4: Huỷ diệt | Ném quả cầu huỷ diệt khổng lồ bay chậm, nổ rộng 6,5 m. / Chỉ tay huỷ diệt: tia mảnh 24 m, làm đối thủ yếu đi 6 giây. | 18s / 18s |
 | 🟠 Tiểu võ tăng | 3: Đĩa khí cắt / 4: Thái dương quyền | Đĩa khí sắc lẹm cỡ lớn xuyên qua mọi kẻ địch, gây chảy máu. / Loé sáng chói mắt: kẻ địch trong 11 m bị choáng 2 giây. | 10s / 16s |
-| 👑 Hoàng tử Saiyan | 3: Siêu Vegeta / 4: Final Flash | Cường hoá 12 giây: người to và cơ bắp hơn, +10% tấn công, phòng thủ, tốc chạy, hồi 10% máu. / Dang hai tay gồng 1,3 giây rồi phóng luồng chưởng vàng khổng lồ dài 50 m, rộng gần 7 m – chiêu mạnh nhất của Hoàng tử. | 18s / 24s |
+| 👑 Hoàng tử Saiyan | Q: Final Explosion / E: Liên hoàn chưởng | Gồng hào quang vàng (bất tử khi gồng) rồi bùng nổ vòm năng lượng rộng 9 m quanh người, hất văng mọi kẻ địch. / Hai tay thay nhau bắn 10 phát chưởng khí vàng bám mục tiêu. | 18s / 24s |
 | 📘 Võ sinh áo tím | 3: Chưởng hai tay bùng nổ / 4: Ma Xuyên Pháo | Gồng 1 giây, phóng luồng chưởng siêu rộng dài 36 m. / Hai tay đưa lên trán phóng luồng khí vàng Masenko dài 34 m. | 17s / 12s |
 
 **🏴‍☠️ Băng hải tặc**
@@ -242,7 +243,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Zoro C – Quỷ Trảm (Oni Giri):** bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba kiếm bổ thẳng xuống làm mặt đất nứt toác: sát thương lớn 4,5 m quanh điểm đáp, choáng 0,6 giây, chảy máu 3 giây. **Z – Cửu Kiếm Phái: Asura:** 10 giây ảo ảnh ba đầu sáu tay (chín kiếm), mỗi đòn đánh thường chém 3 lần, tầm rộng hơn, +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.
 - **Sanji:** Q đá lửa hất mục tiêu lên cao, choáng; E cước xoáy, miễn khống chế 5 giây.
 - **Sasuke:** Q Chidori lướt 3 lần rồi mới hồi chiêu; E Susanoo hoàn thể (14 giây, giảm 60% sát thương, miễn khống chế, chém kiếm khổng lồ).
-- **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 3 ảo ảnh, tàng hình 5 giây, đánh không lộ diện.
+- **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 7 ảo ảnh vây quanh, tàng hình 5 giây, đánh không lộ diện; C Susanoo: Kiếm Totsuka – Susanoo đỏ giơ kiếm khổng lồ chém dọc xuống 16 m, choáng 0,9 giây, mặt đất nứt toác.
 
 - **Beerus:** Q Chưởng huỷ diệt (luồng chưởng tím 40 m); E giữ phím tụ Cầu huỷ diệt, giữ tối đa 2,5 giây được 200% sát thương, cầu to và nổ rộng hơn.
 - **Goku – Bản năng vô cực:** dạng cuối khi bấm C. Phím Z (chỉ có ở dạng này): 8 giây tự né mọi đòn, miễn khống chế, di chuyển lả lướt.
@@ -256,10 +257,11 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
   - **Tengen Z Đạn mù:** ném 4 viên đạn mù, nổ thành khói tím xám – kẻ trúng bị mù 3 giây (người chơi tối màn hình; quái, boss, bot mất dấu mục tiêu; boss nửa thời gian).
   - **Akaza Q:** sát thương +30%.
   - **Gojo C Hách:** bật cao 3 m, lộn người rồi bắn quả cầu Hách đỏ khổng lồ vào mục tiêu, nổ rộng 6 m (thay cho Bành trướng lãnh địa).
+  - **Sanji C Hoả cước – Sút cầu lửa:** đá sút quả cầu lửa bay xa tới mục tiêu trong 40 m, nổ lửa rộng 3,5 m, gây bỏng 3 giây.
   - **Gojo Z Vô hạn chú lực:** chú lực xanh bao quanh người 7 giây, +50% sát thương.
-  - **Sylas:** Đồ vương chuyển từ phím R sang phím C (R trở lại là kỹ năng rương đỏ).
+  - **Sylas:** Đồ vương chuyển từ phím R sang phím C, cướp chiêu chuyển từ phím T sang phím Z (R / T trở lại là kỹ năng rương đỏ).
 
-- **Sylas** (nhóm Liên Minh Huyền Thoại, xích gông thòng xuống đất): đánh thường bằng nắm đấm; nội tại – mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh kế tiếp xoay người quật xích 4,5 m. Q Quất xích (đập 9 m rồi nổ, làm chậm); E lướt ngắn 3,5 m, bấm lại trong 3,5 giây để phóng xích 22 m đu tới và làm choáng; C Đồ vương (hồi máu theo máu đã mất); T cướp chiêu E của người chơi khác. Riêng Sylas dùng Z / V cho 2 kỹ năng rương đỏ.
+- **Sylas** (nhóm Liên Minh Huyền Thoại, xích gông thòng xuống đất): đánh thường bằng nắm đấm; nội tại – mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh kế tiếp xoay người quật xích 4,5 m. Q Quất xích (đập 9 m rồi nổ, làm chậm); E lướt ngắn 3,5 m, bấm lại trong 3,5 giây để phóng xích 22 m đu tới và làm choáng; C Đồ vương (hồi máu theo máu đã mất); Z cướp chiêu E của người chơi khác. Riêng Sylas dùng Z / V cho 2 kỹ năng rương đỏ.
 - **Yasuo** (Liên Minh Huyền Thoại, kiếm khách gió, trang bị sẵn Kiếm Kẻ Bất Dung Thứ): nội tại 30% chí mạng. Q Đâm thép 6,5 m – đâm trúng 2 lần thì có nội tại lốc trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành lốc xoáy hất tung 1,5 giây; E Quét kiếm lướt 8 m, dùng liên tiếp 5 lần (trúng cũng tính cho nội tại Q; khi đang có lốc thì hất tung mục tiêu 1,5 giây); bấm Q ngay trong lúc lướt E thành lướt kiếm xoay vòng quanh người (có lốc thì hất tung); C Tường gió: chém kiếm từ dưới lên dựng tường chặn mọi sát thương (kể cả boss) trong 4,5 giây; tay trái luôn cầm vỏ kiếm sát hông; Z Chung kết chỉ dùng được khi có kẻ địch đang bị hất tung: phóng lên không trung, giữ các mục tiêu lơ lửng và chém 4 nhát. Phím X: ngồi xe lăn / đứng dậy (lăn nhanh hơn 15%, không nhảy được); đang dính hiệu ứng xấu thì X vẫn là uống bia.
 - **Yone** (Liên Minh Huyền Thoại, kiếm khách hai thanh kiếm, trang bị sẵn Song kiếm Azakana): nội tại 30% chí mạng. Q Chọc thẳng 7 m – chọc trúng 2 lần thì trong 6 giây Q kế tiếp thành lướt chém 9 m, hất tung mọi mục tiêu trên đường lướt 1,5 giây. E Xuất hồn: hồn lướt tới 5 m, xác đứng lại; sau 7 giây (hoặc bấm E lần nữa) hồn về xác và gây thêm 20% tổng sát thương đã gây lên từng mục tiêu. C Giáp hồn: hồn xanh xuất ra khỏi xác cùng chém rộng phía trước, trúng thì hồn kẻ địch bị rút về Yone thành giáp bằng 30% máu tối đa trong 4 giây. Z Phong ấn số mệnh: lướt 14 m chém xuyên, dồn mọi mục tiêu trúng đòn (kể cả boss) lại một chỗ trước mặt và hất tung 1,2 giây. Ngoại hình: mặt nạ quỷ đỏ có sừng, cởi trần quấn băng, hai lọn tóc dài trước ngực, váy hakama xanh đen viền đỏ, hai tay hai kiếm (bạc và đỏ).
 - **Lee Sin** (Liên Minh Huyền Thoại, nhà sư mù, đánh tay không): nội tại 12% cú đấm gây choáng 0,6 giây. Q Sóng âm bay 21 m – trúng thì trong 3 giây bấm Q lần nữa để lao tới đá; E Địa chấn đấm xuống đất bán kính 5,5 m, làm chậm 3 giây; C Kim cang tạo giáp bằng 10% máu tối đa trong 4 giây; Z Vô ảnh cước lao tới kẻ địch phía trước, tung một cú đá cực mạnh: mục tiêu vừa bị hất tung gần 1 giây vừa văng xa 3 m.

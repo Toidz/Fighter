@@ -445,7 +445,7 @@
   // icon chiêu thức theo nguyên tác: [phím 3, phím 4]
   const SKILL_ICON = {
     scout: ['🪝', '🗿'], redscarf: ['🪝', '🧨'],
-    orangegi: ['🔵', '🔴'], catgod: ['🪐', '☠️'], prince: ['💪', '🌟'], 
+    orangegi: ['🔵', '🔴'], catgod: ['🪐', '☠️'], prince: ['💥', '🌟'], 
     strawhat: ['👊', '🔨'], threeblade: ['🦁', '👹'], cook: ['🦵', '🔥'],
     foxninja: ['🌀', '🌪️'], avenger: ['⚡', '🤜'], crowcloak: ['🌑', '🌕'], copyninja: ['⚡', '🐻'],
     waterblade: ['🌊', '💧'], thunder: ['⚡', '🌩️'], flamepillar: ['🔥', '🐯'], soundpillar: ['🥁', '🎶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '♾️'], kaiju8: ['👹', '💥'],
@@ -454,9 +454,9 @@
   // không giới hạn thời gian: giữ tới khi bị hạ (server: p.kaio, client: L.kaio / p.kaio)
   SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'kaioken', cd: 6, c: '#ff2a2a', max: 5, atk: 0.2, spd: 0.1, hpCost: 0.1, aura: '#ff2a2a', pose: ['scream', 0.7],
     desc: 'Bùng hào quang đỏ, mỗi lần bấm cộng dồn thêm 1 cấp Kaioken (tối đa x5): mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy. Không giới hạn thời gian – giữ tới khi bị hạ.' };
-  // Vegeta phím 3: Siêu Vegeta – cường hoá toàn bộ chỉ số +10%, người to và cơ bắp hơn
-  SPECIALS.prince = Object.assign({ r: SPECIALS.prince.r }, { name: 'Siêu Vegeta', icon: '💪', kind: 'buff', cd: 18, c: '#ffd23a', dur: 12, atk: 0.1, def: 0.1, spd: 0.1, healPct: 0.1, scale: 1.12, bulk: 1.22, label: '💪 Siêu Vegeta',
-    desc: 'Dồn khí cường hoá cơ thể 12 giây: người to và cơ bắp hơn, +10% tấn công, phòng thủ, tốc chạy, hồi 10% máu.' });
+  // Vegeta phím Q: Final Explosion – gồng hào quang vàng tại chỗ rồi bùng nổ vòm năng lượng quanh người (bất tử lúc gồng)
+  SPECIALS.prince = { r: SPECIALS.prince.r, name: 'Final Explosion', icon: '💥', kind: 'nova', final: 1, cd: 16, c: '#ffd23a', delay: 950, rad: 9, dmg: 120, knock: 30, god: 1000, pose: ['scream', 1.35],
+    desc: 'Dang tay gồng toàn bộ khí lực, hào quang vàng cuộn trào quanh người (bất tử khi gồng) rồi bùng nổ thành vòm năng lượng vàng rộng 9 m, hất văng mọi kẻ địch xung quanh.' };
   // Vegeta phím E: Liên hoàn chưởng – hai tay thay nhau bắn 10 phát chưởng khí bám theo mục tiêu (dùng chung kind 'airpunch' với Akaza, K.aim: khoá mục tiêu)
   SPECIALS.prince.r = { name: 'Liên hoàn chưởng', icon: '🌟', kind: 'airpunch', aim: 1, range: 32, n: 10, every: 110, speed: 34, life: 1.1, shape: 'ki', size: 0.9, aoe: 1.6, dmg: 13, knock: 3, cd: 14, c: '#ffe27a', pose: ['kame', 1.3],
     desc: 'Dang hai tay thay nhau bắn liên tục 10 phát chưởng khí vàng vào kẻ địch gần hướng nhìn nhất trong 32 m (tự bám mục tiêu), mỗi phát nổ nhỏ 1,6 m.' };
@@ -500,8 +500,8 @@
   // ---- Itachi: Q Amaterasu · E Phân thân quạ
   SPECIALS.crowcloak = { name: 'Amaterasu', icon: '🖤', kind: 'amaterasu', cd: 15, c: '#14041c', range: 28, ticks: 12, every: 420, rad: 3, dmg: 10, knock: 1, eff: { bleed: 4000 }, mobStun: 0, pose: ['shoot', 0.7],
     desc: 'Mắt đỏ rực: lửa đen bùng lên trên mục tiêu trong 28 m và cháy dữ dội suốt 5 giây, bám theo mục tiêu, thiêu cả kẻ đứng gần.',
-    r: { name: 'Phân thân quạ', icon: '🐦', kind: 'crow', cd: 20, c: '#2a2030', dur: 5000, n: 3, pose: ['throw', 0.6],
-      desc: 'Tan thành bầy quạ: tạo 3 ảo ảnh giống hệt đánh lạc hướng kẻ địch, bản thân tàng hình 5 giây – ra đòn vẫn không lộ diện.' } };
+    r: { name: 'Phân thân quạ', icon: '🐦', kind: 'crow', cd: 20, c: '#2a2030', dur: 5000, n: 7, pose: ['throw', 0.6],
+      desc: 'Tan thành bầy quạ: tạo 7 ảo ảnh giống hệt vây quanh đánh lạc hướng kẻ địch, bản thân tàng hình 5 giây – ra đòn vẫn không lộ diện.' } };
   // ---- Beerus: Q chưởng huỷ diệt · E giữ phím tụ cầu huỷ diệt (giữ càng lâu càng to, tối đa 200% sát thương)
   SPECIALS.catgod = { name: 'Chưởng huỷ diệt', icon: '🟣', kind: 'beam', cd: 13, c: '#b04aff', charge: 750, len: 40, w: 2.0, dmg: 70, knock: 28, ki: 1,
     desc: 'Dồn năng lượng huỷ diệt rồi phóng luồng chưởng tím khổng lồ dài 40 m, hất văng cực mạnh.',
@@ -520,7 +520,7 @@
   // ---- Goku: phím Z chỉ mở khi đang ở dạng Bản năng vô cực
   SPECIALS.orangegi.z = { name: 'Bản năng vô cực', icon: '🌌', kind: 'buff', cd: 28, c: '#e4f0ff', dur: 8, atk: 0.2, def: 0, spd: 0.35, dodgeAll: 1, cc: 1, needForm: 'Bản năng vô cực', label: '🌌 Bản năng vô cực',
     desc: 'Chỉ dùng được ở dạng Bản năng vô cực (bấm C tới dạng cuối). 8 giây cơ thể tự né mọi đòn, miễn khống chế, di chuyển lả lướt.' };
-  // ---- Sylas: Q quất xích · E lướt rồi bấm lại để phóng xích đu tới · C Đồ vương · T cướp chiêu E của đối thủ
+  // ---- Sylas: Q quất xích · E lướt rồi bấm lại để phóng xích đu tới · C Đồ vương · Z cướp chiêu E của đối thủ
   SPECIALS.sylas = { name: 'Quất xích', icon: '⛓️', kind: 'chainslam', cd: 8, c: '#6ad8ff', delay: 300, len: 9, wide: 1.3, dmg: 34, endR: 3.8, endDmg: 46, knock: 6, eff: { slow: 2000 }, pose: ['smash', 0.8],
     desc: 'Giơ hai xích đập xuống phía trước 9 m rồi nổ năng lượng ở đầu xích, làm chậm 2 giây.',
     r: { name: 'Đào tẩu / Bắt cóc', icon: '🪝', kind: 'chaindash', cd: 11, c: '#8ae4ff', dash: 3.5, window: 3.5, len: 22, w: 1.3, speed: 46, dmg: 40, knock: 2, eff: { stun: 900 }, mobStun: 1, pose: ['dashslash', 0.35],
@@ -528,11 +528,17 @@
     w: { name: 'Đồ vương', icon: '👑', cd: 10, c: '#4ac8ff', range: 10, time: 300, dmg: 90, healMissing: 0.35, healBase: 0.04,
       desc: 'Lao vào mục tiêu trong 10 m giáng một đòn; hồi 4% máu tối đa cộng 35% lượng máu đã mất.' },
     t: { name: 'Cướp chiêu', icon: '🫳', cd: 20, c: '#c88aff', range: 22,
-      desc: 'Giật chiêu E của người chơi đối diện trong 22 m, bấm T lần nữa để tung chiêu đó (dùng 1 lần rồi hồi chiêu).' } };
+      desc: 'Giật chiêu E của người chơi đối diện trong 22 m, bấm Z lần nữa để tung chiêu đó (dùng 1 lần rồi hồi chiêu).' } };
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
   SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
     desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
   // ---- Gojo phím C: bật cao 3 m, lộn người giữa không trung rồi bắn chưởng Hách vào mục tiêu
+  // ---- Sanji phím C: Hoả cước – sút quả cầu lửa bay xa vào mục tiêu (dùng chung hàm bắn trễ với Gojo C)
+  SPECIALS.cook.kc = { name: 'Hoả cước: Sút cầu lửa', icon: '☄️', kind: 'fireshot', cd: 10, c: '#ff6a1a', ui: '#ffa040', delay: 280, range: 40, speed: 30, life: 1.5, size: 1.5, hitR: 1, shape: 'fireball', aoe: 3.5, dmg: 70, knock: 18, eff: { bleed: 3000 },
+    desc: 'Chân bốc lửa, tung cú đá sút quả cầu lửa bay xa tới kẻ địch gần hướng nhìn nhất trong 40 m: nổ lửa rộng 3,5 m, hất văng và gây bỏng 3 giây.' };
+  // ---- Itachi phím C: Susanoo – triệu hồi thanh kiếm Totsuka khổng lồ chém dọc xuống phía trước, mặt đất nứt toác theo đường chém
+  SPECIALS.crowcloak.kc = { name: 'Susanoo: Kiếm Totsuka', icon: '🗡️', kind: 'susasword', cd: 22, c: '#ff6a3a', ui: '#ff8a5a', delay: 850, len: 16, w: 2.6, dmg: 130, knock: 14, eff: { stun: 900 }, mobStun: 1,
+    desc: 'Triệu hồi Susanoo đỏ rực sau lưng, giơ cao thanh kiếm khổng lồ rồi chém mạnh xuống phía trước: đường chém dài 16 m, rộng hơn 5 m, choáng 0,9 giây, mặt đất nứt toác, đá văng tung toé.' };
   SPECIALS.satoru.kc = { name: 'Thuật thức đảo chuyển: Hách', icon: '🔴', kind: 'flipblast', cd: 14, c: '#ff3a4a', ui: '#ff6a6a', jump: 3, delay: 480, range: 32, speed: 34, life: 1.3, size: 2.8, hitR: 1.5, aoe: 6, dmg: 150, knock: 30,
     desc: 'Bật cao 3 m, lộn người giữa không trung rồi bắn quả cầu Hách đỏ rực khổng lồ vào kẻ địch gần hướng nhìn nhất trong 32 m: nổ rộng 6 m, sát thương cực lớn, đẩy văng cực mạnh.' };
   // ---- Gojo phím Z: Vô hạn chú lực – chú lực xanh bao quanh người, +50% sát thương 7 giây (buff chung của phím Z, hào quang theo K.aura)

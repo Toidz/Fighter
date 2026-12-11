@@ -8,6 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const S = require('./public/shared.js');
+// chế độ dev (npm run dev = node --watch … server.js --dev): sửa file là server tự khởi động lại, trình duyệt tự tải lại trang
+const DEV = process.argv.includes('--dev');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const PUB = path.join(__dirname, 'public');
@@ -379,7 +381,7 @@ function newPlayer(socket) {
     if (m && typeof m.t === 'string') { try { handle(p, m); } catch (e) { console.error('handler error', e); } }
   }, () => { leaveRoom(p); players.delete(p.id); });
   players.set(p.id, p);
-  send(p, { t: 'welcome', id: p.id, boss: { cfg: BOSS, ult: ULT, types: BOSS_TYPES } });
+  send(p, { t: 'welcome', id: p.id, dev: DEV ? 1 : 0, boss: { cfg: BOSS, ult: ULT, types: BOSS_TYPES } });
   send(p, { t: 'rooms', list: roomList() });
 }
 
@@ -1935,16 +1937,24 @@ function blindArea(room, p, x, z, r, ms) {
     bcast(room, { t: 'blind', id: o.id, d: d / 1000 });
   }
 }
-// Gojo C: bật cao (client tự nhảy), lộn người rồi bắn chưởng Hách vào mục tiêu
+// bắn trễ vào mục tiêu: Gojo C (bật cao, lộn người rồi bắn Hách) · Sanji C (đá sút cầu lửa)
 function useFlipBlast(room, p, K, m) {
   const t = now(), yaw = zYaw(p, m);
   p.yaw = yaw; p.nextAtk = Math.max(p.nextAtk || 0, t + K.delay + 200);
-  bcast(room, { t: 'spc', id: p.id, k: 'flipblast', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), d: K.delay / 1000 });
+  bcast(room, { t: 'spc', id: p.id, k: K.kind, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), d: K.delay / 1000 });
   room.actions.push({ at: t + K.delay, fn: () => {
     if (!p.alive) return;
     const tg = aimFoe(room, p, p.yaw, K.range), y = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : p.yaw;
-    fireWeapon(room, p, y, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: K.hitR || 0.9, count: 1, spread: 0, jit: 0, aoe: K.aoe, c: K.c, shape: 'hach', size: K.size }, K.dmg, K.knock, 'sp_satoru.c', K.range + 4);
+    fireWeapon(room, p, y, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: K.hitR || 0.9, count: 1, spread: 0, jit: 0, aoe: K.aoe, c: K.c, shape: K.shape || 'hach', size: K.size }, K.dmg, K.knock, 'sp_' + p.profile.outfit + '.c', K.range + 4);
   } });
+  return true;
+}
+// Itachi C: kiếm Susanoo chém dọc xuống phía trước sau K.delay ms (đường thẳng dài K.len, rộng K.w × 2)
+function useSusaSword(room, p, K, m) {
+  const t = now(), yaw = zYaw(p, m), cx = p.x, cz = p.z, len = S.lineLen(S.genMap(room.map), cx, cz, yaw, K.len);
+  p.yaw = yaw; p.nextAtk = Math.max(p.nextAtk || 0, t + K.delay + 300);
+  bcast(room, { t: 'spc', id: p.id, k: 'susasword', x: r2(cx), y: r2(p.y), z: r2(cz), yaw: r2(yaw), len: r2(len), d: K.delay / 1000 });
+  room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) beamHit(room, p, cx, p.y + 0.9, cz, yaw, len, K.w, K.dmg, K.knock, 'sp_crowcloak.c'); } });
   return true;
 }
 function useC(room, p, m) {
@@ -1954,7 +1964,8 @@ function useC(room, p, m) {
   if (K.kind === 'tojiblink') return useTojiBlink(room, p, K, m);
   if (K.needTitan && !titanOn(p)) return false; // Eren: C chỉ dùng khi đang là Titan
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
-  if (K.kind === 'flipblast') return useFlipBlast(room, p, K, m);
+  if (K.kind === 'flipblast' || K.kind === 'fireshot') return useFlipBlast(room, p, K, m);
+  if (K.kind === 'susasword') return useSusaSword(room, p, K, m);
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
@@ -2079,7 +2090,7 @@ function useSpecial(room, p, yaw, second, want, m) {
     }
     case 'crow': { // phân thân quạ: ảo ảnh đánh lạc hướng + tàng hình
       p.invisUntil = t + K.dur; p.cloakUntil = t + K.dur;
-      for (let i = 0; i < K.n; i++) { const a = yaw + (i - 1) * 2.1; spawnMinion(room, p, 'decoy', p.x + Math.sin(a) * 1.8, p.z + Math.cos(a) * 1.8, yaw); }
+      for (let i = 0; i < K.n; i++) { const a = yaw + (i - (K.n - 1) / 2) * (6.28 / K.n); spawnMinion(room, p, 'decoy', p.x + Math.sin(a) * 1.8, p.z + Math.cos(a) * 1.8, yaw); }
       break;
     }
     case 'chargeorb': { // Beerus: giữ càng lâu cầu càng to, tối đa 200% sát thương
