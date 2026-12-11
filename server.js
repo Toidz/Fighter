@@ -1722,7 +1722,7 @@ function useFateSealed(room, p, K, m) {
     h.forEach((tg, i) => {
       if (!tg.alive) return;
       const a = i * 2.4, r = i ? 0.75 : 0; // dồn thành một cụm
-      if (tg.kind !== 'boss') pullTo(room, tg, fx + Math.sin(a) * r, fz + Math.cos(a) * r, 200);
+      pullTo(room, tg, fx + Math.sin(a) * r, fz + Math.cos(a) * r, 200); // kéo cả boss
       knockUp(room, tg, K.air);
     });
     bcast(room, { t: 'zsk', id: p.id, hit: 1, x: r2(fx), y: r2(sy), z: r2(fz), n: h.length });

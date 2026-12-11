@@ -881,7 +881,7 @@ export function buildWeapon(key) {
         thunderblade: ['#e8a01a', '#fff4c0', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
-        yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#eef2f8', '#ff4a5a', 'square', 0.03],
+        yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#e8eef6', '#cfe0ff', 'square', 0.02],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }

@@ -168,7 +168,7 @@
     yasuosword: { name: 'Kiếm Kẻ Bất Dung Thứ', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 3.0, arc: 110, cd: 0.36, dur: 0.34, hit: 0.44, knock: 4, wt: 1.05, color: '#7ad0ff', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
-                  desc: 'Kiếm thép của Yone, sau lưng đeo thêm thanh quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
+                  desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
     zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
                   desc: 'Hai lưỡi dao gắn trên cẳng tay của Zed: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
@@ -294,7 +294,7 @@
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
-    { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#17141c', accent: '#ff3a4a', eye: '#3a2a20', skin: '#e2b494', gender: 'm' } },
+    { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
   ];
@@ -548,7 +548,7 @@
   SPECIALS.yone.kc = { name: 'Giáp hồn', icon: '🛡️', kind: 'yonew', cd: 14, c: '#ff4a5a', ui: '#ff4a5a', delay: 180, range: 4.2, arc: 140, dmg: 46, knock: 4, pct: 0.3, dur: 4,
     desc: 'Chém một đường kiếm rộng phía trước 4,2 m. Nếu CHÉM TRÚNG, Yone nhận LỚP GIÁP bằng 30% máu tối đa trong 4 giây.' };
   SPECIALS.yone.z = { name: 'Phong ấn số mệnh', icon: '⚔️', kind: 'fatesealed', cd: 35, c: '#ff3a5a', len: 14, w: 1.8, time: 220, dmg: 90, air: 1200,
-    desc: 'Lướt thẳng 14 m chém xuyên qua mọi kẻ địch trên đường: các mục tiêu trúng đòn bị DỒN LẠI một chỗ ngay trước mặt Yone và HẤT TUNG 1,2 giây.' };
+    desc: 'Lướt thẳng 14 m chém xuyên qua mọi kẻ địch trên đường: các mục tiêu trúng đòn (kể cả boss) bị DỒN LẠI một chỗ ngay trước mặt Yone và HẤT TUNG 1,2 giây.' };
   // ---- Lee Sin: Q Sóng âm (trúng → bấm lại để lao tới đá) · E Địa chấn (làm chậm) · C Kim cang (giáp 10% máu) · Z Vô ảnh cước (hất tung 1 giây)
   SPECIALS.leesin = { name: 'Sóng âm', icon: '🔔', kind: 'sonic', cd: 8, c: '#ffb040', ui: '#ffb040', speed: 42, life: 0.5, size: 1, hitR: 1.0, dmg: 42, knock: 2, win: 3000, rtime: 260, rdmg: 64, rknock: 10, pose: ['thrust', 0.4],
     desc: 'Tung sóng âm bay xa 21 m. Nếu TRÚNG, trong 3 giây bấm Q lần nữa để LAO TỚI mục tiêu và tung cú đá cực mạnh (Vang âm).' };
