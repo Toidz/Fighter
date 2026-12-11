@@ -3282,6 +3282,17 @@ function onZ(m) {
   p.fighter.playAnim('scream', 0.8);
   groundRing(p.x, p.y, p.z, K.c, 4, 0.8); boom(p.x, p.y, p.z, 2.4, K.c, 1); burst(p.x, p.y + 1.2, p.z, K.c, 40, 8, 0.9, 0.18, -2);
   if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 3.1, p.z, K); sfx.roar(); }
+  if (K.invul) { // Superman Z: vỏ năng lượng vàng bọc quanh người, sáng nhấp nháy suốt thời gian bất bại
+    const mat = new THREE.MeshBasicMaterial({ color: K.c, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), mat), ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.03, 6, 40), bmat('#fff2a0', 0.8));
+    const grp = new THREE.Group(); grp.add(shell, ring); shell.scale.set(0.85, 1.25, 0.85);
+    addFx(grp, K.dur, (u) => {
+      grp.visible = p.alive; const t = u * K.dur, s = (p.fighter.buffS || 1);
+      grp.position.set(p.x, p.y + 1.05 * s, p.z); grp.scale.setScalar(s * Math.min(1, t * 5));
+      mat.opacity = (0.16 + Math.sin(t * 8) * 0.06) * (u > 0.92 ? (1 - u) / 0.08 : 1); ring.rotation.set(Math.PI / 2 + Math.sin(t * 2) * 0.4, t * 3, 0);
+      if (grp.visible && Math.random() < 0.3) burst(p.x + (Math.random() - 0.5) * 1.4, p.y + Math.random() * 2.2 * s, p.z + (Math.random() - 0.5) * 1.4, '#fff2a0', 1, 1, 0.4, 0.06, -2);
+    });
+  }
   if (K.bells) { // Alistar Z: các chiếc chuông bò vàng bay vòng quanh người suốt thời gian hiệu lực
     const grp = new THREE.Group(), gold = bmat('#e8b83a'), dark = bmat('#7a5a1a'), bells = [];
     for (let i = 0; i < K.bells; i++) {

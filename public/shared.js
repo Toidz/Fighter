@@ -570,10 +570,12 @@
     z: { name: 'Gọi anh em', icon: '🤝', kind: 'summon', cd: 30, c: '#e0202a', names: ['ranbo', 'Nhím', 'Ben', 'Lê Khôi', 'Khó Tránh'],
       desc: 'Triệu hồi 5 anh em (ranbo, Nhím, Ben, Lê Khôi, Khó Tránh) chạy cực nhanh đi tìm và đánh kẻ địch trong 20 giây.' } };
   // ---- Superman: Q laser từ mắt · E nhảy đấm xuống đất · C bay cách đất 3 m
-  SPECIALS.superman = { name: 'Nhãn quang nhiệt', icon: '👁️', kind: 'eyebeam', cd: 10, c: '#ff2a1a', delay: 180, len: 28, wide: 0.55, ticks: 8, every: 130, dmg: 11, knock: 3, eff: { bleed: 3000 }, pose: ['glare', 1.35],
-    desc: 'Mắt rực đỏ bắn hai tia laser nhiệt xa 28 m trong hơn 1 giây, quét theo hướng nhìn và thiêu đốt.',
-    r: { name: 'Cú đấm địa chấn', icon: '💥', kind: 'skyslam', cd: 15, c: '#ffb060', time: 800, jump: 7, range: 10, rad: 7.5, dmg: 66, knock: 22, eff: { stun: 900 }, mobStun: 1, rocks: 1, pose: ['dashpunch', 1.1],
-      desc: 'Nhảy vút lên rồi đấm thẳng xuống đất phía trước: mặt đất vỡ tung, đất đá văng, mọi kẻ trong 7,5 m bị hất và choáng.' } };
+  SPECIALS.superman = { name: 'Nhãn quang nhiệt', icon: '👁️', kind: 'eyebeam', cd: 10, c: '#ff2a1a', delay: 180, len: 28, wide: 0.55, ticks: 46, every: 130, dmg: 6, knock: 1, eff: { bleed: 3000 }, pose: ['glare', 6.2],
+    desc: 'Mắt rực đỏ bắn hai tia laser nhiệt xa 28 m liên tục trong 6 giây, quét theo hướng nhìn và thiêu đốt.',
+    r: { name: 'Cú đấm địa chấn', icon: '💥', kind: 'skyslam', cd: 15, c: '#ffb060', time: 800, jump: 7, range: 10, rad: 7.5, dmg: 110, knock: 10, up: 1000, eff: { stun: 3000 }, mobStun: 1, rocks: 1, pose: ['dashpunch', 1.1],
+      desc: 'Nhảy vút lên rồi đấm thẳng xuống đất phía trước: mặt đất vỡ tung, đất đá văng, mọi kẻ trong 7,5 m chịu sát thương lớn, bị HẤT TUNG và CHOÁNG 3 giây.' } };
+  SPECIALS.superman.z = { name: 'Thân thể bất bại', icon: '🛡️', kind: 'buff', cd: 40, c: '#ffd23a', ui: '#ffd23a', dur: 10, atk: 0, def: 0, spd: 0, invul: 1,
+    desc: 'Thân thể thép bất bại: MIỄN MỌI SÁT THƯƠNG trong 10 giây.' };
   SPECIALS.superman.kc = { name: 'Bay', icon: '🕊️', kind: 'hover', cd: 1, spd: 0.3, c: '#7ac8ff', ui: '#7ac8ff', h: 3,
     desc: 'Bay lơ lửng cao 3 m (nghiêng người lao đi khi di chuyển), vẫn di chuyển và tấn công được. Khi bay tăng 30% tốc chạy. Bấm C lần nữa để hạ xuống.' };
   // ---- Alistar Bò Sữa: Q nghiền đất hất tung · E húc văng · C dậm quanh người · Z gầm giải khống chế · X gõ chuông bò

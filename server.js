@@ -1680,6 +1680,7 @@ function useZ(room, p, m) {
   if (K.kind === 'missiles') return fireMissiles(room, p, K);
   p.buff = K; p.buffUntil = t + K.dur * 1000;
   if (K.cc) { p.ccImmUntil = t + K.dur * 1000; p.stunUntil = 0; p.freezeUntil = 0; p.slowUntil = 0; p.rootUntil = 0; }
+  if (K.invul) p.godUntil = Math.max(p.godUntil || 0, t + K.dur * 1000); // Superman: miễn mọi sát thương
   if (K.cleanse) { p.silenceUntil = 0; p.hangUntil = 0; p.airUntil = 0; p.weakUntil = 0; } // Alistar: giải trừ mọi khống chế
   bcast(room, { t: 'zsk', id: p.id });
   return true;
@@ -1960,7 +1961,8 @@ function useSpecial(room, p, yaw, second, want, m) {
       later(K.time, () => {
         if (p.bot) { p.x = lx; p.z = lz; S.resolveCircles(map, p, C.PLAYER_R); }
         bcast(room, { t: 'boom', x: r2(lx), y: 0, z: r2(lz), r: 7, c: K.c, g: 1 });
-        areaHit(room, p, lx, 1, lz, K.rad, K.dmg, K.knock, wk, { maxY: 4 });
+        const h = areaHit(room, p, lx, 1, lz, K.rad, K.dmg, K.knock, wk, { maxY: 4 });
+        if (K.up) afterHit(room, p, K, h); // Superman: hất tung mục tiêu
       });
       break;
     }
