@@ -57,6 +57,53 @@ if (touch.on) document.body.classList.add('touch');
 const locked = () => touch.on || document.pointerLockElement === canvas;
 renderer.setPixelRatio(Math.min(devicePixelRatio, touch.on ? 1.5 : 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// cài đặt đồ hoạ (nút ⚙️ góc phải màn hình): chọn nhanh theo mức, hoặc chỉnh từng mục để giảm lag / tăng FPS
+const GFX_OPTS = [ // [khoá, tên, [[giá trị, nhãn], …]]
+  ['pr',     '🔍 Độ phân giải',      [[0.5, '50%'], [0.75, '75%'], [1, '100%'], [2, 'Nét']]],
+  ['shadow', '🌑 Bóng đổ',           [[0, 'Tắt'], [1024, 'Thấp'], [2048, 'Cao']]],
+  ['part',   '✨ Hiệu ứng hạt',      [[0.25, 'Ít'], [0.5, 'Vừa'], [1, 'Nhiều']]],
+  ['dist',   '🔭 Tầm nhìn',          [[220, 'Gần'], [420, 'Vừa'], [700, 'Xa']]],
+  ['fps',    '⏱️ Giới hạn FPS',      [[30, '30'], [60, '60'], [0, 'Không']]],
+  ['showFps','📊 Hiện FPS',          [[0, 'Tắt'], [1, 'Bật']]],
+];
+const GFX_LV = {
+  ultralow: { name: 'Cực thấp',   pr: 0.5,  shadow: 0,    part: 0.25, dist: 220, fps: 30 },
+  low:      { name: 'Thấp',       pr: 0.75, shadow: 0,    part: 0.5,  dist: 420, fps: 60 },
+  medium:   { name: 'Trung bình', pr: 1,    shadow: 1024, part: 0.5,  dist: 700, fps: 60 },
+  high:     { name: 'Cao',        pr: 2,    shadow: 2048, part: 1,    dist: 700, fps: 0 },
+};
+const gfx = (() => { const d = { lv: 'high', ...GFX_LV.high, showFps: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem('ab_gfx2') || '{}') }; } catch (e) { return d; } })();
+const saveGfx = () => { try { localStorage.setItem('ab_gfx2', JSON.stringify(gfx)); } catch (e) {} };
+function applyGfx() {
+  const on = gfx.shadow > 0, type = gfx.shadow >= 2048 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, touch.on ? Math.min(1.5, gfx.pr) : gfx.pr));
+  const changed = renderer.shadowMap.enabled !== on || renderer.shadowMap.type !== type;
+  renderer.shadowMap.enabled = on; renderer.shadowMap.type = type;
+  const g = typeof game !== 'undefined' ? game : null;
+  for (const sc of [g ? g.scene : null, typeof pScene !== 'undefined' ? pScene : null]) if (sc) sc.traverse((o) => {
+    if (o.isDirectionalLight && o.castShadow && on && o.shadow.mapSize.x !== gfx.shadow) { o.shadow.mapSize.set(gfx.shadow, gfx.shadow); if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }
+    if (changed && o.material) for (const mt of Array.isArray(o.material) ? o.material : [o.material]) mt.needsUpdate = true; // bật/tắt bóng: dựng lại shader
+  });
+  if (g) { // tầm nhìn: cắt bớt vật ở xa, sương mù che chỗ bị cắt
+    g.cam.far = gfx.dist; g.cam.updateProjectionMatrix();
+    const F = g.scene.fog; if (F) { if (!g.fog0) g.fog0 = { near: F.near, far: F.far }; F.far = Math.min(g.fog0.far, gfx.dist * 0.95); F.near = Math.min(g.fog0.near, F.far * 0.5); }
+  }
+  const fb = document.getElementById('fpsbox'); if (fb) fb.style.display = gfx.showFps ? 'block' : 'none';
+  document.querySelectorAll('#gfxpanel [data-gfx]').forEach((b) => b.classList.toggle('on', b.dataset.gfx === gfx.lv));
+  document.querySelectorAll('#gfxpanel [data-k]').forEach((b) => b.classList.toggle('on', String(gfx[b.dataset.k]) === b.dataset.v));
+}
+function setGfx(lv) { if (!GFX_LV[lv]) return; Object.assign(gfx, GFX_LV[lv], { lv }); saveGfx(); applyGfx(); }
+function setGfxOpt(k, v) { gfx[k] = v; if (k !== 'showFps') gfx.lv = 'custom'; saveGfx(); applyGfx(); }
+function buildGfxPanel() {
+  let h = '<b>🖥️ Chất lượng đồ hoạ</b><div class="gfxrow">' + Object.entries(GFX_LV).map(([k, L]) => `<button type="button" data-gfx="${k}">${L.name}</button>`).join('') + '</div><b>⚙️ Tuỳ chỉnh (giảm lag, tăng FPS)</b>';
+  for (const [k, name, vals] of GFX_OPTS) h += `<div class="gfxopt"><span>${name}</span><div class="gfxrow">` + vals.map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}">${l}</button>`).join('') + '</div></div>';
+  h += '<small>Máy yếu: chọn "Cực thấp" hoặc giảm Độ phân giải và tắt Bóng đổ trước.</small>';
+  const P = $('gfxpanel'); P.innerHTML = h;
+  P.querySelectorAll('[data-gfx]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); setGfx(b.dataset.gfx); }; });
+  P.querySelectorAll('[data-k]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); setGfxOpt(b.dataset.k, +b.dataset.v); }; });
+}
+const fpsM = { n: 0, t: 0, last: 0 }; // đo FPS, cập nhật nửa giây một lần
+function fpsTick(now) { fpsM.n++; if (now - fpsM.t >= 500) { const fb = document.getElementById('fpsbox'); if (fb && gfx.showFps) fb.textContent = Math.round((fpsM.n * 1000) / (now - fpsM.t)) + ' FPS'; fpsM.n = 0; fpsM.t = now; } }
 
 const pScene = new THREE.Scene();
 const pCam = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
@@ -693,7 +740,7 @@ function startGame(m) {
   exitGame();
   const scene = new THREE.Scene();
   const mapObj = buildMap(scene, m.map);
-  const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 700);
+  const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, gfx.dist);
   game = {
     scene, cam, mapObj, map: S.genMap(m.map), mapId: m.map, players: new Map(), mobs: new Map(), drops: new Map(), veh: new Map(), projs: new Map(), mode: m.mode || 'solo', fxs: [], parts: [], timers: [], t: 0,
     demo: !!m.demo, bossDemo: m.bdemo || '', cdEnd: performance.now() + (m.demo ? 0 : 3500), lastCount: m.demo ? 0 : 4, over: false, shake: 0, specId: 0, lastSend: 0, flash: 0, dmgEls: [], skills: [null, null], ammo: [0, 0], emptyT: 0, nearDrop: null,
@@ -714,7 +761,7 @@ function startGame(m) {
   $('result').style.display = 'none'; $('pause').style.display = 'none';
   $('click2play').style.display = touch.on ? 'none' : 'block';
   $('c2pline').innerHTML = game.map.aram ? '❄️ <b>ARAM</b>: phá 2 trụ phụ rồi trụ chính đối phương · nhặt 3 <b style="color:#c08aff">rương lõi</b> để chọn 1 lõi (phím 1/2/3) · về tế đàn để hồi máu' : '<b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng';
-  setupDemo();
+  setupDemo(); applyGfx();
 }
 function addPlayer(p) {
   const f = new Fighter(p.profile);
@@ -968,6 +1015,7 @@ const basicMats = new Map();
 const bmat = (c, o = 1) => { const k = c + o; if (!basicMats.has(k)) basicMats.set(k, new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o })); return basicMats.get(k); };
 const partGeo = new THREE.BoxGeometry(1, 1, 1);
 function burst(x, y, z, color, n = 10, speed = 5, life = 0.45, size = 0.12, grav = 10) {
+  const pf = gfx.part; if (pf < 1) n = Math.floor(n * pf + Math.random()); // đồ hoạ thấp: ít hạt hơn
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(partGeo, bmat(color)); m.position.set(x, y, z); m.scale.setScalar(size);
     const a = Math.random() * 6.28, e = Math.random() * 1.2 - 0.2, s = speed * (0.4 + Math.random() * 0.8);
@@ -4897,6 +4945,8 @@ function cycleSpectate() {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  if (gfx.fps && now - last < 1000 / gfx.fps - 1.5) return; // giới hạn FPS: bỏ qua khung hình thừa
+  fpsTick(now);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (game && screen === 'game') {
     try { updateGame(dt); hammerTick(dt); orbTick(); lockTick(dt); } catch (e) { console.error(e); }
@@ -4912,6 +4962,10 @@ function frame(now) {
 }
 
 /* ============================================================ Khởi động */
+// nút ⚙️: bấm để mở bảng chọn chất lượng đồ hoạ
+buildGfxPanel(); applyGfx();
+$('gfxbtn').onclick = (e) => { e.stopPropagation(); $('gfxpanel').classList.toggle('open'); };
+addEventListener('mousedown', (e) => { if (!e.target.closest || !e.target.closest('#gfxset')) $('gfxpanel').classList.remove('open'); });
 buildMenu(); wireMenu(); wireBoss(); renderStats(); rebuildPreview(); onResize(); setNet(); renderRooms();
 setScreen('menu');
 connect();

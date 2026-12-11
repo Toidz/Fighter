@@ -124,6 +124,21 @@ select{padding:8px;border-radius:10px;background:#1c1b45;color:#fff;border:1px s
 .dmg{position:fixed;z-index:40;pointer-events:none;font-weight:900;font-size:26px;color:#ffe14d;text-shadow:0 2px 0 #7a1a1a,0 0 8px #000;transform:translate(-50%,-50%);animation:rise .9s ease-out forwards}
 .dmg.blk{color:#7ad0ff;text-shadow:0 2px 0 #123a6a,0 0 8px #000}.dmg.me{color:#ff5a6a}
 @keyframes rise{0%{opacity:0;margin-top:0;scale:.6}15%{opacity:1;scale:1.2}100%{opacity:0;margin-top:-70px;scale:1}}
+#gfxset{position:fixed;top:8px;right:14px;z-index:60;display:none}
+body.ingame #gfxset{display:block}
+#gfxbtn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#gfxbtn:hover{background:rgba(40,40,70,.8)}
+#gfxpanel{display:none;position:absolute;top:40px;right:0;width:290px;max-height:calc(100vh - 60px);overflow-y:auto;background:rgba(12,14,30,.92);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px;flex-direction:column;gap:5px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#gfxpanel.open{display:flex}
+#gfxpanel b{font-size:13px;color:#cfd6ff;padding:2px 4px 4px}
+#gfxpanel button{flex:1;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:8px;padding:5px 6px;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+.gfxrow{display:flex;gap:4px;flex-wrap:wrap}
+.gfxopt{display:flex;flex-direction:column;gap:3px}
+.gfxopt span{font-size:12px;color:#aab3e0}
+#gfxpanel small{font-size:11px;color:#8a92c0;line-height:1.35}
+#fpsbox{display:none;position:absolute;top:8px;right:42px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#7dff9a;font:700 12px monospace;white-space:nowrap;pointer-events:none}
+#gfxpanel button.on{background:#4a5cff;border-color:#8a98ff}
+body.touch #gfxset{top:6px;right:calc(8px + env(safe-area-inset-right))}
 #pause,#result{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,5,20,.6)}
 #res-title{font-size:64px;font-weight:900;text-shadow:0 0 30px #ff6ac9}
 /* ===== điều khiển cảm ứng ===== */
@@ -589,6 +604,9 @@ body.touch #slay{top:4%}body.touch #slay .sl-name{font-size:30px}body.touch #sla
 </div>
 
 <div id="demobar"><span id="demotitle">🎬 <b>DEMO CHIÊU THỨC</b> – hình nhân không bao giờ gục, hồi chiêu nhanh</span><span id="demobtns"></span><button type="button" class="exit" id="demo-exit">✕ Thoát demo</button></div>
+
+<div id="gfxset"><button type="button" id="gfxbtn" title="Cài đặt đồ hoạ">⚙️</button>
+  <div id="fpsbox"></div><div id="gfxpanel"></div></div>
 
 <div id="pause"><div style="font-size:40px;font-weight:900">⏸ Tạm dừng</div>
   <button class="btn" id="btn-resume">Tiếp tục</button><button class="btn ghost" id="btn-quit">Rời trận (bạn sẽ thua)</button></div>

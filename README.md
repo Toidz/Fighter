@@ -27,7 +27,7 @@ Mở trình duyệt: <http://localhost:3000>
 ## Trong trận
 
 - **Bản đồ lớn** (rộng ~140 m) có **6–10 ngôi nhà** (vào được qua cửa; khi bạn ở trong nhà, tường mờ và mái ẩn đi). Góc trái màn hình có **bản đồ nhỏ**.
-- **Cục máu đỏ ❤️**: số cục = số người trong trận × 3 (kể cả bot), xuất hiện ở chỗ ngẫu nhiên; cứ 20 giây lại bổ sung cho đủ. Đi vào để hồi máu (đầy máu thì không nhặt).
+- **Cục máu đỏ ❤️**: số cục = số người trong trận × 3 (kể cả bot), xuất hiện ở chỗ ngẫu nhiên; cứ 20 giây lại bổ sung cho đủ. Đi vào để hồi máu (đầy máu thì không nhặt). Riêng **map Hành tinh Titan (boss Thanos)**: số cục = số người × 7, bổ sung mỗi 10 giây, mỗi cục hồi 250 máu.
 - **Rương kỹ năng (đỏ)**: đứng gần bấm **F** mới nhận kỹ năng. Nhân vật anime (có vũ khí đặc trưng) không thấy rương vũ khí và hộp đạn.
 - **Xem demo:** ở tab Nhân vật (trên điện thoại nằm cuối tab) có nút xem demo từng chiêu; bảng Thông tin boss có nút demo cho đánh thường và từng chiêu của boss (phòng riêng, bạn bất tử, boss đánh vào hình nhân).
 - **Đạn 🔸**: vũ khí tầm xa mới nhận từ rương có **5 lượt bắn**. Đi vào **hộp đạn cam** (20 hộp/map, hồi sau 20 giây) để nhận ngẫu nhiên 1–5 viên, tối đa 30 viên mỗi vũ khí. Hết đạn thì chỉ đập được bằng báng (sát thương như tay không). Vũ khí rơi xuống đất giữ nguyên số đạn.
@@ -274,7 +274,10 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | C | Kỹ năng đặc biệt: biến hình – Goku, Vegeta (Saiyan) và Luffy (Gear) |
 | Z | Chiêu thứ ba (Akaza; Goku ở dạng Bản năng vô cực) |
 | X | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
+| V | Khoá mục tiêu gần nhất phía trước; bấm lại để đổi sang mục tiêu kế tiếp (Sylas: V vẫn là kỹ năng rương đỏ) |
+| B | Huỷ khoá mục tiêu |
 | Esc | Tạm dừng |
+| ⚙️ (góc trên bên phải) | Cài đặt đồ hoạ (lưu lại cho lần sau): chọn nhanh Cực thấp / Thấp / Trung bình / Cao, hoặc chỉnh riêng Độ phân giải, Bóng đổ, Hiệu ứng hạt, Tầm nhìn, Giới hạn FPS (30/60/không), Hiện FPS – để giảm lag trên máy yếu |
 
 **Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.
 

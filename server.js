@@ -663,7 +663,7 @@ function startGame(room) {
   let i = 0;
   const list = [];
   room.pk = map.pickups.filter((p) => p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
-  room.hpGoal = room.aram ? 0 : room.players.size * HPK.per; // ARAM: không có cục máu room.hpAt = room.goAt + HPK.every; refillHp(room, false);
+  room.hpGoal = room.aram ? 0 : room.players.size * hpk(room).per; room.hpAt = room.goAt + hpk(room).every; refillHp(room, false); // ARAM: không có cục máu
   for (const p of room.players.values()) {
     if (isRandom(room)) { if (!p.roll) rollChar(room, p); p.baseProfile = p.profile; p.profile = animeProfile(p.profile, p.roll); }
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
@@ -994,6 +994,8 @@ function give(room, p, wk, ammo) {
 }
 // cục máu: số cục = số người trong trận × HPK.per; cứ HPK.every ms lại bổ sung cho đủ, chỗ xuất hiện ngẫu nhiên
 const HPK = { per: 3, every: 20000 };
+const HPK_MAP = { titan: { per: 7, every: 10000, heal: 50 } }; // map Thanos (búng tay mất 70% máu): nhiều cục máu hơn, hồi nhanh hơn, hồi nhiều hơn
+const hpk = (room) => ({ ...HPK, heal: 35, ...(HPK_MAP[room.map] || {}) });
 function refillHp(room, announce) {
   const map = S.genMap(room.map);
   let have = room.pk.filter((k) => k.k === 'hp' && k.on).length;
@@ -3324,7 +3326,7 @@ function tickRoom(room, dt) {
   }
 
   // cục máu + rương vũ khí + rương chỉ số + rương thần thoại
-  if (room.state === 'playing' && room.hpGoal && t >= room.hpAt) { room.hpAt = t + HPK.every; room.pk = room.pk.filter((k) => !(k.dyn && !k.on)); refillHp(room, true); }
+  if (room.state === 'playing' && room.hpGoal && t >= room.hpAt) { room.hpAt = t + hpk(room).every; room.pk = room.pk.filter((k) => !(k.dyn && !k.on)); refillHp(room, true); }
   if (room.state === 'playing' && t >= room.goAt && room.pk) {
     for (const pk of room.pk) {
       if (!pk.on) { if (t >= pk.at) { pk.on = true; bcast(room, { t: 'pk', id: pk.id, on: 1 }); } continue; }
@@ -3333,8 +3335,8 @@ function tickRoom(room, dt) {
         if (!p.alive || Math.hypot(p.x - pk.x, p.z - pk.z) > 1.5 + (p.veh ? 0.8 : 0) || p.y > 1.8) continue;
         if (pk.k === 'hp') {
           if (p.hp >= p.maxHp) continue;
-          p.hp = Math.min(p.maxHp, p.hp + 35 * C.DMGX); pk.on = false; pk.at = pk.dyn ? Infinity : t + 25000;
-          bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, hp: p.hp, h: 35 * C.DMGX });
+          const hh = hpk(room).heal * C.DMGX; p.hp = Math.min(p.maxHp, p.hp + hh); pk.on = false; pk.at = pk.dyn ? Infinity : t + 25000;
+          bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, hp: p.hp, h: hh });
         } else if (pk.k === 'mythic') {
           pk.on = false; pk.at = pk.once ? Infinity : t + 90000;
           bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, chest: 2 });
