@@ -3604,7 +3604,7 @@ function craneMesh() {
   grp.userData.wings = wings;
   return grp;
 }
-// Z: Như Lai thần chưởng – bật cao 5 m, con hạc bay ngang qua, đạp vào hạc lấy đà rồi lao thẳng xuống giơ tay chưởng; bàn tay Phật vàng khổng lồ giáng xuống quanh người, đất in dấu bàn tay
+// Z: Như Lai thần chưởng – bật cao 7 m, con hạc bay ngang qua, đạp vào hạc lấy đà rồi lao thẳng xuống giơ tay chưởng; bàn tay Phật vàng khổng lồ giáng xuống quanh người, đất in dấu bàn tay
 function buddhaPalmFx(m, p, K) {
   const g = game, d = m.d, kick = K.kickAt / 1000, f = p.fighter, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 80, S2 = 2.6, R = K.rad;
   const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), sx = fz, sz = -fx; // sx, sz: hướng ngang (bên phải)
@@ -3636,20 +3636,37 @@ function buddhaPalmFx(m, p, K) {
       if (t < fall && Math.random() < 0.8) burst(p.x, p.y + 0.4, p.z, Math.random() < 0.5 ? '#ffffff' : K.c, 1, 1, 0.3, 0.12, 0);
     });
   });
+  // Phật Tổ Như Lai ngồi thiền khổng lồ hiện ra trên bầu trời (hiện lên lúc đạp hạc, tan đi sau khi chưởng giáng xuống)
+  const bud = new THREE.Group(), gm = addMat('#ffd75a', 0.5), gm2 = addMat('#fff3c0', 0.35), gm3 = addMat('#ffe9a0', 0.55), bpart = (geo, mat, x, y, z, sc) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.scale.set(...sc); bud.add(o); return o; };
+  bpart(G.sph(1, 14, 10), gm, 0, 0.9, 0, [3.4, 0.9, 2.4]); // toà sen / chân xếp bằng
+  bpart(G.sph(1, 14, 10), gm, 0, 3.4, 0, [1.9, 2.6, 1.3]); // thân
+  bpart(G.sph(1, 14, 10), gm2, 0, 6.6, 0.1, [1.0, 1.15, 1.0]); // đầu
+  bpart(G.sph(1, 8, 6), gm, 0, 7.8, 0.1, [0.5, 0.45, 0.5]); // búi tóc
+  bpart(G.sph(1, 10, 8), gm, -2.2, 3.4, 0.5, [0.55, 1.6, 0.55]); bpart(G.sph(1, 10, 8), gm, 2.2, 3.4, 0.5, [0.55, 1.6, 0.55]); // hai tay
+  bpart(G.sph(1, 10, 8), gm2, 2.5, 5.0, 1.4, [0.9, 0.9, 0.5]); // bàn tay giơ ra phía trước
+  const aura = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.18, 8, 48), gm3); aura.position.set(0, 5.6, -0.6); bud.add(aura); // hào quang sau đầu
+  bud.scale.setScalar(3.2);
+  const btot = d + 0.9, bmats = [[gm, 0.5], [gm2, 0.35], [gm3, 0.55]];
+  addFx(bud, btot, (u) => {
+    const t = u * btot, a = Math.max(0, Math.min(1, (t - kick) / 0.45)) * (t > d ? Math.max(0, 1 - (t - d) / 0.8) : 1);
+    bud.visible = a > 0.01; bud.position.set(p.x + fx * 38, 34 + Math.sin(t * 2) * 0.8, p.z + fz * 38); bud.rotation.y = m.yaw + Math.PI;
+    for (const [mt, o] of bmats) mt.opacity = o * a;
+    aura.rotation.z = t * 1.5;
+  });
   // bàn tay Phật vàng hiện trên trời từ lúc đạp hạc, giáng xuống cùng lúc Châu Tinh Trì đáp đất
   const hand = new THREE.Group(), inner = buddhaHand(new THREE.MeshBasicMaterial({ color: '#ffe9a0', transparent: true, opacity: 0.85, depthWrite: false }), 0.5), outer = buddhaHand(addMat('#ffcc33', 0.45), 0.9);
   outer.scale.set(1.12, 1, 1.08); hand.add(inner, outer); hand.scale.setScalar(S2);
   const halo = new THREE.Mesh(new THREE.TorusGeometry(R * 0.9, 0.35, 8, 56), addMat('#ffd75a', 0.6)); halo.rotation.x = Math.PI / 2;
   const tot = d + 0.5, off = 1.45 * S2; // lệch để tâm bàn tay (cả ngón) nằm giữa vùng
   addFx(hand, tot, (u) => {
-    const t = u * tot, k = Math.max(0, Math.min(1, (t - kick * 0.6) / (d - kick * 0.6))), h = 24 * (1 - k * k) + 0.4;
+    const t = u * tot, k = Math.max(0, Math.min(1, (t - kick * 0.6) / (d - kick * 0.6))), h = 30 * (1 - k * k) + 0.4;
     hand.visible = t > kick * 0.6;
     hand.position.set(p.x - fx * off, h, p.z - fz * off); hand.rotation.y = m.yaw;
     const fade = t > d ? Math.max(0, 1 - (t - d) / 0.5) : 1;
     inner.children[0].material.opacity = 0.85 * fade; outer.children[0].material.opacity = 0.45 * fade;
     if (hand.visible && k < 1 && Math.random() < 0.7) burst(p.x + (Math.random() - 0.5) * 9, h + 0.5, p.z + (Math.random() - 0.5) * 9, Math.random() < 0.5 ? '#ffffff' : K.c, 1, 1, 0.5, 0.25, -3);
   });
-  addFx(halo, tot, (u) => { const t = u * tot; halo.visible = t > kick * 0.6; halo.position.set(p.x, 24 * (1 - Math.min(1, t / d) ** 2) + 2, p.z); halo.material.opacity = 0.6 * (t > d ? Math.max(0, 1 - (t - d) / 0.5) : 1); });
+  addFx(halo, tot, (u) => { const t = u * tot; halo.visible = t > kick * 0.6; halo.position.set(p.x, 30 * (1 - Math.min(1, t / d) ** 2) + 2, p.z); halo.material.opacity = 0.6 * (t > d ? Math.max(0, 1 - (t - d) / 0.5) : 1); });
   later(d, () => {
     if (!game) return;
     const x = p.x, z = p.z;

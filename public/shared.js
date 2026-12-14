@@ -569,8 +569,8 @@
       desc: 'Lao tới kẻ địch gần hướng nhìn nhất (tối đa 9 m), dừng trước mặt tung cú đá Thiếu Lâm hất tung mục tiêu lên không 1,2 giây.' },
     kc: { name: 'Phản đòn', icon: '🔄', kind: 'counter', cd: 14, c: '#ffd24a', ui: '#ffd75a', dur: 2500, reach: 14, rad: 2.2, dmg: 140, knock: 20, eff: { stun: 1200 }, mobStun: 1,
       desc: 'Vào thế thủ 2,5 giây: đòn đầu tiên trúng Châu Tinh Trì bị vô hiệu, ông lập tức lướt tới (trong 14 m) đánh trả kẻ ra đòn, gây sát thương lớn và choáng 1,2 giây.' },
-    z: { name: 'Như Lai thần chưởng', icon: '🖐️', kind: 'buddhapalm', cd: 15, c: '#ffcc33', ui: '#ffd75a', jump: 5, kickAt: 650, bounce: 3, diveAt: 1700, delay: 2000, rad: 10, dmg: 200, knock: 10, air: 1200,
-      desc: 'Bật cao 5 m, đạp vào con hạc đang bay ngang bật lên thêm 3 m, lơ lửng lấy thế rồi chúi đầu lao xuống giơ tay chưởng (cả chiêu 2 giây): bàn tay Phật khổng lồ giáng xuống quanh Châu Tinh Trì – sát thương cực lớn, hất tung mọi kẻ địch trong 10 m, mặt đất in hằn dấu bàn tay.' },
+    z: { name: 'Như Lai thần chưởng', icon: '🖐️', kind: 'buddhapalm', cd: 15, c: '#ffcc33', ui: '#ffd75a', jump: 7, kickAt: 650, bounce: 7, diveAt: 1800, delay: 2300, rad: 10, dmg: 200, knock: 10, air: 1200,
+      desc: 'Bật cao 7 m, đạp vào con hạc đang bay ngang bật lên thêm 7 m, lơ lửng giữa trời – Phật Tổ Như Lai hiện ra – rồi chúi đầu lao xuống giơ tay chưởng (cả chiêu 2,3 giây): bàn tay Phật khổng lồ giáng xuống quanh Châu Tinh Trì – sát thương cực lớn, hất tung mọi kẻ địch trong 10 m, mặt đất in hằn dấu bàn tay.' },
   };
   // ---- Gojo phím C: bật cao 3 m, lộn người giữa không trung rồi bắn chưởng Hách vào mục tiêu
   // ---- Sanji phím C: Hoả cước – sút quả cầu lửa bay xa vào mục tiêu (dùng chung hàm bắn trễ với Gojo C)
