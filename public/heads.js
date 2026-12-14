@@ -125,6 +125,16 @@ const HAIRDO = {
     });
     lock(head, c, [Math.PI, 0.8, 0.29], [Math.PI, 1.6, 0.4], [Math.PI, 2.5, 0.46], 0.28);
   },
+  // Akali: tóc đen buộc đuôi ngựa thật cao trên đỉnh đầu, xoè nhọn ra sau; mái ngắn lệch, vài lọn rủ bên tai
+  honglien(head, c) {
+    skull(head, c, 0.92, 1.75, 0.298);
+    for (const [az, end, w] of [[-0.45, 1.2, 0.1], [-0.15, 1.28, 0.11], [0.18, 1.22, 0.1], [0.5, 1.3, 0.1]]) lock(head, c, [az * 0.3, 0.35, 0.3], [az * 0.8, 0.85, 0.35], [az, end, 0.31], w);
+    both((s) => lock(head, c, [s * 0.9, 0.6, 0.3], [s * 1.2, 1.0, 0.35], [s * 1.3, 1.6, 0.32], 0.08));
+    lock(head, c, [Math.PI, 0.5, 0.28], [Math.PI, 0.05, 0.5], [Math.PI, 0.5, 0.85], 0.22); // đuôi ngựa vút lên rồi ra sau
+    lock(head, c, [Math.PI + 0.35, 0.45, 0.29], [Math.PI + 0.5, 0.15, 0.6], [Math.PI + 0.75, 0.95, 0.85], 0.13);
+    lock(head, c, [Math.PI - 0.35, 0.45, 0.29], [Math.PI - 0.5, 0.15, 0.6], [Math.PI - 0.75, 0.95, 0.85], 0.13);
+    lock(head, c, [Math.PI, 0.45, 0.29], [Math.PI, 0.55, 0.6], [Math.PI, 1.4, 0.8], 0.16);
+  },
   // Yasuo: tóc đen dài buộc đuôi ngựa cao, hai lọn mái dài rủ hai bên mặt
   yasuo(head, c) {
     skull(head, c, 0.9, 1.85, 0.298);
@@ -297,7 +307,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -335,6 +345,13 @@ const blob = (g, c, ...pts) => { g.fillStyle = c; path(g, pts); g.closePath(); g
 const mirror = (fn) => { for (const s of [-1, 1]) fn((d) => 128 + s * d, s); };
 
 export const FACE_PAINT = {
+  // Akali: khăn bịt mặt xanh lá che từ sống mũi xuống cằm, nếp vải
+  honglien(g) {
+    blob(g, '#3f6b3a', [0, 160], [64, 150, 128, 156], [192, 150, 256, 160], [256, 256], [0, 256]);
+    blob(g, '#4f7f48', [128, 156], [150, 160, 170, 176], [140, 200, 128, 204], [116, 200, 86, 176], [106, 160, 128, 156]);
+    line(g, 'rgba(18,40,18,0.75)', 3.5, [4, 162], [64, 152, 128, 158], [192, 152, 252, 162]);
+    for (const [a, b] of [[[70, 190], [100, 214, 128, 222]], [[186, 190], [156, 214, 128, 222]], [[90, 236], [128, 244, 166, 236]]]) line(g, 'rgba(18,40,18,0.45)', 2.5, a, b);
+  },
   // Tengen: hoa văn đỏ quanh mắt trái (cánh hoa + chấm), lông mày mảnh
   soundpillar(g) {
     const R = '#c8202e', x = 179, y = 130;

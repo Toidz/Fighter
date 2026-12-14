@@ -167,10 +167,10 @@
                   desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
     yasuosword: { name: 'Kiếm Kẻ Bất Dung Thứ', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 3.0, arc: 110, cd: 0.36, dur: 0.34, hit: 0.44, knock: 4, wt: 1.05, color: '#7ad0ff', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
-    thietphien: { name: 'Quạt sắt sen hồng', icon: '🪭', type: 'melee', anim: 'slash', dmg: 30, range: 2.7, arc: 120, cd: 0.32, dur: 0.3, hit: 0.44, knock: 3, wt: 1.1, color: '#ff6a9a', noLoot: 1, sig: 1,
-      desc: 'Đôi quạt nan thép, mép quạt sắc như dao.' },
-    daidao:     { name: 'Đại đao trống đồng', icon: '🔥', type: 'melee', anim: 'slash', dmg: 36, range: 3.4, arc: 130, cd: 0.46, dur: 0.42, hit: 0.46, knock: 6, wt: 1.0, color: '#ffb030', noLoot: 1, sig: 1,
-      desc: 'Đại đao cán dài, lưỡi đồng bản rộng khắc hoa văn trống.' },
+    thietphien: { name: 'Liềm Kama', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 2.7, arc: 120, cd: 0.32, dur: 0.3, hit: 0.44, knock: 3, wt: 1.1, color: '#ff6a9a', noLoot: 1, sig: 1,
+      desc: 'Liềm kama lưỡi cong sắc lẹm của Akali; tay kia cầm kunai.' },
+    daidao:     { name: 'Kiếm Man Vương', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 36, range: 3.4, arc: 130, cd: 0.46, dur: 0.42, hit: 0.46, knock: 6, wt: 1.0, color: '#5ae8ff', noLoot: 1, sig: 1,
+      desc: 'Đại kiếm cong bản rộng của Tryndamere, mép lưỡi phát sáng lam; lúc đi hắn kéo lê mũi kiếm trên mặt đất.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
                   desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
     yjspear:    { name: 'Tam tiêm lưỡng nhận thương', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 36, range: 4.9, arc: 36, cd: 0.62, dur: 0.55, hit: 0.46, knock: 5, wt: 0.97, color: '#dfe8f6', noLoot: 1, sig: 1,
@@ -317,8 +317,8 @@
     { id: 'hades', series: 'myth', name: 'Hades', icon: '💀', preset: { hair: 'long', hairColor: '#e6ecf8', accent: '#6a4ad8', eye: '#6a5a88', skin: '#e4e0ee', gender: 'm' } },
     { id: 'qinshi', series: 'myth', name: 'Tần Thủy Hoàng', icon: '👑', preset: { hair: 'short', hairColor: '#2a1c44', accent: '#c8303a', eye: '#3a2230', skin: '#e6bc96', gender: 'm' } },
     { id: 'zeus', series: 'myth', name: 'Zeus', icon: '⚡', preset: { hair: 'long', hairColor: '#f0f0f4', accent: '#ffd84a', eye: '#bfe4ff', skin: '#e8b090', gender: 'm' } },
-    { id: 'thachphong', series: 'lol', name: 'Tryndamere', icon: '🥁', preset: { hair: 'pony', hairColor: '#3a1c10', accent: '#e8902a', eye: '#3a2414', skin: '#d99a6c', gender: 'm' } },
-    { id: 'honglien', series: 'lol', name: 'Akali', icon: '🪷', preset: { hair: 'bob', hairColor: '#dfe2ee', accent: '#d8366a', eye: '#5a2a58', skin: '#f2d6c6', gender: 'f' } },
+    { id: 'thachphong', series: 'lol', name: 'Tryndamere', icon: '😡', preset: { hair: 'short', hairColor: '#2a1a10', accent: '#5ae8ff', eye: '#3a2a20', skin: '#c98a5e', gender: 'm' } },
+    { id: 'honglien', series: 'lol', name: 'Akali', icon: '🥷', preset: { hair: 'pony', hairColor: '#121016', accent: '#3f6b3a', eye: '#3a2418', skin: '#e2b894', gender: 'f' } },
     { id: 'lucius', series: 'myth', name: 'Lucius', icon: '🔱', preset: { hair: 'short', hairColor: '#d6dce8', accent: '#3a8fd0', eye: '#8c90b4', skin: '#f0d6c4', gender: 'm' } },
     { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
@@ -724,22 +724,22 @@
     desc: 'Dậm móng guốc xuống đất: gây sát thương lên mọi mục tiêu trong 1 m quanh Alistar.' };
   SPECIALS.alistar.z = { name: 'Ý chí bất khuất', icon: '🐮', kind: 'buff', cd: 30, c: '#ffd86a', ui: '#ffd86a', dur: 7, atk: 0, def: 0.5, spd: 0, cc: 1, cleanse: 1, bells: 6,
     desc: 'Gầm lên: GIẢI TRỪ mọi hiệu ứng khống chế đang chịu (dùng được cả khi bị choáng, câm lặng), miễn khống chế và giảm 50% sát thương nhận vào trong 7 giây.' };
-  // Tryndamere: chiến binh trống đồng (Liên Minh Huyền Thoại)
-  SPECIALS.thachphong = { name: 'Đao hồn trống đồng', icon: '🔥', kind: 'empower', cd: 14, c: '#ffb030', ui: '#ffb030', dur: 5, pose: ['smash', 0.4],
-    desc: 'Truyền hồn trống đồng vào đại đao trong 5 giây: mọi đòn đều CHÍ MẠNG (x1,8 sát thương).' };
-  SPECIALS.thachphong.r = { name: 'Tiếng gầm núi rừng', icon: '🗣️', kind: 'nova', cd: 12, c: '#ffd070', ui: '#ffd070', rad: 3, delay: 180, dmg: 24, knock: 1, eff: { stun: 1500 }, pose: ['smash', 0.55],
-    desc: 'Gầm vang: mọi kẻ địch trong 3 m quanh người bị CHOÁNG 1,5 giây.' };
-  SPECIALS.thachphong.kc = { name: 'Lốc đao', icon: '🌪️', kind: 'spindash', cd: 9, c: '#ffb030', ui: '#ffb030', len: 9, time: 360, rad: 2.6, dmg: 58, knock: 5,
-    desc: 'Lướt tới 9 m trong khi xoay tít đại đao, chém mọi mục tiêu trên đường đi.' };
-  SPECIALS.thachphong.z = { name: 'Trống trận bất tử', icon: '🥁', kind: 'undying', cd: 45, c: '#ff5a20', ui: '#ff5a20', dur: 7, spd: 0.7,
-    desc: 'Trong 7 giây KHÔNG THỂ BỊ HẠ GỤC (máu không xuống dưới 1) và tăng 70% tốc độ chạy.' };
+  // Tryndamere (Liên Minh Huyền Thoại): Q cường hoá kiếm hắc ám · E ngửa mặt gầm lên choáng · C xoáy kiếm 3 vòng · Z bất tử 7 giây
+  SPECIALS.thachphong = { name: 'Hắc kiếm cuồng nộ', icon: '🗡️', kind: 'empower', cd: 14, c: '#8a3aff', ui: '#b08aff', dur: 5, pose: ['smash', 0.4],
+    desc: 'Truyền sức mạnh đen tối vào thanh kiếm trong 5 giây: lưỡi kiếm toả hắc khí, mọi đòn đều CHÍ MẠNG (x1,8 sát thương).' };
+  SPECIALS.thachphong.r = { name: 'Tiếng gầm man vương', icon: '🗣️', kind: 'nova', cd: 12, c: '#ffd070', ui: '#ffd070', rad: 3.5, delay: 260, dmg: 24, knock: 1, eff: { stun: 1500 }, roarUp: 1, pose: ['roarup', 0.9],
+    desc: 'Ngửa mặt lên trời gầm vang: mọi kẻ địch trong 3,5 m quanh người bị CHOÁNG 1,5 giây.' };
+  SPECIALS.thachphong.kc = { name: 'Xoáy kiếm', icon: '🌪️', kind: 'spindash', cd: 9, c: '#5ae8ff', ui: '#5ae8ff', len: 8, time: 640, rad: 2.6, dmg: 30, knock: 4, rounds: 3,
+    desc: 'Lướt tới 8 m, xoay chém 3 VÒNG: mỗi vòng chém trúng mọi mục tiêu xung quanh một lần.' };
+  SPECIALS.thachphong.z = { name: 'Bất tử cuồng nộ', icon: '😡', kind: 'undying', cd: 45, c: '#ff2a2a', ui: '#ff4a4a', dur: 7, spd: 0.7,
+    desc: 'Trong 7 giây KHÔNG THỂ BỊ HẠ GỤC (máu không xuống dưới 1), người toả khí tức đỏ rực và chạy nhanh hơn 70%.' };
   // Akali: nữ sát thủ quạt sắt (Liên Minh Huyền Thoại)
   SPECIALS.honglien = { name: 'Liên hoa phi tiêu', icon: '🪷', kind: 'cone', cd: 3, c: '#ff6a9a', ui: '#ff6a9a', delay: 120, len: 6, arc: 70, dmg: 34, knock: 1, eff: { slow: 900 }, fan: 1, pose: ['throw', 0.35],
     desc: 'Xòe quạt phóng một chùm cánh sen sắt hình quạt 6 m, làm chậm kẻ trúng 0,9 giây.' };
-  SPECIALS.honglien.r = { name: 'Màn sương sen', icon: '🌫️', kind: 'smoke', cd: 16, c: '#c9a0d8', ui: '#c9a0d8', rad: 4, dur: 5, spd: 0.3, pose: ['smash', 0.4],
-    desc: 'Thả màn sương bán kính 4 m trong 5 giây. Đứng trong sương thì TÀNG HÌNH (ra đòn sẽ lộ diện một lúc); chạy nhanh hơn 30%.' };
+  SPECIALS.honglien.r = { name: 'Màn sương sen', icon: '🌫️', kind: 'smoke', cd: 16, c: '#c9a0d8', ui: '#c9a0d8', rad: 4, dur: 4, spd: 0.3, pose: ['smash', 0.4],
+    desc: 'Thả màn sương bán kính 4 m trong 4 giây. Đứng trong sương thì TÀNG HÌNH (ra đòn sẽ lộ diện một lúc); chạy nhanh hơn 30%.' };
   SPECIALS.honglien.kc = { name: 'Én lộn sen rơi', icon: '🤸', kind: 'flipmark', cd: 11, c: '#ff4a8a', ui: '#ff4a8a', back: 5, len: 14, w: 1.2, dmg: 34, dmg2: 56, mark: 3000,
-    desc: 'Lộn ngược ra sau 5 m và phóng một phi tiêu sen 14 m. Trúng thì đánh dấu 3 giây: bấm C LẦN NỮA để lao tới mục tiêu và chém.' };
+    desc: 'Lộn ngược ra sau 5 m và phóng một phi tiêu sen 14 m. Trúng thì đánh dấu 3 giây (hiện dấu trên đầu mục tiêu): bấm C LẦN NỮA để lao tới mục tiêu và chém.' };
   SPECIALS.honglien.z = { name: 'Song liên đoạn hồn', icon: '⚔️', kind: 'twindash', cd: 40, c: '#ff2a6a', ui: '#ff2a6a', len: 8, len2: 10, time: 240, w: 1.8, dmg: 60, dmg2: 55, exec: 2, gap: 1000, window: 10000,
     desc: 'Lao 8 m chém xuyên. Sau 1 giây, trong 10 giây bấm Z LẦN NỮA: lao 10 m, mục tiêu càng mất máu càng đau (tối đa gấp 3).' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
@@ -821,8 +821,8 @@
     qinshi:       { crit: 0.2, txt: 'Khí phách hoàng đế: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },
     lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
-    honglien:     { crit: 0.2, txt: 'Quạt bén: 20% mỗi nhát chém chí mạng (x1,8 sát thương)' },
-    thachphong:   { crit: 0.2, txt: 'Thế đao nặng: 20% mỗi nhát chém chí mạng (x1,8 sát thương)' },
+    honglien:     { crit: 0.2, spin: 24, txt: 'Dấu ấn sát thủ: 20% mỗi nhát chém chí mạng (x1,8). Mỗi khi chiêu trúng mục tiêu, Akali xoay tròn liềm kama chém thêm một nhát CHÍ MẠNG' },
+    thachphong:   { crit: 0.2, txt: 'Cuồng nộ: 20% mỗi nhát chém chí mạng (x1,8 sát thương)' },
     yone:         { crit: 0.3, txt: 'Thợ săn quỷ: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     ekko:         { crit: 0.2, txt: 'Cộng hưởng Z-Drive: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     chaukungfu:   { crit: 0.2, txt: 'Kỳ tài võ học: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
@@ -929,6 +929,7 @@
   }
 
   const mapCache = {};
+  const FLAT_ROOF = new Set(['streamroom', 'titanruin', 'adobe', 'meeting', 'shop']); // kiểu nhà mái bằng (khớp maps.js)
   function houseCols(o) {
     const cols = [], c = Math.cos(o.ry), sn = Math.sin(o.ry);
     const add = (lx, lz) => cols.push({ x: o.x + lx * c + lz * sn, z: o.z - lx * sn + lz * c, r: 0.62, h: o.h });
@@ -1193,7 +1194,9 @@
       if (o.cols) for (const c of o.cols) cols.push(c);
       else if (o.r > 0) cols.push({ x: o.x, z: o.z, r: o.r, h: o.h });
     }
-    const m = { id, name: meta.name, half, obstacles: obs, cols, spawns, pickups, boss, vspots };
+    // nóc nhà đứng được: mái bằng (cao h + 0,35) hoặc mái chóp (cao dần tới h + rh ở giữa)
+    const roofs = obs.filter((o) => o.k === 'house').map((o) => ({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, flat: FLAT_ROOF.has(o.style), rh: o.style === 'chapel' ? 3.0 : o.h * 0.6 }));
+    const m = { id, name: meta.name, half, obstacles: obs, cols, roofs, spawns, pickups, boss, vspots };
     mapCache[id] = m;
     return m;
   }
@@ -1230,19 +1233,25 @@
     return false;
   }
 
-  // chiều cao mặt đứng được tại (x,z) (đỉnh vật thể thấp mà người chơi có thể nhảy lên)
+  // chiều cao mặt đứng được tại (x,z): đỉnh mọi vật thể (kể cả vật cao, nóc nhà) mà người chơi đang ở trên
+  function roofTop(R, x, z) {
+    const dx = x - R.x, dz = z - R.z, c = Math.cos(R.ry), sn = Math.sin(R.ry), lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    if (R.flat) return Math.abs(lx) < R.w / 2 + 0.4 && Math.abs(lz) < R.d / 2 + 0.4 ? R.h + 0.35 : 0;
+    const m = Math.max(Math.abs(lx) / (R.w * 0.58), Math.abs(lz) / (R.d * 0.58));
+    return m < 1 ? R.h + R.rh * (1 - m) : 0;
+  }
   function groundAt(map, x, z, y) {
     let g = 0;
     for (const c of map.cols) {
-      if (c.h > 1.6) continue;
       if (Math.hypot(x - c.x, z - c.z) < c.r - 0.05 && y >= c.h - 0.35 && c.h > g) g = c.h;
     }
+    if (map.roofs) for (const R of map.roofs) { const top = roofTop(R, x, z); if (top > g && y >= top - 0.6) g = top; }
     return g;
   }
   // đẩy người chơi ra khỏi vật cản (vòng tròn)
   function resolveCircles(map, p, radius) {
     for (const c of map.cols) {
-      if (p.y >= c.h - 0.2 && c.h <= 1.6) continue; // đang đứng/nhảy trên vật thấp
+      if (p.y >= c.h - 0.2) continue; // đang đứng / nhảy trên đỉnh vật cản (kể cả nóc nhà)
       const dx = p.x - c.x, dz = p.z - c.z;
       const d = Math.hypot(dx, dz), min = c.r + radius;
       if (d < min) {

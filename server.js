@@ -1753,9 +1753,11 @@ function spinDash(room, p, K, m) {
   const sx = p.x, sz = p.z, sy = p.y, len = S.lineLen(map, sx, sz, yaw, K.len), once = new Set();
   bcast(room, { t: 'spc', id: p.id, k: 'spindash', x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), d: K.time });
   if (p.bot) { p.x = sx + Math.sin(yaw) * len; p.z = sz + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
-  for (let i = 0; i <= 6; i++) room.actions.push({ at: t + 30 + (K.time * i) / 6, fn: () => {
+  const NR = K.rounds || 1, NT = 6 * NR, onces = Array.from({ length: NR }, () => new Set()); // mỗi vòng xoay chém trúng mỗi mục tiêu một lần
+  for (let i = 0; i <= NT; i++) room.actions.push({ at: t + 30 + (K.time * i) / NT, fn: () => {
+    const once = onces[Math.min(NR - 1, Math.floor(i / 6))];
     if (!p.alive) return;
-    const cx = sx + Math.sin(yaw) * len * i / 6, cz = sz + Math.cos(yaw) * len * i / 6;
+    const cx = sx + Math.sin(yaw) * len * i / NT, cz = sz + Math.cos(yaw) * len * i / NT;
     for (const tg of targets(room)) {
       if (friendly(p, tg) || once.has(tg.id) || !tg.alive || invis(tg, now())) continue;
       const dx = tg.x - cx, dz = tg.z - cz, d = Math.hypot(dx, dz) || 1;
@@ -3001,7 +3003,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (wHit && PA.lowHit && tg.hp < tg.maxHp * 0.5) dmg *= 1 + PA.lowHit;     // Zed: khinh thường kẻ yếu
     if (PA && PA.lowAtk && att.hp < att.maxHp * PA.low) dmg *= 1 + PA.lowAtk; // Zoro, Gohan: máu thấp đánh mạnh hơn
     if (wHit && PA.boss && tg.mob) dmg *= 1 + PA.boss;                         // Tanjiro: diệt quỷ
-    if (att.critUntil > now()) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); }          // đại đao cường hóa
+    if (att.critUntil > now() || (fx && fx.crit)) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); }          // đại đao cường hóa
     else if (wHit && PA.crit && Math.random() < PA.crit) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); } // Levi
     if (PT && PT.dr) dmg *= 1 - PT.dr;                                          // Titan nữ: da pha lê
     if (PT && PT.spDr && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= 1 - PT.spDr; // Toji: thiên dữ chú phược
@@ -3058,6 +3060,11 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.yjMark > t && final > 0 && !(fx && fx.noMark) && t >= (tg.yjBonusAt || 0)) { // Dương Tiễn: mục tiêu bị Thiên Nhãn đánh dấu chịu thêm sát thương chuẩn
     const yo = room.players.get(tg.yjBy);
     if (yo && yo.alive && (att === yo || att.owner === yo.id)) { tg.yjBonusAt = t + 250; const Kb = SPECIALS.yangjian.r.bonus; room.actions.push({ at: t + 60, fn: () => { if (yo.alive && tg.alive) damage(room, yo, tg, Kb, dx, dz, 0, 'sp_yangjian.m', { tr: 1, noMark: 1 }); } }); bcast(room, { t: 'yj', k: 'markhit', id: tg.id }); }
+  }
+  if (!att.mob && att.profile && att.profile.outfit === 'honglien' && final > 0 && tg !== att && typeof wk === 'string' && wk.startsWith('sp_honglien') && wk !== 'sp_honglien.p' && t >= (tg.hlSpinAt || 0)) { // Akali: chiêu trúng → xoay liềm chém thêm nhát chí mạng
+    tg.hlSpinAt = t + 600; const PAk = S.PASSIVE.honglien;
+    bcast(room, { t: 'hl', id: att.id, tg: tg.id, x: r2(tg.x), y: r2(tg.y || 0), z: r2(tg.z) });
+    room.actions.push({ at: t + 230, fn: () => { if (att.alive && tg.alive) damage(room, att, tg, PAk.spin, dx, dz, 2, 'sp_honglien.p', { crit: 1 }); } });
   }
   if (att.lsUntil > t && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * att.lsPct)); if (h > 0) { att.hp += h; healed += h; } } // Hades Q: hút máu
   if (att.qinZUntil > t && typeof wk === 'string' && !wk.startsWith('sp_') && !att.mob && final > 0) { // Tần Thủy Hoàng Z: mỗi 3 đòn thường gây thêm sát thương theo máu đã mất

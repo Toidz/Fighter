@@ -1474,59 +1474,98 @@ export const COSTUMES = {
   },
   // Lucius (theo ảnh): áo giáp bạc – xanh lam hoa văn sóng: giáp ngực bạc ốp ngọc lam, giáp vai to bên phải kèm áo choàng xanh ngọc nhạt,
   // cổ đứng đen, đai bạc quấn xích, váy giáp lam – tím, giáp đùi tím xám, giáp gối bạc hình thoi, ống chân lam bạc, mũ miện bạc gắn ngọc lam trên trán
+  // Akali (theo ảnh): croptop xanh lá cổ yếm hở eo, khăn bịt mặt + băng đô thắt nơ xanh, hình xăm trắng tay phải, băng cổ tay xanh,
+  // dây thừng nâu quấn nhiều vòng quanh hông, vạt váy xanh đậm chần ô xẻ hai bên, dải vải xanh rủ, quần ống rộng tối màu, quấn ống chân vải nâu; tay trái cầm kunai
   honglien: {
-    spec: () => base('#4a1e46', '#2e1230', '#2a1228', { skin: '#f2d6c6', sleeve: '#f2d6c6', sleeveShort: true, leg: '#f2d6c6', shin: '#2e1230' }),
+    spec: () => base('#e2b894', '#1c241c', '#1a1612', { skin: '#e2b894', sleeve: '#e2b894', sleeveShort: true, leg: '#1c241c', shin: '#5a4632' }),
     dress(k) {
-      const PL = '#4a1e46', DK = '#2e1230', PK = '#d8366a', PK2 = '#ff8ab0', GO = '#e8c060', tp = k.tp, hh = k.hh;
-      // trâm hoa sen bên tóc
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; k.sph(hh, 0.045, i % 2 ? PK : PK2, 0.29, 0.1 + Math.sin(a) * 0.06, Math.cos(a) * 0.06, false).scale.set(0.5, 1, 1.4); }
-      k.sph(hh, 0.028, GO, 0.305, 0.1, 0, false);
-      // cổ cao viền vàng, hàng khuy chéo
-      put(tp, M(G.cyl(0.085, 0.095, 0.09, 16, true), PL, { outline: true, side: THREE.DoubleSide }), 0, 0.66, 0);
-      k.tor(tp, 0.086, 0.008, GO, 0, 0.7, 0, Math.PI / 2);
-      for (let i = 0; i < 4; i++) k.sph(tp, 0.018, GO, 0.02 + i * 0.03, 0.56 - i * 0.06, 0.155, false);
-      // găng dài qua khuỷu
-      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.063, 0.052, 0.26, 12), PL, { outline: true }), 0, -0.14, 0); put(a.el, M(G.tor(0.066, 0.01, 14), GO), 0, -0.015, 0, Math.PI / 2); }
-      // đai lưng buộc nơ, vạt cánh sen quanh hông
-      k.belt(PK, 0.12, 0.04);
-      for (const s of [-1, 1]) k.box(k.body, 0.09, 0.42, 0.02, PK, s * 0.06, -0.2, -0.18, 0.18, 0, s * 0.16, true);
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; k.box(k.body, 0.13, 0.24, 0.018, i % 2 ? PL : DK, Math.sin(a) * 0.2, -0.11, Math.cos(a) * 0.16, -Math.cos(a) * 0.22, a, 0, true); }
-      // bốt cao cổ viền hồng
-      for (const a of [k.LL, k.LR]) put(a.knee, M(G.tor(0.076, 0.014, 14), PK), 0, -0.04, 0, Math.PI / 2);
-      // quạt thứ hai ở tay trái
-      const g = new THREE.Group(); put(k.L.hand, g, 0, -0.04, 0.02, 2.4);
-      for (let i = -3; i <= 3; i++) { const a = i * 0.27; k.box(g, 0.026, 0.46, 0.012, '#d8dce8', Math.sin(a) * 0.23, Math.cos(a) * 0.23, 0, 0, 0, -a, true); k.cone(g, 0.03, 0.13, PK, Math.sin(a) * 0.5, Math.cos(a) * 0.5, 0, 0, 0, -a, 4); }
+      const GR = '#3f6b3a', GR2 = '#2c4a2a', GRL = '#5e8f52', DKG = '#1c2a1e', DKG2 = '#14201a', ROPE = '#7a4a2a', ROPE2 = '#5a3420', WR = '#6a5638', TAT = '#f2eee4', tp = k.tp, hh = k.hh;
+      curvy(k, 1.15);
+      const rAt = (y) => (k.br + (0.17 - k.br) * (y / 0.6));
+      // croptop yếm xanh: ôm ngực, cổ cao quấn cổ, để hở vai và eo
+      put(tp, M(G.cyl(rAt(0.56) + 0.01, rAt(0.37) + 0.01, 0.2, 18), GR2, { outline: true, ot: 1.04 }), 0, 0.46, 0).scale.z = 0.7;
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.08, 14, 10), GR2, { outline: true, ot: 1.05 }), s * 0.066, 0.445, 0.062).scale.set(1, 0.9, 0.95);
+        k.box(tp, 0.03, 0.2, 0.012, GRL, s * 0.06, 0.55, rAt(0.55) * 0.7 + 0.004, -0.1, 0, s * -0.35, false); // dải viền yếm chéo lên cổ
+      }
+      put(tp, M(G.cyl(0.075, 0.088, 0.11, 16, true), GR, { outline: true, side: THREE.DoubleSide }), 0, 0.665, 0);
+      put(tp, M(G.tor(rAt(0.37) + 0.012, 0.01, 24), GRL), 0, 0.37, 0, Math.PI / 2).scale.y = 0.7;
+      k.sph(tp, 0.009, '#a8785a', 0, 0.2, rAt(0.2) * 0.66 + 0.004, false).scale.set(0.8, 1.4, 0.5); // rốn
+      // dây thừng quấn nhiều vòng quanh hông + nút buộc to bên hông
+      for (let i = 0; i < 4; i++) put(k.body, M(G.tor(0.205 + (i % 2) * 0.012, 0.03, 26), i % 2 ? ROPE : ROPE2, { outline: true, ot: 1.08 }), 0, 0.06 - i * 0.045, 0, Math.PI / 2 + (i - 1.5) * 0.07, 0, (i % 2 ? 1 : -1) * 0.05).scale.y = 0.82;
+      k.sph(k.body, 0.07, ROPE, 0.16, -0.01, 0.1, true); k.sph(k.body, 0.055, ROPE2, 0.2, -0.05, 0.06, true);
+      for (const s of [-1, 1]) put(k.body, M(G.tor(0.05, 0.022, 12), ROPE, { outline: true }), 0.19, -0.04 + s * 0.04, 0.12, 0, Math.PI / 2 + s * 0.4, 0);
+      // vạt váy xanh đậm chần ô trước – sau, xẻ hai bên; dải vải xanh rủ dài
+      for (const [z, rx] of [[0.15, -0.14], [-0.15, 0.14]]) {
+        const pn = new THREE.Group(); pn.position.set(0, -0.1, z); pn.rotation.x = rx; k.body.add(pn);
+        put(pn, M(G.box(0.32, 0.4, 0.02), DKG, { outline: true }), 0, -0.2, 0);
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) put(pn, M(G.box(0.07, 0.085, 0.006), (r + c) % 2 ? DKG2 : '#22322a', { outline: false }), -0.12 + c * 0.08, -0.05 - r * 0.095, Math.sign(z) * 0.013);
+      }
+      for (const s of [-1, 1]) for (const z of [0.17, -0.17]) k.box(k.body, 0.035, 0.55, 0.01, GR, s * (z > 0 ? 0.07 : 0.1), -0.33, z * 1.06, z > 0 ? -0.16 : 0.16, 0, s * 0.05, false);
+      // quần ống rộng + quấn ống chân vải nâu
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.cyl(0.125, 0.115, 0.34, 14), DKG, { outline: true }), 0, -0.2, 0);
+        put(lg.knee, M(G.cyl(0.118, 0.1, 0.16, 14), DKG, { outline: true }), 0, -0.06, 0);
+        for (let i = 0; i < 5; i++) put(lg.knee, M(G.cyl(0.078 - i * 0.002, 0.074 - i * 0.002, 0.05, 12), i % 2 ? WR : '#7a6444', { outline: i === 0 }), 0, -0.18 - i * 0.05, 0, 0.08 * (i % 2 ? 1 : -1), 0, 0);
+      }
+      // băng cổ tay xanh hai bên; hình xăm trắng chạy dọc tay phải
+      for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.054, 0.05, 0.09, 12), GR, { outline: true }), 0, -0.2, 0);
+      for (let i = 0; i < 7; i++) { const a = 0.4 + i * 0.75; k.box(k.R.sh, 0.012, 0.06, 0.008, TAT, Math.sin(a) * 0.064, -0.04 - i * 0.032, Math.cos(a) * 0.064, 0, a, 0.5, false); }
+      for (let i = 0; i < 5; i++) { const a = 1.2 + i * 0.9; k.box(k.R.el, 0.012, 0.05, 0.008, TAT, Math.sin(a) * 0.058, -0.03 - i * 0.03, Math.cos(a) * 0.058, 0, a, -0.5, false); }
+      // băng đô xanh quanh đầu, nơ thắt lệch trên đỉnh; dây buộc tóc
+      put(hh, M(G.tor(0.272, 0.018, 28), GR, { outline: true }), 0, 0.16, -0.01, Math.PI / 2 + 0.14, 0, 0);
+      for (const s of [-1, 1]) k.box(hh, 0.13, 0.055, 0.012, GR, -0.12 + s * 0.06, 0.33, 0.06, 0.3, 0, s * 0.5, true);
+      for (const s of [-1, 1]) k.box(hh, 0.035, 0.16, 0.01, GR, -0.12 + s * 0.03, 0.25, 0.1, -0.2, 0, s * 0.35, false);
+      put(hh, M(G.tor(0.055, 0.022, 12), GR), 0, 0.27, -0.15, 0.6, 0, 0);
+      // khăn bịt mặt: vạt tam giác rủ dưới cằm, nút buộc sau gáy
+      put(hh, M(G.cone(0.17, 0.24, 3), GR, { outline: true }), 0, -0.32, 0.14, Math.PI, Math.PI / 6, 0).scale.z = 0.35;
+      k.sph(hh, 0.045, GR, 0, -0.08, -0.27, true);
+      for (const s of [-1, 1]) k.box(hh, 0.035, 0.16, 0.01, GR, s * 0.03, -0.18, -0.29, 0.2, 0, s * 0.2, false);
+      // kunai tay trái: vòng chuôi, cán quấn vải, lưỡi thép hình thoi
+      const ku = new THREE.Group(); put(k.L.hand, ku, 0, -0.04, 0.02, 2.4);
+      put(ku, M(G.tor(0.03, 0.008, 10), '#9aa0aa'), 0, -0.13, 0);
+      put(ku, M(G.cyl(0.016, 0.018, 0.14, 8), '#2a2420', { outline: true }), 0, -0.04, 0);
+      put(ku, M(G.cone(0.045, 0.26, 4), '#dfe4ee', { outline: true }), 0, 0.16, 0).scale.z = 0.35;
     },
   },
+  // Tryndamere (theo ảnh): cởi trần cơ bắp, mũ sắt đen hai sừng cong vươn ra trước, ngọc lam giữa trán; giáp vai trái đen nhiều lớp có gai và ngọc,
+  // dây da chéo ngực, bọc cẳng tay đen gắn ngọc, đai lưng khoá ngọc, váy giáp vảy đen nhiều tầng dài tới gối, bốt đen; tay phải kéo lê đại kiếm
   thachphong: {
-    spec: () => base('#d99a6c', '#5a3218', '#3a2412', { skin: '#d99a6c', sleeve: '#d99a6c', sleeveShort: true, leg: '#5a3218', shin: '#d99a6c', scale: 1.16 }),
+    spec: () => base('#c98a5e', '#1e222a', '#16181e', { skin: '#c98a5e', sleeve: '#c98a5e', sleeveShort: true, leg: '#1e222a', shin: '#16181e', scale: 1.16 }),
     dress(k) {
-      const SKIN = '#d99a6c', BRZ = '#c8913c', BRZ2 = '#8a5e22', RED = '#c22a1e', LEA = '#4a2814', tp = k.tp, hh = k.hh;
-      muscles(k, SKIN, { bulk: 1.15, noShorts: true });
-      // khăn đỏ buộc trán, hai dải bay sau gáy
-      k.headband(RED, null, 0.06);
-      for (const s of [-1, 1]) k.box(hh, 0.07, 0.36, 0.015, RED, s * 0.06, -0.02, -0.31, 0.45, 0, s * 0.28, true);
-      // râu ngắn quanh cằm
-      for (let i = -3; i <= 3; i++) k.sph(hh, 0.05, '#2a140a', i * 0.042, -0.21 + Math.abs(i) * 0.012, 0.19 - Math.abs(i) * 0.016, false);
-      // đai da chéo ngực gắn mặt trống đồng
-      k.box(tp, 0.075, 0.66, 0.02, LEA, 0, 0.4, 0.15, 0, 0, -0.66, true); k.box(tp, 0.075, 0.66, 0.02, LEA, 0, 0.4, -0.15, 0, 0, 0.66, true);
-      k.cyl(tp, 0.085, 0.085, 0.035, BRZ, 0, 0.4, 0.175, Math.PI / 2);
-      for (const r of [0.033, 0.062]) k.tor(tp, r, 0.007, BRZ2, 0, 0.4, 0.195);
-      k.sph(tp, 0.018, '#ffd070', 0, 0.4, 0.197, false);
-      // giáp vai đồng một bên, gắn hình mặt trời tám cánh
-      put(tp, M(G.sph(0.15, 16, 12), BRZ, { outline: true }), k.sx + 0.02, 0.6, 0).scale.set(1.1, 0.75, 1.1);
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.cone(tp, 0.022, 0.09, BRZ2, k.sx + 0.02 + Math.sin(a) * 0.09, 0.71, Math.cos(a) * 0.09, Math.cos(a) * 1.2, 0, -Math.sin(a) * 1.2, 4); }
-      k.sph(tp, 0.04, '#ffd070', k.sx + 0.02, 0.715, 0, false);
-      // vòng bắp tay và bọc cẳng tay bằng đồng
-      for (const a of [k.L, k.R]) put(a.sh, M(G.tor(0.082, 0.018, 16), BRZ), 0, -0.2, 0, Math.PI / 2);
-      k.wrist(BRZ, -0.17, 0.17);
-      // thắt lưng đỏ, vạt khố thêu viền đồng
-      k.belt(RED, 0.13, 0.04);
-      k.box(k.body, 0.2, 0.46, 0.03, RED, 0, -0.22, 0.17, -0.08, 0, 0, true); k.box(k.body, 0.2, 0.05, 0.035, BRZ, 0, -0.43, 0.187, -0.08, 0, 0, true);
-      k.box(k.body, 0.24, 0.4, 0.03, LEA, 0, -0.19, -0.17, 0.08, 0, 0, true);
-      k.cyl(k.body, 0.07, 0.07, 0.035, BRZ, 0, 0.04, 0.19, Math.PI / 2);
-      // xà cạp quấn ống chân
-      for (const a of [k.LL, k.LR]) for (const y of [-0.08, -0.18, -0.28]) put(a.knee, M(G.tor(0.078, 0.016, 14), LEA), 0, y, 0, Math.PI / 2);
+      const SKIN = '#c98a5e', IR = '#2a2e38', IR2 = '#3c424e', IR3 = '#16181e', CY = '#5ae8ff', LEA = '#3a2418', tp = k.tp, hh = k.hh, V = (x, y, z) => new THREE.Vector3(x, y, z);
+      muscles(k, SKIN, { bulk: 1.2, noShorts: true });
+      k.fighter.dragR = true;
+      const gem = (par, r, x, y, z) => put(par, new THREE.Mesh(G.sph(r, 10, 8), new THREE.MeshBasicMaterial({ color: CY })), x, y, z);
+      const tube = (par, a, b, r0, r1, c) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), m = M(new THREE.CylinderGeometry(r1, r0, L, 8), c, { outline: true, ot: 1.08 }); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); par.add(m); return m; };
+      // mũ sắt: chỏm ôm đầu, vành trán, gờ che mũi, ngọc lam giữa trán, hai sừng cong vươn ra trước – lên
+      put(hh, M(new THREE.SphereGeometry(0.318, 22, 12, 0, Math.PI * 2, 0, 1.3), IR, { outline: true, ot: 1.04 }), 0, 0.02, -0.01);
+      put(hh, M(G.tor(0.3, 0.03, 28), IR2, { outline: true }), 0, 0.1, 0, Math.PI / 2);
+      k.box(hh, 0.05, 0.17, 0.035, IR2, 0, 0.05, 0.3, -0.12, 0, 0, true);
+      gem(hh, 0.048, 0, 0.2, 0.29);
+      for (const s of [-1, 1]) {
+        const pts = [[s * 0.24, 0.22, 0.0], [s * 0.42, 0.3, 0.06], [s * 0.52, 0.46, 0.2], [s * 0.5, 0.62, 0.38], [s * 0.42, 0.72, 0.52]], rr = [0.07, 0.055, 0.04, 0.026, 0.004];
+        for (let i = 0; i < 4; i++) tube(hh, pts[i], pts[i + 1], rr[i], rr[i + 1], i % 2 ? IR2 : IR);
+      }
+      for (let i = -2; i <= 2; i++) k.box(hh, 0.07, 0.3, 0.04, '#2a1a10', i * 0.07, -0.12, -0.27, 0.25, 0, i * 0.05, true); // tóc đen rủ sau gáy
+      // giáp vai trái: ba lớp sắt chồng, ba gai, ngọc lam
+      for (let i = 0; i < 3; i++) put(tp, M(G.sph(0.17 - i * 0.025, 16, 12), i % 2 ? IR2 : IR, { outline: true }), k.sx + 0.03 + i * 0.015, 0.63 - i * 0.065, 0).scale.set(1.15, 0.62, 1.15);
+      for (let i = -1; i <= 1; i++) k.cone(tp, 0.035, 0.18, IR3, k.sx + 0.03, 0.74, i * 0.08, i * 0.4, 0, -0.35, 5);
+      gem(tp, 0.04, k.sx + 0.16, 0.63, 0.09);
+      // dây da chéo ngực từ vai trái xuống hông phải
+      k.box(tp, 0.07, 0.72, 0.02, LEA, 0, 0.36, 0.16, 0, 0, 0.6, true); k.box(tp, 0.07, 0.72, 0.02, LEA, 0, 0.36, -0.16, 0, 0, -0.6, true);
+      // bọc cẳng tay sắt đen gắn ngọc
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.072, 0.064, 0.22, 12), IR, { outline: true }), 0, -0.13, 0); gem(a.el, 0.026, 0, -0.1, 0.07); }
+      // đai lưng khoá ngọc
+      k.belt(IR3, 0.11, 0.04); k.box(k.body, 0.15, 0.12, 0.04, IR2, 0, 0.05, 0.215, 0, 0, 0, true); gem(k.body, 0.032, 0, 0.05, 0.24);
+      // váy giáp vảy đen nhiều tầng dài tới gối, vạt trước gắn ngọc
+      for (let i = 0; i < 4; i++) {
+        put(k.body, M(new THREE.CylinderGeometry(0.235 + i * 0.03, 0.27 + i * 0.03, 0.15, 20, 1, true), i % 2 ? IR : IR2, { outline: true, side: THREE.DoubleSide }), 0, -0.06 - i * 0.12, 0).scale.z = 0.85;
+        for (let j = 0; j < 14; j++) { const a = (j / 14) * Math.PI * 2; k.sph(k.body, 0.028, IR3, Math.sin(a) * (0.27 + i * 0.03), -0.135 - i * 0.12, Math.cos(a) * (0.27 + i * 0.03) * 0.85, false).scale.set(1, 0.6, 0.6); }
+      }
+      k.box(k.body, 0.17, 0.42, 0.03, IR2, 0, -0.3, 0.27, -0.12, 0, 0, true); gem(k.body, 0.034, 0, -0.18, 0.3);
+      // bốt sắt đen + giáp gối
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.088, 0.08, 0.32, 12), IR3, { outline: true }), 0, -0.3, 0); k.sph(lg.knee, 0.075, IR2, 0, -0.02, 0.06, true).scale.set(1, 0.85, 0.75); }
     },
   },
   lucius: {

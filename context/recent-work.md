@@ -43,15 +43,22 @@ Bóng (E Phân thân bóng tối) có hình khác Zed: tím đen trong suốt, v
 
 ## Tryndamere (Liên Minh Huyền Thoại, nhóm `lol`)
 
-- Q `empower`: 5 giây mọi đòn chí mạng (`p.critUntil`). E `nova` 3 m choáng 1,5 giây. C `spindash` 9 m. Z `undying`: 7 giây máu không xuống dưới 1 (`p.undyUntil`), chạy +70%.
-- Vũ khí `daidao`, trang phục `COSTUMES.thachphong`.
-- Chưa kiểm: hình ảnh trong trình duyệt, sàn máu 1 của Z khi nhận đòn chí tử.
+- Q `empower` 5 giây mọi đòn chí mạng (`p.critUntil`), kiếm toả hắc khí (`empowerFx`). E `nova` cờ `roarUp`: anim `roarup` ngửa mặt gầm (`tryndRoarFx`), choáng 3,5 m. C `spindash` cờ `rounds: 3`: xoay 3 vòng, mỗi vòng một bộ `once` riêng (anim `spin3`). Z `undying`: 7 giây máu không dưới 1, khí đỏ.
+- Vũ khí `daidao` (Kiếm Man Vương). Kéo lê kiếm: cờ `fighter.dragR` (đặt trong trang phục) – tay buông, `wobj.rotation.x` xoay mũi kiếm ra sau chạm đất, tia lửa ở main.js (`_dragV`).
+- Chưa kiểm: hình ảnh trong trình duyệt (góc kéo kiếm có thể cắm xuống đất hoặc lơ lửng), sàn máu 1 của Z khi nhận đòn chí tử.
 
 ## Akali (Liên Minh Huyền Thoại, nhóm `lol`)
 
-- Q `cone` (cờ `fan`), E `smoke` (`lotusSmoke`), C `flipmark` (bấm 2 lần: `lotusFlip` / `lotusLeap`), Z `twindash` (bấm 2 lần: `twinDash`).
-- Vũ khí `thietphien` (quạt thứ hai nằm trong trang phục).
+- Q `cone` (cờ `fan`), E `smoke` 4 giây (`lotusSmoke`), C `flipmark` (bấm 2 lần: `lotusFlip` / `lotusLeap`; dấu trên đầu: `akaliMarkIcon`), Z `twindash` (bấm 2 lần: `twinDash`).
+- Nội tại: chiêu (wk `sp_honglien*`) trúng → server gửi `{t:'hl'}` và sau 230 ms gây `PASSIVE.honglien.spin` với `fx.crit` (wk `sp_honglien.p`), mỗi mục tiêu tối đa 1 lần / 0,6 giây.
+- Vũ khí `thietphien` giờ là liềm kama; kunai tay trái nằm trong trang phục; khăn bịt mặt vẽ trong `FACE_PAINT.honglien`.
 - Chưa kiểm hình ảnh trong trình duyệt.
+
+## Di chuyển: nhảy 2 lần, leo tường, nóc nhà
+
+- Space trên không: nhảy lần 2 (`L.airJ`). Đi thẳng vào vật cản cao thì trèo (`L.vy = 6.5`), lên tới đỉnh thì `resolveCircles` bỏ qua vật đó.
+- `groundAt` tính đỉnh mọi vật cản và `map.roofs` (mái bằng h + 0,35; mái chóp cao dần tới h + rh). `FLAT_ROOF` trong shared.js phải khớp `flat: true` trong `STY` của maps.js.
+- `fadeHouses` nhận thêm độ cao người chơi / camera: đứng trên nóc thì không ẩn mái.
 
 ## Chưa kiểm được / có thể cần chỉnh
 

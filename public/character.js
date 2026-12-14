@@ -35,7 +35,7 @@ const FACE_STYLE = {
   akaza: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#c8507a' },
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
-  honglien: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#8a8ea0', iris: 1.08 },
+  honglien: { eye: 'sharp', brow: 'flat', mouth: 'none', browColor: '#121016', iris: 1.08, eyeColor: '#5a3424' },
   thachphong: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#2a140a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
   yangjian: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#14121a', iris: 1.05 },
@@ -768,26 +768,27 @@ export function buildWeapon(key) {
       for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.09, 5), '#b08aff', -0.045, 0.35 + i * 0.26, 0, 0, 0, 0.9);
       break;
     }
-    case 'thietphien': { EDGE_FWD(); // quạt sắt xòe: nan thép, mép bén, nhụy hồng
-      const ST = '#d8dce8', PK = '#d8366a', DK2 = '#2a1a2e';
-      P(G.cyl(0.02, 0.024, 0.22, 8), DK2, 0, 0);
-      for (let i = -3; i <= 3; i++) { const a = i * 0.27; P(G.box(0.028, 0.56, 0.012), ST, Math.sin(a) * 0.28, 0.1 + Math.cos(a) * 0.28, 0, 0, 0, -a); P(G.cone(0.035, 0.16, 4), PK, Math.sin(a) * 0.6, 0.1 + Math.cos(a) * 0.6, 0, 0, 0, -a); }
-      P(G.tor(0.3, 0.035, 20, 1.75), PK, 0, 0.1, 0, 0, 0, Math.PI / 2 - 0.875, { outline: false });
-      P(G.sph(0.04, 8, 6), '#ffd070', 0, 0.1);
+    case 'thietphien': { EDGE_FWD(); // liềm kama của Akali: cán gỗ đỏ sẫm quấn dây, lưỡi thép cong quặp xuống, gai ngược sau sống
+      const ST = '#dfe4ee', WD = '#5a2a1a';
+      P(G.cyl(0.022, 0.026, 0.56, 10), WD, 0, 0.1);
+      wrap(-0.16, 0.08, 0.03, '#2a1a12', '#7a5a3a');
+      P(G.sph(0.034, 8, 6), '#3a2a20', 0, -0.19);
+      P(G.cyl(0.034, 0.03, 0.05, 10), '#8a8f9a', 0, 0.37);
+      SH(shapeGeo('kamablade', [[-0.03, 0.02], [0.08, 0.03], ['q', 0.4, 0.04, 0.6, -0.2], ['q', 0.38, -0.05, 0.07, -0.05], [-0.03, -0.04]], 0.016), ST, 0, 0.38, 0, { ot: 1.05 });
+      SH(shapeGeo('kamaspike', [[0, 0.02], [-0.15, 0.04], [0, -0.03]], 0.014), ST, 0, 0.38, 0, { ot: 1.05 });
       break;
     }
-    case 'daidao': { EDGE_FWD(); // đại đao: cán gỗ dài, lưỡi đồng bản rộng cong, mặt trống ở chuôi lưỡi, tua đỏ
-      const BRZ = '#c8913c', BRZ2 = '#8a5e22', STEEL = '#f0d9a0', WOOD = '#4a2814', RED = '#c22a1e';
-      P(G.cyl(0.03, 0.034, 1.7, 12), WOOD, 0, 0.45);
-      for (const y of [-0.4, 0.2, 0.9, 1.28]) P(G.cyl(0.046, 0.046, 0.06, 12), BRZ, 0, y);
-      wrap(-0.12, 0.14, 0.038, '#2a1a10', BRZ);
-      P(G.sph(0.06, 10, 8), BRZ2, 0, -0.43);
-      SH(shapeGeo('daidaoblade', [[-0.05, 0], [-0.07, 0.62], ['q', -0.05, 0.9, 0.16, 1.06], ['q', 0.14, 0.82, 0.3, 0.66], ['q', 0.36, 0.34, 0.1, 0.06]], 0.035), STEEL, 0, 1.34, 0, { ot: 1.04 });
-      P(G.box(0.028, 0.66, 0.05), BRZ2, -0.045, 1.68, 0, 0, 0, 0, { outline: false });          // sống đao
-      P(G.cyl(0.11, 0.11, 0.075, 20), BRZ, 0.05, 1.5, 0, Math.PI / 2);                           // mặt trống đồng
-      for (const r of [0.042, 0.078]) P(G.tor(r, 0.008, 20), BRZ2, 0.05, 1.5, 0.042, 0, 0, 0, { outline: false });
-      glow(G.sph(0.022, 8, 6), '#ffb030', 0.05, 1.5, 0.046);
-      for (let i = 0; i < 6; i++) { const a = i * 1.05; P(G.cone(0.018, 0.24, 5), RED, Math.sin(a) * 0.05, 1.22, Math.cos(a) * 0.05, Math.PI, 0, 0, { outline: false }); }
+    case 'daidao': { EDGE_FWD(); // kiếm Man Vương (Tryndamere): đại kiếm cong bản rộng, thép sẫm, mép lưỡi phát sáng lam, chắn kiếm gắn ngọc
+      const ST = '#4a5868', ST2 = '#2a323e', CY = '#5ae8ff';
+      wrap(-0.2, 0.12, 0.035, '#1a1418', '#4a3a30');
+      P(G.sph(0.05, 10, 8), ST2, 0, -0.24);
+      P(G.box(0.32, 0.07, 0.1), ST2, 0.03, 0.15);
+      for (const s of [-1, 1]) P(G.cone(0.03, 0.12, 5), ST2, 0.03 + s * 0.2, 0.15, 0, 0, 0, s * -Math.PI / 2);
+      glow(G.sph(0.035, 8, 6), CY, 0.03, 0.15, 0.055);
+      SH(shapeGeo('tryndblade', [[-0.05, 0], [-0.06, 0.8], ['q', -0.05, 1.3, 0.12, 1.55], ['q', 0.32, 1.2, 0.28, 0.7], ['q', 0.22, 0.25, 0.07, 0]], 0.03), ST, 0, 0.19, 0, { ot: 1.04 });
+      const edge = [[0.085, 0.2], [0.2, 0.45], [0.27, 0.75], [0.26, 1.1], [0.14, 1.52]].map(([x, y]) => new THREE.Vector3(x + 0.012, y + 0.19, 0));
+      glow(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 24, 0.013, 5), CY, 0, 0, 0);
+      for (let i = 0; i < 3; i++) glow(G.box(0.035, 0.09, 0.034), CY, 0.07 + i * 0.02, 0.5 + i * 0.3, 0);
       break;
     }
     case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
@@ -1119,6 +1120,7 @@ const KEYS = {
   bow: [[0, -0.5, 0.2, -1.0, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.55, -1.5, 0.9, -2.4, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.67, -1.5, 1.0, -1.7, -0.35, 0, 0, -1.55, 0.25, -0.05], [1, -0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5]],
   kame: [[0, ...IDLE], [0.35, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.62, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.72, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [0.95, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
   glare: [[0, ...IDLE], [0.2, 0.45, 0.25, -0.5, 0, 0.12, 0.1, 0.45, 0.25, -0.5], [0.72, 0.45, 0.25, -0.5, 0, 0.26, 0.25, 0.45, 0.25, -0.5], [0.9, 0.4, 0.25, -0.5, 0, 0.22, 0.2, 0.4, 0.25, -0.5], [1, ...IDLE]],
+  roarup: [[0, ...IDLE], [0.25, 0.3, 0.95, -1.3, 0, -0.3, 0, 0.3, 0.95, -1.3], [0.85, 0.35, 1.0, -1.3, 0, -0.32, 0, 0.35, 1.0, -1.3], [1, ...IDLE]],
   scream: [[0, ...IDLE], [0.3, 0.2, 0.7, -1.6, 0, 0.3, 0.1, 0.2, 0.7, -1.6], [0.5, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [0.85, 0.35, 1.25, -0.5, 0, -0.35, -0.1, 0.35, 1.25, -0.5], [1, ...IDLE]],
   superpunch: [[0, ...IDLE], [0.26, 0.9, 0.35, -2.0, -0.95, 0.25, 0, -1.3, -0.2, -0.8], [0.45, -1.62, -0.05, 0, 0.85, 0.35, 0.65, 0.35, 0.35, -1.5], [0.82, -1.62, -0.05, 0, 0.8, 0.32, 0.6, 0.35, 0.35, -1.5], [1, ...IDLE]],
   corebeam: [[0, ...IDLE], [0.3, 0.35, 0.9, -0.5, 0, -0.2, 0, 0.35, 0.9, -0.5], [0.9, 0.35, 0.95, -0.5, 0, -0.18, 0, 0.35, 0.95, -0.5], [1, ...IDLE]],
@@ -1723,12 +1725,13 @@ export class Fighter {
     if (this.atk) {
       const A = this.atk; A.t += dt;
       const pr = Math.min(1, A.t / A.dur);
-      [arx, arz, are, ty, tx, lz, alx, alz, ale] = kf(KEYS[A.kind] || KEYS.slash, pr);
+      [arx, arz, are, ty, tx, lz, alx, alz, ale] = kf(KEYS[A.kind === 'spin3' ? 'chainspin' : A.kind] || KEYS.slash, pr);
+      if (A.kind === 'roarup') hx = -0.8 * Math.sin(Math.min(1, pr / 0.25) * Math.PI / 2) * (pr > 0.85 ? (1 - pr) / 0.15 : 1); // ngửa mặt lên trời mà gầm
       if (sp < 0.05 && !c.ride) { lrx = -0.35 * Math.min(1, lz * 2 + 0.2); llx = 0.3; lrk = 0.2; llk = 0.2; }
       by -= 0.03;
       if (A.kind === 'spinkick') { lrx = -1.35; lrk = 0.05; llx = 0.1; llk = 0.25; }
       else if (A.kind === 'odmspin') { lrx = -0.7; lrk = 1.3; llx = 0.2; llk = 1.0; }
-      else if (A.kind === 'chainspin') { lrx = -0.5; lrk = 0.8; llx = 0.45; llk = 0.7; by -= 0.14; }
+      else if (A.kind === 'chainspin' || A.kind === 'spin3') { lrx = -0.5; lrk = 0.8; llx = 0.45; llk = 0.7; by -= 0.14; }
       else if (A.kind === 'risekick') { if (pr < 0.3) { lrx = 0.5; lrk = 1.4; } else { lrx = -2.35; lrk = 0.05; llx = 0.25; llk = 0.2; by += 0.1; } }
       else if (A.kind === 'jumpkick') { lrx = pr < 0.35 ? -0.6 : -1.5; lrk = pr < 0.35 ? 1.6 : 0.05; llx = 0.35; llk = 1.7; }
       else if (A.kind === 'dashpunch' || A.kind === 'dashslash') { lrx = -0.9; lrk = 0.9; llx = 0.85; llk = 0.35; by -= 0.14; }
@@ -1764,12 +1767,14 @@ export class Fighter {
     if (this.stunT > 0) { tx = 0.35; hx = 0.45; arx = 0.1; are = -0.2; alx = 0.1; ale = -0.2; ty = Math.sin(this.time * 3) * 0.25; }
     if (this.dead) { arx = -0.2; arz = 1.0; are = -0.3; alx = -0.3; alz = 1.0; ale = -0.2; lrx = -0.1; llx = -0.2; lrk = 0; llk = 0; tx = 0; ty = 0; }
     else if (this.holdL && this.stunT <= 0 && this.blockT < 0.05 && !c.ride) [alx, alz, ale] = this.holdL; // tay trái luôn giữ vật sát người (Yasuo: vỏ kiếm)
+    const dragOn = !!this.dragR && !this.atk && !this.dead && this.stunT <= 0 && this.blockT < 0.05 && !c.ride && grounded; // Tryndamere: buông tay kéo lê kiếm
+    if (dragOn) { arx = 0.3; arz = 0.25; are = -0.12; }
 
     // lao người theo đòn đánh: lùi nhẹ khi lấy đà, chồm mạnh tới lúc chạm
     { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;
       let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
       this.lean.position.z = z; }
-    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : 0; // xoay trọn vòng (Levi: 10 vòng)
+    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : this.atk.kind === 'spin3' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 6 : 0; // xoay trọn vòng (Levi: 10 vòng)
     if (this.atk && this.atk.kind === 'flip' && !this.dead) { // lộn ngược người trên không: xoay trọn một vòng quanh hông
       const u = Math.min(1, this.atk.t / this.atk.dur), e = u < 0.15 ? 0 : u > 0.85 ? 1 : (u - 0.15) / 0.7, ang = -e * Math.PI * 2;
       this.lean.rotation.x = ang; this.lean.position.y = 1.0 - Math.cos(ang) * 1.0 + Math.sin(Math.PI * e) * 0.5; this.flipOn = true;
@@ -1781,6 +1786,7 @@ export class Fighter {
     if (this.cape) this.updateCape(dt, sp);
 
     this.R.sh.rotation.set(cur.arx, 0, -cur.arz); this.R.el.rotation.x = cur.are;
+    if (this.dragR && this.wobj) { this.dragK = (this.dragK || 0) + ((dragOn ? 1 : 0) - (this.dragK || 0)) * Math.min(1, dt * 10); this.wobj.rotation.x = this.dragK * 2.1; }
     this.L.sh.rotation.set(cur.alx, 0, cur.alz); this.L.el.rotation.x = cur.ale;
     if (this.upright) {
       const A = this.atk, sip = A && A.kind === 'drink' ? Math.max(0, Math.sin(Math.min(1, A.t / A.dur) * Math.PI)) : 0;

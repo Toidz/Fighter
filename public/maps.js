@@ -1246,7 +1246,7 @@ export function buildMap(scene, id) {
   for (const o of map.obstacles) {
     const fn = OBJ[o.k]; if (!fn) continue;
     const g = fn(o); g.position.set(o.x, 0, o.z); g.rotation.y = o.ry; grp.add(g);
-    if (o.k === 'house') houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, op: 1, ...g.userData });
+    if (o.k === 'house') houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, op: 1, ...g.userData });
     if ((o.k === 'lantern' || o.k === 'stonelantern') && lights < 3) { const pl = new THREE.PointLight('#ffa040', 9 * Math.PI, 18, 2); pl.position.set(o.x, 3, o.z); grp.add(pl); lights++; }
     if (o.k === 'lamp' && id === 'street' && lights < 4 && lights % 1 === 0) { const pl = new THREE.PointLight('#ffd68a', 14 * Math.PI, 24, 2); pl.position.set(o.x + 0.8 * Math.cos(o.ry), 4.8, o.z - 0.8 * Math.sin(o.ry)); grp.add(pl); lights++; }
     if (o.k === 'fountain') {
@@ -1256,9 +1256,9 @@ export function buildMap(scene, id) {
   }
   const inside = (H, px, pz, pad) => { const dx = px - H.x, dz = pz - H.z, c = Math.cos(H.ry), sn = Math.sin(H.ry); const lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx) < H.w / 2 + pad && Math.abs(lz) < H.d / 2 + pad; };
   // làm trong suốt tường + ẩn mái khi người chơi/camera ở trong nhà
-  const fadeHouses = (px, pz, cx, cz, dt) => {
+  const fadeHouses = (px, pz, cx, cz, dt, py = 0, cy = 0) => { // py, cy: độ cao người chơi / camera – đứng trên nóc thì không tính là trong nhà
     for (const H of houses) {
-      const inP = inside(H, px, pz, 0.2), inC = inside(H, cx, cz, 0.2);
+      const inP = py < H.h - 0.3 && inside(H, px, pz, 0.2), inC = cy < H.h + 0.3 && inside(H, cx, cz, 0.2);
       H.roof.visible = !inP;
       const target = inP || inC ? 0.22 : 1;
       H.op += (target - H.op) * Math.min(1, dt * 8);
