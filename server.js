@@ -219,6 +219,7 @@ const DECOY = { hp: 60, rad: 0.45, h: 1.8, speed: 5.4, life: 6000, melee: { dmg:
 const CLONE = { hp: 120, rad: 0.5, h: 2.2, speed: 5.6, life: 20000, melee: { dmg: 14, range: 2.6, arc: 130, knock: 6 } };
 const BEAR = { hp: 260, rad: 0.85, h: 2.2, speed: 8.2, life: 12000, melee: { dmg: 30, range: 3.0, arc: 140, knock: 9 } }; // gấu xám của Kakashi
 const TITAN = { hp: 100, rad: 1.4, h: 6, speed: 7.2, life: 22000, stop: 3.0, melee: { dmg: 32, range: 4.2, arc: 140, knock: 12 } }; // Titan triệu hồi của Eren (chỉ số theo Eren × 20%)
+const SOULW = { hp: 90, rad: 0.5, h: 1.9, speed: 9.2, life: 12000, melee: { dmg: 24, range: 2.1, arc: 120, knock: 5 } }; // chiến binh linh hồn của Hades
 const MIXI = { hp: 80, rad: 0.45, h: 1.8, speed: 8.8, life: 20000, melee: { dmg: 14, range: 1.8, arc: 120, knock: 4 } }; // anh em của Độ Mixi
 const KI = { k: 'kiball', speed: 34, life: 2.2, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 2.2 };
 const SLOW = { icestaff: 1500 }; // vũ khí làm chậm (ms)
@@ -1430,7 +1431,7 @@ function useLastBreath(room, p, K, m) {
   for (let i = 0; i < K.hits; i++) room.actions.push({ at: t + K.time + i * K.every, fn: hitAll });
   return true;
 }
-// ---- Eren Titan Tiến Công / Mikasa
+// ---- Eren Titan Tiến Công
 const titanOn = (p) => !!(p.buff && p.buff.titan && p.buffUntil > now());
 const aimYaw = (p, m) => (m && Number.isFinite(+m.y) && m.y !== undefined ? +m.y : p.yaw);
 // E lần hai: Eren chui ra khỏi gáy Titan, thân Titan tan thành hơi nước
@@ -1481,22 +1482,6 @@ function summonTitans(room, p, K, yw) {
     b.until = t + K.life; b.nextAtk = t + 900;
     bcast(room, { t: 'mob', ...mobInfo(b) });
   }
-}
-// C của Mikasa: quấn khăn rồi hoá vệt sáng bạc – đỏ lao xuyên
-function mikasaStreak(room, p, K, m) {
-  const t = now(), map = S.genMap(room.map), wk = 'sp_' + p.profile.outfit + '.c', yw = aimYaw(p, m);
-  if (p.veh) dismount(room, p);
-  p.yaw = yw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.charge + K.time + 250);
-  p.godUntil = Math.max(p.godUntil || 0, t + K.charge + K.time + 200); // bất tử từ lúc quấn khăn tới hết vệt lao
-  const len0 = S.lineLen(map, p.x, p.z, yw, K.len);
-  bcast(room, { t: 'spc', id: p.id, k: 'streak', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yw), len: r2(len0), ch: K.charge / 1000, tm: K.time / 1000 });
-  room.actions.push({ at: t + K.charge, fn: () => {
-    if (!p.alive) return;
-    const sx = p.x, sy = p.y, sz = p.z, len = S.lineLen(map, sx, sz, yw, K.len);
-    beamHit(room, p, sx, sy, sz, yw, len, K.w, K.dmg, K.knock, wk);
-    if (p.bot) { p.x = sx + Math.sin(yw) * len; p.z = sz + Math.cos(yw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
-  } });
-  return true;
 }
 // Kakashi C: ảnh phân thân + hai Raikiri nối thành đường sét dài – xẻ đôi kẻ địch, khống chế bất động
 function raiLine(room, p, K, m) {
@@ -1750,6 +1735,8 @@ function useZ(room, p, m) {
   if (K.kind === 'buddhapalm') return useBuddhaPalm(room, p, K, m);
   if (K.kind === 'spearboost') return useSpearBoost(room, p, K);
   if (K.kind === 'stormcall') return useStormCall(room, p, K);
+  if (K.kind === 'hellrealm') return useHellRealm(room, p, K);
+  if (K.kind === 'qinaura') return useQinAura(room, p, K);
   if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
     for (const o of room.mobs.values()) if (o.alive && o.kind === 'mixi' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
     K.names.forEach((n, i) => { const a = p.yaw + (i / K.names.length) * Math.PI * 2; spawnMinion(room, p, 'mixi', p.x + Math.sin(a) * 2.2, p.z + Math.cos(a) * 2.2, p.yaw, n); });
@@ -1986,6 +1973,35 @@ function useStormCall(room, p, K) {
   } });
   return true;
 }
+// Hades Z: lãnh địa địa ngục – K.dur giây, vùng K.rad m quanh chỗ đứng: kẻ địch bị chậm, mỗi K.every ms linh hồn tấn công gây sát thương phép
+function useHellRealm(room, p, K) {
+  const t = now(), cx = p.x, cz = p.z, wk = 'sp_' + p.profile.outfit + '.z';
+  bcast(room, { t: 'zsk', id: p.id, x: r2(cx), y: r2(p.y), z: r2(cz), d: K.dur });
+  p.nextAtk = Math.max(p.nextAtk || 0, t + 500);
+  for (let at = 400; at < K.dur * 1000; at += 250) room.actions.push({ at: t + at, fn: () => {
+    if (!p.alive && at > 600) return;
+    const tt = now(), foes = targets(room).filter((o) => o !== p && !friendly(p, o) && o.alive && Math.hypot(o.x - cx, o.z - cz) < K.rad + (o.rad || 0));
+    for (const o of foes) { o.slowUntil = Math.max(o.slowUntil || 0, tt + K.slow); }
+    if ((at - 400) % K.every === 0) {
+      const pts = foes.slice(0, 6).map((o) => [r2(o.x), r2(o.z)]);
+      bcast(room, { t: 'hades', k: 'souls', id: p.id, pts, x: r2(cx), z: r2(cz) });
+      room.actions.push({ at: tt + 350, fn: () => { for (const o of foes) if (o.alive) damage(room, p, o, K.dmg, Math.sign(o.x - cx) * 0.3, Math.sign(o.z - cz) * 0.3, 2, wk, { flat: 1 }); } });
+    }
+  } });
+  return true;
+}
+// Tần Thủy Hoàng Z: vùng áp chế K.rad m quanh người trong K.dur giây (kẻ địch -20% tấn công), chạy nhanh hơn, đòn thường thành chưởng
+function useQinAura(room, p, K) {
+  const t = now();
+  p.qinZUntil = t + K.dur * 1000; p.qinN = 0; setHaste(room, p, { spd: K.spd, dur: K.dur });
+  bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
+  for (let at = 300; at < K.dur * 1000; at += 400) room.actions.push({ at: t + at, fn: () => {
+    if (!p.alive) return;
+    const tt = now();
+    for (const o of targets(room)) if (o !== p && !friendly(p, o) && o.alive && Math.hypot(o.x - p.x, o.z - p.z) < K.rad + (o.rad || 0)) o.qinWeak = tt + 700;
+  } });
+  return true;
+}
 function useSpearBoost(room, p, K) {
   const t = now(); p.pow = K.atk; p.powUntil = t + K.dur * 1000;
   bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
@@ -2080,12 +2096,24 @@ function useC(room, p, m) {
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
   if (K.kind === 'lancedash') return useLanceDash(room, p, K, m);
+  if (K.kind === 'qinguard') { // Tần Thủy Hoàng C: giảm K.dr sát thương trong K.dur giây, bị cận chiến thì phản đòn
+    p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+    p.drUntil = t + K.dur * 1000; p.dr = K.dr; p.qinGuard = t + K.dur * 1000; p.qinCtr = 0;
+    bcast(room, { t: 'spc', id: p.id, k: 'qinguard', x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
+    return true;
+  }
+  if (K.kind === 'hellgate') { // Hades C: mở cổng địa ngục, triệu hồi K.n chiến binh linh hồn (gọi lại thì thay nhóm cũ)
+    p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+    for (const o of room.mobs.values()) if (o.alive && o.kind === 'soulw' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
+    bcast(room, { t: 'spc', id: p.id, k: 'hellgate', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw) });
+    for (let i = 0; i < K.n; i++) { const a = p.yaw + Math.PI * (0.35 + 0.65 * (i / Math.max(1, K.n - 1))) * (i % 2 ? 1 : -1) * 0.8 + 0.6; spawnMinion(room, p, 'soulw', p.x + Math.sin(a) * 2.4, p.z + Math.cos(a) * 2.4, p.yaw, String(i)); }
+    return true;
+  }
   if (K.kind === 'zeusshield') { // Zeus C: khiên sấm chớp chặn mọi sát thương K.dur giây
     p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.godUntil = Math.max(p.godUntil || 0, t + K.dur * 1000);
     bcast(room, { t: 'spc', id: p.id, k: 'zshield', x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
     return true;
   }
-  if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
   if (K.kind === 'railine' || K.kind === 'godspeed') return raiLine(room, p, K, m);
   if (K.kind === 'leapslash') return useLeapSlash(room, p, K, m);
   if (K.kind === 'spiral') return useSpiral(room, p, K, m);
@@ -2241,6 +2269,48 @@ function useSpecial(room, p, yaw, second, want, m) {
       later(180, () => fireWeapon(room, p, yaw, { k: 'sp', speed: 24 - pw * 8, life: 2.4, grav: 0, r: 0.45 * size, count: 1, spread: 0, aoe: 3.5 + pw * 6, c: K.c, shape: '', size, pierce: 0 }, K.dmg * (1 + pw), K.knock * (1 + pw * 0.6), wk, 50));
       break;
     }
+    case 'darkblade': { // Hades Q: cường hoá kiếm – hút K.pct sát thương gây ra trong K.dur giây
+      p.lsUntil = t + K.dur * 1000; p.lsPct = K.pct; msg.d = K.dur;
+      break;
+    }
+    case 'hadeschain': { // Hades E: xích ma thuật trói kẻ địch đầu tiên trên đường thẳng, kéo lại nếu bỏ chạy, hết giờ nổ
+      let tg = null, best = Infinity;
+      const sx = Math.sin(yaw), sz = Math.cos(yaw);
+      for (const o of targets(room)) {
+        if (friendly(p, o) || invis(o, t) || o.godUntil > t) continue;
+        const dx = o.x - p.x, dz = o.z - p.z, along = dx * sx + dz * sz;
+        if (along < 0 || along > K.range + (o.rad || 0) || Math.abs(dx * sz - dz * sx) > K.w + (o.rad || 0)) continue;
+        if (along < best) { best = along; tg = o; }
+      }
+      msg.len = K.range; msg.tg = tg ? tg.id : 0;
+      if (!tg) break;
+      const ax = tg.x, az = tg.z, end = t + K.bind; msg.ax = r2(ax); msg.az = r2(az); msg.d = K.bind / 1000;
+      p.hFocus = { id: tg.id, until: t + K.bind + 3000 };
+      if (tg.mob) tg.stunUntil = Math.max(tg.stunUntil || 0, t + 300);
+      const tick = () => {
+        if (!tg.alive || !p.alive) return;
+        const tt = now();
+        if (tt >= end) { bcast(room, { t: 'hades', k: 'chainboom', x: r2(tg.x), z: r2(tg.z), r: K.rad }); areaHit(room, p, tg.x, (tg.y || 0) + 0.9, tg.z, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: K.eff } }); return; }
+        if (Math.hypot(tg.x - ax, tg.z - az) > K.leash) { pullTo(room, tg, ax, az, 220); bcast(room, { t: 'hades', k: 'yank', id: tg.id }); }
+        room.actions.push({ at: tt + 120, fn: tick });
+      };
+      room.actions.push({ at: t + 120, fn: tick });
+      break;
+    }
+    case 'qinpalm': { // Tần Thủy Hoàng E: chưởng K.len m đẩy lùi; trúng địch đang ra đòn thì thêm K.bonus sát thương
+      const sx = Math.sin(yaw), sz = Math.cos(yaw), x0 = p.x, z0 = p.z; p.nextAtk = t + 450; msg.len = K.len;
+      later(220, () => {
+        for (const tg of targets(room)) {
+          if (friendly(p, tg)) continue;
+          const dx = tg.x - x0, dz = tg.z - z0, along = dx * sx + dz * sz;
+          if (along < 0 || along > K.len + (tg.rad || C.PLAYER_R) || Math.abs(dx * sz - dz * sx) > K.w + (tg.rad || C.PLAYER_R) || Math.abs(tg.y - p.y) > 3) continue;
+          const tn = now(), atking = (tn - (tg.lastAtkAt || 0) < 700) || (!tg.mob && tg.nextAtk > tn && tg.nextAtk - tn < 450);
+          bcast(room, { t: 'qin', k: 'palmhit', x: r2(tg.x), y: r2(tg.y || 0), z: r2(tg.z), b: atking ? 1 : 0 });
+          damage(room, p, tg, Math.round(K.dmg * (atking ? 1 + K.bonus : 1)), sx, sz, K.knock, wk, atking ? { eff: { stun: 400 } } : undefined);
+        }
+      });
+      break;
+    }
     case 'zeusbolt': { // Zeus Q: ném tia sét vào kẻ địch gần hướng nhìn nhất → sau K.delay ms giật trúng, choáng
       const tg = aimFoe(room, p, yaw, K.range);
       let tx, tz;
@@ -2252,18 +2322,19 @@ function useSpecial(room, p, yaw, second, want, m) {
       });
       break;
     }
-    case 'zeusspear': { // Zeus E: tụ lực K.charge ms (bị choáng thì hỏng), rồi phóng giáo sét xuyên thấu – sát thương chuẩn tăng theo khoảng cách
-      p.nextAtk = t + K.charge + 500;
-      later(K.charge, () => {
-        if (!p.alive || (p.stunUntil || 0) > now() || (p.freezeUntil || 0) > now()) { bcast(room, { t: 'zeus', k: 'fizzle', id: p.id }); return; }
+    case 'zeusspear': { // Zeus E: giữ phím tụ lực (p.chgAt), thả ra phi tia sét vàng kim xuyên thấu – tụ càng lâu tia càng to, sát thương chuẩn càng lớn
+      const pw = p.chgAt && t - p.chgAt < 10000 ? clamp((t - p.chgAt) / (K.hold * 1000), 0, 1) : 0.35; p.chgAt = 0;
+      const W = K.wMin + (K.wMax - K.wMin) * pw, D = Math.round(K.dmgMin + (K.dmgMax - K.dmgMin) * pw);
+      p.nextAtk = t + 500; msg.pw = r2(pw);
+      later(200, () => {
+        if (!p.alive) return;
         const yy = p.bot ? yaw : p.yaw, x0 = p.x, z0 = p.z, len = S.lineLen(map, x0, z0, yy, K.len), sx = Math.sin(yy), sz = Math.cos(yy);
-        bcast(room, { t: 'zeus', k: 'spear', id: p.id, x: r2(x0), y: r2(p.y), z: r2(z0), yaw: r2(yy), len: r2(len) });
+        bcast(room, { t: 'zeus', k: 'spear', id: p.id, x: r2(x0), y: r2(p.y), z: r2(z0), yaw: r2(yy), len: r2(len), w: r2(W), pw: r2(pw) });
         for (const tg of targets(room)) {
           if (friendly(p, tg)) continue;
           const dx = tg.x - x0, dz = tg.z - z0, along = dx * sx + dz * sz;
-          if (along < 0 || along > len + (tg.rad || C.PLAYER_R) || Math.abs(dx * sz - dz * sx) > K.w + (tg.rad || C.PLAYER_R) || tg.y - p.y > 2.2 || tg.y - p.y < -3.2) continue;
-          const f = Math.min(1, along / K.len);
-          damage(room, p, tg, Math.round(K.dmgMin + (K.dmgMax - K.dmgMin) * f), sx, sz, K.knock, wk, { tr: 1 });
+          if (along < 0 || along > len + (tg.rad || C.PLAYER_R) || Math.abs(dx * sz - dz * sx) > W + (tg.rad || C.PLAYER_R) || tg.y - p.y > 2.2 || tg.y - p.y < -3.2) continue;
+          damage(room, p, tg, D, sx, sz, K.knock * (0.5 + pw), wk, { tr: 1 });
         }
       });
       break;
@@ -2521,7 +2592,7 @@ function useSpecial(room, p, yaw, second, want, m) {
 }
 
 /* ------------------------------------------------------------- Quái */
-const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : kind === 'bear' ? BEAR : kind === 'titan' ? TITAN : ZOMBIE);
+const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : kind === 'soulw' ? SOULW : kind === 'bear' ? BEAR : kind === 'titan' ? TITAN : ZOMBIE);
 function spawnMinion(room, owner, kind, x, z, yaw, sw) {
   const t = now(), Z = minionCfg(kind);
   const m = { id: nextPid++, mob: true, kind, sw, owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: Z.hp * C.DMGX, maxHp: Z.hp * C.DMGX,
@@ -2728,6 +2799,12 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const wHit = !!(PA && wk === S.SIG_WEAPON[att.profile.outfit]), ps = [];
   if (tg.stanceUntil > now() && !fx_pure(fx) && (tg.stDodge || 0) > 0) { tg.stDodge--; bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌊 NÉ' }); return; } // Tĩnh Thủy Lưu: né
   if (tg.counterUntil > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { counterStrike(room, tg, att, wk); return; } // Châu Tinh Trì C: phản đòn
+  if (tg.drUntil > now() && tg.qinGuard > now() && att !== tg && att.alive && !(fx && fx.noEff) && Math.hypot(att.x - tg.x, att.z - tg.z) < 5 && now() >= (tg.qinCtr || 0)) { // Tần Thủy Hoàng C: bị cận chiến thì phản đòn, choáng, hồi máu
+    const Kq = SPECIALS.qinshi.kc, tq = now(); tg.qinCtr = tq + 900;
+    tg.hp = Math.min(tg.maxHp, tg.hp + tg.maxHp * Kq.heal);
+    bcast(room, { t: 'qin', k: 'counter', id: tg.id, x: r2(att.x), y: r2(att.y || 0), z: r2(att.z) });
+    room.actions.push({ at: tq + 120, fn: () => { if (tg.alive && att.alive) damage(room, tg, att, Kq.ctrDmg, Math.sin(tg.yaw), Math.cos(tg.yaw), 8, 'sp_qinshi.c', { flat: 1, eff: { stun: Kq.ctrStun } }); } });
+  }
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
@@ -2741,6 +2818,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (att.khomau) dmg *= BOSS_TYPES[att.bt].khomau.mult;   // K'Sante Khô máu: gấp đôi sát thương
     if (tg.alloutUntil > now()) dmg *= 1.2;
     if (tg.drUntil > now() && !nullify) dmg *= 1 - (tg.dr || 0);
+    if (att.qinWeak > now()) dmg *= 0.8;                                       // Tần Thủy Hoàng Z: kẻ địch trong vùng áp chế giảm 20% tấn công
+    if (att.qinZUntil > now() && typeof wk === 'string' && !wk.startsWith('sp_') && !att.mob) dmg *= SPECIALS.qinshi.z.mult; // Z: đòn thường thành chưởng uy lực
     if (att.weakUntil > now()) dmg *= WEAK_MUL;
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
     if (att.powUntil > now()) dmg *= 1 + att.pow;
@@ -2808,6 +2887,12 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const BT = att.kind === 'boss' ? BOSS_TYPES[att.bt] : null;
   const eff = {};
   let healed = 0;
+  if (att.lsUntil > t && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * att.lsPct)); if (h > 0) { att.hp += h; healed += h; } } // Hades Q: hút máu
+  if (att.qinZUntil > t && typeof wk === 'string' && !wk.startsWith('sp_') && !att.mob && final > 0) { // Tần Thủy Hoàng Z: mỗi 3 đòn thường gây thêm sát thương theo máu đã mất
+    att.qinN = (att.qinN || 0) + 1;
+    bcast(room, { t: 'qin', k: 'palm', x: r2(tg.x), y: r2(tg.y || 0), z: r2(tg.z), n: att.qinN % 3 === 0 ? 1 : 0 });
+    if (att.qinN % 3 === 0) { const Kz = SPECIALS.qinshi.z, lost = Math.max(0, tg.maxHp - tg.hp) * Kz.pct * (tg.kind === 'boss' ? 0.3 : 1); if (lost > 0) room.actions.push({ at: t + 120, fn: () => { if (att.alive && tg.alive) damage(room, att, tg, lost, dx, dz, 6, 'sp_qinshi.z', { tr: 1 }); } }); }
+  }
   const pe = {}; // hiệu ứng nội tại khi đánh trúng bằng vũ khí đặc trưng
   if (wHit && !blocked) {
     if (PA.burn) { pe.bleed = PA.burn; ps.push('🔥 BỎNG'); }
@@ -3031,8 +3116,17 @@ function blinkSpot(map, m, tg) {
 /* --------------------------------------------------------------- AI quái */
 function zombieThink(room, m, dt, t) {
   const Z = minionCfg(m.kind), mwk = m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'bear' ? 'sp_copyninja.r' : m.kind === 'titan' ? 'titanfist' : 'zombie';
-  if (t >= m.until) { m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 }); return; }
-  const tg = nearestFoe(room, m, t, 200);
+  if (t >= m.until) {
+    m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 });
+    if (m.kind === 'soulw') { // hết giờ: phát nổ thành linh hồn gây sát thương diện rộng
+      const ow = room.players.get(m.owner), KB = ((SPECIALS.hades || {}).kc || {}).boom;
+      bcast(room, { t: 'hades', k: 'boom', x: r2(m.x), z: r2(m.z), r: KB.rad });
+      if (ow && ow.alive) areaHit(room, ow, m.x, 0.9, m.z, KB.rad, KB.dmg, KB.knock, 'sp_hades.c', { flat: 1 });
+    }
+    return;
+  }
+  let tg = nearestFoe(room, m, t, 200);
+  if (m.kind === 'soulw') { const ow = room.players.get(m.owner), f = ow && ow.hFocus && ow.hFocus.until > t ? room.players.get(ow.hFocus.id) || room.mobs.get(ow.hFocus.id) : null; if (f && f.alive && !friendly(m, f)) tg = f; }
   // khoảng cách tính tới mép mục tiêu (boss to hơn người)
   const bd = tg ? Math.hypot(tg.x - m.x, tg.z - m.z) - ((tg.rad || C.PLAYER_R) - C.PLAYER_R) : 1e9;
   let mx = 0, mz = 0;
@@ -3056,7 +3150,7 @@ function zombieThink(room, m, dt, t) {
     const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz), min = m.rad + o.rad + 0.1;
     if (d < min && d > 1e-3) { mx += (dx / d) * 1.2; mz += (dz / d) * 1.2; }
   }
-  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' ? 1.3 : 0.75);
+  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'soulw' ? 1.3 : 0.75);
 }
 // mục tiêu gần nhất không cùng phe (kẻ tàng hình chỉ bị phát hiện khi ở sát)
 function nearestFoe(room, m, t, maxD) {
@@ -3694,7 +3788,7 @@ function tickMobs(room, dt, t, map) {
     m.x += m.kx * dt; m.z += m.kz * dt; const e = Math.exp(-dt * 6); m.kx *= e; m.kz *= e;
     if (m.hop && m.airUntil) { const u = (t - m.hop.start) / (m.hop.end - m.hop.start); if (u >= 1) { m.y = 0; m.hop = null; } else m.y = Math.sin(Math.max(0, u) * Math.PI) * 3; }
     if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
-    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan') zombieThink(room, m, dt, t);
+    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'soulw') zombieThink(room, m, dt, t);
     else if (m.kind === 'sec') secThink(room, m, dt, t, map);
     else if (m.kind === 'dancer') dancerThink(room, m, dt, t, map);
     else bossThink(room, m, dt, t, map);

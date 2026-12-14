@@ -18,7 +18,6 @@ const FACE_STYLE = {
   cook: { eye: 'sharp', brow: 'curl', mouth: 'smirk' },
   scout: { eye: 'sharp', brow: 'angry', mouth: 'frown', iris: 1.16, browColor: '#2a1c14' },
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
-  redscarf: { eye: 'narrow', brow: 'flat', mouth: 'neutral', iris: 1.14, browColor: '#14161c' },
   orangegi: { eye: 'round', brow: 'thick', mouth: 'grin' },
   prince: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
   catgod: { eye: 'narrow', brow: 'flat', mouth: 'smirk' },
@@ -37,6 +36,8 @@ const FACE_STYLE = {
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
+  hades: { eye: 'narrow', brow: 'flat', mouth: 'frown', browColor: '#dfe6f4', iris: 1.0, eyeColor: '#7a6a98' },
+  qinshi: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#2a1c44' },
   zeus: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#c8c8d0', iris: 1.15, eyeColor: '#dff4ff' },
   lucius: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#9aa4b8', iris: 1.1, eyeColor: '#7f86a8' },
   ekko: { eye: 'sharp', brow: 'flat', mouth: 'grin', browColor: '#2a1a12', iris: 1.05 },
@@ -740,13 +741,16 @@ export function buildWeapon(key) {
       for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
       glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
       break;
-    case 'zeusbolt': { // Tia sét của Zeus: chuôi vàng, tia sét vàng kim gấp khúc phát sáng, hồ quang xanh giật quanh
-      const GLD = '#e8b84a', BOLT = '#ffe27a';
-      P(G.cyl(0.04, 0.045, 0.3, 10), GLD, 0, -0.02); P(G.sph(0.055, 10, 8), GLD, 0, -0.2); P(G.cyl(0.06, 0.06, 0.04, 10), GLD, 0, 0.16);
-      SH(shapeGeo('zeusbolt', [[-0.03, 0], [0.09, 0.42], [0.0, 0.42], [0.14, 0.95], [0.03, 0.95], [0.09, 1.55], [-0.1, 0.92], [0.0, 0.92], [-0.13, 0.4], [-0.04, 0.4]], 0.05), BOLT, 0, 0.18, 0, { emissive: '#ffcc33', ot: 1.04 });
-      glow(G.sph(0.06, 8, 6), '#ffffff', 0.02, 0.2, 0.03);
-      for (const [y, x] of [[0.55, 0.16], [0.95, -0.14], [1.25, 0.12]]) glow(G.box(0.012, 0.16, 0.012), '#7ad8ff', x, y, 0.03, 0, 0, x > 0 ? 0.7 : -0.7);
-      grip = [Math.PI / 2 + 0.05, 0, 0];
+    case 'hadessword': { EDGE_FWD(); // Ma kiếm Hắc Ám (Hades): cán đen quấn bạc, đầu lâu trắng làm núm, chắn đen, lưỡi tím đen toả hắc khí
+      wrap(-0.26, 0.1, 0.03, '#17171f', '#6a6a7e');
+      P(G.sph(0.075, 12, 9), '#ecebf2', 0, -0.34).scale.set(1, 0.92, 1.05);
+      for (const sd of [-1, 1]) P(G.sph(0.018, 6, 5), '#08080c', sd * 0.03, -0.335, 0.06, 0, 0, 0, { outline: false });
+      P(G.box(0.05, 0.03, 0.02), '#08080c', 0, -0.37, 0.06, 0, 0, 0, { outline: false });
+      P(G.box(0.34, 0.045, 0.1), '#22222e', 0, 0.14); for (const sd of [-1, 1]) P(G.cone(0.03, 0.12, 5), '#22222e', sd * 0.19, 0.14, 0, 0, 0, sd * -Math.PI / 2);
+      SH(shapeGeo('hadesblade', [[-0.05, 0], [-0.052, 1.08], [0.0, 1.36], [0.075, 1.02], [0.062, 0]], 0.022), '#2e2640', 0, 0.17, 0, { ot: 1.04, emissive: '#1a0c30' });
+      glow(G.box(0.012, 1.05, 0.034), '#9a6aff', 0.0, 0.7, 0);
+      P(G.box(0.1, 1.2, 0.07), '#8a5aff', 0, 0.78, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#7a3aff', transparent: true, opacity: 0.2, depthWrite: false });
+      for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.09, 5), '#b08aff', -0.045, 0.35 + i * 0.26, 0, 0, 0, 0.9);
       break;
     }
     case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
@@ -965,7 +969,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1048,7 +1052,7 @@ function outfitSpec(p) {
       o.top = o.sleeve = '#eeece4'; o.sleeveShort = true; o.pants = o.leg = '#1e2a24'; o.shoe = '#141414'; break;
     case 'foxninja':
       o.top = o.sleeve = '#f58220'; o.pants = o.leg = o.shin = '#f58220'; o.shoe = a; break;
-    case 'scout': case 'redscarf':
+    case 'scout':
       o.top = '#e8e0cc'; o.sleeve = '#a8743e'; o.pants = o.leg = '#eceae2'; o.shin = '#4a2e1c'; o.shoe = '#3a2214'; break;
     default: // street
       o.top = a; o.sleeve = a; o.pants = o.leg = '#3a5a96'; o.shoe = '#f2f2f2'; break;
@@ -1387,7 +1391,7 @@ export class Fighter {
         put(body, M(G.cyl(br * 1.13, br * 1.13, 0.08, 14), a, { outline: false }), 0, 0.03, 0).scale.z = 0.72;
         leafBand(hh, '#34323e');
         break;
-      case 'scout': case 'redscarf': {
+      case 'scout': {
         for (const sd of [-1, 1]) { B(0.12, 0.34, 0.03, '#a8743e', sd * 0.12, 0.43, 0.126); B(0.022, 0.56, 0.026, '#4a2e1c', sd * 0.075, 0.3, 0.145); }
         B(0.34, 0.025, 0.03, '#4a2e1c', 0, 0.3, 0.146);
         put(body, M(G.cyl(br * 1.14, br * 1.14, 0.06, 14), '#4a2e1c', { outline: false }), 0, 0.06, 0).scale.z = 0.74;
@@ -1399,10 +1403,7 @@ export class Fighter {
         }
         B(0.46, 0.86, 0.025, a, 0, 0.17, -0.19, 0.12); // áo choàng
         B(0.1, 0.16, 0.02, '#f2f4f8', -0.045, 0.36, -0.23, 0.12, 0, 0.45); B(0.1, 0.16, 0.02, '#3a5ab0', 0.045, 0.36, -0.232, 0.12, 0, -0.45);
-        if (p.outfit === 'redscarf') {
-          put(tp, M(G.tor(0.105, 0.055, 16), '#c0202c', { outline: true, ot: 1.12 }), 0, 0.64, 0.01, Math.PI / 2 + 0.12);
-          B(0.1, 0.3, 0.035, '#c0202c', 0.08, 0.46, 0.17, -0.1, 0, 0.16);
-        } else { put(tp, M(G.tor(0.09, 0.025, 14), a, { outline: true }), 0, 0.63, 0, Math.PI / 2); put(tp, M(G.sph(0.022, 6, 5), GOLD, { outline: false }), 0.02, 0.5, 0.16); }
+        put(tp, M(G.tor(0.09, 0.025, 14), a, { outline: true }), 0, 0.63, 0, Math.PI / 2); put(tp, M(G.sph(0.022, 6, 5), GOLD, { outline: false }), 0.02, 0.5, 0.16);
         break;
       }
       default: // street hoodie

@@ -1018,7 +1018,7 @@ const supLogo = () => canvasTex(256, 224, (g, w) => {
   g.moveTo(180, 58); g.bezierCurveTo(130, 30, 68, 48, 82, 80); g.bezierCurveTo(98, 112, 178, 92, 166, 132); g.bezierCurveTo(156, 168, 108, 162, 94, 146); g.stroke();
 });
 
-// bảng màu & bộ quân phục Trinh sát (dùng chung Eren, Mikasa, Levi)
+// bảng màu & bộ quân phục Trinh sát (dùng chung Eren, Levi)
 const SC = { jacket: '#4e4a33', jacket2: '#3c3927', shirt: '#3a3c42', shirt2: '#27282c', pants: '#2a2a28', boot: '#3a2418', brown: '#4a2e1c', brown2: '#6a4426', scarf: '#8e1c26', scarf2: '#6a1219', steel: '#aeb4bd' };
 function scUniform(k, o = {}) {
   const tp = k.tp, body = k.body, br = k.br;
@@ -1314,6 +1314,73 @@ export const COSTUMES = {
       }
     },
   },
+  // Hades (theo ảnh): áo vest xanh tím cài ba đai đen khuy vàng, cổ đứng trắng, vòng cổ đen, áo khoác trắng lót vàng với vai thêu vàng,
+  // áo choàng xanh dài xương sườn, cổ tay đen ren rách, quần trắng thùng thình, giày đen
+  hades: {
+    spec: () => base('#3a3f9a', '#dfe6f4', '#1a1a24', { sleeve: '#eef2fa', leg: '#dfe6f4', shin: '#dfe6f4', scale: 1.06 }),
+    dress(k) {
+      const WH = '#eef2fa', WH2 = '#c8d2e6', BLU = '#3a3f9a', PUR = '#5a3ab8', DBL = '#243074', GLD = '#d8b848', BK = '#14141c', tp = k.tp;
+      // cổ đứng trắng + vòng cổ đen
+      put(tp, M(G.cyl(0.115, 0.125, 0.1, 16, true), WH, { outline: true, side: THREE.DoubleSide }), 0, 0.7, 0.0);
+      put(tp, M(G.tor(0.1, 0.012, 14), BK), 0, 0.68, 0.01, Math.PI / 2);
+      // ngực áo: nẹp trắng hai bên, ba đai đen khuy vàng, khoảng hở chữ V lộ ngực
+      for (const s of [-1, 1]) {
+        k.box(tp, 0.14, 0.62, 0.05, WH, s * 0.16, 0.36, 0.14, 0, 0, s * 0.08, true);
+        k.box(tp, 0.1, 0.5, 0.012, GLD, s * 0.13, 0.4, 0.17, 0, 0, s * 0.1, false); // thêu vàng
+        k.sph(tp, 0.04, GLD, s * 0.17, 0.5, 0.185, false).scale.set(1, 1.1, 0.5);
+      }
+      for (const y of [0.4, 0.22, 0.05]) { k.box(tp, 0.26, 0.04, 0.03, BK, 0, y, 0.15, 0, 0, 0, false); k.sph(tp, 0.022, GLD, 0, y, 0.17, false); }
+      // áo choàng xanh dài + lót tím, cổ áo choàng dựng
+      k.cape('#33489e', 0.74, 1.5, -0.12); k.box(tp, 0.66, 1.4, 0.015, PUR, 0, -0.12, -0.2, 0.12, 0, 0, false);
+      for (const s of [-1, 1]) { k.box(tp, 0.1, 0.9, 0.04, '#33489e', s * 0.28, 0.1, 0.02, 0, 0, s * 0.1, true); k.box(tp, 0.12, 0.2, 0.05, WH, s * 0.27, 0.62, 0.0, 0, 0, s * 0.4, true); }
+      // cổ tay đen ren rách, găng đen móng đen
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.085, 0.07, 0.16, 12), BK, { outline: true }), 0, -0.2, 0); put(a.el, M(G.tor(0.08, 0.014, 12), WH2), 0, -0.1, 0, Math.PI / 2); }
+      k.belt(BK, 0.08, 0.05, 1.15); k.sph(k.body, 0.04, GLD, 0, 0.05, 0.2, false);
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.sph(0.125, 12, 9), '#dfe6f4', { outline: true }), 0, -0.18, 0.01).scale.set(1, 1.5, 1.1);
+        put(lg.knee, M(G.sph(0.115, 12, 9), '#dfe6f4', { outline: true }), 0, -0.2, 0.01).scale.set(1, 1.5, 1.1);
+        k.box(lg.knee, 0.15, 0.09, 0.3, '#22222e', 0, -0.45, 0.05, 0, 0, 0, true);
+        k.box(lg.knee, 0.15, 0.02, 0.3, DBL, 0, -0.495, 0.05);
+      }
+    },
+  },
+  // Tần Thủy Hoàng (theo ảnh): bịt mắt vải trắng hoạ tiết đỏ có dải rủ, thân trên trần đen cơ bắp vằn đường vàng, áo choàng đỏ hồng trượt khỏi vai
+  // tay áo rộng vàng kim viền đỏ, đai vải vàng thắt chéo, giáp bụng đỏ, quần trắng giáp gối vàng – cánh trắng, giày xanh
+  qinshi: {
+    spec: () => base('#1c1c26', '#e8e8ee', '#2a3470', { skin: '#1c1c26', sleeve: '#1c1c26', sleeveShort: false, leg: '#e8e8ee', shin: '#e8e8ee', scale: 1.12 }),
+    dress(k) {
+      const BKS = '#1c1c26', GLD = '#d8b848', GLD2 = '#a88828', RED = '#a8283c', PINK = '#e0909a', TAN = '#c8b080', WH = '#e8e8ee', BLU = '#2a3470', tp = k.tp, hh = k.hh;
+      // cơ ngực, cơ bụng + đường vàng chạy dọc thân
+      for (const s of [-1, 1]) { k.sph(tp, 0.12, '#262633', s * 0.1, 0.45, 0.08, false).scale.set(1.2, 0.75, 0.6); for (let i = 0; i < 3; i++) k.sph(tp, 0.04, '#2c2c3a', s * 0.045, 0.31 - i * 0.08, 0.108, false).scale.set(1.1, 0.8, 0.45); k.box(tp, 0.012, 0.5, 0.012, GLD, s * 0.19, 0.4, 0.1, 0, 0, s * 0.15, false); }
+      k.box(tp, 0.012, 0.55, 0.012, GLD, 0, 0.36, 0.13, 0, 0, 0, false);
+      put(tp, M(G.tor(0.15, 0.012, 20), GLD), 0, 0.62, 0.02, Math.PI / 2 - 0.35).scale.y = 0.7; // vòng cổ vàng
+      // bịt mắt: dải vải trắng quanh đầu ngang mắt, hoạ tiết đỏ, đuôi dải rủ bên phải
+      const band = put(hh, M(G.cyl(0.305, 0.305, 0.13, 26, true), '#f2eef0', { outline: true, side: THREE.DoubleSide }), 0, 0.03, 0.0);
+      const mark = k.box(hh, 0.18, 0.07, 0.02, RED, 0.0, 0.03, 0.3, 0, 0, 0.1, false);
+      const tail = k.box(hh, 0.07, 0.34, 0.02, '#e8e4e8', 0.3, -0.12, -0.02, 0, 0, 0.2, true);
+      k.fighter.qinBand = [band, mark, tail];
+      // áo choàng đỏ hồng nhiều lớp buông sau lưng xuống tận gót, trượt khỏi vai
+      k.cape(RED, 0.7, 1.7, -0.25); k.box(tp, 0.62, 1.55, 0.015, PINK, 0, -0.2, -0.215, 0.1, 0, 0, false); k.box(tp, 0.54, 1.4, 0.015, TAN, 0, -0.18, -0.225, 0.08, 0, 0, false);
+      for (const s of [-1, 1]) k.box(tp, 0.1, 1.1, 0.05, RED, s * 0.3, -0.1, 0.0, 0, 0, s * 0.06, true); // hai vạt áo trước
+      // tay áo rộng vàng kim viền đỏ, găng đen
+      for (const a of [k.L, k.R]) {
+        k.box(a.sh, 0.3, 0.55, 0.3, '#c9aa48', 0, -0.2, 0, 0, 0, 0, true);
+        k.box(a.sh, 0.32, 0.05, 0.32, RED, 0, -0.49, 0, 0, 0, 0, true); k.box(a.sh, 0.32, 0.05, 0.32, RED, 0, 0.06, 0, 0, 0, 0, true);
+        put(a.el, M(G.cyl(0.075, 0.07, 0.14, 12), BKS, { outline: true }), 0, -0.2, 0);
+      }
+      // đai vải vàng thắt chéo + giáp bụng đỏ
+      k.belt('#171720', 0.07, 0.07, 1.15); k.belt(GLD, 0.1, 0.0, 1.2);
+      k.box(k.body, 0.4, 0.07, 0.04, GLD, 0, 0.06, 0.2, 0, 0, 0.5, true); k.box(k.body, 0.4, 0.07, 0.04, GLD2, 0, 0.0, 0.205, 0, 0, -0.5, true);
+      k.box(k.body, 0.24, 0.2, 0.04, RED, 0, -0.14, 0.2, -0.05, 0, 0, true);
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.sph(0.12, 12, 9), WH, { outline: true }), 0, -0.18, 0.01).scale.set(1, 1.5, 1.05);
+        put(lg.knee, M(G.sph(0.105, 12, 9), WH, { outline: true }), 0, -0.2, 0.01).scale.set(1, 1.5, 1.05);
+        k.cone(lg.knee, 0.07, 0.14, GLD, 0, 0.0, 0.13, Math.PI / 2, 0, 0, 4); // giáp gối vàng
+        for (const s of [-1, 1]) k.box(lg.knee, 0.015, 0.2, 0.09, '#dcdce6', s * 0.1, 0.03, 0.08, 0, 0, s * -0.4, true); // cánh trắng
+        k.box(lg.knee, 0.14, 0.1, 0.3, BLU, 0, -0.45, 0.05, 0, 0, 0, true); k.box(lg.knee, 0.15, 0.02, 0.3, GLD2, 0, -0.5, 0.05);
+      }
+    },
+  },
   // Zeus (theo ảnh): thân trên trần cơ bắp cuồn cuộn, râu và tóc bạc dài, đai lưng vàng có mảnh giáp bụng cánh chim, váy vải trắng dài viền hoa văn vàng
   // xẻ cao bên trái, khố đỏ sẫm, hộ uyển vàng hai tay, giáp ống chân vàng chạm lá, dép quai da
   zeus: {
@@ -1333,6 +1400,11 @@ export const COSTUMES = {
         put(a.el, M(G.tor(0.08, 0.012, 14), GLD2), 0, -0.04, 0, Math.PI / 2); put(a.el, M(G.tor(0.072, 0.012, 14), GLD2), 0, -0.22, 0, Math.PI / 2);
       }
       put(k.R.sh, M(G.tor(0.09, 0.016, 14), GLD), 0, -0.1, 0, Math.PI / 2);
+      for (const a of [k.L, k.R]) { // nắm đấm phủ sấm chớp
+        put(a.hand, new THREE.Mesh(G.sph(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#9ae0ff', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })), 0, -0.02, 0.02);
+        put(a.hand, new THREE.Mesh(G.sph(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })), 0, -0.02, 0.02);
+        for (let i = 0; i < 3; i++) k.box(a.hand, 0.012, 0.16, 0.012, '#bfe8ff', Math.sin(i * 2.1) * 0.07, -0.02, Math.cos(i * 2.1) * 0.07, 0.6 * i, 0, 0.7 - i * 0.7, false);
+      }
       // đai lưng vàng + mảnh giáp bụng hình cánh chim, khố đỏ
       k.belt(RED, 0.1, 0.0, 1.14); k.belt(GLD, 0.07, 0.07, 1.18);
       k.box(k.body, 0.16, 0.2, 0.04, GLD, 0, -0.02, 0.215, 0.05, 0, 0, true);
@@ -2068,16 +2140,6 @@ export const COSTUMES = {
   scout: {
     spec: () => base(SC.shirt, SC.pants, SC.boot, { sleeve: SC.jacket, sleeveShort: true, leg: SC.pants, shin: SC.boot }),
     dress(k) { scUniform(k, { rolled: true, laces: true }); },
-  },
-  redscarf: {
-    spec: () => base(SC.shirt, SC.pants, SC.boot, { sleeve: SC.jacket, leg: SC.pants, shin: SC.boot }),
-    dress(k) {
-      scUniform(k, {});
-      // khăn choàng đỏ rượu quấn dày quanh cổ, đuôi khăn buông trước ngực
-      put(k.tp, M(G.tor(0.115, 0.06, 18), SC.scarf, { outline: true, ot: 1.1 }), 0, 0.63, 0.005, Math.PI / 2 + 0.1);
-      put(k.tp, M(G.tor(0.125, 0.045, 18), SC.scarf2, { outline: true, ot: 1.1 }), 0, 0.57, 0.01, Math.PI / 2 + 0.2);
-      k.box(k.tp, 0.1, 0.3, 0.035, SC.scarf, 0.07, 0.43, 0.165, -0.1, 0, 0.12, true); k.box(k.tp, 0.08, 0.2, 0.03, SC.scarf2, 0.01, 0.45, 0.168, -0.1, 0, -0.1, true);
-    },
   },
   bladecaptain: {
     spec: () => base(SC.shirt2, SC.pants, SC.boot, { sleeve: SC.jacket, leg: SC.pants, shin: SC.boot }),
