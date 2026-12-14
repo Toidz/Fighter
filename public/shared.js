@@ -169,6 +169,8 @@
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
                   desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
+    zeusbolt:   { name: 'Tia sét thần Zeus', icon: '⚡', type: 'melee', anim: 'thrust', dmg: 36, range: 3.6, arc: 70, cd: 0.5, dur: 0.45, hit: 0.45, knock: 7, wt: 1.0, color: '#ffe27a', noLoot: 1, sig: 1,
+                  desc: 'Tia sét vàng kim nắm trong tay, đâm ra là giật điện. Được trang bị sẵn khi vào trận.' },
     lucspear:   { name: 'Thương Băng Lam', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 34, range: 4.8, arc: 34, cd: 0.62, dur: 0.55, hit: 0.46, knock: 5, wt: 0.97, color: '#7ad8ff', noLoot: 1, sig: 1,
                   desc: 'Cây thương dài thép lam, mũi nhọn sắc lẹm, đâm rất xa. Được trang bị sẵn khi vào trận.' },
     ekkoblade:  { name: 'Kiếm thời gian Z-Drive', icon: '⏳', type: 'melee', anim: 'slash', dmg: 34, range: 3.2, arc: 110, cd: 0.4, dur: 0.36, hit: 0.44, knock: 5, wt: 1.04, color: '#3ee8c8', noLoot: 1, sig: 1,
@@ -303,7 +305,8 @@
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
     { id: 'ekko', series: 'lol', name: 'Ekko', icon: '⏳', preset: { hair: 'short', hairColor: '#e8dcc0', accent: '#3ee8c8', eye: '#5a8a7a', skin: '#6b4228', gender: 'm' } },
-    { id: 'lucius', series: 'lol', name: 'Lucius', icon: '🔱', preset: { hair: 'short', hairColor: '#d6dce8', accent: '#3a8fd0', eye: '#8c90b4', skin: '#f0d6c4', gender: 'm' } },
+    { id: 'zeus', series: 'myth', name: 'Zeus', icon: '⚡', preset: { hair: 'long', hairColor: '#d2d2d8', accent: '#ffd84a', eye: '#bfe4ff', skin: '#d9a888', gender: 'm' } },
+    { id: 'lucius', series: 'myth', name: 'Lucius', icon: '🔱', preset: { hair: 'short', hairColor: '#d6dce8', accent: '#3a8fd0', eye: '#8c90b4', skin: '#f0d6c4', gender: 'm' } },
     { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'monkeyking', series: 'taydu', name: 'Tôn Ngộ Không', icon: '🐒', preset: { hair: 'short', hairColor: '#c49448', accent: '#ffcc22', eye: '#ffc61a', skin: '#dcae84', gender: 'm' } },
@@ -326,6 +329,7 @@
     lol:    '🏰 Liên Minh Huyền Thoại',
     taydu:  '🐒 Tây Du Ký',
     kungfu: '🥋 Tuyệt Đỉnh Kung Fu',
+    myth:   '🔱 Thần Thoại',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -606,6 +610,16 @@
     desc: 'Chém một đường kiếm từ dưới lên, dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
   SPECIALS.yasuo.z = { name: 'Chung kết', icon: '⚔️', kind: 'lastbreath', cd: 40, c: '#9fe6ff', range: 30, blink: 1, time: 150, hits: 4, every: 170, dmg: 52, knock: 2, eff: { stun: 900 }, mobStun: 1,
     desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo phóng lên không trung tới mục tiêu bị hất tung gần nhất, GIỮ mọi kẻ địch đang lơ lửng quanh đó trên không và chém 4 nhát liên hoàn, bất tử trong lúc chém.' };
+  // ---- Zeus: Q ném tia sét choáng 2 giây · E tụ lực 3 giây rồi phóng giáo sét xuyên thấu (xa càng đau) · C khiên sấm chớp bất khả xâm phạm 5 giây · Z bão sấm chớp 6 m
+  // màu sét: xanh dương sáng = sát thương thường · vàng kim = sát thương chuẩn (thần thánh) · tím trắng = quá tải (Z)
+  SPECIALS.zeus = { name: 'Thiên lôi', icon: '⚡', kind: 'zeusbolt', cd: 8, c: '#5ac8ff', ui: '#7ad8ff', range: 26, delay: 320, dmg: 75, knock: 4, eff: { stun: 2000 }, mobStun: 1, pose: ['throw', 0.5],
+    desc: 'Triệu hồi tia sét xanh rồi ném thẳng vào kẻ địch gần hướng nhìn nhất (tối đa 26 m): tia sét giật nhiều nhánh, gây sát thương và CHOÁNG 2 giây.',
+    r: { name: 'Giáo sét xuyên thấu', icon: '🔱', kind: 'zeusspear', cd: 22, c: '#ffd84a', ui: '#ffd84a', charge: 3000, len: 42, w: 1.7, dmgMin: 60, dmgMax: 300, knock: 12, pose: ['raise', 3.0],
+      desc: 'Tụ lực 3 giây rồi phóng ngọn giáo sét vàng kim xuyên thấu MỌI kẻ địch trên một đường thẳng dài 42 m. Sát thương chuẩn: kẻ địch càng ở XA càng chịu nhiều sát thương (gần 60 → xa 300).' },
+    kc: { name: 'Khiên sấm chớp', icon: '🛡️', kind: 'zeusshield', cd: 24, c: '#7ad8ff', ui: '#7ad8ff', dur: 5,
+      desc: 'Dựng lớp khiên sấm chớp bao quanh người: CHẶN MỌI SÁT THƯƠNG trong 5 giây.' },
+    z: { name: 'Bão thần Olympus', icon: '🌩️', kind: 'stormcall', cd: 35, c: '#d8b8ff', ui: '#e0c8ff', dur: 6, rad: 6, every: 300, n: 2, boltR: 1.7, delay: 450, dmg: 40, knock: 8, eff: { stun: 600 },
+      desc: 'Zeus giơ tay lên trời, đôi mắt sáng rực xanh, triệu hồi BÃO SẤM CHỚP giật xuống liên tục trong 6 m quanh hắn suốt 6 giây (sét tím trắng – trạng thái quá tải).' } };
   // ---- Lucius: Q lao tới đâm choáng · E nhảy 4 m phi thương hoá khổng lồ găm xuống · C lướt chém thương (+70% tốc chạy 5 giây) · Z cường hoá thương (x2 sát thương 8 giây)
   SPECIALS.lucius = { name: 'Thương xung kích', icon: '🔱', kind: 'dash', cd: 9, c: '#7ad8ff', ui: '#7ad8ff', len: 10, stopAt: 1, w: 1.4, dmg: 60, knock: 3, eff: { stun: 1800 }, mobStun: 1, pose: ['thrust', 0.45],
     desc: 'Lao tới kẻ địch gần hướng nhìn nhất (tối đa 10 m), dừng ngay trước mặt và đâm một nhát thương: mục tiêu bị choáng 1,8 giây.',
@@ -702,7 +716,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -750,6 +764,7 @@
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
+    zeus:         { crit: 0.25, txt: 'Chúa tể sấm sét: 25% mỗi đòn đánh chí mạng (x1,8 sát thương)' },
     lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
     yone:         { crit: 0.3, txt: 'Thợ săn quỷ: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     ekko:         { crit: 0.2, txt: 'Cộng hưởng Z-Drive: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },

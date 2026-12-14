@@ -1749,6 +1749,7 @@ function useZ(room, p, m) {
   if (K.kind === 'ruyispin') return useRuyiSpin(room, p, K, m);
   if (K.kind === 'buddhapalm') return useBuddhaPalm(room, p, K, m);
   if (K.kind === 'spearboost') return useSpearBoost(room, p, K);
+  if (K.kind === 'stormcall') return useStormCall(room, p, K);
   if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
     for (const o of room.mobs.values()) if (o.alive && o.kind === 'mixi' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
     K.names.forEach((n, i) => { const a = p.yaw + (i / K.names.length) * Math.PI * 2; spawnMinion(room, p, 'mixi', p.x + Math.sin(a) * 2.2, p.z + Math.cos(a) * 2.2, p.yaw, n); });
@@ -1970,6 +1971,21 @@ function useLanceDash(room, p, K, m) {
   return true;
 }
 // Lucius Z: cường hoá thương – +K.atk (1 = gấp đôi) sát thương trong K.dur giây
+// Zeus Z: bão sấm chớp – K.dur giây, mỗi K.every ms K.n tia sét đánh xuống trong K.rad m quanh Zeus (ưu tiên kẻ địch), trễ K.delay ms
+function useStormCall(room, p, K) {
+  const t = now(), wk = 'sp_' + p.profile.outfit + '.z';
+  bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
+  for (let at = 500; at < K.dur * 1000; at += K.every) room.actions.push({ at: t + at, fn: () => {
+    if (!p.alive) return;
+    const foes = targets(room).filter((o) => o !== p && !friendly(p, o) && o.alive && !invis(o, now()) && Math.hypot(o.x - p.x, o.z - p.z) < K.rad), pts = [];
+    const pool = foes.slice();
+    while (pts.length < K.n && pool.length) { const o = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; pts.push([r2(o.x), r2(o.z)]); }
+    while (pts.length < K.n) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * K.rad; pts.push([r2(p.x + Math.sin(a) * d), r2(p.z + Math.cos(a) * d)]); }
+    bcast(room, { t: 'zeus', k: 'bolts', id: p.id, pts, r: K.boltR, d: K.delay / 1000 });
+    room.actions.push({ at: now() + K.delay, fn: () => { if (p.alive) for (const [x, z] of pts) areaHit(room, p, x, 0.5, z, K.boltR, K.dmg, K.knock, wk, { flat: 1, maxY: 2.5, fx: { eff: K.eff } }); } });
+  } });
+  return true;
+}
 function useSpearBoost(room, p, K) {
   const t = now(); p.pow = K.atk; p.powUntil = t + K.dur * 1000;
   bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
@@ -2064,6 +2080,11 @@ function useC(room, p, m) {
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
   if (K.kind === 'lancedash') return useLanceDash(room, p, K, m);
+  if (K.kind === 'zeusshield') { // Zeus C: khiên sấm chớp chặn mọi sát thương K.dur giây
+    p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.godUntil = Math.max(p.godUntil || 0, t + K.dur * 1000);
+    bcast(room, { t: 'spc', id: p.id, k: 'zshield', x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
+    return true;
+  }
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
   if (K.kind === 'railine' || K.kind === 'godspeed') return raiLine(room, p, K, m);
   if (K.kind === 'leapslash') return useLeapSlash(room, p, K, m);
@@ -2218,6 +2239,33 @@ function useSpecial(room, p, yaw, second, want, m) {
       const pw = p.chgAt && t - p.chgAt < 10000 ? clamp((t - p.chgAt) / (K.hold * 1000), 0, 1) : 0.5; p.chgAt = 0;
       const size = 1.1 + pw * 3.2; msg.pw = r2(pw);
       later(180, () => fireWeapon(room, p, yaw, { k: 'sp', speed: 24 - pw * 8, life: 2.4, grav: 0, r: 0.45 * size, count: 1, spread: 0, aoe: 3.5 + pw * 6, c: K.c, shape: '', size, pierce: 0 }, K.dmg * (1 + pw), K.knock * (1 + pw * 0.6), wk, 50));
+      break;
+    }
+    case 'zeusbolt': { // Zeus Q: ném tia sét vào kẻ địch gần hướng nhìn nhất → sau K.delay ms giật trúng, choáng
+      const tg = aimFoe(room, p, yaw, K.range);
+      let tx, tz;
+      if (tg) { tx = tg.x; tz = tg.z; } else { const d = Math.min(K.range * 0.6, S.lineLen(map, p.x, p.z, yaw, K.range * 0.6)); tx = p.x + Math.sin(yaw) * d; tz = p.z + Math.cos(yaw) * d; }
+      msg.tx = r2(tx); msg.tz = r2(tz); msg.tg = tg ? tg.id : 0; p.nextAtk = t + K.delay + 150;
+      later(K.delay, () => {
+        const ex = tg && tg.alive ? tg.x : tx, ez = tg && tg.alive ? tg.z : tz;
+        areaHit(room, p, ex, tg && tg.alive ? tg.y + 0.9 : 0.9, ez, 1.6, K.dmg, K.knock, wk, { flat: 1, fx: { eff: K.eff } });
+      });
+      break;
+    }
+    case 'zeusspear': { // Zeus E: tụ lực K.charge ms (bị choáng thì hỏng), rồi phóng giáo sét xuyên thấu – sát thương chuẩn tăng theo khoảng cách
+      p.nextAtk = t + K.charge + 500;
+      later(K.charge, () => {
+        if (!p.alive || (p.stunUntil || 0) > now() || (p.freezeUntil || 0) > now()) { bcast(room, { t: 'zeus', k: 'fizzle', id: p.id }); return; }
+        const yy = p.bot ? yaw : p.yaw, x0 = p.x, z0 = p.z, len = S.lineLen(map, x0, z0, yy, K.len), sx = Math.sin(yy), sz = Math.cos(yy);
+        bcast(room, { t: 'zeus', k: 'spear', id: p.id, x: r2(x0), y: r2(p.y), z: r2(z0), yaw: r2(yy), len: r2(len) });
+        for (const tg of targets(room)) {
+          if (friendly(p, tg)) continue;
+          const dx = tg.x - x0, dz = tg.z - z0, along = dx * sx + dz * sz;
+          if (along < 0 || along > len + (tg.rad || C.PLAYER_R) || Math.abs(dx * sz - dz * sx) > K.w + (tg.rad || C.PLAYER_R) || tg.y - p.y > 2.2 || tg.y - p.y < -3.2) continue;
+          const f = Math.min(1, along / K.len);
+          damage(room, p, tg, Math.round(K.dmgMin + (K.dmgMax - K.dmgMin) * f), sx, sz, K.knock, wk, { tr: 1 });
+        }
+      });
       break;
     }
     case 'spearthrow': { // Lucius E: bật nhảy, phi thương – thương hoá khổng lồ găm xuống chỗ mục tiêu đang đứng sau K.delay + K.fly ms (đất nứt, sát thương K.rad m)

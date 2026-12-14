@@ -37,6 +37,7 @@ const FACE_STYLE = {
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
+  zeus: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#c8c8d0', iris: 1.15, eyeColor: '#dff4ff' },
   lucius: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#9aa4b8', iris: 1.1, eyeColor: '#7f86a8' },
   ekko: { eye: 'sharp', brow: 'flat', mouth: 'grin', browColor: '#2a1a12', iris: 1.05 },
   chaukungfu: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#141216' },
@@ -739,6 +740,15 @@ export function buildWeapon(key) {
       for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
       glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
       break;
+    case 'zeusbolt': { // Tia sét của Zeus: chuôi vàng, tia sét vàng kim gấp khúc phát sáng, hồ quang xanh giật quanh
+      const GLD = '#e8b84a', BOLT = '#ffe27a';
+      P(G.cyl(0.04, 0.045, 0.3, 10), GLD, 0, -0.02); P(G.sph(0.055, 10, 8), GLD, 0, -0.2); P(G.cyl(0.06, 0.06, 0.04, 10), GLD, 0, 0.16);
+      SH(shapeGeo('zeusbolt', [[-0.03, 0], [0.09, 0.42], [0.0, 0.42], [0.14, 0.95], [0.03, 0.95], [0.09, 1.55], [-0.1, 0.92], [0.0, 0.92], [-0.13, 0.4], [-0.04, 0.4]], 0.05), BOLT, 0, 0.18, 0, { emissive: '#ffcc33', ot: 1.04 });
+      glow(G.sph(0.06, 8, 6), '#ffffff', 0.02, 0.2, 0.03);
+      for (const [y, x] of [[0.55, 0.16], [0.95, -0.14], [1.25, 0.12]]) glow(G.box(0.012, 0.16, 0.012), '#7ad8ff', x, y, 0.03, 0, 0, x > 0 ? 0.7 : -0.7);
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
     case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
       const SIL = '#cdd8ec', NAVY = '#26396a', BLU = '#3a8fe0';
       P(G.cyl(0.026, 0.03, 2.3, 12), NAVY, 0, 0.75);
