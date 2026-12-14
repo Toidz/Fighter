@@ -1385,7 +1385,7 @@ export const COSTUMES = {
     },
   },
   // Tần Thủy Hoàng – dạng thường (ảnh 1): bịt mắt vải trắng, mảng hoạ tiết vảy đỏ phủ mắt trái chảy xuống má, đuôi vải bay bên trái;
-  // áo đen bó cổ đứng hở vai, áo choàng vàng sọc đen trễ xuống khuỷu tay buông quá gối (vạt dưới nâu hoa văn), găng đen,
+  // áo đen bó cổ đứng hở vai (không áo choàng), găng đen,
   // đai mây vàng trước bụng, khố đỏ hoạ tiết vảy, quần trắng, giáp gối vàng nhọn có cánh vải trắng, ủng nâu buộc dây viền vàng.
   // Tháo bịt mắt (Z – ảnh 2): mắt vàng hổ phách rực sáng, tay trái cầm dải bịt mắt, khăn lụa đỏ – hồng choàng vai buông chấm đất,
   // vuốt rồng vàng ôm hai vai, áo đen tay dài, xà cạp trắng hoa văn đỏ, giày xanh. Đổi dạng: fighter.qinAwake(true / false)
@@ -1416,20 +1416,9 @@ export const COSTUMES = {
       put(tails, mesh(G.box(0.05, 0.07, 0.014), tm(T.scale)), Math.sin(0.55) * 0.3, -Math.cos(0.55) * 0.3, 0.001, 0, 0, 0.55);
       // khuyên tai đỏ (tai trái)
       put(hh, M(G.tor(0.016, 0.005, 10), GLD), 0.258, -0.075, 0.0, 0, Math.PI / 2, 0); k.sph(hh, 0.016, '#c8203a', 0.258, -0.1, 0.0, false).scale.set(1, 1.5, 1);
-      // ---- mắt vàng hổ phách rực sáng (khi tháo bịt mắt)
-      for (const s of [-1, 1]) {
-        a(put(hh, new THREE.Mesh(G.sph(0.026, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd36a', transparent: true, opacity: 0.85 })), s * 0.094, 0.004, 0.264)).scale.set(1.3, 0.45, 0.4);
-        a(put(hh, new THREE.Mesh(G.sph(0.034, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffb02a', transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending })), s * 0.094, 0.004, 0.272)).scale.set(1.5, 0.7, 0.5);
-      }
-      // ---- áo choàng vàng sọc đen: trễ ngang khuỷu tay, ôm sau lưng, buông quá gối; lót trong đen
-      const robeGeo = qinGeo('robe', () => new THREE.CylinderGeometry(0.37, 0.48, 1.08, 30, 1, true, 0.6, Math.PI * 2 - 1.2));
-      put(tp, mesh(robeGeo, tm(T.robe)), 0, -0.25, -0.03).scale.z = 0.72;
-      put(tp, mesh(robeGeo, toon(BK, { side: THREE.BackSide })), 0, -0.25, -0.03).scale.set(0.985, 0.995, 0.71);
-      // ---- tay: tay áo choàng rộng vàng sọc đen từ khuỷu tay, găng đen viền vàng
-      const slvGeo = qinGeo('sleeve', () => new THREE.CylinderGeometry(0.085, 0.19, 0.36, 18, 1, true));
+      // mắt sáng trắng khi tháo bịt mắt: main.js gọi fighter.setRage(true, trắng) khi fighter.qinOn
+      // ---- tay: găng đen viền vàng
       for (const arm of [k.L, k.R]) {
-        put(arm.el, mesh(slvGeo, tm(T.sleeve)), 0, -0.17, 0);
-        put(arm.el, mesh(slvGeo, toon(BK, { side: THREE.BackSide })), 0, -0.17, 0).scale.set(0.97, 1, 0.97);
         put(arm.el, M(G.cyl(0.058, 0.054, 0.2, 12), BK, { outline: true }), 0, -0.2, 0);          // găng dài tới giữa cẳng tay
         put(arm.el, M(G.tor(0.058, 0.01, 12), GLD), 0, -0.1, 0, Math.PI / 2);
         put(arm.hand, M(G.sph(0.064, 10, 8), BK, { outline: true }), 0, 0.004, 0);
@@ -2788,27 +2777,10 @@ export const COSTUMES = {
   },
 };
 
-// Tần Thủy Hoàng: vải áo choàng vàng sọc đen (vạt dưới nâu hoa văn), tay áo, hoạ tiết vảy đỏ, lụa đỏ – hồng
-let qinT = null; const qinG = {};
-function qinGeo(key, make) { return qinG[key] || (qinG[key] = make()); }
+// Tần Thủy Hoàng: hoạ tiết vảy đỏ, lụa đỏ – hồng
+let qinT = null;
 function qinTex() {
   if (qinT) return qinT;
-  const stripes = (g, w, h, y0, y1, gap, wd, slope) => { g.fillStyle = '#1c1820'; for (let x = -h; x < w + h; x += gap) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x + wd, y0); g.lineTo(x + wd + (y1 - y0) * slope, y1); g.lineTo(x + (y1 - y0) * slope, y1); g.closePath(); g.fill(); } };
-  const dots = (g, w, y0, y1, col) => { g.fillStyle = col; for (let y = y0 + 6, r = 0; y < y1; y += 13, r++) for (let x = (r % 2) * 9; x < w; x += 18) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); } };
-  const robe = canvasTex(512, 256, (g, w, h) => {
-    const cut = h * 0.58;
-    g.fillStyle = '#cfae5c'; g.fillRect(0, 0, w, cut); dots(g, w, 0, cut, 'rgba(255,240,190,0.45)'); stripes(g, w, h, 0, cut, 70, 16, 0.55);
-    g.fillStyle = '#6a4e30'; g.fillRect(0, cut, w, h - cut);
-    g.fillStyle = 'rgba(214,176,104,0.55)';
-    for (let y = cut + 12, r = 0; y < h; y += 18, r++) for (let x = (r % 2) * 14; x < w; x += 28) { g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 4, y); g.lineTo(x, y + 6); g.lineTo(x - 4, y); g.closePath(); g.fill(); g.fillRect(x - 7, y - 0.8, 14, 1.6); }
-    g.fillStyle = '#d9b452'; g.fillRect(0, cut - 4, w, 8); g.fillStyle = '#1c1820'; g.fillRect(0, cut - 1, w, 2);
-    g.fillStyle = '#1c1820'; g.fillRect(0, 0, w, 10); g.fillRect(0, 0, 26, h); g.fillRect(w - 26, 0, 26, h); g.fillRect(0, h - 8, w, 8);
-    g.fillStyle = '#d9b452'; g.fillRect(26, 0, 3, h); g.fillRect(w - 29, 0, 3, h);
-  });
-  const sleeve = canvasTex(256, 128, (g, w, h) => {
-    g.fillStyle = '#cfae5c'; g.fillRect(0, 0, w, h); dots(g, w, 0, h, 'rgba(255,240,190,0.45)'); stripes(g, w, h, 0, h - 20, 52, 12, 0.6);
-    g.fillStyle = '#1c1820'; g.fillRect(0, h - 22, w, 22); g.fillStyle = '#d9b452'; g.fillRect(0, h - 24, w, 3);
-  });
   const scale = canvasTex(64, 64, (g, w, h) => {
     g.fillStyle = '#8a1a2a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#5a0a18'; g.lineWidth = 1;
     for (let y = 0, r = 0; y <= h + 8; y += 8, r++) for (let x = (r % 2) * 8 - 8; x <= w + 8; x += 16) { g.fillStyle = r % 2 ? '#c03040' : '#b02838'; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 8, y); g.lineTo(x, y + 6); g.lineTo(x - 8, y); g.closePath(); g.fill(); g.stroke(); }
@@ -2817,6 +2789,6 @@ function qinTex() {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#a01828'); gr.addColorStop(0.55, '#c83048'); gr.addColorStop(1, '#f0a0b0');
     g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(w * 0.55, 0, 3, h); g.fillStyle = '#e8c060'; g.fillRect(0, 0, 2, h); g.fillRect(w - 2, 0, 2, h);
   });
-  return (qinT = { robe, sleeve, scale, sash });
+  return (qinT = { scale, sash });
 }
 export function dressCostume(id, ctx, p) { const c = COSTUMES[id]; if (c) c.dress(kit(ctx), p); }

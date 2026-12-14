@@ -2135,7 +2135,7 @@ function spMesh(m) {
   else if (m.sh === 'qpalm') { // long chưởng: lõi trắng – vàng, bàn tay năng lượng vàng đẩy về trước, vòng khí nén, đuôi khí vàng
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.26 * s, 14, 10), bmat('#fff6d8')), gm = addMat(c, 0.5), glow = new THREE.Mesh(new THREE.SphereGeometry(0.5 * s, 14, 10), gm);
     glow.scale.z = 1.6; glow.position.z = -0.2 * s; g.add(core, glow);
-    const hand = new THREE.Group(), hm = addMat('#ffe9a0', 0.75); hand.position.z = 0.35 * s; hand.scale.setScalar(s); g.add(hand);
+    const hand = new THREE.Group(), hm = addMat(c === QIN_W ? '#ffffff' : '#ffe9a0', 0.75); hand.position.z = 0.35 * s; hand.scale.setScalar(s); g.add(hand);
     hand.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.06), hm));
     for (let i = 0; i < 4; i++) { const fg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.32, 0.06), hm); fg.position.set(-0.18 + i * 0.12, 0.42 + (i === 1 || i === 2 ? 0.04 : 0), 0); hand.add(fg); }
     const th = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.06), hm); th.position.set(0.3, 0.05, 0); th.rotation.z = -0.7; hand.add(th);
@@ -3163,7 +3163,7 @@ function tryZ() {
     addFx(new THREE.Group(), dive, (u) => { if (u * dive > kick + 0.2 && !L.grounded && L.vy < 0) L.vy = 0; }); // lơ lửng trên đỉnh, giơ tay lấy thế
     later(dive, () => { if (game && g.me.alive) { L.vy = -(K.diveV || 30); L.grounded = false; } }); // lao thẳng xuống
   }
-  L.zCd = K.cd; L.yaw = g.me.yaw = camYaw; send({ t: 'z', y: +camYaw.toFixed(3) }); updateHud();
+  L.zCd = K.cd + (K.cdAfter && !g.demo ? K.dur : 0); L.yaw = g.me.yaw = camYaw; send({ t: 'z', y: +camYaw.toFixed(3) }); updateHud();
 }
 // ---- Kakashi: nhẫn thuật triệu hồi gấu xám
 function summonSmoke(x, z, r) { // làn khói trắng "bùm" của thuật triệu hồi
@@ -3689,7 +3689,7 @@ function hellRealmFx(m, p, K) {
   });
 }
 // ---- Tần Thủy Hoàng
-const QIN_G = '#ffcc55', QIN_D = '#1a1820';
+const QIN_G = '#ffcc55', QIN_D = '#1a1820', QIN_W = '#eef6ff'; // QIN_W: chưởng trắng khi Thiên Nhãn (Z)
 // Q: lướt để lại bóng mờ đen – vàng; tới nơi tung cú đấm thẳng, sóng xung kích hình nón bung ra ở đầu nắm đấm
 function qinDashFx(m, p, K, len) {
   const g = game, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50;
@@ -3788,11 +3788,11 @@ function qinAuraFx(m, p, K) {
     for (let i = 0; i < 3; i++) later(i * 0.1, () => game && groundRing(p.x, p.y, p.z, i % 2 ? '#ffffff' : K.c, 2.5 + i * 1.5, 0.6));
     if (near) { tone(220, 0.9, 'sawtooth', 0.1, 260); g.shake = Math.max(g.shake, 0.6); }
   });
-  const am = addMat(K.c, 0.16), aura = new THREE.Mesh(G.sph(1, 18, 12), am);
-  addFx(aura, T, (u) => { // hào quang vàng quanh thân suốt thời gian Thiên Nhãn
+  const am = addMat(K.c, 0.2), aura = new THREE.Mesh(G.sph(1, 18, 12), am);
+  addFx(aura, T, (u) => { // sức mạnh trắng toả quanh thân suốt thời gian Thiên Nhãn
     const t = u * T, on = p.alive && p.qinZ === tok; aura.visible = on && t > 0.25; if (!aura.visible) return;
-    aura.position.set(p.x, p.y + 1.05, p.z); aura.scale.set(0.75, 1.25 + Math.sin(t * 6) * 0.05, 0.75); am.opacity = (t > T - 0.2 ? (T - t) / 0.2 : 1) * (0.14 + Math.sin(t * 9) * 0.04);
-    if (Math.random() < 0.35) burst(p.x + (Math.random() - 0.5) * 0.9, p.y + 0.2 + Math.random() * 1.8, p.z + (Math.random() - 0.5) * 0.9, Math.random() < 0.7 ? K.c : '#ffffff', 1, 0.8, 0.6, 0.08, -2);
+    aura.position.set(p.x, p.y + 1.05, p.z); aura.scale.set(0.75, 1.25 + Math.sin(t * 6) * 0.05, 0.75); am.opacity = (t > T - 0.2 ? (T - t) / 0.2 : 1) * (0.2 + Math.sin(t * 9) * 0.05);
+    if (Math.random() < 0.6) burst(p.x + (Math.random() - 0.5) * 0.9, p.y + 0.2 + Math.random() * 1.8, p.z + (Math.random() - 0.5) * 0.9, Math.random() < 0.7 ? K.c : '#ffffff', 1, 0.8, 0.6, 0.08, -2);
   });
   later(T, () => { if (p.qinZ !== tok) return; p.qinZ = null; if (f.qinAwake) f.qinAwake(false); if (game) burst(p.x, p.y + 1.85, p.z, K.c, 12, 2, 0.5, 0.1, -1); }); // hết Thiên Nhãn: bịt mắt quấn lại
 }
@@ -6187,7 +6187,7 @@ function updateGame(dt) {
       p.rageT -= dt;
       if (p.alive && f.group.visible && Math.random() < dt * 16) { const a = Math.random() * 6.28, b = a + (Math.random() - 0.5) * 1.6, y = p.y + 0.15 + Math.random() * 1.8; zigzag3(p.x + Math.sin(a) * 0.55, y, p.z + Math.cos(a) * 0.55, p.x + Math.sin(b) * 0.62, y + (Math.random() - 0.5) * 0.8, p.z + Math.cos(b) * 0.62, p.rageCol === '#4ab8ff' ? '#9ae0ff' : '#050407', 0.16); }
     }
-    if (f.setRage) f.setRage(p.rageT > 0, p.rageCol);
+    if (f.setRage) f.setRage(p.rageT > 0 || !!f.qinOn, p.rageT > 0 ? p.rageCol : '#ffffff'); // Tần Thủy Hoàng Z: mắt sáng trắng
     const nim = p.profile && p.profile.outfit === 'monkeyking';
     f.hover = !!p.hover && p.alive && !nim; // Ngộ Không: đứng trên mây, không nằm bay
     if (nim) nimbusTick(p, f, dt);

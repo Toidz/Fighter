@@ -2092,6 +2092,7 @@ function useHellRealm(room, p, K) {
 function useQinAura(room, p, K) {
   const t = now();
   p.qinZUntil = t + K.dur * 1000;
+  if (K.cdAfter && !room.demo) p.zCd = t + (K.dur + K.cd) * 1000; // hết thời gian hiệu lực mới bắt đầu hồi chiêu
   p.godUntil = Math.max(p.godUntil || 0, t + K.ifr); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + K.ifr); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0; p.slowUntil = 0;
   bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), d: K.dur });
   return true;
@@ -2846,7 +2847,7 @@ function executeAction(room, a) {
   const w = WEAPONS[a.wk];
   if (w.type === 'melee' && w.glove && att.qinZUntil > now() && att.profile.outfit === 'qinshi') { // Tần Thủy Hoàng Z: đòn thường thành chưởng bay xa
     const Kz = SPECIALS.qinshi.z, P = Kz.proj;
-    fireWeapon(room, att, a.yaw, P, w.dmg * Kz.mult * (a.mv === 'air' ? 1.2 : 1), w.knock, a.wk, P.speed * P.life, a.pitch); return;
+    fireWeapon(room, att, a.yaw, P, w.dmg * Kz.mult * (a.mv === 'air' ? 1.2 : 1), Math.max(w.knock || 0, Kz.knock), a.wk, P.speed * P.life, a.pitch); return; // chưởng trắng đẩy lùi mục tiêu
   }
   if (w.type === 'melee') {
     if (a.pb) { areaHit(room, att, att.x, att.y + 0.9, att.z, 4.5, w.dmg * 1.7, 11, a.wk, { maxY: att.y + 2.5 }); return; } // quật xích một vòng
