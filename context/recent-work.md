@@ -41,6 +41,18 @@ Phím X = bật/tắt xe lăn (lăn nhanh +15%, không nhảy; đang dính hiệ
 
 Bóng (E Phân thân bóng tối) có hình khác Zed: tím đen trong suốt, viền đỏ, mắt đỏ rực, vũng bóng tối dưới chân, khói (`zedShadowMsg`).
 
+## Tryndamere (Liên Minh Huyền Thoại, nhóm `lol`)
+
+- Q `empower`: 5 giây mọi đòn chí mạng (`p.critUntil`). E `nova` 3 m choáng 1,5 giây. C `spindash` 9 m. Z `undying`: 7 giây máu không xuống dưới 1 (`p.undyUntil`), chạy +70%.
+- Vũ khí `daidao`, trang phục `COSTUMES.thachphong`.
+- Chưa kiểm: hình ảnh trong trình duyệt, sàn máu 1 của Z khi nhận đòn chí tử.
+
+## Akali (Liên Minh Huyền Thoại, nhóm `lol`)
+
+- Q `cone` (cờ `fan`), E `smoke` (`lotusSmoke`), C `flipmark` (bấm 2 lần: `lotusFlip` / `lotusLeap`), Z `twindash` (bấm 2 lần: `twinDash`).
+- Vũ khí `thietphien` (quạt thứ hai nằm trong trang phục).
+- Chưa kiểm hình ảnh trong trình duyệt.
+
 ## Chưa kiểm được / có thể cần chỉnh
 
 - Toàn bộ phần hình ảnh mới (vũ công, dáng thư ký, xe lăn, Yone) chưa ai xem trong trình duyệt.

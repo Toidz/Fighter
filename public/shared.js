@@ -167,6 +167,10 @@
                   desc: 'Đao chú cụ của Toji, chuôi nối sợi xích dài: chém rộng, sát thương lớn, vệt chém tím cực mạnh. Toji được trang bị sẵn khi vào trận.' },
     yasuosword: { name: 'Kiếm Kẻ Bất Dung Thứ', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 30, range: 3.0, arc: 110, cd: 0.36, dur: 0.34, hit: 0.44, knock: 4, wt: 1.05, color: '#7ad0ff', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
+    thietphien: { name: 'Quạt sắt sen hồng', icon: '🪭', type: 'melee', anim: 'slash', dmg: 30, range: 2.7, arc: 120, cd: 0.32, dur: 0.3, hit: 0.44, knock: 3, wt: 1.1, color: '#ff6a9a', noLoot: 1, sig: 1,
+      desc: 'Đôi quạt nan thép, mép quạt sắc như dao.' },
+    daidao:     { name: 'Đại đao trống đồng', icon: '🔥', type: 'melee', anim: 'slash', dmg: 36, range: 3.4, arc: 130, cd: 0.46, dur: 0.42, hit: 0.46, knock: 6, wt: 1.0, color: '#ffb030', noLoot: 1, sig: 1,
+      desc: 'Đại đao cán dài, lưỡi đồng bản rộng khắc hoa văn trống.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
                   desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
     yjspear:    { name: 'Tam tiêm lưỡng nhận thương', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 36, range: 4.9, arc: 36, cd: 0.62, dur: 0.55, hit: 0.46, knock: 5, wt: 0.97, color: '#dfe8f6', noLoot: 1, sig: 1,
@@ -313,6 +317,8 @@
     { id: 'hades', series: 'myth', name: 'Hades', icon: '💀', preset: { hair: 'long', hairColor: '#e6ecf8', accent: '#6a4ad8', eye: '#6a5a88', skin: '#e4e0ee', gender: 'm' } },
     { id: 'qinshi', series: 'myth', name: 'Tần Thủy Hoàng', icon: '👑', preset: { hair: 'short', hairColor: '#2a1c44', accent: '#c8303a', eye: '#3a2230', skin: '#e6bc96', gender: 'm' } },
     { id: 'zeus', series: 'myth', name: 'Zeus', icon: '⚡', preset: { hair: 'long', hairColor: '#f0f0f4', accent: '#ffd84a', eye: '#bfe4ff', skin: '#e8b090', gender: 'm' } },
+    { id: 'thachphong', series: 'lol', name: 'Tryndamere', icon: '🥁', preset: { hair: 'pony', hairColor: '#3a1c10', accent: '#e8902a', eye: '#3a2414', skin: '#d99a6c', gender: 'm' } },
+    { id: 'honglien', series: 'lol', name: 'Akali', icon: '🪷', preset: { hair: 'bob', hairColor: '#dfe2ee', accent: '#d8366a', eye: '#5a2a58', skin: '#f2d6c6', gender: 'f' } },
     { id: 'lucius', series: 'myth', name: 'Lucius', icon: '🔱', preset: { hair: 'short', hairColor: '#d6dce8', accent: '#3a8fd0', eye: '#8c90b4', skin: '#f0d6c4', gender: 'm' } },
     { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
@@ -718,6 +724,24 @@
     desc: 'Dậm móng guốc xuống đất: gây sát thương lên mọi mục tiêu trong 1 m quanh Alistar.' };
   SPECIALS.alistar.z = { name: 'Ý chí bất khuất', icon: '🐮', kind: 'buff', cd: 30, c: '#ffd86a', ui: '#ffd86a', dur: 7, atk: 0, def: 0.5, spd: 0, cc: 1, cleanse: 1, bells: 6,
     desc: 'Gầm lên: GIẢI TRỪ mọi hiệu ứng khống chế đang chịu (dùng được cả khi bị choáng, câm lặng), miễn khống chế và giảm 50% sát thương nhận vào trong 7 giây.' };
+  // Tryndamere: chiến binh trống đồng (Liên Minh Huyền Thoại)
+  SPECIALS.thachphong = { name: 'Đao hồn trống đồng', icon: '🔥', kind: 'empower', cd: 14, c: '#ffb030', ui: '#ffb030', dur: 5, pose: ['smash', 0.4],
+    desc: 'Truyền hồn trống đồng vào đại đao trong 5 giây: mọi đòn đều CHÍ MẠNG (x1,8 sát thương).' };
+  SPECIALS.thachphong.r = { name: 'Tiếng gầm núi rừng', icon: '🗣️', kind: 'nova', cd: 12, c: '#ffd070', ui: '#ffd070', rad: 3, delay: 180, dmg: 24, knock: 1, eff: { stun: 1500 }, pose: ['smash', 0.55],
+    desc: 'Gầm vang: mọi kẻ địch trong 3 m quanh người bị CHOÁNG 1,5 giây.' };
+  SPECIALS.thachphong.kc = { name: 'Lốc đao', icon: '🌪️', kind: 'spindash', cd: 9, c: '#ffb030', ui: '#ffb030', len: 9, time: 360, rad: 2.6, dmg: 58, knock: 5,
+    desc: 'Lướt tới 9 m trong khi xoay tít đại đao, chém mọi mục tiêu trên đường đi.' };
+  SPECIALS.thachphong.z = { name: 'Trống trận bất tử', icon: '🥁', kind: 'undying', cd: 45, c: '#ff5a20', ui: '#ff5a20', dur: 7, spd: 0.7,
+    desc: 'Trong 7 giây KHÔNG THỂ BỊ HẠ GỤC (máu không xuống dưới 1) và tăng 70% tốc độ chạy.' };
+  // Akali: nữ sát thủ quạt sắt (Liên Minh Huyền Thoại)
+  SPECIALS.honglien = { name: 'Liên hoa phi tiêu', icon: '🪷', kind: 'cone', cd: 3, c: '#ff6a9a', ui: '#ff6a9a', delay: 120, len: 6, arc: 70, dmg: 34, knock: 1, eff: { slow: 900 }, fan: 1, pose: ['throw', 0.35],
+    desc: 'Xòe quạt phóng một chùm cánh sen sắt hình quạt 6 m, làm chậm kẻ trúng 0,9 giây.' };
+  SPECIALS.honglien.r = { name: 'Màn sương sen', icon: '🌫️', kind: 'smoke', cd: 16, c: '#c9a0d8', ui: '#c9a0d8', rad: 4, dur: 5, spd: 0.3, pose: ['smash', 0.4],
+    desc: 'Thả màn sương bán kính 4 m trong 5 giây. Đứng trong sương thì TÀNG HÌNH (ra đòn sẽ lộ diện một lúc); chạy nhanh hơn 30%.' };
+  SPECIALS.honglien.kc = { name: 'Én lộn sen rơi', icon: '🤸', kind: 'flipmark', cd: 11, c: '#ff4a8a', ui: '#ff4a8a', back: 5, len: 14, w: 1.2, dmg: 34, dmg2: 56, mark: 3000,
+    desc: 'Lộn ngược ra sau 5 m và phóng một phi tiêu sen 14 m. Trúng thì đánh dấu 3 giây: bấm C LẦN NỮA để lao tới mục tiêu và chém.' };
+  SPECIALS.honglien.z = { name: 'Song liên đoạn hồn', icon: '⚔️', kind: 'twindash', cd: 40, c: '#ff2a6a', ui: '#ff2a6a', len: 8, len2: 10, time: 240, w: 1.8, dmg: 60, dmg2: 55, exec: 2, gap: 1000, window: 10000,
+    desc: 'Lao 8 m chém xuyên. Sau 1 giây, trong 10 giây bấm Z LẦN NỮA: lao 10 m, mục tiêu càng mất máu càng đau (tối đa gấp 3).' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
@@ -745,7 +769,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -797,6 +821,8 @@
     qinshi:       { crit: 0.2, txt: 'Khí phách hoàng đế: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },
     lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
+    honglien:     { crit: 0.2, txt: 'Quạt bén: 20% mỗi nhát chém chí mạng (x1,8 sát thương)' },
+    thachphong:   { crit: 0.2, txt: 'Thế đao nặng: 20% mỗi nhát chém chí mạng (x1,8 sát thương)' },
     yone:         { crit: 0.3, txt: 'Thợ săn quỷ: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     ekko:         { crit: 0.2, txt: 'Cộng hưởng Z-Drive: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     chaukungfu:   { crit: 0.2, txt: 'Kỳ tài võ học: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },

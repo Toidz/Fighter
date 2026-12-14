@@ -353,7 +353,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -1694,6 +1694,77 @@ function yoneSlash(room, p, K, m) {
   } });
   return true;
 }
+// Akali E: màn sương – đứng trong sương thì tàng hình (vừa ra đòn thì lộ 0,9 giây)
+function lotusSmoke(room, p, K) {
+  const t = now(), x = p.x, y = p.y, z = p.z;
+  p.rCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.lastAtkAt = t - 900;
+  for (let at = 0; at < K.dur * 1000; at += 150) room.actions.push({ at: t + at, fn: () => {
+    if (p.alive && now() - (p.lastAtkAt || 0) >= 900 && Math.hypot(p.x - x, p.z - z) <= K.rad) p.invisUntil = Math.max(p.invisUntil || 0, now() + 250);
+  } });
+  bcast(room, { t: 'sp', id: p.id, o: p.profile.outfit, r: 1, x: r2(x), y: r2(y), z: r2(z), yaw: r2(p.yaw), d: K.dur });
+  return true;
+}
+// Akali C: phóng phi tiêu sen, trúng thì đánh dấu; bấm lần nữa để lao tới chém
+function lotusFlip(room, p, K, m) {
+  const t = now(), yaw = m && Number.isFinite(m.y) ? m.y : p.yaw, wk = 'sp_' + p.profile.outfit + '.c', sx = p.x, sy = p.y, sz = p.z;
+  p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.hlMark = null;
+  const h = beamHit(room, p, sx, sy, sz, yaw, K.len, K.w, K.dmg, 0, wk);
+  const tg = h.filter((o) => o.alive).sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz))[0];
+  if (tg) p.hlMark = { id: tg.id, until: t + K.mark };
+  if (p.bot) { const map = S.genMap(room.map), l = S.lineLen(map, sx, sz, yaw + Math.PI, K.back); p.x = sx - Math.sin(yaw) * l; p.z = sz - Math.cos(yaw) * l; }
+  bcast(room, { t: 'spc', id: p.id, k: 'lotusflip', x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), tg: tg ? tg.id : 0, d: K.mark / 1000 });
+  return true;
+}
+function lotusLeap(room, p, K) {
+  const t = now(), mk = p.hlMark, wk = 'sp_' + p.profile.outfit + '.c'; p.hlMark = null;
+  const tg = targets(room).find((o) => o.id === mk.id);
+  if (!tg || !tg.alive || Math.hypot(tg.x - p.x, tg.z - p.z) > K.len + 6) return false;
+  p.invisUntil = 0; p.lastAtkAt = t;
+  if (p.bot) { p.x = tg.x; p.z = tg.z; }
+  bcast(room, { t: 'spc', id: p.id, k: 'lotusleap', x: r2(p.x), y: r2(p.y), z: r2(p.z), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z) });
+  room.actions.push({ at: t + 180, fn: () => { if (p.alive && tg.alive) damage(room, p, tg, K.dmg2, Math.sin(p.yaw), Math.cos(p.yaw), 3, wk); } });
+  return true;
+}
+// Akali Z: hai lần lao; lần 2 đau hơn theo máu đã mất của mục tiêu
+function twinDash(room, p, K, m, second) {
+  const t = now(), map = S.genMap(room.map), yaw = m && Number.isFinite(m.y) ? m.y : p.yaw, wk = 'sp_' + p.profile.outfit + '.z';
+  const sx = p.x, sy = p.y, sz = p.z, len = S.lineLen(map, sx, sz, yaw, second ? K.len2 : K.len);
+  p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = t + K.time + 200;
+  if (second) p.hlZ = null;
+  else { p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.hlZ = { from: t + K.gap, until: t + K.window }; }
+  if (p.bot) { p.x = sx + Math.sin(yaw) * len; p.z = sz + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
+  bcast(room, { t: 'zsk', id: p.id, x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), n: second ? 2 : 1 });
+  room.actions.push({ at: t + K.time * 0.6, fn: () => {
+    if (!p.alive) return;
+    for (const tg of targets(room)) {
+      if (friendly(p, tg) || !tg.alive || invis(tg, now())) continue;
+      const dx = tg.x - sx, dz = tg.z - sz, along = dx * Math.sin(yaw) + dz * Math.cos(yaw), side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw));
+      if (along < -0.5 || along > len + 1 || side > K.w + (tg.rad || C.PLAYER_R) || Math.abs(tg.y - sy) > 3) continue;
+      const dmg = second ? K.dmg2 * (1 + K.exec * Math.max(0, 1 - tg.hp / tg.maxHp)) : K.dmg;
+      damage(room, p, tg, dmg, Math.sin(yaw), Math.cos(yaw), 3, wk);
+    }
+  } });
+  return true;
+}
+// C Lốc đao: vừa lướt vừa xoay đại đao, mỗi mục tiêu trúng 1 lần
+function spinDash(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), yaw = m && Number.isFinite(m.y) ? m.y : p.yaw, wk = 'sp_' + p.profile.outfit + '.c';
+  p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + K.time + 150);
+  const sx = p.x, sz = p.z, sy = p.y, len = S.lineLen(map, sx, sz, yaw, K.len), once = new Set();
+  bcast(room, { t: 'spc', id: p.id, k: 'spindash', x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), d: K.time });
+  if (p.bot) { p.x = sx + Math.sin(yaw) * len; p.z = sz + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
+  for (let i = 0; i <= 6; i++) room.actions.push({ at: t + 30 + (K.time * i) / 6, fn: () => {
+    if (!p.alive) return;
+    const cx = sx + Math.sin(yaw) * len * i / 6, cz = sz + Math.cos(yaw) * len * i / 6;
+    for (const tg of targets(room)) {
+      if (friendly(p, tg) || once.has(tg.id) || !tg.alive || invis(tg, now())) continue;
+      const dx = tg.x - cx, dz = tg.z - cz, d = Math.hypot(dx, dz) || 1;
+      if (d > K.rad + (tg.rad || C.PLAYER_R) || Math.abs(tg.y - sy) > 3) continue;
+      once.add(tg.id); damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk);
+    }
+  } });
+  return true;
+}
 // Z Phong ấn số mệnh: lướt thẳng, mục tiêu trúng bị kéo dồn về trước mặt Yone rồi hất tung
 function useFateSealed(room, p, K, m) {
   const t = now(), map = S.genMap(room.map), yaw = m && Number.isFinite(m.y) ? m.y : p.yaw, wk = 'sp_' + p.profile.outfit + '.z';
@@ -1720,11 +1791,22 @@ function useFateSealed(room, p, K, m) {
 }
 function useZ(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).z, t = now();
+  if (K && K.kind === 'twindash') {
+    if (silenced(p)) return false;
+    const second = !!(p.hlZ && p.hlZ.until > t);
+    if (second ? t < p.hlZ.from - 200 : t < (p.zCd || 0) - 300) return false;
+    return twinDash(room, p, K, m, second);
+  }
   if (!K || t < (p.zCd || 0) - 300 || (silenced(p) && !K.cleanse)) return false; // K.cleanse (Alistar): dùng được cả khi bị câm lặng
   if (K.kind === 'lastbreath') return useLastBreath(room, p, K, m);
   if (K.kind === 'dragonkick') return useDragonKick(room, p, K, m);
   if (K.kind === 'zedmark') return useZedMark(room, p, K, m);
   if (K.kind === 'fatesealed') return useFateSealed(room, p, K, m);
+  if (K.kind === 'undying') { // Z: không thể bị hạ gục, chạy nhanh (tốc độ do client tự tính)
+    p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.undyUntil = t + K.dur * 1000; p.lastAtkAt = t;
+    bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
+    return true;
+  }
   if (K.needTitan && !titanOn(p)) return false; // Eren: Z chỉ dùng khi đang là Titan
   if (K.kind === 'founding') return useFounding(room, p, K, m);
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
@@ -2125,7 +2207,10 @@ function useBuddhaPalm(room, p, K, m) {
 }
 function useC(room, p, m) {
   const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
-  if (!K || t < (p.cCd || 0) - 300 || silenced(p)) return false;
+  if (!K || silenced(p)) return false;
+  if (K.kind === 'flipmark' && p.hlMark && p.hlMark.until > t) return lotusLeap(room, p, K);
+  if (t < (p.cCd || 0) - 300) return false;
+  if (K.kind === 'flipmark') return lotusFlip(room, p, K, m);
   if (K.kind === 'blinkslash') return useBlinkC(room, p, K, m);
   if (K.kind === 'tojiblink') return useTojiBlink(room, p, K, m);
   if (K.needTitan && !titanOn(p)) return false; // Eren: C chỉ dùng khi đang là Titan
@@ -2136,6 +2221,7 @@ function useC(room, p, m) {
   if (K.kind === 'ekkodash') return useEkkoDash(room, p, K, m);
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
+  if (K.kind === 'spindash') return spinDash(room, p, K, m);
   if (K.kind === 'lancedash') return useLanceDash(room, p, K, m);
   if (K.kind === 'yjdog') return useYangDog(room, p, K, m);
   if (K.kind === 'qinguard') { // Tần Thủy Hoàng C: giảm K.dr sát thương trong K.dur giây, bị cận chiến thì phản đòn
@@ -2218,6 +2304,7 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'murad') return useMurad(room, p, K, id, second, yaw);
   if (K.kind === 'zedshadow') return useZedShadow(room, p, K, yaw);
   if (K.kind === 'soul') return useSoul(room, p, K, yaw);
+  if (K.kind === 'smoke') return lotusSmoke(room, p, K);
   const t = now(), map = S.genMap(room.map), wk = 'sp_' + id + (second ? '.r' : '');
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (K.stackQ) p.yaDashAt = t; // Yasuo E: bấm Q trong lúc lướt → Q xoay vòng
@@ -2247,6 +2334,9 @@ function useSpecial(room, p, yaw, second, want, m) {
   const heal = () => { if (K.heal || K.healPct) { p.hp = Math.min(p.maxHp, p.hp + (K.healPct ? p.maxHp * K.healPct : K.heal * C.DMGX)); msg.hp = p.hp; } };
   const times = (n, first, every, fn) => { for (let i = 0; i < n; i++) later(first + i * every, fn); };
   switch (K.kind) {
+    case 'empower': // Tryndamere Q: mọi đòn chí mạng trong K.dur giây
+      p.critUntil = t + K.dur * 1000; msg.d = K.dur;
+      break;
     case 'buff':
       if (K.stack) { p.pow = K.atk; p.powUntil = t + K.dur * 1000; break; } // buff riêng (Kafka: +100% tấn công), cộng dồn với biến thân
       p.buff = K; p.buffUntil = t + K.dur * 1000; heal();
@@ -2911,7 +3001,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (wHit && PA.lowHit && tg.hp < tg.maxHp * 0.5) dmg *= 1 + PA.lowHit;     // Zed: khinh thường kẻ yếu
     if (PA && PA.lowAtk && att.hp < att.maxHp * PA.low) dmg *= 1 + PA.lowAtk; // Zoro, Gohan: máu thấp đánh mạnh hơn
     if (wHit && PA.boss && tg.mob) dmg *= 1 + PA.boss;                         // Tanjiro: diệt quỷ
-    if (wHit && PA.crit && Math.random() < PA.crit) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); } // Levi
+    if (att.critUntil > now()) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); }          // đại đao cường hóa
+    else if (wHit && PA.crit && Math.random() < PA.crit) { dmg *= 1.8; ps.push('💥 CHÍ MẠNG'); } // Levi
     if (PT && PT.dr) dmg *= 1 - PT.dr;                                          // Titan nữ: da pha lê
     if (PT && PT.spDr && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= 1 - PT.spDr; // Toji: thiên dữ chú phược
     if (PA && PA.spMul && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= PA.spMul;  // Toji, Gojo: chiêu giảm 30% sát thương
@@ -2950,7 +3041,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     const src = att.owner || att.id;
     if (room.players.has(src)) { tg.dmgBy = tg.dmgBy || {}; tg.dmgBy[src] = (tg.dmgBy[src] || 0) + Math.min(final, tg.hp); }
   }
-  tg.hp = Math.max(0, tg.hp - final);
+  tg.hp = Math.max(tg.undyUntil > t ? Math.min(1, tg.hp) : 0, tg.hp - final); // bất tử: máu không xuống dưới 1
   if (tg.kind === 'tower') tg.lastHitAt = t;
   if (room.aram && !att.mob && !tg.mob && att.team !== tg.team && final > 0) towerAggro(room, att, tg, t); // đánh tướng địch ngay dưới trụ của nó: trụ nhắm vào kẻ đánh
   if (att.soul && !att.soul.done && tg !== att && final > 0) att.soul.dealt.set(tg.id, (att.soul.dealt.get(tg.id) || 0) + final); // Yone: hồn ghi lại sát thương đã gây

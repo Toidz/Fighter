@@ -35,6 +35,8 @@ const FACE_STYLE = {
   akaza: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#c8507a' },
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
+  honglien: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#8a8ea0', iris: 1.08 },
+  thachphong: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#2a140a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
   yangjian: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#14121a', iris: 1.05 },
   hades: { eye: 'narrow', brow: 'flat', mouth: 'frown', browColor: '#dfe6f4', iris: 1.0, eyeColor: '#7a6a98' },
@@ -764,6 +766,28 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 1.05, 0.034), '#9a6aff', 0.0, 0.7, 0);
       P(G.box(0.1, 1.2, 0.07), '#8a5aff', 0, 0.78, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#7a3aff', transparent: true, opacity: 0.2, depthWrite: false });
       for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.09, 5), '#b08aff', -0.045, 0.35 + i * 0.26, 0, 0, 0, 0.9);
+      break;
+    }
+    case 'thietphien': { EDGE_FWD(); // quạt sắt xòe: nan thép, mép bén, nhụy hồng
+      const ST = '#d8dce8', PK = '#d8366a', DK2 = '#2a1a2e';
+      P(G.cyl(0.02, 0.024, 0.22, 8), DK2, 0, 0);
+      for (let i = -3; i <= 3; i++) { const a = i * 0.27; P(G.box(0.028, 0.56, 0.012), ST, Math.sin(a) * 0.28, 0.1 + Math.cos(a) * 0.28, 0, 0, 0, -a); P(G.cone(0.035, 0.16, 4), PK, Math.sin(a) * 0.6, 0.1 + Math.cos(a) * 0.6, 0, 0, 0, -a); }
+      P(G.tor(0.3, 0.035, 20, 1.75), PK, 0, 0.1, 0, 0, 0, Math.PI / 2 - 0.875, { outline: false });
+      P(G.sph(0.04, 8, 6), '#ffd070', 0, 0.1);
+      break;
+    }
+    case 'daidao': { EDGE_FWD(); // đại đao: cán gỗ dài, lưỡi đồng bản rộng cong, mặt trống ở chuôi lưỡi, tua đỏ
+      const BRZ = '#c8913c', BRZ2 = '#8a5e22', STEEL = '#f0d9a0', WOOD = '#4a2814', RED = '#c22a1e';
+      P(G.cyl(0.03, 0.034, 1.7, 12), WOOD, 0, 0.45);
+      for (const y of [-0.4, 0.2, 0.9, 1.28]) P(G.cyl(0.046, 0.046, 0.06, 12), BRZ, 0, y);
+      wrap(-0.12, 0.14, 0.038, '#2a1a10', BRZ);
+      P(G.sph(0.06, 10, 8), BRZ2, 0, -0.43);
+      SH(shapeGeo('daidaoblade', [[-0.05, 0], [-0.07, 0.62], ['q', -0.05, 0.9, 0.16, 1.06], ['q', 0.14, 0.82, 0.3, 0.66], ['q', 0.36, 0.34, 0.1, 0.06]], 0.035), STEEL, 0, 1.34, 0, { ot: 1.04 });
+      P(G.box(0.028, 0.66, 0.05), BRZ2, -0.045, 1.68, 0, 0, 0, 0, { outline: false });          // sống đao
+      P(G.cyl(0.11, 0.11, 0.075, 20), BRZ, 0.05, 1.5, 0, Math.PI / 2);                           // mặt trống đồng
+      for (const r of [0.042, 0.078]) P(G.tor(r, 0.008, 20), BRZ2, 0.05, 1.5, 0.042, 0, 0, 0, { outline: false });
+      glow(G.sph(0.022, 8, 6), '#ffb030', 0.05, 1.5, 0.046);
+      for (let i = 0; i < 6; i++) { const a = i * 1.05; P(G.cone(0.018, 0.24, 5), RED, Math.sin(a) * 0.05, 1.22, Math.cos(a) * 0.05, Math.PI, 0, 0, { outline: false }); }
       break;
     }
     case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
