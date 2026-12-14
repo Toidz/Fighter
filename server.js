@@ -1722,26 +1722,37 @@ function lotusLeap(room, p, K) {
   p.invisUntil = 0; p.lastAtkAt = t;
   if (p.bot) { p.x = tg.x; p.z = tg.z; }
   bcast(room, { t: 'spc', id: p.id, k: 'lotusleap', x: r2(p.x), y: r2(p.y), z: r2(p.z), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z) });
-  room.actions.push({ at: t + 180, fn: () => { if (p.alive && tg.alive) damage(room, p, tg, K.dmg2, Math.sin(p.yaw), Math.cos(p.yaw), 3, wk); } });
+  room.actions.push({ at: t + 180, fn: () => { if (p.alive && tg.alive) damage(room, p, tg, K.dmg2, Math.sin(p.yaw), Math.cos(p.yaw), 3, wk, { eff: { stun: K.stun2 } }); } }); // lao tới chém, choáng
   return true;
 }
 // Akali Z: hai lần lao; lần 2 đau hơn theo máu đã mất của mục tiêu
 function twinDash(room, p, K, m, second) {
-  const t = now(), map = S.genMap(room.map), yaw = m && Number.isFinite(m.y) ? m.y : p.yaw, wk = 'sp_' + p.profile.outfit + '.z';
-  const sx = p.x, sy = p.y, sz = p.z, len = S.lineLen(map, sx, sz, yaw, second ? K.len2 : K.len);
-  p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = t + K.time + 200;
-  if (second) p.hlZ = null;
-  else { p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.hlZ = { from: t + K.gap, until: t + K.window }; }
+  const t = now(), map = S.genMap(room.map), wk = 'sp_' + p.profile.outfit + '.z', sx = p.x, sy = p.y, sz = p.z;
+  p.invisUntil = 0; p.lastAtkAt = t;
+  if (!second) { // lần 1: chọn mục tiêu, lộn nhào qua người nó – sát thương + choáng
+    const aim = m && Number.isFinite(m.y) ? m.y : p.yaw;
+    let tg = m && m.tg ? targets(room).find((o) => o.id === m.tg) : null;
+    if (!tg || !tg.alive || friendly(p, tg) || invis(tg, t) || Math.hypot(tg.x - sx, tg.z - sz) > K.range + 2) tg = aimFoe(room, p, aim, K.range);
+    if (!tg) return false;
+    const yaw = Math.atan2(tg.x - sx, tg.z - sz), len = S.lineLen(map, sx, sz, yaw, Math.hypot(tg.x - sx, tg.z - sz) + K.over);
+    p.yaw = yaw; p.nextAtk = t + K.time + 200; p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.hlZ = { from: t + K.gap, until: t + K.window };
+    if (p.bot) { p.x = sx + Math.sin(yaw) * len; p.z = sz + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
+    bcast(room, { t: 'zsk', id: p.id, x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), n: 1, tg: tg.id });
+    room.actions.push({ at: t + K.time * 0.5, fn: () => { if (p.alive && tg.alive) damage(room, p, tg, K.dmg, Math.sin(yaw), Math.cos(yaw), 3, wk, { eff: { stun: K.stun } }); } });
+    return true;
+  }
+  // lần 2: lướt thẳng, sát thương chí mạng – mục tiêu càng mất máu càng đau
+  const yaw = m && Number.isFinite(m.y) ? m.y : p.yaw, len = S.lineLen(map, sx, sz, yaw, K.len2);
+  p.yaw = yaw; p.nextAtk = t + K.time2 + 200; p.hlZ = null;
   if (p.bot) { p.x = sx + Math.sin(yaw) * len; p.z = sz + Math.cos(yaw) * len; S.resolveCircles(map, p, C.PLAYER_R); }
-  bcast(room, { t: 'zsk', id: p.id, x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), n: second ? 2 : 1 });
-  room.actions.push({ at: t + K.time * 0.6, fn: () => {
+  bcast(room, { t: 'zsk', id: p.id, x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), n: 2 });
+  room.actions.push({ at: t + K.time2 * 0.6, fn: () => {
     if (!p.alive) return;
     for (const tg of targets(room)) {
       if (friendly(p, tg) || !tg.alive || invis(tg, now())) continue;
       const dx = tg.x - sx, dz = tg.z - sz, along = dx * Math.sin(yaw) + dz * Math.cos(yaw), side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw));
       if (along < -0.5 || along > len + 1 || side > K.w + (tg.rad || C.PLAYER_R) || Math.abs(tg.y - sy) > 3) continue;
-      const dmg = second ? K.dmg2 * (1 + K.exec * Math.max(0, 1 - tg.hp / tg.maxHp)) : K.dmg;
-      damage(room, p, tg, dmg, Math.sin(yaw), Math.cos(yaw), 3, wk);
+      damage(room, p, tg, K.dmg2 * (1 + K.exec * Math.max(0, 1 - tg.hp / tg.maxHp)), Math.sin(yaw), Math.cos(yaw), 3, wk, { crit: 1 });
     }
   } });
   return true;

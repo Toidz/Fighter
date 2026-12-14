@@ -49,10 +49,14 @@ Bóng (E Phân thân bóng tối) có hình khác Zed: tím đen trong suốt, v
 
 ## Akali (Liên Minh Huyền Thoại, nhóm `lol`)
 
-- Q `cone` (cờ `fan`), E `smoke` 4 giây (`lotusSmoke`), C `flipmark` (bấm 2 lần: `lotusFlip` / `lotusLeap`; dấu trên đầu: `akaliMarkIcon`), Z `twindash` (bấm 2 lần: `twinDash`).
+- Q `cone` (cờ `fan`), E `smoke` 4 giây (`lotusSmoke`), C `flipmark` (bấm 2 lần: `lotusFlip` / `lotusLeap`; dấu trên đầu: `akaliMarkIcon`), Z `twindash`: lần 1 client chọn mục tiêu (`rushTarget`, gửi `tg`), lộn nhào qua người nó, gây sát thương + choáng; lần 2 lướt `len2` với `fx.crit`. C lần 2 (`lotusLeap`) choáng `stun2`. Q vẽ chùm kunai cắm đất (`kunaiDrop`).
 - Nội tại: chiêu (wk `sp_honglien*`) trúng → server gửi `{t:'hl'}` và sau 230 ms gây `PASSIVE.honglien.spin` với `fx.crit` (wk `sp_honglien.p`), mỗi mục tiêu tối đa 1 lần / 0,6 giây.
 - Vũ khí `thietphien` giờ là liềm kama; kunai tay trái nằm trong trang phục; khăn bịt mặt vẽ trong `FACE_PAINT.honglien`.
 - Chưa kiểm hình ảnh trong trình duyệt.
+
+## Thanh kỹ năng
+
+- Ô C (`slw`, `slt`) đứng trước ô Z (`slz`, `slh`) trong `#slots` của index.html.
 
 ## Di chuyển: nhảy 2 lần, leo tường, nóc nhà
 

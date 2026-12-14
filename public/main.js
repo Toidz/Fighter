@@ -4701,20 +4701,50 @@ function tryTwinDash(K) {
   const g = game, L = g.L, me = g.me, t = performance.now() / 1000, w = L.hlZ, second = !!(w && w.until > t);
   if (second ? t < w.from : (L.zCd || 0) > 0) return;
   if (!lotusCd()) return;
-  const yaw = camYaw;
-  if (second) L.hlZ = null; else { L.zCd = g.demo ? 2 : K.cd; L.hlZ = { from: t + K.gap / 1000, until: t + K.window / 1000 }; }
-  L.yaw = me.yaw = yaw; L.aimT = 1; L.blocking = false; me.flags &= ~C.F_BLOCK; sendState(true); send({ t: 'z', y: +yaw.toFixed(3) });
-  lotusMove(yaw, second ? K.len2 : K.len, K.time / 1000); updateHud();
+  if (second) { // lần 2: lướt chém chí mạng theo hướng nhìn
+    const yaw = camYaw; L.hlZ = null;
+    L.yaw = me.yaw = yaw; L.aimT = 1; L.blocking = false; me.flags &= ~C.F_BLOCK; sendState(true); send({ t: 'z', y: +yaw.toFixed(3) });
+    lotusMove(yaw, K.len2, K.time2 / 1000); updateHud(); return;
+  }
+  const o = rushTarget({ range: K.range, leap: 1 }); // lần 1: chọn mục tiêu rồi lộn nhào qua người nó
+  if (!o) { toast('🎯 Không có kẻ địch trong ' + K.range + ' m'); return; }
+  const dx = o.x - L.x, dz = o.z - L.z, d = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz);
+  L.zCd = g.demo ? 2 : K.cd; L.hlZ = { from: t + K.gap / 1000, until: t + K.window / 1000 };
+  L.yaw = me.yaw = yaw; L.aimT = 1; L.blocking = false; me.flags &= ~C.F_BLOCK; sendState(true); send({ t: 'z', y: +yaw.toFixed(3), tg: o.id });
+  lotusMove(yaw, d + K.over, K.time / 1000); if (!L.veh) { L.vy = 6.5; L.grounded = false; }
+  me.fighter.playAnim('flip', K.time / 1000 + 0.2); updateHud();
 }
 function petal(x, y, z, yaw, len, dur, c) { // một cánh sen sắt bay thẳng
   const m = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.45, 4), new THREE.MeshBasicMaterial({ color: c })); m.rotation.x = Math.PI / 2; m.scale.set(1.3, 1, 0.3);
   const pv = new THREE.Group(); pv.position.set(x, y, z); pv.rotation.y = yaw; pv.add(m);
   addFx(pv, dur, (u) => { m.position.z = 0.4 + len * u; m.rotation.y += 0.6; });
 }
+// Akali Q: ném chùm kunai cắm phập xuống đất – đất nứt toác, bụi đá văng
+function kunaiDrop(sx, sy, sz, tx, tz, T, K, big) {
+  const ku = new THREE.Group(), blade = M(G.cone(0.07, 0.42, 4), '#dfe4ee', { outline: true }), grip = M(G.cyl(0.025, 0.025, 0.2, 6), '#2a2420', {}), ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 10), bmat('#9aa0aa'));
+  blade.scale.z = 0.4; blade.position.y = 0.3; ring.position.y = -0.13; ku.add(blade, grip, ring); ku.scale.setScalar(big ? 1.7 : 1.3);
+  const from = new THREE.Vector3(sx, sy, sz), to = new THREE.Vector3(tx, -0.12, tz), UP = new THREE.Vector3(0, 1, 0), prev = new THREE.Vector3(), dir = new THREE.Vector3();
+  ku.position.copy(from); ku.quaternion.setFromUnitVectors(UP, dir.copy(to).sub(from).normalize());
+  addFx(ku, T + 1.3, (u) => {
+    const t = u * (T + 1.3);
+    if (t < T) { const k = t / T; prev.copy(ku.position); ku.position.lerpVectors(from, to, k); ku.position.y += Math.sin(k * Math.PI) * 1.1; dir.copy(ku.position).sub(prev); if (dir.lengthSq() > 1e-6) ku.quaternion.setFromUnitVectors(UP, dir.normalize()); }
+    else { ku.position.copy(to); if (t > T + 1.0) ku.position.y -= (t - T - 1.0) * 1.5; } // cắm phập rồi chìm dần
+  });
+  later(T, () => {
+    if (!game) return;
+    groundCracks(tx, tz, Math.random() * 6.28, big ? 2.6 : 1.5); groundCracks(tx, tz, Math.random() * 6.28, big ? 2.2 : 1.2); if (big) groundCracks(tx, tz, Math.random() * 6.28, 2.4);
+    burst(tx, 0.2, tz, '#b09a78', big ? 20 : 10, 5, 0.5, 0.16, 7); burst(tx, 0.3, tz, '#ffffff', 6, 4, 0.25, 0.08, 0); groundRing(tx, 0, tz, K.c, big ? 1.7 : 1.0, 0.35);
+    if (big) { rockSmash(tx, tz, { rad: 1.4 }); if (Math.hypot(tx - game.L.x, tz - game.L.z) < 40) { sfx.smash(); game.shake = Math.max(game.shake, 0.25); } }
+  });
+}
 function fanFx(m, p, K) {
+  const n = 5, mid = (n - 1) / 2;
   p.fighter.playAnim('throw', 0.35);
-  for (let i = -3; i <= 3; i++) petal(m.x, m.y + 1.2, m.z, m.yaw + i * (K.arc * DEG) / 7, K.len, 0.24, i % 2 ? '#ffffff' : K.c);
-  crescent(m.x, m.y, m.z, m.yaw, K.c, 2.2, K.arc + 30, 0.1, 0.22);
+  for (let i = 0; i < n; i++) {
+    const a = m.yaw + (i - mid) * (K.arc * DEG) / (n - 1), d = K.len * (i === mid ? 0.72 : 0.62 + Math.random() * 0.3);
+    kunaiDrop(m.x, m.y + 1.4, m.z, m.x + Math.sin(a) * d, m.z + Math.cos(a) * d, 0.18 + Math.abs(i - mid) * 0.02, K, i === mid);
+  }
+  for (const off of [-0.25, 0, 0.25]) later(0.2, () => { if (game) groundCracks(m.x + Math.sin(m.yaw) * 1.2, m.z + Math.cos(m.yaw) * 1.2, m.yaw + off, K.len * 0.75); });
   if (Math.hypot(m.x - game.L.x, m.z - game.L.z) < 40) sfx.swing();
 }
 function lotusSmokeFx(m, p, K) {
@@ -4769,12 +4799,27 @@ function lotusLeapFx(m, p, K) {
   later(0.18, () => { if (!game) return; for (const a of [0.7, -0.7]) crescent(m.tx, m.ty, m.tz, p.yaw, K.c, 1.8, 200, a, 0.28, 1.1); if (Math.hypot(m.tx - game.L.x, m.tz - game.L.z) < 40) sfx.smash(); });
 }
 function twinDashFx(m, p, K) {
-  const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw), T = K.time / 1000;
-  p.fighter.playAnim(m.n === 2 ? 'chainspin' : 'dashslash', T + 0.2);
-  lineWarn(m.x, m.z, m.yaw, m.len, K.w * 2, K.c, T + 0.12);
-  for (let i = 0; i <= 10; i++) later((T * i) / 10, () => { if (!game) return; const x = m.x + sx * m.len * i / 10, z = m.z + sz * m.len * i / 10; burst(x, m.y + 1.1, z, i % 2 ? '#ffffff' : K.c, 4, 3, 0.4, 0.12, 0); if (m.n === 2 && i % 3 === 0) crescent(x, m.y, z, i, K.c, 2.2, 220, 0.3, 0.3); });
-  later(T * 0.6, () => { if (!game) return; const ex = m.x + sx * m.len, ez = m.z + sz * m.len; for (const a of [0.8, -0.8]) crescent(ex, m.y, ez, m.yaw, a > 0 ? '#ffffff' : K.c, 2.6, 180, a, 0.3, 1.1); if (near) { sfx.smash(); g.shake = Math.max(g.shake, m.n === 2 ? 0.45 : 0.25); } });
-  if (near) { spName(m.x, m.y + 2.9, m.z, K); sfx.dash(); if (p === g.me && m.n === 1) toast('⚔️ Sau 1 giây bấm Z lần nữa để kết liễu'); }
+  const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw);
+  if (m.n === 2) { // lần 2: lướt chém chí mạng
+    const T = K.time2 / 1000;
+    p.fighter.playAnim('dashslash', T + 0.2);
+    lineWarn(m.x, m.z, m.yaw, m.len, K.w * 2, K.c, T + 0.12);
+    for (let i = 0; i <= 10; i++) later((T * i) / 10, () => { if (game) burst(m.x + sx * m.len * i / 10, m.y + 1.1, m.z + sz * m.len * i / 10, i % 2 ? '#ffffff' : K.c, 4, 3, 0.4, 0.12, 0); });
+    later(T * 0.6, () => { if (!game) return; const ex = m.x + sx * m.len, ez = m.z + sz * m.len; for (const a of [0.8, -0.8]) crescent(ex, m.y, ez, m.yaw, a > 0 ? '#ffffff' : K.c, 2.8, 190, a, 0.3, 1.1); burst(ex, m.y + 1.2, ez, '#ffffff', 16, 7, 0.4, 0.13, 0); if (near) { sfx.smash(); g.shake = Math.max(g.shake, 0.4); } });
+    if (near) { spName(m.x, m.y + 2.9, m.z, { name: K.name + ' – Kết liễu', icon: '💥', c: K.c, ui: K.ui }); sfx.dash(); }
+    return;
+  }
+  // lần 1: lộn nhào qua đầu mục tiêu, chém trúng thì choáng
+  const T = K.time / 1000, o = m.tg ? ent(m.tg) : null;
+  if (p !== g.me) p.fighter.playAnim('flip', T + 0.2);
+  for (let i = 0; i <= 12; i++) later((T * i) / 12, () => { if (!game) return; const u = i / 12; burst(m.x + sx * m.len * u, m.y + 1.0 + Math.sin(u * Math.PI) * 2.0, m.z + sz * m.len * u, i % 2 ? '#ffffff' : K.c, 4, 2, 0.4, 0.12, 0); });
+  later(T * 0.5, () => {
+    if (!game) return; const tx = o ? o.x : m.x + sx * m.len * 0.6, tz = o ? o.z : m.z + sz * m.len * 0.6, ty = o ? o.y : m.y;
+    for (const a of [1.2, -1.2]) crescent(tx, ty, tz, m.yaw, a > 0 ? '#ffffff' : K.c, 2.2, 200, a, 0.3, 1.3);
+    burst(tx, ty + 1.3, tz, K.c, 18, 6, 0.4, 0.13, 0); burst(tx, ty + 2.2, tz, '#ffe680', 10, 3, 0.5, 0.1, 0);
+    if (near) { sfx.smash(); g.shake = Math.max(g.shake, 0.3); }
+  });
+  if (near) { spName(m.x, m.y + 2.9, m.z, K); sfx.dash(); if (p === g.me) toast('⚔️ Sau 1 giây bấm Z lần nữa: lướt chém chí mạng'); }
 }
 // Tryndamere Q: kiếm toả hắc khí – sức mạnh đen tối bao quanh lưỡi kiếm trong m.d giây
 function empowerFx(m, p, K) {

@@ -734,14 +734,14 @@
   SPECIALS.thachphong.z = { name: 'Bất tử cuồng nộ', icon: '😡', kind: 'undying', cd: 45, c: '#ff2a2a', ui: '#ff4a4a', dur: 7, spd: 0.7,
     desc: 'Trong 7 giây KHÔNG THỂ BỊ HẠ GỤC (máu không xuống dưới 1), người toả khí tức đỏ rực và chạy nhanh hơn 70%.' };
   // Akali: nữ sát thủ quạt sắt (Liên Minh Huyền Thoại)
-  SPECIALS.honglien = { name: 'Liên hoa phi tiêu', icon: '🪷', kind: 'cone', cd: 3, c: '#ff6a9a', ui: '#ff6a9a', delay: 120, len: 6, arc: 70, dmg: 34, knock: 1, eff: { slow: 900 }, fan: 1, pose: ['throw', 0.35],
-    desc: 'Xòe quạt phóng một chùm cánh sen sắt hình quạt 6 m, làm chậm kẻ trúng 0,9 giây.' };
+  SPECIALS.honglien = { name: 'Kunai liệt địa', icon: '🗡️', kind: 'cone', cd: 3, c: '#ff6a9a', ui: '#ff6a9a', delay: 120, len: 6, arc: 70, dmg: 34, knock: 1, eff: { slow: 900 }, fan: 1, pose: ['throw', 0.35],
+    desc: 'Ném chùm kunai cắm phập xuống đất hình quạt 6 m phía trước: đất nứt toác, kẻ trúng bị sát thương và làm chậm 0,9 giây.' };
   SPECIALS.honglien.r = { name: 'Màn sương sen', icon: '🌫️', kind: 'smoke', cd: 16, c: '#c9a0d8', ui: '#c9a0d8', rad: 4, dur: 4, spd: 0.3, pose: ['smash', 0.4],
     desc: 'Thả màn sương bán kính 4 m trong 4 giây. Đứng trong sương thì TÀNG HÌNH (ra đòn sẽ lộ diện một lúc); chạy nhanh hơn 30%.' };
-  SPECIALS.honglien.kc = { name: 'Én lộn sen rơi', icon: '🤸', kind: 'flipmark', cd: 11, c: '#ff4a8a', ui: '#ff4a8a', back: 5, len: 14, w: 1.2, dmg: 34, dmg2: 56, mark: 3000,
-    desc: 'Lộn ngược ra sau 5 m và phóng một phi tiêu sen 14 m. Trúng thì đánh dấu 3 giây (hiện dấu trên đầu mục tiêu): bấm C LẦN NỮA để lao tới mục tiêu và chém.' };
-  SPECIALS.honglien.z = { name: 'Song liên đoạn hồn', icon: '⚔️', kind: 'twindash', cd: 40, c: '#ff2a6a', ui: '#ff2a6a', len: 8, len2: 10, time: 240, w: 1.8, dmg: 60, dmg2: 55, exec: 2, gap: 1000, window: 10000,
-    desc: 'Lao 8 m chém xuyên. Sau 1 giây, trong 10 giây bấm Z LẦN NỮA: lao 10 m, mục tiêu càng mất máu càng đau (tối đa gấp 3).' };
+  SPECIALS.honglien.kc = { name: 'Én lộn sen rơi', icon: '🤸', kind: 'flipmark', cd: 11, c: '#ff4a8a', ui: '#ff4a8a', back: 5, len: 14, w: 1.2, dmg: 34, dmg2: 56, mark: 3000, stun2: 1200,
+    desc: 'Lộn ngược ra sau 5 m và phóng một phi tiêu sen 14 m. Trúng thì đánh dấu 3 giây (hiện dấu trên đầu mục tiêu): bấm C LẦN NỮA để lao tới mục tiêu, chém và làm CHOÁNG 1,2 giây.' };
+  SPECIALS.honglien.z = { name: 'Song liên đoạn hồn', icon: '⚔️', kind: 'twindash', cd: 40, c: '#ff2a6a', ui: '#ff2a6a', range: 12, over: 3.5, time: 320, stun: 1000, len2: 10, time2: 240, w: 1.8, dmg: 60, dmg2: 55, exec: 2, gap: 1000, window: 10000,
+    desc: 'Chọn kẻ địch gần hướng nhìn nhất (trong 12 m), LỘN NHÀO QUA người nó: gây sát thương và CHOÁNG 1 giây. Sau 1 giây, trong 10 giây bấm Z LẦN NỮA: lướt 10 m gây sát thương CHÍ MẠNG (mục tiêu càng mất máu càng đau).' };
   const SP_DMG = 1.5; // mọi chiêu nhân vật mạnh hơn (trước đây ×1.3)
   for (const k in SPECIALS) for (const K of [SPECIALS[k], SPECIALS[k].r]) {
     if (!K) continue;
