@@ -36,6 +36,7 @@ const FACE_STYLE = {
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
+  yangjian: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#14121a', iris: 1.05 },
   hades: { eye: 'narrow', brow: 'flat', mouth: 'frown', browColor: '#dfe6f4', iris: 1.0, eyeColor: '#7a6a98' },
   qinshi: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#2a1c44' },
   zeus: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#c8c8d0', iris: 1.15, eyeColor: '#dff4ff' },
@@ -741,6 +742,18 @@ export function buildWeapon(key) {
       for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
       glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
       break;
+    case 'yjspear': { // Tam tiêm lưỡng nhận thương (Dương Tiễn): cán đen đai bạc, mũi bạc dài nhiều ngạnh, tua đỏ
+      const SIL = '#d6dfee', DKS = '#2a2d38';
+      P(G.cyl(0.025, 0.028, 2.4, 12), DKS, 0, 0.8);
+      for (const y of [-0.3, 0.2, 0.7, 1.4, 1.75]) P(G.cyl(0.036, 0.036, 0.05, 12), SIL, 0, y);
+      wrap(-0.12, 0.12, 0.034, '#1a1c24', SIL); P(G.cone(0.04, 0.2, 8), SIL, 0, -0.5, 0, Math.PI);
+      P(G.cyl(0.05, 0.036, 0.16, 12), SIL, 0, 1.95);
+      SH(shapeGeo('yjblade', [[-0.016, 0], ['q', -0.1, 0.2, -0.03, 0.62], [0, 1.0], [0.03, 0.62], ['q', 0.1, 0.2, 0.016, 0]], 0.02), '#eef3fb', 0, 2.03, 0, { ot: 1.04 });
+      for (const sd of [-1, 1]) SH(shapeGeo('yjprong' + (sd > 0 ? 'r' : 'l'), [[0, 0], ['q', sd * 0.1, 0.05, sd * 0.13, 0.3], ['q', sd * 0.07, 0.15, 0, 0.12]], 0.018), SIL, sd * 0.03, 2.0, 0, { ot: 1.04 });
+      for (let i = 0; i < 6; i++) P(G.cyl(0.013, 0.004, 0.3, 4), '#c8202e', Math.sin(i * 1.05) * 0.04, 1.92, Math.cos(i * 1.05) * 0.04, Math.cos(i * 1.05) * 0.4, 0, -Math.sin(i * 1.05) * 0.4, { outline: false });
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
     case 'hadessword': { EDGE_FWD(); // Ma kiếm Hắc Ám (Hades): cán đen quấn bạc, đầu lâu trắng làm núm, chắn đen, lưỡi tím đen toả hắc khí
       wrap(-0.26, 0.1, 0.03, '#17171f', '#6a6a7e');
       P(G.sph(0.075, 12, 9), '#ecebf2', 0, -0.34).scale.set(1, 0.92, 1.05);
@@ -988,6 +1001,7 @@ export function buildWeapon(key) {
   if (key === 'thanosblade') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
   const w = new THREE.Group();
   g.rotation.set(...grip);
+  if (key === 'lucspear' || key === 'yjspear') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
   w.add(g);
   w.userData.inner = g;
   return w;

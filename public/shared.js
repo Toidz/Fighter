@@ -169,6 +169,8 @@
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
                   desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
+    yjspear:    { name: 'Tam tiêm lưỡng nhận thương', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 36, range: 4.9, arc: 36, cd: 0.62, dur: 0.55, hit: 0.46, knock: 5, wt: 0.97, color: '#dfe8f6', noLoot: 1, sig: 1,
+                desc: 'Cây trường thương bạc mũi nhọn nhiều ngạnh, đâm rất xa. Được trang bị sẵn khi vào trận.' },
     hadessword: { name: 'Ma kiếm Hắc Ám', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 36, range: 3.3, arc: 120, cd: 0.45, dur: 0.4, hit: 0.44, knock: 6, wt: 1.0, color: '#8a5aff', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm quỷ cán đầu lâu toả ra hắc khí tím đen. Được trang bị sẵn khi vào trận.' },
     qingloves:  { name: 'Găng Thủy Hoàng', icon: '🥊', type: 'melee', anim: 'thrust', dmg: 30, range: 2.6, arc: 90, cd: 0.34, dur: 0.34, hit: 0.44, knock: 8, wt: 1.08, color: '#ffcc55', noLoot: 1, sig: 1, glove: 1,
@@ -310,10 +312,11 @@
     { id: 'ekko', series: 'lol', name: 'Ekko', icon: '⏳', preset: { hair: 'short', hairColor: '#e8dcc0', accent: '#3ee8c8', eye: '#5a8a7a', skin: '#6b4228', gender: 'm' } },
     { id: 'hades', series: 'myth', name: 'Hades', icon: '💀', preset: { hair: 'long', hairColor: '#e6ecf8', accent: '#6a4ad8', eye: '#6a5a88', skin: '#e4e0ee', gender: 'm' } },
     { id: 'qinshi', series: 'myth', name: 'Tần Thủy Hoàng', icon: '👑', preset: { hair: 'short', hairColor: '#2a1c44', accent: '#c8303a', eye: '#3a2230', skin: '#e6bc96', gender: 'm' } },
-    { id: 'zeus', series: 'myth', name: 'Zeus', icon: '⚡', preset: { hair: 'long', hairColor: '#d2d2d8', accent: '#ffd84a', eye: '#bfe4ff', skin: '#d9a888', gender: 'm' } },
+    { id: 'zeus', series: 'myth', name: 'Zeus', icon: '⚡', preset: { hair: 'long', hairColor: '#f0f0f4', accent: '#ffd84a', eye: '#bfe4ff', skin: '#e8b090', gender: 'm' } },
     { id: 'lucius', series: 'myth', name: 'Lucius', icon: '🔱', preset: { hair: 'short', hairColor: '#d6dce8', accent: '#3a8fd0', eye: '#8c90b4', skin: '#f0d6c4', gender: 'm' } },
     { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
+    { id: 'yangjian', series: 'taydu', name: 'Dương Tiễn', icon: '👁️', preset: { hair: 'short', hairColor: '#17141c', accent: '#8a929e', eye: '#2a2430', skin: '#ecc8a8', gender: 'm' } },
     { id: 'monkeyking', series: 'taydu', name: 'Tôn Ngộ Không', icon: '🐒', preset: { hair: 'short', hairColor: '#c49448', accent: '#ffcc22', eye: '#ffc61a', skin: '#dcae84', gender: 'm' } },
     { id: 'chaukungfu', series: 'kungfu', name: 'Châu Tinh Trì', icon: '🥋', preset: { hair: 'short', hairColor: '#141216', accent: '#c8302a', eye: '#2a1a12', skin: '#e6bc96', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
@@ -609,6 +612,15 @@
     desc: 'Chém một đường kiếm từ dưới lên, dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
   SPECIALS.yasuo.z = { name: 'Chung kết', icon: '⚔️', kind: 'lastbreath', cd: 40, c: '#9fe6ff', range: 30, blink: 1, time: 150, hits: 4, every: 170, dmg: 52, knock: 2, eff: { stun: 900 }, mobStun: 1,
     desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo phóng lên không trung tới mục tiêu bị hất tung gần nhất, GIỮ mọi kẻ địch đang lơ lửng quanh đó trên không và chém 4 nhát liên hoàn, bất tử trong lúc chém.' };
+  // ---- Dương Tiễn: Q chém cung → đòn kế đâm xuyên nếu trúng tướng, tích Thần lực · E Thiên Nhãn thần quang làm chậm + đánh dấu · C Hao Thiên Khuyển · Z Thần Long
+  SPECIALS.yangjian = { name: 'Thương trảm', icon: '🔱', kind: 'yjslash', cd: 5, c: '#cfe8ff', ui: '#cfe8ff', delay: 260, range: 4.6, arc: 150, dmg: 62, knock: 6, empWin: 3500, len2: 11, w2: 1.2, mult2: 1.7, recast: 2, gap: 450, pose: ['slash', 0.5],
+    desc: 'Vung trường thương chém theo hình vòng cung phía trước. Mỗi đòn trúng tích 1 lớp THẦN LỰC (tối đa 5, mỗi lớp +4% sát thương trong 8 giây). Nếu chém trúng tướng địch, đòn kế tiếp (trong 3,5 giây) được cường hoá: ĐÂM XUYÊN 11 m qua mọi mục tiêu. Dùng được liên tiếp 2 lần trong thời gian ngắn.',
+    r: { name: 'Thiên Nhãn', icon: '👁️', kind: 'yjeye', cd: 12, c: '#ffe27a', ui: '#ffe27a', delay: 450, len: 26, w: 1.2, dmg: 95, knock: 4, eff: { slow: 2500 }, mark: 7000, bonus: 45, pose: ['raise', 0.6],
+      desc: 'Mở Thiên Nhãn trên trán, bắn luồng thần quang xuyên thẳng 26 m: gây sát thương phép, LÀM CHẬM 2,5 giây và ĐÁNH DẤU kẻ địch trúng chiêu 7 giây. Khi Dương Tiễn (và Hao Thiên Khuyển) tấn công mục tiêu bị đánh dấu sẽ gây thêm sát thương chuẩn.' },
+    kc: { name: 'Hao Thiên Khuyển', icon: '🐕', kind: 'yjdog', cd: 16, c: '#ffe9a0', ui: '#ffe9a0', range: 28, speed: 20, dmg: 105, knock: 5, eff: { root: 1500 }, pose: ['throw', 0.5],
+      desc: 'Triệu hồi Hao Thiên Khuyển lao tới cắn kẻ địch gần hướng nhìn nhất (ưu tiên mục tiêu đang bị đánh dấu, tối đa 28 m), đuổi theo tới cùng. Trúng đòn: gây sát thương và TRÓI CHÂN 1,5 giây (mục tiêu bị đánh dấu chịu thêm sát thương). Xong việc, nó chạy về bên Dương Tiễn.' },
+    z: { name: 'Thần Long giáng thế', icon: '🐉', kind: 'yangdragon', cd: 40, c: '#e8f0ff', ui: '#ffe27a', range: 24, delay: 1700, jump: 6, w: 3.2, dmg: 150, knock: 6, rad: 8, boom: 190, knock2: 14, air: 1300, pose: ['jumpslash', 1.6],
+      desc: 'Triệu hồi Thần Long khổng lồ bay vút lên trời rồi cưỡi rồng lao tới vị trí chỉ định (tối đa 24 m). Thần Long quét qua đường bay gây sát thương lớn và HẤT TUNG kẻ địch; khi đáp xuống tạo VỤ NỔ THẦN LỰC diện rộng 8 m. Kẻ địch đang bị Thiên Nhãn đánh dấu chịu thêm sát thương chuẩn.' } };
   // ---- Hades: Q cường hoá kiếm (hút máu 10%) · E xích ma thuật trói + kéo lại + nổ · C cổng địa ngục gọi 3 chiến binh linh hồn · Z lãnh địa địa ngục
   SPECIALS.hades = { name: 'Huyết kiếm hắc ám', icon: '🗡️', kind: 'darkblade', cd: 14, c: '#8a5aff', ui: '#b08aff', dur: 5, pct: 0.1, pose: ['raise', 0.6],
     desc: 'Cường hoá ma kiếm bằng hắc khí trong 5 giây: mỗi khi gây sát thương lên mục tiêu, Hades HỒI MÁU bằng 10% sát thương đã gây.',
@@ -733,7 +745,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', qinshi: 'qingloves', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -780,6 +792,7 @@
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
+    yangjian:     { crit: 0.2, txt: 'Nhị Lang Hiển Thánh: 20% mỗi nhát thương chí mạng (x1,8 sát thương). Mỗi lần trúng đòn tích Thần lực (tối đa 5 lớp): +4% sát thương mỗi lớp trong 8 giây' },
     hades:        { crit: 0.2, txt: 'Chúa tể địa ngục: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     qinshi:       { crit: 0.2, txt: 'Khí phách hoàng đế: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },

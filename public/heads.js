@@ -136,6 +136,14 @@ const HAIRDO = {
     lock(head, c, [Math.PI, 0.55, 0.29], [Math.PI, 0.5, 0.56], [Math.PI, 1.7, 0.66], 0.2); // đuôi ngựa cao
     lock(head, c, [Math.PI, 0.5, 0.5], [Math.PI, 1.5, 0.7], [Math.PI, 2.5, 0.72], 0.17);
   },
+  // Dương Tiễn: tóc đen vuốt hết ra sau búi cao thành búi tó trên đỉnh, hai lọn mái dài rủ hai bên má
+  yangjian(head, c) {
+    skull(head, c, 0.95, 1.9, 0.298);
+    for (const [az, end, w] of [[-0.5, 1.3, 0.11], [-0.2, 1.35, 0.11], [0.1, 1.3, 0.1], [0.4, 1.35, 0.11], [0.7, 1.3, 0.1]]) lock(head, c, [az * 0.4, 0.35, 0.3], [az * 0.9, 0.8, 0.34], [az + 0.1, end, 0.31], w);
+    both((s) => lock(head, c, [s * 0.6, 0.5, 0.3], [s * 0.9, 1.1, 0.36], [s * 1.0, 1.9, 0.35], 0.07));
+    lock(head, c, [0, 0.12, 0.29], [0, -0.05, 0.4], [0, 0.0, 0.48], 0.24); // búi tó trên đỉnh
+    lock(head, c, [Math.PI, 0.6, 0.29], [Math.PI, 1.5, 0.4], [Math.PI, 2.4, 0.44], 0.15);
+  },
   // Hades: tóc bạc trắng dài vừa, mái rối vuốt ra sau, vài sợi rủ xuống trán và hai bên mặt
   hades(head, c) {
     skull(head, c, 0.95, 2.0, 0.298);
@@ -289,7 +297,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {

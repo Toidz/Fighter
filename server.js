@@ -1736,6 +1736,7 @@ function useZ(room, p, m) {
   if (K.kind === 'spearboost') return useSpearBoost(room, p, K);
   if (K.kind === 'stormcall') return useStormCall(room, p, K);
   if (K.kind === 'hellrealm') return useHellRealm(room, p, K);
+  if (K.kind === 'yangdragon') return useYangDragon(room, p, K, m);
   if (K.kind === 'qinaura') return useQinAura(room, p, K);
   if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
     for (const o of room.mobs.values()) if (o.alive && o.kind === 'mixi' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
@@ -2002,6 +2003,49 @@ function useQinAura(room, p, K) {
   } });
   return true;
 }
+// Dương Tiễn C: Hao Thiên Khuyển lao tới cắn mục tiêu (ưu tiên kẻ bị đánh dấu), đuổi theo, trói chân, rồi chạy về bên chủ
+function useYangDog(room, p, K, m) {
+  const t = now(), yaw = zYaw(p, m), wk = 'sp_' + p.profile.outfit + '.c';
+  let tg = null, best = Infinity;
+  for (const o of targets(room)) {
+    if (friendly(p, o) || invis(o, t) || o.godUntil > t) continue;
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz); if (d > K.range + (o.rad || 0)) continue;
+    const da = Math.abs(angDiff(Math.atan2(dx, dz), yaw)); if (da > 1.3) continue;
+    const sc = da * 8 + d - (o.yjMark > t && o.yjBy === p.id ? 20 : 0); if (sc < best) { best = sc; tg = o; }
+  }
+  if (!tg) { p.cCd = 0; return false; } // không có mục tiêu: không tính hồi chiêu
+  p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.lastAtkAt = t;
+  const dog = { x: p.x + Math.sin(p.yaw) * 1.2, z: p.z + Math.cos(p.yaw) * 1.2, back: false }, t0 = t;
+  bcast(room, { t: 'yj', k: 'dog', id: p.id, tg: tg.id, x: r2(dog.x), z: r2(dog.z), sp: K.speed });
+  const tick = () => {
+    if (!p.alive) { bcast(room, { t: 'yj', k: 'dogend', id: p.id }); return; }
+    const tn = now(), step = K.speed * 0.1;
+    if (!dog.back && (!tg.alive || tn - t0 > 7000)) { dog.back = true; bcast(room, { t: 'yj', k: 'dogback', id: p.id }); }
+    const to = dog.back ? p : tg, dx = to.x - dog.x, dz = to.z - dog.z, d = Math.hypot(dx, dz) || 1;
+    if (!dog.back && d <= 1.9 + (tg.rad || 0)) { // cắn
+      dog.back = true; damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk, { flat: 1, eff: K.eff });
+      bcast(room, { t: 'yj', k: 'bite', id: p.id, tg: tg.id, x: r2(tg.x), z: r2(tg.z) }); bcast(room, { t: 'yj', k: 'dogback', id: p.id });
+    } else if (dog.back && d < 1.8) { bcast(room, { t: 'yj', k: 'dogend', id: p.id }); return; }
+    else { dog.x += (dx / d) * Math.min(step, d); dog.z += (dz / d) * Math.min(step, d); }
+    if (dog.back && tn - t0 > 12000) { bcast(room, { t: 'yj', k: 'dogend', id: p.id }); return; }
+    room.actions.push({ at: tn + 100, fn: tick });
+  };
+  room.actions.push({ at: t + 100, fn: tick });
+  return true;
+}
+// Dương Tiễn Z: triệu Thần Long, cưỡi rồng lao tới vị trí chỉ định (client tự bay); rồng quét đường bay hất tung, đáp xuống nổ thần lực
+function useYangDragon(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), yaw = zYaw(p, m), wk = 'sp_' + p.profile.outfit + '.z', tg = aimFoe(room, p, yaw, K.range);
+  let lx, lz; if (tg) { lx = tg.x; lz = tg.z; } else { const d = S.lineLen(map, p.x, p.z, yaw, K.range * 0.75); lx = p.x + Math.sin(yaw) * d; lz = p.z + Math.cos(yaw) * d; }
+  const sx = p.x, sy = p.y, sz = p.z, dist = Math.hypot(lx - sx, lz - sz), ay = Math.atan2(lx - sx, lz - sz); p.yaw = ay;
+  if (p.veh) dismount(room, p);
+  p.godUntil = Math.max(p.godUntil || 0, t + K.delay + 200); p.nextAtk = Math.max(p.nextAtk || 0, t + K.delay + 300);
+  bcast(room, { t: 'zsk', id: p.id, x: r2(sx), y: r2(sy), z: r2(sz), lx: r2(lx), lz: r2(lz), yaw: r2(ay), d: K.delay / 1000 });
+  if (p.bot) room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) { p.x = lx; p.z = lz; S.resolveCircles(map, p, C.PLAYER_R); } } });
+  room.actions.push({ at: t + K.delay * 0.55, fn: () => { if (!p.alive) return; const h = beamHit(room, p, sx, sy, sz, ay, dist, K.w, K.dmg, K.knock, wk); afterHit(room, p, { up: K.air }, h); } });
+  room.actions.push({ at: t + K.delay, fn: () => { if (!p.alive) return; const h = areaHit(room, p, lx, 1, lz, K.rad, K.boom, K.knock2, wk, { flat: 1, maxY: 5 }); afterHit(room, p, { up: K.air }, h); } });
+  return true;
+}
 function useSpearBoost(room, p, K) {
   const t = now(); p.pow = K.atk; p.powUntil = t + K.dur * 1000;
   bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
@@ -2096,6 +2140,7 @@ function useC(room, p, m) {
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
   if (K.kind === 'lancedash') return useLanceDash(room, p, K, m);
+  if (K.kind === 'yjdog') return useYangDog(room, p, K, m);
   if (K.kind === 'qinguard') { // Tần Thủy Hoàng C: giảm K.dr sát thương trong K.dur giây, bị cận chiến thì phản đòn
     p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
     p.drUntil = t + K.dur * 1000; p.dr = K.dr; p.qinGuard = t + K.dur * 1000; p.qinCtr = 0;
@@ -2267,6 +2312,29 @@ function useSpecial(room, p, yaw, second, want, m) {
       const pw = p.chgAt && t - p.chgAt < 10000 ? clamp((t - p.chgAt) / (K.hold * 1000), 0, 1) : 0.5; p.chgAt = 0;
       const size = 1.1 + pw * 3.2; msg.pw = r2(pw);
       later(180, () => fireWeapon(room, p, yaw, { k: 'sp', speed: 24 - pw * 8, life: 2.4, grav: 0, r: 0.45 * size, count: 1, spread: 0, aoe: 3.5 + pw * 6, c: K.c, shape: '', size, pierce: 0 }, K.dmg * (1 + pw), K.knock * (1 + pw * 0.6), wk, 50));
+      break;
+    }
+    case 'yjslash': { // Dương Tiễn Q: chém cung; trúng tướng thì đòn kế đâm xuyên; mỗi mục tiêu trúng tích Thần lực
+      const emp = (p.yjEmp || 0) > t; msg.emp = emp ? 1 : 0; p.nextAtk = t + 300;
+      if (emp) p.yjEmp = 0;
+      later(K.delay, () => {
+        let hits;
+        if (emp) hits = beamHit(room, p, p.x, p.y, p.z, yaw, K.len2, K.w2, K.dmg * K.mult2, K.knock + 4, wk);
+        else hits = [...meleeHit(room, p, yaw, { dmg: K.dmg, range: K.range, arc: K.arc, knock: K.knock }, wk)].map((id) => room.players.get(id) || room.mobs.get(id)).filter(Boolean);
+        if (!hits.length) return;
+        const tn = now(); p.yjPow = Math.min(5, ((p.yjPowUntil || 0) > tn ? p.yjPow || 0 : 0) + hits.length); p.yjPowUntil = tn + 8000;
+        bcast(room, { t: 'yj', k: 'pow', id: p.id, n: p.yjPow });
+        if (!emp && hits.some((h) => !h.mob)) { p.yjEmp = tn + K.empWin; bcast(room, { t: 'yj', k: 'emp', id: p.id, d: K.empWin / 1000 }); }
+      });
+      break;
+    }
+    case 'yjeye': { // Dương Tiễn E: Thiên Nhãn – thần quang xuyên thẳng, làm chậm và đánh dấu
+      p.nextAtk = t + 500; msg.len = K.len;
+      later(K.delay, () => {
+        const hits = beamHit(room, p, p.x, p.y, p.z, yaw, K.len, K.w, K.dmg, K.knock, wk, { eff: K.eff }), tn = now();
+        for (const h of hits) if (h.alive) { h.yjMark = tn + K.mark; h.yjBy = p.id; }
+        if (hits.length) bcast(room, { t: 'yj', k: 'mark', ids: hits.filter((h) => h.alive).map((h) => h.id), d: K.mark / 1000 });
+      });
       break;
     }
     case 'darkblade': { // Hades Q: cường hoá kiếm – hút K.pct sát thương gây ra trong K.dur giây
@@ -2818,6 +2886,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (att.khomau) dmg *= BOSS_TYPES[att.bt].khomau.mult;   // K'Sante Khô máu: gấp đôi sát thương
     if (tg.alloutUntil > now()) dmg *= 1.2;
     if (tg.drUntil > now() && !nullify) dmg *= 1 - (tg.dr || 0);
+    if (att.yjPowUntil > now()) dmg *= 1 + 0.04 * (att.yjPow || 0);             // Dương Tiễn: Thần lực +4% sát thương mỗi lớp
     if (att.qinWeak > now()) dmg *= 0.8;                                       // Tần Thủy Hoàng Z: kẻ địch trong vùng áp chế giảm 20% tấn công
     if (att.qinZUntil > now() && typeof wk === 'string' && !wk.startsWith('sp_') && !att.mob) dmg *= SPECIALS.qinshi.z.mult; // Z: đòn thường thành chưởng uy lực
     if (att.weakUntil > now()) dmg *= WEAK_MUL;
@@ -2887,6 +2956,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const BT = att.kind === 'boss' ? BOSS_TYPES[att.bt] : null;
   const eff = {};
   let healed = 0;
+  if (tg.yjMark > t && final > 0 && !(fx && fx.noMark) && t >= (tg.yjBonusAt || 0)) { // Dương Tiễn: mục tiêu bị Thiên Nhãn đánh dấu chịu thêm sát thương chuẩn
+    const yo = room.players.get(tg.yjBy);
+    if (yo && yo.alive && (att === yo || att.owner === yo.id)) { tg.yjBonusAt = t + 250; const Kb = SPECIALS.yangjian.r.bonus; room.actions.push({ at: t + 60, fn: () => { if (yo.alive && tg.alive) damage(room, yo, tg, Kb, dx, dz, 0, 'sp_yangjian.m', { tr: 1, noMark: 1 }); } }); bcast(room, { t: 'yj', k: 'markhit', id: tg.id }); }
+  }
   if (att.lsUntil > t && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * att.lsPct)); if (h > 0) { att.hp += h; healed += h; } } // Hades Q: hút máu
   if (att.qinZUntil > t && typeof wk === 'string' && !wk.startsWith('sp_') && !att.mob && final > 0) { // Tần Thủy Hoàng Z: mỗi 3 đòn thường gây thêm sát thương theo máu đã mất
     att.qinN = (att.qinN || 0) + 1;
