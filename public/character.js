@@ -1150,6 +1150,13 @@ const KEYS = {
   chidori: [[0, ...IDLE], [0.2, 0.45, 0.35, -0.5, -0.55, 0.35, 0, -0.85, -0.75, -1.25], [0.6, 0.45, 0.35, -0.5, -0.55, 0.35, 0, -0.85, -0.75, -1.25], [0.72, -1.62, -0.05, 0, 0.6, 0.35, 0.5, -0.6, 0.3, -0.4], [0.92, -1.62, -0.05, 0, 0.6, 0.35, 0.5, -0.6, 0.3, -0.4], [1, ...IDLE]],
   // giơ thẳng tay phải lên trời (tụ Rasen shuriken / gọi mây giông) rồi vung xuống
   flip: [[0, ...IDLE], [0.15, -1.3, 0.9, -0.3, 0, 0, 0, -1.3, -0.9, -0.3], [0.85, -1.3, 1.3, -0.1, 0, 0, 0, -1.3, -1.3, -0.1], [1, ...IDLE]],
+  // Tần Thủy Hoàng: qguard hạ tấn hai tay chắn trước ngực · qcharge dồn khí hai tay bên hông · palmpush đẩy hai chưởng · palmR / palmL chưởng một tay · unblind tay đưa lên tháo bịt mắt rồi hất ra
+  qguard: [[0, ...IDLE], [0.12, -1.45, -0.55, -1.75, 0, 0.14, 0, -1.45, -0.55, -1.75], [0.88, -1.45, -0.55, -1.75, 0, 0.14, 0, -1.45, -0.55, -1.75], [1, ...IDLE]],
+  qcharge: [[0, ...IDLE], [0.06, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [1, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9]],
+  palmpush: [[0, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.25, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [0.75, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
+  palmR: [[0, ...IDLE], [0.15, -0.2, 0.3, -1.6, -0.25, 0, 0, -0.5, 0.15, -1.0], [0.35, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [0.7, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [1, ...IDLE]],
+  palmL: [[0, ...IDLE], [0.15, -0.5, 0.15, -1.0, 0.25, 0, 0, -0.2, 0.3, -1.6], [0.35, -0.6, 0.2, -1.0, -0.3, 0.16, -0.2, -1.6, -0.05, 0], [0.7, -0.6, 0.2, -1.0, -0.3, 0.16, -0.2, -1.6, -0.05, 0], [1, ...IDLE]],
+  unblind: [[0, ...IDLE], [0.25, -2.5, -0.55, -2.3, -0.1, -0.1, 0, -0.1, 0.15, -0.3], [0.45, -2.5, -0.55, -2.3, -0.1, -0.1, 0, -0.1, 0.15, -0.3], [0.62, -1.4, 0.9, -0.2, 0.2, 0.1, 0, -1.1, -0.6, -0.4], [0.88, -1.4, 0.9, -0.2, 0.2, 0.1, 0, -1.1, -0.6, -0.4], [1, ...IDLE]],
   raise: [[0, ...IDLE], [0.15, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.8, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.9, -1.2, -0.25, -0.2, 0.7, 0.28, 0.3, -0.2, 0.2, -0.4], [1, ...IDLE]],
 };
 function kf(keys, p) {
@@ -1633,6 +1640,7 @@ export class Fighter {
     if (W.type === 'melee') {
       if (mv === 'air') kind = brawl ? 'jumpkick' : 'jumpslash';
       else if (mv === 'dash') kind = brawl ? 'dashpunch' : 'dashslash';
+      else if (brawl && this.qinOn) { this.combo = this.time - (this.comboAt || 0) < 1.1 ? (this.combo || 0) + 1 : 0; this.comboAt = this.time; kind = this.combo % 2 ? 'palmL' : 'palmR'; } // Tần Thủy Hoàng (Thiên Nhãn): đòn thường là chưởng
       else if (brawl) { // liên hoàn: thẳng phải – thẳng trái – móc hàm – đá tống (chân: đá tống – đá cao – đá tống – đá hất)
         this.combo = this.time - (this.comboAt || 0) < 1.1 ? (this.combo || 0) + 1 : 0; this.comboAt = this.time;
         kind = (key === 'blackleg' || key === 'goldboot' ? ['kick', 'highkick', 'kick', 'risekick'] : key === 'shackles' ? ['punchR', 'punchL', 'punchR', 'uppercut'] : ['punchR', 'punchL', 'punchR', 'punchL', 'uppercut', 'kick'])[this.combo % (key === 'blackleg' || key === 'goldboot' || key === 'shackles' ? 4 : 6)];

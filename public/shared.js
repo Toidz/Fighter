@@ -315,7 +315,7 @@
     { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
     { id: 'ekko', series: 'lol', name: 'Ekko', icon: '⏳', preset: { hair: 'short', hairColor: '#e8dcc0', accent: '#3ee8c8', eye: '#5a8a7a', skin: '#6b4228', gender: 'm' } },
     { id: 'hades', series: 'myth', name: 'Hades', icon: '💀', preset: { hair: 'long', hairColor: '#e6ecf8', accent: '#6a4ad8', eye: '#6a5a88', skin: '#e4e0ee', gender: 'm' } },
-    { id: 'qinshi', series: 'myth', name: 'Tần Thủy Hoàng', icon: '👑', preset: { hair: 'short', hairColor: '#2a1c44', accent: '#c8303a', eye: '#3a2230', skin: '#e6bc96', gender: 'm' } },
+    { id: 'qinshi', series: 'myth', name: 'Tần Thủy Hoàng', icon: '👑', preset: { hair: 'short', hairColor: '#2a1c44', accent: '#c8303a', eye: '#c8901e', skin: '#e6bc96', gender: 'm' } },
     { id: 'zeus', series: 'myth', name: 'Zeus', icon: '⚡', preset: { hair: 'long', hairColor: '#f0f0f4', accent: '#ffd84a', eye: '#bfe4ff', skin: '#e8b090', gender: 'm' } },
     { id: 'thachphong', series: 'lol', name: 'Tryndamere', icon: '😡', preset: { hair: 'short', hairColor: '#2a1a10', accent: '#5ae8ff', eye: '#3a2a20', skin: '#c98a5e', gender: 'm' } },
     { id: 'honglien', series: 'lol', name: 'Akali', icon: '🥷', preset: { hair: 'pony', hairColor: '#121016', accent: '#3f6b3a', eye: '#3a2418', skin: '#e2b894', gender: 'f' } },
@@ -584,8 +584,8 @@
       desc: 'Lao tới kẻ địch gần hướng nhìn nhất (tối đa 9 m), dừng trước mặt tung cú đá Thiếu Lâm hất tung mục tiêu lên không 1,2 giây.' },
     kc: { name: 'Phản đòn', icon: '🔄', kind: 'counter', cd: 14, c: '#ffd24a', ui: '#ffd75a', dur: 2500, reach: 14, rad: 2.2, dmg: 140, knock: 20, eff: { stun: 1200 }, mobStun: 1,
       desc: 'Vào thế thủ 2,5 giây: đòn đầu tiên trúng Châu Tinh Trì bị vô hiệu, ông lập tức lướt tới (trong 14 m) đánh trả kẻ ra đòn, gây sát thương lớn và choáng 1,2 giây.' },
-    z: { name: 'Như Lai thần chưởng', icon: '🖐️', kind: 'buddhapalm', cd: 15, c: '#ffcc33', ui: '#ffd75a', jump: 7, kickAt: 650, bounce: 7, diveAt: 1800, delay: 2300, rad: 10, dmg: 200, knock: 10, air: 1200,
-      desc: 'Bật cao 7 m, đạp vào con hạc đang bay ngang bật lên thêm 7 m, lơ lửng giữa trời – Phật Tổ Như Lai hiện ra – rồi chúi đầu lao xuống giơ tay chưởng (cả chiêu 2,3 giây): bàn tay Phật khổng lồ giáng xuống quanh Châu Tinh Trì – sát thương cực lớn, hất tung mọi kẻ địch trong 10 m, mặt đất in hằn dấu bàn tay.' },
+    z: { name: 'Như Lai thần chưởng', icon: '🖐️', kind: 'buddhapalm', cd: 15, c: '#ffcc33', ui: '#ffd75a', jump: 10, kickAt: 900, bounce: 10, diveAt: 2200, diveV: 45, delay: 2600, rad: 17, dmg: 200, knock: 10, air: 2000, launch: 24,
+      desc: 'Bật cao 10 m (đang nhảy cũng dùng được), đạp vào con hạc đang bay ngang bật lên thêm 10 m, lơ lửng giữa trời – Phật Tổ Như Lai hiện ra – rồi chúi đầu lao xuống giơ tay chưởng (cả chiêu 2,6 giây): bàn tay Phật khổng lồ giáng xuống quanh Châu Tinh Trì – sát thương cực lớn, HẤT TUNG mọi kẻ địch trong 17 m lên không 2 giây, mặt đất in hằn dấu bàn tay.' },
   };
   // ---- Gojo phím C: bật cao 3 m, lộn người giữa không trung rồi bắn chưởng Hách vào mục tiêu
   // ---- Sanji phím C: Hoả cước – sút quả cầu lửa bay xa vào mục tiêu (dùng chung hàm bắn trễ với Gojo C)
@@ -636,15 +636,18 @@
     desc: 'Mở cổng địa ngục, triệu hồi 3 CHIẾN BINH LINH HỒN chiến đấu bên cạnh 12 giây. Chúng tự đánh kẻ địch gần nhất; nếu Hades dùng chiêu lên mục tiêu nào, chúng ưu tiên mục tiêu đó. Hết giờ chúng phát nổ thành linh hồn gây sát thương diện rộng.' };
   SPECIALS.hades.z = { name: 'Lãnh địa địa ngục', icon: '🔥', kind: 'hellrealm', cd: 42, c: '#7a2aff', ui: '#a070ff', dur: 10, rad: 12, slow: 700, every: 1000, dmg: 60, pose: ['raise', 1.3],
     desc: 'Hades giơ kiếm lên trời, biến vùng 12 m quanh hắn thành LÃNH ĐỊA ĐỊA NGỤC trong 10 giây: mặt đất hoá địa ngục, linh hồn trồi lên liên tục. Kẻ địch trong vùng bị giảm tốc độ; mỗi giây các linh hồn tấn công kẻ địch gây sát thương phép.' };
-  // ---- Tần Thủy Hoàng: Q lao tới đấm hất tung · E chưởng đẩy lùi (đánh trúng địch đang ra đòn: thêm sát thương, bấm lại để chưởng lần hai) · C phòng thủ tuyệt đối phản đòn · Z tháo bịt mắt, áp chế hoàng đế
-  SPECIALS.qinshi = { name: 'Quyền hoàng đế', icon: '👊', kind: 'dash', cd: 9, c: '#ffcc55', ui: '#ffd870', len: 10, stopAt: 1, w: 1.4, dmg: 72, knock: 3, up: 1300, mobStun: 1, pose: ['superpunch', 0.45],
-    desc: 'Lao tới kẻ địch gần hướng nhìn nhất (tối đa 10 m), dừng ngay trước mặt và tung cú đấm HẤT TUNG mục tiêu lên không 1,3 giây.',
-    r: { name: 'Đế vương chưởng', icon: '🖐️', kind: 'qinpalm', cd: 12, c: '#ffcc55', ui: '#ffd870', len: 7, w: 1.9, dmg: 90, knock: 24, bonus: 0.6, recast: 2, gap: 600, pose: ['smash', 0.5],
-      desc: 'Tung một chưởng cực mạnh về phía trước 7 m: gây sát thương và ĐẨY LÙI đối thủ. Nếu trúng khi đối thủ đang ra đòn thì gây thêm 60% sát thương. Bấm E lần nữa (trong 6 giây) để tung chưởng thứ hai.' },
-    kc: { name: 'Bất động như núi', icon: '🛡️', kind: 'qinguard', cd: 22, c: '#d8b060', ui: '#ffd870', dur: 5, dr: 0.8, ctrDmg: 60, ctrStun: 1500, heal: 0.1, pose: ['raise', 0.6],
-      desc: 'Vào thế phòng thủ tuyệt đối 5 giây: GIẢM 80% sát thương nhận vào. Bị tấn công cận chiến thì lập tức PHẢN ĐÒN: kẻ ra đòn bị choáng 1,5 giây và Tần Thủy Hoàng hồi 10% máu tối đa.' },
-    z: { name: 'Đế vương giáng thế', icon: '👁️', kind: 'qinaura', cd: 45, c: '#ff4a5a', ui: '#ff6a78', dur: 10, rad: 10, weak: 0.2, spd: 0.3, mult: 1.8, every: 3, pct: 0.3, pose: ['scream', 1.0],
-      desc: 'Tháo bịt mắt, đôi mắt sáng rực, giải phóng khí tức hoàng đế: vùng áp chế 10 m trong 10 giây – kẻ địch trong vùng bị GIẢM 20% tấn công, Tần Thủy Hoàng chạy nhanh hơn 30%. Đòn đánh thường biến thành chưởng uy lực (x1,8 sát thương); cứ mỗi 3 đòn gây thêm sát thương bằng 30% lượng máu ĐÃ MẤT của đối thủ.' } };
+  // ---- Tần Thủy Hoàng: Q Đột Kích Đế Quyền (lướt đấm, bá thể) · E Long Chưởng Tụ Lực (giữ phím, 3 mốc) · C Bá Thể Phản Chấn (đỡ đòn 0,5 giây) · Z Thiên Nhãn Đế Uy (tháo bịt mắt 20 giây)
+  SPECIALS.qinshi = { name: 'Đột Kích Đế Quyền', icon: '👊', kind: 'dash', cd: 8, c: '#ffcc55', ui: '#ffd870', charge: 80, len: 9, stopAt: 1, w: 1.4, dmg: 36, knock: 3, ccImm: 480,
+    endR: 2.6, endFwd: 1.3, endDmg: 40, endKnock: 9, endFx: 'qinpunch', pose: ['superpunch', 0.5],
+    desc: 'Hạ trọng tâm thu quyền rồi lướt vút tới kẻ địch gần hướng nhìn nhất (tối đa 9 m) với GIÁP BÁ THỂ (miễn khống chế khi lướt), để lại bóng mờ đen – vàng, dừng ngay trước mục tiêu và tung cú đấm thẳng: sóng xung kích hình nón bung ra ở đầu nắm đấm, hất lùi nhẹ mọi kẻ trong 2,6 m phía trước.',
+    r: { name: 'Long Chưởng Tụ Lực', icon: '🐉', kind: 'chargeorb', qin: 1, stages: 1, cd: 11, c: '#ffcc55', ui: '#ffd870', hold: 1.5, at: 120, dmg: 60, knock: 14, zMul: 1.3,
+      shape: 'qpalm', speed: 26, life: 1.1, size0: 1.0, sizeK: 1.6, aoe0: 2.5, aoeK: 3.5, pose: ['palmpush', 0.45],
+      desc: 'GIỮ phím E để dồn khí vào lòng bàn tay (vừa tụ vừa đi chậm được), THẢ phím để đẩy chưởng: luồng long chưởng vàng bay thẳng, nổ sóng năng lượng khi chạm đích. 3 mốc tụ lực – Thường (100%, nổ 2,5 m) · Tụ nửa sau 0,75 giây (150%, nổ 4,25 m) · Cực đại sau 1,5 giây (200%, nổ 6 m). Khi Thiên Nhãn (Z) đang mở: chưởng thêm 30% sát thương, to và nổ rộng hơn.' },
+    kc: { name: 'Bá Thể Phản Chấn', icon: '🛡️', kind: 'qinparry', cd: 9, c: '#ffd870', ui: '#ffd870', win: 500, safe: 400, rad: 4.5, dmg: 60, ctr: 120, reach: 12, knock: 16, eff: { stun: 800 }, mobStun: 1,
+      desc: 'Hạ tấn, hai tay chắn trước ngực, khiên khí vàng – đen bao quanh người trong 0,5 giây. Bị đánh trúng trong lúc này: TRIỆT TIÊU toàn bộ sát thương và khống chế của đòn đó, loé sáng vàng kim, phát sóng chấn động 4,5 m quanh thân rồi tung chưởng phản công thẳng vào kẻ ra đòn (cả khi bị đánh từ xa trong 12 m) – choáng 0,8 giây. Không bị đánh trúng thì thu thế, không kẹt đòn.' },
+    z: { name: 'Thiên Nhãn Đế Uy', icon: '👁️', kind: 'qinaura', cd: 45, c: '#ffcc55', ui: '#ffd870', dur: 20, ifr: 350, ls: 0.2, mult: 1.15,
+      proj: { k: 'sp', speed: 34, life: 0.65, grav: 0, r: 0.75, count: 1, spread: 0, aoe: 0, c: '#ffcc55', shape: 'qpalm', size: 0.5, pierce: 0 }, pose: ['unblind', 0.9],
+      desc: 'Tháo dải bịt mắt – Thiên Nhãn mở bừng rực sáng, hào quang đế vương bùng toả (bất tử và miễn khống chế 0,35 giây lúc tháo). Trong 20 giây: đòn đánh thường biến thành CHƯỞNG NĂNG LƯỢNG bay xa 22 m (mạnh hơn 15%), HÚT MÁU 20% sát thương gây ra (sát thương tăng theo chỉ số Tấn công; đánh quái thường chỉ hút một nửa), Long Chưởng (E) mạnh hơn 30%.' } };
   // ---- Zeus: Q ném tia sét choáng 2 giây · E tụ lực 3 giây rồi phóng giáo sét xuyên thấu (xa càng đau) · C khiên sấm chớp bất khả xâm phạm 5 giây · Z bão sấm chớp 6 m
   // màu sét: xanh dương sáng = sát thương thường · vàng kim = sát thương chuẩn (thần thánh) · tím trắng = quá tải (Z)
   SPECIALS.zeus = { name: 'Thiên lôi', icon: '⚡', kind: 'zeusbolt', cd: 8, c: '#5ac8ff', ui: '#7ad8ff', range: 26, delay: 320, dmg: 75, knock: 4, eff: { stun: 2000 }, mobStun: 1, pose: ['throw', 0.5],

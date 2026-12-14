@@ -166,13 +166,13 @@ const HAIRDO = {
     });
     for (const az of [2.8, Math.PI, -2.8]) lock(head, c, [az, 0.9, 0.29], [az, 1.6, 0.4], [az, 2.5, 0.44], 0.22);
   },
-  // Tần Thủy Hoàng: tóc đen tím dựng lởm chởm, một lọn đỏ sẫm, bím dài buông sau gáy
+  // Tần Thủy Hoàng: tóc đen ánh tím ngắn dựng lởm chởm, mái rối rủ xuống trán
   qinshi(head, c) {
     skull(head, c, 0.95, 1.8, 0.298);
     for (let i = 0; i < 9; i++) { const az = -1.2 + i * 0.3; lock(head, c, [az * 0.6, 0.45, 0.28], [az, 0.7, 0.36], [az * 1.15, 1.0 + (i % 2) * 0.15, 0.34], 0.12); }
     for (let i = 0; i < 8; i++) { const az = (i / 8) * 6.28; lock(head, c, [az, 0.6, 0.27], [az + 0.2, 0.35, 0.37], [az + 0.45, 0.4 + (i % 3) * 0.12, 0.41], 0.12); }
-    lock(head, '#7a2038', [0.3, 0.4, 0.29], [0.6, 0.8, 0.36], [0.5, 1.5, 0.33], 0.1); // lọn đỏ sẫm
-    lock(head, c, [Math.PI, 0.7, 0.29], [Math.PI, 1.6, 0.4], [Math.PI, 2.7, 0.44], 0.14); // bím dài
+    for (const az of [-0.35, 0.05, 0.4]) lock(head, c, [az, 0.3, 0.29], [az * 1.2, 0.75, 0.35], [az * 1.4 + 0.1, 1.15, 0.31], 0.1); // mái rủ trán
+    for (const az of [2.7, Math.PI, -2.7]) lock(head, c, [az, 0.8, 0.29], [az, 1.3, 0.38], [az, 1.75, 0.4], 0.16); // gáy ngắn
   },
   // Zeus: tóc bạc dài vuốt ra sau, bồng bềnh xuống vai; râu bạc dày dài tới ngực, ria mép rậm
   zeus(head, c) {
