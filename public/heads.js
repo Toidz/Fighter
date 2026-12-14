@@ -136,6 +136,17 @@ const HAIRDO = {
     lock(head, c, [Math.PI, 0.55, 0.29], [Math.PI, 0.5, 0.56], [Math.PI, 1.7, 0.66], 0.2); // đuôi ngựa cao
     lock(head, c, [Math.PI, 0.5, 0.5], [Math.PI, 1.5, 0.7], [Math.PI, 2.5, 0.72], 0.17);
   },
+  // Lucius: tóc bạc xám ngắn, mái xoã lệch che một bên trán, hai lọn bên mặt, gáy dựng lởm chởm
+  lucius(head, c) {
+    skull(head, c, 0.95, 1.85, 0.298);
+    for (const [az, end, w] of [[-0.65, 1.45, 0.12], [-0.3, 1.5, 0.12], [0.05, 1.42, 0.11], [0.4, 1.5, 0.12], [0.8, 1.4, 0.11]]) lock(head, c, [az * 0.4, 0.4, 0.3], [az * 0.9, 0.95, 0.34], [az + 0.25, end, 0.31], w);
+    for (const [az, th] of [[-0.5, 0.2], [0.2, 0.25], [0.7, 0.3]]) lock(head, c, [az, th, 0.29], [az + 0.2, th - 0.1, 0.4], [az + 0.8, th + 0.15, 0.45], 0.1); // sợi vểnh trên đỉnh
+    both((s) => {
+      lock(head, c, [s * 0.5, 0.45, 0.3], [s * 0.85, 1.1, 0.36], [s * 0.95, 1.9, 0.35], 0.08);
+      lock(head, c, [s * 1.3, 0.7, 0.29], [s * 1.6, 1.1, 0.37], [s * 1.8, 1.7, 0.37], 0.13);
+    });
+    for (let i = 0; i < 7; i++) { const az = Math.PI + (i - 3) * 0.36; lock(head, c, [az, 0.7, 0.29], [az, 0.95, 0.4], [az, 1.3 + (i % 2) * 0.25, 0.44], 0.12); }
+  },
   // Yone: tóc đen dài buộc búi cao phía sau, mái rẽ hai bên, vài lọn rủ xuống má
   // Ekko: hai bên cạo sát, mớ tóc tết dreadlock bạc trắng dựng lên toả ra, đầu mỗi lọn bịt ống kim loại xám
   ekko(head, c) {
@@ -258,7 +269,7 @@ const HAIRDO = {
     for (const [az, th, tth, tr, w] of [[3.14, 0.7, 0.45, 0.58, 0.24], [2.5, 0.75, 0.6, 0.54, 0.2], [-2.5, 0.75, 0.6, 0.54, 0.2], [3.14, 0.3, 0.12, 0.52, 0.22], [2.0, 0.6, 0.5, 0.48, 0.19], [-2.0, 0.6, 0.5, 0.48, 0.19], [2.8, 1.2, 1.1, 0.52, 0.19], [-2.8, 1.2, 1.1, 0.52, 0.19], [1.2, 0.35, 0.3, 0.42, 0.17], [-1.2, 0.35, 0.3, 0.42, 0.17]]) lock(head, c, [az, th, 0.27], [az, th - 0.2, 0.42], [az, tth, tr], w, { th: 0.55 });
   },
 };
-const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], lucius: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], redscarf: ['bob'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {

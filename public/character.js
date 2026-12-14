@@ -37,6 +37,7 @@ const FACE_STYLE = {
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
+  lucius: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#9aa4b8', iris: 1.1, eyeColor: '#7f86a8' },
   ekko: { eye: 'sharp', brow: 'flat', mouth: 'grin', browColor: '#2a1a12', iris: 1.05 },
   chaukungfu: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#141216' },
   monkeyking: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#a8742a', iris: 1.1 },
@@ -738,6 +739,21 @@ export function buildWeapon(key) {
       for (const y of [0.36, 0.46, 0.56]) glow(G.tor(0.042, 0.01, 12), '#ff5af0', 0, y, 0.03, Math.PI / 2);
       glow(G.sph(0.04, 10, 8), '#ffd0ff', 0, 0.63, 0.03); glow(G.sph(0.035, 8, 6), '#ff5af0', 0, 0.1, 0.1);
       break;
+    case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
+      const SIL = '#cdd8ec', NAVY = '#26396a', BLU = '#3a8fe0';
+      P(G.cyl(0.026, 0.03, 2.3, 12), NAVY, 0, 0.75);
+      for (const y of [-0.3, 0.1, 0.5, 1.3, 1.62]) P(G.cyl(0.04, 0.04, 0.05, 12), SIL, y > 1 ? 0 : 0, y);
+      wrap(-0.12, 0.12, 0.034, '#1a2548', SIL);
+      P(G.cone(0.04, 0.2, 8), SIL, 0, -0.5, 0, Math.PI);                                    // mũi đuôi
+      P(G.cyl(0.05, 0.035, 0.16, 12), SIL, 0, 1.78);                                         // ống bịt cổ lưỡi
+      for (const sd of [-1, 1]) P(G.cone(0.03, 0.34, 5), SIL, sd * 0.1, 1.74, 0, 0, 0, sd * -0.75); // hai cánh ngạnh
+      glow(G.sph(0.05, 10, 8), BLU, 0, 1.9, 0);
+      SH(shapeGeo('lucblade', [[-0.016, 0], ['q', -0.12, 0.2, -0.034, 0.7], [0, 1.15], [0.034, 0.7], ['q', 0.12, 0.2, 0.016, 0]], 0.02), '#e4ecf8', 0, 1.92, 0, { ot: 1.04 });
+      P(G.box(0.012, 0.8, 0.026), BLU, 0, 2.35, 0, 0, 0, 0, { outline: false, emissive: '#2a6ab8' }); // sống lưỡi lam
+      for (let i = 0; i < 5; i++) P(G.cyl(0.012, 0.004, 0.2, 4), BLU, Math.sin(i * 1.26) * 0.04, 1.7, Math.cos(i * 1.26) * 0.04, Math.cos(i * 1.26) * 0.35, 0, -Math.sin(i * 1.26) * 0.35, { outline: false }); // tua lam
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
     case 'ruyistaff': { // Như Ý Kim Cô Bổng (Ngộ Không): thân đỏ sẫm, hai đầu bịt vàng dài chạm hoa văn
       P(G.cyl(0.032, 0.032, 2.5, 12), '#8a1a16', 0, 0.5);
       for (const y of [-0.66, 1.66]) { P(G.cyl(0.046, 0.046, 0.42, 12), GOLD, 0, y); for (const d of [-0.15, 0, 0.15]) P(G.tor(0.048, 0.01, 12), '#fff0a0', 0, y + d, 0, Math.PI / 2, 0, 0, { outline: false }); }

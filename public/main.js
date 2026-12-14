@@ -1133,7 +1133,7 @@ const SIG_LOOK = {
   strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'],
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],
   waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], flamepillar: ['#ff5a10', '#ffc02a', 'fire'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
-  satoru: ['#7ab8ff', '#b05aff', 'void'], kaiju8: ['#7ae8ff', '#ff7a2a', 'beast'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'],
+  satoru: ['#7ab8ff', '#b05aff', 'void'], kaiju8: ['#7ae8ff', '#ff7a2a', 'beast'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'],
 };
 function sigExtra(kind, x, y, z, c, c2, fx, fz, R) {
   const tx = x + fx * R * 0.8, tz = z + fz * R * 0.8;
@@ -3547,6 +3547,77 @@ function monkeyCloneFx(m, p, K) {
   if (near) { spName(m.x, m.y + 3, m.z, K); sfx.blink(); }
   if (p === g.me) { g.L.invisT = m.d; toast('🐒 Đang tàng hình – tấn công sẽ lộ diện'); }
 }
+// ---- Lucius
+// E: bật nhảy, phi thương – cây thương hoá khổng lồ lao tới găm xuống chỗ mục tiêu, mặt đất nứt nẻ
+function spearThrowFx(m, p, K) {
+  const g = game, f = p.fighter, d = K.delay / 1000, fl = K.fly / 1000, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 60;
+  f.playAnim('throw', d + 0.3);
+  if (near) { spName(m.x, m.y + 3.6, m.z, K); sfx.dash(); }
+  burst(m.x, m.y + 0.2, m.z, K.c, 14, 4, 0.4, 0.12, 0); groundRing(m.x, m.y, m.z, K.c, 2, 0.4);
+  warnDisk(m.lx, m.lz, K.rad, d + fl, K.c);
+  later(d, () => {
+    if (!game) return;
+    if (f.wobj) f.wobj.visible = false;
+    const sp = buildWeapon('lucspear'), wr = new THREE.Group(); sp.position.y = -1.0; wr.add(sp);
+    const S3 = 3.0, sink = 1.0, start = new THREE.Vector3(p.x, p.y + 1.6, p.z), tgt = new THREE.Vector3(m.lx, 0, m.lz);
+    const dir = tgt.clone().sub(start).normalize(); wr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const end = tgt.clone().add(dir.clone().multiplyScalar(sink - 1.85 * S3));
+    const mat = addMat(K.c, 0.5), aura = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 3.6, 10), mat); aura.position.y = 0.9; sp.add(aura);
+    burst(start.x, start.y, start.z, '#ffffff', 16, 5, 0.4, 0.12, 0);
+    const life = fl + 2.2;
+    addFx(wr, life, (u) => {
+      const t = u * life;
+      if (t < fl) {
+        const k = t / fl, e = k * k * (3 - 2 * k);
+        wr.position.lerpVectors(start, end, e); wr.scale.setScalar(0.5 + (S3 - 0.5) * e);
+        if (Math.random() < 0.9) burst(wr.position.x, wr.position.y, wr.position.z, Math.random() < 0.5 ? '#ffffff' : K.c, 1, 2, 0.4, 0.2 * wr.scale.x, 0);
+      } else {
+        wr.position.copy(end); wr.scale.setScalar(S3); mat.opacity = 0.5 * Math.max(0, 1 - (t - fl) * 0.6);
+        if (t > life - 0.5) wr.position.y -= (t - (life - 0.5)) * 6; // thương chìm dần xuống đất
+      }
+    });
+    later(fl, () => {
+      if (!game) return;
+      rockSmash(m.lx, m.lz, { rad: K.rad });
+      for (let i = 0; i < 9; i++) groundCracks(m.lx, m.lz, i * 0.7 + Math.random() * 0.3, K.rad * (0.9 + Math.random() * 0.5));
+      groundRing(m.lx, 0, m.lz, '#ffffff', K.rad, 0.45); groundRing(m.lx, 0, m.lz, K.c, K.rad * 1.3, 0.8);
+      boom(m.lx, 0, m.lz, K.rad * 0.7, K.c, 1); burst(m.lx, 0.5, m.lz, K.c, 40, 11, 0.8, 0.22, 4); burst(m.lx, 0.5, m.lz, '#d8c8a8', 40, 9, 0.9, 0.24, 7);
+      if (Math.hypot(m.lx - g.L.x, m.lz - g.L.z) < 60) { sfx.smash(); noise(0.7, 0.35, 250); g.shake = Math.max(g.shake, 0.9); }
+    });
+    later(fl + 0.3, () => { if (game && f.wobj && !p.dj) f.wobj.visible = true; });
+  });
+}
+// C: lướt chém thương – dư ảnh dọc đường lướt, nhát chém bán nguyệt xanh ở cuối
+function lanceDashFx(m, p, K) {
+  const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw), c0 = K.charge / 1000, T = K.time / 1000;
+  p.fighter.playAnim('dashslash', c0 + T + 0.1);
+  for (let i = 0; i < 5; i++) later(c0 + (i * T) / 5, () => { if (game) afterimage(p, p.x, p.y, p.z, m.yaw, K.c); });
+  for (let i = 0; i < 8; i++) { const k = (i + 1) / 8; later(c0 + T * k, () => { if (game) burst(m.x + sx * m.len * k, m.y + 1, m.z + sz * m.len * k, i % 2 ? '#ffffff' : K.c, 6, 3, 0.4, 0.1, 0); }); }
+  later(c0 + T * 0.9, () => {
+    if (!game) return; const ex = m.x + sx * m.len, ez = m.z + sz * m.len;
+    crescent(ex, m.y, ez, m.yaw, K.c, 2.4, 170, 0.2, 0.32, 1.2); crescent(ex, m.y, ez, m.yaw, '#ffffff', 1.8, 150, -0.2, 0.26, 1.2);
+    groundRing(ex, m.y, ez, K.c, 2.4, 0.4);
+    if (near) { sfx.smash(); g.shake = Math.max(g.shake, 0.3); }
+  });
+  if (near) { spName(m.x, m.y + 3.1, m.z, K); sfx.dash(); }
+}
+// Z: cường hoá thương – thương phát sáng rực trong K.dur giây
+function spearBoostFx(m, p, K) {
+  const g = game, f = p.fighter, near = Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45;
+  p.powT = K.dur; if (p === g.me) { g.L.powT = K.dur; g.L.powA = K.atk; }
+  f.playAnim('raise', 0.8);
+  groundRing(p.x, p.y, p.z, K.c, 3.6, 0.7); boom(p.x, p.y, p.z, 2.2, K.c, 1); burst(p.x, p.y + 1.2, p.z, K.c, 36, 7, 0.8, 0.18, -2);
+  if (near) { spName(p.x, p.y + 3.1, p.z, K); sfx.roar(); }
+  const mat = addMat(K.c, 0.55), mat2 = addMat('#ffffff', 0.5), halo = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 3.6, 10), mat), core = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.4, 8), mat2);
+  halo.position.y = core.position.y = 0.95;
+  const wo = f.wobj; if (wo) wo.add(halo, core);
+  addFx(new THREE.Group(), K.dur, (u) => {
+    const t = u * K.dur, pulse = 0.65 + Math.sin(t * 12) * 0.25; mat.opacity = 0.55 * pulse; mat2.opacity = 0.5 * pulse;
+    if (!p.alive) return;
+    if (Math.random() < 0.5) { const a = Math.random() * 6.28; burst(p.x + Math.sin(a) * 0.6, p.y + 0.8 + Math.random() * 1.6, p.z + Math.cos(a) * 0.6, Math.random() < 0.5 ? '#ffffff' : K.c, 1, 1, 0.5, 0.1, 2); }
+  });
+  later(K.dur, () => { if (wo && wo.parent) { wo.remove(halo, core); } });
+}
 // ---- Châu Tinh Trì
 // C: thế thủ phản đòn – vòng vàng xoay quanh người trong K.dur
 function counterStanceFx(m, p, K) {
@@ -3827,6 +3898,7 @@ function onZ(m) {
   if (K.kind === 'chronobreak') { ekkoRewindFx(m, p, K); return; }
   if (K.kind === 'ruyispin') { ruyiSpinFx(m, p, K); return; }
   if (K.kind === 'buddhapalm') { buddhaPalmFx(m, p, K); return; }
+  if (K.kind === 'spearboost') { spearBoostFx(m, p, K); return; }
   if (K.kind === 'summon') {
     p.fighter.playAnim('scream', 0.8); groundRing(p.x, p.y, p.z, K.c, 4, 0.8);
     if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 3.1, p.z, K); sfx.summon(); }
@@ -4202,7 +4274,7 @@ function tryC() {
     L.cCd = g.demo ? 1.5 : K.cd; L.yaw = g.me.yaw = camYaw; L.aimT = 1; L.chargeT = K.delay / 1000;
     send({ t: 'spc', y: +camYaw.toFixed(3) }); updateHud(); return;
   }
-  if (K.kind === 'streak' || K.kind === 'railine' || K.kind === 'godspeed' || K.kind === 'spiral' || K.kind === 'inferno' || K.kind === 'ekkodash') {
+  if (K.kind === 'streak' || K.kind === 'railine' || K.kind === 'godspeed' || K.kind === 'spiral' || K.kind === 'inferno' || K.kind === 'ekkodash' || K.kind === 'lancedash') {
     if (L.chargeT > 0) return;
     const yaw = camYaw; L.cCd = g.demo ? 2 : K.cd; L.yaw = g.me.yaw = yaw; L.aimT = 1; L.chargeT = K.charge / 1000 + 0.05; L.blocking = false; g.me.flags &= ~C.F_BLOCK;
     send({ t: 'spc', y: +yaw.toFixed(3) }); updateHud();
@@ -4318,6 +4390,7 @@ function onMixiCall(m) {
   if (m.k === 'fireshot') { fireShotFx(m, p, K); return; }
   if (m.k === 'susasword') { susaSwordFx(m, p, K); return; }
   if (m.k === 'ekkodash') { ekkoDashFx(m, p, K); return; }
+  if (m.k === 'lancedash') { lanceDashFx(m, p, K); return; }
   if (K.kind === 'domain') { domainSelfFx(m, p, K); return; }
   if (K.kind === 'thunder') { thunderFx(m, p, K); return; }
   if (K.kind === 'blinkslash') { onRush(m, p, K); return; }
@@ -4779,6 +4852,7 @@ function onSpecial(m) {
   if (K.kind === 'chainslam' || K.kind === 'chaindash') sylasSkillFx(m, p, K);
   if (K.kind === 'club' || K.kind === 'snacks') { p.fighter.playAnim(K.pose[0], K.pose[1]); mixiSkillFx(m, p, K); return; }
   if (m.st && p === g.me) stolenCast(m, K);
+  if (K.kind === 'spearthrow') { spearThrowFx(m, p, K); return; }
   if (K.kind === 'skyslam') skySlamFx(m, p, K);
   if (K.kind === 'eyebeam') eyeBeamFx(m, p, K);
   if (K.kind === 'airpunch') for (let i = 0; i < K.n; i++) later(0.1 + (i * K.every) / 1000, () => { p.fighter.playAnim(i % 2 ? 'punchL' : 'thrust', 0.24); const y = p === g.me ? g.L.yaw : p.yaw; const hs = K.aim ? (i % 2 ? 0.4 : -0.4) : 0; burst(p.x + Math.sin(y) * 0.9 + Math.cos(y) * hs, p.y + 1.3, p.z + Math.cos(y) * 0.9 - Math.sin(y) * hs, i % 2 ? '#ffffff' : K.c, 8, 4, 0.3, 0.14, 0); });

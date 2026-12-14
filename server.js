@@ -1748,6 +1748,7 @@ function useZ(room, p, m) {
   if (K.kind === 'chronobreak') return useChronobreak(room, p, K, m);
   if (K.kind === 'ruyispin') return useRuyiSpin(room, p, K, m);
   if (K.kind === 'buddhapalm') return useBuddhaPalm(room, p, K, m);
+  if (K.kind === 'spearboost') return useSpearBoost(room, p, K);
   if (K.kind === 'summon') { // Độ Mixi: gọi 5 anh em (gọi lại thì thay nhóm cũ)
     for (const o of room.mobs.values()) if (o.alive && o.kind === 'mixi' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
     K.names.forEach((n, i) => { const a = p.yaw + (i / K.names.length) * Math.PI * 2; spawnMinion(room, p, 'mixi', p.x + Math.sin(a) * 2.2, p.z + Math.cos(a) * 2.2, p.yaw, n); });
@@ -1953,6 +1954,27 @@ function useFlipBlast(room, p, K, m) {
   return true;
 }
 // Ekko C: lướt K.len m (client tự lướt) rồi gõ nổ ở điểm cuối
+// Lucius C: lướt thẳng K.len m chém thương quét qua mọi kẻ địch trên đường, rồi chạy nhanh K.spd trong K.dur giây (client tự lướt)
+function useLanceDash(room, p, K, m) {
+  const t = now(), map = S.genMap(room.map), yaw = zYaw(p, m), wk = 'sp_' + p.profile.outfit + '.c';
+  const sx = p.x, sy = p.y, sz = p.z, len = S.lineLen(map, sx, sz, yaw, K.len), ex = sx + Math.sin(yaw) * len, ez = sz + Math.cos(yaw) * len, T = K.charge + K.time;
+  p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + T + 200);
+  if (p.veh) dismount(room, p);
+  bcast(room, { t: 'spc', id: p.id, k: 'lancedash', x: r2(sx), y: r2(sy), z: r2(sz), yaw: r2(yaw), len: r2(len), d: T / 1000 });
+  if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
+  room.actions.push({ at: t + T, fn: () => {
+    if (!p.alive) return;
+    beamHit(room, p, sx, sy, sz, yaw, len, K.w, K.dmg, K.knock, wk);
+    setHaste(room, p, { spd: K.spd, dur: K.dur });
+  } });
+  return true;
+}
+// Lucius Z: cường hoá thương – +K.atk (1 = gấp đôi) sát thương trong K.dur giây
+function useSpearBoost(room, p, K) {
+  const t = now(); p.pow = K.atk; p.powUntil = t + K.dur * 1000;
+  bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z) });
+  return true;
+}
 function useEkkoDash(room, p, K, m) {
   const t = now(), yaw = zYaw(p, m), len = S.lineLen(S.genMap(room.map), p.x, p.z, yaw, K.len), ex = p.x + Math.sin(yaw) * len, ez = p.z + Math.cos(yaw) * len;
   p.yaw = yaw; p.nextAtk = Math.max(p.nextAtk || 0, t + K.charge + K.time + 250);
@@ -2041,6 +2063,7 @@ function useC(room, p, m) {
   if (K.kind === 'ekkodash') return useEkkoDash(room, p, K, m);
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
   if (K.kind === 'yonew') return yoneSlash(room, p, K, m);
+  if (K.kind === 'lancedash') return useLanceDash(room, p, K, m);
   if (K.kind === 'streak') return mikasaStreak(room, p, K, m);
   if (K.kind === 'railine' || K.kind === 'godspeed') return raiLine(room, p, K, m);
   if (K.kind === 'leapslash') return useLeapSlash(room, p, K, m);
@@ -2195,6 +2218,14 @@ function useSpecial(room, p, yaw, second, want, m) {
       const pw = p.chgAt && t - p.chgAt < 10000 ? clamp((t - p.chgAt) / (K.hold * 1000), 0, 1) : 0.5; p.chgAt = 0;
       const size = 1.1 + pw * 3.2; msg.pw = r2(pw);
       later(180, () => fireWeapon(room, p, yaw, { k: 'sp', speed: 24 - pw * 8, life: 2.4, grav: 0, r: 0.45 * size, count: 1, spread: 0, aoe: 3.5 + pw * 6, c: K.c, shape: '', size, pierce: 0 }, K.dmg * (1 + pw), K.knock * (1 + pw * 0.6), wk, 50));
+      break;
+    }
+    case 'spearthrow': { // Lucius E: bật nhảy, phi thương – thương hoá khổng lồ găm xuống chỗ mục tiêu đang đứng sau K.delay + K.fly ms (đất nứt, sát thương K.rad m)
+      const tg = aimFoe(room, p, yaw, K.range);
+      let lx, lz;
+      if (tg) { lx = tg.x; lz = tg.z; } else { const d = S.lineLen(map, p.x, p.z, yaw, K.range); lx = p.x + Math.sin(yaw) * d; lz = p.z + Math.cos(yaw) * d; }
+      msg.lx = r2(lx); msg.lz = r2(lz); msg.tg = tg ? tg.id : 0; p.nextAtk = t + K.delay + 300;
+      later(K.delay + K.fly, () => { areaHit(room, p, lx, 1, lz, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: 4 }); });
       break;
     }
     case 'skyslam': { // Thor: bật lên trời rồi giáng búa

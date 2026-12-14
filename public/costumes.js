@@ -1314,6 +1314,74 @@ export const COSTUMES = {
       }
     },
   },
+  // Lucius (theo ảnh): áo giáp bạc – xanh lam hoa văn sóng: giáp ngực bạc ốp ngọc lam, giáp vai to bên phải kèm áo choàng xanh ngọc nhạt,
+  // cổ đứng đen, đai bạc quấn xích, váy giáp lam – tím, giáp đùi tím xám, giáp gối bạc hình thoi, ống chân lam bạc, mũ miện bạc gắn ngọc lam trên trán
+  lucius: {
+    spec: () => base('#262a3c', '#6a6a8e', '#9fb4d0', { sleeve: '#262a3c', leg: '#6a6a8e', shin: '#8fa6c8' }),
+    dress(k) {
+      const SIL = '#cfd9ec', SIL2 = '#9fb0cc', BLU = '#2f7ccc', DBL = '#1d3f7a', PUR = '#6c66aa', DK = '#262a3c', CAPE = '#8fcfd0', tp = k.tp, hh = k.hh;
+      // cổ đứng đen
+      put(tp, M(G.cyl(0.115, 0.125, 0.09, 16, true), DK, { outline: true, side: THREE.DoubleSide }), 0, 0.7, 0.0);
+      // giáp ngực bạc: tấm chính + hai mảng ốp ngọc lam, gờ giữa nhọn
+      k.box(tp, 0.4, 0.5, 0.07, SIL, 0, 0.43, 0.15, -0.05, 0, 0, true);
+      for (const s2 of [-1, 1]) {
+        k.sph(tp, 0.1, BLU, s2 * 0.1, 0.5, 0.19, false).scale.set(1.05, 1.15, 0.45);
+        k.box(tp, 0.1, 0.04, 0.03, SIL2, s2 * 0.12, 0.3, 0.19, 0, 0, s2 * 0.5, true);
+        k.cone(tp, 0.03, 0.2, SIL, s2 * 0.2, 0.62, 0.17, 0, 0, s2 * -0.9, 5); // gai cổ giáp
+      }
+      k.cone(tp, 0.04, 0.34, SIL, 0, 0.45, 0.2, Math.PI, 0, 0, 5);          // gờ giữa
+      // giáp bụng
+      k.box(tp, 0.34, 0.12, 0.06, SIL2, 0, 0.12, 0.14, 0, 0, 0, true);
+      // áo choàng xanh ngọc nhạt, lót tím, buông sau lưng
+      k.cape(CAPE, 0.62, 1.25, 0.05); k.box(tp, 0.56, 1.15, 0.015, PUR, 0, 0.04, -0.2, 0.12, 0, 0, false);
+      // giáp vai: trái nhỏ, phải rất to (bạc ốp lam, cánh gai)
+      for (const s2 of [-1, 1]) {
+        const big = s2 === 1, r = big ? 0.19 : 0.14;
+        k.sph(tp, r, SIL, s2 * 0.27, 0.6, 0, true).scale.set(1.1, big ? 0.85 : 0.7, 1.05);
+        k.sph(tp, r * 0.7, BLU, s2 * 0.28, 0.65, 0.05, false).scale.set(1.1, 0.7, 0.9);
+        k.cone(tp, 0.05, big ? 0.34 : 0.22, SIL, s2 * 0.3, 0.8, 0, 0, 0, s2 * -0.35, 6);
+        if (big) { k.cone(tp, 0.04, 0.24, SIL, 0.46, 0.7, 0, 0, 0, -1.1, 5); k.cone(tp, 0.035, 0.2, SIL, 0.18, 0.78, -0.1, -0.6, 0, 0.3, 5); }
+      }
+      // giáp tay: hộ uyển bạc – lam, bên phải dày hơn
+      for (const a of [k.L, k.R]) {
+        put(a.el, M(G.cyl(0.082, 0.075, 0.2, 14), SIL2, { outline: true }), 0, -0.14, 0);
+        put(a.el, M(G.tor(0.082, 0.014, 14), BLU), 0, -0.05, 0, Math.PI / 2);
+        k.sph(a.el, 0.06, BLU, 0, -0.14, 0.06, false).scale.set(1, 1.3, 0.5);
+        k.box(a.hand, 0.09, 0.05, 0.1, SIL2, 0, 0.0, 0, 0, 0, 0, true); // găng bạc
+      }
+      put(k.R.el, M(G.sph(0.1, 12, 9), SIL, { outline: true }), 0, -0.02, 0).scale.set(1.2, 0.9, 1.1); // bướu khuỷu phải
+      // đai bạc + xích quấn hông
+      k.belt(SIL2, 0.09, 0.05, 1.2);
+      for (let i = 0; i < 3; i++) put(k.body, M(G.tor(0.3 + i * 0.012, 0.011, 28), '#6a7488'), 0, -0.03 - i * 0.045, 0, Math.PI / 2 + (i - 1) * 0.12).scale.y = 0.78;
+      // váy giáp: tấm trước lam viền bạc, hai tấm bên tím
+      k.box(k.body, 0.3, 0.42, 0.04, DBL, 0, -0.26, 0.2, -0.08, 0, 0, true);
+      k.box(k.body, 0.3, 0.035, 0.05, SIL, 0, -0.07, 0.205, -0.08, 0, 0, true);
+      k.cone(k.body, 0.09, 0.2, BLU, 0, -0.5, 0.2, Math.PI + 0.08, 0, 0, 4);
+      for (const s2 of [-1, 1]) {
+        k.box(k.body, 0.07, 0.4, 0.28, PUR, s2 * 0.27, -0.2, 0.0, 0, 0, s2 * -0.16, true);
+        k.sph(k.body, 0.07, BLU, s2 * 0.3, -0.18, 0.1, false).scale.set(0.5, 1.2, 1);
+      }
+      // đầu: mũ miện bạc, ngọc lam trên trán
+      put(hh, M(G.tor(0.27, 0.018, 28), SIL, { outline: true }), 0, 0.16, 0, Math.PI / 2, 0.08, 0).scale.x = 0.96;
+      k.box(hh, 0.05, 0.1, 0.03, BLU, 0, 0.19, 0.285, -0.1, 0, 0.78, true);
+      k.cone(hh, 0.025, 0.1, SIL, 0, 0.27, 0.27, -0.2, 0, 0, 4);
+      for (const lg of [k.LL, k.LR]) {
+        // đùi: giáp tím xám có hoa văn bạc
+        k.box(lg.hip, 0.17, 0.3, 0.17, PUR, 0, -0.17, 0.0, 0, 0, 0, true);
+        k.box(lg.hip, 0.06, 0.12, 0.02, SIL2, 0, -0.14, 0.095, 0, 0, 0, true);
+        // giáp gối bạc hình thoi (nhọn)
+        k.box(lg.knee, 0.17, 0.17, 0.12, SIL, 0, 0.0, 0.12, 0, 0, 0.785, true);
+        k.box(lg.knee, 0.07, 0.07, 0.04, BLU, 0, 0.0, 0.19, 0, 0, 0.785, false);
+        // ống chân: giáp lam bạc
+        put(lg.knee, M(G.cyl(0.1, 0.085, 0.3, 14), '#5f8fc4', { outline: true }), 0, -0.24, 0.01);
+        put(lg.knee, M(G.tor(0.1, 0.014, 14), SIL), 0, -0.1, 0, Math.PI / 2);
+        k.box(lg.knee, 0.07, 0.34, 0.03, SIL, 0, -0.24, 0.1, 0, 0, 0, true);
+        // giày: mũi bạc, đế đậm
+        k.box(lg.knee, 0.15, 0.09, 0.3, SIL2, 0, -0.45, 0.05, 0, 0, 0, true);
+        k.box(lg.knee, 0.15, 0.02, 0.3, DBL, 0, -0.495, 0.05);
+      }
+    },
+  },
   // Châu Tinh Trì (theo ảnh): áo kung fu trắng cổ đứng, hàng khuy tết (nút thắt Tàu) giữa ngực, tay áo xắn tới khuỷu, vạt áo dài phủ hông,
   // đai lưng vải đỏ thắt nút bên hông thả hai vạt, quần đen ống rộng bó gấu, xà cạp trắng quấn cổ chân, giày vải đen đế trắng
   chaukungfu: {

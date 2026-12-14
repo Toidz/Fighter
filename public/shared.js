@@ -169,6 +169,8 @@
                   desc: 'Thanh kiếm gió của Yasuo, chém nhanh và sắc. Được trang bị sẵn khi vào trận.' },
     yonesword:  { name: 'Song kiếm Azakana', icon: '👹', type: 'melee', anim: 'slash', dmg: 32, range: 3.1, arc: 115, cd: 0.38, dur: 0.36, hit: 0.44, knock: 4, wt: 1.04, color: '#ff3a4a', noLoot: 1, sig: 1,
                   desc: 'Kiếm thép bạc trên tay phải, tay trái cầm quỷ kiếm Azakana đỏ rực. Được trang bị sẵn khi vào trận.' },
+    lucspear:   { name: 'Thương Băng Lam', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 34, range: 4.8, arc: 34, cd: 0.62, dur: 0.55, hit: 0.46, knock: 5, wt: 0.97, color: '#7ad8ff', noLoot: 1, sig: 1,
+                  desc: 'Cây thương dài thép lam, mũi nhọn sắc lẹm, đâm rất xa. Được trang bị sẵn khi vào trận.' },
     ekkoblade:  { name: 'Kiếm thời gian Z-Drive', icon: '⏳', type: 'melee', anim: 'slash', dmg: 34, range: 3.2, arc: 110, cd: 0.4, dur: 0.36, hit: 0.44, knock: 5, wt: 1.04, color: '#3ee8c8', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm bản to màu xanh ngọc, chuôi quấn vải, vòng ngọc ở đuôi chuôi, khung kim loại kẹp lưỡi. Ekko được trang bị sẵn khi vào trận.' },
     zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
@@ -301,6 +303,7 @@
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
     { id: 'ekko', series: 'lol', name: 'Ekko', icon: '⏳', preset: { hair: 'short', hairColor: '#e8dcc0', accent: '#3ee8c8', eye: '#5a8a7a', skin: '#6b4228', gender: 'm' } },
+    { id: 'lucius', series: 'lol', name: 'Lucius', icon: '🔱', preset: { hair: 'short', hairColor: '#d6dce8', accent: '#3a8fd0', eye: '#8c90b4', skin: '#f0d6c4', gender: 'm' } },
     { id: 'yone', series: 'lol', name: 'Yone', icon: '👹', preset: { hair: 'pony', hairColor: '#121016', accent: '#ff3a4a', eye: '#3a2a20', skin: '#d6cec8', gender: 'm' } },
     { id: 'yasuo', series: 'lol', name: 'Yasuo', icon: '🌪️', preset: { hair: 'pony', hairColor: '#14111a', accent: '#6ab8e8', eye: '#3a2a20', skin: '#d9a47a', gender: 'm' } },
     { id: 'monkeyking', series: 'taydu', name: 'Tôn Ngộ Không', icon: '🐒', preset: { hair: 'short', hairColor: '#c49448', accent: '#ffcc22', eye: '#ffc61a', skin: '#dcae84', gender: 'm' } },
@@ -603,6 +606,15 @@
     desc: 'Chém một đường kiếm từ dưới lên, dựng bức tường gió rộng 15 m phía trước trong 4,5 giây: CHẶN MỌI sát thương bay qua (kể cả đòn của boss) cho Yasuo và đồng đội phía sau.' };
   SPECIALS.yasuo.z = { name: 'Chung kết', icon: '⚔️', kind: 'lastbreath', cd: 40, c: '#9fe6ff', range: 30, blink: 1, time: 150, hits: 4, every: 170, dmg: 52, knock: 2, eff: { stun: 900 }, mobStun: 1,
     desc: 'CHỈ dùng được khi có kẻ địch đang bị hất tung. Yasuo phóng lên không trung tới mục tiêu bị hất tung gần nhất, GIỮ mọi kẻ địch đang lơ lửng quanh đó trên không và chém 4 nhát liên hoàn, bất tử trong lúc chém.' };
+  // ---- Lucius: Q lao tới đâm choáng · E nhảy 4 m phi thương hoá khổng lồ găm xuống · C lướt chém thương (+70% tốc chạy 5 giây) · Z cường hoá thương (x2 sát thương 8 giây)
+  SPECIALS.lucius = { name: 'Thương xung kích', icon: '🔱', kind: 'dash', cd: 9, c: '#7ad8ff', ui: '#7ad8ff', len: 10, stopAt: 1, w: 1.4, dmg: 60, knock: 3, eff: { stun: 1800 }, mobStun: 1, pose: ['thrust', 0.45],
+    desc: 'Lao tới kẻ địch gần hướng nhìn nhất (tối đa 10 m), dừng ngay trước mặt và đâm một nhát thương: mục tiêu bị choáng 1,8 giây.',
+    r: { name: 'Phi thương trấn địa', icon: '🗡️', kind: 'spearthrow', cd: 13, c: '#5ab8ff', ui: '#7ad8ff', jump: 13.9, range: 22, delay: 420, fly: 650, rad: 4, dmg: 120, knock: 14, pose: ['throw', 0.6],
+      desc: 'Bật nhảy 4 m rồi phi cây thương vào mục tiêu (xa tối đa 22 m). Cây thương hoá khổng lồ, lao tới và găm xuống đúng chỗ mục tiêu đang đứng: mặt đất nứt nẻ, sát thương lớn trong 4 m.' },
+    kc: { name: 'Lướt chém thương', icon: '💨', kind: 'lancedash', cd: 12, c: '#9ae8ff', ui: '#9ae8ff', charge: 80, len: 9, time: 240, w: 1.8, dmg: 80, knock: 6, spd: 0.7, dur: 5,
+      desc: 'Lướt thẳng 9 m, chém một đường thương quét qua mọi kẻ địch trên đường đi. Sau đó chạy nhanh hơn 70% trong 5 giây.' },
+    z: { name: 'Cường hoá thương', icon: '✨', kind: 'spearboost', cd: 30, c: '#bfeaff', ui: '#bfeaff', dur: 8, atk: 1,
+      desc: 'Cây thương phát sáng rực: trong 8 giây mọi đòn của Lucius gây GẤP ĐÔI sát thương.' } };
   // ---- Yone: Q Chọc thẳng (trúng 2 lần → Q lốc hất tung) · E Xuất hồn (7 giây, hồn về gây thêm 20% sát thương đã gây) · C Giáp hồn (chém trúng → giáp 30% máu) · Z Phong ấn số mệnh (lướt, dồn mục tiêu lại, hất tung)
   SPECIALS.yone = { name: 'Chọc thẳng', icon: '🗡️', kind: 'steel', cd: 1.3, c: '#ff4a5a', ui: '#ff4a5a', delay: 150, len: 7, wide: 1.0, dmg: 40, knock: 3, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 56, tknock: 3, air: 1500, stackMs: 6000, pose: ['thrust', 0.35],
     q3: 1, dlen: 9, dtime: 260, dw: 1.7,
@@ -690,7 +702,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -738,6 +750,7 @@
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
+    lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
     yone:         { crit: 0.3, txt: 'Thợ săn quỷ: 30% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     ekko:         { crit: 0.2, txt: 'Cộng hưởng Z-Drive: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     chaukungfu:   { crit: 0.2, txt: 'Kỳ tài võ học: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
