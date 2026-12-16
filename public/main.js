@@ -642,7 +642,7 @@ function renderLobby() {
   const nT = (S.MODES[r.mode] || S.MODES.solo).teams;
   const list = nT ? r.players.slice().sort((a, b) => a.team - b.team) : r.players;
   list.forEach((p) => {
-    const ra = mp.randomAnime, ou = S.OUTFITS.find((o) => o.id === (ra ? p.roll : p.profile.outfit)) || { icon: '❔', name: 'Chưa random', preset: {} };
+    const ra = mp.randomAnime, ou = S.OUTFITS.find((o) => o.id === (ra ? p.roll : p.profile.outfit)) || { icon: '❔', name: mp.pick3 ? 'Chưa chọn' : 'Chưa random', preset: {} };
     const look = ra ? Object.assign({ hairColor: '#555', accent: '#888', gender: 'm' }, ou.preset) : p.profile;
     const d = document.createElement('div'); d.className = 'pl';
     const tc = nT ? teamColor(p.team) : null;
@@ -670,6 +670,15 @@ function renderLobby() {
     const me = r.players.find((p) => p.id === net.id) || {}, o = S.OUTFITS.find((x) => x.id === me.roll);
     $('lb-roll').innerHTML = (o ? `<img data-thumb="${o.id}" alt="">${o.icon} ${esc(o.name)}` : '❔ Bạn chưa có nhân vật') + `<small>${r.players.length < 2 ? 'Cần ít nhất 2 người chơi (chủ phòng có thể thêm bot)' : 'Trận bắt đầu khi tất cả người chơi sẵn sàng'}</small>`;
     fillThumbs();
+    const off = mp.pick3 ? me.offer || [] : [];
+    $('lb-offer').style.display = off.length ? 'grid' : 'none';
+    if (off.length) { // võ đài: 3 thẻ nhân vật để chọn
+      if (!o) $('lb-roll').innerHTML = '👇 Chọn 1 trong 3 nhân vật<small>' + (r.players.length < 2 ? 'Cần ít nhất 2 người chơi (chủ phòng có thể thêm bot)' : 'Chọn xong bấm Sẵn sàng – trận bắt đầu khi tất cả sẵn sàng') + '</small>';
+      $('lb-offer').innerHTML = off.map((id) => { const c = S.OUTFITS.find((x) => x.id === id) || { icon: '❔', name: id }; return `<button type="button" class="ofc${id === me.roll ? ' on' : ''}" data-id="${id}" ${me.ready ? 'disabled' : ''}><img data-thumb="${id}" alt=""><span>${c.icon} ${esc(c.name)}</span><small>${esc(S.SERIES[c.series] || '')}</small></button>`; }).join('');
+      $('lb-offer').querySelectorAll('.ofc').forEach((b) => { b.onclick = () => { audio(); send({ t: 'pick', id: b.dataset.id }); }; });
+      fillThumbs();
+    }
+    $('btn-roll').textContent = mp.pick3 ? '🎲 ĐỔI 3 NHÂN VẬT KHÁC' : '🎲 RANDOM NHÂN VẬT';
     $('btn-roll').disabled = !!me.ready; $('btn-ready').disabled = !me.roll;
     $('btn-ready').classList.toggle('on', !!me.ready); $('btn-ready').textContent = me.ready ? '✖ HUỶ SẴN SÀNG' : '✅ SẴN SÀNG';
   }

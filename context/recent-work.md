@@ -54,6 +54,11 @@ Bóng (E Phân thân bóng tối) có hình khác Zed: tím đen trong suốt, v
 - Vũ khí `thietphien` giờ là liềm kama; kunai tay trái nằm trong trang phục; khăn bịt mặt vẽ trong `FACE_PAINT.honglien`.
 - Chưa kiểm hình ảnh trong trình duyệt.
 
+## Võ đài: chọn 1 trong 3 nhân vật
+
+- Map `tenkaichi` có cờ `pick3`. Server `rollChar` bốc 3 id từ `S.ARENA_POOL` (nhân vật có `SIG_WEAPON` và đủ `SPECIALS` Q, `.r`, `.kc`) vào `p.offer`; tin `pick` chọn 1; `roll` đổi 3 nhân vật khác. Bot lấy `offer[0]`. ARAM vẫn random kiểu cũ (`ANIME_POOL`).
+- Client: thẻ chọn trong `#lb-offer` (renderLobby).
+
 ## Thanh kỹ năng
 
 - Ô C (`slw`, `slt`) đứng trước ô Z (`slz`, `slh`) trong `#slots` của index.html.

@@ -916,7 +916,7 @@
     stream:   { name: 'Phòng Stream', icon: '🎧', desc: 'Studio livestream về đêm: sàn LED nhấp nháy, dàn loa thùng, cột đèn neon, bàn ghế gaming, màn hình lớn chiếu trận Liên Minh, 6 phòng stream. Boss: 🎧 Tú Sena.', half: 66, seed: 135 },
     jujutsu:  { name: 'Chú thuật hồi chiến', icon: '🌀', desc: 'Trường cao chuyên chú thuật lúc hoàng hôn: đền chùa mái cong, cổng torii, đèn đá, rừng tre và anh đào, 6 dãy nhà gỗ. Boss: 🌀 Gojo Satoru.', half: 70, seed: 99 },
     italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
-    tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Chế độ RANDOM ANIME trên võ đài Dragon Ball: mỗi người bấm random một nhân vật anime rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1 },
+    tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Võ đài Dragon Ball: mỗi người được bốc ngẫu nhiên 3 nhân vật nguyên tác (có đủ chiêu Q, E, C, 7000 máu), chọn 1 rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1, pick3: 1 },
     aram:     { name: 'Cầu Băng (ARAM)', icon: '❄️', desc: 'ARAM 5 đấu 5 trên một cây cầu băng hẹp, RANDOM nhân vật anime (thiếu người thì bot vào thay). Mỗi đội 3 trụ (2 trụ phụ 10.000 máu, 1 trụ chính 50.000 máu), phá trụ chính đối phương là thắng. Gục thì 15 giây sau hồi sinh ở tế đàn. Không có cục máu hay rương vũ khí – chỉ có rương lõi: nhặt đủ 3 rương được chọn 1 trong 3 lõi.', half: 64, halfX: 11, seed: 5, noBoss: 1, randomAnime: 1, aram: 1 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
@@ -1313,6 +1313,8 @@
     sideZ: (team, z) => (team === 0 ? -z : z),
   };
   const ANIME_POOL = OUTFITS.filter((o) => ANIME_SERIES.includes(o.series) && o.preset).map((o) => o.id);
+  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 7000 máu) có đủ chiêu Q, E, C
+  const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
-  return { ARAM, ANIME_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

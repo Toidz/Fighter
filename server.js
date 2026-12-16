@@ -396,16 +396,27 @@ function pushRoomList() {
 }
 function roomInfo(r) {
   return { t: 'room', id: r.id, name: r.name, map: r.map, mode: r.mode, max: r.max, host: r.host, state: r.state,
-    players: [...r.players.values()].map((p) => ({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team, roll: p.roll || '', ready: p.bot || !!p.ready })) };
+    players: [...r.players.values()].map((p) => ({ id: p.id, name: p.profile.name, profile: p.profile, bot: p.bot, team: p.team, roll: p.roll || '', offer: p.offer || [], ready: p.bot || !!p.ready })) };
 }
 function pushRoom(r) {
-  if (isRandom(r)) for (const p of r.players.values()) if (p.bot && !p.roll) rollChar(r, p);
+  if (isRandom(r)) for (const p of r.players.values()) if (p.bot ? !p.roll : isPick3(r) && !(p.offer && p.offer.length)) rollChar(r, p);
   bcast(r, roomInfo(r)); pushRoomList();
 }
 /* ------------------------------------------------------------ Random anime */
 const isAramMap = (id) => !!(S.MAPS[id] || {}).aram;
 const isRandom = (r) => !!(S.MAPS[r.map] || {}).randomAnime && !r.demo;
+const isPick3 = (r) => !!(S.MAPS[r.map] || {}).pick3;
 function rollChar(room, p) {
+  if (isPick3(room)) { // võ đài: bốc 3 nhân vật cho người chơi chọn 1 (tránh trùng người khác nếu đủ nhân vật)
+    const mine = p.offer || [], used = new Set();
+    for (const x of room.players.values()) if (x !== p) { if (x.roll) used.add(x.roll); for (const o of x.offer || []) used.add(o); }
+    let pool = S.ARENA_POOL.filter((id) => !used.has(id) && !mine.includes(id));
+    if (pool.length < 3) pool = S.ARENA_POOL.filter((id) => !mine.includes(id));
+    if (pool.length < 3) pool = S.ARENA_POOL.slice();
+    const pick = []; while (pick.length < 3 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    p.offer = pick; p.roll = p.bot ? pick[0] || '' : '';
+    return;
+  }
   const used = new Set([...room.players.values()].map((x) => x.roll));
   let pool = S.ANIME_POOL.filter((id) => !used.has(id)); // không trùng người khác
   if (!pool.length) pool = S.ANIME_POOL;
@@ -493,7 +504,7 @@ function handle(p, m) {
       break;
     case 'cfg':
       if (r && r.host === p.id && r.state === 'lobby') {
-        if (S.MAPS[m.map] && m.map !== r.map) { r.map = m.map; for (const q of r.players.values()) { q.roll = ''; q.ready = false; } }
+        if (S.MAPS[m.map] && m.map !== r.map) { r.map = m.map; for (const q of r.players.values()) { q.roll = ''; q.offer = null; q.ready = false; } }
         if (MODES[m.mode] && m.mode !== r.mode) { r.mode = m.mode; reassignTeams(r); }
         if (m.max) r.max = clamp(parseInt(m.max, 10) || r.max, Math.max(2, r.players.size), 12);
         if (isAramMap(r.map)) { if (r.mode !== 'team2') { r.mode = 'team2'; reassignTeams(r); } r.max = 10; } // ARAM: luôn 5 đấu 5
@@ -508,6 +519,9 @@ function handle(p, m) {
       break;
     case 'roll': // random anime: bốc nhân vật (đã sẵn sàng thì khoá)
       if (r && r.state === 'lobby' && isRandom(r) && !p.ready) { rollChar(r, p); pushRoom(r); }
+      break;
+    case 'pick': // võ đài: chọn 1 trong 3 nhân vật được bốc
+      if (r && r.state === 'lobby' && isPick3(r) && !p.ready && (p.offer || []).includes(m.id)) { p.roll = m.id; pushRoom(r); }
       break;
     case 'core': // ARAM: chọn 1 trong 3 lõi
       if (r && r.aram && r.state === 'playing') pickCore(r, p, m.i | 0);
@@ -625,7 +639,7 @@ function leaveRoom(p) {
   r.players.delete(p.id);
   if (r.state === 'playing' && p.alive) { p.alive = false; bcast(r, { t: 'dead', id: p.id, by: 0, w: '' }); dropAll(r, p); checkEnd(r); }
   p.profile.weapons = FISTS(); freshState(p);
-  p.roll = ''; p.ready = false; p.baseProfile = null;
+  p.roll = ''; p.offer = null; p.ready = false; p.baseProfile = null;
   const humans = [...r.players.values()].filter((x) => !x.bot);
   if (!humans.length) { rooms.delete(r.id); pushRoomList(); return; }
   if (r.host === p.id) r.host = humans[0].id;
@@ -672,7 +686,7 @@ function startGame(room) {
   room.pk = map.pickups.filter((p) => p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
   room.hpGoal = room.aram ? 0 : room.players.size * hpk(room).per; room.hpAt = room.goAt + hpk(room).every; refillHp(room, false); // ARAM: không có cục máu
   for (const p of room.players.values()) {
-    if (isRandom(room)) { if (!p.roll) rollChar(room, p); p.baseProfile = p.profile; p.profile = animeProfile(p.profile, p.roll); }
+    if (isRandom(room)) { if (!p.roll) { rollChar(room, p); if (!p.roll && p.offer) p.roll = p.offer[0]; } p.baseProfile = p.profile; p.profile = animeProfile(p.profile, p.roll); }
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
     const sig = S.SIG_WEAPON[p.profile.outfit]; // nhân vật cosplay: vào trận đã cầm vũ khí đặc trưng ở ô 1
     if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
@@ -947,7 +961,7 @@ function aramBotGoal(room, b, tg, nearest) {
 function resetRoom(room) {
   room.aram = false; room.towers = [];
   room.state = 'lobby'; room.projs = []; room.actions = []; room.mobs = new Map(); room.drops = new Map(); room.veh = new Map();
-  for (const p of room.players.values()) { if (p.baseProfile) { p.profile = p.baseProfile; p.baseProfile = null; } p.roll = ''; p.ready = false; // ván sau bốc lại
+  for (const p of room.players.values()) { if (p.baseProfile) { p.profile = p.baseProfile; p.baseProfile = null; } p.roll = ''; p.offer = null; p.ready = false; // ván sau bốc lại
     p.alive = false; p.hp = C.HP; p.shield = C.SHIELD; p.flags = 0; p.profile.weapons = FISTS(); freshState(p); }
   bcast(room, { t: 'lobby' });
   pushRoom(room);

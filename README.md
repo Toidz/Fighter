@@ -39,6 +39,7 @@ Mở trình duyệt: <http://localhost:3000>
 - **Tầm bắn** vũ khí tầm xa: 50 m (súng săn) – 150 m (laser), súng bắn tỉa 300 m.
 - **Rương thần thoại đỏ 🟥** (5 rương/map, hồi sau 90 giây): nhận 1 **kỹ năng**. Có **2 ô kỹ năng: F và G** (ô trống được điền trước, đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây riêng: 🧟 Triệu hồi 7 xác sống (tự tìm kẻ địch gần nhất, kể cả boss, trong 16 giây), 🔥 Cầu lửa (nổ diện rộng), 💠 **Khiên bất bại** (miễn mọi đòn tấn công trong 5 giây), 🌊 **Chưởng Kamehameha** (gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu 32 m), 👻 Tàng hình 5 giây (tấn công sẽ lộ diện), 🦘 Nhảy cao, ✨ Dịch chuyển tức thời 11 m, ⚡ Chạy nhanh 4 giây. Mở rương đỏ khác sẽ đổi sang kỹ năng khác.
 - **Phương tiện** 🏍️🚗🐎🐕 (14 chỗ đỗ/map, loại xe ngẫu nhiên mỗi trận): bấm **E** để lên/xuống. Xe máy và ô tô chạy nhanh nhất và **tông** người gây sát thương; ô tô giảm 50% sát thương nhận nhưng không đánh được khi lái; ngựa và chó nhảy được (Space) và vẫn đánh được khi cưỡi.
+- **Võ đài Thiên hạ đệ nhất:** mỗi người được bốc ngẫu nhiên 3 nhân vật nguyên tác có đủ chiêu Q, E, C (7000 máu) và bấm chọn 1; nút 🎲 đổi 3 nhân vật khác. Bot tự lấy nhân vật đầu tiên. Chọn xong bấm Sẵn sàng.
 - **Thanh kỹ năng:** ô C nằm trước ô Z.
 - **Di chuyển:** bấm Space lần nữa khi đang trên không để nhảy lần 2. Đi thẳng vào tường hoặc vật cao thì tự trèo lên; đứng và đi lại được trên nóc nhà, đỉnh vật cản.
 - Không còn thông báo khi nhặt đồ – ô vũ khí / kỹ năng / chỉ số trên HUD sẽ nháy sáng thay vào đó.

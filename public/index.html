@@ -82,7 +82,7 @@ input[type=range]{width:100%;accent-color:#ff6ac9}
 .pl{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.07)}
 .pl small{display:block;color:#a9b1ff;font-size:11px}.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:3px solid;font-size:20px}
 .tag{font-style:normal;font-size:10px;padding:1px 6px;border-radius:6px;background:#555a8a}.tag.me{background:#2f8fe0}
-#lb-random{flex-direction:column;gap:8px}#lb-roll{text-align:center;padding:10px;border:2px dashed #ffb43a;border-radius:12px;font-size:20px;font-weight:800}#lb-roll small{display:block;font-size:12px;font-weight:400;color:#a9b1ff}#btn-ready.on{background:#1f9a52}
+#lb-random{flex-direction:column;gap:8px}#lb-offer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lb-offer .ofc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(20,20,50,.55);color:#fff;cursor:pointer;font:inherit;font-weight:700;font-size:13px}#lb-offer .ofc img{width:84px;height:84px;object-fit:contain}#lb-offer .ofc small{font-size:11px;font-weight:400;color:#a9b1ff}#lb-offer .ofc.on{border-color:#ffb43a;background:rgba(255,180,58,.22);box-shadow:0 0 14px rgba(255,180,58,.55)}#lb-offer .ofc:disabled{cursor:default;opacity:.55}#lb-offer .ofc.on:disabled{opacity:1}#lb-roll{text-align:center;padding:10px;border:2px dashed #ffb43a;border-radius:12px;font-size:20px;font-weight:800}#lb-roll small{display:block;font-size:12px;font-weight:400;color:#a9b1ff}#btn-ready.on{background:#1f9a52}
 .mapc.tenkaichi{background:linear-gradient(135deg,rgba(255,150,30,.55),rgba(80,170,255,.4))}
 #lb-host{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 select{padding:8px;border-radius:10px;background:#1c1b45;color:#fff;border:1px solid rgba(255,255,255,.2);font:inherit}
@@ -566,6 +566,7 @@ body.nospn .dmg.spn{display:none!important}
     </div>
     <div id="lb-random" style="display:none">
       <div id="lb-roll"></div>
+      <div id="lb-offer" style="display:none"></div>
       <div class="row">
         <button type="button" class="btn" id="btn-roll" style="flex:1">🎲 RANDOM NHÂN VẬT</button>
         <button type="button" class="btn" id="btn-ready" style="flex:1">✅ SẴN SÀNG</button>
