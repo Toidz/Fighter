@@ -977,14 +977,14 @@
     // boss hp: [đội 4 người thường, đội 4 nhân vật anime]
     // pct: sát thương mỗi đòn theo % máu tối đa của người bị đánh
     types: {
-      walker:  { name: 'Walker',      icon: '🧟', hp: 1000,  speed: 2.4, pct: 0.1,  range: 1.6, cd: 1300, rad: 0.42, h: 1.8, scale: 1,    skin: '#8fbf7a', accent: '#4a5a3a' },
-      runner:  { name: 'Runner',      icon: '🏃', hp: 1500,  speed: 10, pct: 0.2, range: 1.5, cd: 900,  rad: 0.4,  h: 1.7, scale: 0.94, skin: '#c9b27a', accent: '#8a2a2a' },
-      tank:    { name: 'Tank',        icon: '🦍', hp: 7000, speed: 1.9, pct: 0.14,  range: 2.4, cd: 2000, rad: 0.8,  h: 2.8, scale: 1.55, skin: '#7a9a6a', accent: '#5a3a2a' },
-      bloater: { name: 'Bloater',     icon: '🤢', hp: 2000,  speed: 2.2, pct: 0.1,  range: 1.8, cd: 1600, rad: 0.65, h: 2.0, scale: 1.1,  skin: '#a8c84a', accent: '#6a7a1a' },
-      screamer:{ name: 'Screamer',    icon: '😱', hp: 5020,  speed: 3.0, pct: 0.1,  range: 1.6, cd: 1400, rad: 0.42, h: 1.85, scale: 1.02, skin: '#d8b0c8', accent: '#8a1a5a' },
-      armored: { name: 'Armored',     icon: '🪖', hp: 3000,  speed: 2.8, pct: 0.08,  range: 1.8, cd: 1300, rad: 0.5,  h: 2.0, scale: 1.1,  skin: '#8aa88a', accent: '#3a4a2a', def: 300 },
+      walker:  { name: 'Walker',      icon: '🧟', hp: 600,  speed: 2.4, pct: 0.05,  range: 1.6, cd: 1300, rad: 0.42, h: 1.8, scale: 1,    skin: '#8fbf7a', accent: '#4a5a3a' },
+      runner:  { name: 'Runner',      icon: '🏃', hp: 1000,  speed: 5.0, pct: 0.05, range: 1.5, cd: 900,  rad: 0.4,  h: 1.7, scale: 0.94, skin: '#c9b27a', accent: '#8a2a2a' },
+      tank:    { name: 'Tank',        icon: '🦍', hp: 3000, speed: 1.9, pct: 0.05,  range: 2.4, cd: 2000, rad: 0.8,  h: 2.8, scale: 1.55, skin: '#7a9a6a', accent: '#5a3a2a' },
+      bloater: { name: 'Bloater',     icon: '🤢', hp: 2000,  speed: 2.2, pct: 0.05,  range: 1.8, cd: 1600, rad: 0.65, h: 2.0, scale: 1.1,  skin: '#a8c84a', accent: '#6a7a1a' },
+      screamer:{ name: 'Screamer',    icon: '😱', hp: 1020,  speed: 3.0, pct: 0.1,  range: 1.6, cd: 1400, rad: 0.42, h: 1.85, scale: 1.02, skin: '#d8b0c8', accent: '#8a1a5a' },
+      armored: { name: 'Armored',     icon: '🪖', hp: 2000,  speed: 2.8, pct: 0.08,  range: 1.8, cd: 1300, rad: 0.5,  h: 2.0, scale: 1.1,  skin: '#8aa88a', accent: '#3a4a2a', def: 300 },
       crawler: { name: 'Crawler',     icon: '🕷️', hp: 1000,  speed: 4.4, pct: 0.07,  range: 1.6, cd: 1100, rad: 0.45, h: 0.9, scale: 1,    skin: '#6a7a6a', accent: '#1a1a1a' },
-      abom:    { name: 'Abomination', icon: '👾', hp: 6500, speed: 3.2, pct: 0.13,  range: 3.0, cd: 1600, rad: 1.1,  h: 3.4, scale: 1.9,  skin: '#a86a7a', accent: '#4a0a1a' },
+      abom:    { name: 'Abomination', icon: '👾', hp: 2500, speed: 3.2, pct: 0.13,  range: 3.0, cd: 1600, rad: 1.1,  h: 3.4, scale: 1.9,  skin: '#a86a7a', accent: '#4a0a1a' },
     },
     // loại zombie theo khu: [loại, trọng số]
     spawnTable: [
@@ -1003,6 +1003,7 @@
       zexperiment: { hp: [80750, 90750], def: 200, rad: 1.4, h: 4.3, speed: 17, pct: 0.14, range: 3.8, scale: 2.45, skin: '#9ac84a', accent: '#3a6a0a', reward: 'Virus Sample: chữa nhiễm, cả đội +25% máu' },
       zapoc:       { hp: [117500, 297500], def: 300, rad: 1.8, h: 5.4, speed: 20, pct: 0.17, range: 4.6, scale: 3.1, skin: '#7a2a3a', accent: '#1a0006', reward: 'Legendary Weapon + Ending' },
     },
+    boost: 1.5, // vật phẩm chỉ số và cục máu trên map này mạnh gấp 1,5
     craft: { med: { cost: 3, name: 'Thuốc', icon: '💉', key: '4', desc: 'Hồi 50% máu, chữa nhiễm' }, ammo: { cost: 2, name: 'Đạn', icon: '🔸', key: '5', desc: '+20 đạn' }, trap: { cost: 4, name: 'Bẫy nổ', icon: '💣', key: '6', desc: 'Đặt mìn dưới chân' } },
     day: 150000, night: 90000,
   };
@@ -1054,7 +1055,7 @@
     scatter(5, 'zflesh', 14, 0.9, 1.8, 2, 4); scatter(5, 'deadtree', 12, 0.4, 0.5, 4, 6); scatter(5, 'grave', 14, 0.6, 0.6, 1.2, 1.2); scatter(5, 'car', 4, 1.6, 1.6, 1.5, 1.5);
     ZM.zones.forEach((Z) => {
       const put1 = (k, n) => { for (let c = 0, tr = 0; c < n && tr < n * 80; tr++) { const x = Z.x + (R() * 2 - 1) * 26, z = Z.z + (R() * 2 - 1) * 26; if (!free(x, z, 1) || pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 7)) continue; pickups.push({ k, x, z }); c++; } };
-      put1('chest', 3); put1('item', 3); put1('ammo', 4); put1('mythic', 1);
+      put1('chest', 3); put1('item', 3); put1('hp', 4); put1('ammo', 4); put1('mythic', 1);
     });
     pickups.forEach((p, i) => { p.id = i + 1; });
     const cols = [];

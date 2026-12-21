@@ -135,6 +135,7 @@ const BOSS = { power: 1.5, hpMul: 1.5, atkMul: 1.3, defMul: 1.5, hpPer: 320, dmg
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
 const WEAK_MUL = 0.6;
+const Q_LIFESTEAL = 0.2; // nhân vật anime (có vũ khí đặc trưng): sát thương chiêu Q hút 20% thành máu
 // skills: k = loại kỹ năng, cd = hồi chiêu (ms), min/max = khoảng cách tới mục tiêu để dùng, warn = thời gian cảnh báo (ms)
 const BOSS_TYPES = {
   demon: { hp: 600, rad: 1.15, h: 3.8, speed: 4.2, melee: { dmg: 28, range: 3.9, arc: 150, knock: 11, at: 600, cd: 1400, w: 'demonhammer' },
@@ -690,7 +691,7 @@ function startGame(room) {
   const teamIdx = {};
   let i = 0;
   const list = [];
-  room.pk = map.pickups.filter((p) => p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
+  room.pk = map.pickups.filter((p) => zm || p.k !== 'hp').map((p) => ({ id: p.id, k: p.k, x: p.x, z: p.z, on: true, at: 0 }));
   room.hpGoal = room.aram || zm ? 0 : room.players.size * hpk(room).per; room.hpAt = room.goAt + hpk(room).every; refillHp(room, false); // ARAM: không có cục máu
   for (const p of room.players.values()) {
     if (isRandom(room)) { if (!p.roll) { rollChar(room, p); if (!p.roll && p.offer) p.roll = p.offer[0]; } p.baseProfile = p.profile; p.profile = animeProfile(p.profile, p.roll); }
@@ -1088,10 +1089,10 @@ function giveSkill(room, p) {
 // rương chỉ số: cộng ngẫu nhiên 1 chỉ số chưa đạt tối đa
 const STAT_PCT = 0.1; // rương chỉ số: +10% chỉ số hiện tại
 function giveStat(room, p) {
-  const k = rand(STAT_KEYS.filter((s) => !(STATS[s].max && p.st[s] >= STATS[s].max - 1e-6))), d = STATS[k]; // tốc chạy tối đa +50%
-  if (d.max) { p.st[k] = Math.min(d.max, Math.round((p.st[k] + d.step) * 1000) / 1000); bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp }); return; }
+  const k = rand(STAT_KEYS.filter((s) => !(STATS[s].max && p.st[s] >= STATS[s].max - 1e-6))), d = STATS[k], boost = room.zm ? S.ZM.boost : 1; // tốc chạy tối đa +50%; map zombie: chỉ số gấp 1,5
+  if (d.max) { p.st[k] = Math.min(d.max, Math.round((p.st[k] + d.step * boost) * 1000) / 1000); bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp }); return; }
   // máu / tấn công / phòng thủ: +10% chỉ số hiện tại (gốc của nhân vật + phần đã cộng từ rương)
-  const cur = (k === 'hp' ? S.baseHp(p) : k === 'atk' ? S.baseAtk(p) : C.DEF) + p.st[k], inc = Math.max(1, Math.round(cur * STAT_PCT));
+  const cur = (k === 'hp' ? S.baseHp(p) : k === 'atk' ? S.baseAtk(p) : C.DEF) + p.st[k], inc = Math.max(1, Math.round(cur * STAT_PCT * boost));
   p.st[k] += inc;
   if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + inc); }
   bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp, inc });
@@ -2996,6 +2997,12 @@ function kdaDeath(room, tg, by) {
   if (tg.hitBy) { for (const [id, at] of tg.hitBy) if (id !== by && id !== tg.id && t - at < 10000 && room.players.has(id)) kdaOf(room, id).a++; tg.hitBy.clear(); }
   bcast(room, { t: 'kda', s: [...room.kda].map(([id, e]) => [id, e.k, e.d, e.a]) });
 }
+// map zombie: số hạ gục trên bảng KDA là số zombie / boss đã diệt
+function kdaKill(room, id) {
+  if (!room.players.has(id)) return;
+  kdaOf(room, id).k++;
+  bcast(room, { t: 'kda', s: [...room.kda].map(([i, e]) => [i, e.k, e.d, e.a]) });
+}
 function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (!tg.alive || dmg <= 0) return;
   if (fx && fx.once) { if (fx.once.has(tg.id)) return; fx.once.add(tg.id); }
@@ -3103,6 +3110,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   }
   if (att.lsUntil > t && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * att.lsPct)); if (h > 0) { att.hp += h; healed += h; } } // Hades Q: hút máu
   if (att.qinZUntil > t && final > 0 && att.alive && tg !== att && !att.mob) { const h = Math.min(att.maxHp - att.hp, Math.round(final * SPECIALS.qinshi.z.ls * (tg.mob && tg.kind !== 'boss' ? 0.5 : 1))); if (h > 0) { att.hp += h; healed += h; } } // Tần Thủy Hoàng Z: hút máu
+  if (!att.mob && att.profile && S.SIG_WEAPON[att.profile.outfit] && wk === 'sp_' + att.profile.outfit && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * Q_LIFESTEAL)); if (h > 0) { att.hp += h; healed += h; } } // chiêu Q: hút máu
   const pe = {}; // hiệu ứng nội tại khi đánh trúng bằng vũ khí đặc trưng
   if (wHit && !blocked) {
     if (PA.burn) { pe.bleed = PA.burn; ps.push('🔥 BỎNG'); }
@@ -4031,7 +4039,7 @@ function tickRoom(room, dt) {
         if (!p.alive || Math.hypot(p.x - pk.x, p.z - pk.z) > 1.5 + (p.veh ? 0.8 : 0) || p.y > 1.8) continue;
         if (pk.k === 'hp') {
           if (p.hp >= p.maxHp) continue;
-          const hh = room.zm ? Math.max(175, Math.round(p.maxHp * 0.15)) : hpk(room).heal * C.DMGX; p.hp = Math.min(p.maxHp, p.hp + hh); pk.on = false; pk.at = pk.dyn ? Infinity : t + 25000;
+          const hh = room.zm ? Math.round(Math.max(175, p.maxHp * 0.15) * S.ZM.boost) : hpk(room).heal * C.DMGX; p.hp = Math.min(p.maxHp, p.hp + hh); pk.on = false; pk.at = pk.dyn ? Infinity : t + 25000;
           bcast(room, { t: 'pk', id: pk.id, on: 0, by: p.id, hp: p.hp, h: hh });
         } else if (pk.k === 'mythic') {
           pk.on = false; pk.at = pk.once ? Infinity : t + 90000;
@@ -4221,7 +4229,7 @@ function botThink(room, b, dt, map) {
 
 const Z = require('./zombie.js')({
   S, C, now, mapOf, WEAPONS, RARE, rollWeapon, rand, bcast, send, damage, areaHit, targets, friendly, steer, moveMob, nearestFoe, knockUp, mobInfo, addDrop,
-  maxHpOf, startAmmo, sendAmmo, endGame, recordBossKill, nextId: () => nextPid++,
+  maxHpOf, startAmmo, sendAmmo, endGame, recordBossKill, kdaKill, nextId: () => nextPid++,
 });
 
 setInterval(() => {

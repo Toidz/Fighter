@@ -357,6 +357,7 @@ module.exports = function createZombie(A) {
   /* ------------------------------------------------------------ Sự kiện */
   function onDeath(room, m, by) {
     const z = room.zm, t = now(); if (!z) return;
+    if (!m.node) A.kdaKill(room, by);
     if (m.kind === 'boss') {
       A.recordBossKill(room, m, by);
       for (const o of zombies(room)) { o.alive = false; o.deadAt = t; A.bcast(room, { t: 'mdead', id: o.id, by: 0 }); }
