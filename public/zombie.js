@@ -121,7 +121,7 @@ function hud(game, st) {
   else line = `☠️ Hạ boss <b>${S.BOSSES[Z.boss].name}</b>`;
   const busy = st.phase === 'explore' && game.zm.markers.find((m) => !m.done && m.p > 0.01);
   $('zm-obj').innerHTML = `<small>Khu ${st.stage + 1}/6 · ${Z.name} · ${Z.diff}</small><div>${line}</div>` + (busy ? `<div class="zm-prog"><i style="width:${busy.p * 100}%"></i><span>${Z.obj.verb}…</span></div>` : '');
-  $('zm-info').innerHTML = `<span>${st.night ? '🌙 Đêm' : '☀️ Ngày'}</span><span>❤️‍🩹 Mạng ${st.lives}</span><span>⭐ Cấp ${st.lv} <small>${st.exp}/${st.need}</small></span><span>⚙️ ${st.parts}</span>`;
+  $('zm-info').innerHTML = `<span>${st.night ? '🌙 Đêm' : '☀️ Ngày'}</span><span>❤️‍🩹 Mạng ${st.lives}</span><span>⚙️ ${st.parts}</span>`;
   const inf = (game.me && st.inf[game.me.id]) || 0, bar = $('zm-inf');
   bar.firstChild.style.width = inf + '%'; bar.lastChild.textContent = '☣️ Nhiễm ' + inf + '%'; bar.classList.toggle('bad', inf >= 50);
   for (const b of $('zm-craft').children) b.classList.toggle('off', st.parts < ZM.craft[b.dataset.k].cost);

@@ -1,5 +1,5 @@
 // Chế độ Zombie Apocalypse (map "zombie") – chạy trên server: nhiệm vụ từng khu, wave, 8 loại zombie, 6 boss,
-// cổng khoá, nhà an toàn, hồi sinh, nhiễm virus, EXP / cấp độ, chế tạo, ngày / đêm.
+// cổng khoá, nhà an toàn, hồi sinh, nhiễm virus, chế tạo, ngày / đêm.
 // server.js gọi: setup → start → tick / onDeath / checkEnd / noise / craft.
 module.exports = function createZombie(A) {
   const { S, C, now } = A;
@@ -26,7 +26,7 @@ module.exports = function createZombie(A) {
   }
   function start(room) {
     const t = room.goAt;
-    room.zm = { stage: 0, phase: 'explore', wave: 0, queue: 0, waveAt: 0, waveEnd: 0, kills: 0, quota: 0, obj: [], lives: 3 + 2 * humans(room).length, lv: 1, exp: 0, parts: 2,
+    room.zm = { stage: 0, phase: 'explore', wave: 0, queue: 0, waveAt: 0, waveEnd: 0, kills: 0, quota: 0, obj: [], lives: 3 + 2 * humans(room).length, parts: 2,
       pools: [], traps: [], boss: null, nextSpawn: t + 2000, nextSync: 0, nextSec: t + 1000, born: t, night: false, checkpoint: 0 };
     for (const p of room.players.values()) { p.inf = 0; p.respawnAt = 0; }
     beginStage(room, 0, t);
@@ -229,9 +229,10 @@ module.exports = function createZombie(A) {
   };
   function spawnBoss(room, bt, t) {
     const z = room.zm, B = ZM.bosses[bt], Z = ZM.zones[z.stage], P = power(room);
-    const hp = Math.round(B.hp * (0.55 + 0.45 * P));
+    const [h4, h12] = B.hp; // sức đội 4 = bốn người thường, 12 = bốn nhân vật anime; dưới 4 thì giảm dần theo số người
+    const hp = Math.round(P <= 4 ? h4 * (0.55 + 0.45 * P) / 2.35 : h4 + (h12 - h4) * (P - 4) / 8);
     const m = baseMob(room, 'boss', Z.arena[0], Z.arena[1], hp, B.rad, B.h);
-    Object.assign(m, { bt, name: S.BOSSES[bt].name, atk: Math.round(B.pct * 100), def: 40 + z.stage * 12, home: { x: Z.arena[0], z: Z.arena[1] }, next: {}, phase: 1, spawnAt: t, dmgBy: {}, nextAtk: t + 2500, godUntil: t + 2000 });
+    Object.assign(m, { bt, name: S.BOSSES[bt].name, atk: Math.round(B.pct * 100), def: B.def, home: { x: Z.arena[0], z: Z.arena[1] }, next: {}, phase: 1, spawnAt: t, dmgBy: {}, nextAtk: t + 2500, godUntil: t + 2000 });
     BOSS_SKILLS[bt].forEach((K, i) => { m.next[K.k] = t + 3500 + i * 1800; });
     z.boss = add(room, m);
     msg(room, S.BOSSES[bt].icon + ' BOSS XUẤT HIỆN: ' + S.BOSSES[bt].name.toUpperCase(), '#ff5a4a');
@@ -359,7 +360,7 @@ module.exports = function createZombie(A) {
     if (m.kind === 'boss') {
       A.recordBossKill(room, m, by);
       for (const o of zombies(room)) { o.alive = false; o.deadAt = t; A.bcast(room, { t: 'mdead', id: o.id, by: 0 }); }
-      z.pools = []; bossReward(room, m); gainExp(room, 300 + z.stage * 150);
+      z.pools = []; bossReward(room, m);
       if (z.stage >= ZM.zones.length - 1) { z.phase = 'win'; A.endGame(room, { zm: 1, win: 1, w: null, team: 0 }); return; }
       // mở cổng sang khu tiếp theo
       const next = z.stage + 1;
@@ -370,9 +371,7 @@ module.exports = function createZombie(A) {
     }
     if (m.kind !== 'zm') return;
     if (m.node) { const o = z.obj.find((q) => q.mob === m.id); if (o) { o.done = true; o.p = 1; msg(room, '🦠 Đã phá một ổ lây nhiễm!', '#ffd75a'); } return; }
-    const K = T[m.zt];
     z.kills++;
-    gainExp(room, K.exp);
     if (Math.random() < (m.zt === 'tank' || m.zt === 'abom' ? 1 : 0.3)) z.parts += m.zt === 'abom' ? 3 : 1;
     const roll = Math.random();
     if (roll < 0.07) drop(room, 'hp', m.x, m.z); else if (roll < 0.14) drop(room, 'ammo', m.x, m.z); else if (roll < 0.165 || m.zt === 'abom') A.addDrop(room, A.rollWeapon(), m.x, m.z);
@@ -387,20 +386,6 @@ module.exports = function createZombie(A) {
     room.pk.push(pk); A.bcast(room, { t: 'pkadd', id: pk.id, k, x: pk.x, z: pk.z });
     if (room.pk.length > 160) room.pk = room.pk.filter((q) => !(q.dyn && !q.on));
   }
-  function gainExp(room, n) {
-    const z = room.zm; z.exp += n;
-    while (z.exp >= need(z)) {
-      z.exp -= need(z); z.lv++;
-      for (const p of room.players.values()) {
-        p.st.atk += 4; p.st.hp += Math.round(S.baseHp(p) * 0.04); p.maxHp = A.maxHpOf(p);
-        if (p.alive) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3);
-        A.bcast(room, { t: 'stat', id: p.id, k: 'atk', st: p.st, mh: p.maxHp, hp: p.hp });
-      }
-      msg(room, '⬆️ Cả đội lên cấp ' + z.lv + ' (+tấn công, +máu)', '#7ad8ff');
-    }
-  }
-  const need = (z) => 100 + z.lv * 70;
-
   // tiếng súng: zombie quanh đó nghe thấy và kéo đến
   function noise(room, att) {
     const t = now(); if (!room.zm || t < (att.noiseAt || 0)) return;
@@ -464,7 +449,7 @@ module.exports = function createZombie(A) {
         const near = ps.some((p) => Math.hypot(p.x - o.x, p.z - o.z) < 2.8);
         o.p = Math.max(0, Math.min(1, o.p + (near ? dt / 3 : -dt / 8)));
         if (o.p >= 1) {
-          o.done = true; z.parts += 2; gainExp(room, 60);
+          o.done = true; z.parts += 2;
           if (Z.obj.k === 'npc') { z.lives++; msg(room, '🙋 Đã cứu một người sống sót! +1 mạng, +2 linh kiện', '#7fdc6a'); }
           else msg(room, Z.obj.icon + ' Xong ' + z.obj.filter((q) => q.done).length + '/' + z.obj.length + ' – +2 linh kiện', '#7fdc6a');
           for (let i = 0; i < 3 + z.stage; i++) trySpawn(room, t, true); // động tĩnh kéo zombie tới
@@ -528,7 +513,7 @@ module.exports = function createZombie(A) {
   function state(room) {
     const z = room.zm, inf = {};
     for (const p of room.players.values()) inf[p.id] = Math.round(p.inf || 0);
-    return { t: 'zm', stage: z.stage, phase: z.phase, wave: z.wave, night: z.night ? 1 : 0, lives: z.lives, lv: z.lv, exp: z.exp, need: need(z), parts: z.parts,
+    return { t: 'zm', stage: z.stage, phase: z.phase, wave: z.wave, night: z.night ? 1 : 0, lives: z.lives, parts: z.parts,
       kills: z.kills, quota: z.quota, left: z.queue + zombies(room).filter((m) => m.wave).length,
       obj: z.obj.map((o) => [o.x, o.z, r2(o.p), o.done ? 1 : 0]), inf, traps: z.traps.map((q) => [r2(q.x), r2(q.z)]) };
   }
