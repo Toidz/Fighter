@@ -7,6 +7,7 @@ import { buildVehicle } from './vehicles.js';
 import { Dragon, Bear } from './bosses.js';
 import { weaponIcon } from './icons.js';
 import { badmintonRacket } from './costumes.js';
+import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
 
 const S = window.SHARED, C = S.C, W = S.WEAPONS, SPS = S.SPECIALS, SK = S.SKILLS, VEH = S.VEHICLES, ST = S.STATS, TEAMS = S.TEAMS;
 // biểu tượng/màu cho các nguồn sát thương không phải vũ khí
@@ -454,6 +455,7 @@ let bossData = null;
 const bossView = { open: false, key: '', n: 4, r: null, scene: null, cam: null, f: null, yaw: 0.4, drag: false, lx: 0 };
 function buildBossCard() {
   const k = S.BOSS_BY_MAP[sel.map], b = BS[k];
+  if ((S.MAPS[sel.map] || {}).zm) { $('bosscard').innerHTML = '<span class="bc-i">🧟</span><div><small>Chiến dịch hợp tác · 6 boss</small><b>' + Object.keys(S.ZM.bosses).map((i) => BS[i].icon).join(' ') + '</b><small>Phím 4/5/6: chế thuốc, đạn, bẫy</small></div>'; return; }
   if (!b) { $('bosscard').innerHTML = '<span class="bc-i">🕊️</span><div><small>Map này không có boss</small><b>Người sống sót cuối cùng thắng</b></div>'; return; }
   $('bosscard').innerHTML = `<span class="bc-i">${b.icon}</span><div><small>Boss của map này</small><b>${esc(b.name)}</b></div><button type="button" class="btn small" id="btn-boss">🔍 Xem thông tin</button>`;
   $('btn-boss').onclick = () => openBoss(k, +$('botn').value + 1);
@@ -797,7 +799,7 @@ function startGame(m) {
   $('result').style.display = 'none'; $('pause').style.display = 'none';
   $('click2play').style.display = touch.on ? 'none' : 'block';
   $('c2pline').innerHTML = game.map.aram ? '❄️ <b>ARAM</b>: phá 2 trụ phụ rồi trụ chính đối phương · nhặt 3 <b style="color:#c08aff">rương lõi</b> để chọn 1 lõi (phím 1/2/3) · về tế đàn để hồi máu' : '<b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng';
-  setupDemo(); applyGfx();
+  setupDemo(); applyGfx(); zombieStart(game);
 }
 function addPlayer(p) {
   const f = new Fighter(p.profile);
@@ -884,8 +886,10 @@ const MIXI_PROFILE = (n) => { const [look, hair, hairColor, skin] = MIXI_NPC[n] 
 function addMob(m) {
   const ex = game.mobs.get(m.id); if (ex) { ex.hp = m.hp; ex.max = m.max; return ex; } // gói cập nhật chỉ số (Titan triệu hồi)
   const boss = m.k === 'boss', clone = m.k === 'clone', sec = m.k === 'sec', dancer = m.k === 'dancer', bt = m.bt || 'demon';
+  const zk = isZombieMob(m) ? zombieModel(m) : null;
   let f;
-  if (boss && (bt === 'firedragon' || bt === 'icedragon')) f = new Dragon(bt === 'icedragon' ? 'ice' : 'fire');
+  if (zk) f = zk.f;
+  else if (boss && (bt === 'firedragon' || bt === 'icedragon')) f = new Dragon(bt === 'icedragon' ? 'ice' : 'fire');
   else if (boss) { f = new Fighter(BOSS_PROFILES()[bt] || BOSS_PROFILE); decorateBoss(f, bt); }
   else if (clone && m.sw === 'mk' && game.players.get(m.o)) f = new Fighter(game.players.get(m.o).profile); // Ngộ Không Z: phân thân y hệt chủ
   else if (clone) { f = new Fighter(WUKONG_PROFILE); decorateMonkey(f, 1.15); }
@@ -921,6 +925,7 @@ function addMob(m) {
     else if (m.k === 'soulw') { burst(m.x, 1, m.z, '#b898ff', 22, 5, 0.8, 0.16, 2); burst(m.x, 0.4, m.z, '#14001e', 12, 4, 0.6, 0.14, 4); groundRing(m.x, 0, m.z, '#9a6aff', 2.4, 0.5); f.playAnim('roar', 0.6); }
     else { burst(m.x, 0.3, m.z, '#5a9a4a', 14, 5, 0.7, 0.14, 6); burst(m.x, 0.3, m.z, '#3a2a1a', 8, 4, 0.6, 0.12, 6); }
   }
+  if (zk && tag) tag.innerHTML = zk.tag + '<div class="hb"><i></i></div>';
   if (boss) $('bossname').textContent = BS[bt].icon + ' ' + BS[bt].name.toUpperCase();
   if (boss && m.km) later(0, () => { const ob = game.mobs.get(m.id); if (ob) ksanteBlades(ob); }); // vào giữa trận: boss đã Khô máu
   const o = { id: m.id, k: m.k, bt, mob: true, owner: m.o, name: boss ? BS[bt].name : m.k === 'titan' ? 'Titan' : m.k === 'bear' ? 'Gấu xám' : clone ? 'Phân thân' : sec ? 'Thư ký' : dancer ? 'Vũ công' : m.k === 'mixi' ? m.sw : 'Xác sống', fighter: f, x: m.x, y: 0, z: m.z, yaw: 0, tx: m.x, ty: 0, tz: m.z, tyaw: 0, sp: 0, flags: 2, hp: m.hp, max: m.max, alive: true, tag, removeAt: 0 };
@@ -930,6 +935,7 @@ function addMob(m) {
   if (m.k === 'tower') { o.tagH = m.sw === 'main' ? 9.4 : 7.6; o.team = m.tm; o.name = m.sw === 'main' ? 'Trụ chính' : 'Trụ phụ'; }
   if (m.k === 'aminion') { o.tagH = 1.9; o.team = m.tm; o.name = 'Lính'; }
   if (boss) Object.assign(o, { atk: m.atk || 0, def: m.def || 0 });
+  if (zk) { o.name = zk.name; o.tagH = zk.tagH; }
   game.mobs.set(m.id, o);
   if (boss) game.boss = o;
   return o;
@@ -1045,6 +1051,7 @@ function kameBeam(m) {
 }
 
 function exitGame() {
+  zombieExit();
   if (!game) return;
   if ($('corepanel')) $('corepanel').style.display = 'none';
   game.scene.traverse((o) => { if (o.geometry && o.userData.own) o.geometry.dispose(); });
@@ -2211,6 +2218,7 @@ function projMesh(k) {
 function gameMsg(m) {
   const g = game;
   switch (m.t) {
+    case 'zm': case 'zmsg': case 'zfx': case 'zgate': zombieMsg(g, m); break;
     case 'snap': {
       let alive = 0;
       for (const e of m.p) {
@@ -2433,6 +2441,7 @@ function drawMini() {
     if (ally) { x.strokeStyle = '#fff'; x.lineWidth = 1; x.stroke(); }
   }
   const me = g.me;
+  zombieMini(g, x, px, py, s);
   if (me && me.alive) { x.save(); x.translate(px(me.x), py(me.z)); x.rotate(-me.yaw); x.fillStyle = '#ffffff'; x.strokeStyle = '#000'; x.beginPath(); x.moveTo(0, -7); x.lineTo(-5, 5); x.lineTo(5, 5); x.closePath(); x.fill(); x.stroke(); x.restore(); }
 }
 function onHit(m) {
@@ -2498,7 +2507,11 @@ function onEnd(m) {
   const g = game; g.over = true;
   const me = m.w && m.w.id === net.id;
   $('result').style.display = 'flex';
-  if (!m.w && !m.bossWin) {
+  if (m.zm) {
+    $('res-title').style.color = m.win ? '#7fdc6a' : '#ff4a3a';
+    $('res-title').textContent = m.win ? '🏆 ĐẠI DỊCH KẾT THÚC' : '🧟 THÀNH PHỐ ĐÃ THẤT THỦ';
+    $('res-sub').textContent = m.win ? 'The Apocalypse bị tiêu diệt, nguồn lây nhiễm đã bị phá huỷ. Thuốc giải được đưa tới những người sống sót cuối cùng.' : 'Cả đội đã hết mạng. Zombie tràn ngập thành phố.';
+  } else if (!m.w && !m.bossWin) {
     $('res-title').style.color = '';
     $('res-title').textContent = '🤝 HÒA';
     $('res-sub').textContent = bossName() + ' đã bị hạ nhưng không còn ai sống sót.';
@@ -2573,13 +2586,14 @@ function updateLocal(dt) {
   if (L.yank) moveYank(dt);
   if (me.alive && !V && dl > 0 && !L.rush && !L.hover && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && L.dashT <= 0 && !(L.bpUntil > performance.now())) { // đi thẳng vào tường / vật cao thì trèo lên, tới đỉnh thì bước lên nóc
     for (const c of g.map.cols) {
-      if (c.tw || L.y >= c.h - 0.2) continue;
+      if (c.tw || c.nc || L.y >= c.h - 0.2) continue;
       const ox = L.x - c.x, oz = L.z - c.z, d = Math.hypot(ox, oz);
       if (d > c.r + C.PLAYER_R + 0.12 || d < 1e-4 || (-ox * dx - oz * dz) / d < 0.5) continue;
       L.vy = Math.max(L.vy, 6.5); L.grounded = false; L.airJ = 0; L.climbT = 0.2; break;
     }
   }
   if (me.alive && !(L.rush && L.rush.leap)) S.resolveCircles(g.map, L, V ? V.r : C.PLAYER_R);
+  if (me.alive) zombieClamp(g, L);
   const moving = dl > 0 && !L.blocking;
   const aiming = attacking || L.blocking || L.aimT > 0 || L.aiming || L.chargeT > 0 || (view.fp && !V);
   if (me.alive) {
@@ -6295,6 +6309,7 @@ function updateGame(dt) {
     if (p.life <= 0 || p.m.position.y < 0) { g.scene.remove(p.m); g.parts.splice(i, 1); }
   }
   g.mapObj.update(g.t, dt);
+  zombieUpdate(g, dt);
   const noChest = g.me && S.SIG_WEAPON[g.me.profile.outfit]; // nhân vật nguyên tác: ẩn rương vũ khí
   for (const pk of g.pk.values()) { pk.obj.visible = pk.on && !(noChest && (pk.k === 'chest' || pk.k === 'ammo')); if (pk.obj.visible && pk.obj.userData.update) pk.obj.userData.update(g.t); }
   updateCamera(dt); updateTags(); updateHud();
@@ -6307,7 +6322,7 @@ function updateCamera(dt) {
     let s = g.players.get(g.specId);
     if (!s || !s.alive) { s = [...g.players.values()].find((p) => p.alive) || g.me; g.specId = s ? s.id : 0; }
     target = s;
-    if (s) $('spect').textContent = (g.respawnAt ? '⏳ Hồi sinh ở tế đàn sau ' + Math.max(0, Math.ceil((g.respawnAt - performance.now()) / 1000)) + ' giây · ' : '') + '👁 Đang xem: ' + s.name + '  (nhấp chuột để đổi người)';
+    if (s) $('spect').textContent = (g.respawnAt ? '⏳ Hồi sinh ở ' + (g.map.zm ? 'nhà an toàn' : 'tế đàn') + ' sau ' + Math.max(0, Math.ceil((g.respawnAt - performance.now()) / 1000)) + ' giây · ' : '') + '👁 Đang xem: ' + s.name + '  (nhấp chuột để đổi người)';
   }
   if (!target) return;
   g.focus = { x: target.x, z: target.z };
@@ -6589,6 +6604,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyO') { view.fp = !view.fp; if (!view.fp) camElev = Math.max(-0.3, camElev); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') tryDash();
   // 1/2 vũ khí · Q/E 2 chiêu nhân vật · F nhặt / mở rương / lên-xuống xe · R/T kỹ năng nhặt được · C kỹ năng đặc biệt (biến hình) · X uống bia · chuột phải khiên
+  if (zombieKey(game, e.code)) return;
   if (game.coreOpts && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) { chooseCore(+e.code.slice(5) - 1); return; }
   if (e.code === 'Digit1') swapWeapon(0); if (e.code === 'Digit2') swapWeapon(1);
   if (e.code === 'Tab') swapWeapon(1 - L.slot);
@@ -6740,6 +6756,7 @@ function frame(now) {
 
 /* ============================================================ Khởi động */
 // nút ⚙️: bấm để mở bảng chọn chất lượng đồ hoạ
+initZombie({ send, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, sfx, tone, noise });
 buildGfxPanel(); applyGfx();
 $('gfxbtn').onclick = (e) => { e.stopPropagation(); $('gfxpanel').classList.toggle('open'); };
 addEventListener('mousedown', (e) => { if (!e.target.closest || !e.target.closest('#gfxset')) $('gfxpanel').classList.remove('open'); });

@@ -15,6 +15,13 @@
 | `public/bosses.js`, `vehicles.js`, `icons.js` | nhỏ | Mô hình rồng, xe, icon |
 | `public/index.html` | 640 | Giao diện menu, HUD |
 
+## Map Zombie (chiến dịch hợp tác)
+
+- `zombie.js` (server): nhiệm vụ, wave, AI 8 loại zombie và 6 boss, hồi sinh, nhiễm virus, EXP, chế tạo. `server.js` chỉ gọi `setup / start / tick / think / onDeath / checkEnd / noise / craft`.
+- `public/zombie.js` (HUD, mục tiêu, cổng, ngày/đêm, hiệu ứng), `public/zombielooks.js` (ngoại hình).
+- Dữ liệu: `ZM` trong `shared.js`. Cổng mở = biến thể map `zombie@n`; server lấy map bằng `mapOf(room)`, không dùng `S.genMap(room.map)`.
+- Người chơi đội 0, zombie / boss đội 9. Vật cản có cờ `nc` thì không leo được.
+
 ## Mô hình mạng
 
 - **Server có thẩm quyền** với: máu, sát thương (`damage()`), hiệu ứng (choáng, chậm…), quái/boss (`tickMobs`, `bossThink`), đạn (`room.projs`).

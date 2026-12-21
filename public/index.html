@@ -227,6 +227,26 @@ body{background:radial-gradient(1200px 700px at 30% 30%,#4a2f94 0%,#1b1840 50%,#
 #bossst span{opacity:.85;font-weight:600}#bossst em{color:#ff4a4a;font-style:normal}
 #bossst i{display:block;font-style:normal;font-size:11.5px;margin-top:4px}
 body.touch #bossst{top:34px;right:8px;min-width:150px;font-size:10px;padding:5px 7px}
+#zm-obj{position:absolute;top:96px;left:50%;transform:translateX(-50%);text-align:center;background:rgba(0,0,0,.55);border-radius:12px;padding:6px 16px;font-size:14px;max-width:min(560px,80vw);border:1px solid rgba(255,255,255,.18)}
+#zm-obj small{opacity:.7}
+.zm-prog{position:relative;height:14px;margin-top:4px;border-radius:7px;background:#0008;overflow:hidden}
+.zm-prog i{position:absolute;inset:0 auto 0 0;background:#d8a020}
+.zm-prog span{position:relative;font-size:11px;display:block;line-height:14px}
+#zm-banner{position:absolute;top:26%;left:0;right:0;text-align:center;font-weight:800;font-size:20px;text-shadow:0 2px 6px #000,0 0 3px #000;pointer-events:none}
+#zm-side{position:absolute;right:14px;top:46%;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-size:13px}
+#zm-info{display:flex;flex-direction:column;align-items:flex-end;gap:2px;background:rgba(0,0,0,.55);border-radius:10px;padding:6px 10px}
+#zm-inf{position:relative;width:140px;height:16px;border-radius:8px;background:#000a;overflow:hidden;border:1px solid #6a8a3a}
+#zm-inf i{position:absolute;inset:0 auto 0 0;background:#6aa81a}
+#zm-inf.bad i{background:#c82a2a}
+#zm-inf span{position:relative;display:block;text-align:center;font-size:11px;line-height:15px}
+#zm-craft{display:flex;flex-direction:column;gap:4px;pointer-events:auto}
+#zm-craft button{pointer-events:auto;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 9px;font-size:12px;text-align:left;cursor:pointer}
+#zm-craft button.off{opacity:.45}
+.ptag.zmk{font-size:24px}
+body.touch #zm-obj{top:62px;font-size:11px;padding:3px 10px;max-width:56vw}
+body.touch #zm-side{top:30%;font-size:11px}
+body.touch #zm-craft button{padding:4px 6px;font-size:10px}
+body.touch #zm-banner{font-size:14px}
 #bossbar{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:min(520px,70vw);display:none;text-align:center}
 #bossbar b{font-size:15px;letter-spacing:2px;color:#ff6a5a;text-shadow:0 0 10px #ff2a2a,0 2px 2px #000}
 #bossbar .hb2{height:16px;border-color:#ff6a5a}

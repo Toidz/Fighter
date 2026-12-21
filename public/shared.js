@@ -42,6 +42,12 @@
 
   // Boss: mỗi map 1 boss riêng (kỹ năng ở server.js → BOSS_TYPES)
   const BOSSES = {
+    zbrute:      { name: 'The Brute',            icon: '🦍', color: '#a8c84a', drop: 'mace' },
+    zqueen:      { name: 'Screamer Queen',       icon: '👸', color: '#ff6ac8', drop: 'sniper' },
+    zcolonel:    { name: 'Colonel Mutant',       icon: '🎖️', color: '#8ac86a', drop: 'rocket' },
+    zstalker:    { name: 'Tunnel Stalker',       icon: '🕷️', color: '#8a8aff', drop: 'dao' },
+    zexperiment: { name: 'Biohazard Experiment', icon: '☣️', color: '#b8ff3a', drop: 'rifle' },
+    zapoc:       { name: 'The Apocalypse',       icon: '💀', color: '#ff2a3a', drop: 'thanosblade' },
     demon:      { name: 'Quỷ Vương',            icon: '👹', color: '#ff4a3a', drop: 'demonhammer' },
     firedragon: { name: 'Rồng Lửa',             icon: '🐉', color: '#ff6a1a', drop: 'firestaff' },
     icedragon:  { name: 'Rồng Băng',            icon: '🧊', color: '#7ad8ff', drop: 'icestaff' },
@@ -904,6 +910,7 @@
   ];
 
   const MAPS = {
+    zombie:   { name: 'Vùng Đất Chết', icon: '🧟', desc: 'Chiến dịch hợp tác sống sót: 6 khu liên kết (dân cư, trung tâm, quân sự, tàu điện ngầm, phòng thí nghiệm, vùng đất chết), 8 loại zombie, 6 boss, nhiệm vụ, wave, nhiễm virus, chế tạo, ngày/đêm. Chơi 1 mình hoặc cùng bạn bè.', half: 90, seed: 2026, noBoss: 1, zm: 1 },
     beach:    { name: 'Bãi biển',    icon: '🏖️', desc: 'Bãi cát rộng, dừa, thuyền mắc cạn, 6 nhà gỗ. Boss: 🐉 Rồng Lửa.', half: 75, seed: 11 },
     street:   { name: 'Khu phố',     icon: '🏙️', desc: 'Ngã tư đêm, xe đỗ, 10 cửa hàng. Boss: ⚡ Chiến Thần Kim Quang.', half: 72, seed: 22 },
     cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, bia mộ, nhà nguyện và hầm mộ cổ. Boss: 👹 Quỷ Vương.', half: 70, seed: 33 },
@@ -940,8 +947,124 @@
     for (let z = -o.d / 2 + 0.9; z < o.d / 2 - 0.5; z += 0.9) { add(-o.w / 2, z); add(o.w / 2, z); }
     return cols;
   }
+  /* ---------------- Zombie Apocalypse (chiến dịch hợp tác) ---------------- */
+  // +Z = Bắc; góc nhìn về +Z thì bên phải là -X nên Đông = -X. Lưới 3×3 ô 60 m.
+  const ZM = {
+    // thứ tự mở khoá; gate i mở khi hạ boss của khu i
+    zones: [
+      { id: 'res',   name: 'Residential Zone',      vn: 'Khu dân cư',       diff: 'Dễ',        x: 0,   z: -60, safe: [0, -80],   arena: [0, -48],  boss: 'zbrute',  color: '#7a8a5a', dark: 0,
+        obj: { text: 'Giải cứu người sống sót', verb: 'Đang giải cứu', icon: '🙋', k: 'npc', pts: [[-19, -62], [20, -50], [-13, -38]] } },
+      { id: 'city',  name: 'Downtown City',         vn: 'Trung tâm TP',     diff: 'Trung bình', x: 0,  z: 0,   safe: [19, -19],  arena: [0, 3],    boss: 'zqueen',  color: '#5a5f6a', dark: 0,
+        obj: { text: 'Tìm linh kiện mở cổng quân sự', verb: 'Đang lấy linh kiện', icon: '⚙️', k: 'part', pts: [[-21, 15], [21, 19], [-19, -18]] } },
+      { id: 'mil',   name: 'Military Base',         vn: 'Căn cứ quân sự',   diff: 'Khó',       x: 0,   z: 60,  safe: [-19, 40],  arena: [0, 66],   boss: 'zcolonel', color: '#5a6a48', dark: 0,
+        obj: { text: 'Thu thập dữ liệu nguồn gốc virus', verb: 'Đang tải dữ liệu', icon: '💾', k: 'data', pts: [[-20, 76], [21, 72], [19, 44]] } },
+      { id: 'sub',   name: 'Underground Subway',    vn: 'Tàu điện ngầm',    diff: 'Rất khó',   x: 60,  z: 0,   safe: [39, 18],   arena: [64, 0],   boss: 'zstalker', color: '#33333c', dark: 1,
+        obj: { text: 'Bật cầu dao tìm đường tới phòng thí nghiệm', verb: 'Đang bật cầu dao', icon: '⚡', k: 'switch', pts: [[78, 20], [74, -21], [44, -19]] } },
+      { id: 'lab',   name: 'Biohazard Laboratory',  vn: 'Phòng thí nghiệm', diff: 'Cực khó',   x: -60, z: 0,   safe: [-40, -18], arena: [-64, 0],  boss: 'zexperiment', color: '#8a98a0', dark: 0,
+        obj: { text: 'Lấy mẫu virus trong phòng thí nghiệm', verb: 'Đang lấy mẫu', icon: '🧪', k: 'sample', pts: [[-78, 19], [-76, -20], [-45, 16]] } },
+      { id: 'dead',  name: 'Dead Zone',             vn: 'Vùng Đất Chết',    diff: 'Cuối cùng', x: -60, z: 60,  safe: [-40, 39],  arena: [-66, 66], boss: 'zapoc',   color: '#4a2a2a', dark: 0.5,
+        obj: { text: 'Phá huỷ ổ lây nhiễm', verb: '', icon: '🦠', k: 'node', pts: [[-80, 46], [-48, 78], [-78, 78]] } },
+    ],
+    // cổng i nối khu i → khu i+1: tâm, hướng (axis 'x' = cổng chạy dọc trục x)
+    gates: [{ x: 0, z: -30, axis: 'x' }, { x: 0, z: 30, axis: 'x' }, { x: 30, z: 0, axis: 'z' }, { x: -30, z: 0, axis: 'z' }, { x: -60, z: 30, axis: 'x' }],
+    gateW: 10,
+    // [x1, z1, x2, z2]: tường ngăn giữa các khu (cổng chừa ở giữa)
+    walls: [
+      [-30, -30, -5, -30], [5, -30, 30, -30], [-30, 30, -5, 30], [5, 30, 30, 30], [30, -30, 30, -5], [30, 5, 30, 30], [-30, -30, -30, -5], [-30, 5, -30, 30],
+      [-90, 30, -65, 30], [-55, 30, -30, 30],
+      [-30, 30, -30, 90], [30, 30, 30, 90], [30, -90, 30, -30], [-30, -90, -30, -30], [30, 30, 90, 30], [30, -30, 90, -30], [-90, -30, -30, -30],
+    ],
+    // pct: sát thương mỗi đòn theo % máu tối đa của người bị đánh
+    types: {
+      walker:  { name: 'Walker',      icon: '🧟', hp: 260,  speed: 2.4, pct: 0.05,  range: 1.6, cd: 1300, rad: 0.42, h: 1.8, scale: 1,    exp: 10, skin: '#8fbf7a', accent: '#4a5a3a' },
+      runner:  { name: 'Runner',      icon: '🏃', hp: 150,  speed: 6.0, pct: 0.035, range: 1.5, cd: 900,  rad: 0.4,  h: 1.7, scale: 0.94, exp: 12, skin: '#c9b27a', accent: '#8a2a2a' },
+      tank:    { name: 'Tank',        icon: '🦍', hp: 1800, speed: 1.9, pct: 0.14,  range: 2.4, cd: 2000, rad: 0.8,  h: 2.8, scale: 1.55, exp: 60, skin: '#7a9a6a', accent: '#5a3a2a' },
+      bloater: { name: 'Bloater',     icon: '🤢', hp: 420,  speed: 2.2, pct: 0.06,  range: 1.8, cd: 1600, rad: 0.65, h: 2.0, scale: 1.1,  exp: 25, skin: '#a8c84a', accent: '#6a7a1a' },
+      screamer:{ name: 'Screamer',    icon: '😱', hp: 420,  speed: 3.0, pct: 0.04,  range: 1.6, cd: 1400, rad: 0.42, h: 1.85, scale: 1.02, exp: 30, skin: '#d8b0c8', accent: '#8a1a5a' },
+      armored: { name: 'Armored',     icon: '🪖', hp: 800,  speed: 2.8, pct: 0.08,  range: 1.8, cd: 1300, rad: 0.5,  h: 2.0, scale: 1.1,  exp: 35, skin: '#8aa88a', accent: '#3a4a2a', def: 90 },
+      crawler: { name: 'Crawler',     icon: '🕷️', hp: 220,  speed: 4.4, pct: 0.07,  range: 1.6, cd: 1100, rad: 0.45, h: 0.9, scale: 1,    exp: 20, skin: '#6a7a6a', accent: '#1a1a1a' },
+      abom:    { name: 'Abomination', icon: '👾', hp: 3500, speed: 3.2, pct: 0.13,  range: 3.0, cd: 1600, rad: 1.1,  h: 3.4, scale: 1.9,  exp: 120, skin: '#a86a7a', accent: '#4a0a1a' },
+    },
+    // loại zombie theo khu: [loại, trọng số]
+    spawnTable: [
+      [['walker', 8], ['runner', 2], ['bloater', 1]],
+      [['walker', 5], ['runner', 4], ['screamer', 1], ['bloater', 1], ['tank', 0.4]],
+      [['walker', 3], ['armored', 5], ['runner', 2], ['tank', 0.8], ['screamer', 0.5]],
+      [['crawler', 6], ['walker', 3], ['runner', 2], ['screamer', 0.6], ['bloater', 1]],
+      [['bloater', 3], ['runner', 3], ['armored', 2], ['crawler', 2], ['tank', 1], ['abom', 0.3]],
+      [['walker', 3], ['runner', 3], ['armored', 2], ['crawler', 2], ['bloater', 1.5], ['screamer', 1], ['tank', 1], ['abom', 0.7]],
+    ],
+    bosses: {
+      zbrute:      { hp: 5000,  rad: 1.3, h: 4.0, speed: 3.6, pct: 0.14, range: 3.6, scale: 2.3, skin: '#8a9a5a', accent: '#5a3a1a', reward: 'Heavy Armor: cả đội +40 phòng thủ' },
+      zqueen:      { hp: 8000,  rad: 0.9, h: 3.3, speed: 4.2, pct: 0.10, range: 2.8, scale: 1.9, skin: '#d8c0d8', accent: '#8a1a6a', reward: 'Vũ khí hiếm cho mỗi người' },
+      zcolonel:    { hp: 12000, rad: 1.1, h: 3.7, speed: 3.2, pct: 0.12, range: 3.0, scale: 2.1, skin: '#7a9a7a', accent: '#2a3a1a', reward: 'Military Keycard + súng tên lửa' },
+      zstalker:    { hp: 15000, rad: 1.0, h: 3.0, speed: 6.2, pct: 0.11, range: 2.8, scale: 1.75, skin: '#4a4a5a', accent: '#101018', reward: 'Mutant Core: cả đội +25 tấn công' },
+      zexperiment: { hp: 25000, rad: 1.4, h: 4.3, speed: 3.4, pct: 0.14, range: 3.8, scale: 2.45, skin: '#9ac84a', accent: '#3a6a0a', reward: 'Virus Sample: chữa nhiễm, cả đội +25% máu' },
+      zapoc:       { hp: 50000, rad: 1.8, h: 5.4, speed: 3.6, pct: 0.17, range: 4.6, scale: 3.1, skin: '#7a2a3a', accent: '#1a0006', reward: 'Legendary Weapon + Ending' },
+    },
+    craft: { med: { cost: 3, name: 'Thuốc', icon: '💉', key: '4', desc: 'Hồi 50% máu, chữa nhiễm' }, ammo: { cost: 2, name: 'Đạn', icon: '🔸', key: '5', desc: '+20 đạn' }, trap: { cost: 4, name: 'Bẫy nổ', icon: '💣', key: '6', desc: 'Đặt mìn dưới chân' } },
+    day: 150000, night: 90000,
+  };
+  // khu chứa điểm (x, z); -1 nếu là vùng chết ngoài bản đồ
+  function zmZoneAt(x, z) { for (let i = 0; i < ZM.zones.length; i++) { const Z = ZM.zones[i]; if (Math.abs(x - Z.x) <= 30 && Math.abs(z - Z.z) <= 30) return i; } return -1; }
+  function genZombie(id, meta, open) {
+    const R = rng(meta.seed), half = meta.half, obs = [], pickups = [], spawns = [];
+    const S0 = ZM.zones[0].safe;
+    for (let i = 0; i < 16; i++) spawns.push([S0[0] + ((i % 4) - 1.5) * 2.2, S0[1] + 2 + Math.floor(i / 4) * 2.2, 0]);
+    const keep = [];
+    for (const Z of ZM.zones) { keep.push([Z.safe[0], Z.safe[1], 7], [Z.arena[0], Z.arena[1], 10]); for (const p of Z.obj.pts) keep.push([p[0], p[1], 3.5]); }
+    for (const g of ZM.gates) keep.push([g.x, g.z, 8]);
+    const free = (x, z, r) => {
+      const zi = zmZoneAt(x, z); if (zi < 0) return false;
+      const Z = ZM.zones[zi]; if (Math.abs(x - Z.x) > 28.5 - r || Math.abs(z - Z.z) > 28.5 - r) return false;
+      for (const k of keep) if (Math.hypot(x - k[0], z - k[1]) < r + k[2]) return false;
+      for (const o of obs) if (o.k !== 'zwall' && o.k !== 'zgate' && Math.hypot(x - o.x, z - o.z) < r + o.r + 1.6) return false;
+      return true;
+    };
+    const line = (x1, z1, x2, z2) => { const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.ceil(len / 1.3)), a = []; for (let i = 0; i <= n; i++) a.push({ x: x1 + (x2 - x1) * i / n, z: z1 + (z2 - z1) * i / n, r: 0.95, h: 40, nc: 1 }); return a; };
+    for (const [x1, z1, x2, z2] of ZM.walls) obs.push({ k: 'zwall', x: (x1 + x2) / 2, z: (z1 + z2) / 2, r: 0, h: 6, ry: x1 === x2 ? Math.PI / 2 : 0, len: Math.hypot(x2 - x1, z2 - z1), cols: line(x1, z1, x2, z2), s: 0 });
+    ZM.gates.forEach((g, i) => {
+      if (i < open) return;
+      const w = ZM.gateW / 2 - 0.6, cols = g.axis === 'x' ? line(g.x - w, g.z, g.x + w, g.z) : line(g.x, g.z - w, g.x, g.z + w);
+      obs.push({ k: 'zgate', gate: i, x: g.x, z: g.z, r: 0, h: 6, ry: g.axis === 'x' ? 0 : Math.PI / 2, len: ZM.gateW, cols, s: 0 });
+    });
+    const house = (zi, style, lx, lz, w, d, h) => {
+      const Z = ZM.zones[zi], x = Z.x + lx, z = Z.z + lz;
+      const o = { k: 'house', style, x, z, r: Math.hypot(w, d) / 2, h, w, d, ry: Math.round(Math.atan2(Z.x - x, Z.z - z) / (Math.PI / 2)) * (Math.PI / 2), s: 0 };
+      o.cols = houseCols(o); obs.push(o); pickups.push({ k: 'chest', x, z, home: 1 });
+    };
+    house(0, 'cabin', -18, 12, 9, 7, 3.4); house(0, 'cabin', 18, 14, 9, 7, 3.4); house(0, 'cabin', -19, -14, 9, 7, 3.4); house(0, 'townhouse', 19, -14, 9, 8, 4);
+    house(1, 'shop', -13, 17, 10, 8, 4); house(1, 'shop', 14, -6, 10, 8, 4); // cửa hàng vũ khí + bệnh viện
+    house(2, 'adobe', -17, 4, 10, 8, 3.8); house(2, 'adobe', 17, -4, 10, 8, 3.8);
+    house(4, 'titanruin', -11, 17, 10, 8, 4); house(4, 'titanruin', 11, -17, 10, 8, 4); house(4, 'titanruin', -13, -15, 9, 8, 4);
+    const scatter = (zi, k, n, rmin, rmax, hmin, hmax) => {
+      const Z = ZM.zones[zi];
+      for (let c = 0, tr = 0; c < n && tr < n * 60; tr++) {
+        const r = rmin + R() * (rmax - rmin), x = Z.x + (R() * 2 - 1) * 27, z = Z.z + (R() * 2 - 1) * 27;
+        if (!free(x, z, r)) continue;
+        obs.push({ k, x, z, r, h: hmin + R() * (hmax - hmin), ry: R() * Math.PI * 2, s: Math.floor(R() * 3) }); c++;
+      }
+    };
+    scatter(0, 'car', 6, 1.6, 1.6, 1.5, 1.5); scatter(0, 'barrel', 8, 0.5, 0.5, 1.1, 1.1); scatter(0, 'deadtree', 10, 0.4, 0.5, 4, 6); scatter(0, 'bench', 4, 0.9, 0.9, 0.6, 0.6);
+    scatter(1, 'ztower', 7, 3.0, 4.0, 12, 24); scatter(1, 'car', 9, 1.6, 1.6, 1.5, 1.5); scatter(1, 'lamp', 8, 0.25, 0.25, 5, 5); scatter(1, 'crate', 8, 0.75, 0.75, 1.2, 1.2);
+    scatter(2, 'ztent', 5, 2.4, 2.4, 2.6, 2.6); scatter(2, 'zsandbag', 14, 1.1, 1.1, 1.1, 1.1); scatter(2, 'crate', 14, 0.75, 0.75, 1.2, 1.2); scatter(2, 'barrel', 10, 0.5, 0.5, 1.1, 1.1);
+    scatter(3, 'ztrain', 5, 3.0, 3.0, 3.2, 3.2); scatter(3, 'zpillar', 22, 0.8, 0.8, 6, 6); scatter(3, 'barrel', 8, 0.5, 0.5, 1.1, 1.1); scatter(3, 'crate', 8, 0.75, 0.75, 1.2, 1.2);
+    scatter(4, 'zvat', 12, 1.1, 1.1, 3.6, 3.6); scatter(4, 'crate', 8, 0.75, 0.75, 1.2, 1.2); scatter(4, 'barrel', 10, 0.5, 0.5, 1.1, 1.1);
+    scatter(5, 'zflesh', 14, 0.9, 1.8, 2, 4); scatter(5, 'deadtree', 12, 0.4, 0.5, 4, 6); scatter(5, 'grave', 14, 0.6, 0.6, 1.2, 1.2); scatter(5, 'car', 4, 1.6, 1.6, 1.5, 1.5);
+    ZM.zones.forEach((Z) => {
+      const put1 = (k, n) => { for (let c = 0, tr = 0; c < n && tr < n * 80; tr++) { const x = Z.x + (R() * 2 - 1) * 26, z = Z.z + (R() * 2 - 1) * 26; if (!free(x, z, 1) || pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 7)) continue; pickups.push({ k, x, z }); c++; } };
+      put1('chest', 3); put1('item', 3); put1('ammo', 4); put1('mythic', 1);
+    });
+    pickups.forEach((p, i) => { p.id = i + 1; });
+    const cols = [];
+    for (const o of obs) { if (o.cols) for (const c of o.cols) cols.push(c); else if (o.r > 0) cols.push({ x: o.x, z: o.z, r: o.r, h: o.h }); }
+    const roofs = obs.filter((o) => o.k === 'house').map((o) => ({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, flat: FLAT_ROOF.has(o.style), rh: o.h * 0.6 }));
+    return { id, name: meta.name, half, zm: 1, open, obstacles: obs, cols, roofs, spawns, pickups, boss: null, vspots: [] };
+  }
+
   function genMap(id) {
     if (mapCache[id]) return mapCache[id];
+    if (id === 'zombie' || id.startsWith('zombie@')) return (mapCache[id] = genZombie(id, MAPS.zombie, +id.split('@')[1] || 0)); // zombie@n: n cổng đã mở
     const meta = MAPS[id] || MAPS.beach;
     if (meta.aram) return (mapCache[id] = genAram(id, meta));
     const R = rng(meta.seed);
@@ -1316,5 +1439,5 @@
   // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 7000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
-  return { ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

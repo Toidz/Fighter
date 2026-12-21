@@ -8,6 +8,7 @@ const DEG = Math.PI / 180;
 const rnd = S.rng(777);
 
 const THEMES = {
+  zombie:   { top: '#2a1a1e', hor: '#c8744a', fog: '#7a5a50', near: 30, far: 120, hemi: ['#ffd8c0', '#3a3438', 0.6], sun: ['#ffb888', 0.7, [-35, 45, 25]], ground: '#4a463e', tile: 5 },
   tenkaichi: { top: '#2f8fe8', hor: '#cdeaff', fog: '#d4ecff', near: 60, far: 200, hemi: ['#ffffff', '#9ac870', 0.55], sun: ['#fff4d8', 0.85, [30, 55, 30]], ground: '#6cb04a', tile: 6 },
   italy:    { top: '#4a9ae6', hor: '#ffe9c4', fog: '#f4e2c4', near: 45, far: 165, hemi: ['#fff6e4', '#c8a070', 0.55], sun: ['#ffe4b0', 0.85, [35, 45, 20]], ground: '#a89a86', tile: 5 },
   beach:    { top: '#3d9bff', hor: '#cdeeff', fog: '#cfeaff', near: 45, far: 170, hemi: ['#ffffff', '#f0d9a0', 0.5], sun: ['#fff1cc', 0.8, [30, 55, 25]], ground: '#efd9a0', tile: 6 },
@@ -795,6 +796,51 @@ mk('house', (o) => {
   return g;
 });
 
+/* ---- Zombie Apocalypse ---- */
+const signTex = (text, sub, bg) => canvasTex(512, 160, (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffe9a0'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 58px sans-serif'; c.fillText(text, w / 2, h * 0.4, w - 30); c.font = 'bold 30px sans-serif'; c.fillStyle = '#ffe9a0'; c.fillText(sub, w / 2, h * 0.76, w - 30); });
+const sign = (g, text, sub, bg, y, w) => { const tex = signTex(text, sub, bg); for (const s of [1, -1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.3125), new THREE.MeshBasicMaterial({ map: tex })); p.position.set(0, y, s * 0.55); p.rotation.y = s > 0 ? 0 : Math.PI; g.add(p); } };
+mk('zwall', (o) => { // tường bê tông phong toả có dây thép gai
+  const g = new THREE.Group();
+  put(g, m(G.box(o.len + 0.8, 5.4, 0.9), '#5c5f66'), 0, 2.7, 0);
+  put(g, m(G.box(o.len + 1, 0.4, 1.2), '#3c3f46', { cast: false }), 0, 5.55, 0);
+  for (let x = -o.len / 2; x <= o.len / 2; x += 5) put(g, m(G.box(0.5, 5.4, 1.15), '#46494f', { cast: false }), x, 2.7, 0);
+  for (let x = -o.len / 2; x <= o.len / 2; x += 1.6) put(g, m(G.tor(0.34, 0.035, 8), '#8a8f98', { cast: false }), x, 6.0, 0, 0, Math.PI / 2, 0);
+  return g;
+});
+mk('zgate', (o) => { // cổng khoá: song sắt + đèn đỏ
+  const g = new THREE.Group();
+  for (let x = -o.len / 2 + 0.4; x <= o.len / 2; x += 0.75) put(g, m(G.box(0.18, 5, 0.18), '#2a2c32', { cast: false }), x, 2.5, 0);
+  for (const y of [0.5, 2.6, 4.8]) put(g, m(G.box(o.len, 0.25, 0.3), '#c8a030', { cast: false }), 0, y, 0);
+  for (const s of [-1, 1]) { put(g, m(G.box(0.9, 6, 1.1), '#3c3f46'), s * (o.len / 2 + 0.2), 3, 0); put(g, m(G.sph(0.28, 8, 6), '#ff3030', { emissive: '#c01010', cast: false }), s * (o.len / 2 + 0.2), 6.2, 0); }
+  sign(g, 'KHU VỰC BỊ KHOÁ', 'Hạ boss để mở cổng', '#7a1a1a', 3.6, 5.4);
+  return g;
+});
+mk('ztower', (o) => { const g = new THREE.Group(), w = o.r * 1.45, b = building(w, o.h, w, o.s % 5, ['#8a8f9a', '#9a8a80', '#7a8a9a'][o.s % 3]); g.add(b); return g; });
+mk('ztent', (o) => { const g = new THREE.Group(), c = o.s === 1 ? '#6a6a48' : '#4a5a3a'; const r = put(g, m(G.cone(o.r * 1.25, o.h, 4), c), 0, o.h / 2, 0, 0, Math.PI / 4, 0); r.scale.z = 1.25; put(g, m(G.box(1.1, 1.4, 0.1), '#1a1c14', { cast: false }), 0, 0.7, o.r * 1.02); return g; });
+mk('zsandbag', () => { const g = new THREE.Group(); for (let row = 0; row < 3; row++) for (let i = -1; i <= 1; i++) put(g, M(G.sph(0.42, 8, 6), row % 2 ? '#a8966a' : '#9a8a60', { outline: true }), i * 0.68 + (row % 2) * 0.3, 0.22 + row * 0.33, 0).scale.set(1, 0.48, 0.75); return g; });
+mk('ztrain', (o) => { // toa tàu điện hỏng
+  const g = new THREE.Group(), L = o.r * 2;
+  put(g, m(G.box(2.6, 2.7, L), '#7a808c'), 0, 1.75, 0); put(g, m(G.box(2.7, 0.3, L + 0.1), '#c8a030', { cast: false }), 0, 1.2, 0); put(g, m(G.box(2.4, 0.25, L - 0.4), '#4a4f5a', { cast: false }), 0, 3.2, 0);
+  for (let z = -L / 2 + 0.8; z < L / 2 - 0.4; z += 1.4) for (const s of [-1, 1]) put(g, m(G.box(0.06, 0.8, 0.9), '#1a2430', { emissive: '#0a1420', cast: false }), s * 1.31, 2.2, z);
+  for (const z of [-L / 3, L / 3]) put(g, m(G.cyl(0.4, 0.4, 2.2, 10), '#1c1c22', { cast: false }), 0, 0.4, z, 0, 0, Math.PI / 2);
+  return g;
+});
+mk('zpillar', (o) => { const g = new THREE.Group(); put(g, m(G.box(1.2, o.h, 1.2), '#4a4a52'), 0, o.h / 2, 0); put(g, m(G.box(1.3, 0.35, 1.3), '#c8a030', { cast: false }), 0, 1.1, 0); if (o.s === 0) put(g, m(G.box(0.2, 0.4, 0.2), '#ffe9a0', { emissive: '#c8a040', cast: false }), 0.66, 3.2, 0); return g; });
+mk('zvat', (o) => { // bể nuôi mẫu virus
+  const g = new THREE.Group(), c = ['#7aff5a', '#5affd8', '#d8ff3a'][o.s % 3];
+  put(g, m(G.cyl(1.15, 1.25, 0.5, 14), '#c8d0d8'), 0, 0.25, 0); put(g, m(G.cyl(1.15, 1.15, 0.35, 14), '#c8d0d8', { cast: false }), 0, o.h, 0);
+  put(g, m(G.cyl(0.98, 0.98, o.h - 0.6, 14), c, { opacity: 0.38, emissive: c, cast: false }), 0, o.h / 2 + 0.1, 0);
+  put(g, m(G.sph(0.42, 8, 6), '#4a6a2a', { cast: false }), 0, o.h * 0.5, 0).scale.y = 1.7;
+  return g;
+});
+mk('zflesh', (o) => { // khối thịt nhiễm bệnh
+  const g = new THREE.Group();
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + o.s, rr = i ? o.r * 0.6 : 0; put(g, M(G.sph(o.r * (i ? 0.5 : 0.85), 8, 6), i % 2 ? '#8a2a3a' : '#5a1a2a', { outline: true }), Math.sin(a) * rr, o.r * (i ? 0.3 : 0.55), Math.cos(a) * rr).scale.y = 0.75; }
+  put(g, m(G.cone(o.r * 0.25, o.h, 5), '#3a0a18'), 0, o.h / 2, 0, 0.2, 0, 0.15);
+  put(g, m(G.sph(o.r * 0.22, 8, 6), '#ff4a5a', { emissive: '#c0102a', cast: false }), 0, o.r * 1.1, o.r * 0.5);
+  return g;
+});
+
 export function makePickup(kind) {
   const g = new THREE.Group();
   const beam = (c, hgt) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, hgt, 16, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false })); b.position.y = hgt / 2; g.add(b); return b; };
@@ -1241,11 +1287,44 @@ export function buildMap(scene, id) {
     for (let x = -36; x <= 36; x += 18) for (let z = -36; z <= 36; z += 18) { put(grp, m(G.box(3.2, 0.14, 0.8), '#ffffff', { emissive: '#d8e4ff', cast: false }), x, 10.5, z); put(grp, m(G.box(0.04, 2.5, 0.04), '#8a92a0', { cast: false }), x, 11.8, z); }
   }
 
+  if (id === 'zombie') {
+    const ZM = S.ZM;
+    const floors = ['#56604a', '#3a3d44', '#4a5040', '#26262c', '#aab4bc', '#3a1c20'];
+    ZM.zones.forEach((Z, i) => {
+      decal(59.5, 59.5, floors[i], Z.x, Z.z, 0.012 + i * 0.001);
+      // nhà an toàn: vòng xanh, lều, biển
+      const sg = new THREE.Group(); sg.position.set(Z.safe[0], 0, Z.safe[1]); grp.add(sg);
+      put(sg, new THREE.Mesh(G.tor(5, 0.1, 48), new THREE.MeshBasicMaterial({ color: '#3aff8a' })), 0, 0.12, 0, Math.PI / 2);
+      put(sg, m(G.cyl(5, 5, 0.04, 40), '#3a6a4a', { opacity: 0.45, cast: false }), 0, 0.05, 0);
+      for (const sx of [-1, 1]) put(sg, m(G.box(0.14, 3.6, 0.14), '#3a3f46', { cast: false }), sx * 2.2, 1.8, -4.6);
+      const board = new THREE.Group(); board.position.z = -4.6; sg.add(board); sign(board, '🏠 NHÀ AN TOÀN', Z.name + ' · ' + Z.vn, '#14603a', 3.6, 5.2);
+    });
+    // đường phố, vạch kẻ
+    decal(8, 116, '#22242a', 0, -30, 0.024); decal(8, 56, '#22242a', 0, 30, 0.024); decal(116, 8, '#22242a', 0, 0, 0.026);
+    for (let z = -86; z <= 56; z += 6) decal(0.25, 2.4, '#d8c860', 0, z, 0.034);
+    for (let x = -56; x <= 56; x += 6) if (Math.abs(x) > 6) decal(2.4, 0.25, '#d8c860', x, 0, 0.034);
+    // đường ray tàu điện ngầm
+    for (const z of [-9, 9]) { for (const dz of [-0.7, 0.7]) decal(56, 0.16, '#8a8f98', 60, z + dz, 0.07); for (let x = 34; x <= 86; x += 1.6) decal(0.35, 2.3, '#4a3a28', x, z, 0.045); }
+    // phòng thí nghiệm: gạch ô; căn cứ: bãi đáp trực thăng
+    for (let k = -24; k <= 24; k += 6) { decal(0.1, 56, '#7a8890', -60 + k, 0, 0.03); decal(56, 0.1, '#7a8890', -60, k, 0.031); }
+    const pad = new THREE.Mesh(new THREE.RingGeometry(7, 8, 40), toon('#e8e8e8')); pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.04, 66); grp.add(pad);
+    decal(0.8, 7, '#e8e8e8', -2.2, 66, 0.045); decal(0.8, 7, '#e8e8e8', 2.2, 66, 0.045); decal(4.4, 0.8, '#e8e8e8', 0, 66, 0.046);
+    // biển cửa hàng ở trung tâm
+    const shopSign = (x, z, text, sub, bg) => { const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = Math.atan2(-x, -z); grp.add(b); sign(b, text, sub, bg, 5.6, 5.6); };
+    shopSign(-13, 17, '🔫 CỬA HÀNG VŨ KHÍ', 'Đạn và súng', '#4a2a1a'); shopSign(14, -6, '🏥 BỆNH VIỆN', 'Thuốc men', '#8a1a2a');
+    buildingRing(half + 6, 5, 8, 34);
+    // tro tàn bay
+    const ash = [], am = new THREE.MeshBasicMaterial({ color: '#c8b8a8', side: THREE.DoubleSide, transparent: true, opacity: 0.6 });
+    for (let i = 0; i < 160; i++) { const p = new THREE.Mesh(G.plane(0.1, 0.1), am); p.position.set((rnd() * 2 - 1) * half, rnd() * 10, (rnd() * 2 - 1) * half); p.userData.v = 0.3 + rnd() * 0.6; grp.add(p); ash.push(p); }
+    ups.push((t, dt) => { for (const p of ash) { p.position.y -= dt * p.userData.v; p.position.x += dt * 0.5; p.rotation.set(t + p.userData.v, t * 2, 0); if (p.position.y < 0) p.position.y = 10; if (p.position.x > half) p.position.x = -half; } });
+  }
+
   // vật thể
-  const houses = [];
+  const houses = [], gates = [];
   for (const o of map.obstacles) {
     const fn = OBJ[o.k]; if (!fn) continue;
     const g = fn(o); g.position.set(o.x, 0, o.z); g.rotation.y = o.ry; grp.add(g);
+    if (o.k === 'zgate') gates[o.gate] = g;
     if (o.k === 'house') houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, op: 1, ...g.userData });
     if ((o.k === 'lantern' || o.k === 'stonelantern') && lights < 3) { const pl = new THREE.PointLight('#ffa040', 9 * Math.PI, 18, 2); pl.position.set(o.x, 3, o.z); grp.add(pl); lights++; }
     if (o.k === 'lamp' && id === 'street' && lights < 4 && lights % 1 === 0) { const pl = new THREE.PointLight('#ffd68a', 14 * Math.PI, 24, 2); pl.position.set(o.x + 0.8 * Math.cos(o.ry), 4.8, o.z - 0.8 * Math.sin(o.ry)); grp.add(pl); lights++; }
@@ -1265,7 +1344,7 @@ export function buildMap(scene, id) {
       for (const f of H.fade) f.m.opacity = f.base * H.op;
     }
   };
-  return { group: grp, update: (t, dt) => { for (const f of ups) f(t, dt); }, sun, theme: T, map, follow, fadeHouses, houses };
+  return { group: grp, update: (t, dt) => { for (const f of ups) f(t, dt); }, sun, theme: T, map, follow, fadeHouses, houses, gates };
 }
 
 export function disposeGroup(g) {
