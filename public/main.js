@@ -926,6 +926,7 @@ function addMob(m) {
     else { burst(m.x, 0.3, m.z, '#5a9a4a', 14, 5, 0.7, 0.14, 6); burst(m.x, 0.3, m.z, '#3a2a1a', 8, 4, 0.6, 0.12, 6); }
   }
   if (zk && tag) tag.innerHTML = zk.tag + '<div class="hb"><i></i></div>';
+  if (tag && (zk || m.k === 'zombie')) tag.classList.add('zred'); // thanh máu zombie màu đỏ
   if (boss) $('bossname').textContent = BS[bt].icon + ' ' + BS[bt].name.toUpperCase();
   if (boss && m.km) later(0, () => { const ob = game.mobs.get(m.id); if (ob) ksanteBlades(ob); }); // vào giữa trận: boss đã Khô máu
   const o = { id: m.id, k: m.k, bt, mob: true, owner: m.o, name: boss ? BS[bt].name : m.k === 'titan' ? 'Titan' : m.k === 'bear' ? 'Gấu xám' : clone ? 'Phân thân' : sec ? 'Thư ký' : dancer ? 'Vũ công' : m.k === 'mixi' ? m.sw : 'Xác sống', fighter: f, x: m.x, y: 0, z: m.z, yaw: 0, tx: m.x, ty: 0, tz: m.z, tyaw: 0, sp: 0, flags: 2, hp: m.hp, max: m.max, alive: true, tag, removeAt: 0 };
@@ -950,7 +951,7 @@ function onMobDead(m) {
   if (m.exp && (o.k === 'bear' || o.k === 'titan' || o.k === 'blackdog')) { summonSmoke(o.x, o.z, 1.8); removeMob(o); return; } // hết giờ: biến mất trong làn khói
   if (m.exp) { burst(o.x, 0.8, o.z, '#6a8a5a', 16, 4, 0.6, 0.14, 2); burst(o.x, 0.8, o.z, '#2a2a2a', 10, 3, 0.6, 0.12, 2); removeMob(o); return; }
   if (o.k === 'tower') { o.fighter.die(); o.removeAt = Infinity; for (let i = 0; i < 4; i++) later(i * 0.15, () => { if (game) { boom(o.x, 1 + i * 1.5, o.z, 2.5, teamColor(o.team) || '#fff', 0); burst(o.x, 2 + i * 1.5, o.z, '#d8e4f0', 30, 8, 1, 0.25, 6); } }); if (Math.hypot(o.x - g.L.x, o.z - g.L.z) < 60) { sfx.smash(); g.shake = Math.max(g.shake, 0.7); } return; }
-  o.fighter.die(); burst(o.x, o.y + 1, o.z, o.k === 'boss' ? (BS[o.bt] || BS.demon).color : o.k === 'clone' ? '#ffcc33' : o.k === 'sec' || o.k === 'dancer' ? '#ff8ac0' : '#7fdc6a', o.k === 'boss' ? 60 : 16, o.k === 'boss' ? 10 : 6, 1.0, 0.16, 4);
+  o.fighter.die(); burst(o.x, o.y + 1, o.z, o.k === 'boss' ? (BS[o.bt] || BS.demon).color : o.k === 'clone' ? '#ffcc33' : o.k === 'sec' || o.k === 'dancer' ? '#ff8ac0' : '#b0101c', o.k === 'boss' ? 60 : 16, o.k === 'boss' ? 10 : 6, 1.0, 0.16, 4);
   o.removeAt = o.k === 'boss' ? 0 : g.t + 2.5;
   const by = ent(m.by);
   if (o.k === 'boss') {
@@ -1072,6 +1073,27 @@ function burst(x, y, z, color, n = 10, speed = 5, life = 0.45, size = 0.12, grav
     const a = Math.random() * 6.28, e = Math.random() * 1.2 - 0.2, s = speed * (0.4 + Math.random() * 0.8);
     game.scene.add(m);
     game.parts.push({ m, vx: Math.cos(a) * Math.cos(e) * s, vy: Math.sin(e) * s + speed * 0.3, vz: Math.sin(a) * Math.cos(e) * s, life, max: life, size, grav });
+  }
+}
+// tóe máu khi trúng đòn: tia máu bắn ra xa người ra đòn, sương máu và vệt máu loang trên mặt đất
+const bloodGeo = new THREE.CircleGeometry(1, 14), bloodMats = ['#7a0612', '#a10c1a', '#5a040c'].map((c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+function bloodFx(v, att, dmg) {
+  const g = game; if (!v || v.k === 'tower' || !(dmg > 0)) return;
+  if (g.t < (v.bloodAt || 0)) return; v.bloodAt = g.t + 0.1; // đòn liên tục không làm đầy màn hình
+  const big = v.k === 'boss' ? 2.2 : v.k === 'titan' ? 1.8 : 1, hy = v.y + (v.k === 'boss' ? 2.4 : 1.15) * (v.k === 'titan' ? 1.8 : 1);
+  let dx = att ? v.x - att.x : Math.random() - 0.5, dz = att ? v.z - att.z : Math.random() - 0.5; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+  const pf = Math.min(1, gfx.part), n = Math.max(3, Math.round((6 + Math.min(9, dmg / 15)) * big * pf));
+  for (let i = 0; i < n; i++) {
+    const size = (0.05 + Math.random() * 0.08) * (big > 1 ? 1.5 : 1), m = new THREE.Mesh(partGeo, bmat(i % 3 ? '#b0101c' : '#6a0710')); m.scale.set(size, size * (1 + Math.random() * 1.6), size);
+    m.position.set(v.x, hy + (Math.random() - 0.5) * 0.5, v.z); g.scene.add(m);
+    const sp = (3 + Math.random() * 6) * big, sd = (Math.random() - 0.5) * 1.5, c = Math.cos(sd), s = Math.sin(sd);
+    g.parts.push({ m, vx: (dx * c - dz * s) * sp, vy: 1.5 + Math.random() * 4, vz: (dx * s + dz * c) * sp, life: 0.45 + Math.random() * 0.4, max: 0.7, size, grav: 16 });
+  }
+  burst(v.x, hy, v.z, '#8a0814', Math.round(5 * big), 2.2, 0.55, 0.2 * big, -1.2); // sương máu bay lơ lửng
+  if (v.y < 1 && g.fxs.length < 90) {
+    const mat = bloodMats[(Math.random() * 3) | 0], sp = new THREE.Mesh(bloodGeo, mat), r = (0.35 + Math.random() * 0.5) * big;
+    sp.rotation.x = -Math.PI / 2; sp.position.set(v.x + dx * (0.6 + Math.random() * 1.3), v.y + 0.035 + Math.random() * 0.01, v.z + dz * (0.6 + Math.random() * 1.3)); sp.scale.set(0.1, 0.1, 0.1);
+    addFx(sp, 3.2, (u) => { const k = Math.min(1, u * 14); sp.scale.set(r * k * (1 + Math.random() * 0.02), r * k * 0.8, 1); sp.scale.z = 1; });
   }
 }
 function addFx(obj, life, fn) { game.scene.add(obj); game.fxs.push({ obj, t: 0, life, fn }); }
@@ -2464,8 +2486,8 @@ function onHit(m) {
     groundRing(v.x, v.y, v.z, '#7ad0ff', 1.3, 0.35); sfx.block();
     dmgText(hx, hy + 0.6, hz, m.d > 0 ? '🛡 ' + m.d : '🛡', 'blk');
   } else {
-    const levi = (g.players.get(m.a) || {}).profile; burst(hx, hy, hz, levi && levi.outfit === 'bladecaptain' ? '#0b0a0f' : colorOf(m.w), 14, 6, 0.5, levi && levi.outfit === 'bladecaptain' ? 0.06 : 0.12); burst(hx, hy, hz, v.k === 'zombie' ? '#5a9a4a' : '#ff5a5a', 6, 4, 0.5, 0.1);
-    v.fighter.hurt(); sfx.hit(); dmgText(hx, hy + 0.6, hz, '-' + m.d, v === g.me ? 'me' : '');
+    const levi = (g.players.get(m.a) || {}).profile; burst(hx, hy, hz, levi && levi.outfit === 'bladecaptain' ? '#0b0a0f' : m.w === 'zombie' ? '#b0101c' : colorOf(m.w), 14, 6, 0.5, levi && levi.outfit === 'bladecaptain' ? 0.06 : 0.12); burst(hx, hy, hz, '#ff5a5a', 6, 4, 0.5, 0.1);
+    v.fighter.hurt(); sfx.hit(); dmgText(hx, hy + 0.6, hz, '-' + m.d, v === g.me ? 'me' : ''); bloodFx(v, ent(m.a), m.d);
   }
   const st = v === g.me ? g.L : v; // hiệu ứng bất lợi (của mình lưu trong L)
   if (m.sl > 0) { burst(hx, hy, hz, '#bff4ff', 10, 3, 0.6, 0.12, 0); st.slowT = Math.max(st.slowT || 0, m.sl); }
