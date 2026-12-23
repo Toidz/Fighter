@@ -134,16 +134,32 @@ module.exports = function createHeroes(A) {
       bcast(room, { t: 'zsk', id: p.id, k: 'hollowmask', ...pos(p), d: K.dur });
       return true;
     },
-    // Saitama · Deku: gồng K.charge ms rồi phóng luồng sát thương thẳng (xuyên vật cản), có thể tốn máu
+    // Saitama · Deku: gồng K.charge ms rồi phóng luồng sát thương thẳng (xuyên vật cản), có thể tốn máu.
+    // K.cross: dài qua cả bản đồ · K.travel: sóng đi hết đường trong K.travel ms, trúng ai khi sóng tới chỗ người đó
+    // K.pen: xuyên giáp · K.blow: hất người khỏi xe và thổi bay xe trên đường
     zbeam(room, p, K, m) {
-      const t = now(), yaw = yawOf(p, m), wk = wkOf(p, '.z');
+      const t = now(), yaw = yawOf(p, m), wk = wkOf(p, '.z'), map = mapOf(room), len = K.cross ? Math.round(map.half * 2.3) : K.len;
       if (p.veh) dismount(room, p);
       p.yaw = yaw; busy(p, t, K.charge + 400);
-      bcast(room, { t: 'zsk', id: p.id, k: 'zbeam', ...pos(p), yaw: r2(yaw), len: K.len, w: K.w, d: K.charge / 1000 });
+      bcast(room, { t: 'zsk', id: p.id, k: 'zbeam', ...pos(p), yaw: r2(yaw), len, w: K.w, d: K.charge / 1000, tr: (K.travel || 0) / 1000 });
       later(room, K.charge, () => {
         if (!p.alive) return;
-        beamHit(room, p, p.x, p.y, p.z, yaw, K.len, K.w, K.dmg, K.knock, wk);
         hpCost(room, p, K.hpCost);
+        const sx = Math.sin(yaw), sz = Math.cos(yaw), x0 = p.x, y0 = p.y, z0 = p.z, fx = { once: new Set() };
+        if (K.pen) fx.pen = 1;
+        if (!K.travel) { beamHit(room, p, x0, y0, z0, yaw, len, K.w, K.dmg, K.knock, wk, fx); return; }
+        // sóng đi dần: mỗi 100 ms xét đoạn đường sóng vừa quét qua
+        const speed = len / K.travel, steps = Math.ceil(K.travel / 100), h = map.half - 3, pushed = new Set();
+        const seg = (o, a0, a1, pad) => { const dx = o.x - x0, dz = o.z - z0, a = dx * sx + dz * sz; return a >= a0 && a <= a1 && Math.abs(dx * sz - dz * sx) <= K.w + pad; };
+        for (let i = 0; i < steps; i++) later(room, 120 + i * 100, () => {
+          const a0 = Math.max(0, i * 100 * speed - 2), a1 = Math.min(len, (i + 1) * 100 * speed);
+          if (K.blow) for (const o of room.players.values()) if (o.veh && o.alive && !friendly(p, o) && seg(o, a0, a1, 1)) dismount(room, o);
+          for (const tg of targets(room)) {
+            if (friendly(p, tg) || fx.once.has(tg.id) || tg.y - y0 > 2.2 || tg.y - y0 < -3.2 || !seg(tg, a0, a1 + (tg.rad || C.PLAYER_R), tg.rad || C.PLAYER_R)) continue;
+            damage(room, p, tg, K.dmg, sx, sz, K.knock, wk, fx);
+          }
+          if (K.blow && room.veh) for (const v of room.veh.values()) if (!v.rider && !pushed.has(v.id) && seg(v, a0, a1, 1.5)) { pushed.add(v.id); const push = 14 + Math.random() * 6; v.x = Math.max(-h, Math.min(h, v.x + sx * push)); v.z = Math.max(-h, Math.min(h, v.z + sz * push)); v.yaw += (Math.random() - 0.5) * 3; }
+        });
       });
       return true;
     },

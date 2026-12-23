@@ -148,19 +148,55 @@ function standFx(p, sec, mode) {
     });
   });
 }
-// nắm đấm khổng lồ (mặt trước +Z): mu bàn tay, 4 ngón gập, ngón cái vắt ngang, cổ găng đỏ, cẳng tay kéo dài về sau
-function fistModel(W, mSkin, mCuff) {
-  const f = new THREE.Group(), add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); f.add(o); return o; };
-  add(new THREE.BoxGeometry(W * 0.95, W * 0.78, W * 0.7), mSkin, 0, 0, 0);
+// nắm đấm khổng lồ của Saitama (mặt trước +Z): găng đỏ đặc – mu bàn tay, 4 khớp ngón nhô trên mép, 4 đốt ngón gập phía trước,
+// ngón cái vắt ngang, cổ găng loe đỏ thẫm, cẳng tay áo vàng. M = { fist, cuff, sleeve }; outline: thêm viền đen kiểu hoạt hình
+function fistModel(W, M, outline) {
+  const f = new THREE.Group(), ink = outline ? new THREE.MeshBasicMaterial({ color: '#17161d', side: THREE.BackSide, transparent: true }) : null;
+  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); f.add(o);
+    if (ink) { const e = new THREE.Mesh(geo, ink); e.position.copy(o.position); e.rotation.copy(o.rotation); e.scale.setScalar(1.06); f.add(e); }
+    return o;
+  };
+  add(new THREE.BoxGeometry(W * 0.95, W * 0.8, W * 0.75), M.fist, 0, 0, 0);
   for (let i = 0; i < 4; i++) {
     const x = (i - 1.5) * W * 0.235;
-    add(new THREE.CylinderGeometry(W * 0.115, W * 0.115, W * 0.3, 12), mSkin, x, W * 0.22, W * 0.38, Math.PI / 2); // khớp ngón
-    add(new THREE.BoxGeometry(W * 0.2, W * 0.42, W * 0.2), mSkin, x, -W * 0.06, W * 0.45);                         // đốt ngón gập
+    add(new THREE.SphereGeometry(W * 0.15, 14, 10), M.fist, x, W * 0.3, W * 0.3);                          // khớp ngón nhô
+    add(new THREE.BoxGeometry(W * 0.21, W * 0.5, W * 0.2), M.fist, x, -W * 0.04, W * 0.43);                 // đốt ngón gập
   }
-  add(new THREE.CylinderGeometry(W * 0.12, W * 0.13, W * 0.55, 10), mSkin, W * 0.12, -W * 0.3, W * 0.42, 0, 0, Math.PI / 2 - 0.15);
-  add(new THREE.CylinderGeometry(W * 0.42, W * 0.36, W * 0.4, 18), mCuff, 0, 0, -W * 0.5, Math.PI / 2);
-  add(new THREE.CylinderGeometry(W * 0.34, W * 0.4, W * 2.4, 18), mSkin, 0, 0, -W * 1.8, Math.PI / 2);
+  add(new THREE.CylinderGeometry(W * 0.13, W * 0.14, W * 0.6, 12), M.fist, W * 0.1, -W * 0.33, W * 0.4, 0, 0, Math.PI / 2 - 0.15); // ngón cái
+  add(new THREE.CylinderGeometry(W * 0.36, W * 0.47, W * 0.45, 20), M.cuff, 0, 0, -W * 0.58, Math.PI / 2); // cổ găng loe về phía khuỷu
+  add(new THREE.CylinderGeometry(W * 0.33, W * 0.37, W * 2.2, 20), M.sleeve, 0, 0, -W * 1.9, Math.PI / 2); // tay áo vàng
+  if (ink) f.userData.ink = ink;
   return f;
+}
+// dư ảnh Saitama: hình bóng giản lược (đầu trọc, thân vàng, găng / ủng đỏ, áo choàng trắng), mờ dần rồi tan
+const ghostGeo = {};
+function saitamaGhost(x, y, z, yaw, life = 0.45, o0 = 0.55) {
+  const G = ghostGeo.head ? ghostGeo : Object.assign(ghostGeo, {
+    head: new THREE.SphereGeometry(0.22, 12, 9), body: new THREE.CapsuleGeometry(0.19, 0.42, 4, 10), limb: new THREE.CapsuleGeometry(0.075, 0.5, 3, 8),
+    fist: new THREE.SphereGeometry(0.075, 8, 6), boot: new THREE.CylinderGeometry(0.08, 0.075, 0.3, 8), cape: new THREE.PlaneGeometry(0.55, 1.05),
+  });
+  const mk = (c) => basic(c, o0, { side: THREE.DoubleSide }), mats = [mk('#f0c8a0'), mk('#f4c430'), mk('#d42828'), mk('#f6f6fa')];
+  const grp = new THREE.Group(), add = (geo, m, px, py, pz, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.set(rx, 0, rz); grp.add(o); };
+  add(G.head, mats[0], 0, 1.68, 0); add(G.body, mats[1], 0, 1.15, 0);
+  for (const s of [-1, 1]) { add(G.limb, mats[1], s * 0.1, 0.55, 0); add(G.boot, mats[2], s * 0.1, 0.2, 0.02); add(G.limb, mats[1], s * 0.3, 1.18, 0.05, 0, s * 0.15); add(G.fist, mats[2], s * 0.33, 0.88, 0.08); }
+  add(G.cape, mats[3], 0, 1.0, -0.2, 0.15);
+  grp.position.set(x, y, z); grp.rotation.y = yaw;
+  A.addFx(grp, life, (u) => { for (const m of mats) m.opacity = o0 * (1 - u); });
+}
+// Saitama E: nhảy ngang qua lại siêu thanh trong sec giây – chạy thì để lại vệt dư ảnh, đứng yên thì dư ảnh loé hai bên trái / phải
+function sideHops(p, sec) {
+  let acc = 0, side = 1, last = null;
+  A.addFx(new THREE.Group(), sec, (u) => {
+    if (!p.alive) return;
+    const g = g0(), P = posOf(p), yw = yawOf(p);
+    acc += 1; if (acc < 3) return; acc = 0;                    // mỗi 3 khung hình một dư ảnh
+    const moved = last ? Math.hypot(P.x - last.x, P.z - last.z) : 0;
+    if (last && moved > 0.15) saitamaGhost(last.x, last.y, last.z, yw, 0.4, 0.5);
+    else { side = -side; const d = 0.9 + Math.random() * 0.8, lx = Math.cos(yw) * side * d, lz = -Math.sin(yw) * side * d; saitamaGhost(P.x + lx, P.y, P.z + lz, yw, 0.3, 0.45); A.burst(P.x + lx, P.y + 0.1, P.z + lz, '#d8c8a8', 3, 2, 0.3, 0.12, 2); }
+    last = { x: P.x, y: P.y, z: P.z };
+    if (p === g.me && Math.random() < 0.15) A.noise(0.05, 0.06, 3200);
+  });
 }
 // vòng áp lực khí dựng đứng, mặt vòng vuông góc hướng đấm, nở to rồi tan
 function shockRing(x, y, z, yaw, r, c, life = 0.5) {
@@ -168,26 +204,48 @@ function shockRing(x, y, z, yaw, r, c, life = 0.5) {
   ring.rotation.y = yaw; ring.position.set(x, y, z);
   A.addFx(ring, life, (u) => { ring.scale.setScalar(1 + u * 0.9); ring.material.opacity = 0.7 * (1 - u); });
 }
-// Cú đấm chết người (Saitama): dư ảnh nắm đấm khổng lồ lao thẳng, kéo theo các tàn ảnh mờ, nón áp lực khí, vòng khí và bụi dọc đường
-function giantFist(x, y, z, yaw, len, w, c, c2, dur) {
-  const W = w * 0.9, pv = new THREE.Group(), sx = Math.sin(yaw), sz = Math.cos(yaw), ghosts = [], mats = [];
-  for (let i = 0; i < 4; i++) {
-    const oS = i ? 0.3 : 0.72, oC = i ? 0.25 : 0.68, ex = i ? { blending: THREE.AdditiveBlending } : {};
-    const mS = basic(i ? c2 : c, oS, ex), mC = basic('#ff4a3a', oC, ex), f = fistModel(W * (1 + i * 0.07), mS, mC);
-    pv.add(f); ghosts.push(f); mats.push([mS, oS], [mC, oC]);
-  }
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(W * 1.3, W * 3.2, 28, 1, true), basic('#ffffff', 0.3, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
-  cone.rotation.x = -Math.PI / 2; cone.position.z = W * 0.1; pv.add(cone);
+// Cú đấm chết người (Saitama), phần 1: nắm đấm siêu to (găng đỏ, tay áo vàng, viền đen) thúc ra chếch bên phải phía trước,
+// xoay nghiêng cho camera sau lưng thấy rõ khớp ngón và ngón cái; giữ một nhịp rồi tan
+function bigPunch(x, y, z, yaw, W, dur) {
+  const pv = new THREE.Group(), fade = [], fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = Math.sin(yaw);
+  const lam = (col) => { const m = new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.25, transparent: true }); fade.push(m); return m; };
+  const fist = fistModel(W, { fist: lam('#d42828'), cuff: lam('#9e1a1e'), sleeve: lam('#f4c430') }, true); fade.push(fist.userData.ink);
+  fist.rotation.set(0, 0.75, -0.2); pv.add(fist);                       // mũi nắm đấm chếch vào giữa: thấy mặt trước + mặt bên
   pv.rotation.y = yaw;
-  for (let i = 0; i < 3; i++) shockRing(x + sx * (1.5 + i * 1.2), y + 1.3, z + sz * (1.5 + i * 1.2), yaw, W * (0.3 + i * 0.12), i % 2 ? c2 : '#ffffff', 0.35 + i * 0.1);
-  let lastRing = 0;
+  const cy = y + W * 0.45 + 0.6;
   A.addFx(pv, dur, (u) => {
-    const d = 1.2 + (1 - Math.pow(1 - u, 3)) * len, fade = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4; // lao ra cực nhanh rồi chậm dần, mờ dần ở cuối
-    pv.position.set(x + sx * d, y + 1.3, z + sz * d); pv.scale.setScalar(0.35 + Math.min(1, u * 8) * 0.65);
-    ghosts.forEach((f, i) => { f.position.z = -i * W * 0.9 * (1 - u * 0.5); });
-    for (const [m, o] of mats) m.opacity = o * fade;
-    cone.material.opacity = 0.3 * fade;
-    if (d - lastRing > 5) { lastRing = d; shockRing(pv.position.x, pv.position.y, pv.position.z, yaw, W * 0.7, c2, 0.35); A.groundRing(pv.position.x, 0, pv.position.z, c2, W * 1.2, 0.5); A.burst(pv.position.x, 0.3, pv.position.z, '#d8c8a8', 8, 6, 0.6, 0.2, 5); }
+    const out = Math.min(1, u / 0.18), k = 1 - Math.pow(1 - out, 3), shake = u > 0.18 && u < 0.7 ? (Math.random() - 0.5) * 0.12 : 0;
+    const f = 2 + k * 6 + Math.max(0, u - 0.7) * 6, side = 2.2;
+    pv.position.set(x + fx * f + rx * side + shake, cy + shake, z + fz * f + rz * side); pv.scale.setScalar(0.5 + k * 0.5);
+    const o = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3; for (const m of fade) m.opacity = o;
+  });
+}
+// phần 2: luồng sóng xung kích khổng lồ đi thẳng qua bản đồ – bức tường khí (vòng + màng trong) lao tới, nón áp suất phía sau,
+// mặt đất bị xé (bụi hai bên đường), vật cản trên đường vỡ vụn tung lên
+function shockWave(x, y, z, yaw, len, w, c, c2, dur) {
+  const g = g0(), pv = new THREE.Group(), sx = Math.sin(yaw), sz = Math.cos(yaw), R = w * 1.6;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, R * 0.1, 8, 40), basic('#ffffff', 0.95));
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.72, R * 0.06, 8, 36), basic(c2, 0.7, { blending: THREE.AdditiveBlending }));
+  const film = new THREE.Mesh(new THREE.CircleGeometry(R, 40), basic('#fffbe8', 0.35, { side: THREE.DoubleSide }));
+  const wake = new THREE.Mesh(new THREE.ConeGeometry(R * 1.05, R * 4, 32, 1, true), basic('#ffffff', 0.22, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  wake.rotation.x = -Math.PI / 2; wake.position.z = -R * 2;           // nón áp suất kéo dài phía sau bức tường
+  pv.add(ring, ring2, film, wake); pv.rotation.y = yaw;
+  const cy = y + R * 0.75, cols = ((g.map && g.map.cols) || []).filter((o) => { const dx = o.x - x, dz = o.z - z, a = dx * sx + dz * sz; return a > 0 && a < len && Math.abs(dx * sz - dz * sx) < w + o.r; })
+    .map((o) => ({ o, a: (o.x - x) * sx + (o.z - z) * sz })).sort((p, q) => p.a - q.a).slice(0, 30);
+  let lastDust = 0, ci = 0;
+  A.addFx(pv, dur, (u) => {
+    const dist = u * len; pv.position.set(x + sx * (dist + 3), cy, z + sz * (dist + 3));                // tốc độ đều, khớp server
+    ring.rotation.z += 0.3; ring2.rotation.z -= 0.4; const k = 1 + Math.sin(u * 60) * 0.05; pv.scale.set(k, k, 1);
+    const o = u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15; ring.material.opacity = 0.95 * o; ring2.material.opacity = 0.7 * o; film.material.opacity = 0.35 * o; wake.material.opacity = 0.22 * o;
+    if (dist - lastDust > 5) { // mặt đất bị xé: bụi tung hai bên đường, vệt nứt giữa đường
+      lastDust = dist; const px = x + sx * dist, pz = z + sz * dist;
+      for (const s of [-1, 1]) A.burst(px + sz * s * w, 0.4, pz - sx * s * w, '#d8c8a8', 6, 7, 0.7, 0.24, 6);
+      A.groundRing(px, 0, pz, c2, w * 0.8, 0.6);
+    }
+    while (ci < cols.length && cols[ci].a <= dist) { // vật cản trên đường vỡ vụn tung lên
+      const q = cols[ci++].o; A.burst(q.x, 1 + Math.random(), q.z, Math.random() < 0.5 ? '#8a7a66' : '#b8a888', 16, 9, 0.9, 0.3, 8); A.boom(q.x, 1, q.z, 1.4, '#ffffff', 0);
+      if (near(q.x, q.z, 40)) A.noise(0.15, 0.25, 600);
+    }
   });
 }
 // cơn lốc khí (Deku): ống xoáy xanh lăn thẳng
@@ -271,8 +329,7 @@ export function heroSpecialFx(m, p, K) {
     if (!m.r) A.crescent(x, y, z, yaw, m.hl ? '#120810' : '#eaf8ff', 3, 170, 0.35, 0.3, 1.2); // mặt nạ Hollow: nhát chém đen
     else { for (let i = 0; i < 4; i++) A.later(i * 0.12, () => { A.burst(x, y + 1, z, i % 2 ? '#ff2a3a' : '#120810', 24, 6, 0.8, 0.2, -3); }); A.groundRing(x, y, z, '#ff2a3a', 4, 0.7); if (near(x, z)) A.sayLine(x, y + 2.9, z, 'Bankai!', K.c); }
   } else if (o === 'saitama') {
-    if (m.r) serious(p, (K.delay + K.hits * K.every) / 1000 + 1.5);
-    if (m.r) for (let i = 0; i < K.hits; i++) A.later(K.delay / 1000 + i * K.every / 1000, () => { const a = yaw + (Math.random() - 0.5) * 0.9, d = 1.4 + Math.random() * (K.len - 1.6); A.burst(x + Math.sin(a) * d, y + 1 + Math.random() * 0.8, z + Math.cos(a) * d, i % 2 ? '#ffffff' : K.c, 6, 5, 0.25, 0.16, 0); });
+    if (m.r) { serious(p, K.dur); sideHops(p, K.dur); if (near(x, z)) A.noise(0.2, 0.2, 2200); }
   } else if (o === 'deku') {
     if (m.r) whipFx(m, p, K);
     else { // St. Louis Smash: chân bọc tia chớp khi lướt, tới nơi đá vòng cung
@@ -376,7 +433,7 @@ export function heroZFx(m, p, K) {
     if (near(x, z, 60)) { A.later(Math.max(0, d - 0.5), () => A.sayLine(posOf(p).x, y + 3.2, posOf(p).z, K.say, c2)); A.tone(80, d, 'sine', 0.12, 120); }
     A.later(d, () => {
       const P = posOf(p), dur = 0.45;
-      if (o === 'saitama') giantFist(P.x, P.y, P.z, m.yaw, m.len, m.w, c, c2, 0.75);
+      if (o === 'saitama') { bigPunch(P.x, P.y, P.z, m.yaw, m.w * 1.1, 0.9); A.later(0.12, () => shockWave(P.x, P.y, P.z, m.yaw, m.len, m.w, c, c2, m.tr || 2)); }
       else windWave(P.x, P.y, P.z, m.yaw, m.len, m.w, c, c2, dur);
       A.boom(P.x + Math.sin(m.yaw) * 2, P.y + 1, P.z + Math.cos(m.yaw) * 2, 2.2, c2, 0);
       if (near(P.x, P.z, 70)) { A.sfx.smash(); A.noise(0.6, 0.35, 900); g.shake = Math.max(g.shake, o === 'saitama' ? 1.0 : 0.6); }

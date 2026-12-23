@@ -828,15 +828,15 @@
       desc: 'Bộ pháp chớp nhoáng của Tử thần: có kẻ địch phía trước trong 18 m thì hiện ra sau lưng nó, không có thì lướt 9 m. Dùng liền 2 lần.' },
     z: { name: 'Hollow hoá', icon: '👹', kind: 'hollowmask', cd: 40, c: '#120810', c2: '#ff2a3a', ui: '#ff4a5a', dur: 15, qcd: 0.5, say: 'Mặt nạ Hollow!',
       desc: 'Đeo mặt nạ Hollow trong 15 giây: thân thể toả khí tức đen hắc ám, Getsuga Tenshō (Q) chuyển sang màu đen viền đỏ và giảm 50% hồi chiêu.' } };
-  // ---- Saitama: Q Đấm thường · E Liên hoàn đấm nghiêm túc · C Né thảnh thơi · Z Cú đấm chết người
+  // ---- Saitama: Q Đấm thường · E Nhảy ngang nghiêm túc · C Né thảnh thơi · Z Cú đấm chết người
   SPECIALS.saitama = { name: 'Đấm thường liên tiếp', icon: '👊', kind: 'rush', cd: 9, c: '#ffe27a', ui: '#ffe27a', range: 18, time: 280, mult: 4.5, knock: 32,
     desc: 'Lao thẳng tới mục tiêu và tung một "cú đấm thường": sát thương gấp 4,5 lần đòn đánh hiện tại, hất văng rất xa.',
-    r: { name: 'Liên hoàn đấm nghiêm túc', icon: '💥', kind: 'cone', cd: 12, c: '#fff4c0', ui: '#ffe27a', delay: 120, len: 6, arc: 60, dmg: 13, knock: 2, hits: 8, every: 90, pose: ['thrust', 0.3],
-      desc: 'Đấm liên tục 8 phát cực nhanh vào vùng phía trước (6 m), tay để lại vô số tàn ảnh.' },
+    r: { name: 'Nhảy ngang nghiêm túc', icon: '💨', kind: 'buff', cd: 18, c: '#fff4c0', ui: '#ffe27a', dur: 7, atk: 0, def: 0, spd: 0.7, dodgeCh: 0.35, label: '💨 Nhảy ngang nghiêm túc', pose: ['spin3', 0.3],
+      desc: 'Di chuyển qua lại với tốc độ siêu thanh trong 7 giây, tạo ra hàng loạt dư ảnh ảo giác: +70% tốc chạy, 35% đòn đánh trúng dư ảnh thay vì trúng người.' },
     kc: { name: 'Né thảnh thơi', icon: '💨', kind: 'dodge', cd: 8, c: '#ffffff', ui: '#ffffff', dist: 7, time: 220, god: 600,
       desc: 'Bước né nhẹ nhàng 7 m theo hướng nhìn: miễn mọi sát thương trong 0,6 giây.' },
-    z: { name: 'Cú đấm chết người', icon: '😠', kind: 'zbeam', cd: 45, c: '#fff6dc', c2: '#ffe27a', ui: '#ffe27a', charge: 1200, len: 55, w: 5, dmg: 400, knock: 55, shape: 'fist', say: 'Cú đấm... chết người!',
-      desc: 'Đứng yên tập trung 1,2 giây (mặt nghiêm lại) rồi tung cú đấm chết người: dư ảnh nắm đấm khổng lồ lao thẳng 55 m phía trước, rộng 10 m, sát thương cực lớn, hất văng cực xa.' } };
+    z: { name: 'Cú đấm chết người', icon: '😠', kind: 'zbeam', cd: 20, c: '#fff6dc', c2: '#ffe27a', ui: '#ffe27a', charge: 600, len: 55, cross: 1, travel: 2000, w: 5, dmg: 320, knock: 70, pen: 1, blow: 1, shape: 'fist', say: 'Cú đấm... chết người!',
+      desc: 'Tụ lực 0,6 giây (mặt nghiêm lại) rồi tung một cú đấm siêu to xé toạc không khí: luồng sóng xung kích khổng lồ đi thẳng qua cả bản đồ, rộng 10 m, sát thương cực lớn, xuyên giáp (bỏ qua phòng thủ và khiên đỡ), thổi bay mọi kẻ địch và xe cộ chắn đường.' } };
   // ---- Midoriya Izuku (Deku): Q St. Louis Smash · E Hắc Tiên (Blackwhip) · C Delaware Smash: Air Force · Z Full Cowl 100%: Detroit Smash
   SPECIALS.deku = { name: 'St. Louis Smash', icon: '🦵', kind: 'arckick', cd: 9, c: '#7aff6a', ui: '#9aff8a', len: 10, at: 300, rad: 4.5, arc: 220, dmg: 90, knock: 26, pose: ['dashslash', 0.4],
     desc: 'Lao vút 10 m về phía trước, tia chớp xanh bọc quanh chân, rồi tung cú đá vòng cung cực mạnh (4,5 m) hất văng kẻ địch theo phương ngang.',

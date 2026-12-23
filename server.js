@@ -135,7 +135,7 @@ const BOSS = { power: 1.5, hpMul: 1.5, atkMul: 1.3, defMul: 1.5, hpPer: 320, dmg
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
 const WEAK_MUL = 0.6;
-const Q_LIFESTEAL = 0.2; // nhân vật anime (có vũ khí đặc trưng): sát thương chiêu Q hút 20% thành máu
+const Q_LIFESTEAL = 0.05; // nhân vật anime (có vũ khí đặc trưng): sát thương chiêu Q hút 5% thành máu
 // skills: k = loại kỹ năng, cd = hồi chiêu (ms), min/max = khoảng cách tới mục tiêu để dùng, warn = thời gian cảnh báo (ms)
 const BOSS_TYPES = {
   demon: { hp: 600, rad: 1.15, h: 3.8, speed: 4.2, melee: { dmg: 28, range: 3.9, arc: 150, knock: 11, at: 600, cd: 1400, w: 'demonhammer' },
@@ -3034,7 +3034,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (fx && fx.once) { if (fx.once.has(tg.id)) return; fx.once.add(tg.id); }
   const pure = !!(fx && (fx.tr || (fx.pct && !tg.mob)));
   if (!(fx && fx.noEff) && wallBlocks(room, att, tg)) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌬️ CHẮN' }); return; }
-  const nullify = wk === 'invspear', soul = wk === 'splitsoul';
+  const nullify = wk === 'invspear', soul = wk === 'splitsoul', pen = soul || !!(fx && fx.pen); // pen: xuyên giáp (bỏ qua phòng thủ, khiên đỡ)
   if (tg.kind === 'tower' && towerGuarded(room, tg)) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: 0, kx: 0, kz: 0, st: 0, w: wk, ps: '🛡️ PHÁ TRỤ PHÍA TRƯỚC TRƯỚC' }); return; }
   if (tg.godUntil > now() && !nullify) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk }); return; }
   // sức mạnh nội tại của nhân vật nguyên tác (PA: người đánh, PT: người nhận; wHit: đòn của vũ khí đặc trưng)
@@ -3043,6 +3043,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.stanceUntil > now() && !fx_pure(fx) && (tg.stDodge || 0) > 0) { tg.stDodge--; bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌊 NÉ' }); return; } // Tĩnh Thủy Lưu: né
   if (tg.counterUntil > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { counterStrike(room, tg, att, wk); return; } // Châu Tinh Trì C: phản đòn
   if (tg.qinParry > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { qinCounter(room, tg, att, wk); return; } // Tần Thủy Hoàng C: đỡ trúng → triệt tiêu, phản chấn
+  if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeCh && !fx_pure(fx) && Math.random() < tg.buff.dodgeCh) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 DƯ ẢNH' }); return; } // Saitama E: đánh trúng dư ảnh
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
@@ -3061,10 +3062,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
     if (att.powUntil > now()) dmg *= 1 + att.pow;
     if (att.kaio) dmg *= 1 + att.kaio * SPECIALS.orangegi.r.atk; // Kaioken cộng dồn
-    if (tg.buffUntil > now()) dmg *= 1 - tg.buff.def;
-    if (tg.st && !soul) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
-    if (tg.minDef && !soul) dmg *= 100 / (100 + tg.minDef); // Titan của Eren: phòng thủ bằng 20% của Eren
-    if (tg.kind === 'boss' && tg.def && !soul) dmg *= 100 / (100 + tg.def); // phòng thủ boss theo tổng phòng thủ người chơi
+    if (tg.buffUntil > now() && !pen) dmg *= 1 - tg.buff.def;
+    if (tg.st && !pen) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
+    if (tg.minDef && !pen) dmg *= 100 / (100 + tg.minDef); // Titan của Eren: phòng thủ bằng 20% của Eren
+    if (tg.kind === 'boss' && tg.def && !pen) dmg *= 100 / (100 + tg.def); // phòng thủ boss theo tổng phòng thủ người chơi
     if (tg.rangedDef && WEAPONS[wk] && WEAPONS[wk].type === 'ranged') dmg *= 1 - tg.rangedDef; // giáp chống đạn (Anh Thuận, thư ký)
     if (tg.veh) { const v = room.veh.get(tg.veh); if (v && VEHICLES[v.k].armor) dmg *= 1 - VEHICLES[v.k].armor; }
     if (PA && PA.dmgUp) dmg *= 1 + PA.dmgUp;                                    // Superman, Iron Man: +40% sát thương
@@ -3087,7 +3088,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   let blocked = false, final = dmg, stun = 0;
   const t = now();
   const sure = !!(typeof wk === 'string' && wk.startsWith('sp_') && (spKey(wk) || {}).sure); // Vô lượng không xứ: tất trúng
-  if (!pure && !soul && !sure && !(wHit && PA.pierce) && !tg.mob && (tg.flags & C.F_BLOCK) && t >= tg.stunUntil && !tg.shieldBroken) {
+  if (!pure && !pen && !sure && !(wHit && PA.pierce) && !tg.mob && (tg.flags & C.F_BLOCK) && t >= tg.stunUntil && !tg.shieldBroken) {
     const toAtt = Math.atan2(-dx, -dz);
     if (Math.abs(angDiff(toAtt, tg.yaw)) <= (C.BLOCK_ARC * Math.PI) / 360) blocked = true;
   }
