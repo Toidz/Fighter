@@ -1103,16 +1103,39 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.07, 0.068, 0.14, 12), WH, { outline: true }), 0, -0.4, 0); k.box(lg.knee, 0.14, 0.02, 0.27, '#a88a5a', 0, -0.485, 0.05); }
     },
   },
-  // ---- Saitama: bộ đồ vàng, áo choàng trắng, găng và ủng đỏ, thắt lưng đen khoá vàng, đầu trọc bóng loáng
+  // ---- Saitama (theo bản thiết kế): bộ liền thân vàng, cổ tròn kem + khoá kéo ngắn; áo choàng trắng có cổ trùm qua vai,
+  // cài hai cúc đen trước ngực; găng đỏ dài loe cổ; ủng đỏ cao tới dưới gối; thắt lưng đen khoá tròn vàng; đầu trọc bóng
   saitama: {
-    spec: () => base('#ffd23a', '#ffd23a', '#c8202a', { sleeve: '#ffd23a', leg: '#ffd23a', shin: '#c8202a', noHair: true }),
+    spec: () => base('#f4c430', '#f4c430', '#c62828', { sleeve: '#f4c430', leg: '#f4c430', shin: '#c62828', noHair: true }),
     dress(k) {
-      const YE2 = '#e0b020', RD = '#c8202a', WH = '#f4f4f8', BK = '#17161d', tp = k.tp, hh = k.hh;
-      k.cape(WH, 0.56, 1.12, 0.12);
-      for (const s of [-1, 1]) put(tp, M(G.sph(0.05, 10, 8), WH, { outline: true }), s * 0.17, 0.64, 0.05);
-      k.box(tp, 0.012, 0.55, 0.012, YE2, 0, 0.4, 0.155);
-      k.belt(BK, 0.07, 0.06, 1.15); k.box(k.body, 0.08, 0.06, 0.02, '#d9b452', 0, 0.06, 0.135, 0, 0, 0, true);
-      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.07, 0.062, 0.2, 12), RD, { outline: true }), 0, -0.2, 0); put(a.hand, M(G.sph(0.068, 10, 8), RD, { outline: true }), 0, 0.004, 0); }
+      const YE2 = '#c9961a', RD = '#c62828', RD2 = '#9a1a1e', WH = '#f6f6fa', BK = '#17161d', GD = '#d9a83a', tp = k.tp, hh = k.hh;
+      // cổ áo tròn + khoá kéo ngắn có vòng kéo
+      k.tor(tp, 0.072, 0.02, '#f2ead8', 0, 0.615, 0, Math.PI / 2, 0, 0);
+      k.box(tp, 0.014, 0.11, 0.012, YE2, 0, 0.55, 0.137);
+      k.tor(tp, 0.014, 0.005, '#7a6a4a', 0, 0.49, 0.14);
+      // cổ áo choàng trùm vai (hở phía trước), hai cúc đen tròn
+      const prof = [[0.14, 0.72], [0.22, 0.7], [0.31, 0.66], [0.37, 0.6], [0.4, 0.5], [0.41, 0.46]].map(([r, y]) => new THREE.Vector2(r, y));
+      put(tp, M(new THREE.LatheGeometry(prof, 26, 0.62, Math.PI * 2 - 1.24), WH, { outline: false, side: THREE.DoubleSide }), 0, 0, -0.01).scale.z = 0.6;
+      for (const s of [-1, 1]) { k.sph(tp, 0.034, BK, s * 0.2, 0.62, 0.18); k.sph(tp, 0.011, '#8a8a96', s * 0.19, 0.632, 0.209, false); }
+      // tà áo choàng dài phấp phới, mép trên giấu trong cổ áo choàng (character.js cập nhật từng khung hình)
+      const h = 1.2, geom = new THREE.PlaneGeometry(0.5, h, 8, 12); geom.translate(0, -h / 2, 0);
+      const mesh = M(geom, WH, { side: THREE.DoubleSide }); mesh.position.set(0, 0.58, -0.16); mesh.frustumCulled = false; tp.add(mesh);
+      k.fighter.cape = { mesh, h, lift: 0, base: Float32Array.from(geom.attributes.position.array) };
+      // thắt lưng đen, khoá tròn vàng
+      k.belt(BK, 0.07, 0.06, 1.15);
+      k.cyl(k.body, 0.052, 0.052, 0.02, GD, 0, 0.06, 0.138, Math.PI / 2, 0, 0); k.cyl(k.body, 0.03, 0.03, 0.024, '#8a6420', 0, 0.06, 0.14, Math.PI / 2, 0, 0, false);
+      // găng đỏ dài tới giữa cẳng tay, cổ găng loe có viền
+      for (const a of [k.L, k.R]) {
+        put(a.el, M(G.cyl(0.076, 0.058, 0.2, 12), RD, { outline: true }), 0, -0.2, 0);
+        put(a.el, M(G.tor(0.074, 0.012, 14), RD2), 0, -0.1, 0, Math.PI / 2);
+        put(a.hand, M(G.sph(0.07, 10, 8), RD, { outline: true }), 0, 0.004, 0);
+      }
+      // ủng đỏ cao, viền cổ ủng, mũi ủng tròn
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.knee, M(G.cyl(0.09, 0.078, 0.34, 14), RD, { outline: true }), 0, -0.24, 0);
+        put(lg.knee, M(G.tor(0.088, 0.014, 14), RD2), 0, -0.07, 0, Math.PI / 2);
+        put(lg.knee, M(G.sph(0.08, 12, 9), RD, { outline: true }), 0, -0.44, 0.1).scale.set(0.85, 0.55, 1.2);
+      }
       put(hh, M(G.sph(0.05, 8, 6), '#ffffff', { outline: false }), 0.08, 0.24, 0.12).scale.set(1.6, 0.5, 1); // vệt sáng trên đầu trọc
     },
   },

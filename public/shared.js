@@ -801,13 +801,13 @@
   // Biến hình Saiyan (phím T, ẩn): mỗi lần bấm lên 1 dạng, mỗi dạng +10% máu tối đa, tấn công, phòng thủ, tốc chạy
   // (cộng dồn: dạng cuối +40%). Bấm thêm lần nữa ở dạng cuối để trở về thường.
   // vũ khí đặc trưng: mỗi nhân vật cosplay vào trận đã cầm sẵn ở ô 1
-  // ---- Quan Vũ: Q Thanh Long hoành tảo · E Xích Thố xung phong · C Xích Thố phi nước đại · Z Ngũ quan trảm tướng
+  // ---- Quan Vũ: Q Thanh Long hoành tảo · E Xích Thố xung phong · C Lên ngựa Xích Thố (bật / tắt) · Z Ngũ quan trảm tướng
   SPECIALS.quanvu = { name: 'Thanh Long hoành tảo', icon: '🐉', kind: 'nova', cd: 9, c: '#3ae0a0', ui: '#5af0b0', delay: 280, rad: 6.5, dmg: 58, knock: 16, pose: ['smash', 0.7],
     desc: 'Vung Thanh Long Đao quét một vòng quanh người: rồng xanh cuộn theo lưỡi đao, mọi kẻ trong 6,5 m chịu sát thương lớn và bị hất văng.',
     r: { name: 'Xích Thố xung phong', icon: '🐎', kind: 'dash', cd: 12, c: '#ff4a2a', ui: '#ff7a4a', charge: 150, len: 14, w: 2.2, dmg: 62, knock: 20, eff: { stun: 700 }, mobStun: 1, pose: ['dashslash', 0.5],
       desc: 'Thúc ngựa Xích Thố lao thẳng 14 m, đao chĩa về trước: mọi kẻ trên đường bị tông văng và choáng 0,7 giây.' },
-    kc: { name: 'Xích Thố phi nước đại', icon: '🏇', kind: 'haste', cd: 18, c: '#ff5a3a', ui: '#ff7a4a', spd: 0.6, dur: 6,
-      desc: 'Cưỡi ngựa Xích Thố trong 6 giây: tốc chạy tăng 60%.' },
+    kc: { name: 'Lên ngựa Xích Thố', icon: '🏇', kind: 'horse', cd: 1, c: '#ff5a3a', ui: '#ff7a4a', spd: 0.7,
+      desc: 'Bấm C để lên ngựa Xích Thố: tốc chạy tăng 70%, cưỡi bao lâu cũng được. Bấm C lần nữa để xuống ngựa.' },
     z: { name: 'Ngũ quan trảm tướng', icon: '⚔️', kind: 'fiveslash', cd: 38, c: '#3ae0a0', ui: '#5af0b0', rad: 18, n: 5, every: 260, dmg: 120, knock: 8, eff: { stun: 400 }, say: 'Qua năm ải, chém sáu tướng!',
       desc: 'Lần lượt dịch chuyển tới 5 kẻ địch gần nhất trong 18 m (ít người thì chém lặp lại), mỗi nhát đao gây sát thương cực lớn và choáng ngắn, xong thì về chỗ cũ. Bất tử trong lúc chém.' } };
   // ---- Miyamoto Musashi: Q Thập tự trảm · E Nhất đao lưỡng đoạn · C Thế phòng thủ · Z Ngũ Luân
@@ -819,33 +819,33 @@
       desc: 'Bắt chéo hai kiếm thủ thế 2 giây: đòn đầu tiên trúng Musashi bị vô hiệu, ông lập tức lướt tới (trong 12 m) chém trả gấp bội, choáng 0,9 giây.' },
     z: { name: 'Nhị Thiên Nhất Lưu: Ngũ Luân', icon: '🌀', kind: 'slashstorm', cd: 32, c: '#bfe8ff', ui: '#bfe8ff', n: 5, every: 220, rad: 5.5, dmg: 70, knock: 6, say: 'Ngũ Luân!',
       desc: 'Năm nhát chém liên tiếp xoay quanh người (5,5 m), nhát cuối chắc chắn chí mạng. Bất tử và miễn khống chế trong lúc chém.' } };
-  // ---- Kurosaki Ichigo: Q Getsuga Tenshō · E Bankai · C Shunpo · Z Getsuga Tenshō tối thượng
+  // ---- Kurosaki Ichigo: Q Getsuga Tenshō · E Bankai · C Shunpo · Z Hollow hoá (mặt nạ, khí đen, Getsuga đen hồi nhanh)
   SPECIALS.ichigo = { name: 'Getsuga Tenshō', icon: '🌙', kind: 'orb', cd: 8, c: '#5ad0ff', ui: '#7ad8ff', speed: 30, life: 1.2, size: 2.4, shape: 'slash', pierce: 1, hitR: 1.2, dmg: 66, knock: 10, pose: ['slash', 0.45],
     desc: 'Vung Zangetsu phóng ra luồng kiếm khí trăng khuyết xanh trắng bay 36 m, xuyên qua mọi kẻ địch.',
     r: { name: 'Bankai: Tensa Zangetsu', icon: '⚔️', kind: 'buff', cd: 26, c: '#ff2a3a', ui: '#ff4a5a', dur: 12, atk: 0.35, def: 0.1, spd: 0.3, aura: '#ff2a3a', label: '⚔️ Bankai',
       desc: 'Giải phóng Bankai trong 12 giây: +35% tấn công, +30% tốc chạy, giảm 10% sát thương nhận, khí đen đỏ bao quanh người.' },
     kc: { name: 'Shunpo', icon: '👣', kind: 'tojiblink', charges: 2, gap: 300, cd: 12, c: '#cfe4ff', ui: '#cfe4ff', range: 18, dist: 9,
       desc: 'Bộ pháp chớp nhoáng của Tử thần: có kẻ địch phía trước trong 18 m thì hiện ra sau lưng nó, không có thì lướt 9 m. Dùng liền 2 lần.' },
-    z: { name: 'Getsuga Tenshō tối thượng', icon: '🌑', kind: 'zbeam', cd: 36, c: '#1a0812', c2: '#ff2a3a', ui: '#ff4a5a', charge: 900, len: 42, w: 3.2, dmg: 230, knock: 22, shape: 'slash', say: 'Getsuga... Tenshō!',
-      desc: 'Gồng 0,9 giây rồi chém ra luồng kiếm khí đen viền đỏ khổng lồ dài 42 m, rộng 6 m: sát thương cực lớn lên mọi kẻ trên đường.' } };
-  // ---- Saitama: Q Đấm thường · E Liên hoàn đấm nghiêm túc · C Né thảnh thơi · Z Cú đấm nghiêm túc
+    z: { name: 'Hollow hoá', icon: '👹', kind: 'hollowmask', cd: 40, c: '#120810', c2: '#ff2a3a', ui: '#ff4a5a', dur: 15, qcd: 0.5, say: 'Mặt nạ Hollow!',
+      desc: 'Đeo mặt nạ Hollow trong 15 giây: thân thể toả khí tức đen hắc ám, Getsuga Tenshō (Q) chuyển sang màu đen viền đỏ và giảm 50% hồi chiêu.' } };
+  // ---- Saitama: Q Đấm thường · E Liên hoàn đấm nghiêm túc · C Né thảnh thơi · Z Cú đấm chết người
   SPECIALS.saitama = { name: 'Đấm thường liên tiếp', icon: '👊', kind: 'rush', cd: 9, c: '#ffe27a', ui: '#ffe27a', range: 18, time: 280, mult: 4.5, knock: 32,
     desc: 'Lao thẳng tới mục tiêu và tung một "cú đấm thường": sát thương gấp 4,5 lần đòn đánh hiện tại, hất văng rất xa.',
     r: { name: 'Liên hoàn đấm nghiêm túc', icon: '💥', kind: 'cone', cd: 12, c: '#fff4c0', ui: '#ffe27a', delay: 120, len: 6, arc: 60, dmg: 13, knock: 2, hits: 8, every: 90, pose: ['thrust', 0.3],
       desc: 'Đấm liên tục 8 phát cực nhanh vào vùng phía trước (6 m), tay để lại vô số tàn ảnh.' },
     kc: { name: 'Né thảnh thơi', icon: '💨', kind: 'dodge', cd: 8, c: '#ffffff', ui: '#ffffff', dist: 7, time: 220, god: 600,
       desc: 'Bước né nhẹ nhàng 7 m theo hướng nhìn: miễn mọi sát thương trong 0,6 giây.' },
-    z: { name: 'Cú đấm nghiêm túc', icon: '😠', kind: 'zbeam', cd: 45, c: '#ffffff', c2: '#ffe27a', ui: '#ffe27a', charge: 1600, len: 55, w: 5, dmg: 360, knock: 40, shape: 'fist', say: 'Đấm nghiêm túc!',
-      desc: 'Đứng yên tập trung 1,6 giây (mặt nghiêm lại) rồi tung cú đấm nghiêm túc: luồng áp lực khổng lồ xé toạc 55 m phía trước, rộng 10 m, sát thương cực lớn, hất văng cực xa.' } };
-  // ---- Midoriya Izuku (Deku): Q Detroit Smash · E Delaware Smash · C Full Cowl · Z 100% Detroit Smash
-  SPECIALS.deku = { name: 'Detroit Smash', icon: '💥', kind: 'skyslam', cd: 11, c: '#7aff6a', ui: '#9aff8a', time: 700, jump: 7, range: 10, rad: 6.5, dmg: 84, knock: 14, eff: { stun: 800 }, mobStun: 1, rocks: 1, pose: ['dashpunch', 1.0],
-    desc: 'Nhảy vọt tới phía trước rồi đấm xuống đất: mặt đất vỡ tung, mọi kẻ trong 6,5 m chịu sát thương lớn và choáng 0,8 giây.',
-    r: { name: 'Delaware Smash', icon: '👆', kind: 'airpunch', cd: 10, c: '#9aff8a', ui: '#9aff8a', n: 4, every: 160, speed: 40, life: 0.8, dmg: 26, knock: 12,
-      desc: 'Búng ngón tay 4 lần: mỗi lần phóng ra một luồng áp lực không khí bay xa 32 m, hất văng kẻ trúng.' },
-    kc: { name: 'Full Cowl 20%', icon: '⚡', kind: 'haste', cd: 16, c: '#7aff6a', ui: '#9aff8a', spd: 0.25, asp: 1.3, dur: 8, hpCost: 0.08,
-      desc: 'Truyền One For All khắp cơ thể 8 giây: +25% tốc chạy, +30% tốc độ đánh, tốn 8% máu tối đa.' },
-    z: { name: '100% Detroit Smash', icon: '🌪️', kind: 'zbeam', cd: 40, c: '#7aff6a', c2: '#eaffd8', ui: '#9aff8a', charge: 700, len: 36, w: 4.2, dmg: 320, knock: 34, hpCost: 0.25, shape: 'wind', say: 'Detroit... SMASH!',
-      desc: 'Dồn 100% One For All vào một cú đấm: cơn lốc khí xanh dài 36 m, rộng 8 m quét sạch phía trước, sát thương cực lớn. Cánh tay gãy: mất 25% máu tối đa.' } };
+    z: { name: 'Cú đấm chết người', icon: '😠', kind: 'zbeam', cd: 45, c: '#fff6dc', c2: '#ffe27a', ui: '#ffe27a', charge: 1200, len: 55, w: 5, dmg: 400, knock: 55, shape: 'fist', say: 'Cú đấm... chết người!',
+      desc: 'Đứng yên tập trung 1,2 giây (mặt nghiêm lại) rồi tung cú đấm chết người: dư ảnh nắm đấm khổng lồ lao thẳng 55 m phía trước, rộng 10 m, sát thương cực lớn, hất văng cực xa.' } };
+  // ---- Midoriya Izuku (Deku): Q St. Louis Smash · E Hắc Tiên (Blackwhip) · C Delaware Smash: Air Force · Z Full Cowl 100%: Detroit Smash
+  SPECIALS.deku = { name: 'St. Louis Smash', icon: '🦵', kind: 'arckick', cd: 9, c: '#7aff6a', ui: '#9aff8a', len: 10, at: 300, rad: 4.5, arc: 220, dmg: 90, knock: 26, pose: ['dashslash', 0.4],
+    desc: 'Lao vút 10 m về phía trước, tia chớp xanh bọc quanh chân, rồi tung cú đá vòng cung cực mạnh (4,5 m) hất văng kẻ địch theo phương ngang.',
+    r: { name: 'Hắc Tiên (Blackwhip)', icon: '🖤', kind: 'blackwhip', cd: 9, c: '#0e1a10', c2: '#5aff7a', ui: '#7aff8a', range: 18, w: 1.0, root: 1200, dmg: 30, missCd: 3, pose: ['shoot', 0.45],
+      desc: 'Phóng các sợi năng lượng đen-lục từ cánh tay, xa 18 m. Trúng địch: trói chân 1,2 giây và kéo nó về sát trước mặt (boss thì kéo Deku bay tới nó để nối combo). Trúng tường / vật cản: Deku đu bám, lướt nhanh tới đó để né chiêu hoặc đổi góc tấn công. Trượt: hồi chiêu chỉ 3 giây.' },
+    kc: { name: 'Delaware Smash: Air Force', icon: '👆', kind: 'flickwave', cd: 7, c: '#9aff8a', c2: '#ffffff', ui: '#9aff8a', delay: 150, len: 24, w: 1.4, dmg: 55, knock: 18,
+      desc: 'Búng ngón tay (có găng hỗ trợ) bắn ra luồng sóng xung kích áp suất cao thẳng phía trước 24 m, xuyên qua mọi kẻ trên đường và hất văng.' },
+    z: { name: 'Full Cowl 100%: Detroit Smash', icon: '⚡', kind: 'zbeam', cd: 40, c: '#7aff6a', c2: '#eaffd8', ui: '#9aff8a', charge: 900, len: 36, w: 4.2, dmg: 320, knock: 34, hpCost: 0.25, shape: 'wind', say: 'Detroit... SMASH!',
+      desc: 'Kích hoạt Full Cowl ở mức tối đa: tia chớp xanh-trắng phủ kín người, mắt phát sáng; gồng 0,9 giây rồi dồn toàn lực vào một cú đấm thẳng cực đại: cơn lốc khí dài 36 m, rộng 8 m, sát thương cực lớn. Cơ thể quá tải: mất 25% máu tối đa.' } };
   // ---- Kujo Jotaro: Q ORA ORA · E Star Finger · C Star Platinum hộ thân · Z The World (ngừng thời gian)
   SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'cone', cd: 9, c: '#b48aff', ui: '#c8a0ff', delay: 100, len: 4.4, arc: 70, dmg: 11, knock: 2, hits: 10, every: 70, pose: ['thrust', 0.25],
     desc: 'Star Platinum hiện ra sau lưng, đấm liên hoàn 10 phát vào vùng phía trước (4,4 m).',

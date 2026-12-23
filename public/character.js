@@ -50,7 +50,8 @@ const FACE_STYLE = {
   quanvu: { eye: 'narrow', brow: 'thick', mouth: 'none', browColor: '#141014' },
   musashi: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1614' },
   ichigo: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
-  saitama: { eye: 'round', brow: 'none', mouth: 'neutral', pupil: 'dot', iris: 0.7 },
+  saitama: { eye: 'none', brow: 'none', mouth: 'none' },   // mặt chán đời, vẽ trong FACE_PAINT
+  saitama_s: { eye: 'none', brow: 'none', mouth: 'none' }, // mặt nghiêm túc (Fighter.setExpr)
   deku: { eye: 'round', brow: 'thick', mouth: 'grin', browColor: '#1f4a36', iris: 1.2 },
   jotaro: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#141218' },
 };
@@ -140,7 +141,8 @@ function faceTexture(p) {
       const X = (d) => cx + sx * d; // d > 0: phía đuôi mắt
       if (marks.includes('shadow')) { soft(X(6), cy - 12, 36, '196,40,96', 0.42); soft(X(hw * 0.7), cy - 16, 20, '120,20,70', 0.35); } // phấn mắt
       const leftSide = sx > 0; // nửa ảnh bên phải = mắt trái của nhân vật
-      if (leftSide && marks.includes('scarL')) { // Kiếm sĩ tam đao: mắt trái nhắm, sẹo dọc
+      if (E === 'none') { // mắt vẽ riêng trong FACE_PAINT
+      } else if (leftSide && marks.includes('scarL')) { // Kiếm sĩ tam đao: mắt trái nhắm, sẹo dọc
         stroke('#2a1616', 3.2, [[X(-hw), cy + 2], [X(0), cy + 7, X(hw), cy + 1]]);
         stroke('#8a2a2a', 4.5, [[cx + 2, cy - 44], [cx - 1, cy, cx + 1, cy + 40]]); stroke('rgba(255,190,180,0.7)', 1.4, [[cx + 3, cy - 40], [cx, cy, cx + 2, cy + 36]]);
         for (let i = -3; i <= 3; i++) stroke('#8a2a2a', 2, [[cx - 6, cy + i * 11], [cx + 7, cy + i * 11 + 1]]);
@@ -1680,6 +1682,13 @@ export class Fighter {
   }
   // động tác không gắn với vũ khí (vd. chưởng Kamehameha)
   playAnim(kind, dur) { this.atk = { kind, t: 0, dur }; }
+  // đổi nét mặt (vd. Saitama nghiêm túc): key = mục trong FACE_STYLE / FACE_PAINT, null = mặt thường
+  setExpr(key) {
+    if (!this.face || (this.expr || null) === key) return;
+    this.expr = key;
+    this.face.material.map = faceTexture(key ? { ...this.hairP, outfit: key } : this.hairP);
+    this.face.material.needsUpdate = true;
+  }
   // Levi thức tỉnh: mắt đổi đỏ và phát sáng
   setRage(on, col) {
     col = col || '#ff1414';

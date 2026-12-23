@@ -410,6 +410,38 @@ export const FACE_PAINT = {
       line(g, '#e8501a', 3, [X(92), 68], [X(102), 64]);
     });
   },
+  // Saitama mặt chán đời: mắt tròn trắng viền mảnh, đồng tử chấm nhỏ, mày mảnh nhạt, miệng một nét
+  saitama(g) {
+    mirror((X) => {
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(X(47), 136, 17, 13, 0, 0, 7); g.fill();
+      g.strokeStyle = '#2a1a16'; g.lineWidth = 2.4; g.stroke();
+      line(g, '#1e1210', 3.8, [X(30), 132], [X(47), 119, X(64), 131]); // mí trên đậm
+      g.fillStyle = '#141010'; g.beginPath(); g.arc(X(46), 137, 3.2, 0, 7); g.fill();
+      line(g, 'rgba(120,70,55,0.75)', 2.6, [X(28), 104], [X(48), 98, X(68), 103]);
+    });
+    line(g, '#7a3a38', 3, [117, 209], [128, 210, 139, 209]);
+  },
+  // Saitama nghiêm túc: mày đậm chau xuống, mắt sắc có tròng, nếp nhăn giữa trán, nghiến răng
+  saitama_s(g) {
+    mirror((X) => {
+      blob(g, '#1a1210', [X(14), 120], [X(40), 104, X(72), 94], [X(74), 102], [X(42), 114, X(16), 130]);
+      path(g, [[X(18), 138], [X(40), 124, X(70), 130], [X(48), 147, X(18), 138]]); g.closePath(); g.fillStyle = '#ffffff'; g.fill();
+      g.save(); g.clip();
+      g.fillStyle = '#3a2618'; g.beginPath(); g.arc(X(42), 136, 9, 0, 7); g.fill();
+      g.fillStyle = '#0a0606'; g.beginPath(); g.arc(X(42), 136, 4.5, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(39), 133, 2, 0, 7); g.fill();
+      g.restore();
+      line(g, '#140c0a', 5, [X(16), 137], [X(40), 122, X(73), 129]); // mí trên dày
+      line(g, 'rgba(90,50,40,0.7)', 2, [X(22), 141], [X(46), 148, X(66), 134]);
+      line(g, 'rgba(150,90,70,0.55)', 2.2, [X(62), 160], [X(68), 170, X(66), 182]); // nếp má
+    });
+    for (const s of [-1, 1]) line(g, 'rgba(120,60,45,0.6)', 2.2, [128 + s * 6, 106], [128 + s * 7.5, 115, 128 + s * 5, 124]);
+    path(g, [[108, 203], [128, 200, 148, 203], [147, 214], [128, 217, 109, 214]]); g.closePath(); g.fillStyle = '#ffffff'; g.fill();
+    g.strokeStyle = '#4a1a1a'; g.lineWidth = 2.6; g.stroke();
+    line(g, 'rgba(74,26,26,0.8)', 1.6, [109, 208.5], [128, 210, 147, 208.5]);
+    for (const x of [116, 122, 128, 134, 140]) line(g, 'rgba(74,26,26,0.55)', 1.3, [x, 202], [x, 215]);
+    for (const s of [-1, 1]) line(g, '#4a1a1a', 2.4, [128 + s * 20, 208], [128 + s * 25, 213]);
+  },
   // Gojo: Lục Nhãn phát sáng – một bên xanh, một bên hồng như trong ảnh
   satoru(g) {
     mirror((X, s) => {

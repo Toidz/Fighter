@@ -1,8 +1,8 @@
 // Chiêu riêng của nhóm nhân vật mới (Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro) và sự kiện của map Phố Neon / Trạm Không Gian.
-// server.js gọi: c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
+// server.js gọi: sp[kind](room, p, K, yaw, second, m) trong useSpecial, c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
 // Mọi sát thương đi qua damage / areaHit / beamHit của server.js.
 module.exports = function createHeroes(A) {
-  const { S, C, now, bcast, damage, areaHit, beamHit, targets, friendly, invis, setHaste, pullTo, mapOf, dismount } = A;
+  const { S, C, now, bcast, damage, areaHit, beamHit, targets, friendly, invis, pullTo, mapOf, dismount } = A;
   const r2 = (v) => Math.round(v * 100) / 100;
   const wkOf = (p, slot) => 'sp_' + p.profile.outfit + slot;
   const later = (room, ms, fn) => room.actions.push({ at: now() + ms, fn });
@@ -14,15 +14,76 @@ module.exports = function createHeroes(A) {
     .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
   const busy = (p, t, ms) => { p.invisUntil = 0; p.lastAtkAt = t; p.nextAtk = Math.max(p.nextAtk || 0, t + ms); };
   const shield = (p, t, ms) => { p.godUntil = Math.max(p.godUntil || 0, t + ms); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + ms); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0; };
+  const setCd = (p, second, K, t) => { p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; };
+  const spMsg = (p, second, yaw) => ({ t: 'sp', id: p.id, o: p.profile.outfit, r: second ? 1 : 0, ...pos(p), yaw: r2(yaw) });
   const hpCost = (room, p, pct) => { if (!pct) return; p.hp = Math.max(1, p.hp - p.maxHp * pct); bcast(room, { t: 'rg', id: p.id, hp: Math.ceil(p.hp) }); };
+
+  /* ------------------------------------------------------------ Phím Q / E (useSpecial gọi sp[kind] thay phần chung, tự tính hồi chiêu) */
+  const sp = {
+    // Deku Q: lao K.len m (người chơi tự lướt ở client như kind 'dash', bot do server dời) rồi đá vòng cung trước mặt, hất ngang sang trái
+    arckick(room, p, K, yaw, second) {
+      const t = now(), wk = wkOf(p, second ? '.r' : '');
+      setCd(p, second, K, t); busy(p, t, K.at + 200); p.yaw = yaw;
+      if (p.veh) dismount(room, p);
+      bcast(room, spMsg(p, second, yaw));
+      if (p.bot) { const len = S.lineLen(mapOf(room), p.x, p.z, yaw, K.len); p.x += Math.sin(yaw) * len; p.z += Math.cos(yaw) * len; }
+      later(room, K.at, () => {
+        if (!p.alive) return;
+        const fx = Math.sin(yaw), fz = Math.cos(yaw), cosA = Math.cos((K.arc / 2) * Math.PI / 180);
+        for (const o of foesNear(room, p, K.rad, now())) {
+          const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1;
+          if (d > 1.2 && (dx * fx + dz * fz) / d < cosA) continue; // ngoài cung đá (sát người vẫn trúng)
+          damage(room, p, o, K.dmg, Math.cos(yaw), -Math.sin(yaw), K.knock, wk);
+        }
+      });
+      return true;
+    },
+    // Deku E (Hắc Tiên): roi thẳng K.range m. Trúng địch: trói K.root ms rồi kéo về sát Deku (boss / quái to: kéo Deku tới nó).
+    // Trúng tường / vật cản: Deku đu tới điểm bám. Trượt: hồi chiêu chỉ K.missCd giây.
+    blackwhip(room, p, K, yaw, second) {
+      const t = now(), map = mapOf(room), wk = wkOf(p, second ? '.r' : ''), fx = Math.sin(yaw), fz = Math.cos(yaw);
+      setCd(p, second, K, t); busy(p, t, 300); p.yaw = yaw;
+      const free = S.lineLen(map, p.x, p.z, yaw, K.range);
+      let tg = null, best = Infinity;
+      for (const o of foesNear(room, p, free + 2, t)) {
+        const dx = o.x - p.x, dz = o.z - p.z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
+        if (along < 0.3 || along > free + (o.rad || 0) || side > K.w + (o.rad || 0)) continue;
+        if (along < best) { best = along; tg = o; }
+      }
+      const msg = spMsg(p, second, yaw);
+      if (tg) {
+        const heavy = tg.kind === 'boss' || (tg.rad || 0) > 1.5, d = Math.hypot(tg.x - p.x, tg.z - p.z) || 1;
+        msg.tg = tg.id; msg.tx = r2(tg.x); msg.tz = r2(tg.z);
+        damage(room, p, tg, K.dmg, 0, 0, 0, wk, { eff: { root: K.root } });
+        if (tg.mob && !(tg.godUntil > t)) tg.stunUntil = Math.max(tg.stunUntil || 0, t + K.root * (heavy ? 0.5 : 1));
+        if (heavy) { const stop = Math.max(0, d - (tg.rad || 0.6) - 1.2); msg.zip = 1; msg.zx = r2(p.x + (tg.x - p.x) / d * stop); msg.zz = r2(p.z + (tg.z - p.z) / d * stop); }
+        else later(room, 120, () => { if (tg.alive && p.alive) pullTo(room, tg, p.x + Math.sin(p.yaw) * 1.6, p.z + Math.cos(p.yaw) * 1.6, 260); });
+      } else if (free < K.range - 0.3) {
+        const stop = Math.max(0, free - 0.8);
+        msg.wall = 1; msg.zip = 1; msg.tx = r2(p.x + fx * free); msg.tz = r2(p.z + fz * free); msg.zx = r2(p.x + fx * stop); msg.zz = r2(p.z + fz * stop);
+        p.godUntil = Math.max(p.godUntil || 0, t + 350); // đu đi: né được chiêu đang bay tới
+      } else { msg.miss = 1; p[second ? 'rCd' : 'spCd'] = t + K.missCd * 1000; }
+      if (msg.zip && p.bot) { p.x = msg.zx; p.z = msg.zz; }
+      bcast(room, msg);
+      return true;
+    },
+  };
 
   /* ------------------------------------------------------------ Phím C */
   const c = {
-    // Quan Vũ (cưỡi Xích Thố) · Deku (Full Cowl): tăng tốc chạy / tốc đánh, có thể tốn máu
-    haste(room, p, K) {
-      setHaste(room, p, { spd: K.spd || 0, asp: K.asp || 0, dur: K.dur });
-      hpCost(room, p, K.hpCost);
-      bcast(room, { t: 'spc', id: p.id, k: 'hhaste', ...pos(p), d: K.dur });
+    // Quan Vũ: lên / xuống ngựa Xích Thố, cưỡi không giới hạn (tốc chạy tính ở client theo K.spd)
+    horse(room, p, K) {
+      p.horse = !p.horse;
+      if (p.horse && p.veh) dismount(room, p);
+      bcast(room, { t: 'spc', id: p.id, k: 'hhorse', on: p.horse ? 1 : 0, ...pos(p) });
+      return true;
+    },
+    // Deku: búng ngón tay bắn sóng xung kích thẳng K.len m (xuyên qua mọi kẻ trên đường)
+    flickwave(room, p, K, m) {
+      const t = now(), yaw = yawOf(p, m);
+      p.yaw = yaw; busy(p, t, K.delay + 200);
+      bcast(room, { t: 'spc', id: p.id, k: 'hflick', ...pos(p), yaw: r2(yaw), len: K.len, w: K.w, d: K.delay / 1000 });
+      later(room, K.delay, () => { if (p.alive) beamHit(room, p, p.x, p.y, p.z, yaw, K.len, K.w, K.dmg, K.knock, wkOf(p, '.c')); });
       return true;
     },
     // Saitama: bước né – client tự lướt, server cho bất tử ngắn
@@ -66,7 +127,14 @@ module.exports = function createHeroes(A) {
       });
       return true;
     },
-    // Ichigo · Saitama · Deku: gồng K.charge ms rồi phóng luồng sát thương thẳng (xuyên vật cản), có thể tốn máu
+    // Ichigo: đeo mặt nạ Hollow K.dur giây – useSpecial (server.js) đọc p.hollowUntil: Getsuga đen viền đỏ, hồi chiêu giảm K.qcd
+    hollowmask(room, p, K) {
+      const t = now();
+      p.hollowUntil = t + K.dur * 1000; busy(p, t, 300);
+      bcast(room, { t: 'zsk', id: p.id, k: 'hollowmask', ...pos(p), d: K.dur });
+      return true;
+    },
+    // Saitama · Deku: gồng K.charge ms rồi phóng luồng sát thương thẳng (xuyên vật cản), có thể tốn máu
     zbeam(room, p, K, m) {
       const t = now(), yaw = yawOf(p, m), wk = wkOf(p, '.z');
       if (p.veh) dismount(room, p);
@@ -123,5 +191,5 @@ module.exports = function createHeroes(A) {
     if (t >= b.until) { ev.b = null; ev.next = t + 26000 + Math.random() * 10000; }
   }
 
-  return { c, z, mapTick };
+  return { sp, c, z, mapTick };
 };

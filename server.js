@@ -375,7 +375,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, horse: false, hollowUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -947,7 +947,7 @@ function aramRespawn(room, p) {
   const map = mapOf(room), sp = map.spawns[p.team * AR.size + Math.floor(Math.random() * AR.size)];
   p.form = 0; p.maxHp = maxHpOf(p);
   Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
-    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, horse: false, hollowUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
   bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
 }
 // lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
@@ -2376,12 +2376,16 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'zedshadow') return useZedShadow(room, p, K, yaw);
   if (K.kind === 'soul') return useSoul(room, p, K, yaw);
   if (K.kind === 'smoke') return lotusSmoke(room, p, K);
+  if (H.sp[K.kind]) return H.sp[K.kind](room, p, K, yaw, second, m); // Q/E của nhóm nhân vật mới (heroes.js)
   const t = now(), map = mapOf(room), wk = 'sp_' + id + (second ? '.r' : '');
+  const ZK = SPECIALS[id].z, hollow = !second && p.hollowUntil > t && ZK && ZK.kind === 'hollowmask';
+  if (hollow) K = { ...K, cd: K.cd * (1 - ZK.qcd), c: ZK.c, c2: ZK.c2 }; // Ichigo mặt nạ Hollow: Getsuga đen viền đỏ, hồi chiêu giảm
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t;
   if (K.stackQ) p.yaDashAt = t; // Yasuo E: bấm Q trong lúc lướt → Q xoay vòng
   if (p.veh && (K.kind === 'dash' || K.kind === 'buff')) dismount(room, p);
   const msg = { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
   if (p.castStolen) msg.st = 1;
+  if (hollow) msg.hl = 1;
   if (id === 'sylas') petricite(p, 1);
   if (K.kind === 'beam' && p.form && SAIYAN.outfits[id]) { // Saiyan: mỗi dạng chưởng to hơn, dài hơn, đổi màu theo hào quang
     const F = S.formsOf(id)[p.form];
@@ -2801,7 +2805,7 @@ function useSpecial(room, p, yaw, second, want, m) {
       if (K.jump && p.bot && p.y < 0.05) p.vy = K.jump; // bot cũng bật nhảy (người chơi tự nhảy ở client)
       p.nextAtk = Math.max(p.nextAtk || 0, t + (K.at || 150) + 200);
       if (K.zshadow) { const sh = zedSh(p); if (sh) { const tg = aimFoe(room, p, yaw, K.speed * K.life), sy = tg ? Math.atan2(tg.x - sh.x, tg.z - sh.z) : yaw; msg.sh = 1; later(K.at || 150, () => fireWeapon(room, { id: p.id, team: p.team, x: sh.x, y: sh.y, z: sh.z }, sy, { k: 'sp', speed: K.speed, life: K.life, grav: 0, r: K.hitR * 2, count: 1, spread: 0, aoe: 0, c: K.c, shape: K.shape, size: K.size, pierce: 1 }, K.dmg, K.knock, wk, K.speed * K.life)); } }
-      later(K.at || 150, () => fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: K.grav || 0, lob: K.lob || 0, r: K.hitR ? K.hitR * 2 : 0.45 * K.size + (K.shape === 'slash' ? 0.35 : 0), ghost: K.ghost || 0, count: K.count || 1, spread: K.spread || 0, aoe: K.aoe || 0, c: K.c, shape: K.shape || '', size: K.size, pierce: K.pierce || 0 }, K.dmg, K.knock, wk, K.speed * K.life));
+      later(K.at || 150, () => fireWeapon(room, p, yaw, { k: 'sp', speed: K.speed, life: K.life, grav: K.grav || 0, lob: K.lob || 0, r: K.hitR ? K.hitR * 2 : 0.45 * K.size + (K.shape === 'slash' ? 0.35 : 0), ghost: K.ghost || 0, count: K.count || 1, spread: K.spread || 0, aoe: K.aoe || 0, c: K.c, c2: K.c2, shape: K.shape || '', size: K.size, pierce: K.pierce || 0 }, K.dmg, K.knock, wk, K.speed * K.life));
       break;
     case 'strikes': {
       const list = targets(room).filter((o) => !friendly(p, o) && !invis(o, t) && Math.hypot(o.x - p.x, o.z - p.z) < K.range)
@@ -2984,7 +2988,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
     if (P.ghost) vy = 0; // Hư thức: Tử – bay thẳng ngang, không rơi
     const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0, onHit: P.onHit || null };
     room.projs.push(pr);
-    bcast(room, { t: 'proj', c: P.c, sh: P.shape, sz: P.size, id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
+    bcast(room, { t: 'proj', c: P.c, c2: P.c2, sh: P.shape, sz: P.size, id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
   }
 }
 
