@@ -8,6 +8,7 @@ import { Dragon, Bear } from './bosses.js';
 import { weaponIcon } from './icons.js';
 import { badmintonRacket } from './costumes.js';
 import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
+import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv } from './heroes.js';
 
 const S = window.SHARED, C = S.C, W = S.WEAPONS, SPS = S.SPECIALS, SK = S.SKILLS, VEH = S.VEHICLES, ST = S.STATS, TEAMS = S.TEAMS;
 // biểu tượng/màu cho các nguồn sát thương không phải vũ khí
@@ -34,7 +35,9 @@ const GOJO_PROFILE = { name: 'Gojo Satoru', gender: 'm', outfit: 'office', bossL
 const THANOS_PROFILE = { name: 'Thanos', gender: 'm', outfit: 'office', bossLook: 'thanos', hair: 'short', hairColor: '#120a1a', skin: '#8a5ca8', eye: '#3a2a50', accent: '#a06ad8', acc: 'none', weapons: ['thanosblade', 'thanosblade'] };
 const BAY_PROFILE = { name: 'Anh Bảy', gender: 'm', outfit: 'office', bossLook: 'bossbay', hair: 'short', hairColor: '#2a1c14', skin: '#d9a37e', eye: '#3a2618', accent: '#d0142e', acc: 'none', weapons: ['goldboot', 'goldboot'] };
 const TUSENA_PROFILE = { name: 'Tú Sena', gender: 'm', outfit: 'office', bossLook: 'tusena', hair: 'short', hairColor: '#141012', skin: '#e2b08e', eye: '#2a1a12', accent: '#ff3ac8', acc: 'none', weapons: ['tuchay', 'tuchay'] };
-const BOSS_PROFILES = () => ({ tusena: TUSENA_PROFILE, bay: BAY_PROFILE, warrior: WARRIOR_PROFILE, wukong: WUKONG_PROFILE, thuan: THUAN_PROFILE, ksante: KSANTE_PROFILE, emiu: EMIU_PROFILE, gojo: GOJO_PROFILE, thanos: THANOS_PROFILE });
+const AIBOSS_PROFILE = { name: 'Chủ Nhiệm AI', gender: 'm', outfit: 'office', bossLook: 'aiboss', hair: 'short', hairColor: '#1a1c24', skin: '#c8d0dc', eye: '#3ae8ff', accent: '#3ae8ff', acc: 'none', weapons: ['fist', 'fist'] };
+const XENO_PROFILE = { name: 'Dị Chủng X', gender: 'm', outfit: 'office', bossLook: 'xeno', hair: 'short', hairColor: '#0a0a10', skin: '#23262f', eye: '#9aff3a', accent: '#9aff3a', acc: 'none', weapons: ['fist', 'fist'] };
+const BOSS_PROFILES = () => ({ aiboss: AIBOSS_PROFILE, xeno: XENO_PROFILE, tusena: TUSENA_PROFILE, bay: BAY_PROFILE, warrior: WARRIOR_PROFILE, wukong: WUKONG_PROFILE, thuan: THUAN_PROFILE, ksante: KSANTE_PROFILE, emiu: EMIU_PROFILE, gojo: GOJO_PROFILE, thanos: THANOS_PROFILE });
 const THUAN_PROFILE = { name: 'Anh Thuận', gender: 'm', outfit: 'office', bossLook: 'bossthuan', hair: 'short', hairColor: '#1b181c', skin: '#c79277', eye: '#2a1a14', accent: '#c8102a', acc: 'none', weapons: ['bosslaptop', 'bosslaptop'] };
 const ZOMBIE_IDLE = [-1.45, 0.1, -0.1, 0, 0.2, 0, -1.45, 0.1, -0.1]; // giơ hai tay ra trước
 const $ = (id) => document.getElementById(id);
@@ -799,7 +802,7 @@ function startGame(m) {
   $('result').style.display = 'none'; $('pause').style.display = 'none';
   $('click2play').style.display = touch.on ? 'none' : 'block';
   $('c2pline').innerHTML = game.map.aram ? '❄️ <b>ARAM</b>: phá 2 trụ phụ rồi trụ chính đối phương · nhặt 3 <b style="color:#c08aff">rương lõi</b> để chọn 1 lõi (phím 1/2/3) · về tế đàn để hồi máu' : '<b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng';
-  setupDemo(); applyGfx(); zombieStart(game);
+  setupDemo(); applyGfx(); zombieStart(game); heroStart(game);
 }
 function addPlayer(p) {
   const f = new Fighter(p.profile);
@@ -853,6 +856,10 @@ function decorateBoss(f, bt) {
     f.group.scale.set(2.05, 2.12, 2.05); addAura(f, '#a06ad8', 0.09);
   } else if (bt === 'tusena') { // Tú Sena: cao ráo, hào quang hồng neon
     f.group.scale.set(1.72, 1.9, 1.72); addAura(f, '#ff3ac8', 0.07);
+  } else if (bt === 'aiboss') { // Chủ Nhiệm AI: robot cao lớn, hào quang xanh điện
+    f.group.scale.set(1.75, 1.9, 1.75); addAura(f, '#3ae8ff', 0.08);
+  } else if (bt === 'xeno') { // Dị Chủng X: cao, gầy, khom người, hào quang axit xanh lá
+    f.group.scale.set(1.7, 1.85, 1.7); addAura(f, '#9aff3a', 0.08);
   } else if (bt === 'gojo') { // Gojo: cao ráo, hào quang xanh trắng nhạt
     f.group.scale.set(1.62, 1.92, 1.62); addAura(f, '#bfe8ff', 0.07);
   } else { // Quỷ Vương: sừng quỷ + hào quang đỏ
@@ -1052,7 +1059,7 @@ function kameBeam(m) {
 }
 
 function exitGame() {
-  zombieExit();
+  zombieExit(); heroExit();
   if (!game) return;
   if ($('corepanel')) $('corepanel').style.display = 'none';
   game.scene.traverse((o) => { if (o.geometry && o.userData.own) o.geometry.dispose(); });
@@ -1177,6 +1184,7 @@ const SIG_LOOK = {
   strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'],
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],
   waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], flamepillar: ['#ff5a10', '#ffc02a', 'fire'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
+  quanvu: ['#3ae0a0', '#ff4a2a', 'wind'], musashi: ['#e8f0ff', '#9ad8ff', 'wind'], ichigo: ['#5ad0ff', '#ff2a3a', 'dark'], saitama: ['#ffe27a', '#ffffff', 'wind'], deku: ['#7aff6a', '#eaffd8', 'bolt'], jotaro: ['#b48aff', '#ffd24a', 'wind'],
   satoru: ['#7ab8ff', '#b05aff', 'void'], kaiju8: ['#7ae8ff', '#ff7a2a', 'beast'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], zeus: ['#ffe27a', '#7ad8ff', 'bolt'], hades: ['#8a5aff', '#14001e', 'dark'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
 };
 function sigExtra(kind, x, y, z, c, c2, fx, fz, R) {
@@ -2241,6 +2249,7 @@ function gameMsg(m) {
   const g = game;
   switch (m.t) {
     case 'zm': case 'zmsg': case 'zfx': case 'zgate': zombieMsg(g, m); break;
+    case 'mapev': heroMapEv(m); break; // Phố Neon: mất điện · Trạm Không Gian: thủng vách
     case 'snap': {
       let alive = 0;
       for (const e of m.p) {
@@ -2598,7 +2607,7 @@ function updateLocal(dt) {
   }
   L.kx *= Math.exp(-dt * 6); L.kz *= Math.exp(-dt * 6);
   L.x += (L.vx + L.kx) * dt; L.z += (L.vz + L.kz) * dt;
-  L.vy -= 24 * dt; const prevY = L.y; L.y += L.vy * dt;
+  L.vy -= 24 * (g.grav || 1) * dt; const prevY = L.y; // Trạm Không Gian: trọng lực thấp L.y += L.vy * dt;
   const gy = S.groundAt(g.map, L.x, L.z, Math.max(prevY, L.y));
   if (L.y <= gy) { L.y = gy; L.vy = 0; L.grounded = true; L.airJ = 0; } else L.grounded = false;
   if (L.odmCap > 0) { if (L.grounded) L.odmCap = 0; else if (L.y > L.odmCap) { L.y = L.odmCap; if (L.vy > 0) L.vy = 0; } } // bộ cơ động: tối đa 5 m
@@ -3208,6 +3217,7 @@ function tryZ() {
     addFx(new THREE.Group(), dive, (u) => { if (u * dive > kick + 0.2 && !L.grounded && L.vy < 0) L.vy = 0; }); // lơ lửng trên đỉnh, giơ tay lấy thế
     later(dive, () => { if (game && g.me.alive) { L.vy = -(K.diveV || 30); L.grounded = false; } }); // lao thẳng xuống
   }
+  if (heroTryZ(K)) return;
   L.zCd = K.cd + (K.cdAfter && !g.demo ? K.dur : 0); L.yaw = g.me.yaw = camYaw; send({ t: 'z', y: +camYaw.toFixed(3) }); updateHud();
 }
 // ---- Kakashi: nhẫn thuật triệu hồi gấu xám
@@ -4543,6 +4553,7 @@ function godKiFx(p, K) {
 function onZ(m) {
   const g = game, p = g.players.get(m.id); if (!p) return;
   const K = (SPS[p.profile.outfit] || {}).z; if (!K) return;
+  if (heroZFx(m, p, K)) return;
   if (K.kind === 'lastbreath') { onRush(m, p, K); return; }
   if (K.kind === 'dragonkick') { dragonKickFx(m, p, K); return; }
   if (K.kind === 'zedmark') { zedMarkFx(m, p, K); return; }
@@ -5125,6 +5136,7 @@ function tryC() {
   const g = game, L = g.L, K = cSkill(); if (!K || !syReady()) return;
   if (K.kind === 'flipmark') { tryLotusFlip(K); return; }
   if ((L.cCd || 0) > 0) return;
+  if (heroTryC(K)) return;
   if (K.needTitan && !titanNow(g.me)) { toast('🗿 Cần hoá Titan (phím E) mới dùng được'); return; }
   if (K.kind === 'blinkslash') { tryBlinkC(K); return; }
   if (K.kind === 'spindash') { // Lốc đao: lướt xoay
@@ -5239,6 +5251,7 @@ function sayLine(x, y, z, text, color) {
 }
 function onMixiCall(m) {
   const g = game, p = g.players.get(m.id), K = p && (SPS[p.profile.outfit] || {}).kc; if (!K) return;
+  if (heroCFx(m, p, K)) return;
   if (m.beat !== undefined) { dmgText(p.x, p.y + 3.1, p.z, '🎵 NHỊP ÂM x' + m.beat, 'ammo'); groundRing(p.x, p.y, p.z, '#ff4aa8', 1.5 + m.beat * 0.5, 0.35); return; }
   if (m.k === 'yonew') { yoneSlashFx(m, p, K); return; }
   if (m.k === 'spindash') { spinDashFx(m, p, K); return; }
@@ -5719,6 +5732,7 @@ function windWallBuild(m, p, K, w, dur, px, pz) {
 function onSpecial(m) {
   const g = game, p = g.players.get(m.id); let K = m.r ? (SPS[m.o] || {}).r : SPS[m.o]; if (!p || !K) return;
   if (p.orbBall && p !== g.me) p.orbBall.stop = true;
+  if (HERO_IDS.has(m.o)) heroSpecialFx(m, p, K); // hiệu ứng riêng của nhóm nhân vật mới (heroes.js), chạy thêm cùng hiệu ứng chung
   if (K.kind === 'soul') { yoneSoulFx(m, p, K); return; }
   if (K.kind === 'empower') { empowerFx(m, p, K); return; }
   if (K.kind === 'nova' && K.roarUp) { tryndRoarFx(m, p, K); return; }
@@ -6779,6 +6793,8 @@ function frame(now) {
 /* ============================================================ Khởi động */
 // nút ⚙️: bấm để mở bảng chọn chất lượng đồ hoạ
 initZombie({ send, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, sfx, tone, noise });
+initHeroes({ game: () => game, canvas: () => renderer.domElement, camYaw: () => camYaw, isFoe: (o) => o.alive && o !== game.me && !isAlly(o) && !(o.mob && o.owner === net.id) && !(!o.mob && (o.flags & C.F_INVIS)),
+  send, sendState, updateHud, toast, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, crescent, spName, sayLine, afterimage, zigzag3, dmgText, sfx, tone, noise });
 buildGfxPanel(); applyGfx();
 $('gfxbtn').onclick = (e) => { e.stopPropagation(); $('gfxpanel').classList.toggle('open'); };
 addEventListener('mousedown', (e) => { if (!e.target.closest || !e.target.closest('#gfxset')) $('gfxpanel').classList.remove('open'); });

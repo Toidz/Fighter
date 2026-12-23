@@ -216,6 +216,26 @@ BOSS_TYPES.emiu = { hp: 580, rad: 0.8, h: 4.3, speed: 5.4, melee: { dmg: 22, ran
     { k: 'bladespin', first: 9000, cd: 15000, max: 26, dur: 5000, spd: 1.6, armor: 0.1, r: 3.6, dmg: 9, knock: 5, every: 450, c: '#ff6aa8' }, // xoay tròn chém 5 giây
     { k: 'vanish', first: 14000, cd: 18000, max: 40, dur: 5000 },                                                                         // tàng hình 5 giây
   ] };
+// Chủ Nhiệm AI (Phố Neon): robot chiến đấu – laser, dịch chuyển lượng tử, đàn drone bắn đạn, pháo quỹ đạo
+BOSS_TYPES.aiboss = { hp: 600, rad: 0.95, h: 4.3, speed: 5.3, melee: { dmg: 26, range: 3.3, arc: 130, knock: 12, at: 280, cd: 900, w: 'fist' },
+  eff: { slow: 1500 }, // đòn đánh làm chậm
+  skills: [
+    { k: 'beam', id: 'ult', ult: 'Quá Tải Hệ Thống', max: 38, los: 1, len: 46, width: 3.4, knock: 20, warn: 1800, c: '#3ae8ff' },
+    { k: 'beam', cd: 7500, max: 32, los: 1, len: 34, width: 1.3, dmg: 40, knock: 12, warn: 900, c: '#ff3ac8' },        // tia laser
+    { k: 'blink', cd: 7000, min: 6, max: 30, dmg: 32, knock: 14, warn: 380 },                                         // dịch chuyển ra sau lưng đấm
+    { k: 'kiblast', cd: 6500, max: 32, n: 6, dmg: 15, knock: 5 },                                                     // drone bắn loạt đạn
+    { k: 'meteor', cd: 11000, max: 28, r: 3.0, dmg: 28, knock: 8, warn: 1300, n: 8, c: '#3ae8ff' },                    // pháo quỹ đạo
+  ] };
+// Dị Chủng X (Trạm Không Gian): sinh vật ngoài hành tinh – phun axit, vồ bổ nhào, rít chói tai, húc
+BOSS_TYPES.xeno = { hp: 640, rad: 1.0, h: 4.0, speed: 5.6, melee: { dmg: 28, range: 3.6, arc: 140, knock: 10, at: 260, cd: 900, w: 'fist' },
+  eff: { bleed: 4000 }, // axit: bỏng rát
+  skills: [
+    { k: 'slam', id: 'ult', ult: 'Bão Axit', max: 14, r: 12, knock: 14, warn: 1900, c: '#9aff3a' },
+    { k: 'breath', cd: 7000, max: 12, los: 1, len: 13, arc: 70, dmg: 30, knock: 8, warn: 800, c: '#9aff3a' },          // phun axit
+    { k: 'dive', cd: 9000, min: 7, max: 26, r: 5, dmg: 34, knock: 14, warn: 1200, c: '#7ae83a' },                    // vồ bổ nhào
+    { k: 'scream', cd: 13000, max: 10, r: 11, stun: 1800, dmg: 12, knock: 3, warn: 900, c: '#c8ff6a' },              // tiếng rít
+    { k: 'charge', cd: 8500, min: 7, max: 22, los: 1, dmg: 30, knock: 16, warn: 600, dur: 650, speed: 22, c: '#5ac83a' }, // húc
+  ] };
 const MARK = { pct: 0.1 }; // sát kiếm: mỗi giây mất 10% máu tối đa
 const DECOY = { hp: 60, rad: 0.45, h: 1.8, speed: 5.4, life: 6000, melee: { dmg: 0, range: 1.8, arc: 110, knock: 0 } }; // ảo ảnh quạ: không gây sát thương
 const CLONE = { hp: 120, rad: 0.5, h: 2.2, speed: 5.6, life: 20000, melee: { dmg: 14, range: 2.6, arc: 130, knock: 6 } };
@@ -1848,6 +1868,7 @@ function useZ(room, p, m) {
   if (K.kind === 'founding') return useFounding(room, p, K, m);
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
   p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
+  if (H.z[K.kind]) return H.z[K.kind](room, p, K, m); // chiêu Z của nhóm nhân vật mới (heroes.js)
   if (K.kind === 'kagebunshin') return useKageBunshin(room, p, K, m);
   if (K.kind === 'blindbomb') return useBlindBomb(room, p, K, m);
   if (K.kind === 'chronobreak') return useChronobreak(room, p, K, m);
@@ -2265,6 +2286,7 @@ function useC(room, p, m) {
   if (K.kind === 'tojiblink') return useTojiBlink(room, p, K, m);
   if (K.needTitan && !titanOn(p)) return false; // Eren: C chỉ dùng khi đang là Titan
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+  if (H.c[K.kind]) return H.c[K.kind](room, p, K, m); // chiêu C của nhóm nhân vật mới (heroes.js)
   if (K.kind === 'flipblast' || K.kind === 'fireshot') return useFlipBlast(room, p, K, m);
   if (K.kind === 'susasword') return useSusaSword(room, p, K, m);
   if (K.kind === 'counter') { p.counterUntil = t + K.dur; bcast(room, { t: 'spc', id: p.id, k: 'counter', x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur / 1000 }); return true; } // Châu Tinh Trì: thế phản đòn
@@ -3518,7 +3540,7 @@ function bossSkill(room, m, K, tg, want, t, map, wk) {
     case 'glare': // ánh nhìn chết người: vùng hình nón phía trước mắt
     case 'breath': { // phun lửa / hơi thở băng hình nón
       m.yaw = want; m.busyUntil = t + K.warn + 700;
-      if (K.k === 'breath') bcast(room, { t: 'matk', id: m.id, w: 'breath' });
+      if (K.k === 'breath') bcast(room, { t: 'matk', id: m.id, w: isDragon(m) ? 'breath' : T.melee.w }); // boss dạng người (Dị Chủng X): diễn động tác đánh thường
       bcast(room, { t: 'bsk', id: m.id, k: K.k, x: r2(m.x), z: r2(m.z), yaw: r2(want), len: K.len, arc: K.arc, d: K.warn / 1000, c: K.c });
       room.actions.push({ at: t + K.warn, fn: () => {
         if (!m.alive) return;
@@ -4076,6 +4098,7 @@ function tickRoom(room, dt) {
   if (room.state === 'playing') tickMobs(room, dt, t, map);
   if (room.state === 'playing' && room.aram && t >= room.goAt) aramTick(room, t);
   if (room.state === 'playing' && room.zm) Z.tick(room, dt, t);
+  H.mapTick(room, t); // Phố Neon: mất điện · Trạm Không Gian: thủng vách
 
   for (const p of room.players.values()) {
     if (p.rad && !(p.alive && titanOn(p))) { p.rad = 0; p.h = 0; } // hết dạng Titan: trả hitbox về người thường
@@ -4133,12 +4156,13 @@ function tickRoom(room, dt) {
 }
 
 /* ------------------------------------------------------------------ Bot */
+const gravOf = (room) => (S.MAPS[room.map] || {}).grav || 1; // Trạm Không Gian: trọng lực thấp
 function botThink(room, b, dt, map) {
   const t = now();
   const ai = b.ai;
   if (t < b.freezeUntil || t < b.stunUntil) {
     b.sp = 0; b.flags = C.F_GROUND;
-    if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } b.flags = 0; } // bị hất tung vẫn rơi theo trọng lực
+    if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * gravOf(room) * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } b.flags = 0; } // bị hất tung vẫn rơi theo trọng lực
     return;
   }
   let tg = null, score = 1e9;
@@ -4193,7 +4217,7 @@ function botThink(room, b, dt, map) {
   const l = Math.hypot(mx, mz);
   const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.kaio ? 1 + b.kaio * SPECIALS.orangegi.r.spd : 1) * (b.slowUntil > t ? 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01 && !(b.rootUntil > t)) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
-  if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
+  if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * gravOf(room) * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);
   b.sp = l > 0.01 ? Math.min(1.6, speed / C.SPEED + 0.2) : 0;
   if (!tg) { b.flags = C.F_GROUND; return; }
@@ -4227,6 +4251,8 @@ function botThink(room, b, dt, map) {
   }
 }
 
+// chiêu riêng của nhóm nhân vật mới + sự kiện map Phố Neon / Trạm Không Gian
+const H = require('./heroes.js')({ S, C, now, bcast, damage, areaHit, beamHit, targets, friendly, invis, setHaste, pullTo, mapOf, dismount });
 const Z = require('./zombie.js')({
   S, C, now, mapOf, WEAPONS, RARE, rollWeapon, rand, bcast, send, damage, areaHit, targets, friendly, steer, moveMob, nearestFoe, knockUp, mobInfo, addDrop,
   maxHpOf, startAmmo, sendAmmo, endGame, recordBossKill, kdaKill, nextId: () => nextPid++,

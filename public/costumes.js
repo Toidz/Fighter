@@ -1059,6 +1059,126 @@ function scUniform(k, o = {}) {
   put(k.L.sh, M(G.box(0.012, 0.08, 0.08), WHITE, { outline: false }), 0.1, -0.1, 0); put(k.L.sh, M(G.box(0.014, 0.05, 0.05), '#3a5ab0', { outline: false }), 0.104, -0.1, 0);
 }
 export const COSTUMES = {
+  // ---- Quan Vũ: chiến bào xanh lục, giáp ngực vàng, áo choàng đỏ, râu dài đen tới ngực
+  quanvu: {
+    spec: () => base('#2f8a5a', '#2a3a2e', '#17161d', { sleeve: '#2f8a5a', leg: '#2a3a2e', skirt: { c: '#2f8a5a', r0: 0.2, r1: 0.36, h: 0.52, y: -0.22 }, scale: 1.12 }),
+    dress(k) {
+      const GR2 = '#1f6a42', GD = '#d9b452', GD2 = '#9c7a2a', RD = '#a8281a', BK = '#141014', tp = k.tp, hh = k.hh;
+      k.box(tp, 0.34, 0.3, 0.05, GD, 0, 0.42, 0.13, 0, 0, 0, true);                                       // giáp ngực
+      for (let i = 0; i < 3; i++) for (let j = -1; j <= 1; j++) k.box(tp, 0.09, 0.06, 0.02, GD2, j * 0.1, 0.36 + i * 0.08, 0.16); // vảy giáp
+      put(tp, M(G.sph(0.06, 12, 9), GD, { outline: true }), 0, 0.42, 0.17).scale.z = 0.4;                   // gương hộ tâm
+      k.pads(GD, 0.13);
+      k.cape(RD, 0.52, 1.05, 0.1);
+      k.belt(GD2, 0.1, 0.05, 1.22); k.sph(k.body, 0.05, GD, 0, 0.05, 0.16).scale.z = 0.5;
+      k.cone(hh, 0.13, 0.62, BK, 0, -0.5, 0.15, Math.PI + 0.15);                                         // râu dài
+      for (const s of [-1, 1]) k.box(hh, 0.12, 0.022, 0.03, BK, s * 0.06, -0.12, 0.245, 0, -s * 0.3, s * 0.35); // ria mép
+      k.sleeve(GR2, 0.11); k.wrist(GD, -0.22, 0.1);
+      for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.15, 0.03, 0.28, BK, 0, -0.48, 0.05);
+    },
+  },
+  // ---- Miyamoto Musashi: kimono nâu sờn, hakama sẫm, dây tasuki đỏ buộc chéo lưng, hai thanh kiếm dắt hông, dép rơm
+  musashi: {
+    spec: () => base('#5a4a3a', '#2a2622', '#3a2a1a', { sleeve: '#5a4a3a', leg: '#2a2622', skirt: { c: '#2a2622', r0: 0.2, r1: 0.33, h: 0.55, y: -0.2 }, scale: 1.06 }),
+    dress(k) {
+      const BR2 = '#3e3226', SK = '#d9a982', OBI = '#c8b48a', tp = k.tp;
+      k.box(tp, 0.1, 0.42, 0.02, SK, 0, 0.45, 0.15);                                                     // ngực lộ ra giữa hai vạt áo
+      for (const s of [-1, 1]) k.box(tp, 0.06, 0.5, 0.025, BR2, s * 0.06, 0.42, 0.16, 0, 0, s * 0.35);    // vạt áo chéo
+      k.belt(OBI, 0.1, 0.04, 1.2);
+      k.katana('#1a1410', '#3a2418'); k.katana('#1a1410', '#2a1a12', 0.25, 0.02, 0.9, -0.04, -0.2);
+      for (const a of [k.L, k.R]) put(a.el, M(G.tor(0.07, 0.025, 12), BR2, { outline: true }), 0, -0.04, 0, Math.PI / 2); // tay áo xắn
+      for (const s of [-1, 1]) k.box(tp, 0.025, 0.7, 0.02, '#8a2a20', 0, 0.35, -0.15, 0, 0, s * 0.6);    // dây tasuki
+      for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.13, 0.03, 0.26, '#8a6a3a', 0, -0.485, 0.05);
+    },
+  },
+  // ---- Ichigo: tử thần phục đen, cổ áo trong trắng, đai trắng, dây đỏ đeo kiếm chéo ngực, tất trắng dép rơm
+  ichigo: {
+    spec: () => base('#17161d', '#17161d', '#f2efe6', { sleeve: '#17161d', leg: '#17161d', skirt: { c: '#17161d', r0: 0.2, r1: 0.3, h: 0.48, y: -0.19 } }),
+    dress(k) {
+      const BK = '#17161d', WH = '#f2efe6', RD = '#c8302a', tp = k.tp;
+      for (const s of [-1, 1]) k.box(tp, 0.05, 0.48, 0.022, WH, s * 0.05, 0.44, 0.155, 0, 0, s * 0.33);
+      k.belt(WH, 0.08, 0.04, 1.18);
+      k.box(tp, 0.05, 0.9, 0.03, RD, 0, 0.35, 0.16, 0, 0, 0.7); k.box(tp, 0.05, 0.9, 0.03, RD, 0, 0.35, -0.16, 0, 0, -0.7);
+      put(tp, M(G.sph(0.03, 8, 6), '#d9b452', { outline: true }), 0.12, 0.6, 0.15);
+      k.sleeve(BK, 0.11);
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.07, 0.068, 0.14, 12), WH, { outline: true }), 0, -0.4, 0); k.box(lg.knee, 0.14, 0.02, 0.27, '#a88a5a', 0, -0.485, 0.05); }
+    },
+  },
+  // ---- Saitama: bộ đồ vàng, áo choàng trắng, găng và ủng đỏ, thắt lưng đen khoá vàng, đầu trọc bóng loáng
+  saitama: {
+    spec: () => base('#ffd23a', '#ffd23a', '#c8202a', { sleeve: '#ffd23a', leg: '#ffd23a', shin: '#c8202a', noHair: true }),
+    dress(k) {
+      const YE2 = '#e0b020', RD = '#c8202a', WH = '#f4f4f8', BK = '#17161d', tp = k.tp, hh = k.hh;
+      k.cape(WH, 0.56, 1.12, 0.12);
+      for (const s of [-1, 1]) put(tp, M(G.sph(0.05, 10, 8), WH, { outline: true }), s * 0.17, 0.64, 0.05);
+      k.box(tp, 0.012, 0.55, 0.012, YE2, 0, 0.4, 0.155);
+      k.belt(BK, 0.07, 0.06, 1.15); k.box(k.body, 0.08, 0.06, 0.02, '#d9b452', 0, 0.06, 0.135, 0, 0, 0, true);
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.07, 0.062, 0.2, 12), RD, { outline: true }), 0, -0.2, 0); put(a.hand, M(G.sph(0.068, 10, 8), RD, { outline: true }), 0, 0.004, 0); }
+      put(hh, M(G.sph(0.05, 8, 6), '#ffffff', { outline: false }), 0.08, 0.24, 0.12).scale.set(1.6, 0.5, 1); // vệt sáng trên đầu trọc
+    },
+  },
+  // ---- Deku: bộ đồ anh hùng xanh lục sọc đen, mặt nạ thở đeo cổ, găng trắng viền đỏ, bọc gối trắng, giày đỏ, mũ trùm có hai "tai"
+  deku: {
+    spec: () => base('#2f6a50', '#2f6a50', '#c8202a', { sleeve: '#2f6a50', leg: '#2f6a50', shin: '#2f6a50' }),
+    dress(k) {
+      const GR2 = '#1f4a38', BK = '#1a1c20', WH = '#eef2f0', RD = '#c8202a', GD = '#c8a04a', tp = k.tp, hh = k.hh;
+      for (const s of [-1, 1]) k.box(tp, 0.05, 0.5, 0.025, BK, s * 0.11, 0.4, 0.155, 0, 0, s * 0.12);
+      put(tp, M(G.cyl(0.09, 0.1, 0.08, 16), '#3a3f46', { outline: true }), 0, 0.66, 0.06).scale.z = 0.9;
+      k.belt(GD, 0.07, 0.05, 1.16); for (const s of [-1, 1]) k.box(k.body, 0.08, 0.08, 0.06, '#8a6a3a', s * 0.15, 0.02, 0.1, 0, 0, 0, true);
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.068, 0.062, 0.2, 12), WH, { outline: true }), 0, -0.2, 0); put(a.hand, M(G.sph(0.066, 10, 8), WH, { outline: true }), 0, 0.004, 0); put(a.el, M(G.tor(0.068, 0.012, 12), RD), 0, -0.12, 0, Math.PI / 2); }
+      for (const lg of [k.LL, k.LR]) { k.sph(lg.knee, 0.06, WH, 0, 0, 0.07).scale.set(1.2, 1, 0.6); put(lg.knee, M(G.cyl(0.075, 0.075, 0.12, 12), WH, { outline: true }), 0, -0.4, 0); }
+      for (const s of [-1, 1]) k.cone(hh, 0.06, 0.28, GR2, s * 0.14, 0.2, -0.22, -0.6, 0, s * 0.4);
+    },
+  },
+  // ---- Jotaro: áo khoác học sinh đen dài tới gối, cổ đứng, xích vàng ở cổ áo, hai thắt lưng
+  jotaro: {
+    spec: () => base('#17161d', '#17161d', '#2a2a32', { sleeve: '#17161d', leg: '#17161d', skirt: { c: '#17161d', r0: 0.21, r1: 0.36, h: 0.78, y: -0.33 }, scale: 1.1 }),
+    dress(k) {
+      const BK = '#17161d', BK2 = '#26242e', GD = '#d9b452', tp = k.tp;
+      put(tp, M(G.cyl(0.11, 0.12, 0.12, 16, true), BK, { outline: true, side: THREE.DoubleSide }), 0, 0.7, 0);
+      k.box(tp, 0.14, 0.4, 0.02, '#3a5a4a', 0, 0.44, 0.15);
+      for (const s of [-1, 1]) k.box(tp, 0.07, 0.6, 0.025, BK2, s * 0.1, 0.38, 0.16, 0, 0, s * 0.06);
+      for (let i = 0; i < 7; i++) put(tp, M(G.tor(0.018, 0.006, 8), GD), -0.12 + i * 0.012, 0.62 - i * 0.025, 0.17, 0, i % 2 ? Math.PI / 2 : 0, 0);
+      put(tp, M(G.box(0.03, 0.04, 0.01), GD, { outline: false }), 0.13, 0.62, 0.16);
+      k.belt(BK2, 0.06, 0.08, 1.2); k.belt('#5a4a3a', 0.05, -0.01, 1.22);
+      k.sleeve(BK, 0.1);
+      for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.15, 0.06, 0.28, '#2a2a32', 0, -0.47, 0.05);
+    },
+  },
+  // ---- boss Chủ Nhiệm AI: robot trắng bạc, đầu hộp có màn hình mặt xanh, lõi năng lượng ngực, 4 drone sau lưng
+  aiboss: {
+    spec: () => base('#d8dee8', '#5a6270', '#2a2e38', { sleeve: '#d8dee8', leg: '#5a6270', shin: '#d8dee8', skin: '#c8d0dc', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const WH = '#e8edf4', GR = '#5a6270', DK = '#1a1c24', CY = '#3ae8ff', tp = k.tp, hh = k.hh;
+      const glow = (par, geo, x, y, z) => put(par, M(geo, CY, { emissive: CY, outline: false }), x, y, z);
+      put(hh, M(G.box(0.46, 0.4, 0.46), WH, { outline: true }), 0, 0.02, 0);
+      put(hh, M(G.box(0.38, 0.26, 0.02), DK, { outline: false }), 0, 0.02, 0.235);
+      for (const s of [-1, 1]) glow(hh, G.box(0.08, 0.05, 0.01), s * 0.09, 0.05, 0.25);
+      glow(hh, G.box(0.16, 0.025, 0.01), 0, -0.05, 0.25);
+      put(hh, M(G.cyl(0.012, 0.012, 0.25, 6), GR), 0.14, 0.34, 0); glow(hh, G.sph(0.03, 8, 6), 0.14, 0.47, 0);
+      glow(tp, G.sph(0.07, 14, 10), 0, 0.42, 0.15); put(tp, M(G.tor(0.085, 0.015, 16), GR), 0, 0.42, 0.15);
+      k.pads(WH, 0.14); for (const s of [-1, 1]) glow(tp, G.box(0.02, 0.1, 0.1), s * 0.36, 0.58, 0);
+      for (let i = 0; i < 4; i++) { const x = i % 2 ? 0.2 : -0.2, y = i < 2 ? 0.62 : 0.32; put(tp, M(G.box(0.13, 0.06, 0.13), GR, { outline: true }), x, y, -0.26); glow(tp, G.sph(0.025, 8, 6), x, y - 0.04, -0.26); }
+      k.belt(GR, 0.08, 0.05, 1.15);
+      for (const lg of [k.LL, k.LR]) glow(lg.knee, G.box(0.03, 0.2, 0.02), 0, -0.2, 0.08);
+    },
+  },
+  // ---- boss Dị Chủng X: sinh vật đen bóng, đầu dài vươn ra sau, răng nhọn rỉ axit, xương sườn và gai lưng, đuôi gai, móng vuốt
+  xeno: {
+    spec: () => base('#23262f', '#23262f', '#17161d', { sleeve: '#23262f', leg: '#23262f', shin: '#23262f', skin: '#23262f', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const DK = '#23262f', DK2 = '#15171d', SH = '#3a3f4c', AC = '#9aff3a', TE = '#e8e8dc', tp = k.tp, hh = k.hh;
+      put(hh, M(G.cap(0.2, 0.55), DK, { outline: true }), 0, 0.12, -0.28, -1.15);
+      put(hh, M(G.sph(0.21, 14, 10), SH, { outline: false }), 0, 0.12, -0.3).scale.set(0.9, 0.7, 1.8);
+      for (let i = 0; i < 6; i++) k.cone(hh, 0.012, 0.06, TE, -0.05 + i * 0.02, -0.12, 0.24, Math.PI);
+      put(hh, M(G.box(0.12, 0.012, 0.02), AC, { emissive: AC, outline: false }), 0, -0.16, 0.24);
+      for (let i = 0; i < 4; i++) put(tp, M(G.tor(0.12 - i * 0.008, 0.016, 14, Math.PI), DK2), 0, 0.5 - i * 0.07, 0.04, 0, 0, Math.PI);
+      for (let i = 0; i < 5; i++) k.cone(tp, 0.04, 0.22, SH, 0, 0.62 - i * 0.12, -0.18, -1.2);
+      const tail = new THREE.Group(); put(k.body, tail, 0, 0.02, -0.16, 0.9);
+      for (let i = 0; i < 7; i++) put(tail, M(G.sph(0.05 - i * 0.005, 8, 6), DK, { outline: true }), 0, -i * 0.12, 0);
+      k.cone(tail, 0.05, 0.2, SH, 0, -0.9, 0, Math.PI);
+      for (const a of [k.L, k.R]) for (let i = 0; i < 3; i++) k.cone(a.hand, 0.015, 0.14, TE, (i - 1) * 0.03, -0.08, 0.04, Math.PI - 0.3);
+    },
+  },
   superman: {
     spec: () => base('#1f4fb8', '#1f4fb8', '#c8141e', { skin: '#efc2a0', shin: '#c8141e', noHair: true, noFace: true, head: 'bay', scale: 1.09 }),
     dress(k) {

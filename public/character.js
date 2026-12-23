@@ -47,6 +47,12 @@ const FACE_STYLE = {
   chaukungfu: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#141216' },
   monkeyking: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#a8742a', iris: 1.1 },
   leesin: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1612' },
+  quanvu: { eye: 'narrow', brow: 'thick', mouth: 'none', browColor: '#141014' },
+  musashi: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1614' },
+  ichigo: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
+  saitama: { eye: 'round', brow: 'none', mouth: 'neutral', pupil: 'dot', iris: 0.7 },
+  deku: { eye: 'round', brow: 'thick', mouth: 'grin', browColor: '#1f4a36', iris: 1.2 },
+  jotaro: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#141218' },
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
@@ -959,6 +965,25 @@ export function buildWeapon(key) {
       for (const y of [0.4, 0.82]) { P(G.box(0.24, 0.05, 0.06), IRON, 0, y); P(G.cyl(0.02, 0.02, 0.062, 8), '#2a2e36', 0, y, 0, Math.PI / 2, 0, 0, { outline: false }); }
       break;
     }
+    case 'guandao': { // Thanh Long Yển Nguyệt Đao: cán dài đỏ sẫm, lưỡi trăng khuyết bản to, đầu rồng vàng ngậm lưỡi, tua đỏ, mũi chuôi nhọn
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      P(G.cyl(0.028, 0.03, 2.3, 10), '#5a1a14', 0, 0.65); for (const y of [-0.3, 0.3, 1.55]) P(G.cyl(0.036, 0.036, 0.05, 10), GOLD, 0, y);
+      P(G.cone(0.035, 0.18, 8), GOLD, 0, -0.58, 0, Math.PI);
+      P(G.cyl(0.05, 0.035, 0.16, 10), GOLD, 0, 1.86); P(G.sph(0.07, 10, 8), GOLD, 0, 1.96, 0.02).scale.set(1, 0.8, 1.4); P(G.cone(0.03, 0.1, 6), GOLD, 0, 2.0, 0.1, 1.2);
+      SH(shapeGeo('guandaoblade', [[-0.05, 0], [0.07, 0], ['q', 0.36, 0.25, 0.3, 0.66], ['q', 0.22, 0.95, -0.03, 1.02], ['q', 0.1, 0.62, -0.05, 0.2]], 0.016), STEEL, 0, 1.98, 0, { ot: 1.03 });
+      glow(G.box(0.012, 0.62, 0.02), '#3ae0a0', 0.24, 2.4, 0, 0, 0, -0.25);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28; P(G.cyl(0.014, 0.004, 0.26, 4), RED, Math.sin(a) * 0.035, 1.72, Math.cos(a) * 0.035, Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3, { outline: false }); }
+      break;
+    }
+    case 'zangetsu': { EDGE_FWD(); // Zangetsu: lưỡi bản to như dao phay, sống đen, mép bạc, không có chắn kiếm, chuôi quấn vải trắng có dải vải bay
+      wrap(-0.3, 0.12, 0.03, '#f2efe6', '#c8c4b8'); P(G.tor(0.04, 0.012, 10), IRON, 0, -0.33, 0);
+      SH(shapeGeo('zangetsublade', [[-0.08, 0], [0.15, 0], [0.15, 1.2], ['q', 0.13, 1.42, -0.08, 1.5], [-0.08, 0]], 0.016), '#1c1c22', 0, 0.14, 0, { ot: 1.03 });
+      P(G.box(0.05, 1.18, 0.02), '#dfe6f0', 0.115, 0.74, 0, 0, 0, 0, { outline: false });
+      glow(G.box(0.008, 1.1, 0.024), '#5ad0ff', 0.14, 0.72, 0);
+      P(G.box(0.03, 0.5, 0.006), '#f2efe6', -0.04, -0.55, 0, 0, 0, 0.2, { outline: false });
+      break;
+    }
+    case 'nitoken':
     case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
@@ -969,6 +994,7 @@ export function buildWeapon(key) {
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
         yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#e8eef6', '#cfe0ff', 'square', 0.02],
+        nitoken:      ['#1a1410', '#3a2a1a', '#8a7a5a', '#e8eef6', '#cfe4ff', 'oval', 0.03],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }
@@ -1007,7 +1033,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1026,7 +1052,7 @@ export function buildWeapon(key) {
   if (key === 'thanosblade') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
   const w = new THREE.Group();
   g.rotation.set(...grip);
-  if (key === 'lucspear' || key === 'yjspear') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
+  if (key === 'lucspear' || key === 'yjspear' || key === 'guandao') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
   w.add(g);
   w.userData.inner = g;
   return w;

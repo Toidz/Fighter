@@ -30,7 +30,9 @@ Phải sửa đủ các chỗ sau (tìm theo tên một nhân vật có sẵn, v
 3. `public/main.js`: `<BT>_PROFILE` + `BOSS_PROFILES`, `decorateBoss`, nhánh trong `bossSkillFx` và dispatch `bskx`.
 4. `public/costumes.js` (trang phục `bossLook`), `public/gfx.js` (`HEADS` nếu mặt riêng).
 
-Boss hiện có (map → boss): beach→firedragon, street→warrior, cemetery→demon, park→icedragon, tea→wukong, office→thuan, desert→ksante, forest→emiu, jujutsu→gojo, stadium→bay, titan→thanos, stream→tusena.
+Boss hiện có (map → boss): beach→firedragon, street→warrior, cemetery→demon, park→icedragon, tea→wukong, office→thuan, desert→ksante, forest→emiu, jujutsu→gojo, stadium→bay, titan→thanos, stream→tusena, neon→aiboss, space→xeno.
+
+Chiêu mới có cơ chế riêng nên đặt trong `heroes.js` (server: `c[kind]`, `z[kind]`) và `public/heroes.js` (client: `heroTryC`, `heroCFx`, `heroTryZ`, `heroZFx`, `heroSpecialFx`) thay vì nhồi thêm vào `server.js` / `main.js`.
 
 ## Đệ tử của boss (minion)
 

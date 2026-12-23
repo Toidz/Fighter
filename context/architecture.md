@@ -15,6 +15,12 @@
 | `public/bosses.js`, `vehicles.js`, `icons.js` | nhỏ | Mô hình rồng, xe, icon |
 | `public/index.html` | 640 | Giao diện menu, HUD |
 
+## Nhóm nhân vật mới và sự kiện map (`heroes.js`, `public/heroes.js`)
+
+- Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro: Q/E dùng kind có sẵn (`nova`, `dash`, `cone`, `orb`, `rush`, `skyslam`, `airpunch`, `beam`, `buff`); C/Z kind mới (`haste`, `dodge`, `fiveslash`, `slashstorm`, `zbeam`, `timestop`) xử lý trong `heroes.js`. `useC` / `useZ` gọi `H.c[kind]` / `H.z[kind]` sau khi đã tính hồi chiêu.
+- `H.mapTick`: Phố Neon (`MAPS.neon.blackout`) gửi tin `mapev` k `blackout`; Trạm Không Gian (`MAPS.space.breach`) gửi k `breach` rồi hút người bằng `pullTo`. Trọng lực thấp: `MAPS.space.grav` (client `g.grav`, bot `gravOf(room)`).
+- Hiệu ứng toàn màn hình (xám khi ngừng thời gian, tối khi mất điện) hẹn giờ bằng thời gian thực (`rt` trong `public/heroes.js`), không dùng `later` của game.
+
 ## Map Zombie (chiến dịch hợp tác)
 
 - `zombie.js` (server): nhiệm vụ, wave, AI 8 loại zombie và 6 boss, hồi sinh, nhiễm virus, chế tạo. `server.js` chỉ gọi `setup / start / tick / think / onDeath / checkEnd / noise / craft`.

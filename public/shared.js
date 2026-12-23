@@ -60,9 +60,15 @@
     bay:        { name: 'Anh Bảy',              icon: '⚽', color: '#e0203a', drop: 'goldboot' },
     thanos:     { name: 'Thanos',               icon: '🟣', color: '#a06ad8', drop: 'thanosblade' },
     tusena:     { name: 'Tú Sena',              icon: '🎧', color: '#ff3ac8', drop: 'tuchay' },
+    aiboss:     { name: 'Chủ Nhiệm AI',         icon: '🤖', color: '#3ae8ff', drop: 'laser' },
+    xeno:       { name: 'Dị Chủng X',           icon: '👽', color: '#9aff3a', drop: 'scythe' },
   };
   // mô tả cho bảng "Thông tin boss" (khoá kỹ năng = id hoặc loại kỹ năng trong BOSS_TYPES)
   const BOSS_INFO = {
+    aiboss: { desc: 'Robot chiến đấu điều hành cả Phố Neon: thân giáp trắng bạc, mặt là màn hình xanh, lưng gắn 4 drone. Bắn laser, dịch chuyển lượng tử và gọi pháo quỹ đạo dội xuống.', tip: 'Thấy vệt sáng dài trước mặt nó thì né ngang. Vòng xanh dưới chân là pháo quỹ đạo – chạy ra ngay. Khi mất điện, nhìn vòng sáng của boss để biết nó ở đâu.', melee: 'Đấm thép',
+      skills: { ult: ['', 'Quá tải hệ thống: tia laser xanh khổng lồ quét thẳng rất dài.'], beam: ['Tia laser', 'Bắn tia laser hồng thẳng 34 m.'], blink: ['Dịch chuyển lượng tử', 'Biến mất rồi hiện ra sau lưng mục tiêu và đấm.'], kiblast: ['Đàn drone', 'Drone trên lưng bắn loạt 6 viên đạn năng lượng.'], meteor: ['Pháo quỹ đạo', 'Gọi pháo từ vệ tinh dội xuống các vòng cảnh báo.'] } },
+    xeno: { desc: 'Sinh vật ngoài hành tinh lọt vào trạm: da đen bóng, đầu dài, đuôi gai, miệng nhỏ axit xanh. Rất nhanh, vồ xa và rít lên làm người ta đứng hình.', tip: 'Đứng sau lưng khi nó cúi đầu phun axit. Thấy vòng xanh dưới chân là nó sắp vồ tới. Nghe tiếng rít thì chạy xa 11 m hoặc giơ khiên.', melee: 'Cào cắn',
+      skills: { ult: ['', 'Bão axit: axit phun tung toé khắp vùng rất rộng quanh nó.'], breath: ['Phun axit', 'Phun axit hình nón phía trước, gây bỏng rát.'], dive: ['Vồ bổ nhào', 'Bật nhảy thật cao rồi vồ xuống chỗ mục tiêu.'], scream: ['Tiếng rít', 'Rít chói tai: ai trong 11 m bị bất động.'], charge: ['Húc', 'Cúi đầu lao thẳng tới mục tiêu.'] } },
     tusena: { desc: 'Tuyển thủ Liên Minh chuyển nghề streamer: áo hoodie đen, tai nghe gaming, tay cầm gậy bóng chày gỗ. Lúc lên nhạc thì cởi trần, khoác bộ cánh tiên Krixi, đứng sau bàn DJ mà quẩy.', tip: 'Thấy vệt xanh dài phía trước là sắp bị dội xô nước – né ngang ngay kẻo bị cuốn trôi. Khi bàn DJ hiện ra, chạy thật xa khỏi vòng hồng 20 m – nhạc kéo dài 5 giây, ở trong vòng càng lâu càng mất máu; giữa hai nhịp choáng hãy chạy ra. Nghe xin donate thì đứng ngoài 30 m; bị kéo vào thì uống bia (X) giải choáng rồi chạy. Vòng cam dưới chân là hắn sắp dịch chuyển tới phang gậy.', melee: 'Phang gậy bóng chày',
       skills: { dancers: ['Các em lên sân khấu!', 'Gọi 5 cô vũ công lên quẩy cùng: các cô vừa nhảy vừa rải tiền ra xung quanh, ở xa thì ném xấp tiền, lại gần thì tát một cái đứng hình. Cô nào gục sẽ được gọi lại ở lần sau.'], chande: ['Chan đê', 'Cầm xô nước dội xuống mục tiêu: một làn sóng lớn quét thẳng 26 m phía trước, kẻ trúng bị cuốn trôi theo dòng nước và bị làm chậm.'], djset: ['Đánh DJ', 'Triệu hồi bàn DJ, cởi trần khoác trang phục tiên Krixi rồi quẩy nhạc suốt 5 giây: mỗi giây, mọi mục tiêu trong 20 m bị choáng và mất 4% máu tối đa (đứng trong vòng cả 5 giây mất 20%).'], donate: ['Donate cho tao', '"Thằng nào có tiền thì donate cho tao, ít thì 5 quả trứng, nhiều thì 1 quả tên lửa!" – kéo mọi mục tiêu trong 30 m vào tầm đánh, gây choáng và hút 10% máu tối đa của từng người để hồi máu cho hắn.'], motchay: ['Một chày', 'Dịch chuyển tới sát mục tiêu rồi phang một gậy bóng chày cực mạnh: sát thương rất lớn, hất văng và choáng ngắn.'] } },
     bay: { desc: 'Siêu sao sân cỏ áo đỏ số 7: cao lớn, cơ bắp, lúc nào cũng cười tươi. Sút bóng cực mạnh, bật nhảy cao, hô "Siuuu" làm đối thủ đứng hình.', tip: 'Thấy vệt đỏ kéo dài thì né sang bên – bóng lửa bay xuyên cả bản đồ. Khi mắt Anh Bảy rực đỏ, hãy chạy, uống bia (X) nếu bị choáng.', melee: 'Sút bóng',
@@ -88,7 +94,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo', stadium: 'bay', titan: 'thanos', stream: 'tusena' };
+  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo', stadium: 'bay', titan: 'thanos', stream: 'tusena', neon: 'aiboss', space: 'xeno' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -185,6 +191,18 @@
                   desc: 'Thanh kiếm quỷ cán đầu lâu toả ra hắc khí tím đen. Được trang bị sẵn khi vào trận.' },
     qingloves:  { name: 'Găng Thủy Hoàng', icon: '🥊', type: 'melee', anim: 'thrust', dmg: 30, range: 2.6, arc: 90, cd: 0.34, dur: 0.34, hit: 0.44, knock: 8, wt: 1.08, color: '#ffcc55', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Đôi găng đen viền vàng của vị hoàng đế. Được trang bị sẵn khi vào trận.' },
+    guandao:    { name: 'Thanh Long Yển Nguyệt Đao', icon: '🐉', type: 'melee', anim: 'sweep', dmg: 38, range: 4.4, arc: 170, cd: 0.62, dur: 0.58, hit: 0.5, knock: 9, wt: 0.97, color: '#3ae0a0', noLoot: 1, sig: 1,
+                  desc: 'Đại đao cán dài, lưỡi cong hình trăng khuyết chạm rồng xanh của Quan Vũ: quét vòng rộng, hất văng mạnh. Được trang bị sẵn khi vào trận.' },
+    nitoken:    { name: 'Song kiếm Nhị Thiên', icon: '⚔️', type: 'melee', anim: 'dualslash', dmg: 18, range: 2.9, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#cfe4ff', noLoot: 1, sig: 1, dual: 1,
+                  desc: 'Một trường kiếm, một đoản kiếm – Nhị Thiên Nhất Lưu của Musashi: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
+    zangetsu:   { name: 'Zangetsu', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 38, range: 3.5, arc: 130, cd: 0.48, dur: 0.44, hit: 0.46, knock: 7, wt: 1.0, color: '#5ad0ff', noLoot: 1, sig: 1,
+                  desc: 'Thanh trảm phách đao bản to như dao phay, không có chắn kiếm, chuôi quấn vải trắng. Được trang bị sẵn khi vào trận.' },
+    okfist:     { name: 'Găng tay đỏ', icon: '🥊', type: 'melee', anim: 'thrust', dmg: 34, range: 2.6, arc: 90, cd: 0.34, dur: 0.32, hit: 0.44, knock: 10, wt: 1.08, color: '#ffe27a', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Đôi găng cao su đỏ của anh hùng "làm cho vui": đấm nhẹ tay cũng văng xa. Được trang bị sẵn khi vào trận.' },
+    ofafist:    { name: 'Nắm đấm One For All', icon: '⚡', type: 'melee', anim: 'thrust', dmg: 32, range: 2.6, arc: 90, cd: 0.32, dur: 0.3, hit: 0.44, knock: 9, wt: 1.1, color: '#7aff6a', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Nắm đấm chạy dọc tia sét xanh lá của One For All. Được trang bị sẵn khi vào trận.' },
+    orafist:    { name: 'Nắm đấm Star Platinum', icon: '⭐', type: 'melee', anim: 'thrust', dmg: 33, range: 2.7, arc: 90, cd: 0.32, dur: 0.3, hit: 0.44, knock: 8, wt: 1.08, color: '#b48aff', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Jotaro đánh cùng Stand Star Platinum: cú đấm nhanh, chính xác như máy. Được trang bị sẵn khi vào trận.' },
         zeusbolt:   { name: 'Quyền sấm chớp', icon: '⚡', type: 'melee', anim: 'thrust', dmg: 34, range: 2.7, arc: 90, cd: 0.3, dur: 0.3, hit: 0.44, knock: 8, wt: 1.1, color: '#9ae0ff', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Nắm đấm phủ sấm chớp: đấm nhanh, mỗi cú có thể giật điện làm choáng. Được trang bị sẵn khi vào trận.' },
     lucspear:   { name: 'Thương Băng Lam', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 34, range: 4.8, arc: 34, cd: 0.62, dur: 0.55, hit: 0.46, knock: 5, wt: 0.97, color: '#7ad8ff', noLoot: 1, sig: 1,
@@ -332,6 +350,12 @@
     { id: 'monkeyking', series: 'taydu', name: 'Tôn Ngộ Không', icon: '🐒', preset: { hair: 'short', hairColor: '#c49448', accent: '#ffcc22', eye: '#ffc61a', skin: '#dcae84', gender: 'm' } },
     { id: 'chaukungfu', series: 'kungfu', name: 'Châu Tinh Trì', icon: '🥋', preset: { hair: 'short', hairColor: '#141216', accent: '#c8302a', eye: '#2a1a12', skin: '#e6bc96', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
+    { id: 'quanvu', series: 'legend', name: 'Quan Vũ', icon: '🐉', preset: { hair: 'topknot', hairColor: '#141014', accent: '#2f8a5a', eye: '#3a2418', skin: '#b8503a', gender: 'm' } },
+    { id: 'musashi', series: 'legend', name: 'Miyamoto Musashi', icon: '⚔️', preset: { hair: 'pony', hairColor: '#1a1614', accent: '#5a4a3a', eye: '#2a1c14', skin: '#d9a982', gender: 'm' } },
+    { id: 'ichigo', series: 'bleach', name: 'Kurosaki Ichigo', icon: '🌙', preset: { hair: 'spiky', hairColor: '#ff8a2a', accent: '#17161d', eye: '#7a4a24', skin: '#efc6a4', gender: 'm' } },
+    { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
+    { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#1f4a36', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
+    { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
   ];
 // nhóm trang phục trong menu
   const SERIES = {
@@ -350,6 +374,11 @@
     taydu:  '🐒 Tây Du Ký',
     kungfu: '🥋 Tuyệt Đỉnh Kung Fu',
     myth:   '🔱 Thần Thoại',
+    legend: '🏯 Huyền thoại Á Đông',
+    bleach: '🌙 Bleach',
+    opm:    '👊 One Punch Man',
+    mha:    '⚡ My Hero Academia',
+    jojo:   '⭐ JoJo',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -772,13 +801,67 @@
   // Biến hình Saiyan (phím T, ẩn): mỗi lần bấm lên 1 dạng, mỗi dạng +10% máu tối đa, tấn công, phòng thủ, tốc chạy
   // (cộng dồn: dạng cuối +40%). Bấm thêm lần nữa ở dạng cuối để trở về thường.
   // vũ khí đặc trưng: mỗi nhân vật cosplay vào trận đã cầm sẵn ở ô 1
+  // ---- Quan Vũ: Q Thanh Long hoành tảo · E Xích Thố xung phong · C Xích Thố phi nước đại · Z Ngũ quan trảm tướng
+  SPECIALS.quanvu = { name: 'Thanh Long hoành tảo', icon: '🐉', kind: 'nova', cd: 9, c: '#3ae0a0', ui: '#5af0b0', delay: 280, rad: 6.5, dmg: 58, knock: 16, pose: ['smash', 0.7],
+    desc: 'Vung Thanh Long Đao quét một vòng quanh người: rồng xanh cuộn theo lưỡi đao, mọi kẻ trong 6,5 m chịu sát thương lớn và bị hất văng.',
+    r: { name: 'Xích Thố xung phong', icon: '🐎', kind: 'dash', cd: 12, c: '#ff4a2a', ui: '#ff7a4a', charge: 150, len: 14, w: 2.2, dmg: 62, knock: 20, eff: { stun: 700 }, mobStun: 1, pose: ['dashslash', 0.5],
+      desc: 'Thúc ngựa Xích Thố lao thẳng 14 m, đao chĩa về trước: mọi kẻ trên đường bị tông văng và choáng 0,7 giây.' },
+    kc: { name: 'Xích Thố phi nước đại', icon: '🏇', kind: 'haste', cd: 18, c: '#ff5a3a', ui: '#ff7a4a', spd: 0.6, dur: 6,
+      desc: 'Cưỡi ngựa Xích Thố trong 6 giây: tốc chạy tăng 60%.' },
+    z: { name: 'Ngũ quan trảm tướng', icon: '⚔️', kind: 'fiveslash', cd: 38, c: '#3ae0a0', ui: '#5af0b0', rad: 18, n: 5, every: 260, dmg: 120, knock: 8, eff: { stun: 400 }, say: 'Qua năm ải, chém sáu tướng!',
+      desc: 'Lần lượt dịch chuyển tới 5 kẻ địch gần nhất trong 18 m (ít người thì chém lặp lại), mỗi nhát đao gây sát thương cực lớn và choáng ngắn, xong thì về chỗ cũ. Bất tử trong lúc chém.' } };
+  // ---- Miyamoto Musashi: Q Thập tự trảm · E Nhất đao lưỡng đoạn · C Thế phòng thủ · Z Ngũ Luân
+  SPECIALS.musashi = { name: 'Thập tự trảm', icon: '✖️', kind: 'cone', cd: 7, c: '#e8f0ff', ui: '#cfe4ff', delay: 120, len: 5.5, arc: 110, dmg: 38, knock: 4, hits: 2, every: 150, eff: { bleed: 2500 }, pose: ['slash', 0.45],
+    desc: 'Hai thanh kiếm chém chéo thành hình chữ X phía trước (5,5 m), trúng 2 lần, gây chảy máu.',
+    r: { name: 'Nhất đao lưỡng đoạn', icon: '💨', kind: 'dash', cd: 10, c: '#9ad8ff', ui: '#9ad8ff', charge: 120, len: 11, w: 1.4, dmg: 64, knock: 5, eff: { bleed: 3000 }, pose: ['dashslash', 0.45],
+      desc: 'Lướt chém xuyên qua kẻ địch 11 m, để lại vệt kiếm và vết thương chảy máu 3 giây.' },
+    kc: { name: 'Thế phòng thủ Nhị Thiên', icon: '🛡️', kind: 'counter', cd: 14, c: '#ffffff', ui: '#cfe4ff', dur: 2000, reach: 12, rad: 2.4, dmg: 150, knock: 14, eff: { stun: 900 }, mobStun: 1,
+      desc: 'Bắt chéo hai kiếm thủ thế 2 giây: đòn đầu tiên trúng Musashi bị vô hiệu, ông lập tức lướt tới (trong 12 m) chém trả gấp bội, choáng 0,9 giây.' },
+    z: { name: 'Nhị Thiên Nhất Lưu: Ngũ Luân', icon: '🌀', kind: 'slashstorm', cd: 32, c: '#bfe8ff', ui: '#bfe8ff', n: 5, every: 220, rad: 5.5, dmg: 70, knock: 6, say: 'Ngũ Luân!',
+      desc: 'Năm nhát chém liên tiếp xoay quanh người (5,5 m), nhát cuối chắc chắn chí mạng. Bất tử và miễn khống chế trong lúc chém.' } };
+  // ---- Kurosaki Ichigo: Q Getsuga Tenshō · E Bankai · C Shunpo · Z Getsuga Tenshō tối thượng
+  SPECIALS.ichigo = { name: 'Getsuga Tenshō', icon: '🌙', kind: 'orb', cd: 8, c: '#5ad0ff', ui: '#7ad8ff', speed: 30, life: 1.2, size: 2.4, shape: 'slash', pierce: 1, hitR: 1.2, dmg: 66, knock: 10, pose: ['slash', 0.45],
+    desc: 'Vung Zangetsu phóng ra luồng kiếm khí trăng khuyết xanh trắng bay 36 m, xuyên qua mọi kẻ địch.',
+    r: { name: 'Bankai: Tensa Zangetsu', icon: '⚔️', kind: 'buff', cd: 26, c: '#ff2a3a', ui: '#ff4a5a', dur: 12, atk: 0.35, def: 0.1, spd: 0.3, aura: '#ff2a3a', label: '⚔️ Bankai',
+      desc: 'Giải phóng Bankai trong 12 giây: +35% tấn công, +30% tốc chạy, giảm 10% sát thương nhận, khí đen đỏ bao quanh người.' },
+    kc: { name: 'Shunpo', icon: '👣', kind: 'tojiblink', charges: 2, gap: 300, cd: 12, c: '#cfe4ff', ui: '#cfe4ff', range: 18, dist: 9,
+      desc: 'Bộ pháp chớp nhoáng của Tử thần: có kẻ địch phía trước trong 18 m thì hiện ra sau lưng nó, không có thì lướt 9 m. Dùng liền 2 lần.' },
+    z: { name: 'Getsuga Tenshō tối thượng', icon: '🌑', kind: 'zbeam', cd: 36, c: '#1a0812', c2: '#ff2a3a', ui: '#ff4a5a', charge: 900, len: 42, w: 3.2, dmg: 230, knock: 22, shape: 'slash', say: 'Getsuga... Tenshō!',
+      desc: 'Gồng 0,9 giây rồi chém ra luồng kiếm khí đen viền đỏ khổng lồ dài 42 m, rộng 6 m: sát thương cực lớn lên mọi kẻ trên đường.' } };
+  // ---- Saitama: Q Đấm thường · E Liên hoàn đấm nghiêm túc · C Né thảnh thơi · Z Cú đấm nghiêm túc
+  SPECIALS.saitama = { name: 'Đấm thường liên tiếp', icon: '👊', kind: 'rush', cd: 9, c: '#ffe27a', ui: '#ffe27a', range: 18, time: 280, mult: 4.5, knock: 32,
+    desc: 'Lao thẳng tới mục tiêu và tung một "cú đấm thường": sát thương gấp 4,5 lần đòn đánh hiện tại, hất văng rất xa.',
+    r: { name: 'Liên hoàn đấm nghiêm túc', icon: '💥', kind: 'cone', cd: 12, c: '#fff4c0', ui: '#ffe27a', delay: 120, len: 6, arc: 60, dmg: 13, knock: 2, hits: 8, every: 90, pose: ['thrust', 0.3],
+      desc: 'Đấm liên tục 8 phát cực nhanh vào vùng phía trước (6 m), tay để lại vô số tàn ảnh.' },
+    kc: { name: 'Né thảnh thơi', icon: '💨', kind: 'dodge', cd: 8, c: '#ffffff', ui: '#ffffff', dist: 7, time: 220, god: 600,
+      desc: 'Bước né nhẹ nhàng 7 m theo hướng nhìn: miễn mọi sát thương trong 0,6 giây.' },
+    z: { name: 'Cú đấm nghiêm túc', icon: '😠', kind: 'zbeam', cd: 45, c: '#ffffff', c2: '#ffe27a', ui: '#ffe27a', charge: 1600, len: 55, w: 5, dmg: 360, knock: 40, shape: 'fist', say: 'Đấm nghiêm túc!',
+      desc: 'Đứng yên tập trung 1,6 giây (mặt nghiêm lại) rồi tung cú đấm nghiêm túc: luồng áp lực khổng lồ xé toạc 55 m phía trước, rộng 10 m, sát thương cực lớn, hất văng cực xa.' } };
+  // ---- Midoriya Izuku (Deku): Q Detroit Smash · E Delaware Smash · C Full Cowl · Z 100% Detroit Smash
+  SPECIALS.deku = { name: 'Detroit Smash', icon: '💥', kind: 'skyslam', cd: 11, c: '#7aff6a', ui: '#9aff8a', time: 700, jump: 7, range: 10, rad: 6.5, dmg: 84, knock: 14, eff: { stun: 800 }, mobStun: 1, rocks: 1, pose: ['dashpunch', 1.0],
+    desc: 'Nhảy vọt tới phía trước rồi đấm xuống đất: mặt đất vỡ tung, mọi kẻ trong 6,5 m chịu sát thương lớn và choáng 0,8 giây.',
+    r: { name: 'Delaware Smash', icon: '👆', kind: 'airpunch', cd: 10, c: '#9aff8a', ui: '#9aff8a', n: 4, every: 160, speed: 40, life: 0.8, dmg: 26, knock: 12,
+      desc: 'Búng ngón tay 4 lần: mỗi lần phóng ra một luồng áp lực không khí bay xa 32 m, hất văng kẻ trúng.' },
+    kc: { name: 'Full Cowl 20%', icon: '⚡', kind: 'haste', cd: 16, c: '#7aff6a', ui: '#9aff8a', spd: 0.25, asp: 1.3, dur: 8, hpCost: 0.08,
+      desc: 'Truyền One For All khắp cơ thể 8 giây: +25% tốc chạy, +30% tốc độ đánh, tốn 8% máu tối đa.' },
+    z: { name: '100% Detroit Smash', icon: '🌪️', kind: 'zbeam', cd: 40, c: '#7aff6a', c2: '#eaffd8', ui: '#9aff8a', charge: 700, len: 36, w: 4.2, dmg: 320, knock: 34, hpCost: 0.25, shape: 'wind', say: 'Detroit... SMASH!',
+      desc: 'Dồn 100% One For All vào một cú đấm: cơn lốc khí xanh dài 36 m, rộng 8 m quét sạch phía trước, sát thương cực lớn. Cánh tay gãy: mất 25% máu tối đa.' } };
+  // ---- Kujo Jotaro: Q ORA ORA · E Star Finger · C Star Platinum hộ thân · Z The World (ngừng thời gian)
+  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'cone', cd: 9, c: '#b48aff', ui: '#c8a0ff', delay: 100, len: 4.4, arc: 70, dmg: 11, knock: 2, hits: 10, every: 70, pose: ['thrust', 0.25],
+    desc: 'Star Platinum hiện ra sau lưng, đấm liên hoàn 10 phát vào vùng phía trước (4,4 m).',
+    r: { name: 'Star Finger', icon: '👉', kind: 'beam', cd: 10, c: '#c8a0ff', ui: '#c8a0ff', charge: 220, len: 13, w: 0.7, dmg: 70, knock: 10,
+      desc: 'Ngón tay Star Platinum vươn dài đâm thẳng 13 m, xuyên mọi kẻ trên đường.' },
+    kc: { name: 'Star Platinum hộ thân', icon: '🛡️', kind: 'lsshield', cd: 16, c: '#b48aff', ui: '#c8a0ff', pct: 0.22, dur: 3,
+      desc: 'Star Platinum khoanh tay chắn trước mặt: tạo lớp giáp bằng 22% máu tối đa trong 3 giây.' },
+    z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 3000, rad: 40, say: 'Star Platinum: The World!',
+      desc: 'NGỪNG THỜI GIAN 3 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
   const SIG_WEAPON = {
     scout: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', musashi: 'nitoken', ichigo: 'zangetsu', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -828,6 +911,12 @@
     yangjian:     { crit: 0.2, txt: 'Nhị Lang Hiển Thánh: 20% mỗi nhát thương chí mạng (x1,8 sát thương). Mỗi lần trúng đòn tích Thần lực (tối đa 5 lớp): +4% sát thương mỗi lớp trong 8 giây' },
     hades:        { crit: 0.2, txt: 'Chúa tể địa ngục: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     qinshi:       { crit: 0.2, txt: 'Khí phách hoàng đế: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
+    quanvu:       { boss: 0.25, knockMul: 1.3, txt: 'Võ Thánh: đòn đao +25% sát thương lên quái và boss, hất văng mạnh hơn 30%' },
+    musashi:      { crit: 0.3, txt: 'Kiếm Thánh: 30% mỗi nhát chém chí mạng (x1,8 sát thương)' },
+    ichigo:       { low: 0.35, lowAtk: 0.4, txt: 'Hollow trỗi dậy: máu dưới 35% thì +40% sát thương' },
+    saitama:      { hakaiCh: 0.1, hakai: 0.15, txt: 'Một đấm: 10% mỗi cú đấm trừ thêm 15% máu hiện tại của mục tiêu (boss chỉ 2%)' },
+    deku:         { stunCh: 0.15, stun: 600, txt: 'One For All: 15% mỗi cú đấm làm choáng 0,6 giây' },
+    jotaro:       { dr: 0.15, txt: 'Star Platinum hộ thể: giảm 15% mọi sát thương nhận' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },
     lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
     honglien:     { crit: 0.2, spin: 24, txt: 'Dấu ấn sát thủ: 20% mỗi nhát chém chí mạng (x1,8). Mỗi khi chiêu trúng mục tiêu, Akali xoay tròn liềm kama chém thêm một nhát CHÍ MẠNG' },
@@ -925,6 +1014,8 @@
     italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
     tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Võ đài Dragon Ball: mỗi người được bốc ngẫu nhiên 3 nhân vật nguyên tác (có đủ chiêu Q, E, C, 7000 máu), chọn 1 rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1, pick3: 1 },
     aram:     { name: 'Cầu Băng (ARAM)', icon: '❄️', desc: 'ARAM 5 đấu 5 trên một cây cầu băng hẹp, RANDOM nhân vật anime (thiếu người thì bot vào thay). Mỗi đội 3 trụ (2 trụ phụ 10.000 máu, 1 trụ chính 50.000 máu), phá trụ chính đối phương là thắng. Gục thì 15 giây sau hồi sinh ở tế đàn. Không có cục máu hay rương vũ khí – chỉ có rương lõi: nhặt đủ 3 rương được chọn 1 trong 3 lõi.', half: 64, halfX: 11, seed: 5, noBoss: 1, randomAnime: 1, aram: 1 },
+    neon:     { name: 'Phố Neon', icon: '🌃', desc: 'Thành phố tương lai về đêm dưới mưa: biển hiệu neon, xe bay đỗ ven đường, máy bán hàng, tháp hologram, 8 cửa hiệu. Thỉnh thoảng cả khu MẤT ĐIỆN tối om vài giây. Boss: 🤖 Chủ Nhiệm AI.', half: 68, seed: 147, blackout: 1 },
+    space:    { name: 'Trạm Không Gian', icon: '🛰️', desc: 'Trạm vũ trụ quỹ đạo: TRỌNG LỰC THẤP (nhảy cao, bị hất văng xa), lò phản ứng giữa trạm, khoang thuỷ canh, cửa sổ nhìn ra Trái Đất. Định kỳ một vách bị thủng, HÚT người về phía lỗ thủng. Boss: 👽 Dị Chủng X.', half: 64, seed: 159, grav: 0.5, breach: 1 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -939,7 +1030,7 @@
   }
 
   const mapCache = {};
-  const FLAT_ROOF = new Set(['streamroom', 'titanruin', 'adobe', 'meeting', 'shop']); // kiểu nhà mái bằng (khớp maps.js)
+  const FLAT_ROOF = new Set(['streamroom', 'titanruin', 'adobe', 'meeting', 'shop', 'neonshop', 'spacepod']); // kiểu nhà mái bằng (khớp maps.js)
   function houseCols(o) {
     const cols = [], c = Math.cos(o.ry), sn = Math.sin(o.ry);
     const add = (lx, lz) => cols.push({ x: o.x + lx * c + lz * sn, z: o.z - lx * sn + lz * c, r: 0.62, h: o.h });
@@ -1276,6 +1367,27 @@
       scatter('lamp', 16, 0.25, 0.25, 5, 5, { ring: 11 });
       scatter('bench', 10, 0.9, 0.9, 0.6, 0.6, { ring: 9 });
       scatter('car', 5, 2.0, 2.0, 1.5, 1.5, { snap: true, ring: 22, cols: car });
+    } else if (id === 'neon') {
+      // phố neon: 4 tháp hologram quanh quảng trường giữa, cửa hiệu, xe bay đỗ, máy bán hàng, biển hiệu
+      for (const [x, z] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) fixed('holo', x, z, 1.1, 8, 0);
+      houses('neonshop', 8, 11, 9, 4.6, 18);
+      scatter('car', 16, 2.0, 2.0, 1.5, 1.5, { snap: true, ring: 12, cols: car });
+      scatter('neonpillar', 12, 0.6, 0.6, 4, 6.5, { ring: 14 });
+      scatter('vending', 14, 0.7, 0.7, 2.1, 2.1, { snap: true, ring: 10 });
+      scatter('neonsign', 10, 0.45, 0.45, 5.5, 7.5, { ring: 16 });
+      scatter('crate', 14, 0.75, 0.75, 1.2, 1.2, { ring: 10 });
+      scatter('ledcube', 10, 0.7, 0.7, 1.4, 1.4, { ring: 10 });
+      scatter('bin', 12, 0.4, 0.4, 1, 1, { ring: 9 });
+    } else if (id === 'space') {
+      // trạm không gian: lò phản ứng giữa trạm, khoang tròn, thùng hàng, bảng điều khiển, bồn nhiên liệu, ăng-ten
+      fixed('reactor', 0, 0, 2.6, 5, 0);
+      for (const [x, z] of [[-20, 0], [20, 0], [0, -20], [0, 20]]) fixed('spacepillar', x, z, 0.9, 7, 0);
+      houses('spacepod', 6, 10, 9, 4, 20);
+      scatter('spacecrate', 26, 0.8, 0.8, 1.3, 1.3, { snap: true, ring: 8 });
+      scatter('console', 14, 0.8, 0.8, 1.3, 1.3, { snap: true, ring: 9 });
+      scatter('fueltank', 10, 1.1, 1.1, 3.2, 3.2, { ring: 14 });
+      scatter('antenna', 6, 0.6, 0.6, 5, 5, { ring: 18 });
+      scatter('spacepillar', 10, 0.9, 0.9, 7, 7, { ring: 14 });
     } else if (id === 'desert') {
       for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
       houses('adobe', 6, 9, 8, 3.6, 16);
@@ -1427,7 +1539,7 @@
   }
 
   // nhân vật anime dùng cho chế độ random
-  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'kaiju'];
+  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'kaiju', 'bleach', 'opm', 'mha', 'jojo'];
   // ARAM: đội 0 ở phía z âm, đội 1 ở phía z dương (vị trí trụ theo z của đội 1, đội 0 lấy đối xứng)
   const ARAM = {
     size: 5, respawn: 15000, range: 10, shotEvery: 1200, shotPct: 0.2, mainRegen: 0.05,
