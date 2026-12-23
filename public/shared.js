@@ -354,7 +354,7 @@
     { id: 'musashi', series: 'legend', name: 'Miyamoto Musashi', icon: '⚔️', preset: { hair: 'pony', hairColor: '#1a1614', accent: '#5a4a3a', eye: '#2a1c14', skin: '#d9a982', gender: 'm' } },
     { id: 'ichigo', series: 'bleach', name: 'Kurosaki Ichigo', icon: '🌙', preset: { hair: 'spiky', hairColor: '#ff8a2a', accent: '#17161d', eye: '#7a4a24', skin: '#efc6a4', gender: 'm' } },
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
-    { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#1f4a36', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
+    { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
   ];
 // nhóm trang phục trong menu
@@ -846,13 +846,13 @@
       desc: 'Búng ngón tay (có găng hỗ trợ) bắn ra luồng sóng xung kích áp suất cao thẳng phía trước 24 m, xuyên qua mọi kẻ trên đường và hất văng.' },
     z: { name: 'Full Cowl 100%: Detroit Smash', icon: '⚡', kind: 'zbeam', cd: 40, c: '#7aff6a', c2: '#eaffd8', ui: '#9aff8a', charge: 900, len: 36, w: 4.2, dmg: 320, knock: 34, hpCost: 0.25, shape: 'wind', say: 'Detroit... SMASH!',
       desc: 'Kích hoạt Full Cowl ở mức tối đa: tia chớp xanh-trắng phủ kín người, mắt phát sáng; gồng 0,9 giây rồi dồn toàn lực vào một cú đấm thẳng cực đại: cơn lốc khí dài 36 m, rộng 8 m, sát thương cực lớn. Cơ thể quá tải: mất 25% máu tối đa.' } };
-  // ---- Kujo Jotaro: Q ORA ORA · E Star Finger · C Star Platinum hộ thân · Z The World (ngừng thời gian)
-  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'cone', cd: 9, c: '#b48aff', ui: '#c8a0ff', delay: 100, len: 4.4, arc: 70, dmg: 11, knock: 2, hits: 10, every: 70, pose: ['thrust', 0.25],
-    desc: 'Star Platinum hiện ra sau lưng, đấm liên hoàn 10 phát vào vùng phía trước (4,4 m).',
-    r: { name: 'Star Finger', icon: '👉', kind: 'beam', cd: 10, c: '#c8a0ff', ui: '#c8a0ff', charge: 220, len: 13, w: 0.7, dmg: 70, knock: 10,
-      desc: 'Ngón tay Star Platinum vươn dài đâm thẳng 13 m, xuyên mọi kẻ trên đường.' },
-    kc: { name: 'Star Platinum hộ thân', icon: '🛡️', kind: 'lsshield', cd: 16, c: '#b48aff', ui: '#c8a0ff', pct: 0.22, dur: 3,
-      desc: 'Star Platinum khoanh tay chắn trước mặt: tạo lớp giáp bằng 22% máu tối đa trong 3 giây.' },
+  // ---- Kujo Jotaro: Q ORA ORA Rush · E Star Platinum phóng lướt · C Star Platinum hộ thân · Z The World (ngừng thời gian)
+  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'orarush', cd: 10, c: '#b48aff', c2: '#ffd24a', ui: '#c8a0ff', lunge: 1.6, len: 4.8, arc: 80, dur: 1700, every: 85, dmg: 5, knock: 0.8, fin: 55, finKnock: 34, pose: ['thrust', 0.3],
+    desc: 'Star Platinum lao lên trước Jotaro 1,6 m, tung 20 cú đấm liên hoàn trong 1,7 giây vào hình nón phía trước (4,8 m). Cú đấm cuối cùng cực mạnh hất văng kẻ địch ra xa.',
+    r: { name: 'Star Platinum: Phóng lướt', icon: '💨', kind: 'stardash', cd: 7, c: '#b48aff', c2: '#ffffff', ui: '#c8a0ff', len: 10, time: 200, pass: 1, hitR: 2.4, dmg: 60, knock: 5, stun: 450, pose: ['dashpunch', 0.3],
+      desc: 'Star Platinum đẩy mạnh, phóng Jotaro lướt thẳng 10 m với tốc độ cực cao, tự bẻ hướng vào kẻ địch gần tâm ngắm (lướt xuyên qua quái nhỏ). Chạm mục tiêu ở cuối cú lướt: Jotaro tung cú đấm thẳng ngắn làm địch khựng 0,45 giây để nối đòn.' },
+    kc: { name: 'Star Platinum hộ thân', icon: '🛡️', kind: 'lsshield', cd: 16, c: '#b48aff', ui: '#c8a0ff', pct: 0.3, dur: 2.5,
+      desc: 'Jotaro kéo vành mũ xuống, Star Platinum hiện ra khoanh tay chắn trước mặt 2,5 giây: hấp thụ sát thương bằng 30% máu tối đa.' },
     z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 3000, rad: 40, say: 'Star Platinum: The World!',
       desc: 'NGỪNG THỜI GIAN 3 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
   const SIG_WEAPON = {

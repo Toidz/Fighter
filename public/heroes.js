@@ -1,6 +1,7 @@
 // Client cho nhóm nhân vật mới (Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro) và sự kiện map Phố Neon / Trạm Không Gian.
 // main.js gọi: initHeroes(api) · heroStart(game) / heroExit() · heroSpecialFx (Q/E) · heroTryC / heroCFx (C) · heroTryZ / heroZFx (Z) · heroMapEv (tin 'mapev').
 import * as THREE from 'three';
+import { Fighter } from './character.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
 export const HERO_IDS = new Set(['quanvu', 'musashi', 'ichigo', 'saitama', 'deku', 'jotaro']);
@@ -126,27 +127,153 @@ function rideHorse(p, sec) {
   if (near(posOf(p).x, posOf(p).z)) A.tone(220, 0.25, 'square', 0.06, -80);
   return horse;
 }
-// Stand Star Platinum: bóng tím trong suốt sau lưng Jotaro; mode: 'ora' đấm liên hoàn · 'finger' chỉ tay · 'guard' khoanh tay · 'pose' đứng
-function standFx(p, sec, mode) {
-  const grp = new THREE.Group(), mat = basic('#7a5aff', 0, { blending: THREE.AdditiveBlending }), skin = basic('#b48aff', 0), gold = basic('#ffd24a', 0);
-  const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); grp.add(o); return o; };
-  add(new THREE.BoxGeometry(0.62, 0.8, 0.32), mat, 0, 1.6, 0);
-  add(new THREE.SphereGeometry(0.22, 14, 10), skin, 0, 2.2, 0);
-  add(new THREE.TorusGeometry(0.22, 0.03, 6, 20), gold, 0, 2.3, 0).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 6; i++) add(new THREE.ConeGeometry(0.05, 0.3, 5), mat, Math.sin(i * 1.05 - 2.6) * 0.18, 2.42, -0.06 - Math.cos(i * 1.05 - 2.6) * 0.1).rotation.x = -0.5; // tóc dựng
-  const arms = [-1, 1].map((s) => { const pv = new THREE.Group(); pv.position.set(s * 0.38, 1.9, 0); grp.add(pv); const a = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.75, 8), mat); a.rotation.x = Math.PI / 2; a.position.z = 0.36; pv.add(a); const f = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), skin); f.position.z = 0.78; pv.add(f); return pv; });
-  A.addFx(grp, sec, (u) => {
-    const P = posOf(p), yaw = yawOf(p), fade = Math.min(1, u * sec / 0.15, (1 - u) * sec / 0.25);
-    grp.position.set(P.x - Math.sin(yaw) * 0.35 + Math.cos(yaw) * 0.25, P.y, P.z - Math.cos(yaw) * 0.35 - Math.sin(yaw) * 0.25); grp.rotation.y = yaw;
-    mat.opacity = 0.42 * fade; skin.opacity = 0.6 * fade; gold.opacity = 0.9 * fade;
-    const t = u * sec;
-    arms.forEach((pv, i) => {
-      if (mode === 'ora') { const k = (Math.sin(t * 46 + i * Math.PI) + 1) / 2; pv.position.z = k * 0.55; pv.rotation.y = (i ? -1 : 1) * (0.25 - k * 0.2); pv.rotation.x = Math.sin(t * 23 + i) * 0.25; }
-      else if (mode === 'finger') { pv.position.z = i ? Math.min(0.6, t * 3) : 0; pv.rotation.x = i ? 0 : 1.2; }
-      else if (mode === 'guard') { pv.rotation.y = (i ? 1 : -1) * 0.9; pv.position.z = 0.1; }
-      else { pv.rotation.x = 1.3; }
-    });
+/* ------------------------------------------------------------ Stand Star Platinum */
+// Mô hình người đầy đủ (bộ khung Fighter + trang phục 'starplat' trong costumes.js), dựng một lần cho mỗi Jotaro rồi dùng lại.
+// Một bộ điều khiển chạy theo chế độ: 'ora' lao lên trước đấm liên hoàn (Q) · 'push' đẩy sau lưng phóng Jotaro đi (E) ·
+// 'guard' khoanh tay chắn trước mặt (C) · 'pose' hiện bên cạnh khi ngừng thời gian (Z). Gọi chế độ mới khi đang hiện thì chuyển luôn.
+const STAND_PROFILE = { name: 'Star Platinum', gender: 'm', outfit: 'office', bossLook: 'starplat', hair: 'long', hairColor: '#2e2458', skin: '#9a82e0', eye: '#8ae8ff', accent: '#b48aff', acc: 'none', weapons: ['fist', 'fist'] };
+const stands = new Map(); // người chơi → { f: Fighter, mats, aura, … }
+function getStand(p) {
+  let s = stands.get(p); if (s) return s;
+  const f = new Fighter(STAND_PROFILE); f.noShield = true; f.hover = true;
+  const mats = [], swap = new Map();
+  f.group.traverse((o) => { // vật liệu riêng để mờ dần khi hiện / biến mất (không đụng vật liệu dùng chung của nhân vật khác)
+    if (!o.isMesh) return; o.castShadow = false;
+    let m = swap.get(o.material); if (!m) { m = o.material.clone(); m.transparent = true; mats.push([m, o.material.opacity]); swap.set(o.material, m); }
+    o.material = m;
   });
+  const aura = new THREE.Group(), prof = [[0.3, 0], [0.7, 0.3], [0.86, 0.9], [0.8, 1.6], [0.6, 2.2], [0.3, 2.75], [0.05, 3.15]].map(([x, y]) => new THREE.Vector2(x, y)), ag = new THREE.LatheGeometry(prof, 20);
+  for (const [k, o] of [[0.82, 0.1], [0.66, 0.08]]) { const m = new THREE.Mesh(ag, basic('#8a5aff', o, { side: THREE.DoubleSide })); m.scale.set(k, 0.95 - (0.82 - k) * 0.5, k); m.userData.o = o; aura.add(m); } // hào quang tím nhạt, không che Stand
+  f.group.add(aura);
+  s = { f, mats, aura, live: false };
+  stands.set(p, s); return s;
+}
+function standFx(p, sec, mode, o = {}) {
+  const g = g0(), s = getStand(p);
+  Object.assign(s, { mode, sec, t: 0, o, n: 0, next: 0.05, fin: false });
+  if (mode === 'push') s.f.playAnim('dashpunch', 0.32);
+  if (mode === 'pose') s.f.playAnim('kame', 1.2);
+  if (s.live && s.g === g) return s;
+  s.g = g; s.live = true; s.fade = 0; s.last = performance.now();
+  g.scene.add(s.f.group);
+  let ent = null;
+  A.addFx(new THREE.Group(), 1e6, () => {
+    if (s.ent !== ent) return;
+    if (standTick(p, s)) return;
+    s.live = false; s.ent = null; ent.t = ent.life; if (s.f.group.parent) s.f.group.parent.remove(s.f.group);
+  });
+  ent = s.ent = g.fxs[g.fxs.length - 1];
+  return s;
+}
+// một khung hình của Stand; false = đã biến mất hẳn
+function standTick(p, s) {
+  const g = g0(); if (g !== s.g || !p.fighter) return false;
+  const tn = performance.now(), raw = (tn - s.last) / 1000, dt = Math.min(0.05, raw); s.last = tn; s.t += Math.min(0.5, raw); // dòng thời gian theo giờ thực (khớp server dù máy chậm)
+  const out = s.t >= s.sec || !p.alive;
+  s.fade = out ? s.fade - Math.min(0.25, raw) / 0.22 : Math.min(1, s.fade + Math.min(0.25, raw) / 0.1);
+  if (out && s.fade <= 0) return false;
+  const f = s.f, P = posOf(p), yaw = yawOf(p), fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx, m = s.mode;
+  let fwd = 0, side = 0, up = 0.15;
+  // đứng chếch sang phải để camera sau lưng Jotaro luôn nhìn rõ Stand
+  if (m === 'ora') { const k = Math.min(1, s.t / 0.16); fwd = 0.2 + (s.o.lunge || 1.6) * (1 - (1 - k) * (1 - k)); side = 0.55; up = 0.25; } // lao vút lên trước
+  else if (m === 'push') { fwd = -0.9 + Math.min(1, s.t / 0.1) * 0.45; side = 0.6; }
+  else if (m === 'guard') { fwd = 0.9; side = 0.4; up = 0.1; }
+  else { fwd = 0.1; side = 0.85; up = 0.4; }
+  up += Math.sin(tn / 1000 * 2.4) * 0.05; // lơ lửng bồng bềnh
+  f.group.position.set(P.x + fx * fwd + rx * side, P.y + up, P.z + fz * fwd + rz * side); f.group.rotation.y = yaw + (m === 'ora' || m === 'guard' ? 0.3 : 0); // quay vào tâm ngắm (đứng lệch phải nên chéo vào giữa)
+  f.group.visible = p.fighter.group.visible;
+  if (m === 'ora' && !out) oraTick(p, s, fx, fz, rx, rz);
+  f.update(dt, { speed: 0, blocking: m === 'guard' && !out });
+  f.ring.visible = false; f.stars.visible = false;
+  for (const [mat, o0] of s.mats) mat.opacity = o0 * s.fade;
+  s.aura.children.forEach((a, i) => { a.material.opacity = a.userData.o * s.fade * (0.75 + Math.sin(tn / 90 + i * 2) * 0.25); a.rotation.y += dt * (i ? -2 : 2); });
+  if (f.group.visible && Math.random() < 0.35) { const a = Math.random() * 6.28, q = f.group.position; A.burst(q.x + Math.sin(a) * 0.6, q.y + 0.4 + Math.random() * 1.8, q.z + Math.cos(a) * 0.6, Math.random() < 0.3 ? '#ffd24a' : '#c8a8ff', 1, 1, 0.45, 0.06, -3); }
+  return true;
+}
+// ORA Rush: tay Stand thay nhau đấm, mỗi cú phóng ra một nắm đấm dư ảnh, loé sáng ở kẻ địch trong hình nón; gần hết thì cú đấm cuối thật mạnh
+function oraTick(p, s, fx, fz, rx, rz) {
+  const g = g0(), f = s.f, D = s.o.dur || 1.7, every = s.o.every || 0.085, Q = f.group.position;
+  if (s.t < D - 0.18) {
+    for (let k = 0; k < 3 && s.t >= s.next; k++) {
+      s.next += every * 0.85; s.n++;
+      f.playAnim(s.n % 2 ? 'punchR' : 'punchL', every * 1.7);
+      for (let j = 0; j < 3; j++) { const sd = (Math.random() - 0.7) * 1.5, d0 = 0.4 + Math.random() * 0.5; fistGhost(Q.x + fx * d0 + rx * sd, Q.y + 1.2 + Math.random() * 0.9, Q.z + fz * d0 + rz * sd, Math.atan2(fx, fz) - sd * 0.12, 1.3 + Math.random() * 0.45, 0.2); } // nắm đấm dư ảnh toả về tâm ngắm
+      const P = posOf(p), len = (s.o.len || 4.8) + 0.5, cosA = Math.cos(((s.o.arc || 80) / 2) * Math.PI / 180);
+      let hit = 0;
+      for (const o of [...g.players.values(), ...g.mobs.values()]) {
+        if (hit >= 2 || o === p || !o.alive || (p === g.me ? !A.isFoe(o) : o !== g.me && !o.mob)) continue;
+        const dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz) || 1;
+        if (d > len || (d > 1.5 && (dx * fx + dz * fz) / d < cosA)) continue;
+        hit++; const y = (o.y || 0) + 1 + Math.random() * 0.7, jx = (Math.random() - 0.5) * 0.5;
+        A.burst(o.x + jx, y, o.z, '#ffffff', 4, 5, 0.18, 0.09, 0); A.burst(o.x, y, o.z, s.n % 2 ? '#c8a0ff' : '#ffd24a', 3, 4, 0.22, 0.08, 0);
+        if (s.n % 2) impactStar(o.x - fx * 0.3 + jx, y, o.z - fz * 0.3, Math.atan2(fx, fz), 0.5 + Math.random() * 0.3);
+      }
+      if (near(Q.x, Q.z, 40)) { if (s.n % 2) A.noise(0.05, 0.12, hit ? 1400 : 2600); if (s.n % 4 === 1) oraText(Q.x + (Math.random() - 0.5) * 1.6, Q.y + 2.4 + Math.random() * 0.6, Q.z); }
+      if (p === g.me && hit) g.shake = Math.max(g.shake, 0.07);
+    }
+  } else if (!s.fin) { // cú cuối: vung mạnh rồi nổ tung hất văng
+    s.fin = true; f.playAnim('superpunch', 0.5);
+    A.later(0.22, () => {
+      const P = posOf(p), yw = yawOf(p), sx = Math.sin(yw), sz = Math.cos(yw), x = P.x + sx * 2.6, z = P.z + sz * 2.6, y = P.y + 1.4;
+      fistGhost(Q.x + sx * 0.4, Q.y + 1.5, Q.z + sz * 0.4, yw, 2.6, 0.3);
+      A.boom(x, y, z, 2.0, '#c8a0ff', 0); impactStar(x, y, z, yw, 2.2); shockRing(x, y, z, yw, 1.4, '#ffffff', 0.4); shockRing(x, y, z, yw, 1.0, '#ffd24a', 0.35);
+      A.burst(x, y, z, '#ffffff', 26, 9, 0.45, 0.14, 0); A.burst(x, y, z, '#b48aff', 20, 7, 0.5, 0.14, 2); A.groundRing(P.x + sx * 2, P.y, P.z + sz * 2, '#b48aff', 3.5, 0.5);
+      if (near(x, z, 50)) { oraText(x, y + 1.4, z, 'ORAAA!'); A.sfx.smash(); A.noise(0.35, 0.3, 900); }
+      if (p === g.me) g.shake = Math.max(g.shake, 0.4);
+    });
+  }
+}
+// chữ "ORA!" to màu tím
+function oraText(x, y, z, txt = 'ORA!') {
+  A.dmgText(x, y, z, txt, 'spn shout'); const el = document.body.lastElementChild; if (el && el.classList.contains('spn')) el.style.setProperty('--c', '#b48aff');
+}
+// nắm đấm dư ảnh của Star Platinum: găng đen cổ vàng, cẳng tay tím, vệt gió trắng phía sau; phóng vút tới rồi tan
+const FG = {};
+function fistGhost(x, y, z, yaw, k = 1, life = 0.17) {
+  if (!FG.glove) Object.assign(FG, { glove: new THREE.SphereGeometry(0.17, 12, 9), knuck: new THREE.BoxGeometry(0.27, 0.08, 0.08), arm: new THREE.CylinderGeometry(0.085, 0.11, 0.46, 10), cuff: new THREE.TorusGeometry(0.11, 0.028, 6, 14), streak: new THREE.CylinderGeometry(0.012, 0.03, 1.1, 5) });
+  const grp = new THREE.Group(), gm = new THREE.MeshLambertMaterial({ color: '#2e2838', transparent: true }), kn = new THREE.MeshLambertMaterial({ color: '#4a4258', transparent: true }), am = new THREE.MeshLambertMaterial({ color: '#9a82e0', transparent: true }), cm = basic('#ffd24a', 1), sm = basic('#ffffff', 0.6, { blending: THREE.AdditiveBlending });
+  const add = (geo, mat, px, py, pz, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.rotation.x = rx; grp.add(o); return o; };
+  add(FG.glove, gm, 0, 0, 0).scale.set(1.05, 0.92, 1.15); add(FG.knuck, kn, 0, 0.06, 0.15);
+  add(FG.cuff, cm, 0, 0, -0.17); add(FG.arm, am, 0, 0, -0.4, Math.PI / 2);
+  for (const sx of [-0.14, 0.14]) add(FG.streak, sm, sx, 0.05, -0.9, Math.PI / 2);
+  grp.scale.setScalar(k); grp.position.set(x, y, z); grp.rotation.set((Math.random() - 0.5) * 0.25, yaw, 0);
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  A.addFx(grp, life, (u) => {
+    const d = (1 - (1 - u) * (1 - u)) * 0.9 * k, o = u < 0.35 ? 1 : 1 - (u - 0.35) / 0.65;
+    grp.position.set(x + fx * d, y, z + fz * d); gm.opacity = kn.opacity = am.opacity = o; cm.opacity = o; sm.opacity = 0.6 * o;
+  });
+}
+// tia sáng va chạm hình sao (đứng thẳng, quay về phía cú đấm)
+const starGeo = (() => { const s = new THREE.Shape(); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = i % 2 ? 0.35 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(s); })();
+function impactStar(x, y, z, yaw, size) {
+  const grp = new THREE.Group(), a = basic('#ffffff', 1, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), b = basic('#c8a0ff', 0.8, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const s1 = new THREE.Mesh(starGeo, a), s2 = new THREE.Mesh(starGeo, b); s2.scale.setScalar(1.5); s2.rotation.z = 0.2; grp.add(s2, s1);
+  grp.position.set(x, y, z); grp.rotation.set(0, yaw, Math.random() * 6.28);
+  A.addFx(grp, 0.14, (u) => { grp.scale.setScalar(size * (0.5 + u * 0.8)); a.opacity = 1 - u; b.opacity = 0.8 * (1 - u); });
+}
+// dư ảnh tím của Jotaro khi lướt: hình bóng giản lược (mũ, đầu, áo khoác dài, hai chân)
+const JG = {};
+function jotaroGhost(x, y, z, yaw, life = 0.3, o0 = 0.5) {
+  if (!JG.head) Object.assign(JG, { head: new THREE.SphereGeometry(0.21, 10, 8), cap: new THREE.CylinderGeometry(0.24, 0.23, 0.14, 12), body: new THREE.CylinderGeometry(0.24, 0.2, 0.62, 10), coat: new THREE.CylinderGeometry(0.21, 0.36, 0.8, 12, 1, true), leg: new THREE.CapsuleGeometry(0.075, 0.5, 3, 8) });
+  const mat = basic('#b48aff', o0, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), grp = new THREE.Group();
+  const add = (geo, py, px = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, 0); grp.add(o); };
+  add(JG.head, 1.72); add(JG.cap, 1.86); add(JG.body, 1.3); add(JG.coat, 0.66); add(JG.leg, 0.4, -0.1); add(JG.leg, 0.4, 0.1);
+  grp.position.set(x, y, z); grp.rotation.y = yaw;
+  A.addFx(grp, life, (u) => { mat.opacity = o0 * (1 - u); });
+}
+// Jotaro E: Star Platinum đẩy sau lưng, Jotaro lướt vút đi để lại vệt dư ảnh tím và vệt gió
+function starDashFx(m, p, K) {
+  const g = g0(), d = m.d || 0.2;
+  standFx(p, 0.42, 'push');
+  let last = null;
+  A.addFx(new THREE.Group(), d + 0.08, () => {
+    const P = posOf(p), yw = yawOf(p);
+    if (!last || Math.hypot(P.x - last.x, P.z - last.z) > 0.35) { jotaroGhost(P.x, P.y, P.z, yw, 0.32, 0.5); last = { x: P.x, z: P.z }; }
+    for (let i = 0; i < 2; i++) { const sd = (Math.random() - 0.5) * 1.4, hy = 0.4 + Math.random() * 1.6; A.burst(P.x - Math.cos(yw) * sd, P.y + hy, P.z + Math.sin(yw) * sd, i ? '#ffffff' : K.c, 1, 2, 0.25, 0.07, 0); }
+  });
+  A.groundRing(m.x, m.y, m.z, K.c, 2, 0.35); A.burst(m.x, m.y + 0.2, m.z, '#d8c8a8', 10, 4, 0.35, 0.12, 4);
+  if (near(m.x, m.z)) { A.noise(0.2, 0.28, 3800); A.tone(1100, 0.16, 'sawtooth', 0.05, -700); } // tiếng "vút" áp suất cao
+  if (p === g.me) g.shake = Math.max(g.shake, 0.12);
 }
 // nắm đấm khổng lồ của Saitama (mặt trước +Z): găng đỏ đặc – mu bàn tay, 4 khớp ngón nhô trên mép, 4 đốt ngón gập phía trước,
 // ngón cái vắt ngang, cổ găng loe đỏ thẫm, cẳng tay áo vàng. M = { fist, cuff, sleeve }; outline: thêm viền đen kiểu hoạt hình
@@ -343,8 +470,11 @@ export function heroSpecialFx(m, p, K) {
       });
     }
   } else if (o === 'jotaro') {
-    if (!m.r) { const sec = (K.delay + K.hits * K.every) / 1000 + 0.2; standFx(p, sec, 'ora'); if (near(x, z)) for (let i = 0; i < 4; i++) A.later(i * sec / 4, () => A.dmgText(x + (Math.random() - 0.5), y + 2.6 + i * 0.2, z, 'ORA!', 'spn')); }
-    else standFx(p, 0.7, 'finger');
+    if (!m.r) { // ORA Rush: Stand lao lên trước, đấm liên hoàn m.d giây
+      const d = m.d || K.dur / 1000;
+      standFx(p, d + 0.45, 'ora', { dur: d, every: m.every || K.every / 1000, lunge: K.lunge, len: K.len, arc: K.arc });
+      if (near(x, z)) { oraText(x, y + 3.1, z, 'ORA ORA ORA!'); A.tone(160, 0.25, 'sawtooth', 0.06, 220); }
+    } else starDashFx(m, p, K);
   }
 }
 
@@ -378,8 +508,22 @@ export function heroCFx(m, p, K) {
     if (near(m.x, m.z)) A.noise(0.15, 0.12, 2500);
     return true;
   }
-  if (K.kind === 'lsshield' && p.profile.outfit === 'jotaro') standFx(p, K.dur, 'guard'); // vẫn chạy hiệu ứng giáp chung
-  return false;
+  if (m.k === 'hstarhit') { // Jotaro E tới nơi: cú đấm thẳng ngắn làm địch khựng
+    const c = '#b48aff', yw = m.yaw, ty = (m.ty || 0) + 1.2;
+    p.fighter.playAnim('punchR', 0.28);
+    A.later(0.06, () => {
+      impactStar(m.tx - Math.sin(yw) * 0.3, ty, m.tz - Math.cos(yw) * 0.3, yw, 0.9); shockRing(m.tx, ty, m.tz, yw, 0.6, '#ffffff', 0.3);
+      A.burst(m.tx, ty, m.tz, '#ffffff', 14, 6, 0.3, 0.1, 0); A.burst(m.tx, ty, m.tz, c, 10, 5, 0.35, 0.1, 2);
+      if (near(m.tx, m.tz)) { oraText(m.tx, ty + 1.3, m.tz); A.noise(0.12, 0.3, 1500); A.sfx.swing(); }
+      if (p === g0().me) g0().shake = Math.max(g0().shake, 0.18);
+    });
+    return true;
+  }
+  if (K.kind === 'lsshield' && p.profile.outfit === 'jotaro') { // kéo vành mũ (sau động tác chung của giáp), Star Platinum khoanh tay chắn trước mặt
+    standFx(p, m.d || K.dur, 'guard');
+    A.later(0.02, () => p.fighter.playAnim('captip', 0.9));
+  }
+  return false; // vẫn chạy hiệu ứng giáp chung
 }
 
 /* ------------------------------------------------------------ Z */
@@ -450,7 +594,7 @@ export function heroZFx(m, p, K) {
     return true;
   }
   if (m.k === 'timestop') {
-    standFx(p, 1.2, 'pose'); A.spName(x, y + 2.9, z, K);
+    standFx(p, 1.4, 'pose'); A.spName(x, y + 2.9, z, K);
     if (near(x, z, 80)) A.sayLine(x, y + 3.6, z, K.say, K.c);
     const sph = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), basic('#ffffff', 0.5, { side: THREE.BackSide, blending: THREE.AdditiveBlending }));
     A.addFx(sph, 0.7, (u) => { sph.position.set(x, y + 1, z); sph.scale.setScalar(0.5 + u * m.r); sph.material.opacity = 0.5 * (1 - u); });

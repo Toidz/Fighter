@@ -52,8 +52,9 @@ const FACE_STYLE = {
   ichigo: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
   saitama: { eye: 'none', brow: 'none', mouth: 'none' },   // mặt chán đời, vẽ trong FACE_PAINT
   saitama_s: { eye: 'none', brow: 'none', mouth: 'none' }, // mặt nghiêm túc (Fighter.setExpr)
-  deku: { eye: 'round', brow: 'thick', mouth: 'grin', browColor: '#1f4a36', iris: 1.2 },
+  deku: { eye: 'round', brow: 'thick', mouth: 'neutral', browColor: '#163a2c', iris: 1.22 }, // tàn nhang vẽ trong FACE_PAINT
   jotaro: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#141218' },
+  starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
@@ -1144,6 +1145,8 @@ const KEYS = {
   smash: [[0, ...IDLE], [0.55, -3.0, 0.2, -0.6, -0.1, -0.3, -0.1, -2.7, 0.2, -0.5], [0.63, -0.4, 0, -0.2, 0, 0.7, 0.5, -0.6, 0, -0.2], [0.85, -0.4, 0, -0.2, 0, 0.6, 0.45, -0.6, 0, -0.2], [1, ...IDLE]],
   thrust: [[0, ...IDLE], [0.3, 0.4, 0.2, -0.3, -0.6, -0.05, -0.2, -0.9, -0.3, -0.5], [0.47, -0.7, 0, -0.1, 0.3, 0.18, 0.6, -0.9, -0.3, -0.4], [0.75, -0.7, 0, -0.1, 0.3, 0.15, 0.55, -0.9, -0.3, -0.4], [1, ...IDLE]],
   chop: [[0, ...IDLE], [0.35, -2.9, 0.1, -0.5, 0, -0.3, -0.1, -2.5, 0.1, -0.5], [0.56, -0.7, 0, -0.3, 0, 0.5, 0.35, -0.7, 0.1, -0.3], [0.8, -0.7, 0, -0.3, 0, 0.4, 0.3, -0.5, 0.1, -0.3], [1, ...IDLE]],
+  // Jotaro kéo vành mũ xuống: tay phải đưa lên vành mũ, giữ một lúc rồi hạ
+  captip: [[0, ...IDLE], [0.22, -2.15, -0.35, -2.1, 0.12, 0.08, 0, -0.1, 0.15, -0.3], [0.8, -2.05, -0.3, -2.15, 0.12, 0.1, 0, -0.1, 0.15, -0.3], [1, ...IDLE]],
   shoot: [[0, -0.9, 0.1, -0.5, 0, 0, 0, -1.3, -0.3, -0.4], [0.1, -1.75, 0.05, -0.05, 0, -0.12, -0.05, -1.3, -0.3, -0.4], [0.35, -1.5, 0.1, -0.1, 0, 0, 0, -1.3, -0.3, -0.4], [1, -0.9, 0.1, -0.5, 0, 0, 0, -1.3, -0.3, -0.4]],
   bow: [[0, -0.5, 0.2, -1.0, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.55, -1.5, 0.9, -2.4, -0.35, 0, 0, -1.55, 0.25, -0.05], [0.67, -1.5, 1.0, -1.7, -0.35, 0, 0, -1.55, 0.25, -0.05], [1, -0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5]],
   kame: [[0, ...IDLE], [0.35, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.62, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.72, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [0.95, -1.55, 0.25, -0.05, 0, 0.15, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],

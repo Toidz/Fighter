@@ -2,7 +2,7 @@
 // server.js gọi: sp[kind](room, p, K, yaw, second, m) trong useSpecial, c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
 // Mọi sát thương đi qua damage / areaHit / beamHit của server.js.
 module.exports = function createHeroes(A) {
-  const { S, C, now, bcast, damage, areaHit, beamHit, targets, friendly, invis, pullTo, mapOf, dismount } = A;
+  const { S, C, now, bcast, damage, areaHit, beamHit, coneHit, targets, friendly, invis, pullTo, mapOf, dismount } = A;
   const r2 = (v) => Math.round(v * 100) / 100;
   const wkOf = (p, slot) => 'sp_' + p.profile.outfit + slot;
   const later = (room, ms, fn) => room.actions.push({ at: now() + ms, fn });
@@ -65,6 +65,41 @@ module.exports = function createHeroes(A) {
       } else { msg.miss = 1; p[second ? 'rCd' : 'spCd'] = t + K.missCd * 1000; }
       if (msg.zip && p.bot) { p.x = msg.zx; p.z = msg.zz; }
       bcast(room, msg);
+      return true;
+    },
+    // Jotaro Q (ORA Rush): Star Platinum lao lên trước, đấm liên hoàn vào hình nón trước mặt trong K.dur ms (bám theo hướng Jotaro đang nhìn),
+    // mỗi cú hất rất nhẹ để giữ kẻ địch trong tầm; cú cuối K.fin hất văng K.finKnock
+    orarush(room, p, K, yaw, second) {
+      const t = now(), wk = wkOf(p, second ? '.r' : ''), n = Math.floor(K.dur / K.every);
+      setCd(p, second, K, t); busy(p, t, K.dur + 250); p.yaw = yaw;
+      if (p.veh) dismount(room, p);
+      bcast(room, { ...spMsg(p, second, yaw), d: K.dur / 1000, every: K.every / 1000 });
+      for (let i = 0; i < n; i++) later(room, 150 + i * K.every, () => { if (p.alive) coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.dmg, K.knock, wk); });
+      later(room, 150 + K.dur, () => { if (p.alive) coneHit(room, p, p.x, p.z, p.yaw, K.len + 0.4, K.arc + 10, K.fin, K.finKnock, wk); });
+      return true;
+    },
+    // Jotaro E: Star Platinum phóng Jotaro lướt K.len m trong K.time ms (người chơi tự lướt ở client, tự bẻ hướng vào mục tiêu; bot do server dời).
+    // Tới nơi: đấm thẳng kẻ địch gần nhất trong K.hitR m phía trước, làm khựng K.stun ms
+    stardash(room, p, K, yaw, second) {
+      const t = now(), wk = wkOf(p, second ? '.r' : '');
+      setCd(p, second, K, t); busy(p, t, K.time + 200); p.yaw = yaw;
+      if (p.veh) dismount(room, p);
+      bcast(room, { ...spMsg(p, second, yaw), d: K.time / 1000 });
+      if (p.bot) {
+        const fx = Math.sin(yaw), fz = Math.cos(yaw); let len = S.lineLen(mapOf(room), p.x, p.z, yaw, K.len);
+        for (const o of foesNear(room, p, len + 2, t)) { const dx = o.x - p.x, dz = o.z - p.z, along = dx * fx + dz * fz; if (along > 0.5 && Math.abs(dx * fz - dz * fx) < 1.2 + (o.rad || 0)) { len = Math.min(len, Math.max(0, along - 1.1 - (o.rad || 0))); break; } }
+        p.x += fx * len; p.z += fz * len;
+      }
+      later(room, K.time + 60, () => {
+        if (!p.alive) return;
+        const t2 = now(), fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+        const tg = foesNear(room, p, K.hitR, t2).find((o) => { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; return d < 1.3 + (o.rad || 0) || (dx * fx + dz * fz) / d > 0.3; });
+        if (!tg) return;
+        const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+        damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk, { eff: { stun: K.stun } });
+        if (tg.mob && !(tg.godUntil > t2)) tg.stunUntil = Math.max(tg.stunUntil || 0, t2 + K.stun * (tg.kind === 'boss' ? 0.5 : 1));
+        bcast(room, { t: 'spc', id: p.id, k: 'hstarhit', ...pos(p), yaw: r2(Math.atan2(dx, dz)), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z) });
+      });
       return true;
     },
   };

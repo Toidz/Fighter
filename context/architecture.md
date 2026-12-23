@@ -17,7 +17,7 @@
 
 ## Nhóm nhân vật mới và sự kiện map (`heroes.js`, `public/heroes.js`)
 
-- Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro: Q/E dùng kind có sẵn (`nova`, `dash`, `cone`, `orb`, `rush`, `skyslam`, `airpunch`, `beam`, `buff`); Q/E kind mới `arckick`, `blackwhip` (Deku) xử lý ở `H.sp[kind]` (useSpecial gọi thay phần chung, tự tính hồi chiêu); C/Z kind mới (`horse`, `dodge`, `flickwave`, `fiveslash`, `slashstorm`, `hollowmask`, `zbeam`, `timestop`) xử lý trong `heroes.js`. `useC` / `useZ` gọi `H.c[kind]` / `H.z[kind]` sau khi đã tính hồi chiêu.
+- Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro: Q/E dùng kind có sẵn (`nova`, `dash`, `cone`, `orb`, `rush`, `skyslam`, `airpunch`, `beam`, `buff`); Q/E kind mới `arckick`, `blackwhip` (Deku), `orarush`, `stardash` (Jotaro) xử lý ở `H.sp[kind]` (useSpecial gọi thay phần chung, tự tính hồi chiêu); C/Z kind mới (`horse`, `dodge`, `flickwave`, `fiveslash`, `slashstorm`, `hollowmask`, `zbeam`, `timestop`) xử lý trong `heroes.js`. `useC` / `useZ` gọi `H.c[kind]` / `H.z[kind]` sau khi đã tính hồi chiêu. Stand Star Platinum của Jotaro là một `Fighter` riêng (`bossLook: 'starplat'`, trang phục trong costumes.js), dựng một lần cho mỗi Jotaro và điều khiển theo chế độ trong `public/heroes.js` (`standFx`).
 - `H.mapTick`: Phố Neon (`MAPS.neon.blackout`) gửi tin `mapev` k `blackout`; Trạm Không Gian (`MAPS.space.breach`) gửi k `breach` rồi hút người bằng `pullTo`. Trọng lực thấp: `MAPS.space.grav` (client `g.grav`, bot `gravOf(room)`).
 - Hiệu ứng toàn màn hình (xám khi ngừng thời gian, tối khi mất điện) hẹn giờ bằng thời gian thực (`rt` trong `public/heroes.js`), không dùng `later` của game.
 
