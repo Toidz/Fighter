@@ -847,14 +847,14 @@
     z: { name: 'Full Cowl 100%: Detroit Smash', icon: '⚡', kind: 'zbeam', cd: 40, c: '#7aff6a', c2: '#eaffd8', ui: '#9aff8a', charge: 900, len: 36, w: 4.2, dmg: 320, knock: 34, hpCost: 0.25, shape: 'wind', say: 'Detroit... SMASH!',
       desc: 'Kích hoạt Full Cowl ở mức tối đa: tia chớp xanh-trắng phủ kín người, mắt phát sáng; gồng 0,9 giây rồi dồn toàn lực vào một cú đấm thẳng cực đại: cơn lốc khí dài 36 m, rộng 8 m, sát thương cực lớn. Cơ thể quá tải: mất 25% máu tối đa.' } };
   // ---- Kujo Jotaro: Q ORA ORA Rush · E Star Platinum phóng lướt · C Star Platinum hộ thân · Z The World (ngừng thời gian)
-  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'orarush', cd: 10, c: '#b48aff', c2: '#ffd24a', ui: '#c8a0ff', lunge: 1.6, len: 4.8, arc: 80, dur: 1700, every: 85, dmg: 5, knock: 0.8, fin: 55, finKnock: 34, pose: ['thrust', 0.3],
+  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'orarush', cd: 10, c: '#b48aff', c2: '#ffd24a', ui: '#c8a0ff', lunge: 1.6, len: 4.8, arc: 80, dur: 1700, every: 85, dmg: 16.4, knock: 0.8, fin: 78, finKnock: 34, pose: ['thrust', 0.3],
     desc: 'Star Platinum lao lên trước Jotaro 1,6 m, tung 20 cú đấm liên hoàn trong 1,7 giây vào hình nón phía trước (4,8 m). Cú đấm cuối cùng cực mạnh hất văng kẻ địch ra xa.',
-    r: { name: 'Star Platinum: Phóng lướt', icon: '💨', kind: 'stardash', cd: 7, c: '#b48aff', c2: '#ffffff', ui: '#c8a0ff', len: 10, time: 200, pass: 1, hitR: 2.4, dmg: 60, knock: 5, stun: 450, pose: ['dashpunch', 0.3],
+    r: { name: 'Star Platinum: Phóng lướt', icon: '💨', kind: 'stardash', cd: 7, c: '#b48aff', c2: '#ffffff', ui: '#c8a0ff', len: 10, time: 200, pass: 1, hitR: 2.4, dmg: 156, knock: 5, stun: 450, pose: ['dashpunch', 0.3],
       desc: 'Star Platinum đẩy mạnh, phóng Jotaro lướt thẳng 10 m với tốc độ cực cao, tự bẻ hướng vào kẻ địch gần tâm ngắm (lướt xuyên qua quái nhỏ). Chạm mục tiêu ở cuối cú lướt: Jotaro tung cú đấm thẳng ngắn làm địch khựng 0,45 giây để nối đòn.' },
     kc: { name: 'Star Platinum hộ thân', icon: '🛡️', kind: 'lsshield', cd: 16, c: '#b48aff', ui: '#c8a0ff', pct: 0.3, dur: 2.5,
       desc: 'Jotaro kéo vành mũ xuống, Star Platinum hiện ra khoanh tay chắn trước mặt 2,5 giây: hấp thụ sát thương bằng 30% máu tối đa.' },
-    z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 3000, rad: 40, say: 'Star Platinum: The World!',
-      desc: 'NGỪNG THỜI GIAN 3 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
+    z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 4000, rad: 40, say: 'Star Platinum: The World!',
+      desc: 'NGỪNG THỜI GIAN 4 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
   const SIG_WEAPON = {
     scout: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
@@ -890,6 +890,19 @@
   // icon chiêu C / Z cho đúng nguyên tác (đặt sau khi mọi chiêu đã được khai báo)
   const fixIcon = (k, key, ic) => { const K = SPECIALS[k] && SPECIALS[k][key]; if (K) K.icon = ic; };
   fixIcon('waterblade', 'kc', '☀️'); fixIcon('thunder', 'kc', '🌟'); fixIcon('copyninja', 'kc', '🌩️'); fixIcon('scout', 'z', '🗣️'); fixIcon('orangegi', 'z', '✨');
+  // Cân bằng sát thương chiêu (đo bằng giả lập server lên bot đứng yên, tính theo sát thương / giây hồi chiêu):
+  // chiêu vượt 1,8 lần trung vị cùng loại phím bị hạ về mức đó, chiêu Q yếu dưới 0,55 lần trung vị được nâng lên.
+  // Hệ số nhân vào mọi trường sát thương của chiêu (kind 'rush' tính theo mult / min).
+  const BALANCE = {
+    strawhat: { Q: 0.78 }, foxninja: { Q: 2 }, waterblade: { Q: 1.55 }, soundpillar: { Q: 1.68 }, satoru: { Q: 0.47 }, superman: { Q: 0.58 },
+    alistar: { Q: 1.23 }, honglien: { Q: 0.61 }, quanvu: { Q: 1.13 }, saitama: { Q: 0.76, Z: 0.87 }, jotaro: { Q: 0.48, E: 0.59 },
+    bladecaptain: { E: 0.35 }, thunder: { E: 0.73 }, thor: { C: 0.49 }, yangjian: { Z: 0.9 }, phigiap: { Z: 0.49 },
+  };
+  const DMG_KEYS = ['dmg', 'fin', 'dmg2', 'endDmg', 'tdmg', 'dmgMin', 'dmgMax', 'rdmg', 'fdmg', 'cdmg', 'zoneDmg', 'pulseDmg', 'boom'];
+  for (const [id, o] of Object.entries(BALANCE)) for (const [slot, f] of Object.entries(o)) {
+    const B = SPECIALS[id], K = B && { Q: B, E: B.r, C: B.kc, Z: B.z }[slot]; if (!K) continue;
+    for (const k of K.kind === 'rush' ? ['mult', 'min'] : DMG_KEYS) if (typeof K[k] === 'number') K[k] = Math.round(K[k] * f * 100) / 100;
+  }
   const PASSIVE = {
     waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
     thunder:      { stunCh: 0.2, stun: 500, txt: '20% mỗi đòn chém gây choáng 0,5 giây' },

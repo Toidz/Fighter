@@ -6,6 +6,7 @@ import { M, G, put } from './gfx.js';
 import { buildVehicle } from './vehicles.js';
 import { Dragon, Bear } from './bosses.js';
 import { weaponIcon } from './icons.js';
+import { skillIconHTML } from './skillicons.js';
 import { badmintonRacket } from './costumes.js';
 import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
 import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroQcd } from './heroes.js';
@@ -566,11 +567,11 @@ function renderStats() {
     + bar('🛡️ Khiên', C.SHIELD, 100, 'sh');
   const sp = SPS[p.outfit];
   const dbtn = (k) => `<button type="button" class="demobtn" data-demo="${k}">▶ Xem demo</button>`;
-  h += sp ? `<div class="wt spbox"><b>${sp.icon} Chiêu 1 (phím Q): ${esc(sp.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.desc)} Hồi chiêu ${sp.cd}s.</div>${dbtn(0)}${sp.r ? `<b style="display:block;margin-top:8px">${sp.r.icon} Chiêu 2 (phím E): ${esc(sp.r.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.r.desc)} Hồi chiêu ${sp.r.cd}s.</div>${dbtn(1)}` : ''}</div>` : '<div class="wt"><div class="sub">Trang phục thường không có chiêu đặc biệt. Chọn trang phục cosplay để dùng phím Q / E.</div></div>';
+  h += sp ? `<div class="wt spbox"><b>${skillIconHTML(sp, 'sic2')} Chiêu 1 (phím Q): ${esc(sp.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.desc)} Hồi chiêu ${sp.cd}s.</div>${dbtn(0)}${sp.r ? `<b style="display:block;margin-top:8px">${skillIconHTML(sp.r, 'sic2')} Chiêu 2 (phím E): ${esc(sp.r.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.r.desc)} Hồi chiêu ${sp.r.cd}s.</div>${dbtn(1)}` : ''}</div>` : '<div class="wt"><div class="sub">Trang phục thường không có chiêu đặc biệt. Chọn trang phục cosplay để dùng phím Q / E.</div></div>';
   const sigW = S.SIG_WEAPON[p.outfit], PS = S.PASSIVE[p.outfit];
   if (sp && sp.w && sp.w.name) h += `<div class="wt spbox"><b>${sp.w.icon} Chiêu 3 (phím R): ${esc(sp.w.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.w.desc)} Hồi chiêu ${sp.w.cd}s.</div><b style="display:block;margin-top:8px">${sp.t.icon} Chiêu 4 (phím T): ${esc(sp.t.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.t.desc)} Hồi chiêu ${sp.t.cd}s.<br>2 kỹ năng rương đỏ của Sylas dùng phím Z / V.</div></div>`;
-  if (sp && sp.z) h += `<div class="wt spbox"><b>${sp.z.icon} Chiêu 3 (phím Z): ${esc(sp.z.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.z.desc)} Hồi chiêu ${sp.z.cd}s.</div></div>`;
-  if (sp && sp.kc) h += `<div class="wt spbox"><b>${sp.kc.icon} Chiêu 4 (phím C): ${esc(sp.kc.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.kc.desc)} Hồi chiêu ${sp.kc.cd}s.</div></div>`;
+  if (sp && sp.z) h += `<div class="wt spbox"><b>${skillIconHTML(sp.z, 'sic2')} Chiêu 3 (phím Z): ${esc(sp.z.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.z.desc)} Hồi chiêu ${sp.z.cd}s.</div></div>`;
+  if (sp && sp.kc) h += `<div class="wt spbox"><b>${skillIconHTML(sp.kc, 'sic2')} Chiêu 4 (phím C): ${esc(sp.kc.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.kc.desc)} Hồi chiêu ${sp.kc.cd}s.</div></div>`;
   if (sigW) h += `<div class="wt spbox"><b>🎒 Vũ khí đặc trưng: ${esc(S.WEAPONS[sigW].name)}</b><div class="sub" style="margin-top:4px">Vào trận cầm sẵn, không nhặt được vũ khí khác. Máu gốc ${S.SIG_STATS.hp}, tấn công gốc ${S.SIG_STATS.atk}. Sát thương chiêu Q hút 5% thành máu.${PS ? '<br>🌟 <b>Nội tại:</b> ' + esc(PS.txt) : ''}</div></div>`;
   else h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Mở <b style="color:#ffd75a">rương vàng</b> để nhận vũ khí ngẫu nhiên, <b style="color:#ff6a6a">rương đỏ</b> rồi bấm <b>F</b> để nhận kỹ năng thần thoại (phím R / T). Phím <b>X</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Kẻ Hủy Diệt Giấc Mơ, 🌀 Gojo Satoru, ⚽ Anh Bảy, 🟣 Thanos, 🎧 Tú Sena.</div></div>`;
   el.innerHTML = h;
@@ -6498,14 +6499,14 @@ function updateHud() {
     sk.querySelector('em').textContent = k && cd > 0 ? cd.toFixed(1) : '';
   });
   { const el = $('slsp'), K = SPS[me.profile.outfit], key = me.profile.outfit, cd = L.spCd;
-    if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = K ? `<kbd>Q</kbd><span>${K.icon}</span><small>${esc(K.name)}</small><em></em><i></i>` : '<kbd>Q</kbd><span style="opacity:.35">🔒</span><small>Cần cosplay</small><em></em><i></i>'; el.style.setProperty('--c', K ? K.c : '#777'); }
+    if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = K ? `<kbd>Q</kbd><span>${skillIconHTML(K)}</span><small>${esc(K.name)}</small><em></em><i></i>` : '<kbd>Q</kbd><span style="opacity:.35">🔒</span><small>Cần cosplay</small><em></em><i></i>'; el.style.setProperty('--c', K ? K.c : '#777'); }
     el.classList.toggle('ready', !!K && cd <= 0);
     el.lastChild.style.height = (K ? Math.min(100, (cd / K.cd) * 100) : 0) + '%';
     el.querySelector('em').textContent = K && cd > 0 ? Math.ceil(cd) : ''; }
   { const el = $('slr'), base = SPS[me.profile.outfit], K = base && base.r, cd = L.rCd;
     el.style.display = K ? 'flex' : 'none'; document.body.classList.toggle('hasr', !!K);
     if (K) {
-      if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>E</kbd><span>${K.icon}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
+      if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>E</kbd><span>${skillIconHTML(K)}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
       el.classList.toggle('ready', cd <= 0);
       el.lastChild.style.height = Math.min(100, (cd / K.cd) * 100) + '%';
       el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : K.charges ? '×' + (L.rCh > 0 ? L.rCh : K.charges) : '';
@@ -6519,11 +6520,11 @@ function updateHud() {
     } }
   if (cSkill()) { const el = $('slt'), K = cSkill(), cd = L.cCd || 0; // C: chiêu riêng (Độ Mixi, Levi)
     el.style.display = 'flex';
-    if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>C</kbd><span>${K.icon}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
+    if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>C</kbd><span>${skillIconHTML(K)}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
     const lk = K.needTitan && !titanNow(g.me); el.classList.toggle('ready', cd <= 0 && !lk); el.style.opacity = lk ? 0.45 : ''; el.lastChild.style.height = Math.min(100, (cd / K.cd) * 100) + '%'; el.querySelector('em').textContent = lk ? '🔒' : cd > 0 ? Math.ceil(cd) : K.charges ? (L.cCh > 0 ? L.cCh : K.charges) : ''; }
   { const el = $('slz'), K = zSkill(), cd = L.zCd || 0;
     el.style.display = K ? 'flex' : 'none';
-    if (K) { if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>Z</kbd><span>${K.icon}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
+    if (K) { if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>Z</kbd><span>${skillIconHTML(K)}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
       const lk = K.needTitan && !titanNow(g.me); el.classList.toggle('ready', cd <= 0 && !lk); el.style.opacity = lk ? 0.45 : ''; el.lastChild.style.height = Math.min(100, (cd / K.cd) * 100) + '%'; el.querySelector('em').textContent = lk ? '🔒' : cd > 0 ? Math.ceil(cd) : ''; } }
   { const el = $('slf'), cd = L.beerCd || 0; // F: uống bia
     if (!el.dataset.k) { el.dataset.k = 1; el.innerHTML = '<kbd>X</kbd><span>🍺</span><small>Uống bia</small><em></em><i></i>'; el.style.setProperty('--c', '#ffc63a'); }
