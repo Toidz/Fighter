@@ -1,4 +1,4 @@
-// Chiêu riêng của nhóm nhân vật mới (Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro) và sự kiện của map Phố Neon / Trạm Không Gian.
+// Chiêu riêng của nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro) và sự kiện của map Phố Neon / Trạm Không Gian.
 // server.js gọi: sp[kind](room, p, K, yaw, second, m) trong useSpecial, c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
 // Mọi sát thương đi qua damage / areaHit / beamHit của server.js.
 module.exports = function createHeroes(A) {
@@ -151,17 +151,6 @@ module.exports = function createHeroes(A) {
       later(room, dur, () => { if (p.alive && p.bot) { p.x = ox; p.z = oz; } });
       return true;
     },
-    // Musashi: K.n nhát chém xoay quanh người, nhát cuối chí mạng
-    slashstorm(room, p, K) {
-      const t = now(), dur = K.n * K.every + 250, wk = wkOf(p, '.z');
-      busy(p, t, dur); shield(p, t, dur);
-      bcast(room, { t: 'zsk', id: p.id, k: 'slashstorm', ...pos(p), n: K.n, every: K.every / 1000, r: K.rad });
-      for (let i = 0; i < K.n; i++) later(room, 120 + i * K.every, () => {
-        if (!p.alive) return;
-        areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: p.y + 3, fx: i === K.n - 1 ? { crit: 1 } : undefined });
-      });
-      return true;
-    },
     // Ichigo: đeo mặt nạ Hollow K.dur giây – useSpecial (server.js) đọc p.hollowUntil: Getsuga đen viền đỏ, hồi chiêu giảm K.qcd
     hollowmask(room, p, K) {
       const t = now();
@@ -242,5 +231,53 @@ module.exports = function createHeroes(A) {
     if (t >= b.until) { ev.b = null; ev.next = t + 26000 + Math.random() * 10000; }
   }
 
-  return { sp, c, z, mapTick };
+  /* ------------------------------------------------------------ Viego: cướp xác */
+  // hạ gục một nhân vật: xác để lại linh hồn 6 giây, chỉ Viego đã hạ mới nhặt được · Viego chết thì thoát xác ngay
+  function onPlayerDeath(room, att, tg) {
+    if (tg.poss) endPossess(room, tg);
+    if (!att || att === tg || att.mob || !att.profile || att.profile.outfit !== 'viego' || !tg.profile) return;
+    room.souls = room.souls || new Map();
+    const s = { id: tg.id, by: att.id, x: tg.x, z: tg.z, o: tg.profile.outfit, prof: tg.profile, until: now() + 6000 };
+    room.souls.set(tg.id, s);
+    bcast(room, { t: 'soul', id: tg.id, by: att.id, x: r2(s.x), z: r2(s.z), d: 6 });
+  }
+  // bấm F ở xác: hồi 10% máu, nhập vào nhân vật đó 10 giây (Q / E / C dùng chiêu của nó qua asPossessed ở server.js), Z của Viego hồi ngay
+  function possess(room, p, m) {
+    const t = now(), s = room.souls && room.souls.get(+m.id);
+    if (!s || s.by !== p.id || s.until < t || p.profile.outfit !== 'viego' || Math.hypot(p.x - s.x, p.z - s.z) > 4.5) return false;
+    room.souls.delete(s.id);
+    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.1);
+    const tok = {}, o = S.SPECIALS[s.o] && s.o !== 'viego' ? s.o : null;
+    p.poss = { o, until: t + 10000, tok };
+    p.spCd = p.rCd = p.cCd = p.zCd = 0;
+    bcast(room, { t: 'poss', id: p.id, o: s.o, prof: s.prof, tg: s.id, hp: Math.ceil(p.hp), d: 10 });
+    later(room, 10000, () => { if (p.poss && p.poss.tok === tok) endPossess(room, p); });
+    return true;
+  }
+  function endPossess(room, p) { p.poss = null; bcast(room, { t: 'possend', id: p.id }); }
+  c.mistline = function (room, p, K, m) { // Viego C: dải sương thẳng hết bản đồ rộng K.w m trong K.dur giây; Viego đứng trong sương (không vừa ra đòn) thì tàng hình
+    const t = now(), yaw = yawOf(p, m), len = Math.round(mapOf(room).half * 2.3), x0 = p.x, z0 = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw);
+    p.yaw = yaw; p.lastAtkAt = t - 900;
+    bcast(room, { t: 'spc', id: p.id, k: 'hmist', ...pos(p), yaw: r2(yaw), len, w: K.w, d: K.dur });
+    for (let at = 0; at < K.dur * 1000; at += 150) later(room, at, () => {
+      if (!p.alive) return;
+      const dx = p.x - x0, dz = p.z - z0, a = dx * sx + dz * sz;
+      if (a >= -1.5 && a <= len && Math.abs(dx * sz - dz * sx) <= K.w / 2 && now() - (p.lastAtkAt || 0) >= 900) p.invisUntil = Math.max(p.invisUntil || 0, now() + 250);
+    });
+    return true;
+  };
+  z.viegoslam = function (room, p, K) { // Viego Z: nhảy lên (người chơi tự nhảy ở client) rồi chém xuống, nứt đất K.rad m quanh mình
+    const t = now(), wk = wkOf(p, '.z');
+    if (p.veh) dismount(room, p);
+    busy(p, t, K.delay + 300);
+    bcast(room, { t: 'zsk', id: p.id, k: 'viegoslam', ...pos(p), d: K.delay / 1000, r: K.rad });
+    later(room, K.delay, () => {
+      if (!p.alive) return;
+      areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: p.y + 3 });
+      bcast(room, { t: 'zsk', id: p.id, k: 'viegoland', ...pos(p), r: K.rad });
+    });
+    return true;
+  };
+
+  return { sp, c, z, mapTick, onPlayerDeath, possess };
 };

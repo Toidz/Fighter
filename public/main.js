@@ -9,7 +9,7 @@ import { weaponIcon } from './icons.js';
 import { skillIconHTML } from './skillicons.js';
 import { badmintonRacket } from './costumes.js';
 import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
-import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroQcd } from './heroes.js';
+import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroQcd, heroEvent, heroTryF } from './heroes.js';
 
 const S = window.SHARED, C = S.C, W = S.WEAPONS, SPS = S.SPECIALS, SK = S.SKILLS, VEH = S.VEHICLES, ST = S.STATS, TEAMS = S.TEAMS;
 // biểu tượng/màu cho các nguồn sát thương không phải vũ khí
@@ -993,6 +993,7 @@ function removeDrop(m) {
 // phím R: xuống xe / mở rương / nhặt vũ khí / lên xe (cái nào gần hơn)
 function tryPickup() {
   const g = game, L = g.L; if (!g.me || !g.me.alive) return;
+  if (heroTryF()) return; // Viego: nhập xác
   if (L.veh) { send({ t: 'dismount' }); return; }
   if ((g.nearDrop || g.nearChest) && (!g.nearVeh || Math.min(g.nearDropD, g.nearChestD) <= g.nearVehD)) send({ t: 'pickup' });
   else if (g.nearVeh) send({ t: 'mount', id: g.nearVeh.id });
@@ -1185,7 +1186,7 @@ const SIG_LOOK = {
   strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'],
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],
   waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], flamepillar: ['#ff5a10', '#ffc02a', 'fire'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
-  quanvu: ['#3ae0a0', '#ff4a2a', 'wind'], musashi: ['#e8f0ff', '#9ad8ff', 'wind'], ichigo: ['#5ad0ff', '#ff2a3a', 'dark'], saitama: ['#ffe27a', '#ffffff', 'wind'], deku: ['#7aff6a', '#eaffd8', 'bolt'], jotaro: ['#b48aff', '#ffd24a', 'wind'],
+  quanvu: ['#3ae0a0', '#ff4a2a', 'wind'], ichigo: ['#5ad0ff', '#ff2a3a', 'dark'], saitama: ['#ffe27a', '#ffffff', 'wind'], deku: ['#7aff6a', '#eaffd8', 'bolt'], jotaro: ['#b48aff', '#ffd24a', 'wind'],
   satoru: ['#7ab8ff', '#b05aff', 'void'], kaiju8: ['#7ae8ff', '#ff7a2a', 'beast'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], zeus: ['#ffe27a', '#7ad8ff', 'bolt'], hades: ['#8a5aff', '#14001e', 'dark'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
 };
 function sigExtra(kind, x, y, z, c, c2, fx, fz, R) {
@@ -2250,6 +2251,7 @@ function gameMsg(m) {
   const g = game;
   switch (m.t) {
     case 'zm': case 'zmsg': case 'zfx': case 'zgate': zombieMsg(g, m); break;
+    case 'soul': case 'poss': case 'possend': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
     case 'mapev': heroMapEv(m); break; // Phố Neon: mất điện · Trạm Không Gian: thủng vách
     case 'snap': {
       let alive = 0;
@@ -3178,7 +3180,7 @@ function chargeBall(p, K) {
 }
 // ---- phím Z
 function zSkill() {
-  const me = game && game.me, K = me && (SPS[me.profile.outfit] || {}).z; if (!K) return null;
+  const me = game && game.me, K = me && (SPS[(me.baseProfile || me.profile).outfit] || {}).z; if (!K) return null; // Viego nhập xác: Z vẫn là của Viego
   if (K.needForm && (S.formsOf(me.profile.outfit)[me.form || 0] || {}).name !== K.needForm) return null;
   return K;
 }

@@ -1077,20 +1077,6 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.15, 0.03, 0.28, BK, 0, -0.48, 0.05);
     },
   },
-  // ---- Miyamoto Musashi: kimono nâu sờn, hakama sẫm, dây tasuki đỏ buộc chéo lưng, hai thanh kiếm dắt hông, dép rơm
-  musashi: {
-    spec: () => base('#5a4a3a', '#2a2622', '#3a2a1a', { sleeve: '#5a4a3a', leg: '#2a2622', skirt: { c: '#2a2622', r0: 0.2, r1: 0.33, h: 0.55, y: -0.2 }, scale: 1.06 }),
-    dress(k) {
-      const BR2 = '#3e3226', SK = '#d9a982', OBI = '#c8b48a', tp = k.tp;
-      k.box(tp, 0.1, 0.42, 0.02, SK, 0, 0.45, 0.15);                                                     // ngực lộ ra giữa hai vạt áo
-      for (const s of [-1, 1]) k.box(tp, 0.06, 0.5, 0.025, BR2, s * 0.06, 0.42, 0.16, 0, 0, s * 0.35);    // vạt áo chéo
-      k.belt(OBI, 0.1, 0.04, 1.2);
-      k.katana('#1a1410', '#3a2418'); k.katana('#1a1410', '#2a1a12', 0.25, 0.02, 0.9, -0.04, -0.2);
-      for (const a of [k.L, k.R]) put(a.el, M(G.tor(0.07, 0.025, 12), BR2, { outline: true }), 0, -0.04, 0, Math.PI / 2); // tay áo xắn
-      for (const s of [-1, 1]) k.box(tp, 0.025, 0.7, 0.02, '#8a2a20', 0, 0.35, -0.15, 0, 0, s * 0.6);    // dây tasuki
-      for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.13, 0.03, 0.26, '#8a6a3a', 0, -0.485, 0.05);
-    },
-  },
   // ---- Ichigo: tử thần phục đen, cổ áo trong trắng, đai trắng, dây đỏ đeo kiếm chéo ngực, tất trắng dép rơm
   ichigo: {
     spec: () => base('#17161d', '#17161d', '#f2efe6', { sleeve: '#17161d', leg: '#17161d', skirt: { c: '#17161d', r0: 0.2, r1: 0.3, h: 0.48, y: -0.19 } }),
@@ -1270,6 +1256,48 @@ export const COSTUMES = {
       k.box(hh, 0.09, 0.07, 0.03, GD2, 0, 0.13, 0.272, 0, 0, 0, true); k.sph(hh, 0.025, GM, 0, 0.13, 0.29, false);
       // cổ chân: vòng vàng
       for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.tor(0.07, 0.014, 12), GD), 0, -0.36, 0, Math.PI / 2);
+    },
+  },
+  // ---- Viego (theo ảnh): áo giáp đen hở ngực lộ cơ bụng, vết nứt phát sáng xanh ngọc, cổ áo gai dựng sau gáy, giáp vai gai,
+  // găng vuốt đen, thắt lưng ngọc xanh, quần giáp đen, áo choàng rách bay sau lưng; vương miện gai đen ngọn xanh trên mái tóc bạch kim
+  viego: {
+    spec: () => base('#1c1e22', '#17181c', '#141518', { sleeve: '#1c1e22', leg: '#17181c', shin: '#22252a', scale: 1.06 }),
+    dress(k) {
+      const BK = '#15171b', BK2 = '#262a30', GL = '#3affc8', SK = '#eadad4', SK2 = '#dec8c0', tp = k.tp, hh = k.hh, body = k.body;
+      const vein = (par, w, h, x, y, z, rz = 0) => put(par, M(G.box(w, h, 0.012), GL, { emissive: GL, outline: false, cast: false }), x, y, z, 0, 0, rz);
+      // ngực hở hình chữ V, cơ ngực và múi bụng
+      put(tp, M(G.box(0.15, 0.44, 0.02), SK, { outline: false }), 0, 0.36, 0.124);
+      for (const s of [-1, 1]) put(tp, M(G.sph(0.05, 10, 8), SK, { outline: false }), s * 0.04, 0.48, 0.128).scale.set(1.2, 0.75, 0.45);
+      for (let r = 0; r < 3; r++) for (const s of [-1, 1]) put(tp, M(G.sph(0.022, 8, 6), SK2, { outline: false }), s * 0.025, 0.18 + r * 0.06, 0.131).scale.set(1, 0.8, 0.4);
+      // hai vạt áo giáp đen có vết nứt xanh
+      for (const s of [-1, 1]) { k.box(tp, 0.08, 0.56, 0.03, BK2, s * 0.115, 0.36, 0.11, 0, s * 0.45, s * 0.12, true); vein(tp, 0.01, 0.28, s * 0.125, 0.4, 0.134, s * 0.3); vein(tp, 0.01, 0.12, s * 0.15, 0.22, 0.12, -s * 0.5); }
+      // cổ áo gai dựng sau gáy
+      for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.45; k.cone(tp, 0.035, 0.24, BK, Math.sin(a) * 0.13, 0.75, -Math.cos(a) * 0.1 - 0.02, -0.4, 0, -Math.sin(a) * 0.6, 5); }
+      // giáp vai gai, ngọn xanh
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.13, 12, 9), BK2, { outline: true }), s * 0.3, 0.6, 0).scale.set(1.15, 0.75, 1.1);
+        for (let i = 0; i < 3; i++) { k.cone(tp, 0.03, 0.2 - i * 0.03, BK, s * (0.33 + i * 0.03), 0.7 - i * 0.03, -0.04 + i * 0.05, 0, 0, -s * (0.5 + i * 0.25), 5); }
+        vein(tp, 0.08, 0.01, s * 0.3, 0.6, 0.12, s * 0.2);
+      }
+      // găng vuốt đen: cẳng tay giáp, móng vuốt
+      for (const a of [k.L, k.R]) {
+        put(a.el, M(G.cyl(0.072, 0.064, 0.22, 12), BK2, { outline: true }), 0, -0.18, 0); vein(a.el, 0.01, 0.12, 0, -0.18, 0.07);
+        put(a.hand, M(G.sph(0.068, 10, 8), BK, { outline: true }), 0, 0, 0);
+        for (let i = 0; i < 3; i++) k.cone(a.hand, 0.014, 0.08, BK, (i - 1) * 0.03, -0.07, 0.04, 0.4, 0, 0, 4);
+      }
+      // thắt lưng ngọc xanh, vạt giáp đùi
+      k.belt(BK, 0.07, 0.05, 1.17); put(body, M(G.sph(0.03, 10, 8), GL, { emissive: GL, outline: false }), 0, 0.05, k.br * 0.88 + 0.02);
+      for (const s of [-1, 1]) k.box(body, 0.13, 0.24, 0.03, BK2, s * 0.12, -0.12, 0.1, 0.08, 0, s * 0.1, true);
+      for (const lg of [k.LL, k.LR]) { k.box(lg.knee, 0.12, 0.12, 0.04, BK2, 0, 0, 0.08, 0, 0, 0, true); vein(lg.knee, 0.01, 0.1, 0, -0.15, 0.08); }
+      // áo choàng rách bay sau lưng (character.js cập nhật từng khung hình)
+      const h = 1.05, geom = new THREE.PlaneGeometry(0.5, h, 8, 12); geom.translate(0, -h / 2, 0);
+      const pos = geom.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); if (y < -h * 0.72) pos.setY(i, y + Math.abs(Math.sin(x * 40)) * 0.18); } // gấu rách tua
+      const cape = M(geom, '#101214', { side: THREE.DoubleSide }); cape.position.set(0, 0.56, -0.16); cape.frustumCulled = false; tp.add(cape);
+      k.fighter.cape = { mesh: cape, h, lift: 0, base: Float32Array.from(pos.array) };
+      // vương miện gai đen nhô cao khỏi mái tóc, ngọn phát sáng xanh
+      for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.3, len = 0.3 - Math.abs(i - 3) * 0.04, x = Math.sin(a) * 0.24, zz = Math.cos(a) * 0.12 - 0.02, tilt = -Math.sin(a) * 0.55;
+        put(hh, M(G.cone(0.035, len, 5), BK, { outline: true, ot: 1.12 }), x, 0.31 + len * 0.42, zz, -0.15, 0, tilt);
+        put(hh, M(G.sph(0.016, 6, 5), GL, { emissive: GL, outline: false }), x - Math.sin(tilt) * len * 0.5, 0.31 + len * 0.92, zz - 0.04); }
     },
   },
   // ---- boss Chủ Nhiệm AI: robot trắng bạc, đầu hộp có màn hình mặt xanh, lõi năng lượng ngực, 4 drone sau lưng

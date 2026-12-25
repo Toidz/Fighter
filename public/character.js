@@ -48,12 +48,12 @@ const FACE_STYLE = {
   monkeyking: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#a8742a', iris: 1.1 },
   leesin: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1612' },
   quanvu: { eye: 'narrow', brow: 'thick', mouth: 'none', browColor: '#141014' },
-  musashi: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1614' },
   ichigo: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
   saitama: { eye: 'none', brow: 'none', mouth: 'none' },   // mặt chán đời, vẽ trong FACE_PAINT
   saitama_s: { eye: 'none', brow: 'none', mouth: 'none' }, // mặt nghiêm túc (Fighter.setExpr)
   deku: { eye: 'round', brow: 'thick', mouth: 'neutral', browColor: '#163a2c', iris: 1.22 }, // tàn nhang vẽ trong FACE_PAINT
   jotaro: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#141218' },
+  viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
@@ -978,6 +978,17 @@ export function buildWeapon(key) {
       for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28; P(G.cyl(0.014, 0.004, 0.26, 4), RED, Math.sin(a) * 0.035, 1.72, Math.cos(a) * 0.035, Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3, { outline: false }); }
       break;
     }
+    case 'viegoblade': { EDGE_FWD(); // đại kiếm Viego: lưỡi tinh thể xanh ngọc phát sáng, sống đen khắc vân, chắn kiếm đen gai nhọn đính ngọc, chuôi quấn đen, đốc gai
+      wrap(-0.34, 0.1, 0.032, '#1a1c20', '#2e3a36'); P(G.cone(0.045, 0.12, 6), '#1a1c20', 0, -0.42, 0, Math.PI);
+      P(G.box(0.5, 0.06, 0.07), '#15171b', 0, 0.14, 0, 0, 0, 0, { ot: 1.06 });
+      for (const s of [-1, 1]) { P(G.cone(0.035, 0.22, 5), '#15171b', s * 0.3, 0.2, 0, 0, 0, -s * 0.9); P(G.cone(0.025, 0.14, 5), '#15171b', s * 0.16, 0.06, 0, Math.PI, 0, s * 0.4); }
+      glow(G.sph(0.04, 10, 8), '#3affc8', 0, 0.14, 0.04);
+      SH(shapeGeo('viegoblade', [[-0.1, 0], [0.1, 0], [0.12, 1.15], [0, 1.6], [-0.12, 1.15], [-0.1, 0]], 0.03), '#1ec8a0', 0, 0.17, 0, { emissive: '#0e7a62', ot: 1.04 });
+      glow(G.box(0.05, 1.3, 0.036), '#b8fff0', 0, 0.82, 0);
+      P(G.box(0.022, 1.0, 0.04), '#15171b', 0, 0.62, 0, 0, 0, 0, { outline: false });
+      for (let i = 0; i < 5; i++) glow(G.box(0.012, 0.1, 0.04), '#3affc8', (i % 2 ? 0.06 : -0.06), 0.35 + i * 0.2, 0, 0, 0, i % 2 ? -0.5 : 0.5);
+      break;
+    }
     case 'zangetsu': { EDGE_FWD(); // Zangetsu: lưỡi bản to như dao phay, sống đen, mép bạc, không có chắn kiếm, chuôi quấn vải trắng có dải vải bay
       wrap(-0.3, 0.12, 0.03, '#f2efe6', '#c8c4b8'); P(G.tor(0.04, 0.012, 10), IRON, 0, -0.33, 0);
       SH(shapeGeo('zangetsublade', [[-0.08, 0], [0.15, 0], [0.15, 1.2], ['q', 0.13, 1.42, -0.08, 1.5], [-0.08, 0]], 0.016), '#1c1c22', 0, 0.14, 0, { ot: 1.03 });
@@ -986,7 +997,6 @@ export function buildWeapon(key) {
       P(G.box(0.03, 0.5, 0.006), '#f2efe6', -0.04, -0.55, 0, 0, 0, 0.2, { outline: false });
       break;
     }
-    case 'nitoken':
     case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
@@ -997,7 +1007,6 @@ export function buildWeapon(key) {
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
         yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#e8eef6', '#cfe0ff', 'square', 0.02],
-        nitoken:      ['#1a1410', '#3a2a1a', '#8a7a5a', '#e8eef6', '#cfe4ff', 'oval', 0.03],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }

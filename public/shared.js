@@ -193,10 +193,10 @@
                   desc: 'Đôi găng đen viền vàng của vị hoàng đế. Được trang bị sẵn khi vào trận.' },
     guandao:    { name: 'Thanh Long Yển Nguyệt Đao', icon: '🐉', type: 'melee', anim: 'sweep', dmg: 38, range: 4.4, arc: 170, cd: 0.62, dur: 0.58, hit: 0.5, knock: 9, wt: 0.97, color: '#3ae0a0', noLoot: 1, sig: 1,
                   desc: 'Đại đao cán dài, lưỡi cong hình trăng khuyết chạm rồng xanh của Quan Vũ: quét vòng rộng, hất văng mạnh. Được trang bị sẵn khi vào trận.' },
-    nitoken:    { name: 'Song kiếm Nhị Thiên', icon: '⚔️', type: 'melee', anim: 'dualslash', dmg: 18, range: 2.9, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#cfe4ff', noLoot: 1, sig: 1, dual: 1,
-                  desc: 'Một trường kiếm, một đoản kiếm – Nhị Thiên Nhất Lưu của Musashi: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     zangetsu:   { name: 'Zangetsu', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 38, range: 3.5, arc: 130, cd: 0.48, dur: 0.44, hit: 0.46, knock: 7, wt: 1.0, color: '#5ad0ff', noLoot: 1, sig: 1,
                   desc: 'Thanh trảm phách đao bản to như dao phay, không có chắn kiếm, chuôi quấn vải trắng. Được trang bị sẵn khi vào trận.' },
+    viegoblade: { name: 'Lưỡi gươm Vua Vô Danh', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 40, range: 3.7, arc: 140, cd: 0.52, dur: 0.46, hit: 0.46, knock: 7, wt: 1.0, color: '#3affc8', noLoot: 1, sig: 1,
+                  desc: 'Thanh đại kiếm đen lưỡi phát sáng xanh ngọc, chắn kiếm gai nhọn. Được trang bị sẵn khi vào trận.' },
     okfist:     { name: 'Găng tay đỏ', icon: '🥊', type: 'melee', anim: 'thrust', dmg: 34, range: 2.6, arc: 90, cd: 0.34, dur: 0.32, hit: 0.44, knock: 10, wt: 1.08, color: '#ffe27a', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Đôi găng cao su đỏ của anh hùng "làm cho vui": đấm nhẹ tay cũng văng xa. Được trang bị sẵn khi vào trận.' },
     ofafist:    { name: 'Nắm đấm One For All', icon: '⚡', type: 'melee', anim: 'thrust', dmg: 32, range: 2.6, arc: 90, cd: 0.32, dur: 0.3, hit: 0.44, knock: 9, wt: 1.1, color: '#7aff6a', noLoot: 1, sig: 1, glove: 1,
@@ -337,6 +337,7 @@
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
     { id: 'alistar', series: 'lol', name: 'Alistar Bò Sữa', icon: '🐮', preset: { hair: 'short', hairColor: '#17161d', accent: '#f0c8d8', eye: '#3a2a20', skin: '#f4f2ee', gender: 'm' } },
+    { id: 'viego', series: 'lol', name: 'Viego', icon: '👑', preset: { hair: 'long', hairColor: '#e6ecee', accent: '#3affc8', eye: '#3affc8', skin: '#eadad4', gender: 'm' } },
     { id: 'ekko', series: 'lol', name: 'Ekko', icon: '⏳', preset: { hair: 'short', hairColor: '#e8dcc0', accent: '#3ee8c8', eye: '#5a8a7a', skin: '#6b4228', gender: 'm' } },
     { id: 'hades', series: 'myth', name: 'Hades', icon: '💀', preset: { hair: 'long', hairColor: '#e6ecf8', accent: '#6a4ad8', eye: '#6a5a88', skin: '#e4e0ee', gender: 'm' } },
     { id: 'qinshi', series: 'myth', name: 'Tần Thủy Hoàng', icon: '👑', preset: { hair: 'short', hairColor: '#2a1c44', accent: '#c8303a', eye: '#c8901e', skin: '#e6bc96', gender: 'm' } },
@@ -351,7 +352,6 @@
     { id: 'chaukungfu', series: 'kungfu', name: 'Châu Tinh Trì', icon: '🥋', preset: { hair: 'short', hairColor: '#141216', accent: '#c8302a', eye: '#2a1a12', skin: '#e6bc96', gender: 'm' } },
     { id: 'kaiju8', series: 'kaiju', name: 'Kafka Hibino', icon: '👹', preset: { hair: 'short', hairColor: '#17181c', accent: '#3ad0ff', eye: '#5a3a2a', skin: '#efc6a4', gender: 'm' } },
     { id: 'quanvu', series: 'legend', name: 'Quan Vũ', icon: '🐉', preset: { hair: 'topknot', hairColor: '#141014', accent: '#2f8a5a', eye: '#3a2418', skin: '#b8503a', gender: 'm' } },
-    { id: 'musashi', series: 'legend', name: 'Miyamoto Musashi', icon: '⚔️', preset: { hair: 'pony', hairColor: '#1a1614', accent: '#5a4a3a', eye: '#2a1c14', skin: '#d9a982', gender: 'm' } },
     { id: 'ichigo', series: 'bleach', name: 'Kurosaki Ichigo', icon: '🌙', preset: { hair: 'spiky', hairColor: '#ff8a2a', accent: '#17161d', eye: '#7a4a24', skin: '#efc6a4', gender: 'm' } },
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
@@ -810,15 +810,6 @@
       desc: 'Bấm C để lên ngựa Xích Thố: tốc chạy tăng 70%, cưỡi bao lâu cũng được. Bấm C lần nữa để xuống ngựa.' },
     z: { name: 'Ngũ quan trảm tướng', icon: '⚔️', kind: 'fiveslash', cd: 38, c: '#3ae0a0', ui: '#5af0b0', rad: 18, n: 5, every: 260, dmg: 120, knock: 8, eff: { stun: 400 }, say: 'Qua năm ải, chém sáu tướng!',
       desc: 'Lần lượt dịch chuyển tới 5 kẻ địch gần nhất trong 18 m (ít người thì chém lặp lại), mỗi nhát đao gây sát thương cực lớn và choáng ngắn, xong thì về chỗ cũ. Bất tử trong lúc chém.' } };
-  // ---- Miyamoto Musashi: Q Thập tự trảm · E Nhất đao lưỡng đoạn · C Thế phòng thủ · Z Ngũ Luân
-  SPECIALS.musashi = { name: 'Thập tự trảm', icon: '✖️', kind: 'cone', cd: 7, c: '#e8f0ff', ui: '#cfe4ff', delay: 120, len: 5.5, arc: 110, dmg: 38, knock: 4, hits: 2, every: 150, eff: { bleed: 2500 }, pose: ['slash', 0.45],
-    desc: 'Hai thanh kiếm chém chéo thành hình chữ X phía trước (5,5 m), trúng 2 lần, gây chảy máu.',
-    r: { name: 'Nhất đao lưỡng đoạn', icon: '💨', kind: 'dash', cd: 10, c: '#9ad8ff', ui: '#9ad8ff', charge: 120, len: 11, w: 1.4, dmg: 64, knock: 5, eff: { bleed: 3000 }, pose: ['dashslash', 0.45],
-      desc: 'Lướt chém xuyên qua kẻ địch 11 m, để lại vệt kiếm và vết thương chảy máu 3 giây.' },
-    kc: { name: 'Thế phòng thủ Nhị Thiên', icon: '🛡️', kind: 'counter', cd: 14, c: '#ffffff', ui: '#cfe4ff', dur: 2000, reach: 12, rad: 2.4, dmg: 150, knock: 14, eff: { stun: 900 }, mobStun: 1,
-      desc: 'Bắt chéo hai kiếm thủ thế 2 giây: đòn đầu tiên trúng Musashi bị vô hiệu, ông lập tức lướt tới (trong 12 m) chém trả gấp bội, choáng 0,9 giây.' },
-    z: { name: 'Nhị Thiên Nhất Lưu: Ngũ Luân', icon: '🌀', kind: 'slashstorm', cd: 32, c: '#bfe8ff', ui: '#bfe8ff', n: 5, every: 220, rad: 5.5, dmg: 70, knock: 6, say: 'Ngũ Luân!',
-      desc: 'Năm nhát chém liên tiếp xoay quanh người (5,5 m), nhát cuối chắc chắn chí mạng. Bất tử và miễn khống chế trong lúc chém.' } };
   // ---- Kurosaki Ichigo: Q Getsuga Tenshō · E Bankai · C Shunpo · Z Hollow hoá (mặt nạ, khí đen, Getsuga đen hồi nhanh)
   SPECIALS.ichigo = { name: 'Getsuga Tenshō', icon: '🌙', kind: 'orb', cd: 8, c: '#5ad0ff', ui: '#7ad8ff', speed: 30, life: 1.2, size: 2.4, shape: 'slash', pierce: 1, hitR: 1.2, dmg: 66, knock: 10, pose: ['slash', 0.45],
     desc: 'Vung Zangetsu phóng ra luồng kiếm khí trăng khuyết xanh trắng bay 36 m, xuyên qua mọi kẻ địch.',
@@ -855,13 +846,22 @@
       desc: 'Jotaro kéo vành mũ xuống, Star Platinum hiện ra khoanh tay chắn trước mặt 2,5 giây: hấp thụ sát thương bằng 30% máu tối đa.' },
     z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 4000, rad: 40, say: 'Star Platinum: The World!',
       desc: 'NGỪNG THỜI GIAN 4 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
+  // ---- Viego: Q đâm kiếm · E Hắc Long Phá (choáng 3 giây) · C Màn sương Suy Vong (tàng hình trong sương) · Z Giáng thế phá địa; nội tại cướp xác (heroes.js)
+  SPECIALS.viego = { name: 'Kiếm Vương đâm xuyên', icon: '🗡️', kind: 'cone', cd: 6, c: '#3affc8', ui: '#6affd8', delay: 140, len: 5.2, arc: 28, dmg: 64, knock: 6, pose: ['thrust', 0.4],
+    desc: 'Đâm thẳng thanh đại kiếm về phía trước 5,2 m, xuyên mọi kẻ trên đường.',
+    r: { name: 'Hắc Long Phá', icon: '🐉', kind: 'beam', cd: 14, c: '#0e1a16', c2: '#3affc8', ui: '#6affd8', charge: 650, len: 16, w: 1.4, dmg: 100, knock: 6, eff: { stun: 3000 }, mobStun: 1, pose: ['kame', 1.0],
+      desc: 'Tụ lực 0,65 giây rồi phóng luồng khí đen hình rồng thẳng 16 m, xuyên mọi kẻ trên đường, gây CHOÁNG 3 giây (boss một nửa).' },
+    kc: { name: 'Màn sương Suy Vong', icon: '🌫️', kind: 'mistline', cd: 18, c: '#1a2a24', c2: '#3affc8', ui: '#6affd8', w: 5, dur: 6,
+      desc: 'Phóng làn sương đen trải thẳng hết bản đồ theo hướng nhìn, rộng 5 m, kéo dài 6 giây. Viego đứng trong sương thì kẻ địch không nhìn thấy (ra đòn sẽ lộ diện một lúc).' },
+    z: { name: 'Giáng thế phá địa', icon: '💥', kind: 'viegoslam', cd: 20, c: '#3affc8', ui: '#6affd8', delay: 650, rad: 3, dmg: 156, knock: 14, say: 'Quỳ xuống!',
+      desc: 'Nhảy vút lên rồi lao chém mạnh xuống đất, làm nứt đất và gây sát thương lớn mọi kẻ địch trong 3 m quanh Viego.' } };
   const SIG_WEAPON = {
     scout: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', musashi: 'nitoken', ichigo: 'zangetsu', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -893,15 +893,18 @@
   // Cân bằng sát thương chiêu (đo bằng giả lập server lên bot đứng yên, tính theo sát thương / giây hồi chiêu):
   // chiêu vượt 1,8 lần trung vị cùng loại phím bị hạ về mức đó, chiêu Q yếu dưới 0,55 lần trung vị được nâng lên.
   // Hệ số nhân vào mọi trường sát thương của chiêu (kind 'rush' tính theo mult / min).
-  const BALANCE = {
+  const BALANCE = { // số: hệ số sát thương · [hệ số, hồi chiêu giây]: đặt luôn hồi chiêu
     strawhat: { Q: 0.78 }, foxninja: { Q: 2 }, waterblade: { Q: 1.55 }, soundpillar: { Q: 1.68 }, satoru: { Q: 0.47 }, superman: { Q: 0.58 },
-    alistar: { Q: 1.23 }, honglien: { Q: 0.61 }, quanvu: { Q: 1.13 }, saitama: { Q: 0.76, Z: 0.87 }, jotaro: { Q: 0.48, E: 0.59 },
-    bladecaptain: { E: 0.35 }, thunder: { E: 0.73 }, thor: { C: 0.49 }, yangjian: { Z: 0.9 }, phigiap: { Z: 0.49 },
+    alistar: { Q: 1.23 }, honglien: { Q: 0.61, Z: [0.9, 20] }, quanvu: { Q: 1.13, Z: [0.26, 20] }, saitama: { Q: 0.76, Z: [0.469, 20] }, jotaro: { Q: 0.48, E: 0.59, Z: [1, 20] },
+    bladecaptain: { E: 0.35 }, thunder: { E: 0.73, C: [0.728, 20] }, thor: { C: 0.49 }, yangjian: { Z: [0.194, 20] }, phigiap: { Z: [0.266, 15] },
+    lucius: { Z: [0.357, 20] }, zeus: { Z: [0.366, 20] }, deku: { Z: [0.487, 22] }, hades: { Z: [0.372, 20] }, leesin: { Z: [1, 20] }, yone: { Z: [1, 20] },
   };
   const DMG_KEYS = ['dmg', 'fin', 'dmg2', 'endDmg', 'tdmg', 'dmgMin', 'dmgMax', 'rdmg', 'fdmg', 'cdmg', 'zoneDmg', 'pulseDmg', 'boom'];
-  for (const [id, o] of Object.entries(BALANCE)) for (const [slot, f] of Object.entries(o)) {
+  for (const [id, o] of Object.entries(BALANCE)) for (const [slot, v] of Object.entries(o)) {
+    const [f, cd] = Array.isArray(v) ? v : [v];
     const B = SPECIALS[id], K = B && { Q: B, E: B.r, C: B.kc, Z: B.z }[slot]; if (!K) continue;
-    for (const k of K.kind === 'rush' ? ['mult', 'min'] : DMG_KEYS) if (typeof K[k] === 'number') K[k] = Math.round(K[k] * f * 100) / 100;
+    if (f !== 1) for (const k of K.kind === 'rush' ? ['mult', 'min'] : DMG_KEYS) if (typeof K[k] === 'number') K[k] = Math.round(K[k] * f * 100) / 100;
+    if (cd) K.cd = cd;
   }
   const PASSIVE = {
     waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
@@ -920,12 +923,12 @@
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
+    viego:        { txt: 'Cướp xác: hạ gục một nhân vật thì xác để lại linh hồn 6 giây; đứng gần bấm F để hồi 10% máu và nhập vào nhân vật đó 10 giây (Q / E / C đổi thành chiêu của nó, Z của Viego hồi ngay).' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
     yangjian:     { crit: 0.2, txt: 'Nhị Lang Hiển Thánh: 20% mỗi nhát thương chí mạng (x1,8 sát thương). Mỗi lần trúng đòn tích Thần lực (tối đa 5 lớp): +4% sát thương mỗi lớp trong 8 giây' },
     hades:        { crit: 0.2, txt: 'Chúa tể địa ngục: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
     qinshi:       { crit: 0.2, txt: 'Khí phách hoàng đế: 20% mỗi cú đấm chí mạng (x1,8 sát thương)' },
     quanvu:       { boss: 0.25, knockMul: 1.3, txt: 'Võ Thánh: đòn đao +25% sát thương lên quái và boss, hất văng mạnh hơn 30%' },
-    musashi:      { crit: 0.3, txt: 'Kiếm Thánh: 30% mỗi nhát chém chí mạng (x1,8 sát thương)' },
     ichigo:       { low: 0.35, lowAtk: 0.4, txt: 'Hollow trỗi dậy: máu dưới 35% thì +40% sát thương' },
     saitama:      { hakaiCh: 0.1, hakai: 0.15, txt: 'Một đấm: 10% mỗi cú đấm trừ thêm 15% máu hiện tại của mục tiêu (boss chỉ 2%)' },
     deku:         { stunCh: 0.15, stun: 600, txt: 'One For All: 15% mỗi cú đấm làm choáng 0,6 giây' },

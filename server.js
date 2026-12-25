@@ -375,7 +375,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, horse: false, hollowUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, horse: false, hollowUntil: 0, poss: null, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -638,6 +638,9 @@ function handle(p, m) {
       break;
     case 'spc': // phím C: Độ Mixi gọi điện · Levi thức tỉnh
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) useC(r, p, m);
+      break;
+    case 'possess': // Viego: bấm F ở xác kẻ vừa bị hạ để nhập vào nó
+      if (r && r.state === 'playing' && p.alive) H.possess(r, p, m);
       break;
     case 'z': // chiêu phím Z (Goku Bản năng vô cực, Akaza La châm)
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt) useZ(r, p, m);
@@ -947,7 +950,7 @@ function aramRespawn(room, p) {
   const map = mapOf(room), sp = map.spawns[p.team * AR.size + Math.floor(Math.random() * AR.size)];
   p.form = 0; p.maxHp = maxHpOf(p);
   Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
-    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, horse: false, hollowUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, horse: false, hollowUntil: 0, poss: null, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
   bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
 }
 // lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
@@ -2277,6 +2280,7 @@ function useBuddhaPalm(room, p, K, m) {
   return true;
 }
 function useC(room, p, m) {
+  { const r = asPossessed(p, () => useC(room, p, m)); if (r !== null) return r; }
   const K = (SPECIALS[p.profile.outfit] || {}).kc, t = now();
   if (!K || silenced(p)) return false;
   if (K.kind === 'flipmark' && p.hlMark && p.hlMark.until > t) return lotusLeap(room, p, K);
@@ -2361,7 +2365,14 @@ function useC(room, p, m) {
   room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, 'sp_domixi.c', { flat: 1 }); } });
   return true;
 }
+// Viego đang nhập xác: tung chiêu Q / E / C theo nhân vật bị nhập (đổi tạm outfit như Sylas dùng chiêu cướp được)
+function asPossessed(p, fn) {
+  if (!p.poss || !p.poss.o || p.possIn || p.poss.until <= now()) return null;
+  const own = p.profile.outfit; p.profile.outfit = p.poss.o; p.possIn = true;
+  try { return fn(); } finally { p.profile.outfit = own; p.possIn = false; }
+}
 function useSpecial(room, p, yaw, second, want, m) {
+  { const r = asPossessed(p, () => useSpecial(room, p, yaw, second, want, m)); if (r !== null) return r; }
   const id = p.profile.outfit; let K = SPECIALS[id];
   if (K && second) K = K.r;
   if (!K || silenced(p)) return false;
@@ -3193,6 +3204,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
       kdaDeath(room, tg, by);
       bcast(room, { t: 'dead', id: tg.id, by, w: wk, rs: room.aram ? S.ARAM.respawn / 1000 : room.zm && room.zm.lives > 0 ? 8 : 0, zm: room.zm ? 1 : 0 });
       if (room.aram) room.actions.push({ at: t + S.ARAM.respawn, fn: () => aramRespawn(room, tg) });
+      H.onPlayerDeath(room, att, tg); // Viego: để lại linh hồn ở xác · kết thúc trạng thái nhập xác
       dropAll(room, tg);
       checkEnd(room);
     }

@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho 6 nhân vật mới (Quan Vũ, Musashi, Ichigo, Saitama, Deku, Jotaro).
+// Icon chiêu vẽ riêng bằng canvas cho 5 nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro).
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -84,14 +84,6 @@ const ART = {
     C(g) { disc(g, '#ff7a4a'); g.beginPath(); g.arc(64, 60, 32, Math.PI * 0.85, Math.PI * 2.15); g.lineWidth = 16; g.strokeStyle = '#d9b452'; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#140c1c'; g.beginPath(); g.arc(64, 60, 40, Math.PI * 0.85, Math.PI * 2.15); g.stroke(); g.beginPath(); g.arc(64, 60, 24, Math.PI * 0.85, Math.PI * 2.15); g.stroke(); for (let i = 0; i < 5; i++) { const a = Math.PI * (0.95 + i * 0.27); g.beginPath(); g.arc(64 + Math.cos(a) * 32, 60 + Math.sin(a) * 32, 3, 0, TAU); fill(g, '#7a5a1a'); } horseHead(g, 66, 70, 0.62, '#b8281a', '#17141a'); },
     Z(g) { disc(g, '#3ae0a0'); for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, x = 64 + Math.cos(a + 1.6) * 6 * (i - 2); cut(g, x - 30 + i * 4, 22 + i * 3, x + 30 - i * 4, 106 - i * 3, 7, i % 2 ? '#eafff4' : '#3ae0a0'); } word(g, '五', 98, 100, 28, '#ffd24a'); },
   },
-  musashi: {
-    Q(g) { disc(g, '#9ad8ff'); cut(g, 24, 24, 104, 104, 9, '#e8f0ff'); cut(g, 104, 24, 24, 104, 9, '#9ad8ff'); star(g, 64, 64, 5, 14, 4, '#ffffff'); },
-    E(g) { disc(g, '#7ab8ff'); g.save(); g.beginPath(); g.rect(0, 0, 128, 128); g.clip(); g.beginPath(); g.moveTo(30, 30); g.lineTo(98, 98); g.lineTo(30, 98); g.closePath(); g.clip(); g.beginPath(); g.arc(60, 68, 30, 0, TAU); fill(g, '#5a4a3a'); ink(g, 3); g.restore(); g.save(); g.beginPath(); g.moveTo(30, 30); g.lineTo(98, 98); g.lineTo(98, 30); g.closePath(); g.clip(); g.beginPath(); g.arc(68, 60, 30, 0, TAU); fill(g, '#6a5a48'); ink(g, 3); g.restore(); cut(g, 18, 18, 110, 110, 6, '#ffffff'); },
-    C(g) { disc(g, '#c8d8e8'); katana(g, 34, 106, 82, 18, '#e8eef8', '#3a2418', '#d9b452', 7); katana(g, 94, 106, 46, 18, '#e8eef8', '#1a1410', '#d9b452', 7); g.beginPath(); g.arc(64, 70, 42, Math.PI * 1.1, Math.PI * 1.9); g.lineWidth = 6; glow(g, '#9ad8ff', 10, () => { g.strokeStyle = '#bfe6ff'; g.stroke(); }); },
-    Z(g) { // Ngũ Luân: năm viên địa – thuỷ – hoả – phong – không xếp ngũ giác quanh hai kiếm bắt chéo
-      disc(g, '#e8f0ff'); katana(g, 34, 100, 94, 28, '#e8eef8', '#3a2418', '#d9b452', 6); katana(g, 94, 100, 34, 28, '#e8eef8', '#1a1410', '#d9b452', 6);
-      ['#a8743e', '#4a8aff', '#ff4a2a', '#7adca0', '#c8b8ff'].forEach((c, i) => { const a = -Math.PI / 2 + i * TAU / 5, x = 64 + Math.cos(a) * 40, y = 64 + Math.sin(a) * 40; g.beginPath(); g.arc(x, y, 10, 0, TAU); glow(g, c, 8, () => fill(g, rgrad(g, x - 3, y - 3, 1, 10, [[0, '#ffffff'], [0.4, c], [1, c]]))); ink(g, 2.5); }); },
-  },
   ichigo: {
     Q(g) { disc(g, '#5ad0ff'); slash(g, 52, 64, 48, -1.25, 1.25, 26, '#5ad0ff', '#ffffff'); g.beginPath(); g.arc(46, 64, 36, -1.0, 1.0); g.lineWidth = 5; g.strokeStyle = '#140c1c'; g.stroke(); },
     E(g) { disc(g, '#ff2a3a'); glow(g, '#ff2a3a', 16, () => katana(g, 30, 102, 100, 26, '#17141a', '#2a2230', '#2a2230', 9)); g.beginPath(); g.arc(46, 85, 9, 0, TAU); g.lineWidth = 4; g.strokeStyle = '#c8c8d0'; g.stroke(); for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(30 - i * 3, 104 + i * 3, 3, 0, TAU); g.lineWidth = 2; g.strokeStyle = '#c8c8d0'; g.stroke(); } },
@@ -131,6 +123,30 @@ const ART = {
       g.lineCap = 'round'; g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 38); g.lineWidth = 5; g.strokeStyle = '#2a1a48'; g.stroke(); g.beginPath(); g.moveTo(64, 64); g.lineTo(82, 72); g.lineWidth = 4; g.stroke(); g.beginPath(); g.arc(64, 64, 4, 0, TAU); fill(g, '#7a5aff');
       for (const [x, y] of [[30, 30], [100, 96], [96, 28]]) { g.beginPath(); g.moveTo(x - 8, y); g.lineTo(x + 8, y + 3); g.lineTo(x, y - 9); g.closePath(); fill(g, '#c8b8ff'); } rrect(g, 46, 98, 12, 18, 2); fill(g, '#2a1a48'); rrect(g, 64, 98, 12, 18, 2); fill(g, '#2a1a48'); },
   },
+};
+
+// Viego: đại kiếm xanh ngọc · rồng đen · dải sương · nứt đất
+const VG = '#3affc8';
+function viegoSword(g, x0, y0, x1, y1, w = 9) {
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  rrect(g, 0, -3.5, L * 0.2, 7, 2); fill(g, '#1a1c20'); ink(g, 2.5);
+  g.beginPath(); g.moveTo(L * 0.2, -w * 1.6); g.lineTo(L * 0.26, 0); g.lineTo(L * 0.2, w * 1.6); g.lineTo(L * 0.23, 0); g.closePath(); fill(g, '#15171b'); ink(g, 2.5);
+  g.beginPath(); g.moveTo(L * 0.25, -w / 2); g.lineTo(L * 0.85, -w * 0.6); g.lineTo(L, 0); g.lineTo(L * 0.85, w * 0.6); g.lineTo(L * 0.25, w / 2); g.closePath();
+  glow(g, VG, 12, () => fill(g, grad(g, L * 0.25, 0, L, 0, [[0, '#1ec8a0'], [1, '#b8fff0']]))); ink(g, 2.5);
+  g.beginPath(); g.moveTo(L * 0.28, 0); g.lineTo(L * 0.92, 0); g.lineWidth = 2; g.strokeStyle = '#15171b'; g.stroke();
+  g.beginPath(); g.arc(L * 0.22, 0, 3, 0, TAU); fill(g, VG);
+  g.restore();
+}
+ART.viego = {
+  Q(g) { disc(g, VG); speedLines(g, 50, 64, 30, 5, '#b8fff0aa', 9, 2.5); viegoSword(g, 18, 88, 112, 40); star(g, 106, 42, 4, 12, 4, '#ffffff'); },
+  E(g) { disc(g, '#1ec8a0'); g.beginPath(); g.moveTo(16, 92); g.bezierCurveTo(40, 40, 60, 110, 84, 58); glow(g, VG, 12, () => { g.lineWidth = 16; g.strokeStyle = '#0c1412'; g.stroke(); }); g.lineWidth = 3; g.strokeStyle = VG; g.stroke();
+    g.save(); g.translate(92, 50); g.rotate(-0.5); g.beginPath(); g.moveTo(-14, -10); g.lineTo(18, -6); g.lineTo(24, 2); g.lineTo(18, 8); g.lineTo(2, 6); g.lineTo(-14, 12); g.closePath(); fill(g, '#0c1412'); g.lineWidth = 3; g.strokeStyle = VG; g.stroke();
+    g.beginPath(); g.arc(6, -2, 3, 0, TAU); fill(g, '#b8fff0'); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-8, s * 6); g.lineTo(-22, s * 18); g.lineTo(-4, s * 4); fill(g, '#0c1412'); } g.restore(); },
+  C(g) { disc(g, '#5a8a7a'); for (let i = 0; i < 7; i++) { const x = 18 + i * 15, y = 64 + Math.sin(i * 1.3) * 10; g.beginPath(); g.arc(x, y, 16 + (i % 3) * 3, 0, TAU); fill(g, i % 2 ? '#16201ccc' : '#1e3a30cc'); }
+    g.save(); g.globalAlpha = 0.45; g.beginPath(); g.ellipse(64, 56, 10, 22, 0, 0, TAU); fill(g, '#0c1412'); g.beginPath(); g.arc(64, 30, 9, 0, TAU); fill(g, '#e6ecee'); g.restore(); speedLines(g, 116, 98, 90, 2, VG + '88', 8, 2); },
+  Z(g) { disc(g, VG); for (let i = 0; i < 9; i++) { const a = i * TAU / 9; g.beginPath(); g.moveTo(64, 96); g.lineTo(64 + Math.cos(a) * 54, 96 + Math.sin(a) * 20); glow(g, VG, 8, () => { g.lineWidth = 4; g.strokeStyle = VG; g.stroke(); }); }
+    g.beginPath(); g.ellipse(64, 96, 22, 7, 0, 0, TAU); fill(g, '#0c1412'); viegoSword(g, 64, 14, 64, 98, 8); },
 };
 
 /* ------------------------------------------------------------ tra cứu */
