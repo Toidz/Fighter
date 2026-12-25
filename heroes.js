@@ -288,9 +288,11 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  z.viegoslam = function (room, p, K) { // Viego Z: nhảy lên (người chơi tự nhảy ở client) rồi chém xuống, nứt đất K.rad m quanh mình
-    const t = now(), wk = wkOf(p, '.z');
+  z.viegoslam = function (room, p, K, m) { // Viego Z: nhảy vồ tới mục tiêu (người chơi tự bay ở client, bot do server dời) rồi đâm kiếm xuống, nứt đất K.rad m
+    const t = now(), wk = wkOf(p, '.z'), yaw = yawOf(p, m);
     if (p.veh) dismount(room, p);
+    if (p.bot) { const fx = Math.sin(yaw), fz = Math.cos(yaw); let best = null, bd = K.range; for (const o of foesNear(room, p, K.range, t)) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / d > 0.6 && d < bd) { bd = d; best = o; } }
+      if (best) { const d = Math.hypot(best.x - p.x, best.z - p.z) || 1, k = Math.max(0, d - 1) / d; p.x += (best.x - p.x) * k; p.z += (best.z - p.z) * k; } else { const l = S.lineLen(mapOf(room), p.x, p.z, yaw, K.fwd); p.x += fx * l; p.z += fz * l; } }
     busy(p, t, K.delay + 300);
     bcast(room, { t: 'zsk', id: p.id, k: 'viegoslam', ...pos(p), d: K.delay / 1000, r: K.rad });
     later(room, K.delay, () => {

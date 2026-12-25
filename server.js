@@ -2223,8 +2223,11 @@ function useSusaSword(room, p, K, m) {
 function monkeyClone(room, p, K, yaw) {
   const t = now();
   for (const o of room.mobs.values()) if (o.alive && o.kind === 'clone' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); } // gọi lại thì thay phân thân cũ
-  const cl = spawnMinion(room, p, 'clone', p.x + Math.sin(yaw) * 1.2, p.z + Math.cos(yaw) * 1.2, yaw, 'mk');
-  cl.until = t + K.life; cl.dmgMul = K.mul; cl.nextAtk = t + 300;
+  const n = K.n || 1; // K.n phân thân xếp vòng cung phía trước
+  for (let i = 0; i < n; i++) {
+    const a = yaw + (n > 1 ? (i / (n - 1) - 0.5) * 2.4 : 0), cl = spawnMinion(room, p, 'clone', p.x + Math.sin(a) * 1.8, p.z + Math.cos(a) * 1.8, yaw, 'mk');
+    cl.until = t + K.life; cl.dmgMul = K.mul; cl.nextAtk = t + 300 + i * 120;
+  }
   p.invisUntil = t + K.invis;
 }
 // Ngộ Không Z: xoay gậy K.charge ms (client tự lướt), lướt K.len m quét trúng dọc đường, giáng gậy nổ K.endR m ở điểm đáp

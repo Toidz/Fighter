@@ -929,7 +929,7 @@ function addMob(m) {
     else if (dancer) { burst(m.x, 1, m.z, '#ff3ac8', 18, 4, 0.8, 0.16, -1); burst(m.x, 1.4, m.z, '#ffd23a', 12, 3, 0.7, 0.12, 0); f.playAnim('dance', 1.2); }
     else if (sec) { burst(m.x, 1, m.z, '#ff8ac0', 18, 4, 0.8, 0.16, -1); burst(m.x, 1.2, m.z, '#ffffff', 10, 3, 0.6, 0.12, 0); }
     else if (clone) { burst(m.x, 1, m.z, '#ffffff', 18, 4, 0.8, 0.2, -1); burst(m.x, 1, m.z, '#ffcc33', 10, 4, 0.6, 0.12, 0); }
-    else if (m.k === 'blackdog') { burst(m.x, 0.8, m.z, '#120818', 34, 5, 1.0, 0.24, -1.2); burst(m.x, 1, m.z, '#8a5aff', 18, 5, 0.6, 0.14, 0); groundRing(m.x, 0, m.z, '#8a5aff', 2.6, 0.6); f.playAnim('roar', 0.8); if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50) { spName(m.x, 3.2, m.z, { name: 'Thần khuyển đen', icon: '🐕‍⬛', c: '#b08aff' }); sfx.roar(); } }
+    else if (m.k === 'blackdog') { burst(m.x, 0.8, m.z, '#120818', 34, 5, 1.0, 0.24, -1.2); burst(m.x, 1, m.z, '#8a5aff', 18, 5, 0.6, 0.14, 0); groundRing(m.x, 0, m.z, '#8a5aff', 2.6, 0.6); f.playAnim('roar', 0.8); if (Math.hypot(m.x - game.L.x, m.z - game.L.z) < 50) { spName(m.x, 3.2, m.z, { name: 'Thần khuyển đen', icon: '🐕‍⬛', c: '#b08aff' }); sfx.roar(); } }
     else if (m.k === 'soulw') { burst(m.x, 1, m.z, '#b898ff', 22, 5, 0.8, 0.16, 2); burst(m.x, 0.4, m.z, '#14001e', 12, 4, 0.6, 0.14, 4); groundRing(m.x, 0, m.z, '#9a6aff', 2.4, 0.5); f.playAnim('roar', 0.6); }
     else { burst(m.x, 0.3, m.z, '#5a9a4a', 14, 5, 0.7, 0.14, 6); burst(m.x, 0.3, m.z, '#3a2a1a', 8, 4, 0.6, 0.12, 6); }
   }
@@ -3606,7 +3606,7 @@ function ruyiSlamFx(m, p, K) {
   addFx(pivot, tot, (u) => {
     const t = u * tot, k = Math.min(1, t / d), grow = Math.min(1, k / 0.55);
     const e = k < 0.6 ? k / 0.6 * 0.1 : 0.1 + Math.pow((k - 0.6) / 0.4, 2) * 0.9; // giơ cao, dài ra, rồi bổ xuống thật nhanh
-    staff.scale.set(0.05 + grow * 0.25, 2.4 + grow * (full - 2.4), 0.05 + grow * 0.25);
+    const th = (0.05 + grow * 0.25) * (K.thick || 1); staff.scale.set(th, 2.4 + grow * (full - 2.4), th); // K.thick: gậy to gấp K.thick lần
     pivot.position.set(m.x + sx * 0.3, m.y + H, m.z + sz * 0.3); pivot.rotation.set(a0 + (a1 - a0) * e, m.yaw, 0, 'YXZ');
     staff.userData.glow.opacity = 0.25 * (t > d ? Math.max(0, 1 - (t - d) / stay) : 1);
     staff.visible = t < d + stay * 0.8;

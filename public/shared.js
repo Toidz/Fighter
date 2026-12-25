@@ -603,10 +603,10 @@
     z: { name: 'Hồi quy thời gian', icon: '⏪', kind: 'chronobreak', cd: 40, c: '#3ee8c8', ui: '#7affe8', lag: 3, maxD: 45, delay: 250, rad: 3, dmg: 110, knock: 16, hpPct: 0.3,
       desc: 'Cái bóng thời gian luôn đi theo sau, lặp lại mọi chuyển động của Ekko trễ 3 giây. Bấm Z: Ekko tua ngược thời gian về đúng chỗ cái bóng, đất nổ tung 3 m quanh người và hồi 30% máu tối đa.' } };
   // ---- Tôn Ngộ Không: Q gậy như ý hoá lớn đập nứt đất · E xoay gậy lướt tới đập xuống · C cân đẩu vân · Z tàng hình + phân thân
-  SPECIALS.monkeyking = { name: 'Như Ý hoá lớn', icon: '🏮', kind: 'ruyislam', cd: 9, c: '#ffcc33', ui: '#ffd75a', delay: 650, len: 15, w: 2.2, dmg: 85, knock: 12, eff: { stun: 800 }, mobStun: 1,
-    desc: 'Giơ cao Gậy Như Ý, gậy hoá lớn dài 15 m rồi đập mạnh xuống phía trước: mặt đất nứt toác, kẻ địch dọc đường gậy chịu sát thương lớn và bị choáng 0,8 giây.',
-    r: { name: 'Thân ngoại hoá thân', icon: '🐒', kind: 'monkeyclone', cd: 18, c: '#ffcc33', ui: '#ffd75a', invis: 4000, life: 9000, mul: 2.5,
-      desc: 'Nhổ một sợi lông hoá phân thân: phân thân tự chạy tới mục tiêu gần nhất và vung gậy đánh trong 9 giây, còn Ngộ Không tàng hình 4 giây (tấn công sẽ lộ diện).' },
+  SPECIALS.monkeyking = { name: 'Như Ý hoá lớn', icon: '🏮', kind: 'ruyislam', cd: 9, c: '#ffcc33', ui: '#ffd75a', delay: 650, len: 30, w: 4.4, thick: 2, dmg: 85, knock: 12, eff: { stun: 800 }, mobStun: 1,
+    desc: 'Giơ cao Gậy Như Ý, gậy hoá khổng lồ (to gấp đôi) dài 30 m, rộng 4,4 m rồi đập mạnh xuống phía trước: mặt đất nứt toác, kẻ địch dọc đường gậy chịu sát thương lớn và bị choáng 0,8 giây.',
+    r: { name: 'Thân ngoại hoá thân', icon: '🐒', kind: 'monkeyclone', cd: 18, c: '#ffcc33', ui: '#ffd75a', invis: 4000, life: 9000, mul: 1, n: 5,
+      desc: 'Nhổ lông hoá 5 phân thân vây quanh: các phân thân tự chạy tới kẻ địch gần nhất và vung gậy đánh trong 9 giây, còn Ngộ Không tàng hình 4 giây (tấn công sẽ lộ diện).' },
     kc: { name: 'Cân đẩu vân', icon: '☁️', kind: 'hover', cd: 1, spd: 0.45, c: '#fff4c0', ui: '#ffd75a', h: 3,
       desc: 'Gọi mây Cân Đẩu bay tới dưới chân, đứng trên mây bay cao 3 m, lướt nhanh hơn 45%, vẫn đánh được. Bấm C lần nữa để nhảy xuống.' },
     z: { name: 'Xoay gậy giáng thế', icon: '🌀', kind: 'ruyispin', cd: 16, c: '#ffcc33', ui: '#ffd75a', charge: 450, time: 260, len: 10, w: 1.6, dmg: 30, knock: 4, endR: 3.6, endDmg: 80, endKnock: 18,
@@ -853,8 +853,8 @@
       desc: 'Tụ lực 0,65 giây, lướt vút tới 8 m (tự bẻ hướng vào kẻ địch gần tâm ngắm), rồi tung đòn chém rồng khí đen trước mặt (5 m, cung 130°) gây CHOÁNG 3 giây (boss một nửa).' },
     kc: { name: 'Màn sương Suy Vong', icon: '🌫️', kind: 'mistline', cd: 18, c: '#1a2a24', c2: '#3affc8', ui: '#6affd8', w: 5, dur: 6,
       desc: 'Phóng làn sương đen trải thẳng hết bản đồ theo hướng nhìn, rộng 5 m, kéo dài 6 giây. Viego đứng trong sương thì kẻ địch không nhìn thấy (ra đòn sẽ lộ diện một lúc).' },
-    z: { name: 'Giáng thế phá địa', icon: '💥', kind: 'viegoslam', cd: 20, c: '#3affc8', ui: '#6affd8', delay: 650, rad: 3, dmg: 156, knock: 14, say: 'Quỳ xuống!',
-      desc: 'Nhảy vút lên rồi lao chém mạnh xuống đất, làm nứt đất và gây sát thương lớn mọi kẻ địch trong 3 m quanh Viego.' } };
+    z: { name: 'Giáng thế phá địa', icon: '💥', kind: 'viegoslam', cd: 20, c: '#3affc8', ui: '#6affd8', delay: 650, rad: 3, range: 10, fwd: 6, dmg: 156, knock: 14, say: 'Quỳ xuống!',
+      desc: 'Nhảy vồ tới kẻ địch gần tâm ngắm nhất (trong 10 m; không có ai thì nhảy tới trước 6 m), đâm mạnh kiếm xuống đất: mặt đất nứt toác, gây sát thương lớn mọi kẻ địch trong 3 m quanh Viego.' } };
   const SIG_WEAPON = {
     scout: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
