@@ -2251,7 +2251,7 @@ function gameMsg(m) {
   const g = game;
   switch (m.t) {
     case 'zm': case 'zmsg': case 'zfx': case 'zgate': zombieMsg(g, m); break;
-    case 'soul': case 'poss': case 'possend': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
+    case 'soul': case 'poss': case 'possend': case 'vmark': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
     case 'mapev': heroMapEv(m); break; // Phố Neon: mất điện · Trạm Không Gian: thủng vách
     case 'snap': {
       let alive = 0;
@@ -5475,11 +5475,11 @@ function trySpecial(second) {
     const len = S.lineLen(g.map, L.x, L.z, castYaw, K.dlen), dur = K.dtime / 1000;
     L.dashT = dur; L.dvx = Math.sin(castYaw) * len / dur; L.dvz = Math.cos(castYaw) * len / dur;
   }
-  else if (K.kind === 'dash' || K.kind === 'arckick' || K.kind === 'stardash') { // arckick (Deku Q): lướt rồi đá · stardash (Jotaro E): lướt siêu tốc rồi đấm
+  else if (K.kind === 'dash' || K.kind === 'arckick' || K.kind === 'stardash' || K.kind === 'viegodash') { // viegodash (Viego E): tụ lực rồi lướt, tới nơi chém rồng khí // arckick (Deku Q): lướt rồi đá · stardash (Jotaro E): lướt siêu tốc rồi đấm
     const yaw = castYaw;
     const go = () => {
       if (!me.alive || L.freezeT > 0) return;
-      let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); const dur = K.kind === 'stardash' ? K.time / 1000 : 0.24;
+      let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); const dur = K.kind === 'stardash' || K.kind === 'viegodash' ? K.time / 1000 : 0.24;
       if (fz) len = Math.min(len, Math.max(0, Math.hypot(fz.x - L.x, fz.z - L.z) - (K.kind === 'stardash' ? 1.15 : 1)));
       L.dashT = dur; L.dvx = Math.sin(yaw) * len / dur; L.dvz = Math.cos(yaw) * len / dur;
     };

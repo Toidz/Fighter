@@ -3149,6 +3149,10 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (att.lsUntil > t && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * att.lsPct)); if (h > 0) { att.hp += h; healed += h; } } // Hades Q: hút máu
   if (att.qinZUntil > t && final > 0 && att.alive && tg !== att && !att.mob) { const h = Math.min(att.maxHp - att.hp, Math.round(final * SPECIALS.qinshi.z.ls * (tg.mob && tg.kind !== 'boss' ? 0.5 : 1))); if (h > 0) { att.hp += h; healed += h; } } // Tần Thủy Hoàng Z: hút máu
   if (!att.mob && att.profile && S.SIG_WEAPON[att.profile.outfit] && wk === 'sp_' + att.profile.outfit && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * Q_LIFESTEAL)); if (h > 0) { att.hp += h; healed += h; } } // chiêu Q: hút máu
+  if (!att.mob && att.profile && att.profile.outfit === 'viego' && final > 0 && tg !== att) { // Viego: Q đánh dấu 5 giây · đánh thường vào mục tiêu có dấu hồi 5% sát thương gây ra
+    if (wk === 'sp_viego') { tg.vgMark = { by: att.id, until: t + 5000 }; bcast(room, { t: 'vmark', id: tg.id, by: att.id, d: 5 }); }
+    else if (wHit && tg.vgMark && tg.vgMark.by === att.id && tg.vgMark.until > t && att.alive) { const h = Math.min(att.maxHp - att.hp, Math.round(final * 0.05)); if (h > 0) { att.hp += h; healed += h; } }
+  }
   const pe = {}; // hiệu ứng nội tại khi đánh trúng bằng vũ khí đặc trưng
   if (wHit && !blocked) {
     if (PA.burn) { pe.bleed = PA.burn; ps.push('🔥 BỎNG'); }

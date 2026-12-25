@@ -104,6 +104,28 @@ module.exports = function createHeroes(A) {
     },
   };
 
+  // Viego E (Hắc Long Phá): tụ lực K.charge ms, lướt K.len m trong K.time ms (người chơi tự lướt ở client, bot do server dời),
+  // tới nơi chém rồng khí hình nón trước mặt (K.strike m, cung K.arc°) gây choáng K.stun ms
+  sp.viegodash = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), hitAt = K.charge + K.time + 40;
+    setCd(p, second, K, t); busy(p, t, hitAt + 250); p.yaw = yaw;
+    if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, dt: K.time / 1000 });
+    if (p.bot) later(room, K.charge, () => {
+      if (!p.alive) return;
+      const fx = Math.sin(yaw), fz = Math.cos(yaw); let len = S.lineLen(mapOf(room), p.x, p.z, yaw, K.len);
+      for (const o of foesNear(room, p, len + 2, now())) { const dx = o.x - p.x, dz = o.z - p.z, along = dx * fx + dz * fz; if (along > 0.5 && Math.abs(dx * fz - dz * fx) < 1.2 + (o.rad || 0)) { len = Math.min(len, Math.max(0, along - 1 - (o.rad || 0))); break; } }
+      p.x += fx * len; p.z += fz * len;
+    });
+    later(room, hitAt, () => {
+      if (!p.alive) return;
+      const t2 = now(), hits = coneHit(room, p, p.x, p.z, p.yaw, K.strike, K.arc, K.dmg, K.knock, wk, { eff: { stun: K.stun } }) || [];
+      for (const o of hits) if (o.mob && o.alive && !(o.godUntil > t2)) o.stunUntil = Math.max(o.stunUntil || 0, t2 + K.stun * (o.kind === 'boss' ? 0.5 : 1));
+      bcast(room, { t: 'spc', id: p.id, k: 'hdragon', ...pos(p), yaw: r2(p.yaw), r: K.strike, arc: K.arc });
+    });
+    return true;
+  };
+
   /* ------------------------------------------------------------ Phím C */
   const c = {
     // Quan Vũ: lên / xuống ngựa Xích Thố, cưỡi không giới hạn (tốc chạy tính ở client theo K.spd)

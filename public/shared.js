@@ -848,9 +848,9 @@
       desc: 'NGỪNG THỜI GIAN 4 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
   // ---- Viego: Q đâm kiếm · E Hắc Long Phá (choáng 3 giây) · C Màn sương Suy Vong (tàng hình trong sương) · Z Giáng thế phá địa; nội tại cướp xác (heroes.js)
   SPECIALS.viego = { name: 'Kiếm Vương đâm xuyên', icon: '🗡️', kind: 'cone', cd: 6, c: '#3affc8', ui: '#6affd8', delay: 140, len: 5.2, arc: 28, dmg: 64, knock: 6, pose: ['thrust', 0.4],
-    desc: 'Đâm thẳng thanh đại kiếm về phía trước 5,2 m, xuyên mọi kẻ trên đường.',
-    r: { name: 'Hắc Long Phá', icon: '🐉', kind: 'beam', cd: 14, c: '#0e1a16', c2: '#3affc8', ui: '#6affd8', charge: 650, len: 16, w: 1.4, dmg: 100, knock: 6, eff: { stun: 3000 }, mobStun: 1, pose: ['kame', 1.0],
-      desc: 'Tụ lực 0,65 giây rồi phóng luồng khí đen hình rồng thẳng 16 m, xuyên mọi kẻ trên đường, gây CHOÁNG 3 giây (boss một nửa).' },
+    desc: 'Đâm thẳng thanh đại kiếm về phía trước 5,2 m, xuyên mọi kẻ trên đường. Kẻ trúng bị ĐÁNH DẤU 5 giây: đánh thường vào nó hồi máu bằng 5% sát thương gây ra.',
+    r: { name: 'Hắc Long Phá', icon: '🐉', kind: 'viegodash', cd: 14, c: '#0e1a16', c2: '#3affc8', ui: '#6affd8', charge: 650, len: 8, time: 220, stopAt: 1, strike: 5, arc: 130, dmg: 100, knock: 10, stun: 3000, pose: ['kame', 0.85],
+      desc: 'Tụ lực 0,65 giây, lướt vút tới 8 m (tự bẻ hướng vào kẻ địch gần tâm ngắm), rồi tung đòn chém rồng khí đen trước mặt (5 m, cung 130°) gây CHOÁNG 3 giây (boss một nửa).' },
     kc: { name: 'Màn sương Suy Vong', icon: '🌫️', kind: 'mistline', cd: 18, c: '#1a2a24', c2: '#3affc8', ui: '#6affd8', w: 5, dur: 6,
       desc: 'Phóng làn sương đen trải thẳng hết bản đồ theo hướng nhìn, rộng 5 m, kéo dài 6 giây. Viego đứng trong sương thì kẻ địch không nhìn thấy (ra đòn sẽ lộ diện một lúc).' },
     z: { name: 'Giáng thế phá địa', icon: '💥', kind: 'viegoslam', cd: 20, c: '#3affc8', ui: '#6affd8', delay: 650, rad: 3, dmg: 156, knock: 14, say: 'Quỳ xuống!',
@@ -923,7 +923,7 @@
     kaiju8:       { regen: 0.01, knockMul: 1.5, txt: 'Cơ thể quái vật: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
-    viego:        { txt: 'Cướp xác: hạ gục một nhân vật thì xác để lại linh hồn 6 giây; đứng gần bấm F để hồi 10% máu và nhập vào nhân vật đó 10 giây (Q / E / C đổi thành chiêu của nó, Z của Viego hồi ngay).' },
+    viego:        { txt: 'Cướp xác: hạ gục một nhân vật thì xác để lại linh hồn 6 giây; đứng gần bấm F để hồi 10% máu và nhập vào nhân vật đó 10 giây (Q / E / C đổi thành chiêu của nó, Z của Viego hồi ngay). Đánh thường vào kẻ bị Q đánh dấu hồi 5% sát thương gây ra.' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
     yangjian:     { crit: 0.2, txt: 'Nhị Lang Hiển Thánh: 20% mỗi nhát thương chí mạng (x1,8 sát thương). Mỗi lần trúng đòn tích Thần lực (tối đa 5 lớp): +4% sát thương mỗi lớp trong 8 giây' },
     hades:        { crit: 0.2, txt: 'Chúa tể địa ngục: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
