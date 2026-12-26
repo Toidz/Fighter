@@ -53,6 +53,8 @@ const FACE_STYLE = {
   saitama_s: { eye: 'none', brow: 'none', mouth: 'none' }, // mặt nghiêm túc (Fighter.setExpr)
   deku: { eye: 'round', brow: 'thick', mouth: 'neutral', browColor: '#163a2c', iris: 1.22 }, // tàn nhang vẽ trong FACE_PAINT
   jotaro: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#141218' },
+  captain: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#8a6a30', iris: 1.0 }, // mặt nạ xanh vẽ trong FACE_PAINT
+  hulk: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#0e1a0c', eyeColor: '#2a8a1a', iris: 0.85 }, // miệng gầm vẽ trong FACE_PAINT
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
@@ -509,6 +511,7 @@ function tubeGeo(key, pts, r, seg = 40) {
 const latheGeo = (key, pts, seg = 14) => gcache('l:' + key, () => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg));
 const octa = (r) => gcache('o' + r, () => new THREE.OctahedronGeometry(r, 0));
 
+let SHIELD_TEX = null; // mặt khiên Đội trưởng Mỹ (vẽ một lần)
 export function buildWeapon(key) {
   const g = new THREE.Group(); // gốc tại tay cầm
   const P = (geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}) => put(g, M(geo, c, { outline: o.outline !== false, ot: o.ot || 1.08, emissive: o.emissive, cast: o.cast }), x, y, z, rx, ry, rz);
@@ -978,6 +981,14 @@ export function buildWeapon(key) {
       for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28; P(G.cyl(0.014, 0.004, 0.26, 4), RED, Math.sin(a) * 0.035, 1.72, Math.cos(a) * 0.035, Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3, { outline: false }); }
       break;
     }
+    case 'capshield': { // khiên Vibranium: đĩa tròn vòng đỏ – trắng, lõi xanh sao trắng, mặt khiên hướng ra ngoài cánh tay
+      grip = [0, 0, Math.PI / 2];
+      const shieldTex = SHIELD_TEX || (SHIELD_TEX = canvasTex(256, 256, (c) => { const ring = (r, col) => { c.fillStyle = col; c.beginPath(); c.arc(128, 128, r, 0, 7); c.fill(); }; ring(126, '#c81e28'); ring(100, '#f4f4f8'); ring(76, '#c81e28'); ring(52, '#1e4aa8'); c.fillStyle = '#f4f4f8'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 19 : 46; c.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } c.closePath(); c.fill(); const gr = c.createRadialGradient(90, 80, 5, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(128, 128, 126, 0, 7); c.fill(); }));
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.34, 40), new THREE.MeshToonMaterial({ map: shieldTex })); put(g, face, 0, 0, 0.045);
+      P(G.cyl(0.345, 0.32, 0.08, 40), '#a8121c', 0, 0, 0, Math.PI / 2, 0, 0, { ot: 1.04 });
+      P(G.box(0.05, 0.22, 0.04), '#5a3a20', 0, 0, -0.06, 0, 0, 0, { outline: false });
+      break;
+    }
     case 'viegoblade': { EDGE_FWD(); // đại kiếm Viego: lưỡi tinh thể xanh ngọc phát sáng, sống đen khắc vân, chắn kiếm đen gai nhọn đính ngọc, chuôi quấn đen, đốc gai
       wrap(-0.34, 0.1, 0.032, '#1a1c20', '#2e3a36'); P(G.cone(0.045, 0.12, 6), '#1a1c20', 0, -0.42, 0, Math.PI);
       P(G.box(0.5, 0.06, 0.07), '#15171b', 0, 0.14, 0, 0, 0, 0, { ot: 1.06 });
@@ -1045,7 +1056,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1858,7 +1869,7 @@ export class Fighter {
 
     // khiên + vũ khí tay trái (cung) ẩn khi đỡ
     this.shield.visible = this.blockT > 0.2 && !this.noShield;
-    if (this.W && this.W.hand === 'L' && this.wobj) this.wobj.visible = this.blockT < 0.2;
+    if (this.W && this.W.hand === 'L' && this.wobj && this.wkey !== 'capshield') this.wobj.visible = this.blockT < 0.2; // khiên Đội trưởng Mỹ: đỡ đòn vẫn cầm khiên
     this.stars.visible = this.stunT > 0; if (this.stars.visible) this.stars.rotation.y += dt * 4;
     this.ring.visible = !this.dead;
 

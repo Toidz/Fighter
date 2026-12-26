@@ -2251,7 +2251,7 @@ function gameMsg(m) {
   const g = game;
   switch (m.t) {
     case 'zm': case 'zmsg': case 'zfx': case 'zgate': zombieMsg(g, m); break;
-    case 'soul': case 'poss': case 'possend': case 'vmark': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
+    case 'soul': case 'poss': case 'possend': case 'vmark': case 'hrage': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
     case 'mapev': heroMapEv(m); break; // Phố Neon: mất điện · Trạm Không Gian: thủng vách
     case 'snap': {
       let alive = 0;
@@ -5443,6 +5443,7 @@ function trySpecial(second) {
   const eq = !second && K.eqWin && performance.now() < (L.eqUntil || 0); // Yasuo: Q ngay sau E → xoay vòng, bỏ qua hồi chiêu
   const cd = second ? L.rCd : L.spCd;
   if (cd > 0 && !eq) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
+  if (K.kind === 'ragesurge' && (L.hulkRage || 0) < 100) { toast('😡 Chưa đầy Nộ (' + (L.hulkRage || 0) + '/100): đánh trúng hoặc bị đánh để tích Nộ'); return; }
   if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return;
   if (eq) L.eqUntil = 0;
   else if (second && K.stackQ) L.eqUntil = performance.now() + base.eqWin;
@@ -6511,7 +6512,7 @@ function updateHud() {
       if (el.dataset.k !== K.name) { el.dataset.k = K.name; el.innerHTML = `<kbd>E</kbd><span>${skillIconHTML(K)}</span><small>${esc(K.name)}</small><em></em><i></i>`; el.style.setProperty('--c', K.c); }
       el.classList.toggle('ready', cd <= 0);
       el.lastChild.style.height = Math.min(100, (cd / K.cd) * 100) + '%';
-      el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : K.charges ? '×' + (L.rCh > 0 ? L.rCh : K.charges) : '';
+      el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : K.charges ? '×' + (L.rCh > 0 ? L.rCh : K.charges) : K.kind === 'ragesurge' ? (L.hulkRage || 0) + '%' : '';
     } }
   { const el = $('slt'), on = !!SY.outfits[me.profile.outfit], cd = L.tfCd || 0; // T: biến hình Saiyan (chỉ hiện với nhân vật Saiyan)
     el.style.display = on ? 'flex' : 'none';

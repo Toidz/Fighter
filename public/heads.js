@@ -340,6 +340,12 @@ const HAIRDO = {
     for (const a of [-0.35, 0.35]) lock(head, BK, [Math.PI + a, 1.1, 0.3], [Math.PI + a * 1.2, 1.7, 0.39], [Math.PI + a * 1.4, 2.35, 0.4], 0.22, { th: 0.5 }); // tua rách
     both((s) => { lock(head, BK, [s * 2.4, 1.0, 0.3], [s * 2.5, 1.6, 0.38], [s * 2.6, 2.1, 0.38], 0.2, { th: 0.5 }); lock(head, c, [s * 1.3, 1.0, 0.29], [s * 1.4, 1.45, 0.33], [s * 1.3, 1.85, 0.31], 0.12); });
   },
+  // Hulk: tóc đen ngắn rối dựng lởm chởm
+  hulk(head, c) {
+    skull(head, c, 0.95, 1.85, 0.298);
+    for (let i = 0; i < 12; i++) { const az = (i / 12) * 6.28; lock(head, c, [az, 0.55, 0.29], [az + 0.25, 0.45, 0.36], [az + 0.5, 0.65 + (i % 3) * 0.12, 0.37], 0.18, { th: 0.6 }); }
+    for (const [az, end, bend] of [[0.05, 1.15, 0.2], [0.35, 1.1, 0.25], [-0.3, 1.12, -0.25], [0.65, 1.25, 0.2], [-0.62, 1.25, -0.2]]) lock(head, c, [az * 0.3, 0.42, 0.31], [az, 0.8, 0.36], [az + bend, end, 0.32], 0.14, { th: 0.5 });
+  },
   // Viego: tóc bạch kim dài rối tới vai, mái lệch phủ một bên mặt, ngọn hơi ánh xanh
   viego(head, c) {
     const tip = new THREE.Color(c).lerp(new THREE.Color('#9ae8d8'), 0.25).getStyle();
@@ -369,7 +375,7 @@ const HAIRDO = {
     lock(head, '#2f8a5a', [Math.PI, 0.55, 0.32], [Math.PI, 0.9, 0.42], [Math.PI, 1.5, 0.48], 0.14, { th: 0.3 });
   },
 };
-const HAIR_OF = { viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -460,6 +466,20 @@ export const FACE_PAINT = {
     line(g, 'rgba(74,26,26,0.8)', 1.6, [109, 208.5], [128, 210, 147, 208.5]);
     for (const x of [116, 122, 128, 134, 140]) line(g, 'rgba(74,26,26,0.55)', 1.3, [x, 202], [x, 215]);
     for (const s of [-1, 1]) line(g, '#4a1a1a', 2.4, [128 + s * 20, 208], [128 + s * 25, 213]);
+  },
+  // Đội trưởng Mỹ: mặt nạ xanh của mũ trùm phủ quanh mắt (chừa hai lỗ mắt) xuống tới sống mũi
+  captain(g) {
+    g.beginPath(); g.moveTo(0, 60); g.lineTo(256, 60); g.lineTo(256, 160); g.quadraticCurveTo(200, 166, 168, 158); g.quadraticCurveTo(150, 152, 128, 176); g.quadraticCurveTo(106, 152, 88, 158); g.quadraticCurveTo(56, 166, 0, 160); g.closePath();
+    mirror((X) => { g.moveTo(X(51) + 31, 135); g.ellipse(X(51), 135, 31, 21, 0, 0, Math.PI * 2); });
+    g.fillStyle = '#2a5ab0'; g.fill('evenodd');
+    mirror((X) => { g.strokeStyle = '#14204a'; g.lineWidth = 3; g.beginPath(); g.ellipse(X(51), 135, 31, 21, 0, 0, 7); g.stroke(); });
+  },
+
+  // Hulk: miệng gầm nhe răng, nếp nhăn giận dữ
+  hulk(g) {
+    path(g, [[98, 196], [128, 188, 158, 196], [154, 226, 128, 230], [102, 226, 98, 196]]); g.closePath(); g.fillStyle = '#1a0a0a'; g.fill();
+    blob(g, '#f2eedc', [101, 197], [128, 190, 155, 197], [152, 205], [128, 199, 104, 205]); blob(g, '#f2eedc', [106, 223], [128, 227, 150, 223], [148, 217], [128, 221, 108, 217]);
+    mirror((X) => { line(g, 'rgba(20,50,15,0.7)', 3, [X(10), 112], [X(22), 120, X(14), 134]); line(g, 'rgba(20,50,15,0.6)', 2.5, [X(42), 180], [X(56), 196, X(54), 214]); });
   },
   // Deku: tàn nhang trên hai gò má
   deku(g) {

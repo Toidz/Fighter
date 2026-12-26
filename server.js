@@ -375,7 +375,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { pburst: 0, horse: false, hollowUntil: 0, poss: null, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -950,7 +950,7 @@ function aramRespawn(room, p) {
   const map = mapOf(room), sp = map.spawns[p.team * AR.size + Math.floor(Math.random() * AR.size)];
   p.form = 0; p.maxHp = maxHpOf(p);
   Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
-    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, horse: false, hollowUntil: 0, poss: null, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, hover: false, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
   bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
 }
 // lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
@@ -3057,6 +3057,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (tg.stanceUntil > now() && !fx_pure(fx) && (tg.stDodge || 0) > 0) { tg.stDodge--; bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌊 NÉ' }); return; } // Tĩnh Thủy Lưu: né
   if (tg.counterUntil > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { counterStrike(room, tg, att, wk); return; } // Châu Tinh Trì C: phản đòn
   if (tg.qinParry > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { qinCounter(room, tg, att, wk); return; } // Tần Thủy Hoàng C: đỡ trúng → triệt tiêu, phản chấn
+  { const r = H.preDamage(room, att, tg, dmg, dx, dz, wk, fx, pure); if (r === false) return; dmg = r; } // Người Nhện né · khiên Đội trưởng Mỹ · Nộ của Hulk (heroes.js)
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeCh && !fx_pure(fx) && Math.random() < tg.buff.dodgeCh) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 DƯ ẢNH' }); return; } // Saitama E: đánh trúng dư ảnh
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
@@ -3419,6 +3420,7 @@ function zombieThink(room, m, dt, t) {
 }
 // mục tiêu gần nhất không cùng phe (kẻ tàng hình chỉ bị phát hiện khi ở sát)
 function nearestFoe(room, m, t, maxD) {
+  if (m.tauntUntil > t) { const o = room.players.get(m.tauntBy); if (o && o.alive && !friendly(m, o)) return o; } // Hulk gầm: bị khiêu khích
   let tg = null, bd = maxD;
   for (const o of targets(room)) {
     if (friendly(m, o)) continue;

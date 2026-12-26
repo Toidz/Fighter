@@ -166,6 +166,9 @@
     climatact:   { name: 'Gậy thời tiết',      icon: '🌩️', type: 'melee', anim: 'sweep',  dmg: 20, range: 3.6, arc: 170, cd: 0.6,  dur: 0.55, hit: 0.5,  knock: 6,  wt: 1.04, color: '#5ac8ff', noLoot: 1, sig: 1, desc: 'Gậy ba khúc xanh trắng của hoa tiêu: quét rộng, tầm xa.' },
     kigauntlet:  { name: 'Quyền khí công',     icon: '🥋', type: 'melee', anim: 'thrust', dmg: 20, range: 2.4, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 7,  wt: 1.07, color: '#5ad8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm tay không tụ khí: đấm nhanh, hất văng.' },
     jetfist: { name: 'Găng Iron Man',    icon: '🦾', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.36, hit: 0.46, knock: 9,  wt: 1.04, color: '#9ae8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Cú đấm bọc giáp hợp kim, lòng bàn tay có súng xung kích.' },
+    capshield: { name: 'Khiên Vibranium', icon: '🛡️', type: 'melee', anim: 'punchL', hand: 'L', dmg: 34, range: 2.7, arc: 110, cd: 0.42, dur: 0.38, hit: 0.44, knock: 9, wt: 1.0, color: '#d8202a', noLoot: 1, sig: 1, desc: 'Khiên tròn Vibranium đỏ – trắng – xanh, ngôi sao trắng giữa khiên: đập khiên vào kẻ địch. Được trang bị sẵn khi vào trận.' },
+    gammafist: { name: 'Nắm đấm Gamma', icon: '👊', type: 'melee', anim: 'thrust', dmg: 40, range: 2.9, arc: 110, cd: 0.5, dur: 0.44, hit: 0.46, knock: 12, wt: 1.0, color: '#6adc4a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm xanh khổng lồ của Hulk. Được trang bị sẵn khi vào trận.' },
+    webfist: { name: 'Đòn đánh Người Nhện', icon: '🕸️', type: 'melee', anim: 'thrust', dmg: 30, range: 2.6, arc: 100, cd: 0.34, dur: 0.32, hit: 0.44, knock: 7, wt: 1.1, color: '#e8202a', noLoot: 1, sig: 1, glove: 1, desc: 'Đấm đá nhanh nhẹn của Người Nhện. Được trang bị sẵn khi vào trận.' },
     saiyanglove: { name: 'Quyền Saiyan',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ffe96a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm của chiến binh Saiyan: đấm nặng tay.' },
     hakifist:    { name: 'Nắm đấm Haki',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 21, range: 2.6, arc: 80,  cd: 0.36, dur: 0.34, hit: 0.46, knock: 9,  wt: 1.06, color: '#ff5a4a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm phủ Haki vũ trang đen bóng, tay cao su vươn xa hơn.' },
     blackleg:    { name: 'Hắc cước',           icon: '🦵', type: 'melee', anim: 'thrust', dmg: 22, range: 2.5, arc: 90,  cd: 0.38, dur: 0.36, hit: 0.46, knock: 8,  wt: 1.06, color: '#ff7a1a', noLoot: 1, sig: 1, glove: 1, desc: 'Cước pháp của đầu bếp: đòn nhanh, rực lửa.' },
@@ -331,6 +334,9 @@
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
     { id: 'phigiap', series: 'marvel', name: 'Iron Man', icon: '🦾', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#b81820', eye: '#9ae8ff', gender: 'm' } },
     { id: 'thor', series: 'marvel', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#b8702a', accent: '#c81e28', eye: '#4aa8ff', skin: '#f0c4a0', gender: 'm' } },
+    { id: 'captain', series: 'marvel', name: 'Đội trưởng Mỹ', icon: '🛡️', preset: { hair: 'short', hairColor: '#c8a050', accent: '#2a5aa8', eye: '#3a6ab8', skin: '#eac2a0', gender: 'm' } },
+    { id: 'hulk', series: 'marvel', name: 'Hulk', icon: '💚', preset: { hair: 'short', hairColor: '#141416', accent: '#6adc4a', eye: '#3a8a2a', skin: '#5aa83a', gender: 'm' } },
+    { id: 'spiderman', series: 'marvel', name: 'Người Nhện', icon: '🕷️', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#d8202a', eye: '#3a2a20', skin: '#e8c0a0', gender: 'm' } },
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
@@ -855,13 +861,40 @@
       desc: 'Phóng làn sương đen trải thẳng hết bản đồ theo hướng nhìn, rộng 5 m, kéo dài 6 giây. Viego đứng trong sương thì kẻ địch không nhìn thấy (ra đòn sẽ lộ diện một lúc).' },
     z: { name: 'Giáng thế phá địa', icon: '💥', kind: 'viegoslam', cd: 20, c: '#3affc8', ui: '#6affd8', delay: 650, rad: 3, range: 10, fwd: 6, dmg: 156, knock: 14, say: 'Quỳ xuống!',
       desc: 'Nhảy vồ tới kẻ địch gần tâm ngắm nhất (trong 10 m; không có ai thì nhảy tới trước 6 m), đâm mạnh kiếm xuống đất: mặt đất nứt toác, gây sát thương lớn mọi kẻ địch trong 3 m quanh Viego.' } };
+  // ---- Đội trưởng Mỹ: Q Ném khiên phản đòn · E Trấn áp & Hộ thuẫn · C Xung kích chiến thuật · Z Hiệu lệnh Biệt đội
+  SPECIALS.captain = { name: 'Ném khiên phản đòn', icon: '🛡️', kind: 'shieldbounce', cd: 8, c: '#d8202a', c2: '#f4f4f8', ui: '#ff5a5a', range: 14, bounces: 4, bounceR: 8, dmg: 72, knock: 6, stun: 700, pose: ['throw', 0.45],
+    desc: 'Phóng chiếc khiên Vibranium bay thẳng 14 m, trúng kẻ địch thì bật nảy liên tiếp sang tối đa 4 kẻ gần đó (trong 8 m), mỗi kẻ bị choáng 0,7 giây, rồi khiên tự bay về tay.',
+    r: { name: 'Trấn áp & Hộ thuẫn', icon: '🔰', kind: 'aegis', cd: 14, c: '#3a7aff', c2: '#ffffff', ui: '#6a9aff', dur: 3, arc: 140, block: 0.85, len: 5.5, carc: 110, dmg: 60, store: 0.6, cap: 140, knock: 14, pose: ['shoot', 0.5],
+      desc: 'Giơ cao khiên 3 giây tạo vùng phòng thủ phía trước: chặn 85% sát thương đánh tới từ phía trước (cung 140°), sát thương bị chặn tích thành động lực. Hết giờ, Đội trưởng đập khiên phản công hình nón 5,5 m, càng chặn nhiều càng đau.' },
+    kc: { name: 'Xung kích chiến thuật', icon: '💨', kind: 'capcharge', cd: 9, c: '#3a7aff', c2: '#ffffff', ui: '#6a9aff', len: 10, time: 260, w: 1.6, dmg: 72, knock: 18,
+      desc: 'Lao thẳng 10 m với tốc độ cao (tự bẻ hướng vào kẻ địch gần tâm ngắm), húc văng mọi kẻ trên đường và phá vỡ thế đỡ đòn, khiên giáp của chúng.' },
+    z: { name: 'Hiệu lệnh Biệt đội', icon: '📣', kind: 'rally', cd: 30, c: '#ffd24a', c2: '#3a7aff', ui: '#ffd75a', dur: 8, rad: 12, atk: 0.3, def: 0.25, spd: 0.3, say: 'Avengers... tập hợp!',
+      desc: 'Hô hào cả đội: bản thân và đồng minh trong 12 m tăng 30% tấn công, 25% phòng thủ và 30% tốc chạy trong 8 giây.' } };
+  // ---- Hulk: Q Chấn động mặt đất · E Cơn thịnh nộ bùng phát (cần đầy Nộ) · C Bước nhảy khổng lồ · Z Gầm thét áp đảo
+  SPECIALS.hulk = { name: 'Chấn động mặt đất', icon: '💥', kind: 'nova', cd: 9, c: '#6adc4a', ui: '#8aff6a', delay: 420, rad: 6, dmg: 95, knock: 16, up: 900, slam: 1, pose: ['smash', 0.6],
+    desc: 'Đập mạnh hai nắm đấm xuống đất tạo sóng xung kích 6 m quanh mình, hất tung và gây sát thương lớn.',
+    r: { name: 'Cơn thịnh nộ bùng phát', icon: '😡', kind: 'ragesurge', cd: 2, c: '#6adc4a', ui: '#8aff6a', dur: 8, atk: 0.5, def: 0.25, spd: 0.15, asp: 1.4, pose: ['scream', 0.9],
+      desc: 'Đánh trúng hoặc bị đánh đều tích điểm NỘ (hiện trên ô phím E). Đầy 100 Nộ thì bấm E: Hulk to lớn hơn, tăng 50% sát thương, 40% tốc đánh, 25% phòng thủ và miễn mọi khống chế trong 8 giây.' },
+    kc: { name: 'Bước nhảy khổng lồ', icon: '🦘', kind: 'hulkleap', cd: 12, c: '#6adc4a', ui: '#8aff6a', range: 16, fwd: 12, delay: 800, rad: 4.5, dmg: 110, knock: 10, slow: 2500,
+      desc: 'Bật nhảy vọt lên không trung rồi giáng xuống chỗ kẻ địch gần tâm ngắm nhất (trong 16 m; không có ai thì nhảy tới trước 12 m): sát thương khu vực 4,5 m và làm chậm 2,5 giây.' },
+    z: { name: 'Gầm thét áp đảo', icon: '🗯️', kind: 'roar', cd: 24, c: '#8aff6a', ui: '#8aff6a', rad: 9, dmg: 40, knock: 6, weak: 4000, taunt: 3000, say: 'HULK ĐẬP!',
+      desc: 'Tiếng gầm chấn động 9 m: kẻ địch xung quanh hoảng sợ, giảm sức tấn công 4 giây; quái và boss bị khiêu khích, quay sang đánh Hulk 3 giây.' } };
+  // ---- Người Nhện: Q Bắn tơ trói buộc · E Giác quan nhện · C Đu dây & đá · Z Lưới tơ bao vây
+  SPECIALS.spiderman = { name: 'Bắn tơ trói buộc', icon: '🕸️', kind: 'blackwhip', cd: 8, c: '#e8e8ee', c2: '#ffffff', ui: '#ff5a5a', range: 18, w: 1.0, root: 1500, dmg: 40, missCd: 3, pose: ['shoot', 0.45],
+    desc: 'Bắn tơ thẳng 18 m. Trúng địch: trói chân 1,5 giây và kéo nó về sát trước mặt (boss thì kéo Người Nhện bay tới nó). Trúng tường: đu tơ lướt tới đó. Trượt: hồi chiêu chỉ 3 giây.',
+    r: { name: 'Giác quan nhện', icon: '🕷️', kind: 'spidersense', cd: 14, c: '#ff3a3a', ui: '#ff5a5a', dur: 3, n: 2, cdmg: 70, crange: 7, knock: 8,
+      desc: 'Giác quan nhện rung lên 3 giây: tự động né 2 đòn đánh tới (kể cả chiêu), mỗi lần né lập tức phản đòn kẻ vừa tấn công (trong 7 m).' },
+    kc: { name: 'Đu dây & đá liên hoàn', icon: '🦵', kind: 'swingkick', cd: 8, c: '#ff3a3a', c2: '#e8e8ee', ui: '#ff5a5a', len: 11, time: 380, hitR: 2.6, dmg: 75, knock: 9,
+      desc: 'Bắn tơ đu người lướt vòng cung 11 m (tự bẻ hướng vào kẻ địch gần tâm ngắm) rồi tung cú đá mạnh vào mục tiêu ở cuối đường đu, đẩy lùi nhẹ.' },
+    z: { name: 'Lưới tơ bao vây', icon: '🕸️', kind: 'webblossom', cd: 24, c: '#e8e8ee', c2: '#ff3a3a', ui: '#ff5a5a', rad: 7, dmg: 80, knock: 2, root: 2000, trap: 5, tick: 800, tdmg: 3, slow: 1000, say: 'Bắt được rồi!',
+      desc: 'Xoay người bắn tơ toả tròn 7 m: trói chân mọi kẻ địch xung quanh 2 giây, để lại lưới tơ trên mặt đất 5 giây làm chậm kẻ đi vào.' } };
   const SIG_WEAPON = {
     scout: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', kaiju8: 'kaijufist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -924,6 +957,9 @@
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
     viego:        { txt: 'Cướp xác: hạ gục một nhân vật thì xác để lại linh hồn 6 giây; đứng gần bấm F để hồi 10% máu và nhập vào nhân vật đó 10 giây (Q / E / C đổi thành chiêu của nó, Z của Viego hồi ngay). Đánh thường vào kẻ bị Q đánh dấu hồi 5% sát thương gây ra.' },
+    captain:      { dr: 0.12, txt: 'Huyết thanh siêu chiến binh: giảm 12% mọi sát thương nhận' },
+    hulk:         { dr: 0.15, txt: 'Da Gamma: giảm 15% mọi sát thương nhận; đánh trúng hoặc bị đánh tích điểm Nộ cho chiêu E' },
+    spiderman:    { dodge: 0.1, txt: 'Phản xạ nhện: 10% né mọi đòn đánh' },
     leesin:       { stunCh: 0.12, stun: 600, txt: 'Loạn đả: 12% mỗi cú đấm làm choáng 0,6 giây' },
     yangjian:     { crit: 0.2, txt: 'Nhị Lang Hiển Thánh: 20% mỗi nhát thương chí mạng (x1,8 sát thương). Mỗi lần trúng đòn tích Thần lực (tối đa 5 lớp): +4% sát thương mỗi lớp trong 8 giây' },
     hades:        { crit: 0.2, txt: 'Chúa tể địa ngục: 20% mỗi nhát kiếm chí mạng (x1,8 sát thương)' },
