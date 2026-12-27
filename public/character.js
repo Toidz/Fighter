@@ -25,12 +25,17 @@ const FACE_STYLE = {
   avenger: { eye: 'sharp', brow: 'angry', mouth: 'frown', eyeColor: '#22202c' },
   crowcloak: { eye: 'narrow', brow: 'flat', mouth: 'neutral', pupil: 'sharingan' },
   copyninja: { eye: 'narrow', brow: 'flat', mouth: 'neutral', marks: ['kakashi'] },
-  waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.25 },
-  thunder: { eye: 'round', brow: 'none', mouth: 'frown', iris: 1.25, eyeColor: '#f0a01a' },
+  waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.38, eyeColor: '#9a2232', browColor: '#3a1416' }, // mắt to màu đỏ rượu, sẹo trán vẽ trong FACE_PAINT
+  thunder: { eye: 'sharp', brow: 'none', mouth: 'frown', iris: 1.22, eyeColor: '#e8901a' }, // mắt hổ phách nghiêm nghị
+  muzan: { eye: 'sharp', brow: 'flat', mouth: 'neutral', eyeColor: '#d8102a', browColor: '#141218', iris: 1.0 }, // đồng tử dọc vẽ trong FACE_PAINT
+  muzandemon: { eye: 'sharp', brow: 'angry', mouth: 'smirk', eyeColor: '#ff1a2a', browColor: '#d8d8e2', iris: 1.0 }, // gân đỏ trên mặt vẽ trong FACE_PAINT
+  david: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#22180f', iris: 1.05 },
+  davidskel: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#22180f', iris: 1.05 },
+  xiao: { eye: 'sharp', brow: 'flat', mouth: 'frown', eyeColor: '#f0b030', browColor: '#163434', iris: 1.05 }, // dấu thoi tím trên trán vẽ trong FACE_PAINT
+  yuta: { eye: 'wide', brow: 'flat', mouth: 'neutral', marks: ['bags'], iris: 1.18, eyeColor: '#34343e', browColor: '#16161c' },
   soundpillar: { eye: 'sharp', brow: 'flat', mouth: 'smirk', iris: 1.1, eyeColor: '#b02a3a' },
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
   toji: { eye: 'sharp', brow: 'flat', mouth: 'none', iris: 0.9 },
-  kaiju8: { eye: 'round', brow: 'thick', mouth: 'grin', marks: ['bags'] },
   satoru: { eye: 'sharp', brow: 'base', mouth: 'neutral', pupil: 'sixeyes', marks: ['lashes'], iris: 1.2, leftEye: '#ff6ad0' },
   akaza: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#c8507a' },
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
@@ -803,6 +808,21 @@ export function buildWeapon(key) {
       for (let i = 0; i < 3; i++) glow(G.box(0.035, 0.09, 0.034), CY, 0.07 + i * 0.02, 0.5 + i * 0.3, 0);
       break;
     }
+    case 'yakshaspear': { // Hòa Phác Diên (Xiao): cán ngọc bích khảm vàng, cánh ngọc hai bên chân lưỡi, lưỡi ngọc dài sáng, tua đỏ
+      const JD = '#2fb08a', JD2 = '#1b6e58', GD = '#e2bc4c';
+      P(G.cyl(0.026, 0.03, 2.2, 12), JD2, 0, 0.72);
+      for (const y of [-0.32, 0.12, 0.55, 1.25, 1.6]) P(G.cyl(0.038, 0.038, 0.045, 12), GD, 0, y);
+      wrap(-0.12, 0.12, 0.033, '#16302a', GD);
+      P(G.cone(0.04, 0.18, 8), GD, 0, -0.48, 0, Math.PI);
+      P(G.cyl(0.056, 0.036, 0.14, 12), GD, 0, 1.75);
+      for (const sd of [-1, 1]) SH(shapeGeo('ykwing' + (sd > 0 ? 'r' : 'l'), [[0, 0], ['q', sd * 0.14, 0.0, sd * 0.22, 0.2], ['q', sd * 0.12, 0.12, sd * 0.03, 0.14]], 0.02), JD, sd * 0.05, 1.84, 0, { ot: 1.04 });
+      glow(G.sph(0.045, 10, 8), '#7affd8', 0, 1.86, 0.03);
+      SH(shapeGeo('ykblade', [[-0.018, 0], ['q', -0.11, 0.22, -0.034, 0.68], [0, 1.1], [0.034, 0.68], ['q', 0.11, 0.22, 0.018, 0]], 0.02), '#9af0d0', 0, 1.88, 0, { ot: 1.04 });
+      P(G.box(0.012, 0.75, 0.026), '#3affc8', 0, 2.3, 0, 0, 0, 0, { outline: false, emissive: '#1a9a78' }); // sống lưỡi ngọc phát sáng
+      for (let i = 0; i < 6; i++) P(G.cyl(0.013, 0.004, 0.28, 4), '#c8202e', Math.sin(i * 1.05) * 0.04, 1.62, Math.cos(i * 1.05) * 0.04, Math.cos(i * 1.05) * 0.4, 0, -Math.sin(i * 1.05) * 0.4, { outline: false });
+      grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
     case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
       const SIL = '#cdd8ec', NAVY = '#26396a', BLU = '#3a8fe0';
       P(G.cyl(0.026, 0.03, 2.3, 12), NAVY, 0, 0.75);
@@ -1008,16 +1028,17 @@ export function buildWeapon(key) {
       P(G.box(0.03, 0.5, 0.006), '#f2efe6', -0.04, -0.55, 0, 0, 0, 0.2, { outline: false });
       break;
     }
-    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': { EDGE_FWD();
+    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': case 'yutakatana': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
         kusanagi:     ['#1a1a1c', '#7a4ac0', '#d8d8e0', '#e8eef8', '#8ab8ff', 'none', 0.0],
-        nichirin:     ['#1a2a3a', '#2a7a5a', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
-        thunderblade: ['#e8a01a', '#fff4c0', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
+        nichirin:     ['#141418', '#3a3a44', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
+        thunderblade: ['#f5d040', '#ffffff', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
         yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#e8eef6', '#cfe0ff', 'square', 0.02],
+        yutakatana:   ['#7a0c22', '#1c0a10', '#c8a040', '#e8eef6', '#c04aff', 'oval', 0.04],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }
@@ -1033,6 +1054,12 @@ export function buildWeapon(key) {
       if (key === 'thunderblade') for (let i = 0; i < 4; i++) glow(G.box(0.05, 0.012, 0.018), '#ffe84a', 0.0, 0.4 + i * 0.22, 0.004, 0, 0, i % 2 ? 0.7 : -0.7);
       if (key === 'flameblade') for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.07, 5), '#ffb02a', -0.03, 0.35 + i * 0.22, 0, 0, 0, 0.8);
       if (key === 'nichirin') P(G.box(0.02, 0.9, 0.02), '#2a6aa8', -0.018, 0.62, 0, 0, 0, 0, { outline: false });
+      if (key === 'yutakatana') { // Yuta: hoạ tiết thoi đỏ trên cán, dây tua đỏ ở chuôi, chú lực tím phủ lưỡi kiếm
+        for (let y = -0.21; y < 0.1; y += 0.06) for (const sx of [-1, 1]) P(G.box(0.022, 0.022, 0.004), '#c8203a', 0, y, sx * 0.025, 0, Math.PI / 2, Math.PI / 4, { outline: false });
+        P(G.box(0.07, 1.0, 0.05), '#b04aff', 0, 0.68, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#b04aff', transparent: true, opacity: 0.2, depthWrite: false });
+        for (let i = 0; i < 4; i++) glow(G.sph(0.018, 6, 5), '#d8a0ff', 0.012, 0.4 + i * 0.24, 0.012);
+        P(G.cyl(0.006, 0.006, 0.16, 5), '#a8102a', 0.02, -0.34, 0, 0, 0, 0.35, { outline: false }); P(G.sph(0.016, 6, 5), '#a8102a', 0.048, -0.42, 0, 0, 0, 0, { outline: false });
+      }
       break;
     }
     case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
@@ -1056,7 +1083,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'kaijufist': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1075,7 +1102,7 @@ export function buildWeapon(key) {
   if (key === 'thanosblade') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
   const w = new THREE.Group();
   g.rotation.set(...grip);
-  if (key === 'lucspear' || key === 'yjspear' || key === 'guandao') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
+  if (key === 'lucspear' || key === 'yjspear' || key === 'guandao' || key === 'yakshaspear') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
   w.add(g);
   w.userData.inner = g;
   return w;

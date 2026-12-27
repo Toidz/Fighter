@@ -120,17 +120,10 @@ Chọn map **Cầu Băng (ARAM)** ở tab *Trận đấu*. Phòng tự chuyển 
 - Phím **4 – Vô lượng không xứ** (hồi 30 giây): bành trướng lãnh địa, vòm đen đầy sao trùm **10 m** quanh Gojo. **Mọi đối tượng** bên trong (người chơi, quái, cả boss) bị **đứng yên hoàn toàn 7 giây**. Chiêu tất trúng nên không đỡ được.
 - Nội tại **Vô Hạ Hạn**: 20% mọi đòn đánh không chạm tới được Gojo (né hoàn toàn).
 
-## 👹 Kafka – Quái vật số 8 (nhóm 🦖 Quái vật số 8)
-
-- Vào trận ở **dạng người**, mặc bộ giáp chiến đấu của Lực lượng Phòng vệ (áo liền thân xanh than, đường dẫn năng lượng xanh sáng), đánh bằng **Quyền quái vật** (tay không).
-- Phím **3 – Biến thân: Quái vật số 8** (hồi 26 giây): sức mạnh bùng nổ, sóng chấn hất văng mọi kẻ trong 6 m, hồi 15% máu. Kafka hoá thành **Quái vật số 8** trong 15 giây: thân đen sẫm như giáp, sọ quái vật lộ hàm răng, mắt loé xanh, gai sống lưng; người to hơn, +60% tấn công, giảm 40% sát thương nhận, chạy nhanh hơn 20%.
-- Phím **4 – Giải phóng sức mạnh** (hồi 16 giây): **+100% sát thương tấn công trong 5 giây**, lửa cam bốc quanh người, cộng dồn với dạng quái vật.
-- Nội tại: hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5.
-
 ## ✨ Hiệu ứng đánh thường & giao diện
 
-- Đòn đánh thường của mọi nhân vật anime có vệt năng lượng **màu riêng theo nhân vật** (3 lớp như Toji), kèm hiệu ứng theo nguyên tác: sét (Zenitsu, Sasuke, Kakashi), lửa (Rengoku, Sanji), nước xoáy (Tanjiro), bá khí đen đỏ (Luffy), khí công (Goku, Vegeta…), vô hạn tím (Gojo, Beerus), quái thú (Kafka). Đòn chém của Toji giữ nguyên.
-- Lưỡi katana (Tanjiro, Zenitsu, Rengoku, Zoro) cầm đúng chiều: mép sắc quay ra trước.
+- Đòn đánh thường của mọi nhân vật anime có vệt năng lượng **màu riêng theo nhân vật** (3 lớp như Toji), kèm hiệu ứng theo nguyên tác: sét (Zenitsu, Sasuke, Kakashi, David), lửa (Rengoku, Sanji), nước xoáy (Tanjiro), bá khí đen đỏ (Luffy), hắc ảnh (Muzan), gió (Xiao), khí công (Goku, Vegeta…), vô hạn tím (Gojo, Beerus, Yuta). Đòn chém của Toji giữ nguyên.
+- Lưỡi katana (Tanjiro, Zenitsu, Rengoku, Zoro, Yuta) cầm đúng chiều: mép sắc quay ra trước.
 - **Chỉ số boss** = tổng chỉ số mọi người chơi trong trận (kể cả bot): máu × 1,5, tấn công × 1,3, phòng thủ × 1,5.
 - **Bảng chỉ số boss** ở góc phải màn hình: máu, tấn công, phòng thủ, % giảm sát thương nhận, trạng thái Cuồng nộ / Khô máu.
 - Bỏ dòng nhắc "E Xuống xe" khi đang lái xe.
@@ -153,9 +146,10 @@ Chọn map **Cầu Băng (ARAM)** ở tab *Trận đấu*. Phòng tự chuyển 
 | 🐉 Bảy viên ngọc | Goku: **Quyền khí công** · Vegeta, Beerus: **Quyền Saiyan** |
 | 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** |
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** |
-| 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Tengen: **Song đao Âm trụ** (mỗi tay một thanh) |
-| 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) |
-| 🦖 Quái vật số 8 | Kafka: **Quyền quái vật** (tay không) |
+| 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Tengen: **Song đao Âm trụ** (mỗi tay một thanh) · Muzan: **Vuốt quỷ** |
+| 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) · Yuta: **Katana chú lực** |
+| 🌃 Cyberpunk: Edgerunners | David Martinez: **Nắm đấm Cyberware** (tay không) |
+| 🌬️ Genshin Impact | Xiao: **Thương Ngọc Bích** |
 
 Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji) **không cầm gì trên tay**, chỉ đánh bằng nắm đấm (quyền) với chỉ số và hiệu ứng riêng.
 
@@ -177,7 +171,10 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji) **khô
 | Beerus | Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
 | Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
-| Kafka | Hồi 1% máu mỗi giây, đấm hất văng mạnh gấp 1,5 |
+| Muzan | Thủy tổ loài quỷ: hồi 1,5% máu mỗi giây |
+| David Martinez | Mỗi đòn đánh trúng +5 điểm Cyberware (tối đa 100), đủ 100 thì chiêu kế tiếp mạnh thêm 50%; máu dưới 40% thì +10% tốc đánh |
+| Xiao | Thân pháp Dạ Xoa: 10% né hoàn toàn mọi đòn |
+| Yuta | Rika bảo hộ: giảm 10% mọi sát thương nhận |
 | Goku / Vegeta / Luffy | Sức mạnh riêng là Kaioken (Vegeta: biến hình Saiyan) và 3 dạng Gear (xem phần biến hình) |
 
 Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Kaioken, Itachi 🌑 Amaterasu / 🌕 Tsukuyomi) – sửa ở bảng `SKILL_ICON` trong `public/shared.js`.
@@ -224,9 +221,9 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 
 | Trang phục | Chiêu (3 / 4) | Tác dụng | Hồi |
 |---|---|---|---|
-| 🌊 Kiếm sĩ thuỷ (Tanjiro) | Q: Thủy Xa / E: Tĩnh Thủy Lưu / C: Hinokami Kagura | Lộn người chém vòng xoáy nước 5 m: hất tung nhẹ, phá khiên/giáp. / Thế thủ 1,8 giây: né 2 đòn đầu, giảm 60% sát thương; bấm E lần nữa để phản đòn lướt 11 m. / Lao xoắn ốc 13 m chém liên hoàn 7 nhát; mục tiêu đơn / cụm ≤2 kẻ nhận bạo kích x1,7, bỏng 3 giây. | 10s / 16s / 26s |
-| 🌟 Kiếm sĩ lôi (Zenitsu) | Q: Điện Phích Xung / E: Lôi Cầu Giới / C: Thần Tốc Phích Lịch Nhất Thiểm | Lướt thẳng 22 m để lại vệt sét, choáng 1 giây. / Kiểu chiêu cuối Murad: vùng sét 9 m, hoá tia chớp chém qua lại 7 nhát giữa các kẻ địch rồi về chỗ cũ; sau đó +35% tốc chạy, +50% tốc đánh 4 giây. / Tụ sét 1,2 giây rồi chém thần tốc 28 m xuyên mọi kẻ địch, choáng 1,2 giây. | 12s / 14s / 26s |
-| 🔆 Viêm trụ (Rengoku) | Q: Bất Tri Hỏa / E: Viêm Hổ / C: Cửu Thức: Luyện Ngục | Lao 17 m như ngọn lửa, chém xuyên hàng ngũ, bỏng 4 giây, nổ ở điểm dừng. / Hỏa hổ quét hình quạt 10 m, hất lùi nhẹ. / Tụ lửa 1 giây rồi lao bổ chém diện rộng 8 m, để lại vùng nhiệt cháy 3,5 giây. | 12s / 13s / 32s |
+| 🌊 Kiếm sĩ thuỷ (Tanjiro) | Q: Thủy Diện Trảm / E: Thủy Xa: Toàn Trảm / C: Hinokami Kagura: Viêm Vũ / Z: Hinokami Kagura: Nhật Luân | Lao 10 m chém mọi kẻ trên đường bằng đường kiếm nước, trúng tướng địch giảm 1 giây hồi chiêu. / Xoay người chém vòng tròn 3,6 m: 3 lần sát thương, nhát cuối làm chậm 40% trong 2 giây. / Chém vòng cung lửa 5,5 m, để lại vệt lửa cháy 3 giây. / +50% tốc chạy 2 giây, 6 nhát chém liên hoàn, nhát cuối tạo vòng lửa lớn 6,5 m choáng 1,5 giây. | 6s / 9s / 12s / 20s |
+| 🌟 Kiếm sĩ lôi (Zenitsu) | Q: Điện Phích Xung / E: Lôi Cầu Giới / C: Thần Tốc: Lôi Cước / Z: Hỏa Lôi Thần | Lướt thẳng 22 m để lại vệt sét, choáng / giật tê. / Kiểu chiêu cuối Murad: vùng sét 9 m, hoá tia chớp chém qua lại 7 nhát giữa các kẻ địch rồi về chỗ cũ; sau đó +35% tốc chạy, +50% tốc đánh 4 giây. / 4 giây +80% tốc chạy, đòn đánh thường thành nhát chém sấm sét +50% sát thương, kết thúc bằng nhát chém sấm sét lớn; sau đó bị chậm 20% trong 2 giây. / Rồng sấm sét hiện sau lưng, lao xuyên chiến trường 36 m (bất khả xâm phạm), chém mọi kẻ trên đường – choáng 2 giây, rồi nổ điện dọc đường lao. | 12s / 14s / 16s / 75s |
+| 🔆 Viêm trụ (Rengoku) | Q: Viêm Luân / E: Phượng Hoàng Lửa / C: Viêm Trảm Liên Hoàn / Z: Cửu Thức: Luyện Ngục | Vòng lửa bao vây kẻ địch gần tâm ngắm (14 m): giữ chân 1 giây, bỏng, vòng lửa cháy tiếp 3 giây. / Nhát chém hoá phượng hoàng lửa bay thẳng 26 m, xuyên và thiêu đốt. / 3 giây liên tục 12 nhát chém lửa hình quạt 4,6 m, vẫn di chuyển được. / Nhát kiếm rực cháy như mặt trời phóng xuyên khắp bản đồ (rộng 9 m, xuyên tường và giáp), hất văng và thiêu đốt. | 9s / 11s / 14s / 30s |
 | 🥁 Âm trụ (Tengen) | Q: Nhất Trọng / E: Tứ Trọng / C: Ngũ Trọng: Minh Âm Bạo Kích | Lướt chém 8 m tạo sóng âm làm kẻ địch mất nhịp (không đánh thường được 1 giây), dùng liền 3 lần. / Chém dồn dập 5 nhịp quanh thân; mỗi nhịp trúng cộng 1 Nhịp Âm (+12% tốc đánh, tối đa 5), nhát cuối mạnh thêm 20% mỗi nhịp. / Ném song đao tạo lốc âm thanh 5,5 m rồi kích nổ ở trung tâm, choáng 1,6 giây. | 12s / 14s / 28s |
 
 **🤝 Anh em**
@@ -246,14 +243,14 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Luffy:** biến hình C qua Gear 2 → 3 → 4 → 5, mỗi Gear một ngoại hình; Gatling và Búa cao su khổng lồ to hơn theo Gear.
 - **Zoro:** Q Sư tử ca ca hiệu ứng chém đậm hơn; E Tam kiếm phái (15 giây, +50% tấn công, ba kiếm, đòn đánh ra ba đường kiếm khí).
 - **Zoro C – Quỷ Trảm (Oni Giri):** bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba kiếm bổ thẳng xuống làm mặt đất nứt toác: sát thương lớn 4,5 m quanh điểm đáp, choáng 0,6 giây, chảy máu 3 giây. **Z – Cửu Kiếm Phái: Asura:** 10 giây ảo ảnh ba đầu sáu tay (chín kiếm), mỗi đòn đánh thường chém 3 lần, tầm rộng hơn, +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.
-- **Sanji:** Q đá lửa hất mục tiêu lên cao, choáng; E cước xoáy, miễn khống chế 5 giây.
+- **Sanji:** Q đá lửa hất mục tiêu lên cao, choáng (sát thương đã giảm 20%); E cước xoáy, miễn khống chế 5 giây; **Z Ifrit Jambe** (hồi 20 giây): chân bùng lửa xanh trắng 8 giây – +50% sát thương kỹ năng, +40% tốc chạy và tốc đánh, giảm 30% sát thương nhận, mỗi đòn đánh thường kèm một cú đá lửa; hết giờ (hoặc bấm Z lần nữa) tung **Boeuf Burst**: hiện ra phía trên kẻ địch gần nhất (16 m) đá thẳng xuống, nổ lửa xanh trắng 4,8 m hất tung.
 - **Sasuke:** Q Chidori lướt 3 lần rồi mới hồi chiêu; E Susanoo hoàn thể (14 giây, giảm 60% sát thương, miễn khống chế, chém kiếm khổng lồ).
 - **Itachi:** Q Amaterasu – lửa đen bám theo mục tiêu 5 giây; E Phân thân quạ – 7 ảo ảnh vây quanh, tàng hình 5 giây, đánh không lộ diện; C Susanoo: Kiếm Totsuka – Susanoo đỏ giơ kiếm khổng lồ chém dọc xuống 16 m, choáng 0,9 giây, mặt đất nứt toác.
 
 - **Beerus:** Q Chưởng huỷ diệt (luồng chưởng tím 40 m); E giữ phím tụ Cầu huỷ diệt, giữ tối đa 2,5 giây được 200% sát thương, cầu to và nổ rộng hơn.
 - **Goku – Bản năng vô cực:** dạng cuối khi bấm C. Phím Z (chỉ có ở dạng này): 8 giây tự né mọi đòn, miễn khống chế, di chuyển lả lướt.
-- **Thor E:** bật lên trời giáng búa, sét đánh khắp 15 m quanh chỗ đáp, choáng 1 giây.
-- **Akaza** (nhóm Diệt quỷ, nhân vật mới): Q Không thức (7 luồng quyền áp), E Chung thức Thanh ngân loạn tàn quang, Z La châm (+35% tấn công, +30% tốc chạy 12 giây). Nội tại hồi máu.
+- **Thor E:** bật lên trời giáng búa, sét đánh khắp 15 m quanh chỗ đáp, choáng 1 giây. **C Giáp sấm sét:** sấm sét bọc người 3 giây, giảm 90% sát thương nhận. **Z Sức mạnh thần sấm:** mắt xanh rực 10 giây, +50% sát thương, sét liên tục đánh xuống trong 10 m quanh Thor (ưu tiên kẻ địch), nhảy lên đúng lúc để né.
+- **Akaza** (nhóm Diệt quỷ, nhân vật mới): Q Không thức (7 luồng quyền áp), E Chung thức Thanh ngân loạn tàn quang, C *Phá hoại sát: Cước thức* (lướt 8 m tự bám kẻ địch gần hướng nhìn rồi đá văng mọi kẻ trên đường, dùng liên tiếp 3 lần rồi mới hồi 12 giây), Z La châm (+35% tấn công, +30% tốc chạy 12 giây). Nội tại hồi máu.
 - **Cập nhật chiêu (12/2026):**
   - **Goku E Kaioken:** mỗi lần bấm cộng dồn 1 cấp (tối đa x5) – mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy; không giới hạn thời gian, mất khi bị hạ. Hào quang đỏ to dần theo cấp.
   - **Vegeta E Liên hoàn chưởng:** hai tay thay nhau bắn liên tục 10 phát chưởng khí vàng bám vào kẻ địch gần hướng nhìn nhất (32 m).
@@ -299,7 +296,16 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 - **Alistar Bò Sữa** (Liên Minh Huyền Thoại, trang phục bò sữa: bò trắng đốm đen to lớn, mõm hồng đeo khoen vàng, sừng cong, chuông bò ở cổ, nắm đấm móng guốc): nội tại da bò dày – nhận ít hơn 10% sát thương. **Q Nghiền nát**: đập xuống đất, sát thương 4,5 m quanh người và hất tung kẻ địch 1 giây. **E Húc**: lao tới mục tiêu trong 14 m, húc gấp 3 đòn đánh (tối thiểu 60) và hất văng rất xa. **C Dậm chân**: sát thương mọi mục tiêu trong 1 m quanh Alistar. **Z Ý chí bất khuất**: gầm lên giải trừ mọi khống chế (dùng được cả khi đang bị choáng / câm lặng), miễn khống chế và giảm 50% sát thương nhận vào trong 7 giây. **X**: đứng gõ chuông bò (biểu cảm, thay cho uống bia).
 - **Đánh từ trên cao**: khi đang bay, đang nhảy hoặc đu bộ cơ động, đòn cận chiến với xuống mục tiêu dưới đất tới 3,2 m, chưởng tia vẫn trúng, đạn/chiêu bắn tự chúc xuống mục tiêu bên dưới (Anh Hoàng đập cầu, Iron Man, Superman…).
 - **Bấm liền chiêu**: phím chiêu bấm lúc chiêu trước còn đang thực hiện được nhớ lại 0,9 giây và tự chạy ngay khi xong, không bị khựng.
-- **Thanos – dịch chuyển đấm**, **Gojo C** Bành trướng lãnh địa (nay là Hách – xem phần cập nhật chiêu), **Thor C** Sức mạnh thần sấm, **Toji C** Thiên dữ ảnh bộ (dịch chuyển 4 lần liên tiếp, không chém: ra sau lưng kẻ địch phía trước, không có thì lướt 10 m), **Levi E** xoay 20 vòng.
+- **Okkotsu Yuta – Chú thuật sư đặc cấp** (nhóm 🌀 Jujutsu Kaisen; đồng phục trắng cổ đứng cao cúc vàng, đai thừng trắng, quần đen, giày cổ cao trắng, túi kiếm đen đeo chéo vai, tóc đen rối, mắt thâm quầng; trang bị sẵn Katana chú lực chuôi đỏ đô hào quang tím): nội tại *Rika bảo hộ* giảm 10% mọi sát thương nhận. **Rika** là mô hình riêng: thân trắng đốm đen, mắt cam con ngươi dọc, miệng cười đầy răng, tóc trắng dài, hai cánh tay khổng lồ móng đen, đuôi khói ma mờ. **Q Katana: Chú Lực Trảm** (hồi 7 giây): lướt 7 m chém xuyên (vật lý + chú lực, né chiêu khi lướt), trúng tướng địch +15% tốc chạy 2 giây; trong 4 giây bấm lại để chém ngược. **E Rika: Giải Phóng** (16 giây): Rika hiện ra vươn tay đấm kẻ địch gần nhất phía trước (9 m), hất tung nhẹ, rồi cào mục tiêu mỗi 0,5 giây suốt 3 giây; mục tiêu dưới 30% máu thì Rika đập kết liễu. **C Phản Chuyển Thuật Thức** (20 giây): hồi 20% máu (Rika đang hiện diện thì thêm 15%), đồng minh trong 8 m hồi 10%, giải một hiệu ứng bất lợi nặng nhất; dùng được cả khi đang bị choáng / đóng băng / câm lặng. **Z Lãnh Địa Triển Khai: Chân Nhân Ái** (100 giây): vòm kín 13 m trong 12 giây, hàng ngàn katana cắm khắp đất, kẻ địch bên trong bị giam; mỗi 1,8 giây rút một thanh kiếm chứa thuật thức sao chép ngẫu nhiên trúng chắc chắn mọi kẻ địch trong vòm (Chú Ngôn "Đứng im!" choáng · Chú Ngôn "Nổ tung!" · Granite Blast · Hắc Thiểm chí mạng), Rika hiện nguyên hình cào kẻ gần nhất mỗi 1,1 giây; kết thúc bằng **Thanh Kiếm Định Mệnh** – katana khổng lồ phát sáng chém chéo cắt ngang lãnh địa, Rika đập xuống hất tung.
+- **Kibutsuji Muzan** (nhóm 👺 Kimetsu no Yaiba; vest trắng, gi-lê hoa văn paisley đỏ đô cúc vàng, sơ mi trắng cà vạt đen, áo choàng đen cổ dựng cao lót đỏ thẫm, quần trắng, móng tay tím oải hương; trang bị sẵn Vuốt quỷ): nội tại hồi 1,5% máu mỗi giây. Q *Huyết Tiên Loạn Vũ* (6 xúc tu máu quét quạt 160° dài 8 m, 5 đợt, đợt cuối hất tung 1 giây), E *Quỷ Trảo Tam Liên* (3 nhát vuốt 4,4 m, nhát ba mạnh thêm, hồi máu 20% sát thương gây ra), C *Huyết Nhục Phân Thân* (3 phân thân máu thịt tự lao vào mục tiêu gần nhất 6 giây, Muzan nhận lá chắn 10% máu), Z *Quỷ Vương Giáng Thế* (hoá **dạng quỷ** 10 giây: cởi trần, da tái hằn gân thịt đỏ, miệng đầy răng trên vai và cánh tay, tóc trắng bạc dài, xúc tu xương nhiều đốt mọc từ lưng; xúc tu máu trồi lên khắp 15 m: 8 đợt sát thương, trúng từ 2 đợt bị chậm 40%, đợt cuối nổ mạnh; trúng ít nhất một kẻ thì hồi 15% máu).
+- **David Martinez** (nhóm 🌃 Cyberpunk: Edgerunners; áo khoác vàng lửng mở phanh ngực, sọc trắng trên tay áo, đường ghép cyberware trên ngực, quần túi hộp xanh mòng két, hai bàn tay cyber đen, xương sống cấy ghép phát sáng xanh lá; đánh tay không bằng Nắm đấm Cyberware): nội tại Cyberware (xem bảng nội tại). Q *Sandevistan: Tốc Biến* (3 giây +150% tốc chạy, +60% tốc đánh, miễn làm chậm, để lại phân thân tốc độ nhiều màu; đòn đánh kế tiếp lao vút tới mục tiêu gần nhất 9 m), E *Gorilla Arms: Thiết Quyền* (cú đấm hất văng thật xa, mục tiêu va tường thì nhận thêm sát thương và choáng 0,6 giây), C *Quickhack: Quá Tải Hệ Thống* (khoá tối đa 3 mục tiêu trong 18 m: sát thương, chậm 50% 2 giây, câm lặng 1 giây), Z *Cyberskeleton: Hủy Diệt* (12 giây khoác bộ khung giáp khổng lồ màu thép sẫm – giáp vai và tấm cánh sau lưng to bản, ống dẫn phát sáng cam đỏ, súng gắn hai cẳng tay – trường trọng lực bao quanh: +100% sát thương, +50% phòng thủ, +40% tốc chạy, đòn thường tạo sóng xung kích; Q / E / C / Z đổi thành *Gravity Crush* – hút kẻ địch vào vùng 5 m rồi nghiền nát, *Titan Punch* – sóng xung kích thẳng 12 m hất tung, *Gravity Field* – trường trọng lực 7 m làm chậm 70%, *David's Last Stand* – nổ diện rộng 11 m rồi thoát Cyberskeleton; hết giờ tự nổ 9 m).
+- **Xiao** (nhóm 🌬️ Genshin Impact; tóc xanh đen, mắt vàng hổ phách, áo trắng không tay cổ cao viền xanh mòng két, khăn thắt lưng tím, hình xăm thoi xanh lục dọc tay trái, găng đen viền xanh, chuỗi hạt lớn quanh cổ, mặt nạ Dạ Xoa hiện ra khi dùng C / Z; trang bị sẵn Thương Ngọc Bích): nội tại 10% né hoàn toàn. Q *Phong Luân Lưỡng Lập* (lướt gió 8 m xuyên kẻ địch, né chiêu khi lướt, đánh dấu mục tiêu 4 giây, dùng 2 lần liên tiếp, trúng tướng địch +15% tốc chạy), E *Phong Sát Thương* (lốc xoáy Anemo 3,8 m, 2 đợt, mục tiêu bị đánh dấu nhận thêm 30%, trúng từ 2 kẻ giảm 2 giây hồi Q), C *Hộ Thể Dạ Xoa* (lá chắn 15% máu 4 giây, giảm 20% sát thương nhận, phản 30% sát thương nhận thành gió, miễn làm chậm), Z *Hàng Ma Giáng Thế* (12 giây đeo mặt nạ: đòn đánh hoá Anemo +40%, +25% tốc chạy, +20% tốc đánh, nhảy cao hơn – đánh trên không thì lao xuống gây sát thương diện rộng, mỗi đòn trúng hồi 2% máu đã mất; kết thúc phóng thương tạo bão gió 6 m).
+- **Tanjiro, Zenitsu, Rengoku** đổi bộ chiêu mới, thêm Z (xem bảng 👺 Kiếm sĩ diệt quỷ); ngoại hình Tanjiro (haori ca rô xanh lá – đen, hoa tai hanafuda, hòm gỗ sau lưng) và Zenitsu (haori vàng chuyển cam xuống gấu, hàng tam giác trắng) làm lại theo nguyên tác.
+- **Deku Q St. Louis Smash:** Full Cowl bọc tia chớp, lao tới kẻ địch gần tâm ngắm nhất (12 m) để lại dư ảnh rồi đá Smash: hất lùi, choáng 1,2 giây.
+- **Người Nhện E Đu tơ:** đu liên tiếp 6 lần (dùng được cả trên không), mỗi lần vút tới 14 m, càng đu càng lên cao nhưng không quá 10 m so với mặt đất; dùng hết 6 lượt mới hồi 8 giây.
+- **Sửa lỗi nhảy:** phím Space không đưa nhân vật lên cao do dòng cập nhật độ cao bị lẫn vào chú thích – đã sửa.
+- Bỏ nhân vật **Kafka – Quái vật số 8**.
+- **Thanos – dịch chuyển đấm**, **Gojo C** Bành trướng lãnh địa (nay là Hách – xem phần cập nhật chiêu), **Thor C** Sức mạnh thần sấm (nay là Giáp sấm sét, Sức mạnh thần sấm chuyển sang Z), **Toji C** Thiên dữ ảnh bộ (dịch chuyển 4 lần liên tiếp, không chém: ra sau lưng kẻ địch phía trước, không có thì lướt 10 m), **Levi E** xoay 20 vòng.
 
 ## Điều khiển
 
@@ -317,8 +323,8 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | Q / E | Chiêu thứ nhất / thứ hai của nhân vật |
 | F | Mở rương vũ khí / rương kỹ năng (đỏ) / nhặt vũ khí dưới đất / lên – xuống phương tiện |
 | R / T | Dùng kỹ năng thần thoại ô 1 / ô 2 |
-| C | Kỹ năng đặc biệt: biến hình – Goku, Vegeta (Saiyan) và Luffy (Gear) |
-| Z | Chiêu thứ ba (Akaza; Goku ở dạng Bản năng vô cực) |
+| C | Chiêu thứ ba của nhân vật nguyên tác (Goku, Vegeta, Luffy, Naruto: biến hình) |
+| Z | Chiêu cuối của nhân vật nguyên tác (Goku: chỉ ở dạng Bản năng vô cực) |
 | X | Uống bia: giải hiệu ứng khống chế, làm chậm, thiêu đốt (hồi chiêu 20 giây) |
 | V | Khoá mục tiêu gần nhất phía trước; bấm lại để đổi sang mục tiêu kế tiếp (Sylas: V vẫn là kỹ năng rương đỏ) |
 | B | Huỷ khoá mục tiêu |
