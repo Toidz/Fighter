@@ -432,12 +432,12 @@ function whipFx(m, p, K) {
     grp.position.copy(_hand); grp.lookAt(E.x, E.y, E.z); grp.scale.set(1, 1, len * k);
   });
   if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.noise(0.12, 0.15, 500); }
-  if (tgt) A.later(0.12, () => { A.groundRing(tgt.x, tgt.y || 0, tgt.z, K.c2, 1.3, K.root / 1000); A.burst(tgt.x, (tgt.y || 0) + 1, tgt.z, K.c2, 14, 4, 0.5, 0.12, 0); A.burst(tgt.x, (tgt.y || 0) + 1, tgt.z, '#0e1a10', 10, 3, 0.5, 0.12, 0); });
+  if (tgt && K.kind !== 'webkick') A.later(0.12, () => { A.groundRing(tgt.x, tgt.y || 0, tgt.z, K.c2, 1.3, K.root / 1000); A.burst(tgt.x, (tgt.y || 0) + 1, tgt.z, K.c2, 14, 4, 0.5, 0.12, 0); A.burst(tgt.x, (tgt.y || 0) + 1, tgt.z, '#0e1a10', 10, 3, 0.5, 0.12, 0); });
   if (m.wall) A.later(0.12, () => A.burst(fixed.x, m.y + 1.2, fixed.z, '#a89a78', 10, 4, 0.5, 0.14, 2));
   if (p !== g.me) return;
   const L = g.L;
-  if (m.miss) L.rCd = Math.min(L.rCd, K.missCd);
-  if (m.zip) A.later(0.1, () => { if (!p.alive) return; const T = 0.26, dx = m.zx - L.x, dz = m.zz - L.z; L.dashT = T; L.dvx = dx / T; L.dvz = dz / T; L.yaw = p.yaw = Math.atan2(dx, dz); A.sendState(true); });
+  if (m.miss) L[m.r ? 'rCd' : 'spCd'] = Math.min(L[m.r ? 'rCd' : 'spCd'], K.missCd);
+  if (m.zip) A.later(m.zat || 0.1, () => { if (!p.alive) return; const T = 0.26, dx = m.zx - L.x, dz = m.zz - L.z; L.dashT = T; L.dvx = dx / T; L.dvz = dz / T; L.yaw = p.yaw = Math.atan2(dx, dz); A.sendState(true); });
 }
 
 /* ------------------------------------------------------------ Q / E: thêm hiệu ứng (sau phần chung của main.js) */
@@ -473,11 +473,11 @@ export function heroSpecialFx(m, p, K) {
       if (near(x, z)) { oraText(x, y + 3.1, z, 'ORA ORA ORA!'); A.tone(160, 0.25, 'sawtooth', 0.06, 220); }
     } else starDashFx(m, p, K);
   } else if (o === 'captain') {
-    if (!m.r) shieldThrow(m, p, K); else aegisFx(m, p, K);
+    if (!m.r) shieldThrow(m, p, K); else capRam(m, p, K);
   } else if (o === 'hulk') {
-    if (m.r) rageOn(p, m.d || K.dur, K); else A.later(K.delay / 1000, () => { const P = posOf(p); groundCrack(P.x, P.y, P.z, K.rad * 0.8, K.c); if (p === g0().me) g0().shake = Math.max(g0().shake, 0.5); });
+    if (m.r) A.later(K.delay / 1000, () => { const P = posOf(p); groundCrack(P.x, P.y, P.z, K.rad * 0.8, K.c); if (p === g0().me) g0().shake = Math.max(g0().shake, 0.5); });
   } else if (o === 'spiderman') {
-    if (!m.r) whipFx(m, p, K); else senseFx(p, m.d || K.dur, K);
+    if (!m.r) { whipFx(m, p, K); webCocoon(m, K); } else webSwing(m, p, K);
   } else if (o === 'viego') {
     if (!m.r) A.later(K.delay / 1000, () => viegoStab(p, K));
     else viegoDragon(m, p, K);
@@ -487,10 +487,9 @@ export function heroSpecialFx(m, p, K) {
 /* ------------------------------------------------------------ C */
 export function heroTryC(K) {
   const g = g0(), L = g.L, me = g.me;
-  if (K.kind === 'capcharge' || K.kind === 'swingkick' || K.kind === 'hulkleap') { // Đội trưởng Mỹ lao · Người Nhện đu dây · Hulk nhảy: client tự bay tới mục tiêu
-    if (L.stunT > 0 || L.freezeT > 0 || L.rootT > 0 || L.chargeT > 0 || L.rush || L.veh) return true;
-    const o = K.kind === 'capcharge' ? { range: K.len, fwd: K.len, T: K.time / 1000, vy: 0, stop: 1.2 } : K.kind === 'swingkick' ? { range: K.len, fwd: K.len, T: K.time / 1000, vy: 5, stop: 1.1 } : { range: K.range, fwd: K.fwd, T: K.delay / 1000 * 0.92, vy: 13, stop: 1.2 };
-    const yaw = leapTo(o);
+  if (K.kind === 'spidersense' || K.kind === 'aegis' || K.kind === 'hulkthrow') { // Người Nhện giác quan · Đội trưởng Mỹ dựng khiên · Hulk túm ném
+    if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush || (L.veh && K.kind === 'hulkthrow')) return true;
+    const yaw = A.camYaw(); if (K.kind !== 'spidersense') L.yaw = me.yaw = yaw;
     L.cCd = g.demo ? 1.2 : K.cd; L.blocking = false; me.flags &= ~C.F_BLOCK;
     A.send({ t: 'spc', y: +yaw.toFixed(3) }); A.updateHud();
     return true;
@@ -523,13 +522,13 @@ export function heroCFx(m, p, K) {
     return true;
   }
   if (m.k === 'hmist') { mistLine(m, p, K); return true; } // Viego C
+  if (m.k === 'haegisup') { aegisFx(m, p, K); if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K); return true; }
   if (m.k === 'haegis') { aegisBash(m, p); return true; }
-  if (m.k === 'hcharge') { chargeFx(m, p, K); return true; }
-  if (m.k === 'hleap') { p.fighter.playAnim('jumpslash', m.d + 0.2); if (near(m.x, m.z)) { A.spName(m.x, m.y + 3.4, m.z, K); A.noise(0.3, 0.2, 500); } A.burst(m.x, m.y + 0.2, m.z, '#a89a78', 14, 5, 0.5, 0.16, 6); return true; }
-  if (m.k === 'hland') { p.fighter.playAnim('smash', 0.45); groundCrack(m.x, m.y, m.z, m.r, '#6adc4a'); if (p === g0().me) g0().shake = Math.max(g0().shake, 0.6); if (near(m.x, m.z)) { A.sfx.smash(); A.noise(0.5, 0.3, 400); } return true; }
-  if (m.k === 'hswing') { swingFx(m, p, K); return true; }
+  if (m.k === 'hsenseon') { senseFx(p, m.d || K.dur, K); if (p === g0().me) banner('🕷️ Giác quan nhện: tự né ' + K.n + ' đòn trong ' + K.dur + ' giây', K.ui, 2); return true; }
+  if (m.k === 'hsdodge') { senseDodge(m, p); return true; }
+  if (m.k === 'hgrab') { hulkGrab(m, p, K); return true; }
+  if (m.k === 'hthrown') { hulkThrown(m, p, K); return true; }
   if (m.k === 'hkick') { p.fighter.playAnim('kick', 0.35); const ty = (m.ty || 0) + 1.1; impactStar(m.tx, ty, m.tz, m.yaw, 0.8); A.burst(m.tx, ty, m.tz, '#ff3a3a', 12, 6, 0.3, 0.1, 0); if (near(m.tx, m.tz)) { A.sfx.swing(); A.noise(0.1, 0.3, 1600); } return true; }
-  if (m.k === 'hsense') { const ty = 1.1; A.afterimage(p, m.x, m.y, m.z, Math.atan2(m.tx - m.x, m.tz - m.z), '#ff3a3a'); p.fighter.playAnim('kick', 0.3); impactStar(m.tx, ty, m.tz, Math.atan2(m.tx - m.x, m.tz - m.z), 0.7); A.burst(m.tx, ty, m.tz, '#ffffff', 10, 5, 0.3, 0.1, 0); return true; }
   if (m.k === 'hdragon') { dragonStrike(m, p); return true; } // Viego E tới nơi
   if (m.k === 'hstarhit') { // Jotaro E tới nơi: cú đấm thẳng ngắn làm địch khựng
     const c = '#b48aff', yw = m.yaw, ty = (m.ty || 0) + 1.2;
@@ -556,6 +555,9 @@ export function heroTryZ(K) {
     const any = [...g.players.values(), ...g.mobs.values()].some((o) => A.isFoe(o) && o.k !== 'tower' && Math.hypot(o.x - L.x, o.z - L.z) < K.rad);
     if (!any) { A.toast('⚔️ Không có kẻ địch trong ' + K.rad + ' m'); return true; }
   }
+  const zOk = !L.veh && (L.zCd || 0) <= 0 && !(L.stunT > 0) && !(L.freezeT > 0);
+  if (K.kind === 'webstorm' && zOk) stormLeap(K); // Người Nhện Z: bật lên trời
+  if (K.kind === 'capnova' && zOk) { L.vy = Math.sqrt(2 * 24 * K.jump); L.grounded = false; L.hover = false; L.climbT = 0; L.dashT = 0; L.rush = null; } // Đội trưởng Mỹ Z: bật lên
   if (K.kind === 'viegoslam' && !L.veh && (L.zCd || 0) <= 0 && !(L.stunT > 0) && !(L.freezeT > 0)) viegoLeap(K); // Viego Z: nhảy vồ tới mục tiêu
   if (K.kind === 'zbeam') { if (L.chargeT > 0) return true; L.chargeT = K.charge / 1000 + 0.05; L.aimT = 1; L.blocking = false; me.flags &= ~C.F_BLOCK; }
   return false;
@@ -605,9 +607,11 @@ export function heroZFx(m, p, K) {
     if (p === g.me) banner('👹 Hollow hoá: Getsuga đen, hồi chiêu Q giảm 50% trong ' + m.d + ' giây', K.c2, 3);
     return true;
   }
-  if (m.k === 'rally') { rallyFx(m, p, K); return true; }
-  if (m.k === 'roar') { roarFx(m, p, K); return true; }
-  if (m.k === 'webblossom') { webBlossomFx(m, p, K); return true; }
+  if (m.k === 'webstorm') { webStormFx(m, p, K); return true; }
+  if (m.k === 'webstormland') { webStormLand(m, p, K); return true; }
+  if (m.k === 'capnova') { capNovaFx(m, p, K); return true; }
+  if (m.k === 'capnovaboom') { capNovaBoom(m, p, K); return true; }
+  if (m.k === 'hquake') { hulkQuakeFx(m, p, K); return true; }
   if (m.k === 'viegoslam') { p.fighter.playAnim('jumpslash', m.d + 0.25); A.spName(x, y + 2.9, z, K); if (near(x, z)) { A.sayLine(x, y + 3.6, z, K.say, K.c); A.tone(140, m.d, 'sawtooth', 0.06, 300); } return true; }
   if (m.k === 'viegoland') { p.fighter.playAnim('smash', 0.45); swordStab(x, y, z, K.c); groundCrack(x, y, z, m.r, K.c); if (p === g.me) g.shake = Math.max(g.shake, 0.45); if (near(x, z)) { A.sfx.smash(); A.noise(0.4, 0.3, 700); } return true; }
   if (m.k === 'timestop') {
@@ -800,7 +804,6 @@ export function heroEvent(m) {
     if (m.by === g.me.id) banner('👻 Bấm F ở xác (vòng xanh) trong ' + m.d + ' giây để cướp xác', '#3affc8', 3);
     return;
   }
-  if (m.t === 'hrage') { const o = g.players.get(m.id); if (!o) return; o.hulkRage = m.v; if (o === g.me) { const was = g.L.hulkRage || 0; g.L.hulkRage = m.v; if (m.v >= 100 && was < 100) banner('😡 NỘ ĐẦY! Bấm E để bùng phát', '#6adc4a', 2.5); A.updateHud(); } return; }
   if (m.t === 'vmark') { const o = g.players.get(m.id) || g.mobs.get(m.id); if (o) viegoMark(o, m.d); return; }
   const p = g.players.get(m.id); if (!p) return;
   if (m.t === 'poss') {
@@ -892,7 +895,7 @@ function aegisFx(m, p, K) {
 }
 // hết khiên: đập khiên phản công, càng chặn nhiều (m.pw 0..1) càng to
 function aegisBash(m, p) {
-  const K = SPS.captain.r, s = 1 + (m.pw || 0) * 0.8;
+  const K = SPS.captain.kc, s = 1 + (m.pw || 0) * 0.8;
   p.fighter.playAnim('punchL', 0.35);
   A.crescent(m.x, m.y, m.z, m.yaw, K.c, m.r * s * 0.9, m.arc, 0, 0.3, 1.0); A.crescent(m.x, m.y, m.z, m.yaw, '#ffffff', m.r * s * 0.7, m.arc * 0.8, 0, 0.25, 1.1);
   shockRing(m.x + Math.sin(m.yaw) * 1.4, m.y + 1.1, m.z + Math.cos(m.yaw) * 1.4, m.yaw, 0.8 * s, '#9ac8ff', 0.4);
@@ -906,20 +909,7 @@ function chargeFx(m, p, K) {
   p.fighter.playAnim('dashpunch', m.d + 0.2);
   if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.noise(0.2, 0.25, 2800); }
 }
-// Z Đội trưởng Mỹ: vòng vàng loang rộng, đồng minh trong ids được buff (mình: tăng tốc chạy ở client)
-function rallyFx(m, p, K) {
-  const g = g0(); p.fighter.playAnim('raise', 0.9);
-  A.groundRing(m.x, m.y, m.z, K.c, m.r, 0.8); A.groundRing(m.x, m.y, m.z, K.c2, m.r * 0.6, 0.6);
-  A.spName(m.x, m.y + 2.9, m.z, K); if (near(m.x, m.z)) { A.sayLine(m.x, m.y + 3.6, m.z, K.say, K.c); A.sfx.roar && A.sfx.roar(); }
-  for (const id of m.ids || []) { const o = g.players.get(id); if (!o) continue; A.burst(o.x, (o.y || 0) + 1, o.z, K.c, 16, 4, 0.7, 0.12, -2); star3(o, m.d); }
-  if ((m.ids || []).includes(g.me.id)) { g.L.buffT = m.d; g.L.buffK = K; banner('📣 Hiệu lệnh Biệt đội: +30% tấn công, +25% phòng thủ, +30% tốc chạy trong ' + m.d + ' giây', K.c, 3); }
-}
-function star3(o, sec) { // ngôi sao vàng xoay trên đầu người được buff
-  const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.07 : 0.17; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
-  const mesh = new THREE.Mesh(new THREE.ShapeGeometry(sh), basic('#ffd24a', 0.9, { side: THREE.DoubleSide }));
-  A.addFx(mesh, sec, () => { mesh.visible = o.alive; mesh.position.set(o.x, (o.y || 0) + 2.7, o.z); mesh.rotation.y += 0.05; });
-}
-// E Hulk: to lớn hơn, hào quang xanh rực, hơi nóng bốc lên; mình: tăng tốc chạy
+// Hulk (sau Z): to lớn hơn, hào quang xanh rực, hơi nóng bốc lên; mình: tăng tốc chạy
 function rageOn(p, sec, K) {
   const g = g0(), f = p.fighter, grp = f.group, base = grp.scale.x;
   f.playAnim('scream', 0.9); grp.scale.setScalar(base * 1.22);
@@ -929,22 +919,14 @@ function rageOn(p, sec, K) {
   if (near(P.x, P.z)) { A.sayLine(P.x, P.y + 3.8, P.z, 'HULK NỔI GIẬN!', '#8aff6a'); A.sfx.roar && A.sfx.roar(); }
   if (p === g.me) { g.L.buffT = sec; g.L.buffK = K; g.shake = Math.max(g.shake, 0.4); }
 }
-// Z Hulk: vòng sóng gầm toả ra, kẻ trúng có biểu tượng sợ hãi
-function roarFx(m, p, K) {
-  const g = g0(); p.fighter.playAnim('scream', 1.0);
-  for (let i = 0; i < 4; i++) A.later(i * 0.12, () => { const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 6, 40), basic(i % 2 ? '#ffffff' : K.c, 0.8)); ring.rotation.x = Math.PI / 2; A.addFx(ring, 0.6, (u) => { ring.position.set(m.x, m.y + 1.4, m.z); ring.scale.setScalar(0.5 + u * m.r); ring.material.opacity = 0.8 * (1 - u); }); });
-  A.spName(m.x, m.y + 3.4, m.z, K); if (near(m.x, m.z, 60)) { A.sayLine(m.x, m.y + 4.2, m.z, K.say, K.c); A.noise(0.9, 0.35, 220); A.tone(70, 0.9, 'sawtooth', 0.14, 60); }
-  for (const id of m.ids || []) { const o = g.players.get(id) || g.mobs.get(id); if (o) A.dmgText(o.x, (o.y || 0) + 2.6, o.z, '😱 SỢ HÃI', 'ammo'); }
-  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < m.r + 6) g.shake = Math.max(g.shake, 0.5);
-}
-// E Người Nhện: các tia "giác quan nhện" rung quanh đầu trong sec giây
+// C Người Nhện: các tia "giác quan nhện" rung quanh đầu trong sec giây
 function senseFx(p, sec, K) {
   const grp = new THREE.Group(), mat = basic('#ff3a3a', 0.85);
   for (let i = 0; i < 6; i++) { const a = -0.9 + i * 0.36, b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.03), mat); b.position.set(Math.sin(a) * 0.36, Math.cos(a) * 0.36, 0); b.rotation.z = -a; grp.add(b); }
   A.addFx(grp, sec, (u) => { const P = posOf(p); grp.visible = p.alive; grp.position.set(P.x, P.y + 2.05, P.z); grp.rotation.y = yawOf(p) + Math.PI; const k = 1 + Math.sin(u * sec * 30) * 0.12; grp.scale.set(k, k, k); mat.opacity = 0.6 + Math.sin(u * sec * 25) * 0.3; });
   if (near(posOf(p).x, posOf(p).z)) { A.spName(posOf(p).x, posOf(p).y + 2.9, posOf(p).z, K); A.tone(1400, 0.2, 'sine', 0.05, 400); }
 }
-// C Người Nhện: sợi tơ nối từ tay lên điểm treo phía trước trên cao trong lúc đu
+// E Người Nhện: sợi tơ nối từ tay lên điểm treo phía trước trên cao trong lúc đu
 function swingFx(m, p, K) {
   const ax = m.x + Math.sin(m.yaw) * m.len * 0.55, az = m.z + Math.cos(m.yaw) * m.len * 0.55, ay = m.y + 8, mat = new THREE.LineBasicMaterial({ color: '#f4f4f8', transparent: true });
   const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), line = new THREE.Line(geo, mat), hand = new THREE.Vector3();
@@ -962,4 +944,164 @@ function webBlossomFx(m, p, K) {
   A.addFx(grp, m.d + 0.4, (u) => { const t = u * (m.d + 0.4); grp.scale.setScalar(Math.min(1, t / 0.25)); mat.opacity = 0.85 * Math.min(1, (m.d + 0.4 - t) / 0.6); });
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; A.later(0.03 * (i % 4), () => A.burst(m.x + Math.sin(a) * m.r * 0.8, m.y + 1, m.z + Math.cos(a) * m.r * 0.8, '#ffffff', 3, 2, 0.4, 0.08, 2)); }
   A.spName(m.x, m.y + 2.9, m.z, K); if (near(m.x, m.z)) { A.sayLine(m.x, m.y + 3.6, m.z, K.say, K.c2); A.noise(0.3, 0.2, 2500); }
+}
+
+// Q Người Nhện: kén tơ trắng quấn quanh mục tiêu bị trói, rung nhẹ rồi tan
+function webCocoon(m, K) {
+  const g = g0(), o = m.tg ? g.players.get(m.tg) || g.mobs.get(m.tg) : null; if (!o) return;
+  const sec = K.root / 1000, big = o.k === 'boss' ? 2.2 : 1, grp = new THREE.Group(), mat = basic('#f4f4f8', 0.55, { side: THREE.DoubleSide }), lm = basic('#ffffff', 0.9);
+  grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.5, 12, 1, true), mat));
+  for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.42 - Math.abs(i - 3) * 0.015, 0.018, 4, 18), lm); r.rotation.set(Math.PI / 2 + (i % 2 ? 0.35 : -0.35), 0, i * 0.7); r.position.y = -0.6 + i * 0.2; grp.add(r); }
+  A.later(0.12, () => A.addFx(grp, sec, (u) => { grp.visible = o.alive !== false; grp.position.set(o.x, (o.y || 0) + 0.85 * big, o.z); grp.scale.set(big, big * Math.min(1, u * sec * 6), big); grp.rotation.y = Math.sin(u * sec * 18) * 0.06; mat.opacity = 0.55 * Math.min(1, (1 - u) * sec / 0.3); lm.opacity = mat.opacity * 1.6; }));
+}
+// E Người Nhện: sợi tơ bám lên cao phía trước, mình bay vút theo đường đu
+function webSwing(m, p, K) {
+  swingFx(m, p, K); p.fighter.playAnim('jumpkick', m.d + 0.1);
+  let last = null;
+  A.addFx(new THREE.Group(), m.d, () => { const P = posOf(p); if (!last || Math.hypot(P.x - last.x, P.z - last.z) > 1.2) { A.burst(P.x, P.y + 1, P.z, '#ffffff', 2, 1.5, 0.35, 0.07, 1); last = { x: P.x, z: P.z }; } });
+  const g = g0(); if (p !== g.me) return;
+  const L = g.L, T = m.d, dx = m.zx - L.x, dz = m.zz - L.z;
+  L.dashT = T; L.dvx = dx / T; L.dvz = dz / T; L.vy = K.vy; L.grounded = false; L.climbT = 0; L.hover = false; L.yaw = p.yaw = m.yaw;
+  A.sendState(true);
+}
+// C Người Nhện: mỗi lần né – dư ảnh đỏ tại chỗ cũ, mình lướt ngang thần tốc
+function senseDodge(m, p) {
+  A.afterimage(p, m.x, m.y, m.z, p.yaw, '#ff3a3a'); A.burst(m.x, m.y + 1, m.z, '#ffffff', 10, 4, 0.3, 0.1, 0);
+  A.dmgText(m.x, m.y + 2.6, m.z, '⚡ NÉ!', 'spn');
+  if (near(m.x, m.z)) A.noise(0.12, 0.15, 2600);
+  const g = g0(); if (p !== g.me || !m.len) return;
+  const L = g.L, T = m.d || 0.16; L.dashT = T; L.dvx = Math.sin(m.yaw) * m.len / T; L.dvz = Math.cos(m.yaw) * m.len / T; L.godT = Math.max(L.godT || 0, 0.3);
+  A.sendState(true);
+}
+// Z Người Nhện: bật lên trời, lơ lửng bắn tơ, rồi lao thẳng xuống (client tự bay)
+function stormLeap(K) {
+  const g = g0(), L = g.L;
+  L.vy = Math.sqrt(2 * 24 * K.jump); L.grounded = false; L.hover = false; L.hangT = 0; L.climbT = 0; L.dashT = 0; L.rush = null;
+  L.bpUntil = performance.now() + K.landAt + 300; // trong lúc dùng chiêu: không trèo tường
+  const top = K.stormAt / 1000 - 0.05, dive = K.diveAt / 1000;
+  A.addFx(new THREE.Group(), dive, (u) => { if (u * dive > top && !L.grounded && L.vy < 0) L.vy = 0; }); // lơ lửng trên cao khi bắn bão tơ
+  A.later(dive, () => { if (g0() && g0().me.alive) { L.vy = -K.diveV; L.grounded = false; } });
+}
+// Z Người Nhện: hàng trăm sợi tơ bắn từ trên không xuống khắp vùng m.r m, lưới tơ phủ đất
+function webStormFx(m, p, K) {
+  const g = g0(), st = m.st, R = m.r, hand = new THREE.Vector3();
+  p.fighter.playAnim('raise', st + 0.1);
+  A.spName(m.x, m.y + 3.2, m.z, K); if (near(m.x, m.z, 60)) { A.sayLine(m.x, m.y + 3.9, m.z, K.say, K.c2); A.tone(300, 0.8, 'sawtooth', 0.05, 500); }
+  A.groundRing(m.x, m.y, m.z, K.c2, R, st + 0.2);
+  A.later(st * 0.6, () => p.fighter.playAnim('spin3', m.d - st * 0.6));
+  const N = 110, mat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9 });
+  for (let i = 0; i < N; i++) A.later(st - 0.25 + (i / N) * 0.55, () => { // bắn liên tục trong 0,55 giây
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * R, ex = m.x + Math.sin(a) * r, ez = m.z + Math.cos(a) * r;
+    if (p.fighter.R) p.fighter.R.hand.getWorldPosition(hand); else { const P = posOf(p); hand.set(P.x, P.y + 1.5, P.z); }
+    const geo = new THREE.BufferGeometry().setFromPoints([hand.clone(), new THREE.Vector3(ex, m.y + 0.05, ez)]), ln = new THREE.Line(geo, mat.clone()), life = 0.9 + Math.random() * 0.5;
+    A.addFx(ln, life, (u) => { ln.material.opacity = 0.9 * (1 - u); });
+    if (i % 4 === 0) A.burst(ex, m.y + 0.3, ez, '#ffffff', 3, 2, 0.4, 0.08, 2);
+  });
+  A.later(st, () => { webBlossomFx({ x: m.x, y: m.y, z: m.z, r: R, d: m.d - st + 2.2 }, p, K, true); if (near(m.x, m.z, 60)) A.noise(0.6, 0.2, 2400); });
+}
+// Z Người Nhện chạm đất: cú đấm nổ tơ – quả cầu trắng, sợi tơ văng toả, mặt đất nứt
+function webStormLand(m, p, K) {
+  const g = g0(); p.fighter.playAnim('smash', 0.5);
+  A.boom(m.x, m.y + 0.6, m.z, m.r * 0.7, '#ffffff', 1); A.groundRing(m.x, m.y, m.z, '#ffffff', m.r, 0.5); A.groundRing(m.x, m.y, m.z, K.c2, m.r * 0.7, 0.4);
+  groundCrack(m.x, m.y, m.z, m.r * 0.8, '#ffffff');
+  const mat = basic('#ffffff', 0.9), grp = new THREE.Group();
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1), mat); b.rotation.y = a; b.userData.a = a; grp.add(b); }
+  grp.position.set(m.x, m.y + 0.6, m.z);
+  A.addFx(grp, 0.5, (u) => { for (const b of grp.children) { const l = 0.5 + u * m.r; b.scale.z = l; b.position.set(Math.sin(b.userData.a) * l / 2, u * 0.6, Math.cos(b.userData.a) * l / 2); } mat.opacity = 0.9 * (1 - u); });
+  for (let i = 0; i < 3; i++) A.later(i * 0.06, () => A.burst(m.x, m.y + 0.8, m.z, i % 2 ? K.c2 : '#ffffff', 30, 9, 0.6, 0.16, 1));
+  impactStar(m.x, m.y + 0.9, m.z, p.yaw, 1.4);
+  if (near(m.x, m.z, 60)) { A.sfx.smash(); A.noise(0.7, 0.35, 500); }
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < m.r + 10) g.shake = Math.max(g.shake, 0.8);
+}
+// E Đội trưởng Mỹ: giơ cao khiên lao thẳng (mình tự lướt theo m.yaw, m.len trong m.d giây)
+function capRam(m, p, K) {
+  chargeFx(m, p, K);
+  const wob = p.fighter.wobj; if (wob) { wob.visible = true; }
+  const g = g0(); if (p !== g.me) return;
+  const L = g.L, T = m.d; L.dashT = T; L.dvx = Math.sin(m.yaw) * m.len / T; L.dvz = Math.cos(m.yaw) * m.len / T; L.yaw = p.yaw = m.yaw;
+  A.sendState(true);
+}
+// Z Đội trưởng Mỹ: hào quang Avengers, bật lên rồi ném khiên phát sáng xuống điểm (tx, tz)
+function capNovaFx(m, p, K) {
+  const g = g0(), ta = m.ta, d = m.d;
+  p.fighter.playAnim('raise', ta * 0.6);
+  A.later(ta * 0.55, () => p.fighter.playAnim('throw', 0.5));
+  A.spName(m.x, m.y + 3.2, m.z, K); if (near(m.x, m.z, 70)) { A.sayLine(m.x, m.y + 3.9, m.z, K.say, '#ffd75a'); A.tone(260, 0.9, 'triangle', 0.07, 260); }
+  A.groundRing(m.x, m.y, m.z, '#ffd75a', 3, 0.7); A.groundRing(m.tx, 0, m.tz, K.c, m.r, d + 0.1); A.groundRing(m.tx, 0, m.tz, '#ffffff', m.r * 0.5, d + 0.1);
+  for (let i = 0; i < 5; i++) A.later(i * 0.08, () => { const P = posOf(p); A.burst(P.x, P.y + 1.2, P.z, i % 2 ? '#ffd75a' : K.c, 14, 4, 0.6, 0.14, -2); });
+  A.later(ta, () => {
+    const P = posOf(p), sh = buildWeapon('capshield'), grp = new THREE.Group(), wob = p.fighter.wobj;
+    sh.rotation.set(Math.PI / 2, 0, 0); grp.add(sh);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), basic(K.c, 0.35, { blending: THREE.AdditiveBlending })); grp.add(glow);
+    grp.scale.setScalar(1.6); if (wob) wob.visible = false;
+    const x0 = P.x, y0 = P.y + 1.4, z0 = P.z, fl = Math.max(0.12, d - ta);
+    A.addFx(grp, fl, (u) => {
+      grp.position.set(x0 + (m.tx - x0) * u, y0 + (0.8 - y0) * u + Math.sin(u * Math.PI) * 1.2, z0 + (m.tz - z0) * u); grp.rotation.y += 0.6;
+      glow.material.opacity = 0.25 + Math.random() * 0.2;
+      A.burst(grp.position.x, grp.position.y, grp.position.z, Math.random() < 0.5 ? '#ffffff' : K.c, 2, 1.5, 0.35, 0.1, 0);
+    });
+    A.later(fl + 0.35, () => { if (wob) wob.visible = true; });
+    if (near(x0, z0, 60)) A.noise(0.25, 0.2, 2400);
+  });
+}
+// Z Đội trưởng Mỹ: khiên chạm đất – vụ nổ năng lượng xanh trắng, ngôi sao trắng loé trên mặt đất
+function capNovaBoom(m, p, K) {
+  const g = g0(), R = m.r;
+  A.boom(m.x, 0.8, m.z, R * 0.55, '#ffffff', 1); A.boom(m.x, 0.6, m.z, R * 0.4, K.c, 0);
+  A.groundRing(m.x, 0, m.z, K.c, R, 0.6); A.groundRing(m.x, 0, m.z, '#ffffff', R * 0.7, 0.5); A.groundRing(m.x, 0, m.z, '#c81e28', R * 0.45, 0.45);
+  groundCrack(m.x, 0, m.z, R * 0.7, K.c);
+  const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.4 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  const star = new THREE.Mesh(new THREE.ShapeGeometry(sh), basic('#ffffff', 0.85, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  star.rotation.x = -Math.PI / 2;
+  A.addFx(star, 0.7, (u) => { star.position.set(m.x, 0.08, m.z); star.scale.setScalar(0.5 + u * R * 0.55); star.rotation.z = u * 0.6; star.material.opacity = 0.85 * (1 - u); });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 6, 48), basic('#bfe0ff', 0.8, { blending: THREE.AdditiveBlending })); ring.rotation.x = Math.PI / 2;
+  A.addFx(ring, 0.5, (u) => { ring.position.set(m.x, 0.5, m.z); ring.scale.setScalar(0.5 + u * R); ring.material.opacity = 0.8 * (1 - u); });
+  for (let i = 0; i < 3; i++) A.later(i * 0.07, () => A.burst(m.x, 1, m.z, i === 1 ? '#ffffff' : K.c, 34, 10, 0.7, 0.18, 0));
+  if (near(m.x, m.z, 70)) { A.sfx.smash(); A.noise(0.8, 0.35, 700); }
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < R + 12) g.shake = Math.max(g.shake, 0.8);
+}
+// C Hulk: túm lấy đối thủ (tay giơ cao nhấc bổng), tới lúc thì quăng
+function hulkGrab(m, p, K) {
+  const g = g0();
+  if (m.miss) { p.fighter.playAnim('punchR', 0.3); if (p === g.me) { g.L.cCd = Math.min(g.L.cCd, K.missCd); A.toast && A.toast('✋ Không túm được ai'); } return; }
+  p.fighter.playAnim('raise', m.ta + 0.05);
+  A.later(m.ta, () => p.fighter.playAnim('throw', 0.45));
+  if (near(m.x, m.z)) { A.spName(m.x, m.y + 3.4, m.z, K); A.sayLine(m.x, m.y + 4.1, m.z, 'GRAAAH!', K.c); A.noise(0.25, 0.2, 400); }
+  const o = g.players.get(m.tg) || g.mobs.get(m.tg); if (!o) return;
+  A.burst(o.x, (o.y || 0) + 1, o.z, K.c, 12, 4, 0.4, 0.12, 0);
+  let last = null; // vệt bay của nạn nhân
+  A.later(m.ta, () => A.addFx(new THREE.Group(), m.fl, () => { if (!last || Math.hypot(o.x - last.x, o.z - last.z) > 0.7) { A.burst(o.x, (o.y || 0) + 1, o.z, '#ffffff', 3, 2, 0.3, 0.1, 0); last = { x: o.x, z: o.z }; } }));
+}
+function hulkThrown(m, p, K) {
+  const g = g0(); groundCrack(m.x, 0, m.z, m.r * 1.2, K.c); A.boom(m.x, 0.6, m.z, m.r * 0.6, '#a89a78', 0);
+  A.groundRing(m.x, 0, m.z, K.c, m.r, 0.45); A.burst(m.x, 0.5, m.z, '#a89a78', 24, 7, 0.6, 0.18, 6);
+  if (near(m.x, m.z)) { A.sfx.smash(); A.noise(0.45, 0.3, 500); }
+  if (Math.hypot(m.x - g.L.x, m.z - g.L.z) < 14) g.shake = Math.max(g.shake, 0.45);
+}
+// Z Hulk: tụ nộ phát sáng xanh, đất rung → đấm xuống đất, sóng hủy diệt lan rộng m.r m → cuồng nộ
+function hulkQuakeFx(m, p, K) {
+  const g = g0(), c = m.c, w = m.w, R = m.r;
+  p.fighter.playAnim('scream', c); p.fighter.heroEye = { c: '#b8ff8a', until: g.t + c + m.d };
+  A.spName(m.x, m.y + 3.6, m.z, K); if (near(m.x, m.z, 80)) { A.sayLine(m.x, m.y + 4.4, m.z, K.say, K.c); A.tone(60, c, 'sawtooth', 0.14, 80); A.noise(c, 0.25, 180); }
+  const aura = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 3.2, 20, 1, true), basic(K.c, 0.3, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  A.addFx(aura, c + 0.2, (u) => { const P = posOf(p); aura.position.set(P.x, P.y + 1.5, P.z); aura.rotation.y += 0.15; const k = 0.8 + u * 0.6 + Math.sin(u * 70) * 0.06; aura.scale.set(k, 1 + u * 0.3, k); aura.material.opacity = 0.2 + u * 0.3;
+    if (Math.random() < 0.7) { const a = Math.random() * 6.28, r = 1 + Math.random() * 3; A.burst(P.x + Math.sin(a) * r, P.y + 0.1, P.z + Math.cos(a) * r, Math.random() < 0.5 ? '#a89a78' : K.c, 1, 2, 0.5, 0.12, -6); }
+    if (Math.hypot(P.x - g.L.x, P.z - g.L.z) < R + 10) g.shake = Math.max(g.shake, 0.15 + u * 0.35); });
+  A.groundRing(m.x, m.y, m.z, K.c, 3.5, c);
+  A.later(c * 0.75, () => p.fighter.playAnim('smash', 0.55));
+  A.later(c, () => {
+    const P = posOf(p), x = P.x, y = P.y, z = P.z;
+    A.boom(x, y + 0.6, z, 3.2, K.c, 1); impactStar(x, y + 0.5, z, p.yaw, 1.6); groundCrack(x, y, z, 5, K.c);
+    const disc = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 48), basic(K.c, 0.55, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); disc.rotation.x = -Math.PI / 2;
+    A.addFx(disc, w + 0.25, (u) => { const k = Math.min(1, u * (w + 0.25) / w); disc.position.set(x, y + 0.08, z); disc.scale.setScalar(1 + k * R); disc.material.opacity = 0.55 * (1 - u); });
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.6, 48, 1, true), basic('#d8ffb8', 0.45, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    A.addFx(wall, w, (u) => { wall.position.set(x, y + 0.8, z); wall.scale.set(1 + u * R, 1 - u * 0.5, 1 + u * R); wall.material.opacity = 0.45 * (1 - u * 0.8); });
+    for (let i = 1; i <= 6; i++) A.later((i - 1) * w / 6, () => {
+      const r = R * i / 6; groundCrack(x, y, z, r, K.c);
+      for (let k = 0; k < 10; k++) { const a = Math.random() * 6.28; A.burst(x + Math.sin(a) * r, y + 0.3, z + Math.cos(a) * r, k % 3 ? '#a89a78' : K.c, 3, 5, 0.6, 0.18, 8); }
+    });
+    if (near(x, z, 90)) { A.sfx.smash(); A.noise(1.2, 0.4, 260); A.tone(45, 1.0, 'sine', 0.2, 30); }
+    if (Math.hypot(x - g.L.x, z - g.L.z) < R + 25) g.shake = Math.max(g.shake, 1.2);
+    rageOn(p, m.d, K);
+  });
 }

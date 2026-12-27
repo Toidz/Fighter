@@ -2732,7 +2732,7 @@ function useSpecial(room, p, yaw, second, want, m) {
           if (storm) { for (const tg of h) if (!wallBlocks(room, p, tg)) knockUp(room, tg, SPECIALS.yasuo.air); if (h.length) bcast(room, { t: 'yaup', id: p.id, ids: h.map((o) => o.id) }); } // có lốc: E hất tung 1,5 giây
           else if (K.stackQ && h.length) yaStack(room, p);
         });
-        if (K.endR) { const bx = ex + Math.sin(yaw) * (K.endFwd || 0), bz = ez + Math.cos(yaw) * (K.endFwd || 0); later(260, () => explode(room, p, bx, y + 0.8, bz, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined)); } // endFwd: sóng nổ lệch ra trước nắm đấm
+        if (K.endR) { const bx = ex + Math.sin(yaw) * (K.endFwd || 0), bz = ez + Math.cos(yaw) * (K.endFwd || 0); later(260, () => { const h = explode(room, p, bx, y + 0.8, bz, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined); if (K.endUp) for (const o of h || []) if (o.alive) knockUp(room, o, K.endUp, 16); }); } // endFwd: sóng nổ lệch ra trước nắm đấm
         if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
       };
       p.nextAtk = t + (K.charge || 0) + 450;
@@ -3023,7 +3023,7 @@ function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
 }
 function explode(room, att, x, y, z, r, dmg, knock, wk, color, opt) {
   bcast(room, { t: 'boom', x: r2(x), y: r2(Math.max(0, y)), z: r2(z), r, c: color || '', fx: (opt && opt.vfx) || undefined });
-  areaHit(room, att, x, y, z, r, dmg, knock, wk, opt);
+  return areaHit(room, att, x, y, z, r, dmg, knock, wk, opt);
 }
 
 // fx: { pct: sát thương chuẩn theo % máu tối đa, tr: sát thương chuẩn cố định, eff: hiệu ứng thêm, once: Set (mỗi mục tiêu chỉ dính 1 lần), noEff }
@@ -4278,7 +4278,7 @@ function botThink(room, b, dt, map) {
 }
 
 // chiêu riêng của nhóm nhân vật mới + sự kiện map Phố Neon / Trạm Không Gian
-const H = require('./heroes.js')({ S, C, now, bcast, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, mapOf, dismount });
+const H = require('./heroes.js')({ S, C, now, bcast, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount });
 const Z = require('./zombie.js')({
   S, C, now, mapOf, WEAPONS, RARE, rollWeapon, rand, bcast, send, damage, areaHit, targets, friendly, steer, moveMob, nearestFoe, knockUp, mobInfo, addDrop,
   maxHpOf, startAmmo, sendAmmo, endGame, recordBossKill, kdaKill, nextId: () => nextPid++,

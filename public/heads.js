@@ -471,14 +471,14 @@ export const FACE_PAINT = {
   captain(g) {
     g.beginPath(); g.moveTo(0, 60); g.lineTo(256, 60); g.lineTo(256, 160); g.quadraticCurveTo(200, 166, 168, 158); g.quadraticCurveTo(150, 152, 128, 176); g.quadraticCurveTo(106, 152, 88, 158); g.quadraticCurveTo(56, 166, 0, 160); g.closePath();
     mirror((X) => { g.moveTo(X(51) + 31, 135); g.ellipse(X(51), 135, 31, 21, 0, 0, Math.PI * 2); });
-    g.fillStyle = '#2a5ab0'; g.fill('evenodd');
-    mirror((X) => { g.strokeStyle = '#14204a'; g.lineWidth = 3; g.beginPath(); g.ellipse(X(51), 135, 31, 21, 0, 0, 7); g.stroke(); });
+    g.fillStyle = '#26345c'; g.fill('evenodd');
+    mirror((X) => { g.strokeStyle = '#0e1428'; g.lineWidth = 3; g.beginPath(); g.ellipse(X(51), 135, 31, 21, 0, 0, 7); g.stroke(); });
   },
 
-  // Hulk: miệng gầm nhe răng, nếp nhăn giận dữ
+  // Hulk: miệng mím chặt trễ khoé, nếp nhăn giận dữ
   hulk(g) {
-    path(g, [[98, 196], [128, 188, 158, 196], [154, 226, 128, 230], [102, 226, 98, 196]]); g.closePath(); g.fillStyle = '#1a0a0a'; g.fill();
-    blob(g, '#f2eedc', [101, 197], [128, 190, 155, 197], [152, 205], [128, 199, 104, 205]); blob(g, '#f2eedc', [106, 223], [128, 227, 150, 223], [148, 217], [128, 221, 108, 217]);
+    line(g, '#1c2812', 4.4, [100, 214], [128, 200, 156, 214]); // miệng mím chặt, khoé trễ xuống (giận dữ)
+    line(g, 'rgba(28,48,18,0.5)', 3, [112, 226], [128, 230, 144, 226]); // bóng môi dưới
     mirror((X) => { line(g, 'rgba(20,50,15,0.7)', 3, [X(10), 112], [X(22), 120, X(14), 134]); line(g, 'rgba(20,50,15,0.6)', 2.5, [X(42), 180], [X(56), 196, X(54), 214]); });
   },
   // Deku: tàn nhang trên hai gò má

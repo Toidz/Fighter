@@ -1885,7 +1885,7 @@ export class Fighter {
     if (this.mech) { // cơ giáp: xoè cánh khi bay, mở hộp tên lửa, lõi sáng dần khi tụ đại pháo
       const m = this.mech, k = Math.min(1, dt * 8);
       m.wingT += ((this.hover ? 1 : 0) - m.wingT) * k;
-      for (const w of m.wings) { w.g.rotation.z = w.s * (-1.35 + m.wingT * 1.7); w.g.scale.setScalar(0.65 + m.wingT * 0.55); }
+      for (const w of m.wings) { w.g.rotation.z = w.s * (-1.35 + m.wingT * 1.7); w.g.scale.setScalar(0.65 + m.wingT * 0.55); w.g.visible = m.wingT > 0.06; } // gập hẳn thì giấu cánh
       for (const f of m.flames) { f.visible = m.wingT > 0.5 && !this.dead; f.scale.y = 0.8 + Math.random() * 0.5; }
       m.podT = Math.max(0, m.podT - dt);
       for (const l of m.lids) l.rotation.x += ((m.podT > 0 ? -1.9 : 0) - l.rotation.x) * Math.min(1, dt * 14);

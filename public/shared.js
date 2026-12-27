@@ -335,7 +335,7 @@
     { id: 'phigiap', series: 'marvel', name: 'Iron Man', icon: '🦾', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#b81820', eye: '#9ae8ff', gender: 'm' } },
     { id: 'thor', series: 'marvel', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#b8702a', accent: '#c81e28', eye: '#4aa8ff', skin: '#f0c4a0', gender: 'm' } },
     { id: 'captain', series: 'marvel', name: 'Đội trưởng Mỹ', icon: '🛡️', preset: { hair: 'short', hairColor: '#c8a050', accent: '#2a5aa8', eye: '#3a6ab8', skin: '#eac2a0', gender: 'm' } },
-    { id: 'hulk', series: 'marvel', name: 'Hulk', icon: '💚', preset: { hair: 'short', hairColor: '#141416', accent: '#6adc4a', eye: '#3a8a2a', skin: '#5aa83a', gender: 'm' } },
+    { id: 'hulk', series: 'marvel', name: 'Hulk', icon: '💚', preset: { hair: 'short', hairColor: '#141416', accent: '#6adc4a', eye: '#3a8a2a', skin: '#6f9150', gender: 'm' } },
     { id: 'spiderman', series: 'marvel', name: 'Người Nhện', icon: '🕷️', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#d8202a', eye: '#3a2a20', skin: '#e8c0a0', gender: 'm' } },
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
@@ -861,33 +861,34 @@
       desc: 'Phóng làn sương đen trải thẳng hết bản đồ theo hướng nhìn, rộng 5 m, kéo dài 6 giây. Viego đứng trong sương thì kẻ địch không nhìn thấy (ra đòn sẽ lộ diện một lúc).' },
     z: { name: 'Giáng thế phá địa', icon: '💥', kind: 'viegoslam', cd: 20, c: '#3affc8', ui: '#6affd8', delay: 650, rad: 3, range: 10, fwd: 6, dmg: 156, knock: 14, say: 'Quỳ xuống!',
       desc: 'Nhảy vồ tới kẻ địch gần tâm ngắm nhất (trong 10 m; không có ai thì nhảy tới trước 6 m), đâm mạnh kiếm xuống đất: mặt đất nứt toác, gây sát thương lớn mọi kẻ địch trong 3 m quanh Viego.' } };
-  // ---- Đội trưởng Mỹ: Q Ném khiên phản đòn · E Trấn áp & Hộ thuẫn · C Xung kích chiến thuật · Z Hiệu lệnh Biệt đội
-  SPECIALS.captain = { name: 'Ném khiên phản đòn', icon: '🛡️', kind: 'shieldbounce', cd: 8, c: '#d8202a', c2: '#f4f4f8', ui: '#ff5a5a', range: 14, bounces: 4, bounceR: 8, dmg: 72, knock: 6, stun: 700, pose: ['throw', 0.45],
-    desc: 'Phóng chiếc khiên Vibranium bay thẳng 14 m, trúng kẻ địch thì bật nảy liên tiếp sang tối đa 4 kẻ gần đó (trong 8 m), mỗi kẻ bị choáng 0,7 giây, rồi khiên tự bay về tay.',
-    r: { name: 'Trấn áp & Hộ thuẫn', icon: '🔰', kind: 'aegis', cd: 14, c: '#3a7aff', c2: '#ffffff', ui: '#6a9aff', dur: 3, arc: 140, block: 0.85, len: 5.5, carc: 110, dmg: 60, store: 0.6, cap: 140, knock: 14, pose: ['shoot', 0.5],
-      desc: 'Giơ cao khiên 3 giây tạo vùng phòng thủ phía trước: chặn 85% sát thương đánh tới từ phía trước (cung 140°), sát thương bị chặn tích thành động lực. Hết giờ, Đội trưởng đập khiên phản công hình nón 5,5 m, càng chặn nhiều càng đau.' },
-    kc: { name: 'Xung kích chiến thuật', icon: '💨', kind: 'capcharge', cd: 9, c: '#3a7aff', c2: '#ffffff', ui: '#6a9aff', len: 10, time: 260, w: 1.6, dmg: 72, knock: 18,
-      desc: 'Lao thẳng 10 m với tốc độ cao (tự bẻ hướng vào kẻ địch gần tâm ngắm), húc văng mọi kẻ trên đường và phá vỡ thế đỡ đòn, khiên giáp của chúng.' },
-    z: { name: 'Hiệu lệnh Biệt đội', icon: '📣', kind: 'rally', cd: 30, c: '#ffd24a', c2: '#3a7aff', ui: '#ffd75a', dur: 8, rad: 12, atk: 0.3, def: 0.25, spd: 0.3, say: 'Avengers... tập hợp!',
-      desc: 'Hô hào cả đội: bản thân và đồng minh trong 12 m tăng 30% tấn công, 25% phòng thủ và 30% tốc chạy trong 8 giây.' } };
-  // ---- Hulk: Q Chấn động mặt đất · E Cơn thịnh nộ bùng phát (cần đầy Nộ) · C Bước nhảy khổng lồ · Z Gầm thét áp đảo
-  SPECIALS.hulk = { name: 'Chấn động mặt đất', icon: '💥', kind: 'nova', cd: 9, c: '#6adc4a', ui: '#8aff6a', delay: 420, rad: 6, dmg: 95, knock: 16, up: 900, slam: 1, pose: ['smash', 0.6],
-    desc: 'Đập mạnh hai nắm đấm xuống đất tạo sóng xung kích 6 m quanh mình, hất tung và gây sát thương lớn.',
-    r: { name: 'Cơn thịnh nộ bùng phát', icon: '😡', kind: 'ragesurge', cd: 2, c: '#6adc4a', ui: '#8aff6a', dur: 8, atk: 0.5, def: 0.25, spd: 0.15, asp: 1.4, pose: ['scream', 0.9],
-      desc: 'Đánh trúng hoặc bị đánh đều tích điểm NỘ (hiện trên ô phím E). Đầy 100 Nộ thì bấm E: Hulk to lớn hơn, tăng 50% sát thương, 40% tốc đánh, 25% phòng thủ và miễn mọi khống chế trong 8 giây.' },
-    kc: { name: 'Bước nhảy khổng lồ', icon: '🦘', kind: 'hulkleap', cd: 12, c: '#6adc4a', ui: '#8aff6a', range: 16, fwd: 12, delay: 800, rad: 4.5, dmg: 110, knock: 10, slow: 2500,
-      desc: 'Bật nhảy vọt lên không trung rồi giáng xuống chỗ kẻ địch gần tâm ngắm nhất (trong 16 m; không có ai thì nhảy tới trước 12 m): sát thương khu vực 4,5 m và làm chậm 2,5 giây.' },
-    z: { name: 'Gầm thét áp đảo', icon: '🗯️', kind: 'roar', cd: 24, c: '#8aff6a', ui: '#8aff6a', rad: 9, dmg: 40, knock: 6, weak: 4000, taunt: 3000, say: 'HULK ĐẬP!',
-      desc: 'Tiếng gầm chấn động 9 m: kẻ địch xung quanh hoảng sợ, giảm sức tấn công 4 giây; quái và boss bị khiêu khích, quay sang đánh Hulk 3 giây.' } };
-  // ---- Người Nhện: Q Bắn tơ trói buộc · E Giác quan nhện · C Đu dây & đá · Z Lưới tơ bao vây
-  SPECIALS.spiderman = { name: 'Bắn tơ trói buộc', icon: '🕸️', kind: 'blackwhip', cd: 8, c: '#e8e8ee', c2: '#ffffff', ui: '#ff5a5a', range: 18, w: 1.0, root: 1500, dmg: 40, missCd: 3, pose: ['shoot', 0.45],
-    desc: 'Bắn tơ thẳng 18 m. Trúng địch: trói chân 1,5 giây và kéo nó về sát trước mặt (boss thì kéo Người Nhện bay tới nó). Trúng tường: đu tơ lướt tới đó. Trượt: hồi chiêu chỉ 3 giây.',
-    r: { name: 'Giác quan nhện', icon: '🕷️', kind: 'spidersense', cd: 14, c: '#ff3a3a', ui: '#ff5a5a', dur: 3, n: 2, cdmg: 70, crange: 7, knock: 8,
-      desc: 'Giác quan nhện rung lên 3 giây: tự động né 2 đòn đánh tới (kể cả chiêu), mỗi lần né lập tức phản đòn kẻ vừa tấn công (trong 7 m).' },
-    kc: { name: 'Đu dây & đá liên hoàn', icon: '🦵', kind: 'swingkick', cd: 8, c: '#ff3a3a', c2: '#e8e8ee', ui: '#ff5a5a', len: 11, time: 380, hitR: 2.6, dmg: 75, knock: 9,
-      desc: 'Bắn tơ đu người lướt vòng cung 11 m (tự bẻ hướng vào kẻ địch gần tâm ngắm) rồi tung cú đá mạnh vào mục tiêu ở cuối đường đu, đẩy lùi nhẹ.' },
-    z: { name: 'Lưới tơ bao vây', icon: '🕸️', kind: 'webblossom', cd: 24, c: '#e8e8ee', c2: '#ff3a3a', ui: '#ff5a5a', rad: 7, dmg: 80, knock: 2, root: 2000, trap: 5, tick: 800, tdmg: 3, slow: 1000, say: 'Bắt được rồi!',
-      desc: 'Xoay người bắn tơ toả tròn 7 m: trói chân mọi kẻ địch xung quanh 2 giây, để lại lưới tơ trên mặt đất 5 giây làm chậm kẻ đi vào.' } };
+  // ---- Đội trưởng Mỹ: Q Ném khiên Vibranium · E Khiên xung kích · C Thủ thế & Phản công · Z Avengers – Khiên Vibranium
+  SPECIALS.captain = { name: 'Ném khiên Vibranium', icon: '🛡️', kind: 'shieldbounce', cd: 8, c: '#d8202a', c2: '#f4f4f8', ui: '#ff5a5a', range: 16, aim: 0.6, bounces: 10, bounceR: 10, dmg: 72, knock: 6, stun: 700, pose: ['throw', 0.45],
+    desc: 'Ném khiên Vibranium với độ chính xác cao: khiên tự tìm kẻ địch gần hướng ngắm (không có ai trước mặt thì lao tới kẻ gần nhất trong 16 m), rồi nảy qua TẤT CẢ mục tiêu xung quanh (mỗi lần nảy tới kẻ trong 10 m, tối đa 10 kẻ), mỗi kẻ bị choáng 0,7 giây, rồi khiên tự bay về tay.',
+    r: { name: 'Khiên xung kích', icon: '💨', kind: 'capcharge', cd: 8, c: '#3a7aff', c2: '#ffffff', ui: '#6a9aff', len: 10, time: 300, w: 1.8, dmg: 80, knock: 18,
+      desc: 'Giơ cao khiên lao thẳng 10 m (tự bẻ hướng vào kẻ địch gần tâm ngắm), húc văng mọi kẻ trên đường sang hai bên và phá vỡ thế đỡ đòn, khiên giáp của chúng.' },
+    kc: { name: 'Thủ thế & Phản công', icon: '🔰', kind: 'aegis', cd: 12, c: '#3a7aff', c2: '#ffffff', ui: '#6a9aff', dur: 2.5, arc: 140, block: 0.85, len: 6, carc: 120, dmg: 70, store: 0.8, cap: 160, knock: 16, stun: 1200,
+      desc: 'Dựng khiên đỡ đòn 2,5 giây: chặn 85% sát thương đánh tới từ phía trước (cung 140°), sát thương bị chặn tích thành lực phản công. Hết giờ, Đội trưởng tung cú đập khiên hình nón 6 m cực mạnh (càng chặn nhiều càng đau), kẻ trúng mất thăng bằng – choáng 1,2 giây.' },
+    z: { name: 'Avengers – Khiên Vibranium', icon: '⭐', kind: 'capnova', cd: 30, c: '#7ab8ff', c2: '#ffffff', ui: '#ffd75a', jump: 7, range: 16, fwd: 10, throwAt: 700, hitAt: 980, rad: 10, dmg: 240, knock: 16, stun: 1000, say: 'Avengers... tập hợp!',
+      desc: 'Triệu hồi tinh thần chiến đấu của Avengers: Đội trưởng bật lên không trung rồi ném chiếc khiên Vibranium phát sáng xuống kẻ địch gần tâm ngắm (trong 16 m; không có ai thì xuống trước mặt 10 m). Khiên tạo vụ nổ năng lượng diện rộng 10 m, sát thương cực lớn, đánh bật và choáng 1 giây. Bất tử khi đang trên không.' } };
+  // ---- Hulk: Q Cú đấm hủy diệt · E Dậm đất xung kích · C Túm & ném · Z Thịnh nộ tối thượng
+  SPECIALS.hulk = { name: 'Cú đấm hủy diệt', icon: '👊', kind: 'dash', cd: 8, c: '#6adc4a', ui: '#8aff6a', len: 9, stopAt: 1, w: 1.8, dmg: 40, knock: 8, endR: 3, endFwd: 0, endDmg: 110, endKnock: 26, endUp: 700, pose: ['superpunch', 0.5],
+    desc: 'Hulk lao tới 9 m (dừng ngay trước kẻ địch) rồi tung cú đấm cực mạnh: nổ chấn động 3 m tại nắm đấm, hất tung và đánh văng đối thủ ra thật xa.',
+    r: { name: 'Dậm đất xung kích', icon: '💥', kind: 'nova', cd: 9, c: '#6adc4a', ui: '#8aff6a', delay: 420, rad: 6.5, dmg: 95, knock: 10, up: 1000, slam: 1, pose: ['smash', 0.6],
+      desc: 'Dậm mạnh xuống mặt đất: sóng xung kích 6,5 m quanh mình, mặt đất nứt toác, kẻ địch xung quanh ngã nhào (hất tung 1 giây) và chịu sát thương lớn.' },
+    kc: { name: 'Túm & ném', icon: '🤾', kind: 'hulkthrow', cd: 11, c: '#6adc4a', ui: '#8aff6a', grab: 3.5, dist: 10, throwAt: 380, fly: 480, gdmg: 30, dmg: 120, stun: 1000, rad: 2.6, splash: 60, knock: 12, missCd: 2,
+      desc: 'Túm lấy kẻ địch gần nhất trước mặt (trong 3,5 m), nhấc bổng rồi ném văng 10 m về phía trước: rơi xuống chịu sát thương lớn và choáng 1 giây, kẻ đứng quanh chỗ rơi cũng bị văng. Boss quá nặng thì bị đập xuống tại chỗ. Trượt: hồi chiêu 2 giây.' },
+    z: { name: 'Thịnh nộ tối thượng', icon: '☢️', kind: 'hulkquake', cd: 32, c: '#7aff4a', ui: '#8aff6a', charge: 1100, wave: 900, rad: 18, dmg: 280, knock: 14, air: 1300, dur: 6, atk: 0.4, def: 0.25, spd: 0.15, asp: 1.3, say: 'HULK ĐẬP!',
+      desc: 'Giải phóng toàn bộ cơn thịnh nộ: cơ thể phát sáng xanh rực, mặt đất rung chuyển (miễn khống chế). Rồi Hulk đấm tối thượng xuống đất, làn sóng hủy diệt lan rộng 18 m, nghiền nát kẻ địch trên đường (sát thương cực lớn, hất tung). Sau đó cuồng nộ 6 giây: +40% sát thương, +30% tốc đánh, +25% phòng thủ.' } };
+  // ---- Người Nhện: Q Tơ trói & cú đá · E Đu tơ · C Giác quan nhện · Z Bão tơ nhện
+  SPECIALS.spiderman = { name: 'Tơ trói & cú đá', icon: '🕸️', kind: 'webkick', cd: 8, c: '#e8e8ee', c2: '#ffffff', ui: '#ff5a5a', range: 16, root: 3000, dmg: 30, kdmg: 110, knock: 8, zipAt: 320, kickAt: 640, missCd: 2, pose: ['shoot', 0.45],
+    desc: 'Bắn tơ tự ngắm kẻ địch gần hướng ngắm nhất (trong 16 m): TRÓI CHẶT đối thủ 3 giây, rồi Người Nhện lao tới tung cú đá cực mạnh. Trượt: hồi chiêu chỉ 2 giây.',
+    r: { name: 'Đu tơ', icon: '🕷️', kind: 'webswing', cd: 3, c: '#e8e8ee', ui: '#ff5a5a', len: 15, time: 600, vy: 8,
+      desc: 'Phóng tơ bám lên cao phía trước rồi đu người bay vút tới 15 m theo hướng nhìn (dùng được cả khi đang trên không) – di chuyển cơ động, hồi chiêu chỉ 3 giây.' },
+    kc: { name: 'Giác quan nhện', icon: '⚡', kind: 'spidersense', cd: 12, c: '#ff3a3a', ui: '#ff5a5a', dur: 3.5, n: 3, dash: 3.5,
+      desc: 'Cảm nhận nguy hiểm trong 3,5 giây: tự động NÉ 3 đòn đánh tới (kể cả chiêu thức), mỗi lần né lướt ngang thần tốc 3,5 m ra khỏi đường đòn.' },
+    z: { name: 'Bão tơ nhện', icon: '🌪️', kind: 'webstorm', cd: 35, c: '#f4f4f8', c2: '#ff3a3a', ui: '#ff5a5a', jump: 9, stormAt: 900, diveAt: 1450, diveV: 45, landAt: 1750,
+      rad: 14, root: 2500, sdmg: 40, brad: 6, dmg: 260, knock: 10, stun: 1200, say: 'Bão tơ nhện!',
+      desc: 'Tích tụ toàn bộ năng lượng, phóng vút lên không trung 9 m (bất tử, miễn khống chế cho tới khi đáp) và bắn hàng trăm sợi tơ liên tục: bão tơ phủ kín vùng 14 m, TRÓI CHẶT mọi kẻ địch 2,5 giây. Đòn kết thúc: lao xuống từ trên cao tung cú đấm cực mạnh tạo vụ nổ tơ nhện 6 m – sát thương CỰC ĐẠI, kẻ trúng bị trói và choáng 1,2 giây.' } };
   const SIG_WEAPON = {
     scout: 'odmblades', bladecaptain: 'odmblades',
     orangegi: 'kigauntlet', catgod: 'saiyanglove', prince: 'saiyanglove', 
