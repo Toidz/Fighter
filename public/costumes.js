@@ -392,6 +392,46 @@ function ksanteHead(k, skin) {
   for (const s of [-1, 1]) { put(hh, M(G.tor(0.024, 0.006, 12), GO), s * 0.282, -0.07, 0.0, 0, Math.PI / 2, 0); put(hh, M(G.sph(0.012, 8, 6), TE, { emissive: TE, outline: false }), s * 0.284, -0.095, 0); }
 }
 
+// Gigachad (theo ảnh mẫu đen trắng): hốc mắt sâu tối, mày rậm thẳng hạ thấp, sống mũi thẳng bắt sáng, gò má cao, hàm vuông;
+// râu quai nón dày phủ kín hàm và cằm, ria mép rậm, môi mím trong râu
+const chadFace = () => paintFace('gigachad', ({ g, path, line, soft, brow, eye, dots }) => {
+  soft(128, 70, 64, 30, '235,232,228', 0.32); soft(128, 150, 11, 46, '240,238,234', 0.45); // trán + sống mũi sáng
+  for (const s of [-1, 1]) {
+    soft(128 + s * 47, 118, 34, 17, '10,10,12', 0.62); // hốc mắt sâu tối
+    soft(128 + s * 58, 152, 28, 12, '235,232,228', 0.4); // gò má cao bắt sáng
+    soft(128 + s * 68, 186, 22, 30, '20,20,22', 0.45); // hõm má
+    brow(s, [12, 108], [44, 100, 84, 104], 15, 8, '12,12,14', 1); // mày rậm thẳng, hạ thấp sát mắt
+    eye(s, 48, 124, 19, 5.5, 4.5, 2, '#4a4a4c');
+    line('rgba(12,12,14,0.6)', 1.8, [128 + s * 29, 117], [128 + s * 48, 110, 128 + s * 68, 116]); // nếp mí nặng
+    line('rgba(20,20,22,0.45)', 4.5, [128 + s * 13, 120], [128 + s * 10, 152, 128 + s * 15, 174]); // bóng hai bên sống mũi
+    line('rgba(12,12,14,0.75)', 3, [128 + s * 26, 176], [128 + s * 38, 188, 128 + s * 24, 194]); // cánh mũi
+    // râu quai nón: dải dày từ tóc mai chạy dọc hàm xuống cằm
+    path([[128 + s * 100, 120], [128 + s * 104, 170, 128 + s * 96, 214], [128 + s * 78, 262, 128 + s * 40, 286], [128 + s * 34, 262], [128 + s * 64, 236, 128 + s * 76, 196], [128 + s * 80, 160, 128 + s * 86, 124]], 'rgba(14,14,16,0.9)');
+    dots(160, 128 + s * (s < 0 ? 104 : 74) - (s < 0 ? 0 : 0), 140, 30, 120, '8,8,10', 0.6);
+  }
+  soft(128, 198, 26, 8, '14,14,16', 0.5);
+  // ria mép rậm + vùng râu quanh miệng và cằm
+  path([[90, 214], [108, 200, 128, 204], [148, 200, 166, 214], [168, 232, 160, 246], [150, 228, 128, 228], [106, 228, 96, 246], [88, 232, 90, 214]], 'rgba(12,12,14,0.92)');
+  path([[84, 236], [96, 252, 128, 254], [160, 252, 172, 236], [176, 276, 128, 300], [80, 276, 84, 236]], 'rgba(12,12,14,0.94)');
+  dots(240, 82, 200, 92, 100, '6,6,8', 0.6);
+  path([[110, 233], [128, 237, 146, 233], [140, 240, 128, 241], [116, 240, 110, 233]], '#6a5e5a'); // môi dưới hé trong râu
+  line('#0a0a0c', 2.4, [108, 232], [128, 236, 148, 232]);
+});
+function chadHead(k, skin) {
+  const hh = k.hh, HAIR = '#141414', BEARD = '#121214';
+  addFace(k, chadFace());
+  nose3d(k, skin, -0.088, 0.05, 0.036, 0.266);
+  ears(k, skin, '#5e5a58', 0.27, 1.0, 0.04);
+  const cap = (r, ps, pl, ts, tl, col, ot = 1.03) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, ts, tl), col, { outline: true, ot }), 0, 0, 0);
+  // tóc vuốt ngược sát đầu: phủ đỉnh và gáy, chân tóc trán cao, hai bên tỉa ngắn
+  cap(0.283, 0, Math.PI * 2, 0, 1.0, HAIR); cap(0.28, Math.PI * 0.55, Math.PI * 0.9, 0, 1.75, HAIR);
+  put(hh, M(G.sph(0.2, 18, 12), HAIR, { outline: true, ot: 1.03 }), 0, 0.2, 0.0).scale.set(1.15, 0.55, 1.35); // khối tóc vuốt dày trên đỉnh
+  for (const x of [-0.09, -0.03, 0.03, 0.09]) k.box(hh, 0.012, 0.01, 0.2, '#2a2a2c', x, 0.305, -0.02, 0.18, 0, 0, false); // vệt chải ngược
+  // râu quai nón 3D ôm hàm + chòm râu cằm vuông
+  put(hh, M(headGeo(k.shape, 0.285, 32, 10, Math.PI / 2 - 1.3, 2.6, 2.0, 0.72), BEARD, { outline: true, ot: 1.02 }), 0, 0, 0);
+  k.sph(hh, 0.075, BEARD, 0, -0.25, 0.19).scale.set(1.45, 0.95, 0.85);
+}
+
 // "Anh Quốc": mặt tròn đầy, mắt hẹp cười, lông mày thưa, mũi tròn, môi hồng cười mỉm, nốt ruồi má trái
 const quocFace = () => paintFace('quoc', ({ g, path, line, soft, brow, eye }) => {
   soft(128, 70, 66, 28, '255,220,200', 0.3); soft(128, 160, 15, 36, '255,222,205', 0.36); soft(128, 268, 28, 12, '255,218,200', 0.28);
@@ -3238,6 +3278,26 @@ export const COSTUMES = {
         put(lg.knee, M(G.cyl(0.114, 0.112, 0.4, 14), PA, { outline: true }), 0, -0.2, 0);
         k.box(lg.hip, 0.008, 0.38, 0.01, PA2, 0, -0.2, 0.116); k.box(lg.knee, 0.008, 0.36, 0.01, PA2, 0, -0.2, 0.114);
       }
+    },
+  },
+  // Gigachad (Meme, theo ảnh mẫu đen trắng): cởi trần, cơ bắp cuồn cuộn từng thớ (ngực nở, vai u, 8 múi, đùi và bắp chân to), quần đùi đen bó, chân trần
+  gigachad: {
+    spec: () => base('#b4b0ac', '#b4b0ac', '#b4b0ac', { skin: '#b4b0ac', sleeve: '#b4b0ac', leg: '#b4b0ac', shin: '#b4b0ac', noHair: true, noFace: true, head: 'chad', scale: 1.16 }),
+    dress(k) {
+      const skin = '#b4b0ac', BK = '#141416', BK2 = '#26262a', tp = k.tp;
+      chadHead(k, skin);
+      muscles(k, skin, { bulk: 1.3, line: '30,30,34', hi: '240,238,236', noShorts: true });
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.09, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.12, 0.64, -0.02).scale.set(1.55, 0.8, 1.1); // cơ thang dày
+        put(tp, M(G.sph(0.05, 12, 9), skin, { outline: false }), s * 0.04, 0.045, 0.118).scale.set(0.9, 0.7, 0.5); // múi bụng dưới (8 múi)
+        const lg = s < 0 ? k.LR : k.LL;
+        put(lg.hip, M(G.sph(0.1, 14, 10), skin, { outline: true }), 0, -0.25, 0.02).scale.set(1.05, 1.7, 1.05); // đùi to
+        put(lg.knee, M(G.sph(0.085, 12, 9), skin, { outline: true }), 0, -0.13, -0.025).scale.set(1, 1.6, 1); // bắp chân
+        put(lg.hip, M(G.cyl(0.118, 0.11, 0.17, 14), BK, { outline: true }), 0, -0.07, 0); // ống quần đùi ngắn
+      }
+      // quần đùi đen bó + cạp
+      put(k.body, M(G.cyl(0.19, 0.2, 0.17, 18), BK, { outline: true }), 0, -0.02, 0).scale.z = 0.8;
+      k.belt(BK2, 0.025, 0.065, 1.16);
     },
   },
   // Okkotsu Yuta (Jujutsu Kaisen 0): đồng phục trắng cổ đứng cao, vạt chéo cài lệch có cúc vàng xoắn gần cổ, tay áo rộng phồng, vạt áo dài qua hông,

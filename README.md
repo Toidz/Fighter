@@ -103,6 +103,15 @@ Chọn map **Cầu Băng (ARAM)** ở tab *Trận đấu*. Phòng tự chuyển 
   - Một kỹ năng thần thoại vào ô **R / T**
 - Tuỳ chỉnh mọi con số ở `ARAM` trong `public/shared.js` và `AMIN` (lính) trong `server.js`.
 
+## 🗿 Gigachad – Sigma God (nhóm 🗿 Meme)
+
+- Ngoại hình theo ảnh mẫu đen trắng: cởi trần cơ bắp cuồn cuộn (ngực nở, vai u, 8 múi, đùi và bắp chân to), quần đùi đen, chân trần; tóc vuốt ngược, râu quai nón dày, mày rậm, hốc mắt sâu, hàm vuông. Đánh tay không bằng **Quyền Sigma**.
+- **Nội tại – Natural Dominance**: mỗi 10% máu đã mất +5% sát thương; máu dưới 20% bật **Sigma Instinct** (1 lần mỗi trận): +50% sát thương, +30% tốc đánh trong 8 giây.
+- **Q – Sigma Punch** (hồi 9 giây): đấm kẻ địch phía trước gần nhất (4,5 m), 250% sát thương đòn tay không, choáng 1 giây; mục tiêu dưới 30% máu nhận thêm 50%. Màn hình rung, sóng xung kích.
+- **E – Gigachad Aura** (hồi 18 giây): 8 giây +40% sát thương, giảm 35% sát thương nhận, miễn khống chế; kẻ địch trong 6 m chậm 20%. Thân sáng vàng, nhạc phonk, mắt lạnh lùng.
+- **C – Mewing Ascension** (hồi 15 giây): 5 giây, mỗi lần bị đánh +1 tầng Sigma (tối đa 5, mỗi tầng +8% sát thương, giữ thêm 5 giây); hết giờ nổ sóng xung kích 7 m, 100% sát thương đòn tay không mỗi tầng. Viền hàm phát sáng.
+- **Z – The Ultimate Sigma** (hồi 35 giây): "I DON'T CHASE. I ATTRACT." – 10 giây hồi 30% máu, +100% sát thương, +50% tốc chạy, bất tử 2 giây đầu; vùng hào quang 12 m đi theo người làm kẻ địch trong vùng gây ít hơn 50% sát thương, mọi đòn của Gigachad thêm 20% sát thương chuẩn. Bấm **Z lần nữa** (hoặc hết giờ): bước chậm về phía kẻ địch rồi tung **CAN'T BE ME** – sát thương cực lớn trong 14 m; hạ boss bằng đòn này hiện **IMPOSSIBLE IS NOTHING**.
+
 ## 🐍 Toji – Sát thủ thiên dữ (nhóm 🌀 Chú thuật hồi chiến)
 
 - Dáng cơ bắp, áo thun đen bó sát, quần dài ống rộng, chú linh "con sâu" quấn quanh người, sẹo khoé miệng. Kiểu tóc mới: **Tóc Toji** và **Bổ mái** (chọn được cho mọi nhân vật).
@@ -148,6 +157,7 @@ Chọn map **Cầu Băng (ARAM)** ở tab *Trận đấu*. Phòng tự chuyển 
 | 🏴‍☠️ Hải tặc | Zoro: **Ma kiếm Enma** (lưỡi tím) · Luffy: **Nắm đấm Haki** · Sanji: **Hắc cước** |
 | 🍥 Nhẫn giả | Naruto, Itachi, Kakashi: **Kunai nhẫn giả** · Sasuke: **Kiếm Kusanagi** |
 | 🗡️ Diệt quỷ | Tanjiro: **Nhật luân đao đen** · Zenitsu: **Nhật luân đao lôi** · Rengoku: **Nhật luân đao viêm** · Tengen: **Song đao Âm trụ** (mỗi tay một thanh) · Muzan: **Vuốt quỷ** |
+| 🗿 Meme | Gigachad: **Quyền Sigma** (tay không) |
 | 🌀 Chú thuật | Toji: **Đao xích Thiên Nghịch** · Gojo: **Quyền Vô Hạ Hạn** (tay không) · Yuta: **Katana chú lực** |
 | 🌃 Cyberpunk: Edgerunners | David Martinez: **Nắm đấm Cyberware** (tay không) |
 
@@ -170,6 +180,7 @@ Võ sĩ tay không theo nguyên tác (Goku, Vegeta, Beerus, Luffy, Sanji) **khô
 | Eren / Levi | Lướt hồi nhanh hơn 40%; Levi thêm 15% chí mạng (x1,8) |
 | Beerus | Beerus: 10% đòn hủy diệt trừ thêm 10% máu hiện tại (boss 2%) |
 | Toji | Nhận ít hơn 20% sát thương từ chiêu đặc biệt |
+| Gigachad | Mỗi 10% máu đã mất +5% sát thương; dưới 20% máu: Sigma Instinct +50% sát thương, +30% tốc đánh 8 giây (1 lần mỗi trận) |
 | Gojo | Vô Hạ Hạn: 20% né hoàn toàn mọi đòn |
 | Muzan | Thủy tổ loài quỷ: hồi 1,5% máu mỗi giây |
 | David Martinez | Mỗi đòn đánh trúng +5 điểm Cyberware (tối đa 100), đủ 100 thì chiêu kế tiếp mạnh thêm 50%; máu dưới 40% thì +10% tốc đánh |

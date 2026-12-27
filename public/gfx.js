@@ -94,6 +94,7 @@ export const HEADS = {
   thanos: { w: 1.03, jaw: 0.16, sq: 1.3, chin: 0.2, cheek: 0.02 },
   tusena: { w: 0.91, jaw: 0.33, sq: 0.55, chin: 0.15, cheek: -0.01 },
   ksante: { w: 0.99, jaw: 0.13, sq: 1.25, chin: 0.1, cheek: 0.022 },
+  chad:  { w: 1.0, jaw: 0.12, sq: 1.4, chin: 0.13, cheek: 0.02 },
   thuan: { w: 0.91, jaw: 0.19, sq: 1.3, chin: 0.15, cheek: -0.012 },
 };
 // giống SphereGeometry nhưng đã nặn theo khuôn đầu (dùng cho sọ, lớp mặt, tóc cạo sát, khẩu trang)

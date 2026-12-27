@@ -260,6 +260,8 @@
                     desc: 'Đôi tay quấn vải của nhà sư mù: đấm nhanh, dứt khoát.' },
     demonfist:    { name: 'Quyền quỷ',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 7, wt: 1.1, color: '#7ac8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của Thượng huyền: liên hoàn cực nhanh.' },
+    chadfist:     { name: 'Quyền Sigma',     icon: '🗿', type: 'melee', anim: 'thrust', dmg: 26, range: 2.6, arc: 90, cd: 0.4, dur: 0.36, hit: 0.46, knock: 10, wt: 1.08, color: '#e8e8e8', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Nắm đấm của kẻ không cần đuổi theo ai: chậm rãi, nặng nề, hất văng xa.' },
     // Anh Bảy: giày vàng – đá bóng (cận chiến bằng chân); Thor: búa Mjölnir
     goldboot:     { name: 'Giày vàng',       icon: '👟', type: 'melee', anim: 'kick', dmg: 38, range: 2.9, arc: 110, cd: 0.6, dur: 0.55, hit: 0.5, knock: 18, wt: 1.06, color: '#ffd23a', noLoot: 1, legend: 1, glove: 1,
                     desc: 'Giày của Anh Bảy: những cú sút như trời giáng, hất văng cực xa.' },
@@ -362,6 +364,7 @@
     { id: 'ichigo', series: 'bleach', name: 'Kurosaki Ichigo', icon: '🌙', preset: { hair: 'spiky', hairColor: '#ff8a2a', accent: '#17161d', eye: '#7a4a24', skin: '#efc6a4', gender: 'm' } },
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
+    { id: 'gigachad', series: 'meme', name: 'Gigachad', icon: '🗿', preset: { hair: 'short', hairColor: '#161616', accent: '#141416', eye: '#3c3c3c', skin: '#b4b0ac', gender: 'm' } },
     { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
@@ -388,6 +391,7 @@
     mha:    '⚡ My Hero Academia',
     jojo:   '⭐ JoJo',
     edgerun: '🌃 Cyberpunk: Edgerunners',
+    meme:   '🗿 Meme',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -931,6 +935,16 @@
   // ---- Sanji Z: Ifrit Jambe – chân lửa xanh trắng; hết giờ (hoặc bấm Z lần nữa) tung Boeuf Burst kết liễu
   SPECIALS.cook.z = { name: 'Ifrit Jambe', icon: '💙', kind: 'ifrit', cd: 20, c: '#7ad8ff', c2: '#ffffff', ui: '#8ae0ff', dur: 8, sk: 0.5, spd: 0.4, asp: 1.4, kick: 0.4, red: 0.3, range: 16, rad: 4.8, dmg: 100, knock: 14, up: 1100, say: 'Ifrit Jambe!',
     desc: 'Chân Sanji bùng LỬA XANH TRẮNG trong 8 giây: +50% sát thương kỹ năng, +40% tốc độ di chuyển và tốc độ đánh, giảm 30% sát thương nhận vào, mỗi đòn đánh thường kèm thêm một cú đá lửa. Hết giờ (hoặc bấm Z lần nữa): BOEUF BURST – biến mất trong tích tắc, hiện ra phía trên kẻ địch gần nhất (16 m) và đá thẳng xuống, nổ lửa xanh trắng 4,8 m hất tung kẻ địch.' };
+  // ---- Gigachad (Meme): Q Sigma Punch · E Gigachad Aura · C Mewing Ascension · Z The Ultimate Sigma (bấm Z lần nữa: CAN'T BE ME)
+  SPECIALS.gigachad = { name: 'Sigma Punch', icon: '👊', kind: 'sigmapunch', cd: 9, c: '#f2f2f2', c2: '#ffd75a', ui: '#e8e8e8', range: 4.5, delay: 260, dmg: 65, exec: 0.5, execAt: 0.3, stun: 1000, knock: 9, pose: ['superpunch', 0.45],
+    desc: 'Tung một cú đấm cực mạnh vào kẻ địch phía trước gần nhất (4,5 m): 250% sát thương đòn tay không và CHOÁNG 1 giây. Mục tiêu còn dưới 30% máu nhận thêm 50% sát thương. Màn hình rung, cơ bắp cuồn cuộn, sóng xung kích.',
+    r: { name: 'Gigachad Aura', icon: '🗿', kind: 'chadaura', cd: 18, c: '#ffd75a', c2: '#fff4c0', ui: '#ffd75a', dur: 8, atk: 0.4, red: 0.35, rad: 6, every: 500, slowMs: 800, slowK: 0.8, pose: ['scream', 0.6],
+      desc: 'Bật hào quang Sigma 8 giây: +40% sát thương, giảm 35% sát thương nhận vào, MIỄN KHỐNG CHẾ; kẻ địch trong 6 m bị giảm 20% tốc độ di chuyển. Thân phát sáng vàng, nhạc phonk vang lên, ánh mắt lạnh lùng.' },
+    kc: { name: 'Mewing Ascension', icon: '😐', kind: 'mewing', cd: 15, c: '#e8e8f0', c2: '#ffd75a', ui: '#e8e8f0', dur: 5, max: 5, gap: 250, per: 0.08, after: 5, rad: 7, dmg: 26, knock: 8,
+      desc: 'Giữ tư thế Mewing hoàn hảo 5 giây: mỗi lần bị tấn công tích 1 tầng Sigma (tối đa 5), mỗi tầng +8% sát thương (giữ thêm 5 giây sau khi kết thúc). Hết giờ giải phóng sóng xung kích 7 m: 100% sát thương đòn tay không MỖI TẦNG lên kẻ địch xung quanh.' },
+    z: { name: 'The Ultimate Sigma', icon: '🗿', kind: 'ultsigma', cd: 35, c: '#ffd75a', c2: '#ffffff', ui: '#ffd75a', dur: 10, heal: 0.3, atk: 1.0, spd: 0.5, god: 2000, rad: 12, weak: 0.5, tr: 0.2, walk: 1200, seek: 30, frad: 14, fin: 130, fknock: 18,
+      say: "I DON'T CHASE. I ATTRACT.",
+      desc: "Hoá SIGMA GOD 10 giây. Giai đoạn 1: hồi 30% máu tối đa, +100% sát thương, +50% tốc độ di chuyển, BẤT TỬ 2 giây đầu. Giai đoạn 2: vùng hào quang 12 m đi theo người – kẻ địch trong vùng gây ít hơn 50% sát thương, mọi đòn của Gigachad gây thêm 20% sát thương chuẩn. Giai đoạn 3 (bấm Z lần nữa hoặc khi hết giờ): bước chậm về phía kẻ địch rồi tung cú đấm CAN'T BE ME – sát thương cực lớn lên mọi kẻ địch trong 14 m. Hạ gục boss bằng đòn này: IMPOSSIBLE IS NOTHING." } };
   // ---- Okkotsu Yuta (Chú thuật hồi chiến – Chú thuật sư đặc cấp): Q Chú Lực Trảm (chém ngược lần 2) · E Rika: Giải Phóng · C Phản Chuyển Thuật Thức · Z Lãnh Địa Chân Nhân Ái
   SPECIALS.yuta = { name: 'Katana: Chú Lực Trảm', icon: '🗡️', kind: 'yutadash', pose: ['dashslash', 0.3], cd: 7, c: '#b04aff', c2: '#5ac8ff', ui: '#c88aff', charges: 2, gap: 300, win: 4000, len: 7, time: 190, w: 1.8, dmg: 34, cursed: 10, knock: 4, haste: 0.15, hasteDur: 2,
     desc: 'Lướt tới 7 m, chém xuyên qua mọi kẻ địch trên đường: sát thương vật lý + chú lực (né được chiêu trong lúc lướt); lưỡi kiếm sáng xanh, để lại vệt chú lực. Trúng tướng địch: +15% tốc độ di chuyển 2 giây. Trong 4 giây có thể bấm lại để CHÉM NGƯỢC thêm một lần (hết 4 giây hoặc chém xong mới bắt đầu hồi chiêu).',
@@ -948,7 +962,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', gigachad: 'chadfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -1009,6 +1023,7 @@
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
     muzan:        { regen: 0.015, txt: 'Thủy tổ loài quỷ: tái sinh cực nhanh, hồi 1,5% máu mỗi giây' },
     david:        { cyber: 5, cyberMax: 100, cyberMul: 1.5, aspLow: 0.4, aspUp: 0.1, txt: 'Cơ thể cường hoá: mỗi đòn đánh trúng +5 điểm Cyberware (tối đa 100) – đủ 100 thì kỹ năng kế tiếp được cường hoá (+50% sát thương); máu dưới 40% tăng 10% tốc độ đánh; đang Sandevistan thì miễn nhiễm làm chậm' },
+    gigachad:     { chadPer: 0.05, chadLow: 0.2, instAtk: 0.5, instAsp: 0.3, instDur: 8, txt: 'Natural Dominance: mỗi 10% máu đã mất +5% sát thương; máu dưới 20% bật Sigma Instinct (1 lần mỗi trận): +50% sát thương, +30% tốc đánh trong 8 giây' },
     yuta:         { dr: 0.1, txt: 'Rika bảo hộ: lời nguyền Rika luôn che chở, giảm 10% mọi sát thương nhận' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },

@@ -317,6 +317,14 @@ module.exports = function createHeroes(A) {
   // gọi từ damage() trước khi tính sát thương: false = đòn bị huỷ (né), số = sát thương gốc mới
   function preDamage(room, att, tg, dmg, dx, dz, wk, fx, pure) {
     const t = now();
+    if (!pure && att && att !== tg && tg.mew && tg.mew.until > t) { // Gigachad Mewing: bị đánh → +1 tầng Sigma
+      const K = S.SPECIALS.gigachad.kc, M = tg.mew;
+      if (M.stk < K.max && t - M.last >= K.gap) { M.stk++; M.last = t; bcast(room, { t: 'spc', id: tg.id, k: 'gmewstk', ...pos(tg), n: M.stk }); }
+    }
+    if (!pure && att && att !== tg) for (const q of room.players.values()) { // Gigachad Z: kẻ địch trong vùng hào quang gây ít sát thương hơn
+      const Z = q.chadZ;
+      if (Z && Z.until > t && q !== att && q.alive && !friendly(q, att) && Math.hypot(att.x - q.x, att.z - q.z) < Z.K.rad) { dmg *= 1 - Z.K.weak; break; }
+    }
     if (!pure && att && att !== tg && tg.sense && tg.sense.until > t && tg.sense.n > 0) { // Người Nhện: Giác quan nhện né đòn thần tốc
       tg.sense.n--; bcast(room, hitMsg(att, tg, wk, '🕷️ NÉ ĐÒN'));
       const K = tg.sense.K, ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, side = Math.random() < 0.5 ? 1 : -1;
@@ -867,6 +875,86 @@ module.exports = function createHeroes(A) {
     });
   }
 
+  /* ------------------------------------------------------------ Gigachad (Meme) */
+  const isChad = (p) => !!p && !p.mob && !!p.profile && p.profile.outfit === 'gigachad';
+  // Q Sigma Punch: đấm kẻ địch phía trước gần nhất trong K.range m – K.dmg, mục tiêu dưới K.execAt máu nhận thêm K.exec; choáng K.stun ms
+  sp.sigmapunch = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : '');
+    setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000 });
+    later(room, K.delay, () => {
+      if (!p.alive) return;
+      const t2 = now(), tg = aimFoe(room, p, p.yaw, K.range, 0.4, t2);
+      if (!tg) { bcast(room, { t: 'spc', id: p.id, k: 'gpunch', x: r2(p.x + Math.sin(p.yaw) * 1.6), y: r2(p.y), z: r2(p.z + Math.cos(p.yaw) * 1.6), yaw: r2(p.yaw), miss: 1 }); return; }
+      const exec = tg.hp < (tg.maxHp || tg.hp) * K.execAt, dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+      damage(room, p, tg, K.dmg * (exec ? 1 + K.exec : 1), dx / d, dz / d, K.knock, wk, { eff: { stun: K.stun } }); stunMob(tg, K.stun, t2);
+      bcast(room, { t: 'spc', id: p.id, k: 'gpunch', x: r2(tg.x), y: r2(tg.y || 0), z: r2(tg.z), yaw: r2(p.yaw), ex: exec ? 1 : 0 });
+    });
+    return true;
+  };
+  // E Gigachad Aura: K.dur giây +K.atk sát thương, giảm K.red sát thương nhận, miễn khống chế; kẻ địch trong K.rad m bị chậm (slowK)
+  sp.chadaura = function (room, p, K, yaw, second) {
+    const t = now(), ms = K.dur * 1000, tok = {};
+    setCd(p, second, K, t); busy(p, t, 300);
+    p.pow = K.atk; p.powUntil = t + ms; p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🗿 SIGMA';
+    freeCc(p, t, ms); p.slowUntil = 0; p.silenceUntil = 0; p.chadAura = tok;
+    bcast(room, { ...spMsg(p, second, yaw), d: K.dur, rad: K.rad });
+    for (let at = 200; at < ms; at += K.every) later(room, at, () => {
+      if (!p.alive || p.chadAura !== tok) return;
+      const t2 = now();
+      for (const o of foesNear(room, p, K.rad, t2)) {
+        if (o.mob || o.slowImmUntil > t2 || o.ccImmUntil > t2 || o.godUntil > t2) continue;
+        o.slowK = o.slowUntil > t2 ? Math.min(o.slowK || 1, K.slowK) : K.slowK; o.slowUntil = Math.max(o.slowUntil || 0, t2 + K.slowMs);
+        if (!o.bot) send(o, { t: 'gslow', id: o.id, d: K.slowMs / 1000, k: K.slowK });
+      }
+    });
+    return true;
+  };
+  // C Mewing Ascension: K.dur giây, mỗi lần bị đánh +1 tầng (tối đa K.max, giãn cách K.gap ms – preDamage); hết giờ nổ sóng K.dmg × số tầng
+  c.mewing = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, tok = {};
+    p.mew = { until: t + ms, stk: 0, last: 0, tok };
+    busy(p, t, 300);
+    bcast(room, { t: 'spc', id: p.id, k: 'gmew', ...pos(p), d: K.dur });
+    later(room, ms, () => {
+      if (!p.mew || p.mew.tok !== tok) return;
+      const n = p.mew.stk; p.mew = null; p.mewStk = n; p.mewBuffUntil = now() + K.after * 1000;
+      if (!p.alive) return;
+      if (n > 0) areaHit(room, p, p.x, p.y + 0.8, p.z, K.rad, K.dmg * n, K.knock, wkOf(p, '.c'), { flat: 1, maxY: p.y + 4 });
+      bcast(room, { t: 'spc', id: p.id, k: 'gmewboom', ...pos(p), n, r: K.rad, d: K.after });
+    });
+    return true;
+  };
+  // Z The Ultimate Sigma: hồi máu, +K.atk sát thương, +K.spd tốc chạy, bất tử K.god ms; vùng K.rad m làm yếu kẻ địch (preDamage) và
+  // thêm sát thương chuẩn (postDamage); bấm Z lần nữa (zPre) hoặc hết giờ: bước chậm tới kẻ địch rồi đấm CAN'T BE ME
+  z.ultsigma = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, tok = {};
+    healBy(room, p, p.maxHp * K.heal);
+    p.chadZ = { until: t + ms, at: t, K, tok, fin: false };
+    p.godUntil = Math.max(p.godUntil || 0, t + K.god);
+    p.buff = { atk: 0, def: 0, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
+    busy(p, t, 400);
+    bcast(room, { t: 'zsk', id: p.id, k: 'gchad', ...pos(p), d: K.dur, r: K.rad });
+    later(room, ms, () => { if (p.chadZ && p.chadZ.tok === tok && !p.chadZ.fin) chadFinal(room, p, K); });
+    return true;
+  };
+  function chadFinal(room, p, K) {
+    const Z = p.chadZ, t = now(); Z.fin = true;
+    if (!p.alive) { p.chadZ = null; return; }
+    const tg = foesNear(room, p, K.seek, t)[0];
+    busy(p, t, K.walk + 400); if (p.veh) dismount(room, p);
+    bcast(room, { t: 'zsk', id: p.id, k: 'gfinal', ...pos(p), tg: tg ? tg.id : 0, tx: r2(tg ? tg.x : p.x), tz: r2(tg ? tg.z : p.z), d: K.walk / 1000 });
+    if (p.bot && tg) { const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1, mv = Math.min(Math.max(0, d - 2), K.walk / 1000 * 3.5); p.x += dx / d * mv; p.z += dz / d * mv; }
+    later(room, K.walk, () => {
+      if (p.alive) {
+        const hits = areaHit(room, p, p.x, p.y + 0.8, p.z, K.frad, K.fin, K.fknock, wkOf(p, '.z'), { flat: 1, maxY: p.y + 6 }) || [];
+        bcast(room, { t: 'zsk', id: p.id, k: 'gcantbe', ...pos(p), r: K.frad });
+        if (hits.some((o) => o.kind === 'boss' && !o.alive)) bcast(room, { t: 'zsk', id: p.id, k: 'gimpossible', ...pos(p) });
+      }
+      if (p.chadZ === Z) { p.chadZ = null; p.buffUntil = 0; }
+    });
+  }
+
   /* ------------------------------------------------------------ Toji Z: Thiên Dữ Bạo Quân */
   // +K.spd tốc chạy và K.dodge tỉ lệ né đòn (buff.dodgeCh, xử lý trong damage) trong K.dur giây; được bấm lại 1 lần để dịch chuyển (tojiVanish)
   z.tojiphantom = function (room, p, K) {
@@ -900,6 +988,7 @@ module.exports = function createHeroes(A) {
 
   function zPre(room, p, K, m) {
     const t = now();
+    if (K && K.kind === 'ultsigma' && p.chadZ && !p.chadZ.fin && p.chadZ.until > t) { if (t - p.chadZ.at < 1000 || p.stunUntil > t || p.freezeUntil > t) return false; chadFinal(room, p, K); return true; } // Gigachad: CAN'T BE ME
     if (K && K.kind === 'tojiphantom' && p.tojiZ && !p.tojiZ.used && p.tojiZ.until > t) return tojiVanish(room, p, K, m); // Toji: bấm Z lần nữa
     if (p.poss && p.poss.fm === 'skel' && p.poss.until > t) { // David Cyberskeleton: Z là Last Stand (không tính hồi chiêu Z thật)
       if (p.silenceUntil > t || t < (p.skelZ || 0)) return false;
@@ -942,8 +1031,15 @@ module.exports = function createHeroes(A) {
   }
   // damage() nhân thêm sát thương (chưa trừ phòng thủ): David cường hoá · Sanji Ifrit
   function dmgMul(att, tg, wk, ps) {
-    if (typeof wk !== 'string' || !wk.startsWith('sp_')) return 1;
     const t = now(); let k = 1;
+    if (isChad(att)) { // Gigachad: mọi đòn (cả đánh thường)
+      const P = S.PASSIVE.gigachad, stk = att.mew && att.mew.until > t ? att.mew.stk : att.mewBuffUntil > t ? att.mewStk || 0 : 0;
+      k *= 1 + Math.floor(Math.max(0, 1 - att.hp / att.maxHp) * 10) * P.chadPer;
+      if (att.sigInstUntil > t) k *= 1 + P.instAtk;
+      if (stk) k *= 1 + stk * S.SPECIALS.gigachad.kc.per;
+      if (att.chadZ && att.chadZ.until > t) k *= 1 + att.chadZ.K.atk;
+    }
+    if (typeof wk !== 'string' || !wk.startsWith('sp_')) return k;
     if (att.cyberEmpUntil > t && wk.startsWith('sp_david')) { k *= S.PASSIVE.david.cyberMul; ps.push('⚡ CƯỜNG HOÁ'); }
     if (att.ifritUntil > t && wk.startsWith('sp_cook')) k *= 1 + S.SPECIALS.cook.z.sk;
     return k;
@@ -953,11 +1049,19 @@ module.exports = function createHeroes(A) {
     if (!att || att === tg) return;
     const t = now();
     if (!(final > 0)) return;
+    if (isChad(tg) && tg.alive && !tg.sigInstUsed && tg.hp < tg.maxHp * S.PASSIVE.gigachad.chadLow) { // Gigachad: Sigma Instinct (1 lần mỗi trận)
+      const P = S.PASSIVE.gigachad; tg.sigInstUsed = true; tg.sigInstUntil = t + P.instDur * 1000;
+      bcast(room, { t: 'spc', id: tg.id, k: 'ginst', ...pos(tg), d: P.instDur });
+    }
+    if (att.chadZ && att.chadZ.until > t && !(fx && fx.chadTr) && tg.alive) { // Gigachad Z: thêm sát thương chuẩn
+      const amt = Math.round(final * att.chadZ.K.tr), wk2 = wkOf(att, '.z');
+      if (amt > 0) later(room, 40, () => { if (att.alive && tg.alive) damage(room, att, tg, amt, 0, 0, 0, wk2, { tr: 1, noEff: 1, chadTr: 1 }); });
+    }
     if (wHit && !att.mob && att.profile && att.profile.outfit === 'david' && (att.cyber || 0) < 100) { att.cyber = Math.min(100, (att.cyber || 0) + S.PASSIVE.david.cyber); send(att, { t: 'cyber', n: att.cyber }); }
     if ((wk === 'sp_muzan.r' || wk === 'sp_muzandemon.r') && att.alive) healBy(room, att, final * S.SPECIALS.muzan.r.steal);
   }
   // David: máu dưới 40% thì đánh nhanh hơn 10%
-  const aspMul = (p) => { const P = p.profile && S.PASSIVE[p.profile.outfit]; return P && P.aspLow && p.hp < p.maxHp * P.aspLow ? 1 + P.aspUp : 1; };
+  const aspMul = (p) => { const P = p.profile && S.PASSIVE[p.profile.outfit]; return (P && P.aspLow && p.hp < p.maxHp * P.aspLow ? 1 + P.aspUp : 1) * (p.sigInstUntil > now() ? 1 + S.PASSIVE.gigachad.instAsp : 1); }; // + Gigachad Sigma Instinct
 
   /* ------------------------------------------------------------ Okkotsu Yuta (Chú thuật sư đặc cấp) */
   const rikaOn = (p, t) => (p.rikaUntil || 0) > t;
