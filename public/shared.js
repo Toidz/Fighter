@@ -290,7 +290,7 @@
     kame:     { name: 'Chưởng Kamehameha',  icon: '🌊', color: '#5ad8ff', desc: 'Gồng 0.7 giây rồi phóng luồng chưởng xuyên thấu khổng lồ dài 38 m, hất văng cực mạnh.' },
   };
 
-  const OUTFITS = [
+  const OUTFITS_ALL = [ // gồm cả trang phục thường (chỉ còn dùng làm ngoại hình NPC / boss / hình nhân, người chơi không chọn được)
     { id: 'anhhue', series: 'friends', name: 'Anh Huế', icon: '🍻', preset: { name: 'Anh Huế', gender: 'm', hair: 'short', hairColor: '#17141a', accent: '#c81f33', eye: '#35201a', acc: 'none' } },
     { id: 'anhdat', series: 'friends', name: 'Anh Đạt', icon: '💪', preset: { name: 'Anh Đạt', gender: 'm', hair: 'short', hairColor: '#0f0e13', accent: '#ff7a2a', eye: '#2a1812', acc: 'none' } },
     { id: 'anhtien', series: 'friends', name: 'Anh Tiền', icon: '🍶', preset: { name: 'Anh Tiền', gender: 'm', hair: 'short', hairColor: '#121014', accent: '#9aa0aa', eye: '#24160f', acc: 'none' } },
@@ -366,9 +366,11 @@
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
   ];
+  // trang phục thường (không có chiêu Q/E): đã bỏ khỏi danh sách chọn nhân vật
+  const NPC_LOOKS = new Set(['office', 'sailor', 'school', 'ninja', 'samurai', 'aodai', 'street', 'maid', 'knight', 'mage', 'pirate', 'cyber', 'kimono', 'chef', 'doctor', 'racer', 'idol']);
+  const OUTFITS = OUTFITS_ALL.filter((o) => !NPC_LOOKS.has(o.id));
 // nhóm trang phục trong menu
   const SERIES = {
-    basic:  'Thường',
     friends: '🤝 Anh em',
     aot:    '🗼 Attack on Titan',
     dragon: '🐉 Dragon Ball',
@@ -952,7 +954,7 @@
     toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
-  const SIG_STATS = { hp: 7000, atk: 100 };
+  const SIG_STATS = { hp: 10000, atk: 100 };
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
   const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
   const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);
@@ -1257,6 +1259,7 @@
       const put1 = (k, n) => { for (let c = 0, tr = 0; c < n && tr < n * 80; tr++) { const x = Z.x + (R() * 2 - 1) * 26, z = Z.z + (R() * 2 - 1) * 26; if (!free(x, z, 1) || pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 7)) continue; pickups.push({ k, x, z }); c++; } };
       put1('chest', 3); put1('item', 3); put1('hp', 4); put1('ammo', 4); put1('mythic', 1);
     });
+    for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].k === 'chest' || pickups[i].k === 'ammo') pickups.splice(i, 1); // bỏ nhặt vũ khí: không còn rương vũ khí / hộp đạn
     pickups.forEach((p, i) => { p.id = i + 1; });
     const cols = [];
     for (const o of obs) { if (o.cols) for (const c of o.cols) cols.push(c); else if (o.r > 0) cols.push({ x: o.x, z: o.z, r: o.r, h: o.h }); }
@@ -1536,6 +1539,7 @@
       if (pickups.some((p) => Math.hypot(p.x - x, p.z - z) < 3)) continue;
       vspots.push([x, z, R() * Math.PI * 2]);
     }
+    for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].k === 'chest' || pickups[i].k === 'ammo') pickups.splice(i, 1); // bỏ nhặt vũ khí: không còn rương vũ khí / hộp đạn
     pickups.forEach((p, i) => { p.id = i + 1; });
 
     const cols = [];
@@ -1566,6 +1570,7 @@
       const o = { k: h < 1.6 ? 'icerock' : 'icespike', x, z, r, h, ry: R() * 6.28 }; obs.push(o); cols.push({ x, z, r, h });
     }
     ARAM.cores.forEach(([x, z]) => pickups.push({ k: 'core', x, z }));
+    for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].k === 'chest' || pickups[i].k === 'ammo') pickups.splice(i, 1); // bỏ nhặt vũ khí: không còn rương vũ khí / hộp đạn
     pickups.forEach((p, i) => { p.id = i + 1; });
     return { id, name: meta.name, half, halfX: hx, aram: 1, obstacles: obs, cols, spawns, pickups, boss: null, vspots: [] };
   }
@@ -1636,7 +1641,7 @@
     return {
       name: String(p.name || 'Chiến binh').replace(/[<>&"']/g, '').slice(0, 14) || 'Chiến binh',
       gender: p.gender === 'f' ? 'f' : 'm',
-      outfit: pick(OUTFITS, p.outfit, 'office'),
+      outfit: pick(OUTFITS_ALL, p.outfit, 'office'),
       hair: pick(HAIRS, p.hair, 'short'),
       acc: pick(ACCS, p.acc, 'none'),
       hairColor: col(p.hairColor, '#2b2b3a'),
@@ -1659,8 +1664,8 @@
     sideZ: (team, z) => (team === 0 ? -z : z),
   };
   const ANIME_POOL = OUTFITS.filter((o) => ANIME_SERIES.includes(o.series) && o.preset).map((o) => o.id);
-  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 7000 máu) có đủ chiêu Q, E, C
+  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 10000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
-  return { ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

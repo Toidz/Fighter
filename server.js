@@ -445,6 +445,11 @@ function rollChar(room, p) {
   if (!pool.length) pool = S.ANIME_POOL;
   p.roll = rand(pool);
 }
+// hồ sơ người chơi gửi lên: trang phục thường (không có chiêu Q/E) đã bị bỏ → đổi sang Tanjiro
+function playerProfile(raw) {
+  const pr = S.cleanProfile(raw);
+  return S.NPC_LOOKS.has(pr.outfit) ? animeProfile(pr, 'waterblade') : pr;
+}
 function animeProfile(base, id) {
   const o = S.OUTFITS.find((x) => x.id === id);
   return S.cleanProfile({ name: base.name, skin: '#ffdcc2', acc: 'none', ...o.preset, outfit: id, weapons: FISTS() });
@@ -474,7 +479,7 @@ function handle(p, m) {
       };
       if (isAramMap(room.map)) { room.mode = 'team2'; room.max = 10; }
       rooms.set(id, room);
-      p.profile = S.cleanProfile(m.profile);
+      p.profile = playerProfile(m.profile);
       joinRoom(p, room);
       if (m.quick) { // chơi nhanh với bot
         const want = clamp(parseInt(m.bots, 10) || 3, 1, room.max - 1);
@@ -485,7 +490,7 @@ function handle(p, m) {
     }
     case 'demo': { // xem demo chiêu thức ở màn chọn nhân vật: phòng riêng, chỉ có mình + 2 hình nhân đứng yên
       if (r) leaveRoom(p);
-      p.profile = S.cleanProfile(m.profile);
+      p.profile = playerProfile(m.profile);
       const id = 'demo' + nextPid++;
       const room = { id, demo: true, name: 'Demo', map: 'beach', mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
         mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000 };
@@ -497,7 +502,7 @@ function handle(p, m) {
     case 'bdemo': { // xem demo chiêu của boss: phòng riêng ở map của boss, mình bất tử + 2 hình nhân làm mục tiêu
       const bt = String(m.bt || ''); if (!BOSS_TYPES[bt]) break;
       if (r) leaveRoom(p);
-      p.profile = S.cleanProfile(m.profile);
+      p.profile = playerProfile(m.profile);
       const id = 'bdemo' + nextPid++, mapId = Object.keys(S.BOSS_BY_MAP).find((k) => S.BOSS_BY_MAP[k] === bt) || 'beach';
       const room = { id, demo: true, bossDemo: bt, name: 'Demo boss', map: mapId, mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
         mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000 };
@@ -516,13 +521,13 @@ function handle(p, m) {
       if (room.state !== 'lobby') return send(p, { t: 'err', msg: 'Phòng đang trong trận, hãy đợi ván sau.' });
       if (room.players.size >= room.max) return send(p, { t: 'err', msg: 'Phòng đã đầy.' });
       if (r) leaveRoom(p);
-      p.profile = S.cleanProfile(m.profile);
+      p.profile = playerProfile(m.profile);
       joinRoom(p, room);
       break;
     }
     case 'leave': leaveRoom(p); send(p, { t: 'left' }); send(p, { t: 'rooms', list: roomList() }); break;
     case 'profile':
-      p.profile = S.cleanProfile(m.profile);
+      p.profile = playerProfile(m.profile);
       if (r && r.state === 'lobby') pushRoom(r);
       break;
     case 'cfg':
@@ -1024,7 +1029,8 @@ function ramCheck(room, p, v, V) {
 const startAmmo = (wk) => (WEAPONS[wk] && WEAPONS[wk].type === 'ranged' ? C.AMMO_START : 0);
 function sendAmmo(p, s, n) { if (!p.bot) send(p, { t: 'ammo', s, a: p.ammo[s], n: n || 0 }); }
 function addDrop(room, wk, x, z, ammo) {
-  if (!WEAPONS[wk] || wk === 'fist') return;
+  return; // đã bỏ tính năng nhặt vũ khí: không còn vũ khí rơi trên bản đồ
+  if (!WEAPONS[wk] || wk === 'fist') return; // eslint-disable-line no-unreachable
   const pos = { x, y: 0, z };
   S.resolveCircles(mapOf(room), pos, 0.5);
   const d = { id: ++room.dseq, w: wk, x: r2(pos.x), z: r2(pos.z), a: ammo === undefined ? startAmmo(wk) : ammo };

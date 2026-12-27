@@ -47,9 +47,10 @@ const lerpAngle = (a, b, t) => { let d = b - a; while (d > Math.PI) d -= Math.PI
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ============================================================ Hồ sơ nhân vật */
-const DEFAULT = { name: 'Sakura', gender: 'f', outfit: 'sailor', hair: 'twin', hairColor: '#ff7fb0', skin: '#ffdcc2', eye: '#3aa0ff', accent: '#2f4a8a', acc: 'none', weapons: ['fist', 'fist'] };
+const DEFAULT = { name: 'Sakura', gender: 'f', outfit: 'waterblade', hair: 'twin', hairColor: '#ff7fb0', skin: '#ffdcc2', eye: '#3aa0ff', accent: '#2f4a8a', acc: 'none', weapons: ['fist', 'fist'] };
 let profile;
 try { profile = S.cleanProfile(Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem('ab_profile') || '{}'))); } catch (e) { profile = S.cleanProfile(DEFAULT); }
+if (S.NPC_LOOKS.has(profile.outfit)) { const o = S.OUTFITS.find((x) => x.id === 'waterblade'); profile = S.cleanProfile({ ...profile, outfit: o.id, ...(o.preset || {}) }); } // trang phục thường đã bị bỏ
 profile.weapons = ['fist', 'fist']; // không chọn trang bị trước trận
 const saveProfile = () => { try { localStorage.setItem('ab_profile', JSON.stringify(profile)); } catch (e) {} };
 
@@ -356,7 +357,6 @@ function buildMenu() {
   chips($('hairs'), S.HAIRS, 'hair', (o) => '✂️ ' + esc(o.name));
   chips($('accs'), S.ACCS, 'acc');
   swatchRow($('sw-hairColor'), 'hairColor'); swatchRow($('sw-skin'), 'skin'); swatchRow($('sw-eye'), 'eye'); swatchRow($('sw-accent'), 'accent');
-  buildArsenal();
   buildMaps();
 }
 function buildOutfits() {
@@ -425,22 +425,6 @@ function fillThumbs() {
   const next = S.OUTFITS.find((o) => !thumbs.has(o.id)); if (!next) return;
   thumbBusy = true; // chụp lần lượt để menu không bị khựng
   setTimeout(() => { try { shootThumb(next.id); } catch (e) { console.error(e); thumbs.set(next.id, ''); } thumbBusy = false; fillThumbs(); }, 0);
-}
-// tab "Kho vũ khí": chỉ để xem – vũ khí và kỹ năng chỉ có được khi mở rương trong trận
-function buildArsenal() {
-  const grid = $('weapgrid'); grid.innerHTML = '';
-  Object.keys(W).filter((k) => !W[k].noLoot).forEach((k) => {
-    const w = W[k], d = document.createElement('div'); d.className = 'wcard ' + w.type + (w.rare ? ' rare' : '');
-    const rng = w.type === 'melee' ? w.range.toFixed(1) + ' m' : 'Tầm xa';
-    d.innerHTML = `<span class="wi">${weaponIcon(k)}</span><b>${esc(w.name)}${w.rare ? ' <i class="tag rare">HIẾM</i>' : ''}</b><small>${w.type === 'melee' ? 'Cận chiến' : 'Tầm xa · ' + C.AMMO_START + ' đạn'} · ${w.type === 'melee' ? rng : 'cần hộp đạn'}${w.proj && w.proj.aoe ? ' · 💥 nổ' : ''}</small><em>${esc(w.desc)}</em>`;
-    grid.appendChild(d);
-  });
-  const sg = $('skillgrid'); sg.innerHTML = '';
-  Object.keys(SK).forEach((k) => {
-    const s = SK[k], d = document.createElement('div'); d.className = 'wcard mythic';
-    d.innerHTML = `<span class="wi">${s.icon}</span><b>${esc(s.name)}</b><small>Phím F · hồi chiêu ${C.SKILL_CD}s</small><em>${esc(s.desc)}</em>`;
-    sg.appendChild(d);
-  });
 }
 const sel = { map: 'beach' };
 function buildMaps() {
@@ -573,7 +557,7 @@ function renderStats() {
   if (sp && sp.z) h += `<div class="wt spbox"><b>${skillIconHTML(sp.z, 'sic2')} Chiêu 3 (phím Z): ${esc(sp.z.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.z.desc)} Hồi chiêu ${sp.z.cd}s.</div></div>`;
   if (sp && sp.kc) h += `<div class="wt spbox"><b>${skillIconHTML(sp.kc, 'sic2')} Chiêu 4 (phím C): ${esc(sp.kc.name)}</b><div class="sub" style="margin-top:4px">${esc(sp.kc.desc)} Hồi chiêu ${sp.kc.cd}s.</div></div>`;
   if (sigW) h += `<div class="wt spbox"><b>🎒 Vũ khí đặc trưng: ${esc(S.WEAPONS[sigW].name)}</b><div class="sub" style="margin-top:4px">Vào trận cầm sẵn, không nhặt được vũ khí khác. Máu gốc ${S.SIG_STATS.hp}, tấn công gốc ${S.SIG_STATS.atk}. Sát thương chiêu Q hút 5% thành máu.${PS ? '<br>🌟 <b>Nội tại:</b> ' + esc(PS.txt) : ''}</div></div>`;
-  else h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Mở <b style="color:#ffd75a">rương vàng</b> để nhận vũ khí ngẫu nhiên, <b style="color:#ff6a6a">rương đỏ</b> rồi bấm <b>F</b> để nhận kỹ năng thần thoại (phím R / T). Phím <b>X</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Kẻ Hủy Diệt Giấc Mơ, 🌀 Gojo Satoru, ⚽ Anh Bảy, 🟣 Thanos, 🎧 Tú Sena.</div></div>`;
+  else h += `<div class="wt"><b>👊 Vào trận tay không</b><div class="sub" style="margin-top:4px">Bản đồ không còn vũ khí để nhặt. Mở <b style="color:#ff6a6a">rương đỏ</b> rồi bấm <b>F</b> để nhận kỹ năng thần thoại (phím R / T). Phím <b>X</b>: uống bia giải khống chế (mọi nhân vật). Mỗi bản đồ có <b style="color:#ff6a6a">1 boss riêng</b> ở giữa: 🐉 Rồng Lửa, ⚡ Chiến Thần, 👹 Quỷ Vương, 🧊 Rồng Băng, 🐒 Tôn Ngộ Không, 👔 Anh Thuận, 🛡️ K'Sante, 🌸 Kẻ Hủy Diệt Giấc Mơ, 🌀 Gojo Satoru, ⚽ Anh Bảy, 🟣 Thanos, 🎧 Tú Sena.</div></div>`;
   el.innerHTML = h;
   const el2 = $('stats2'); if (el2) el2.innerHTML = '<h4>📜 Chiêu thức & demo</h4>' + h; // màn hình điện thoại: khung phải bị ẩn nên hiện ở tab Nhân vật
   for (const box of [el, el2]) if (box) box.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = () => openDemo(+b.dataset.demo); });
@@ -802,7 +786,7 @@ function startGame(m) {
   setScreen('game'); onResize(); updateHud();
   $('result').style.display = 'none'; $('pause').style.display = 'none';
   $('click2play').style.display = touch.on ? 'none' : 'block';
-  $('c2pline').innerHTML = game.map.aram ? '❄️ <b>ARAM</b>: phá 2 trụ phụ rồi trụ chính đối phương · nhặt 3 <b style="color:#c08aff">rương lõi</b> để chọn 1 lõi (phím 1/2/3) · về tế đàn để hồi máu' : '<b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng';
+  $('c2pline').innerHTML = game.map.aram ? '❄️ <b>ARAM</b>: phá 2 trụ phụ rồi trụ chính đối phương · nhặt 3 <b style="color:#c08aff">rương lõi</b> để chọn 1 lõi (phím 1/2/3) · về tế đàn để hồi máu' : '<b style="color:#7ad8ff">Rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng';
   setupDemo(); applyGfx(); zombieStart(game); heroStart(game);
 }
 function addPlayer(p) {

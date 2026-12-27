@@ -494,7 +494,6 @@ body.nospn .dmg.spn{display:none!important}
     <button type="button" class="hallbtn" id="btn-hall">🏆 ĐIỆN VINH DANH · DIỆT BOSS 🏆</button>
     <div class="tabs">
       <button class="on" data-tab="char">👤 Nhân vật</button>
-      <button data-tab="weap">📦 Kho vũ khí</button>
       <button data-tab="play">🎮 Trận đấu</button>
     </div>
 
@@ -515,24 +514,13 @@ body.nospn .dmg.spn{display:none!important}
       <div id="stats2" class="mstats"></div>
     </div>
 
-    <div class="tab" id="tab-weap" style="display:none">
-      <div class="help" style="margin-top:0">🎲 <b>Không chọn trang bị trước trận.</b> Ai cũng vào trận <b>tay không</b>.<br>
-        🟨 <b>Rương vàng</b>: nhận 1 vũ khí ngẫu nhiên. Mang tối đa 2 vũ khí – nếu đã đủ 2, vũ khí <b>đang cầm</b> bị thay và <b>rơi xuống đất</b> (bấm <kbd>F</kbd> để nhặt lại).<br>
-        🟥 <b>Rương đỏ (thần thoại)</b>: nhận 1 kỹ năng đặc biệt. Đứng gần và bấm <kbd>F</kbd> để mở. Có <b>2 ô kỹ năng</b>: <kbd>R</kbd> và <kbd>T</kbd> (đủ 2 ô thì thay luân phiên), mỗi ô hồi chiêu 7 giây.<br>
-        🟦 <b>Rương chỉ số (xanh tím)</b>: tăng ngẫu nhiên 1 chỉ số thêm 10% chỉ số gốc (❤️ Máu +50, ⚔️ Tấn công +3, 🛡️ Phòng thủ +3, 👟 Di chuyển +10%), không giới hạn. Chỉ số gốc: Máu 500 · Tấn công 30 · Phòng thủ 30.<br>
-        🔸 <b>Đạn</b>: vũ khí tầm xa mới nhận có <b>5 lượt bắn</b>; nhặt <b>hộp đạn cam</b> để thêm 1–5 viên (tối đa 30). Hết đạn thì chỉ đập được bằng báng.<br>
-        👹 <b>Boss</b> mỗi map một con, tự đi săn người gần nhất (sau 25 giây đầu trận). Đòn của boss gây hiệu ứng: 🩸 chảy máu, 🐌 làm chậm, 🧊 đóng băng, 🥀 giảm tấn công, 💚 boss hồi máu. <b>Tuyệt kỹ</b> trúng là mất <b>70% máu tối đa</b>. Hạ boss để nhặt vũ khí huyền thoại.<br>
-        🏍️ <b>Phương tiện</b> (xe máy, ô tô, ngựa, chó) đỗ ngẫu nhiên trên bản đồ – bấm <kbd>F</kbd> để lên/xuống.<br>
-        ✨ <b>Chiêu đặc biệt</b>: mỗi trang phục cosplay (tab Nhân vật) có 2 chiêu riêng, bấm <kbd>Q</kbd> và <kbd>E</kbd>. Mọi nhân vật có <kbd>X</kbd> <b>uống bia</b>: giải choáng, đóng băng, làm chậm, thiêu đốt (hồi chiêu 20 giây).</div>
-      <h4>Vũ khí có thể nhận từ rương vàng</h4>
-      <div id="weapgrid"></div>
-      <h4>Kỹ năng thần thoại (rương đỏ)</h4>
-      <div id="skillgrid"></div>
-      <div class="help">🛡️ <b>Khiên</b> luôn có sẵn: giữ <kbd>Chuột phải</kbd> để đỡ (giảm 90% sát thương phía trước). Khiên có thanh năng lượng – nếu vỡ, bạn bị choáng 1.6 giây!</div>
-    </div>
-
     <div class="tab" id="tab-play" style="display:none">
       <h4>Chọn địa điểm</h4><div id="mapgrid"></div>
+      <div class="help">⚔️ <b>Mỗi nhân vật vào trận đã cầm sẵn vũ khí đặc trưng</b> – bản đồ không còn rương vũ khí hay vũ khí rơi để nhặt.<br>
+        🟥 <b>Rương đỏ (thần thoại)</b>: nhận 1 kỹ năng đặc biệt. Đứng gần và bấm <kbd>F</kbd> để mở. Có <b>2 ô kỹ năng</b>: <kbd>R</kbd> và <kbd>T</kbd> (đủ 2 ô thì thay luân phiên).<br>
+        🟦 <b>Rương chỉ số (xanh tím)</b>: tăng ngẫu nhiên 1 chỉ số, không giới hạn.<br>
+        👹 <b>Boss</b> mỗi map một con, tự đi săn người gần nhất (sau 25 giây đầu trận). <b>Tuyệt kỹ</b> trúng là mất <b>70% máu tối đa</b>.<br>
+        🏍️ <b>Phương tiện</b> đỗ ngẫu nhiên trên bản đồ – bấm <kbd>F</kbd> để lên/xuống. 🛡️ Giữ <kbd>Chuột phải</kbd> để đỡ đòn. Phím <kbd>X</kbd>: uống bia giải khống chế.</div>
       <div id="bosscard"></div>
       <h4>Chế độ chơi</h4><select id="modesel" style="width:100%"></select>
       <h4>Số người tối đa trong phòng</h4>
@@ -644,7 +632,7 @@ body.nospn .dmg.spn{display:none!important}
   <div id="click2play"><b>Nhấp chuột vào màn hình để bắt đầu điều khiển</b><br>
     <kbd>WASD</kbd> di chuyển · <kbd>Chuột trái</kbd> đánh · <kbd>Chuột phải</kbd> khiên · <kbd>Shift</kbd> lướt · <kbd>Space</kbd> nhảy · <kbd>1</kbd>/<kbd>2</kbd> vũ khí<br>
     <kbd>Q</kbd>/<kbd>E</kbd> chiêu nhân vật · <kbd>C</kbd> biến hình · <kbd>F</kbd> mở rương / nhặt / lên-xuống xe · <kbd>R</kbd>/<kbd>T</kbd> kỹ năng thần thoại · <kbd>X</kbd> uống bia · <kbd>O</kbd> góc nhìn thứ nhất<br>
-    <span id="c2pline"><b style="color:#ffd75a">Rương vàng</b> = vũ khí · <b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng</span></div>
+    <span id="c2pline"><b style="color:#7ad8ff">rương xanh tím</b> = chỉ số · <b style="color:#ff6a6a">rương đỏ</b> = kỹ năng</span></div>
 </div>
 
 <div id="demobar"><span id="demotitle">🎬 <b>DEMO CHIÊU THỨC</b> – hình nhân không bao giờ gục, hồi chiêu nhanh</span><span id="demobtns"></span><span class="dmini">🎬 <b>Demo</b> – bấm <b>I</b> để hiện bảng</span><button type="button" class="exit" id="demo-exit">✕ Thoát demo</button></div>

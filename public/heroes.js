@@ -848,7 +848,7 @@ export function heroTryF() {
 function setPossess(p, prof) {
   if (!p.baseProfile) p.baseProfile = p.profile;
   const base = p.baseProfile, look = prof ? { ...prof, name: base.name, weapons: base.weapons } : base;
-  if (prof && !S.OUTFITS.some((o) => o.id === prof.outfit)) look.bossLook = prof.outfit; // dạng biến hình (muzandemon, davidskel): không có trong OUTFITS nên dựng qua bossLook
+  if (prof && !S.OUTFITS_ALL.some((o) => o.id === prof.outfit)) look.bossLook = prof.outfit; // dạng biến hình (muzandemon, davidskel): không có trong OUTFITS nên dựng qua bossLook
   const old = p.fighter, f = new Fighter(look);
   f.group.position.copy(old.group.position); f.group.rotation.copy(old.group.rotation); f.group.visible = old.group.visible;
   if (old.ring && f.ring) f.ring.material = old.ring.material;
