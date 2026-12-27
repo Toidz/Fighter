@@ -401,18 +401,6 @@ const HAIRDO = {
     for (const az of [-0.7, -0.25, 0.25, 0.7]) lock(head, c, [Math.PI + az, 0.25, 0.29], [Math.PI + az, 0.42, 0.39], [Math.PI + az * 1.3, 0.7, 0.45], 0.15, { th: 0.6 }); // mũi nhọn sau gáy
     both((s) => lock(head, c, [s * 0.72, 0.55, 0.29], [s * 0.8, 0.32, 0.38], [s * 1.25, 0.45, 0.45], 0.12, { th: 0.6 }));
   },
-  // Xiao: tóc xanh mòng két sẫm, ngọn sáng hơn; mái lởm chởm phủ trán, lọn dài hai bên mặt, gáy xoè nhọn
-  xiao(head, c) {
-    const tip = new THREE.Color(c).lerp(new THREE.Color('#3ac8b0'), 0.55).getStyle();
-    skull(head, c, 1.0, 1.9, 0.298);
-    for (const [az, end, bend, w] of [[0, 1.32, 0.12, 0.13], [0.28, 1.25, 0.15, 0.13], [-0.28, 1.28, -0.15, 0.13], [0.55, 1.35, 0.2, 0.13], [-0.55, 1.33, -0.2, 0.13], [0.14, 1.15, 0.05, 0.1], [-0.14, 1.18, -0.05, 0.1]]) lock2(head, c, tip, [az * 0.4, 0.3, 0.31], [az + bend, 0.85, 0.365], [az + bend * 1.3, end, 0.318], w, { th: 0.45 }, 0.55);
-    both((s) => {
-      lock2(head, c, tip, [s * 0.8, 0.6, 0.3], [s * 1.12, 1.2, 0.355], [s * 1.0, 1.85, 0.335], 0.14, { th: 0.45 }, 0.5);
-      lock2(head, c, tip, [s * 1.35, 0.7, 0.29], [s * 1.62, 1.3, 0.365], [s * 1.56, 1.9, 0.345], 0.16, { th: 0.45 }, 0.5);
-    });
-    for (let i = 0; i < 7; i++) { const az = Math.PI + (i - 3) * 0.4; lock2(head, c, tip, [az, 0.7, 0.29], [az, 1.3, 0.365], [az + (i - 3) * 0.08, 1.75 + (i % 2) * 0.12, 0.385], 0.2, { th: 0.5 }, 0.55); }
-    for (let i = 0; i < 7; i++) { const az = (i / 7) * 6.28; lock2(head, c, tip, [az, 0.3, 0.3], [az + 0.3, 0.3, 0.385], [az + 0.7, 0.62 + (i % 3) * 0.1, 0.395], 0.17, { th: 0.5 }, 0.6); }
-  },
   // Yuta: tóc đen ngắn hơi rối, mái lệch chéo phủ trán (rẽ ngôi bên trái, hất sang phải), lọn che tai, gáy lởm chởm
   yuta(head, c) {
     skull(head, c, 1.0, 2.25, 0.298);
@@ -435,7 +423,7 @@ const HAIRDO = {
   },
 };
 HAIRDO.davidskel = HAIRDO.david; // Cyberskeleton giữ nguyên đầu David
-const HAIR_OF = { hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], xiao: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -471,6 +459,16 @@ const path = (g, pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of p
 const line = (g, c, w, ...pts) => { g.strokeStyle = c; g.lineWidth = w; path(g, pts); g.stroke(); };
 const blob = (g, c, ...pts) => { g.fillStyle = c; path(g, pts); g.closePath(); g.fill(); };
 const mirror = (fn) => { for (const s of [-1, 1]) fn((d) => 128 + s * d, s); };
+// đường nối cyberware của David: rãnh tối mảnh, viền sáng xanh lục rất nhẹ, nhiều nhánh ở thái dương trái (bên phải ảnh), vài vết ở má phải và cằm
+function cyberSeams(g) {
+  const seams = [
+    [[230, 26], [218, 70, 228, 112], [216, 158]], [[225, 96], [212, 100, 202, 110]], [[219, 140], [204, 146, 198, 166]], [[222, 58], [236, 66]], // thái dương + gò má trái
+    [[26, 52], [34, 78, 28, 104]], [[64, 158], [54, 178, 64, 198]], [[59, 180], [46, 186]], // thái dương + má phải
+    [[122, 236], [116, 252]], [[136, 234], [144, 254]], [[116, 246], [106, 250]], // cằm
+  ];
+  for (const s of seams) line(g, '#2a3634', 2.4, ...s);
+  for (const s of seams) line(g, 'rgba(110,255,210,0.45)', 0.9, ...s.map((q) => q.map((v, i) => v + (i % 2 ? 0 : 1.4))));
+}
 
 export const FACE_PAINT = {
   // Akali: khăn bịt mặt xanh lá che từ sống mũi xuống cằm, nếp vải
@@ -585,11 +583,15 @@ export const FACE_PAINT = {
     });
     line(g, '#b8101e', 3.5, [128, 40], [124, 64, 128, 84]);
   },
-  // Xiao: dấu thoi tím trên trán, kẻ viền đỏ ở đuôi mắt
-  xiao(g) {
-    blob(g, '#8a3ac8', [128, 56], [138, 70], [128, 84], [118, 70]); blob(g, '#c88aff', [128, 62], [133, 70], [128, 78], [123, 70]);
-    mirror((X) => { line(g, '#c83a4a', 4, [X(66), 128], [X(80), 124, X(88), 118]); line(g, 'rgba(200,58,74,0.5)', 3, [X(60), 140], [X(74), 140, X(82), 134]); });
+  // David Martinez (theo ảnh mẫu): sống mũi rõ, cánh mũi, bóng môi dưới, nếp má; đường nối cyberware chạy dọc thái dương, má và cằm
+  david(g) {
+    line(g, 'rgba(120,62,50,0.5)', 2.6, [133, 146], [138, 166, 134, 178]); // bóng sống mũi một bên
+    line(g, 'rgba(110,55,45,0.6)', 2.2, [114, 178], [112, 184, 119, 186]); line(g, 'rgba(110,55,45,0.6)', 2.2, [142, 178], [144, 184, 137, 186]); // cánh mũi
+    line(g, 'rgba(130,70,60,0.45)', 2.6, [117, 221], [128, 225, 139, 221]); // bóng môi dưới
+    mirror((X) => line(g, 'rgba(140,80,70,0.3)', 2, [X(58), 168], [X(66), 190, X(60), 210])); // nếp má gầy
+    cyberSeams(g);
   },
+  davidskel(g) { cyberSeams(g); },
   // Zenitsu: bóng tối ngang mắt, lông mày chữ bát ngắn
   thunder(g) { mirror((X) => { blob(g, '#c8781a', [X(18), 100], [X(34), 88], [X(46), 104]); line(g, 'rgba(150,60,30,0.35)', 3, [X(24), 162], [X(70), 158]); }); },
   // Akaza: các dải xanh đậm trên mặt, mi mắt hồng

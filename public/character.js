@@ -29,9 +29,8 @@ const FACE_STYLE = {
   thunder: { eye: 'sharp', brow: 'none', mouth: 'frown', iris: 1.22, eyeColor: '#e8901a' }, // mắt hổ phách nghiêm nghị
   muzan: { eye: 'sharp', brow: 'flat', mouth: 'neutral', eyeColor: '#d8102a', browColor: '#141218', iris: 1.0 }, // đồng tử dọc vẽ trong FACE_PAINT
   muzandemon: { eye: 'sharp', brow: 'angry', mouth: 'smirk', eyeColor: '#ff1a2a', browColor: '#d8d8e2', iris: 1.0 }, // gân đỏ trên mặt vẽ trong FACE_PAINT
-  david: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#22180f', iris: 1.05 },
-  davidskel: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#22180f', iris: 1.05 },
-  xiao: { eye: 'sharp', brow: 'flat', mouth: 'frown', eyeColor: '#f0b030', browColor: '#163434', iris: 1.05 }, // dấu thoi tím trên trán vẽ trong FACE_PAINT
+  david: { eye: 'narrow', brow: 'thick', mouth: 'neutral', browColor: '#1c140e', eyeColor: '#6a5848', iris: 1.05, marks: ['bags'] }, // mắt mí nặng lờ đờ, quầng thâm, mặt nghiêm; mũi + đường nối cyberware vẽ trong FACE_PAINT
+  davidskel: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#22180f', iris: 1.05, marks: ['bags'] },
   yuta: { eye: 'wide', brow: 'flat', mouth: 'neutral', marks: ['bags'], iris: 1.18, eyeColor: '#34343e', browColor: '#16161c' },
   soundpillar: { eye: 'sharp', brow: 'flat', mouth: 'smirk', iris: 1.1, eyeColor: '#b02a3a' },
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
@@ -808,21 +807,6 @@ export function buildWeapon(key) {
       for (let i = 0; i < 3; i++) glow(G.box(0.035, 0.09, 0.034), CY, 0.07 + i * 0.02, 0.5 + i * 0.3, 0);
       break;
     }
-    case 'yakshaspear': { // Hòa Phác Diên (Xiao): cán ngọc bích khảm vàng, cánh ngọc hai bên chân lưỡi, lưỡi ngọc dài sáng, tua đỏ
-      const JD = '#2fb08a', JD2 = '#1b6e58', GD = '#e2bc4c';
-      P(G.cyl(0.026, 0.03, 2.2, 12), JD2, 0, 0.72);
-      for (const y of [-0.32, 0.12, 0.55, 1.25, 1.6]) P(G.cyl(0.038, 0.038, 0.045, 12), GD, 0, y);
-      wrap(-0.12, 0.12, 0.033, '#16302a', GD);
-      P(G.cone(0.04, 0.18, 8), GD, 0, -0.48, 0, Math.PI);
-      P(G.cyl(0.056, 0.036, 0.14, 12), GD, 0, 1.75);
-      for (const sd of [-1, 1]) SH(shapeGeo('ykwing' + (sd > 0 ? 'r' : 'l'), [[0, 0], ['q', sd * 0.14, 0.0, sd * 0.22, 0.2], ['q', sd * 0.12, 0.12, sd * 0.03, 0.14]], 0.02), JD, sd * 0.05, 1.84, 0, { ot: 1.04 });
-      glow(G.sph(0.045, 10, 8), '#7affd8', 0, 1.86, 0.03);
-      SH(shapeGeo('ykblade', [[-0.018, 0], ['q', -0.11, 0.22, -0.034, 0.68], [0, 1.1], [0.034, 0.68], ['q', 0.11, 0.22, 0.018, 0]], 0.02), '#9af0d0', 0, 1.88, 0, { ot: 1.04 });
-      P(G.box(0.012, 0.75, 0.026), '#3affc8', 0, 2.3, 0, 0, 0, 0, { outline: false, emissive: '#1a9a78' }); // sống lưỡi ngọc phát sáng
-      for (let i = 0; i < 6; i++) P(G.cyl(0.013, 0.004, 0.28, 4), '#c8202e', Math.sin(i * 1.05) * 0.04, 1.62, Math.cos(i * 1.05) * 0.04, Math.cos(i * 1.05) * 0.4, 0, -Math.sin(i * 1.05) * 0.4, { outline: false });
-      grip = [Math.PI / 2 + 0.05, 0, 0];
-      break;
-    }
     case 'lucspear': { // Thương Băng Lam (Lucius): cán thép xanh sẫm khảm bạc, mũi thương dài sắc lẹm, ngọc lam phát sáng ở chân lưỡi
       const SIL = '#cdd8ec', NAVY = '#26396a', BLU = '#3a8fe0';
       P(G.cyl(0.026, 0.03, 2.3, 12), NAVY, 0, 0.75);
@@ -1102,7 +1086,7 @@ export function buildWeapon(key) {
   if (key === 'thanosblade') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
   const w = new THREE.Group();
   g.rotation.set(...grip);
-  if (key === 'lucspear' || key === 'yjspear' || key === 'guandao' || key === 'yakshaspear') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
+  if (key === 'lucspear' || key === 'yjspear' || key === 'guandao') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
   w.add(g);
   w.userData.inner = g;
   return w;

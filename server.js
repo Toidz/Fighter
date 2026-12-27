@@ -376,7 +376,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { rikaUntil: 0, yutaDom: null, yutaQ: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, yaksha: null, yakshaUntil: 0, reflUntil: 0, skelZ: 0, xiaoMark: null, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -2937,7 +2937,7 @@ function executeAction(room, a) {
     const B = att.buffUntil > now() ? att.buff : null;
     if (B && B.triple) sp = { ...sp, range: sp.range + 1.6, arc: Math.max(sp.arc, 170) };
     if (B && B.titan) sp = { ...sp, range: sp.range * 2.6, arc: 130 }; // Eren Titan: tầm đấm khổng lồ
-    { const r = H.onMelee(room, att, a, sp); if (r === true) return; sp = r; } // Sandevistan lao tới · Zenitsu chém sấm · Xiao Hàng Ma (heroes.js)
+    { const r = H.onMelee(room, att, a, sp); if (r === true) return; sp = r; } // Sandevistan lao tới · Zenitsu chém sấm (heroes.js)
     const hit = meleeHit(room, att, a.yaw, sp, a.wk, undefined, a.pitch);
     H.afterMelee(room, att, a, sp, hit); // sóng xung kích Cyberskeleton · cú đá lửa Ifrit Jambe
     if (B && B.asura) for (let i = 1; i <= B.asura; i++) room.actions.push({ at: now() + i * 75, fn: () => { if (att.alive) meleeHit(room, att, a.yaw, sp, a.wk, undefined, a.pitch); } }); // Asura: chín kiếm – mỗi đòn chém thêm nhiều nhát
@@ -4287,7 +4287,7 @@ function botThink(room, b, dt, map) {
   if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < S.formsOf(b.profile.outfit).length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
   const fly = (SPECIALS[b.profile.outfit] || {}).kind === 'odmfly', SP = fly ? SPECIALS[b.profile.outfit].r : SPECIALS[b.profile.outfit]; // bot không bay: dùng thẳng chiêu E
   if (SP && t >= (fly ? b.rCd : b.spCd) && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
-    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'windwheel' || SP.kind === 'phoenix' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' || SP.kind === 'clawrend' ? SP.len - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'gorilla' ? SP.range : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'firering' || SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
+    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'phoenix' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' || SP.kind === 'clawrend' ? SP.len - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'gorilla' ? SP.range : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'firering' || SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
     if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw, fly);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);

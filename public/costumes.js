@@ -3009,7 +3009,7 @@ export const COSTUMES = {
       k.belt(WHITE, 0.08, 0.05, 1.2); k.katana(RED, '#8a1a1a');
     },
   },
-  /* ---------- Muzan · David · Xiao ---------- */
+  /* ---------- Muzan · David ---------- */
   // Kibutsuji Muzan (dạng người, theo bản thiết kế): vest trắng, gi-lê hoa văn paisley đỏ đô cúc vàng, sơ mi trắng cà vạt đen,
   // áo choàng đen cổ dựng cao lót đỏ thẫm, quần trắng, giày da nâu, móng tay sơn tím oải hương
   muzan: {
@@ -3178,40 +3178,6 @@ export const COSTUMES = {
         k.box(lg.knee, 0.18, 0.11, 0.33, DK2, 0, -0.44, 0.05, 0, 0, 0, true);
       }
       k.box(body, 0.4, 0.1, 0.3, DK, 0, -0.02, 0, 0, 0, 0, true); // đai hông giáp
-    },
-  },
-  // Xiao (Genshin Impact): áo trắng không tay cổ cao viền xanh mòng két, khăn thắt lưng tím buông vạt, hình xăm thoi xanh lục
-  // dọc tay trái, găng đen viền xanh (tay phải bao tới khuỷu), quần xanh than, ủng đen cao, chuỗi hạt lớn quanh cổ
-  xiao: {
-    spec: (p) => base('#f2f0ec', '#283052', '#141418', { sleeve: p.skin, sleeveShort: true }),
-    dress(k) {
-      const WH = '#f2f0ec', W2 = '#d6d4ce', TE = '#2a8a7a', PU = '#6a3aa8', PU2 = '#4a2a7a', BK = '#141418', GO = '#e0b84a', JD = '#3aa880', tp = k.tp, body = k.body;
-      // cổ áo cao viền xanh, nách khoét viền xanh, vạt chéo trước ngực
-      k.cyl(tp, 0.085, 0.1, 0.1, WH, 0, 0.64, 0); k.tor(tp, 0.087, 0.011, TE, 0, 0.69, 0, Math.PI / 2, 0, 0);
-      for (const s of [-1, 1]) { k.tor(tp, 0.085, 0.013, TE, s * 0.245, 0.53, 0, 0, Math.PI / 2, 0); put(tp, M(G.sph(0.08, 12, 9), WH, { outline: true }), s * 0.2, 0.565, 0).scale.set(1.0, 0.6, 1.0); }
-      k.box(tp, 0.014, 0.44, 0.012, TE, 0.035, 0.37, torsoZ(0.37) + 0.006, 0, 0, 0.14); k.box(tp, 0.014, 0.2, 0.012, GO, -0.06, 0.48, torsoZ(0.48) + 0.006, 0, 0, -0.3);
-      // vạt áo dưới dài tới đùi, xẻ hai bên
-      for (const s of [-1, 1]) k.box(body, 0.16, 0.34, 0.02, WH, s * 0.085, -0.2, 0.115, 0.06, 0, s * 0.04, true);
-      k.box(body, 0.34, 0.34, 0.02, WH, 0, -0.2, -0.122, -0.06, 0, 0, true);
-      k.box(body, 0.33, 0.02, 0.022, TE, 0, -0.36, 0.13, 0.06); k.box(body, 0.33, 0.02, 0.022, TE, 0, -0.36, -0.135, -0.06);
-      // khăn thắt lưng tím, dải buông bên hông, ngọc bội
-      k.belt(PU, 0.09, 0.04, 1.2); k.belt(PU2, 0.015, 0.0, 1.21);
-      for (const [x, len, rz] of [[0.14, 0.42, 0.15], [0.18, 0.34, 0.3]]) k.box(body, 0.06, len, 0.015, PU, x, -len / 2 + 0.02, 0.06, 0.1, 0, rz, true);
-      k.sph(body, 0.028, JD, 0.1, 0.04, k.br * 0.88 + 0.03); k.cyl(body, 0.008, 0.008, 0.14, GO, 0.1, -0.05, k.br * 0.88 + 0.03);
-      // hình xăm thoi xanh lục dọc tay trái
-      for (const [par, y0, n] of [[k.L.sh, -0.06, 4], [k.L.el, -0.03, 3]]) for (let i = 0; i < n; i++) put(par, M(G.box(0.026, 0.026, 0.006), '#1a9a64', { outline: false }), 0.026, y0 - i * 0.055, 0.052, 0, 0.45, Math.PI / 4);
-      // găng đen viền xanh, tay phải bao dài tới khuỷu, vòng vàng bắp tay phải
-      for (const a of [k.L, k.R]) { put(a.hand, M(G.sph(0.062, 12, 9), BK, { outline: true }), 0, 0, 0); put(a.el, M(G.cyl(0.056, 0.06, 0.1, 12), BK, { outline: true }), 0, -0.25, 0); put(a.el, M(G.tor(0.059, 0.009, 12), TE), 0, -0.2, 0, Math.PI / 2); }
-      put(k.R.el, M(G.cyl(0.057, 0.061, 0.22, 12), BK, { outline: true }), 0, -0.1, 0); put(k.R.sh, M(G.tor(0.062, 0.01, 12), GO), 0, -0.22, 0, Math.PI / 2);
-      // quần xanh than ống phồng, ủng đen cao viền xanh
-      for (const lg of [k.LL, k.LR]) {
-        put(lg.hip, M(G.sph(0.11, 12, 9), '#283052', { outline: true }), 0, -0.28, 0).scale.set(1.0, 1.5, 1.0);
-        put(lg.knee, M(G.cyl(0.085, 0.08, 0.3, 12), BK, { outline: true }), 0, -0.28, 0); put(lg.knee, M(G.tor(0.086, 0.01, 12), TE), 0, -0.13, 0, Math.PI / 2);
-        k.box(lg.knee, 0.14, 0.085, 0.28, BK, 0, -0.44, 0.05, 0, 0, 0, true);
-      }
-      // chuỗi hạt lớn quanh cổ: hạt tím sẫm xen hạt đỏ, hạt chủ trước ngực
-      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, y = 0.6 - Math.max(0, Math.cos(a)) * 0.07; k.sph(tp, 0.024, i % 4 ? '#3a2a4a' : '#a82a3a', Math.sin(a) * 0.14, y, Math.cos(a) * 0.105, false); }
-      k.sph(tp, 0.034, '#a82a3a', 0, 0.515, torsoZ(0.515) + 0.03); k.cyl(tp, 0.006, 0.006, 0.08, GO, 0, 0.47, torsoZ(0.47) + 0.03);
     },
   },
   /* ---------- Chú thuật hồi chiến ---------- */

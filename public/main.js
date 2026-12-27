@@ -1132,7 +1132,7 @@ function chainWhirl(p, delay) {
 }
 function attackFx(p, wk, sc = 1, mv) {
   if (!game) return;
-  heroAttackFx(p, wk, mv); // chém sấm Zenitsu · cú đá lửa xanh Sanji · gió Anemo Xiao · tốc độ Sandevistan (heroes.js)
+  heroAttackFx(p, wk, mv); // chém sấm Zenitsu · cú đá lửa xanh Sanji · tốc độ Sandevistan (heroes.js)
   if (p.fighter && p.fighter.atk && p.fighter.atk.kind === 'chainspin') return; // quật xích: đã có hiệu ứng riêng
   if (p.fighter && p.fighter.look !== undefined) lookAttackFx(p, mv);
   if (wk === 'fist' || (W[wk] && W[wk].glove)) impactFx(p, wk);
@@ -1190,7 +1190,7 @@ const SIG_LOOK = {
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],
   waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], flamepillar: ['#ff5a10', '#ffc02a', 'fire'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
   quanvu: ['#3ae0a0', '#ff4a2a', 'wind'], ichigo: ['#5ad0ff', '#ff2a3a', 'dark'], saitama: ['#ffe27a', '#ffffff', 'wind'], deku: ['#7aff6a', '#eaffd8', 'bolt'], jotaro: ['#b48aff', '#ffd24a', 'wind'],
-  satoru: ['#7ab8ff', '#b05aff', 'void'], muzan: ['#d81e3a', '#f0e6d0', 'dark'], muzandemon: ['#d81e3a', '#f0e6d0', 'dark'], david: ['#5affb0', '#ff4ad8', 'bolt'], davidskel: ['#ff7a2a', '#ffb02a', 'fire'], xiao: ['#3affc8', '#e8fff8', 'wind'], yuta: ['#b04aff', '#5ac8ff', 'void'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], zeus: ['#ffe27a', '#7ad8ff', 'bolt'], hades: ['#8a5aff', '#14001e', 'dark'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
+  satoru: ['#7ab8ff', '#b05aff', 'void'], muzan: ['#d81e3a', '#f0e6d0', 'dark'], muzandemon: ['#d81e3a', '#f0e6d0', 'dark'], david: ['#5affb0', '#ff4ad8', 'bolt'], davidskel: ['#ff7a2a', '#ffb02a', 'fire'], yuta: ['#b04aff', '#5ac8ff', 'void'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], zeus: ['#ffe27a', '#7ad8ff', 'bolt'], hades: ['#8a5aff', '#14001e', 'dark'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
 };
 function sigExtra(kind, x, y, z, c, c2, fx, fz, R) {
   const tx = x + fx * R * 0.8, tz = z + fz * R * 0.8;
@@ -2329,7 +2329,7 @@ function gameMsg(m) {
     case 'syp': g.pburst = m.n; updateHud(); break;
     case 'syst': onSylasSteal(m); break;
     case 'chg': { const p = g.players.get(m.id), K = p && (SPS[p.profile.outfit] || {}).r; if (K && (K.kind === 'chargeorb' || K.kind === 'zeusspear')) chargeBall(p, K); break; }
-    case 'cdr': if (m.v) { if (m.s === 0) g.L.spCd = Math.max(0, g.L.spCd - m.v); else g.L.rCd = Math.max(0, g.L.rCd - m.v); } else if (m.s === 0) g.L.spCd = 0; else g.L.rCd = 0; updateHud(); break; // m.v: giảm hồi chiêu m.v giây (Tanjiro Q, Xiao E)
+    case 'cdr': if (m.v) { if (m.s === 0) g.L.spCd = Math.max(0, g.L.spCd - m.v); else g.L.rCd = Math.max(0, g.L.rCd - m.v); } else if (m.s === 0) g.L.spCd = 0; else g.L.rCd = 0; updateHud(); break; // m.v: giảm hồi chiêu m.v giây (Tanjiro Q)
     case 'cyber': g.L.cyber = m.n; updateHud(); break; // David: điểm Cyberware // Thor: búa trúng → hồi chiêu ngay
     case 'bskx': if (m.k === 'firekick') fireKickFx(m); else if (m.k === 'siu') siuFx(m); else if (m.k === 'glare') glareFx(m); else if (m.k === 'scream') screamFx(m); else if (m.k === 'domain') domainFx(m); else if (m.k === 'groundpunch') groundPunchFx(m); else if (m.k === 'snap') snapFx(m); else if (m.k === 'tslash') tslashFx(m); else if (m.k === 'chande') chandeFx(m); else if (m.k === 'djset') djDropFx(m); else if (m.k === 'donate') donateFx(m); else if (m.k === 'motchay') motchayFx(m); else if (m.k === 'slap') slapFx(m); else if (m.k === 'tpunch') tpunchFx(m); else if (m.k === 'bladeslash' || m.k === 'deathmark') swordFx(m); else breathFx(m); break;
     case 'benrage': {
@@ -2684,7 +2684,7 @@ function tryAttack() {
   if (mv) msg.mv = mv;
   if (pitch !== undefined) msg.p = +pitch.toFixed(3);
   send(msg);
-  heroAttack(wk, mv); // Xiao Hàng Ma: đánh trên không thì lao xuống
+  heroAttack(wk, mv);
   later(d, () => attackFx(me, wk, 1, mv));
 }
 // hướng bắn chính xác theo tâm ngắm: tia từ camera, dừng ở kẻ địch đầu tiên nằm trên tia (tối đa 90 m)
@@ -5510,11 +5510,11 @@ function trySpecial(second) {
     const len = S.lineLen(g.map, L.x, L.z, castYaw, K.dlen), dur = K.dtime / 1000;
     L.dashT = dur; L.dvx = Math.sin(castYaw) * len / dur; L.dvz = Math.cos(castYaw) * len / dur;
   }
-  else if (K.kind === 'dash' || K.kind === 'arckick' || K.kind === 'stardash' || K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'windwheel' || K.kind === 'yutadash') { // viegodash (Viego E): tụ lực rồi lướt, tới nơi chém rồng khí // arckick (Deku Q): lướt rồi đá · stardash (Jotaro E): lướt siêu tốc rồi đấm
+  else if (K.kind === 'dash' || K.kind === 'arckick' || K.kind === 'stardash' || K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'yutadash') { // viegodash (Viego E): tụ lực rồi lướt, tới nơi chém rồng khí // arckick (Deku Q): lướt rồi đá · stardash (Jotaro E): lướt siêu tốc rồi đấm
     const yaw = castYaw;
     const go = () => {
       if (!me.alive || L.freezeT > 0) return;
-      let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); const dur = K.kind === 'stardash' || K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'windwheel' || K.kind === 'yutadash' ? K.time / 1000 : 0.24;
+      let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); const dur = K.kind === 'stardash' || K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'yutadash' ? K.time / 1000 : 0.24;
       if (fz) len = Math.min(len, Math.max(0, Math.hypot(fz.x - L.x, fz.z - L.z) - (K.kind === 'stardash' || K.kind === 'smashkick' ? 1.15 : 1)));
       L.dashT = dur; L.dvx = Math.sin(yaw) * len / dur; L.dvz = Math.cos(yaw) * len / dur;
     };

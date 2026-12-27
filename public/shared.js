@@ -168,7 +168,6 @@
     jetfist: { name: 'Găng Iron Man',    icon: '🦾', type: 'melee', anim: 'thrust', dmg: 22, range: 2.4, arc: 80,  cd: 0.4,  dur: 0.36, hit: 0.46, knock: 9,  wt: 1.04, color: '#9ae8ff', noLoot: 1, sig: 1, glove: 1, desc: 'Cú đấm bọc giáp hợp kim, lòng bàn tay có súng xung kích.' },
     muzanclaw: { name: 'Vuốt quỷ', icon: '🩸', type: 'melee', anim: 'slash', dmg: 32, range: 3.0, arc: 130, cd: 0.42, dur: 0.38, hit: 0.44, knock: 6, wt: 1.05, color: '#d81e3a', noLoot: 1, sig: 1, glove: 1, desc: 'Móng vuốt quỷ của Thủy tổ loài quỷ: cào xé mọi thứ trong tầm với.' },
     cyberfist: { name: 'Nắm đấm Cyberware', icon: '🦾', type: 'melee', anim: 'thrust', dmg: 26, range: 2.6, arc: 95, cd: 0.34, dur: 0.32, hit: 0.44, knock: 7, wt: 1.08, color: '#5affb0', noLoot: 1, sig: 1, glove: 1, desc: 'Cú đấm của bàn tay cơ khí cấy ghép: nhanh và nặng.' },
-    yakshaspear: { name: 'Thương Ngọc Bích', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 30, range: 4.0, arc: 50, cd: 0.42, dur: 0.4, hit: 0.46, knock: 5, wt: 1.06, color: '#3affc8', noLoot: 1, sig: 1, desc: 'Ngọn thương ngọc bích của Dạ Xoa: đâm xa và rất nhanh. Xiao được trang bị sẵn khi vào trận.' },
     yutakatana:  { name: 'Katana chú lực',     icon: '🗡️', type: 'melee', anim: 'slash',  dmg: 27, range: 3.2, arc: 130, cd: 0.46, dur: 0.44, hit: 0.46, knock: 5,  wt: 1.0,  color: '#b04aff', noLoot: 1, sig: 1, desc: 'Katana chuôi quấn đỏ đô, chắn vàng, lưỡi toả chú lực tím.' },
     capshield: { name: 'Khiên Vibranium', icon: '🛡️', type: 'melee', anim: 'punchL', hand: 'L', dmg: 34, range: 2.7, arc: 110, cd: 0.42, dur: 0.38, hit: 0.44, knock: 9, wt: 1.0, color: '#d8202a', noLoot: 1, sig: 1, desc: 'Khiên tròn Vibranium đỏ – trắng – xanh, ngôi sao trắng giữa khiên: đập khiên vào kẻ địch. Được trang bị sẵn khi vào trận.' },
     gammafist: { name: 'Nắm đấm Gamma', icon: '👊', type: 'melee', anim: 'thrust', dmg: 40, range: 2.9, arc: 110, cd: 0.5, dur: 0.44, hit: 0.46, knock: 12, wt: 1.0, color: '#6adc4a', noLoot: 1, sig: 1, glove: 1, desc: 'Nắm đấm xanh khổng lồ của Hulk. Được trang bị sẵn khi vào trận.' },
@@ -364,7 +363,6 @@
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
     { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
-    { id: 'xiao', series: 'genshin', name: 'Xiao', icon: '🌪️', preset: { hair: 'short', hairColor: '#1d4646', accent: '#7a4ab8', eye: '#ffb02a', skin: '#f2dcc8', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
   ];
@@ -390,7 +388,6 @@
     mha:    '⚡ My Hero Academia',
     jojo:   '⭐ JoJo',
     edgerun: '🌃 Cyberpunk: Edgerunners',
-    genshin: '🌬️ Genshin Impact',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -499,7 +496,7 @@
     desc: 'Giơ cao thanh kiếm, kích hoạt Hơi thở Mặt Trời: tăng 50% tốc độ di chuyển trong 2 giây, liên tục tung 6 nhát chém liên hoàn; nhát cuối tạo VÒNG LỬA LỚN (6,5 m) – kẻ địch trúng bị choáng 1,5 giây.' };
   SPECIALS.thunder.kc = { name: 'Thần Tốc: Lôi Cước', icon: '⚡', kind: 'thunderlegs', cd: 16, c: '#ffe84a', c2: '#ffffff', ui: '#ffe84a', dur: 4, spd: 0.8, atk: 0.5, len: 5.5, arc: 130, dmg: 72, knock: 12, slowAfter: 2, slowK: 0.8,
     desc: 'Dồn toàn bộ sức mạnh vào đôi chân: tăng 80% tốc độ di chuyển trong 4 giây, đòn đánh thường hoá thành nhát chém sấm sét +50% sát thương. Kết thúc bằng một nhát chém sấm sét 180% công kích; sau đó bị chậm 20% trong 2 giây.' };
-  SPECIALS.thunder.z = { name: 'Hỏa Lôi Thần', icon: '🐉', kind: 'flamethunder', cd: 75, c: '#ffc21a', c2: '#ff6a1a', ui: '#ffc21a', charge: 900, len: 36, time: 220, w: 2.0, dmg: 160, knock: 10, stun: 2000, boomW: 3.6, bdmg: 110, bknock: 12, boomAt: 450, say: 'Thất thức: Hỏa Lôi Thần!',
+  SPECIALS.thunder.z = { name: 'Hỏa Lôi Thần', icon: '🐉', kind: 'flamethunder', cd: 20, c: '#ffc21a', c2: '#ff6a1a', ui: '#ffc21a', charge: 900, len: 36, time: 220, w: 2.0, dmg: 160, knock: 10, stun: 2000, boomW: 3.6, bdmg: 110, bknock: 12, boomAt: 450, say: 'Thất thức: Hỏa Lôi Thần!',
     desc: 'Chiêu cuối: Zenitsu cúi thấp người, ánh sáng vàng bao phủ thanh kiếm, một con RỒNG SẤM SÉT hiện ra phía sau. Lao cực nhanh xuyên chiến trường 36 m (bất khả xâm phạm), chém mọi kẻ địch trên đường – choáng 2 giây; ngay sau đó VỤ NỔ ĐIỆN dọc đường lao gây thêm sát thương trong phạm vi.' };
   SPECIALS.flamepillar.kc = { name: 'Viêm Trảm Liên Hoàn', icon: '⚔️', kind: 'flameflurry', cd: 14, c: '#ff5a10', c2: '#ffd23a', ui: '#ff7a2a', dur: 3000, every: 250, len: 4.6, arc: 130, dmg: 11, knock: 3, eff: { bleed: 2000 },
     desc: 'Liên tục tung ra những nhát chém lửa mạnh mẽ suốt 3 giây (12 nhát quét hình quạt 4,6 m trước mặt, vẫn di chuyển được); mỗi nhát gây bỏng.' };
@@ -660,6 +657,10 @@
     desc: 'Sấm sét bao bọc toàn thân Thor trong 3 giây: giảm 90% mọi sát thương nhận vào.' };
   SPECIALS.toji.kc = { name: 'Thiên dữ ảnh bộ', icon: '👣', kind: 'tojiblink', charges: 4, gap: 250, cd: 16, c: '#ff4a5a', ui: '#ff4a5a', range: 26, dist: 10,
     desc: 'Dịch chuyển tức thời (KHÔNG chém): có kẻ địch phía trước trong 26 m thì hiện ra ngay sau lưng nó, không có thì lướt tới 10 m theo hướng nhìn. Dùng liên tiếp 4 lần rồi mới hồi chiêu.' };
+  // ---- Toji Z: Thiên Dữ Bạo Quân – tăng tốc + né đòn K.dur giây; bấm Z lần nữa (1 lần) biến mất, để lại dư ảnh, hiện ra sau lưng mục tiêu
+  SPECIALS.toji.z = { name: 'Thiên Dữ Bạo Quân', icon: '👤', kind: 'tojiphantom', cd: 20, c: '#7affc8', c2: '#16151c', ui: '#7affc8', dur: 7, spd: 0.5, dodge: 0.4, range: 26, gap: 400, god: 200,
+    say: 'Ta là kẻ bị nguyền rủa bởi thiên dữ…',
+    desc: 'Thân thể Thiên Dữ Chú Phược bộc phát toàn lực trong 7 giây: +50% tốc độ di chuyển và 40% NÉ hoàn toàn đòn đánh (để lại dư ảnh). Trong thời gian đó bấm Z LẦN NỮA (1 lần): Toji biến mất trong tích tắc, chỉ để lại dư ảnh chuyển động, rồi hiện ra ngay SAU LƯNG kẻ địch gần tâm ngắm nhất trong 26 m.' };
   // ---- Yasuo: Q Đâm thép (2 lần trúng → Q lốc hất tung) · E Quét kiếm (5 lượt) · C Tường gió · Z Chung kết (cần mục tiêu đang bị hất tung)
   SPECIALS.yasuo = { name: 'Đâm thép', icon: '🗡️', kind: 'steel', cd: 1.1, c: '#7ad0ff', ui: '#7ad0ff', delay: 150, len: 6.5, wide: 0.9, dmg: 34, knock: 2, tlen: 15, tspeed: 26, tr: 1.9, tdmg: 52, tknock: 3, air: 1500, stackMs: 6000, eqWin: 900, eqR: 3.4, pose: ['thrust', 0.35],
     desc: 'Đâm kiếm thẳng 6,5 m. Khi ĐÂM TRÚNG 2 LẦN sẽ có nội tại LỐC trong 6 giây (biểu tượng 🌪️ trên thanh máu): Q kế tiếp thành LỐC XOÁY cuốn bay 15 m, hất tung mục tiêu lên không 1,5 giây.' };
@@ -906,8 +907,8 @@
       desc: 'Biến cánh tay thành MÓNG VUỐT QUỶ, tung 3 nhát chém liên tiếp trước mặt (4,4 m): mỗi nhát 100% công kích, nhát thứ ba gây thêm 150% sát thương. Hồi máu bằng 20% sát thương gây ra.' },
     kc: { name: 'Huyết Nhục Phân Thân', icon: '👥', kind: 'fleshclone', cd: 18, c: '#d81e3a', ui: '#ff4a5a', n: 3, life: 6000, hpPct: 0.08, shield: 0.1,
       desc: 'Tạo 3 PHÂN THÂN bằng máu và thịt tự lao vào tấn công mục tiêu gần nhất (mỗi đòn của phân thân gây 70% công kích), tồn tại 6 giây. Muzan nhận lá chắn bằng 10% máu tối đa.' },
-    z: { name: 'Quỷ Vương Giáng Thế', icon: '👹', kind: 'demonking', cd: 40, c: '#d81e3a', c2: '#f0e6d0', ui: '#ff4a5a', form: 10, rad: 15, n: 8, first: 700, every: 330, warn: 280, hitR: 2.4, dmg: 32, fin: 112, finR: 3.6, knock: 3, finKnock: 14, slow: 2000, slowK: 0.6, heal: 0.15, say: 'Quỳ xuống trước Thủy tổ!',
-      desc: 'Giải phóng toàn bộ sức mạnh quỷ: hoá DẠNG QUỶ (tóc trắng, thân thịt đỏ, xúc tu xương) trong 10 giây và triệu hồi hàng loạt xúc tu máu trồi lên khắp chiến trường (15 m quanh mình): 8 đợt sát thương, mỗi đợt 100% công kích; kẻ địch trúng từ 2 đợt trở lên bị giảm 40% tốc độ di chuyển; đợt cuối gây thêm 250% sát thương. Hồi 15% máu tối đa nếu trúng ít nhất một mục tiêu.' } };
+    z: { name: 'Quỷ Vương Giáng Thế', icon: '👹', kind: 'demonking', cd: 25, c: '#d81e3a', c2: '#f0e6d0', ui: '#ff4a5a', form: 15, rad: 15, n: 8, first: 700, every: 330, warn: 280, hitR: 2.4, dmg: 32, fin: 112, finR: 3.6, knock: 3, finKnock: 14, slow: 2000, slowK: 0.6, heal: 0.15, say: 'Quỳ xuống trước Thủy tổ!',
+      desc: 'Giải phóng toàn bộ sức mạnh quỷ: hoá DẠNG QUỶ (tóc trắng, thân thịt đỏ, xúc tu xương) trong 15 giây và triệu hồi hàng loạt xúc tu máu trồi lên khắp chiến trường (15 m quanh mình): 8 đợt sát thương, mỗi đợt 100% công kích; kẻ địch trúng từ 2 đợt trở lên bị giảm 40% tốc độ di chuyển; đợt cuối gây thêm 250% sát thương. Hồi 15% máu tối đa nếu trúng ít nhất một mục tiêu.' } };
   SPECIALS.muzandemon = { ...SPECIALS.muzan }; // dạng quỷ (sau Z): giữ nguyên Q / E / C
   // ---- David Martinez (Cyberpunk: Edgerunners): Q Sandevistan · E Gorilla Arms · C Quickhack · Z Cyberskeleton (đổi bộ chiêu: SPECIALS.davidskel)
   SPECIALS.david = { name: 'Sandevistan: Tốc Biến', icon: '⏱️', kind: 'sandevistan', pose: ['glare', 0.5], cd: 12, c: '#5affb0', c2: '#ff4ad8', ui: '#5affb0', dur: 3, spd: 1.5, asp: 1.6, range: 9, dmg: 65, knock: 8,
@@ -916,7 +917,7 @@
       desc: 'Cánh tay cường hoá Gorilla Arms tung một cú đấm cực mạnh: 300% công kích và hất văng mục tiêu thật xa; nếu mục tiêu va vào tường / địa hình thì nhận thêm 100% sát thương và choáng 0,6 giây.' },
     kc: { name: 'Quickhack: Quá Tải Hệ Thống', icon: '💻', kind: 'quickhack', cd: 15, c: '#4ad8ff', c2: '#ff3a6a', ui: '#4ad8ff', range: 18, n: 3, delay: 650, dmg: 47, slow: 2000, slowK: 0.5, silence: 1000,
       desc: 'Khoá tối đa 3 mục tiêu trong 18 m bằng hệ thống điện tử rồi tải mã độc: mỗi mục tiêu nhận 180% công kích, bị chậm 50% trong 2 giây và không thể dùng kỹ năng trong 1 giây.' },
-    z: { name: 'Cyberskeleton: Hủy Diệt', icon: '🦿', kind: 'cyberskel', cd: 90, c: '#ff5a1a', c2: '#ffb02a', ui: '#ff7a2a', dur: 12, atk: 1.0, def: 0.5, spd: 0.4, rad: 9, fin: 104, finKnock: 22, wave: 0.5, say: 'Cyberskeleton… KÍCH HOẠT!',
+    z: { name: 'Cyberskeleton: Hủy Diệt', icon: '🦿', kind: 'cyberskel', cd: 25, c: '#ff5a1a', c2: '#ffb02a', ui: '#ff7a2a', dur: 12, atk: 1.0, def: 0.5, spd: 0.4, rad: 9, fin: 104, finKnock: 22, wave: 0.5, say: 'Cyberskeleton… KÍCH HOẠT!',
       desc: 'Kích hoạt Cyberskeleton 12 giây: thay đổi hoàn toàn ngoại hình (bộ khung xương quân dụng khổng lồ), trường trọng lực bao quanh; +100% sát thương, +50% phòng thủ, +40% tốc độ di chuyển, đòn đánh thường tạo SÓNG XUNG KÍCH; Q / E / C / Z đổi thành chiêu Cyberskeleton. Hết giờ: đòn kết thúc nổ 800% công kích trong phạm vi lớn (9 m).' } };
   // Cyberskeleton (David sau khi biến hình): bộ chiêu thay thế, dùng qua cơ chế nhập dạng (p.poss) như Viego cướp xác. Đang biến hình: mọi sát thương ×2
   SPECIALS.davidskel = { name: 'Gravity Crush', icon: '🌀', kind: 'gravcrush', pose: ['raise', 0.6], cd: 7, c: '#ff5a1a', c2: '#b04aff', ui: '#ff7a2a', range: 14, fwd: 7, rad: 5, pull: 550, delay: 700, dmg: 45.5, knock: 4,
@@ -930,15 +931,6 @@
   // ---- Sanji Z: Ifrit Jambe – chân lửa xanh trắng; hết giờ (hoặc bấm Z lần nữa) tung Boeuf Burst kết liễu
   SPECIALS.cook.z = { name: 'Ifrit Jambe', icon: '💙', kind: 'ifrit', cd: 20, c: '#7ad8ff', c2: '#ffffff', ui: '#8ae0ff', dur: 8, sk: 0.5, spd: 0.4, asp: 1.4, kick: 0.4, red: 0.3, range: 16, rad: 4.8, dmg: 100, knock: 14, up: 1100, say: 'Ifrit Jambe!',
     desc: 'Chân Sanji bùng LỬA XANH TRẮNG trong 8 giây: +50% sát thương kỹ năng, +40% tốc độ di chuyển và tốc độ đánh, giảm 30% sát thương nhận vào, mỗi đòn đánh thường kèm thêm một cú đá lửa. Hết giờ (hoặc bấm Z lần nữa): BOEUF BURST – biến mất trong tích tắc, hiện ra phía trên kẻ địch gần nhất (16 m) và đá thẳng xuống, nổ lửa xanh trắng 4,8 m hất tung kẻ địch.' };
-  // ---- Xiao (Genshin Impact): Dạ Xoa Hộ Pháp – lướt gió liên tục, lốc xoáy, khiên Dạ Xoa, trạng thái Hàng Ma
-  SPECIALS.xiao = { name: 'Phong Luân Lưỡng Lập', icon: '🌪️', kind: 'windwheel', pose: ['dashslash', 0.3], cd: 8, c: '#3affc8', c2: '#e8fff8', ui: '#5affd8', charges: 2, gap: 350, len: 8, time: 200, w: 1.7, dmg: 40, knock: 4, mark: 4000, haste: 0.15, hasteDur: 2,
-    desc: 'Lướt gió 8 m xuyên qua kẻ địch (né được chiêu trong lúc lướt), để lại vệt gió Anemo gây sát thương và đánh dấu mục tiêu 4 giây. Dùng được 2 lần liên tiếp. Trúng tướng địch: +15% tốc độ di chuyển trong 2 giây.',
-    r: { name: 'Phong Sát Thương', icon: '🌀', kind: 'windspin', cd: 12, c: '#3affc8', c2: '#e8fff8', ui: '#5affd8', delay: 120, hits: 2, every: 220, rad: 3.8, dmg: 24, knock: 6, markMul: 0.3, need: 2, qcdr: 2, pose: ['spin3', 0.6],
-      desc: 'Xoay thương tạo LỐC XOÁY ANEMO quanh người (3,8 m): 2 đợt sát thương và hất lùi nhẹ; mục tiêu bị đánh dấu (trúng Q) nhận thêm 30% sát thương. Trúng từ 2 kẻ địch: hồi chiêu Q giảm 2 giây.' },
-    kc: { name: 'Hộ Thể Dạ Xoa', icon: '👺', kind: 'yakshaguard', cd: 15, c: '#3affc8', ui: '#5affd8', dur: 4, shield: 0.15, red: 0.2, refl: 0.3,
-      desc: 'Mặt nạ Dạ Xoa hiện lên (mắt xanh rực): lá chắn bằng 15% máu tối đa trong 4 giây, giảm 20% sát thương nhận vào, phản lại 30% sát thương nhận được thành sát thương Anemo và miễn nhiễm làm chậm.' },
-    z: { name: 'Hàng Ma Giáng Thế', icon: '👹', kind: 'yakshaform', cd: 20, c: '#3affc8', c2: '#b04aff', ui: '#5affd8', dur: 12, atk: 0.4, spd: 0.25, asp: 1.2, jump: 1.5, plunge: 54, prad: 3.4, heal: 0.02, fin: 120, frad: 6, fknock: 16, say: 'Hàng Ma… Giáng Thế!',
-      desc: 'Đeo mặt nạ Dạ Xoa, vào trạng thái HÀNG MA 12 giây: đòn đánh hoá Anemo (+40% sát thương), +25% tốc độ di chuyển, +20% tốc độ đánh, nhảy cao hơn – đánh khi đang trên không thì LAO XUỐNG gây sát thương diện rộng; mỗi đòn trúng hồi 2% máu đã mất (tối đa 1 lần/giây). Kết thúc: phóng thương Anemo tạo bão gió diện rộng (6 m).' } };
   // ---- Okkotsu Yuta (Chú thuật hồi chiến – Chú thuật sư đặc cấp): Q Chú Lực Trảm (chém ngược lần 2) · E Rika: Giải Phóng · C Phản Chuyển Thuật Thức · Z Lãnh Địa Chân Nhân Ái
   SPECIALS.yuta = { name: 'Katana: Chú Lực Trảm', icon: '🗡️', kind: 'yutadash', pose: ['dashslash', 0.3], cd: 7, c: '#b04aff', c2: '#5ac8ff', ui: '#c88aff', charges: 2, gap: 300, win: 4000, len: 7, time: 190, w: 1.8, dmg: 34, cursed: 10, knock: 4, haste: 0.15, hasteDur: 2,
     desc: 'Lướt tới 7 m, chém xuyên qua mọi kẻ địch trên đường: sát thương vật lý + chú lực (né được chiêu trong lúc lướt); lưỡi kiếm sáng xanh, để lại vệt chú lực. Trúng tướng địch: +15% tốc độ di chuyển 2 giây. Trong 4 giây có thể bấm lại để CHÉM NGƯỢC thêm một lần (hết 4 giây hoặc chém xong mới bắt đầu hồi chiêu).',
@@ -946,7 +938,7 @@
       desc: 'Triệu hồi RIKA sau lưng: cánh tay khổng lồ vươn ra đấm cực mạnh vào kẻ địch phía trước gần nhất (9 m): sát thương vật lý + chú lực, hất tung nhẹ. Rika tiếp tục cào xé mục tiêu trong 3 giây; mục tiêu dưới 30% máu thì Rika tung ĐÒN KẾT LIỄU.' },
     kc: { name: 'Phản Chuyển Thuật Thức', icon: '💠', kind: 'rct', cd: 20, c: '#bfe8ff', c2: '#ffffff', ui: '#cfefff', self: 0.2, ally: 0.1, rad: 8, rika: 0.15, anyCc: 1,
       desc: 'Đảo chú lực âm thành dương: hồi 20% máu tối đa, hồi 10% máu tối đa cho đồng minh trong 8 m và giải trừ một hiệu ứng bất lợi (choáng, đóng băng, trói, câm lặng, làm chậm, chảy máu, suy yếu) – dùng được cả khi đang bị choáng / đóng băng / câm lặng. Nếu RIKA đang hiện diện (sau E hoặc trong Z), Yuta hồi thêm 15% máu.' },
-    z: { name: 'Lãnh Địa Triển Khai: Chân Nhân Ái', icon: '💍', kind: 'yutadomain', cd: 100, c: '#b04aff', c2: '#f0ecf4', ui: '#d8a0ff', dur: 12, rad: 13, first: 1000, every: 1800, rikaEvery: 1100, rikaR: 7, rikaDmg: 9, rikaKnock: 2, fin: 70, finRika: 35, finKnock: 18,
+    z: { name: 'Lãnh Địa Triển Khai: Chân Nhân Ái', icon: '💍', kind: 'yutadomain', cd: 25, c: '#b04aff', c2: '#f0ecf4', ui: '#d8a0ff', dur: 12, rad: 13, first: 1000, every: 1800, rikaEvery: 1100, rikaR: 7, rikaDmg: 9, rikaKnock: 2, fin: 70, finRika: 35, finKnock: 18,
       techs: [{ id: 'stop', name: 'Chú Ngôn: Đứng Im!', dmg: 14, stun: 1100, delay: 220 }, { id: 'blast', name: 'Chú Ngôn: Nổ Tung!', dmg: 24, knock: 8, delay: 320 }, { id: 'granite', name: 'Granite Blast', dmg: 28, knock: 10, delay: 420 }, { id: 'flash', name: 'Hắc Thiểm', dmg: 18, crit: 1, delay: 200 }],
       say: 'Lãnh địa triển khai… Chân Nhân Ái!',
       desc: 'Bành trướng LÃNH ĐỊA KÍN bán kính 13 m trong 12 giây: kẻ địch đang ở trong bị giam lại, không thể thoát ra; hàng ngàn thanh katana cắm khắp mặt đất. Mỗi 1,8 giây Yuta rút một thanh kiếm chứa THUẬT THỨC SAO CHÉP ngẫu nhiên (Chú Ngôn "Đứng im!" làm choáng · Chú Ngôn "Nổ tung!" · Granite Blast · Hắc Thiểm chí mạng) – TRÚNG CHẮC CHẮN mọi kẻ địch trong lãnh địa. RIKA hiện nguyên hình bên cạnh, liên tục cào kẻ địch gần nhất. Kết thúc: "THANH KIẾM ĐỊNH MỆNH" – nhát chém khổng lồ, Rika đánh úp từ phía sau thành đòn hợp kích cực mạnh.' } };
@@ -956,7 +948,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', xiao: 'yakshaspear', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -1017,7 +1009,6 @@
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
     muzan:        { regen: 0.015, txt: 'Thủy tổ loài quỷ: tái sinh cực nhanh, hồi 1,5% máu mỗi giây' },
     david:        { cyber: 5, cyberMax: 100, cyberMul: 1.5, aspLow: 0.4, aspUp: 0.1, txt: 'Cơ thể cường hoá: mỗi đòn đánh trúng +5 điểm Cyberware (tối đa 100) – đủ 100 thì kỹ năng kế tiếp được cường hoá (+50% sát thương); máu dưới 40% tăng 10% tốc độ đánh; đang Sandevistan thì miễn nhiễm làm chậm' },
-    xiao:         { dodge: 0.1, dodgeTxt: '🌪️ NÉ', txt: 'Thân pháp Dạ Xoa: 10% né hoàn toàn mọi đòn' },
     yuta:         { dr: 0.1, txt: 'Rika bảo hộ: lời nguyền Rika luôn che chở, giảm 10% mọi sát thương nhận' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
