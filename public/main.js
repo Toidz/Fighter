@@ -2255,7 +2255,7 @@ function gameMsg(m) {
   const g = game;
   switch (m.t) {
     case 'zm': case 'zmsg': case 'zfx': case 'zgate': zombieMsg(g, m); break;
-    case 'soul': case 'poss': case 'possend': case 'vmark': case 'hrage': case 'gslow': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
+    case 'soul': case 'poss': case 'possend': case 'vmark': case 'hrage': heroEvent(m); break; // Viego: linh hồn ở xác · nhập xác · thoát xác
     case 'mapev': heroMapEv(m); break; // Phố Neon: mất điện · Trạm Không Gian: thủng vách
     case 'snap': {
       let alive = 0;

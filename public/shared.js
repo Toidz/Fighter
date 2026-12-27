@@ -260,8 +260,6 @@
                     desc: 'Đôi tay quấn vải của nhà sư mù: đấm nhanh, dứt khoát.' },
     demonfist:    { name: 'Quyền quỷ',       icon: '👊', type: 'melee', anim: 'thrust', dmg: 24, range: 2.5, arc: 90, cd: 0.34, dur: 0.33, hit: 0.46, knock: 7, wt: 1.1, color: '#7ac8ff', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Nắm đấm của Thượng huyền: liên hoàn cực nhanh.' },
-    chadfist:     { name: 'Quyền Sigma',     icon: '🗿', type: 'melee', anim: 'thrust', dmg: 26, range: 2.6, arc: 90, cd: 0.4, dur: 0.36, hit: 0.46, knock: 10, wt: 1.08, color: '#e8e8e8', noLoot: 1, sig: 1, glove: 1,
-                    desc: 'Nắm đấm của kẻ không cần đuổi theo ai: chậm rãi, nặng nề, hất văng xa.' },
     // Anh Bảy: giày vàng – đá bóng (cận chiến bằng chân); Thor: búa Mjölnir
     goldboot:     { name: 'Giày vàng',       icon: '👟', type: 'melee', anim: 'kick', dmg: 38, range: 2.9, arc: 110, cd: 0.6, dur: 0.55, hit: 0.5, knock: 18, wt: 1.06, color: '#ffd23a', noLoot: 1, legend: 1, glove: 1,
                     desc: 'Giày của Anh Bảy: những cú sút như trời giáng, hất văng cực xa.' },
@@ -364,7 +362,6 @@
     { id: 'ichigo', series: 'bleach', name: 'Kurosaki Ichigo', icon: '🌙', preset: { hair: 'spiky', hairColor: '#ff8a2a', accent: '#17161d', eye: '#7a4a24', skin: '#efc6a4', gender: 'm' } },
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
-    { id: 'gigachad', series: 'meme', name: 'Gigachad', icon: '🗿', preset: { hair: 'short', hairColor: '#161616', accent: '#141416', eye: '#3c3c3c', skin: '#b4b0ac', gender: 'm' } },
     { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
@@ -391,7 +388,6 @@
     mha:    '⚡ My Hero Academia',
     jojo:   '⭐ JoJo',
     edgerun: '🌃 Cyberpunk: Edgerunners',
-    meme:   '🗿 Meme',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -496,8 +492,9 @@
   // ---- Diệt quỷ (phím C)
   SPECIALS.waterblade.kc = { name: 'Hinokami Kagura: Viêm Vũ', icon: '☀️', kind: 'sunarc', cd: 12, c: '#ff7a1a', c2: '#ffd23a', ui: '#ff8a2a', delay: 220, len: 5.5, arc: 150, dmg: 80, knock: 6, trail: 3000, tick: 1000, tdmg: 16, tw: 1.3, pose: ['sweep', 0.45],
     desc: 'Chuyển sang Hơi thở Mặt Trời: chém một đường kiếm lửa hình vòng cung trước mặt (5,5 m), để lại VỆT LỬA cháy 3 giây – kẻ địch đứng trên vệt lửa nhận 40% công kích mỗi giây.' };
-  SPECIALS.waterblade.z = { name: 'Hinokami Kagura: Nhật Luân', icon: '🔥', kind: 'sunflurry', cd: 20, c: '#ff7a1a', c2: '#ffe27a', ui: '#ff8a2a', raise: 450, spd: 0.5, dur: 2, n: 6, every: 260, len: 4.6, arc: 140, dmg: 28, knock: 4, rad: 6.5, fdmg: 100, fknock: 14, stun: 1500, say: 'Hinokami Kagura!',
-    desc: 'Giơ cao thanh kiếm, kích hoạt Hơi thở Mặt Trời: tăng 50% tốc độ di chuyển trong 2 giây, liên tục tung 6 nhát chém liên hoàn; nhát cuối tạo VÒNG LỬA LỚN (6,5 m) – kẻ địch trúng bị choáng 1,5 giây.' };
+  SPECIALS.waterblade.z = { name: 'Thức Tỉnh Mặt Trời', icon: '☀️', kind: 'sunawaken', cd: 20, c: '#c8101e', c2: '#ff8a2a', ui: '#ff4a2a', dur: 7, atk: 0.6, asp: 1.4, gap: 400,
+    len: 14, w: 2.4, dmg: 50, knock: 4, god: 450, dDelay: 220, dLen: 26, dW: 3.6, ddmg: 90, dknock: 14, say: 'Hơi thở Mặt Trời!', say2: 'Viêm Long Nhật Luân!',
+    desc: 'Lần 1 – Thức tỉnh: kích hoạt ẤN DIỆT QUỶ, lưỡi kiếm chuyển đỏ thẫm, mặt trời đỏ hiện sau lưng; tăng 60% sát thương và 40% tốc độ đánh trong 7 giây. Bấm Z lần nữa (một lần, trong 7 giây): lao xuyên qua đối thủ với tốc độ cực cao (14 m, bất tử khi lao, chém mọi kẻ trên đường) rồi một CON RỒNG LỬA khổng lồ lao xuyên chiến trường theo đường đó (26 m), gây sát thương lớn và hất văng.' };
   SPECIALS.thunder.kc = { name: 'Thần Tốc: Lôi Cước', icon: '⚡', kind: 'thunderlegs', cd: 16, c: '#ffe84a', c2: '#ffffff', ui: '#ffe84a', dur: 4, spd: 0.8, atk: 0.5, len: 5.5, arc: 130, dmg: 72, knock: 12, slowAfter: 2, slowK: 0.8,
     desc: 'Dồn toàn bộ sức mạnh vào đôi chân: tăng 80% tốc độ di chuyển trong 4 giây, đòn đánh thường hoá thành nhát chém sấm sét +50% sát thương. Kết thúc bằng một nhát chém sấm sét 180% công kích; sau đó bị chậm 20% trong 2 giây.' };
   SPECIALS.thunder.z = { name: 'Hỏa Lôi Thần', icon: '🐉', kind: 'flamethunder', cd: 20, c: '#ffc21a', c2: '#ff6a1a', ui: '#ffc21a', charge: 900, len: 36, time: 220, w: 2.0, dmg: 160, knock: 10, stun: 2000, boomW: 3.6, bdmg: 110, bknock: 12, boomAt: 450, say: 'Thất thức: Hỏa Lôi Thần!',
@@ -904,13 +901,13 @@
     z: { name: 'Bão tơ nhện', icon: '🌪️', kind: 'webstorm', cd: 35, c: '#f4f4f8', c2: '#ff3a3a', ui: '#ff5a5a', jump: 9, stormAt: 900, diveAt: 1450, diveV: 45, landAt: 1750,
       rad: 14, root: 2500, sdmg: 40, brad: 6, dmg: 260, knock: 10, stun: 1200, say: 'Bão tơ nhện!',
       desc: 'Tích tụ toàn bộ năng lượng, phóng vút lên không trung 9 m (bất tử, miễn khống chế cho tới khi đáp) và bắn hàng trăm sợi tơ liên tục: bão tơ phủ kín vùng 14 m, TRÓI CHẶT mọi kẻ địch 2,5 giây. Đòn kết thúc: lao xuống từ trên cao tung cú đấm cực mạnh tạo vụ nổ tơ nhện 6 m – sát thương CỰC ĐẠI, kẻ trúng bị trói và choáng 1,2 giây.' } };
-  // ---- Kibutsuji Muzan: Q Huyết Tiên Loạn Vũ · E Quỷ Trảo Tam Liên · C Huyết Nhục Phân Thân · Z Quỷ Vương Giáng Thế (hoá dạng quỷ)
-  SPECIALS.muzan = { name: 'Huyết Tiên Loạn Vũ', icon: '🩸', kind: 'bloodwhip', cd: 8, c: '#d81e3a', c2: '#f0e6d0', ui: '#ff4a5a', delay: 260, n: 5, every: 230, len: 8, arc: 160, dmg: 17.6, knock: 2, up: 1000, pose: ['raise', 0.5],
-    desc: 'Mọc 6 XÚC TU MÁU từ lưng, quét liên tục khu vực rộng phía trước (8 m, hình quạt 160°): 5 đợt sát thương, mỗi đợt 55% công kích; đợt cuối hất tung kẻ địch 1 giây.',
-    r: { name: 'Quỷ Trảo Tam Liên', icon: '🐾', kind: 'clawrend', pose: ['slash', 0.3], cd: 10, c: '#d81e3a', c2: '#c8b8f0', ui: '#ff4a5a', hits: [150, 420, 720], len: 4.4, arc: 130, dmg: 32, fin: 80, knock: 4, finKnock: 12, steal: 0.2,
-      desc: 'Biến cánh tay thành MÓNG VUỐT QUỶ, tung 3 nhát chém liên tiếp trước mặt (4,4 m): mỗi nhát 100% công kích, nhát thứ ba gây thêm 150% sát thương. Hồi máu bằng 20% sát thương gây ra.' },
-    kc: { name: 'Huyết Nhục Phân Thân', icon: '👥', kind: 'fleshclone', cd: 18, c: '#d81e3a', ui: '#ff4a5a', n: 3, life: 6000, hpPct: 0.08, shield: 0.1,
-      desc: 'Tạo 3 PHÂN THÂN bằng máu và thịt tự lao vào tấn công mục tiêu gần nhất (mỗi đòn của phân thân gây 70% công kích), tồn tại 6 giây. Muzan nhận lá chắn bằng 10% máu tối đa.' },
+  // ---- Kibutsuji Muzan: Q Huyết Tiên Loạn Vũ · E Huyết Hải Quỷ Vực · C Tái Tạo Tối Thượng · Z Quỷ Vương Giáng Thế (hoá dạng quỷ)
+  SPECIALS.muzan = { name: 'Huyết Tiên Loạn Vũ', icon: '🩸', kind: 'bloodwhip', cd: 8, c: '#d81e3a', c2: '#1a0004', ui: '#ff4a5a', delay: 280, n: 3, every: 340, len: 11, arc: 150, dmg: 38.4, fin: 64, knock: 2, finKnock: 5, up: 1000, pose: ['raise', 0.5],
+    desc: 'Biến hai cánh tay và lưng thành 8 XÚC TU MÁU đỏ đen, quét liên tục về phía trước 3 lần (11 m, hình quạt 150°, trúng nhiều mục tiêu): mỗi đòn 120% sát thương vật lý; đòn cuối 200% sát thương và hất tung kẻ địch 1 giây.',
+    r: { name: 'Huyết Hải Quỷ Vực', icon: '🌊', kind: 'bloodpool', pose: ['smash', 0.5], cd: 12, c: '#d81e3a', c2: '#3a0008', ui: '#ff4a5a', delay: 300, rad: 7, dur: 5, every: 1000, dmg: 32, slow: 1200, slowK: 0.65, spd: 0.25,
+      desc: 'Đập tay xuống đất giải phóng máu quỷ: tạo BIỂN MÁU bán kính 7 m trong 5 giây, gai và xúc tu liên tục trồi lên. Kẻ địch bên trong bị giảm 35% tốc độ di chuyển và mỗi giây chịu 100% sát thương huyết thuật. Muzan được tăng 25% tốc độ di chuyển khi đứng trong vùng máu.' },
+    kc: { name: 'Tái Tạo Tối Thượng', icon: '🫀', kind: 'muzanregen', cd: 22, c: '#d81e3a', c2: '#ffd0d6', ui: '#ff4a5a', dur: 6, heal: 0.08, lowHeal: 0.12, low: 0.2, red: 0.4,
+      desc: 'Kích hoạt khả năng tái tạo tối thượng trong 6 giây: mỗi giây hồi 8% máu tối đa (khi máu dưới 20%: 12%), giảm 40% sát thương nhận vào và thanh tẩy các hiệu ứng làm chậm, suy yếu.' },
     z: { name: 'Quỷ Vương Giáng Thế', icon: '👹', kind: 'demonking', cd: 25, c: '#d81e3a', c2: '#f0e6d0', ui: '#ff4a5a', form: 15, rad: 15, n: 8, first: 700, every: 330, warn: 280, hitR: 2.4, dmg: 32, fin: 112, finR: 3.6, knock: 3, finKnock: 14, slow: 2000, slowK: 0.6, heal: 0.15, say: 'Quỳ xuống trước Thủy tổ!',
       desc: 'Giải phóng toàn bộ sức mạnh quỷ: hoá DẠNG QUỶ (tóc trắng, thân thịt đỏ, xúc tu xương) trong 15 giây và triệu hồi hàng loạt xúc tu máu trồi lên khắp chiến trường (15 m quanh mình): 8 đợt sát thương, mỗi đợt 100% công kích; kẻ địch trúng từ 2 đợt trở lên bị giảm 40% tốc độ di chuyển; đợt cuối gây thêm 250% sát thương. Hồi 15% máu tối đa nếu trúng ít nhất một mục tiêu.' } };
   SPECIALS.muzandemon = { ...SPECIALS.muzan }; // dạng quỷ (sau Z): giữ nguyên Q / E / C
@@ -935,16 +932,6 @@
   // ---- Sanji Z: Ifrit Jambe – chân lửa xanh trắng; hết giờ (hoặc bấm Z lần nữa) tung Boeuf Burst kết liễu
   SPECIALS.cook.z = { name: 'Ifrit Jambe', icon: '💙', kind: 'ifrit', cd: 20, c: '#7ad8ff', c2: '#ffffff', ui: '#8ae0ff', dur: 8, sk: 0.5, spd: 0.4, asp: 1.4, kick: 0.4, red: 0.3, range: 16, rad: 4.8, dmg: 100, knock: 14, up: 1100, say: 'Ifrit Jambe!',
     desc: 'Chân Sanji bùng LỬA XANH TRẮNG trong 8 giây: +50% sát thương kỹ năng, +40% tốc độ di chuyển và tốc độ đánh, giảm 30% sát thương nhận vào, mỗi đòn đánh thường kèm thêm một cú đá lửa. Hết giờ (hoặc bấm Z lần nữa): BOEUF BURST – biến mất trong tích tắc, hiện ra phía trên kẻ địch gần nhất (16 m) và đá thẳng xuống, nổ lửa xanh trắng 4,8 m hất tung kẻ địch.' };
-  // ---- Gigachad (Meme): Q Sigma Punch · E Gigachad Aura · C Mewing Ascension · Z The Ultimate Sigma (bấm Z lần nữa: CAN'T BE ME)
-  SPECIALS.gigachad = { name: 'Sigma Punch', icon: '👊', kind: 'sigmapunch', cd: 9, c: '#f2f2f2', c2: '#ffd75a', ui: '#e8e8e8', range: 4.5, delay: 260, dmg: 65, exec: 0.5, execAt: 0.3, stun: 1000, knock: 9, pose: ['superpunch', 0.45],
-    desc: 'Tung một cú đấm cực mạnh vào kẻ địch phía trước gần nhất (4,5 m): 250% sát thương đòn tay không và CHOÁNG 1 giây. Mục tiêu còn dưới 30% máu nhận thêm 50% sát thương. Màn hình rung, cơ bắp cuồn cuộn, sóng xung kích.',
-    r: { name: 'Gigachad Aura', icon: '🗿', kind: 'chadaura', cd: 18, c: '#ffd75a', c2: '#fff4c0', ui: '#ffd75a', dur: 8, atk: 0.4, red: 0.35, rad: 6, every: 500, slowMs: 800, slowK: 0.8, pose: ['scream', 0.6],
-      desc: 'Bật hào quang Sigma 8 giây: +40% sát thương, giảm 35% sát thương nhận vào, MIỄN KHỐNG CHẾ; kẻ địch trong 6 m bị giảm 20% tốc độ di chuyển. Thân phát sáng vàng, nhạc phonk vang lên, ánh mắt lạnh lùng.' },
-    kc: { name: 'Mewing Ascension', icon: '😐', kind: 'mewing', cd: 15, c: '#e8e8f0', c2: '#ffd75a', ui: '#e8e8f0', dur: 5, max: 5, gap: 250, per: 0.08, after: 5, rad: 7, dmg: 26, knock: 8,
-      desc: 'Giữ tư thế Mewing hoàn hảo 5 giây: mỗi lần bị tấn công tích 1 tầng Sigma (tối đa 5), mỗi tầng +8% sát thương (giữ thêm 5 giây sau khi kết thúc). Hết giờ giải phóng sóng xung kích 7 m: 100% sát thương đòn tay không MỖI TẦNG lên kẻ địch xung quanh.' },
-    z: { name: 'The Ultimate Sigma', icon: '🗿', kind: 'ultsigma', cd: 35, c: '#ffd75a', c2: '#ffffff', ui: '#ffd75a', dur: 10, heal: 0.3, atk: 1.0, spd: 0.5, god: 2000, rad: 12, weak: 0.5, tr: 0.2, walk: 1200, seek: 30, frad: 14, fin: 130, fknock: 18,
-      say: "I DON'T CHASE. I ATTRACT.",
-      desc: "Hoá SIGMA GOD 10 giây. Giai đoạn 1: hồi 30% máu tối đa, +100% sát thương, +50% tốc độ di chuyển, BẤT TỬ 2 giây đầu. Giai đoạn 2: vùng hào quang 12 m đi theo người – kẻ địch trong vùng gây ít hơn 50% sát thương, mọi đòn của Gigachad gây thêm 20% sát thương chuẩn. Giai đoạn 3 (bấm Z lần nữa hoặc khi hết giờ): bước chậm về phía kẻ địch rồi tung cú đấm CAN'T BE ME – sát thương cực lớn lên mọi kẻ địch trong 14 m. Hạ gục boss bằng đòn này: IMPOSSIBLE IS NOTHING." } };
   // ---- Okkotsu Yuta (Chú thuật hồi chiến – Chú thuật sư đặc cấp): Q Chú Lực Trảm (chém ngược lần 2) · E Rika: Giải Phóng · C Phản Chuyển Thuật Thức · Z Lãnh Địa Chân Nhân Ái
   SPECIALS.yuta = { name: 'Katana: Chú Lực Trảm', icon: '🗡️', kind: 'yutadash', pose: ['dashslash', 0.3], cd: 7, c: '#b04aff', c2: '#5ac8ff', ui: '#c88aff', charges: 2, gap: 300, win: 4000, len: 7, time: 190, w: 1.8, dmg: 34, cursed: 10, knock: 4, haste: 0.15, hasteDur: 2,
     desc: 'Lướt tới 7 m, chém xuyên qua mọi kẻ địch trên đường: sát thương vật lý + chú lực (né được chiêu trong lúc lướt); lưỡi kiếm sáng xanh, để lại vệt chú lực. Trúng tướng địch: +15% tốc độ di chuyển 2 giây. Trong 4 giây có thể bấm lại để CHÉM NGƯỢC thêm một lần (hết 4 giây hoặc chém xong mới bắt đầu hồi chiêu).',
@@ -962,7 +949,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', gigachad: 'chadfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 7000, atk: 100 };
@@ -1023,7 +1010,6 @@
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
     muzan:        { regen: 0.015, txt: 'Thủy tổ loài quỷ: tái sinh cực nhanh, hồi 1,5% máu mỗi giây' },
     david:        { cyber: 5, cyberMax: 100, cyberMul: 1.5, aspLow: 0.4, aspUp: 0.1, txt: 'Cơ thể cường hoá: mỗi đòn đánh trúng +5 điểm Cyberware (tối đa 100) – đủ 100 thì kỹ năng kế tiếp được cường hoá (+50% sát thương); máu dưới 40% tăng 10% tốc độ đánh; đang Sandevistan thì miễn nhiễm làm chậm' },
-    gigachad:     { chadPer: 0.05, chadLow: 0.2, instAtk: 0.5, instAsp: 0.3, instDur: 8, txt: 'Natural Dominance: mỗi 10% máu đã mất +5% sát thương; máu dưới 20% bật Sigma Instinct (1 lần mỗi trận): +50% sát thương, +30% tốc đánh trong 8 giây' },
     yuta:         { dr: 0.1, txt: 'Rika bảo hộ: lời nguyền Rika luôn che chở, giảm 10% mọi sát thương nhận' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },
     sylas:        { steal: 0.02, txt: 'Bùng nổ Petricite: mỗi chiêu tích 1 lượt (tối đa 3), đòn đánh thường kế tiếp xoay người quật xích 4,5 m; đòn trúng hồi 2% máu' },
