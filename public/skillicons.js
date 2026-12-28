@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho 5 nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro).
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo).
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -147,6 +147,52 @@ ART.viego = {
     g.save(); g.globalAlpha = 0.45; g.beginPath(); g.ellipse(64, 56, 10, 22, 0, 0, TAU); fill(g, '#0c1412'); g.beginPath(); g.arc(64, 30, 9, 0, TAU); fill(g, '#e6ecee'); g.restore(); speedLines(g, 116, 98, 90, 2, VG + '88', 8, 2); },
   Z(g) { disc(g, VG); for (let i = 0; i < 9; i++) { const a = i * TAU / 9; g.beginPath(); g.moveTo(64, 96); g.lineTo(64 + Math.cos(a) * 54, 96 + Math.sin(a) * 20); glow(g, VG, 8, () => { g.lineWidth = 4; g.strokeStyle = VG; g.stroke(); }); }
     g.beginPath(); g.ellipse(64, 96, 22, 7, 0, 0, TAU); fill(g, '#0c1412'); viegoSword(g, 64, 14, 64, 98, 8); },
+};
+
+// Sung Jin-Woo: song đao Kamish đỏ · lưỡi kiếm bóng tối · giáp bóng tối · đội quân bóng tối
+const JWB = '#4a6aff', JWR = '#ff3a22', JWD = '#0c0a1e';
+function kamish(g, x0, y0, x1, y1, w = 8) { // chuôi (x0,y0) → mũi (x1,y1): lưỡi cong rực đỏ, chân lưỡi đen gai
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  rrect(g, 0, -3, L * 0.24, 6, 2); fill(g, '#2a2430'); ink(g, 2.5);
+  g.beginPath(); g.moveTo(L * 0.22, -w * 1.3); g.lineTo(L * 0.3, -w * 0.5); g.lineTo(L * 0.27, 0); g.lineTo(L * 0.3, w * 0.6); g.lineTo(L * 0.21, w * 1.2); g.lineTo(L * 0.24, 0); g.closePath(); fill(g, '#18121a'); ink(g, 2.5);
+  g.beginPath(); g.moveTo(L * 0.28, -w * 0.5); g.quadraticCurveTo(L * 0.7, -w * 1.3, L, -w * 0.9); g.quadraticCurveTo(L * 0.7, w * 0.2, L * 0.28, w * 0.5); g.closePath();
+  glow(g, JWR, 14, () => fill(g, grad(g, L * 0.28, 0, L, 0, [[0, '#c01406'], [0.6, JWR], [1, '#ffd0a0']]))); ink(g, 2.5);
+  g.restore();
+}
+function shadowBlade(g, x0, y0, x1, y1, w = 6) { // lưỡi kiếm bóng tối viền xanh
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  g.beginPath(); g.moveTo(0, -w / 2); g.lineTo(L * 0.8, -w * 0.6); g.lineTo(L, 0); g.lineTo(L * 0.8, w * 0.6); g.lineTo(0, w / 2); g.closePath();
+  glow(g, JWB, 10, () => fill(g, '#141030')); g.lineWidth = 2; g.strokeStyle = '#8aa8ff'; g.stroke();
+  g.restore();
+}
+function smoke(g, x, y, r, n, c) { for (let i = 0; i < n; i++) { const a = i * 2.4, d = r * (0.3 + (i % 3) * 0.25); g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.6, r * (0.35 + (i % 2) * 0.15), 0, TAU); fill(g, c); } }
+ART.jinwoo = {
+  Q(g) { disc(g, JWB);
+    g.save(); g.globalAlpha = 0.35; g.beginPath(); g.ellipse(36, 70, 13, 26, 0, 0, TAU); fill(g, JWD); g.beginPath(); g.arc(36, 38, 10, 0, TAU); fill(g, JWD); g.restore(); // dư ảnh mờ chỗ cũ
+    smoke(g, 36, 92, 16, 6, '#0c0a1ecc'); smoke(g, 88, 94, 14, 6, '#0c0a1ecc');
+    g.beginPath(); g.ellipse(88, 70, 13, 26, 0, 0, TAU); fill(g, JWD); g.beginPath(); g.arc(88, 38, 11, 0, TAU); fill(g, JWD);
+    glow(g, '#9ad8ff', 10, () => { g.beginPath(); g.ellipse(92, 37, 4, 2, 0, 0, TAU); fill(g, '#cfeeff'); });
+    speedLines(g, 70, 64, 22, 3, '#8aa8ffaa', 10, 2.5);
+    cut(g, 70, 20, 118, 88, 8, JWR); cut(g, 118, 26, 72, 92, 6, JWB); },
+  E(g) { disc(g, '#3a5aff');
+    for (let i = 0; i < 5; i++) { const y = 26 + i * 18, x = 14 + (i % 2) * 10; speedLines(g, x + 16, y + 10, 16, 1, '#8aa8ff88', 0, 2); shadowBlade(g, x + 18, y + 14, x + 70, y - 2, 7); }
+    glow(g, JWB, 12, () => { g.beginPath(); g.arc(106, 54, 12, 0, TAU); g.lineWidth = 3; g.strokeStyle = '#bfd0ff'; g.stroke(); g.beginPath(); g.arc(106, 54, 4, 0, TAU); fill(g, '#ffffff'); }); },
+  C(g) { disc(g, '#2a2a7a');
+    smoke(g, 64, 100, 24, 8, '#0c0a1ecc');
+    g.beginPath(); g.moveTo(64, 18); g.lineTo(100, 32); g.quadraticCurveTo(100, 80, 64, 108); g.quadraticCurveTo(28, 80, 28, 32); g.closePath();
+    glow(g, JWB, 16, () => fill(g, grad(g, 64, 18, 64, 108, [[0, '#26245a'], [1, '#0a0818']]))); g.lineWidth = 4; g.strokeStyle = '#8aa8ff'; g.stroke();
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64, 34); g.quadraticCurveTo(64 + s * 18, 58, 64 + s * 6, 90); g.lineWidth = 3; g.strokeStyle = '#4a6affaa'; g.stroke(); }
+    kamish(g, 46, 88, 82, 34, 6); },
+  Z(g) { disc(g, '#5a5aff');
+    g.beginPath(); g.ellipse(64, 102, 54, 14, 0, 0, TAU); glow(g, JWB, 14, () => fill(g, JWD));
+    const fig = (x, y, s, col) => { g.beginPath(); g.ellipse(x, y + 22 * s, 13 * s, 24 * s, 0, 0, TAU); fill(g, col); g.beginPath(); g.arc(x, y - 8 * s, 10 * s, 0, TAU); fill(g, col); };
+    fig(30, 64, 1.05, '#1c1430'); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(30 + sd * 8, 50); g.quadraticCurveTo(30 + sd * 18, 40, 30 + sd * 14, 28); g.lineWidth = 4; g.strokeStyle = '#1c1430'; g.stroke(); }  // Bellion: sừng
+    fig(98, 66, 0.95, '#121420'); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(98 + sd * 4, 52); g.quadraticCurveTo(98 + sd * 12, 38, 98 + sd * 20, 34); g.lineWidth = 2; g.strokeStyle = '#121420'; g.stroke(); } // Beru: râu
+    fig(64, 58, 1.15, '#141622'); g.beginPath(); g.moveTo(64, 36); g.quadraticCurveTo(86, 26, 84, 62); g.lineWidth = 7; g.strokeStyle = '#d8201c'; g.stroke(); // Igris: chùm lông đỏ
+    for (const [x, y, c] of [[30, 56, '#d8c0ff'], [64, 49, '#8ad0ff'], [98, 59, '#8ad0ff']]) glow(g, c, 8, () => { g.beginPath(); g.ellipse(x, y, 6, 2, 0, 0, TAU); fill(g, c); });
+    star(g, 64, 16, 4, 10, 4, '#cfd8ff'); },
 };
 
 /* ------------------------------------------------------------ tra cứu */
