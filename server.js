@@ -1057,7 +1057,7 @@ function give(room, p, wk, ammo) {
 }
 // cục máu: số cục = số người trong trận × HPK.per; cứ HPK.every ms lại bổ sung cho đủ, chỗ xuất hiện ngẫu nhiên
 const HPK = { per: 3, every: 20000 };
-const HPK_HEAL = 0.1; // mỗi cục hồi 10% máu tối đa của người nhặt, mọi map như nhau
+const HPK_HEAL = 0.05; // mỗi cục hồi 5% máu tối đa của người nhặt, mọi map như nhau
 const HPK_MAP = { titan: { per: 7, every: 10000 } }; // map Thanos (búng tay mất 70% máu): nhiều cục máu hơn, bổ sung nhanh hơn
 const hpk = (room) => ({ ...HPK, ...(HPK_MAP[room.map] || {}) });
 function refillHp(room, announce) {
