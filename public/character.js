@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
-import { customHair, FACE_PAINT, leafBand } from './heads.js';
+import { customHair, FACE_PAINT, leafBand, strawHat, strawScar } from './heads.js';
 
 const S = window.SHARED;
 const col = (c) => new THREE.Color(c);
@@ -14,7 +14,7 @@ const darker = (c, f = 0.7) => '#' + col(c).multiplyScalar(f).getHexString();
 // pupil: dot (đồng tử nhỏ) | sharingan · marks: scarL (sẹo dọc mắt trái, nhắm) | kakashi (sẹo dọc mắt trái, mắt mở sharingan) | lipscar | bags | tear
 const FACE_STYLE = {
   threeblade: { eye: 'sharp', brow: 'angry', mouth: 'frown', marks: ['scarL'], eyeColor: '#1e1a1a', iris: 0.78, browColor: '#24402c' },
-  strawhat: { eye: 'none', brow: 'none', mouth: 'none' }, // mắt tròn, miệng cười toe và sẹo vẽ trong FACE_PAINT
+  strawhat: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // mắt tròn, miệng cười và sẹo vẽ trong FACE_PAINT
   cook: { eye: 'sharp', brow: 'curl', mouth: 'smirk' },
   scout: { eye: 'sharp', brow: 'angry', mouth: 'frown', iris: 1.16, browColor: '#2a1c14' },
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
@@ -24,7 +24,7 @@ const FACE_STYLE = {
   foxninja: { eye: 'round', brow: 'thick', mouth: 'smirk' },
   avenger: { eye: 'sharp', brow: 'angry', mouth: 'frown', eyeColor: '#22202c' },
   crowcloak: { eye: 'sharp', brow: 'flat', mouth: 'neutral', pupil: 'sharingan', iris: 1.2, browColor: '#1a1418' },
-  copyninja: { eye: 'narrow', brow: 'flat', mouth: 'neutral', marks: ['kakashi'] },
+  copyninja: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ trong FACE_PAINT; miệng khuất sau khẩu trang
   waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.38, eyeColor: '#9a2232', browColor: '#3a1416' }, // mắt to màu đỏ rượu, sẹo trán vẽ trong FACE_PAINT
   thunder: { eye: 'sharp', brow: 'none', mouth: 'frown', iris: 1.22, eyeColor: '#e8901a' }, // mắt hổ phách nghiêm nghị
   muzan: { eye: 'sharp', brow: 'flat', mouth: 'smirk', eyeColor: '#d8102a', browColor: '#141218', iris: 1.0 }, // đồng tử dọc vẽ trong FACE_PAINT
@@ -36,7 +36,7 @@ const FACE_STYLE = {
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
   toji: { eye: 'narrow', brow: 'flat', mouth: 'none', iris: 0.9, eyeColor: '#3a3430', marks: ['bags'] }, // mắt lờ đờ mí nặng, nhếch mép
   satoru: { eye: 'sharp', brow: 'base', mouth: 'neutral', pupil: 'sixeyes', marks: ['lashes'], iris: 1.2 },
-  akaza: { eye: 'sharp', brow: 'flat', mouth: 'none', browColor: '#c8507a' }, // miệng cười lộ nanh vẽ trong FACE_PAINT
+  akaza: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ hết trong FACE_PAINT; px: cỡ ảnh mặt (nét hơn để đọc được chữ trong mắt)
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   honglien: { eye: 'sharp', brow: 'flat', mouth: 'none', browColor: '#121016', iris: 1.08, eyeColor: '#5a3424' },
@@ -156,8 +156,9 @@ function faceTexture(p) {
   const st = FACE_STYLE[p.outfit] || {}, marks = st.marks || [];
   const key = [p.gender, p.eye, p.hairColor, p.brows === 0 ? 0 : 1, FACE_STYLE[p.outfit] ? p.outfit : ''].join('|');
   if (faceCache.has(key)) return faceCache.get(key);
-  const f = p.gender === 'f';
-  const tex = canvasTex(256, 256, (g) => {
+  const f = p.gender === 'f', px = st.px || 256;
+  const tex = canvasTex(px, px, (g) => {
+    g.scale(px / 256, px / 256);
     g.clearRect(0, 0, 256, 256);
     g.lineCap = 'round'; g.lineJoin = 'round';
     if (p.outfit === 'orangegi' || p.outfit === 'gokublack') return gokuFace(g, p, p.outfit === 'gokublack');
@@ -1554,7 +1555,7 @@ export class Fighter {
         for (const sd of [-1, 1]) B(0.1, 0.5, 0.03, a, sd * 0.125, 0.36, 0.13, 0, 0, sd * 0.08, tp); // hai vạt áo
         for (let i = 0; i < 3; i++) put(tp, M(G.sph(0.018, 6, 5), '#ffd24a', { outline: false }), 0.17, 0.2 + i * 0.13, 0.15);
         // sẹo chữ X trên ngực + múi bụng
-        B(0.012, 0.3, 0.012, '#c8806a', 0, 0.42, 0.14, 0, 0, 0.6); B(0.012, 0.3, 0.012, '#c8806a', 0, 0.42, 0.14, 0, 0, -0.6);
+        strawScar(tp, 0.1445);
         for (const y of [0.18, 0.26]) B(0.14, 0.008, 0.01, '#d9a88c', 0, y, 0.14); B(0.008, 0.2, 0.01, '#d9a88c', 0, 0.2, 0.14);
         // tay áo đỏ 3/4 loe rộng ở cổ tay
         for (const arm of [this.L, this.R]) {
@@ -1565,10 +1566,7 @@ export class Fighter {
         for (const lg of [this.LL, this.LR]) { put(lg.knee, M(G.tor(0.115, 0.045, 14), '#f4f1ea', { outline: true }), 0, 0.0, 0, Math.PI / 2); put(lg.knee, M(G.box(0.13, 0.03, 0.2), '#a8844e', { outline: true }), 0, -0.42, 0.06); }
         put(body, M(G.cyl(br * 1.17, br * 1.17, 0.13, 14), '#ffcc33', { outline: true }), 0, 0.04, 0).scale.z = 0.72;
         B(0.08, 0.26, 0.025, '#ffcc33', -0.1, -0.12, 0.14, 0, 0, -0.15, body);
-        put(hh, M(G.cyl(0.46, 0.46, 0.035, 26), '#f0cf6a', { outline: true, ot: 1.04 }), 0, 0.22, -0.02, -0.12);
-        put(hh, M(G.sph(0.27, 20, 12), '#f0cf6a', { outline: true, ot: 1.05 }), 0, 0.26, -0.02).scale.set(1, 0.72, 1);
-        put(hh, M(G.cyl(0.275, 0.285, 0.07, 22), '#d8302a'), 0, 0.27, -0.02, -0.12);
-        for (const r of [0.2, 0.3, 0.4]) put(hh, M(G.tor(r, 0.008, 18), '#b8963a', { outline: false }), 0, 0.225 - (r - 0.2) * 0.01, -0.02, Math.PI / 2 - 0.12);
+        strawHat(hh); // mũ rơm (heads.js)
         for (const r of [0.12, 0.2]) put(hh, M(G.tor(r, 0.007, 14), '#b8963a', { outline: false }), 0, 0.3 + (0.2 - r) * 0.2, -0.02, Math.PI / 2);
         break;
       }

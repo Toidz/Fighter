@@ -340,6 +340,7 @@ module.exports = function createHeroes(A) {
       const fx2 = Math.sin(tg.yaw), fz2 = Math.cos(tg.yaw), ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, A = tg.aegis;
       if ((ax * fx2 + az * fz2) / l >= Math.cos((A.K.arc / 2) * Math.PI / 180)) { const cut = dmg * A.K.block; A.stored += cut; dmg -= cut; }
     }
+    if (!pure && att && att !== tg && tg.sunM && tg.sunM.until > t) dmg *= 1 - tg.sunM.K.red; // Itachi C: Nhật Kính Hộ Thân – giảm mạnh sát thương (phản đòn ở postDamage)
     if (!pure && att && att !== tg && tg.wolfG && tg.wolfG.until > t) { // Kakashi C: Nguyệt Lang Giáp – đòn từ phía trước bị chặn hẳn, hướng khác giảm sát thương
       const G = tg.wolfG, ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1;
       if ((ax * Math.sin(tg.yaw) + az * Math.cos(tg.yaw)) / l >= Math.cos((G.K.arc / 2) * Math.PI / 180)) {
@@ -756,6 +757,12 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
+  // Itachi C: Kim Ô khép cánh bọc kín người K.dur giây, gương mặt trời phía trước – giảm K.red sát thương (preDamage), phản K.refl phần đòn về kẻ đánh (postDamage)
+  c.sunmirror = function (room, p, K) {
+    const t = now(); p.sunM = { until: t + K.dur * 1000, K, fx: 0 };
+    bcast(room, { t: 'spc', id: p.id, k: 'sunmirror', ...pos(p), yaw: r2(p.yaw), d: K.dur });
+    return true;
+  };
   // Kakashi C: Nguyệt Lang bọc người K.dur giây – phần chặn đòn nằm ở preDamage
   c.wolfguard = function (room, p, K) {
     const t = now(); p.wolfG = { until: t + K.dur * 1000, K, fx: 0 };
@@ -1108,6 +1115,13 @@ module.exports = function createHeroes(A) {
   function postDamage(room, att, tg, final, wk, fx, wHit, absorbed) {
     if (!att || att === tg) return;
     const t = now();
+    if (tg.sunM && tg.sunM.until > t && att.alive && !(fx && (fx.tr || fx.pct || fx.refl)) && (final > 0 || absorbed > 0)) { // Itachi C: gương phản đòn (đòn phản không bị phản lại)
+      const M = tg.sunM, back = ((final || 0) + (absorbed || 0)) / Math.max(0.05, 1 - M.K.red) * M.K.refl;
+      if (back > 0 && Math.hypot(att.x - tg.x, att.z - tg.z) < M.K.reach) {
+        later(room, 0, () => { if (att.alive && tg.alive) damage(room, tg, att, back, 0, 0, 0, wkOf(tg, '.c'), { tr: 1, noEff: 1, refl: 1 }); });
+        if (t - M.fx > 120) { M.fx = t; bcast(room, { t: 'spc', id: tg.id, k: 'smrefl', ...pos(tg), x2: r2(att.x), y2: r2((att.y || 0) + 1.2), z2: r2(att.z) }); }
+      }
+    }
     if (!(final > 0)) return;
     if (att.csm && att.csm.until > t && !att.mob) healBy(room, att, final * att.csm.K.steal); // Chainsaw Man Z: hút máu
     if (wHit && !att.mob && att.profile && att.profile.outfit === 'david' && (att.cyber || 0) < 100) { att.cyber = Math.min(100, (att.cyber || 0) + S.PASSIVE.david.cyber); send(att, { t: 'cyber', n: att.cyber }); }

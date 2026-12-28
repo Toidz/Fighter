@@ -339,13 +339,13 @@
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
     { id: 'catgod', series: 'dragon', name: 'Beerus', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
     { id: 'prince', series: 'dragon', name: 'Vegeta', icon: '👑', preset: { hair: 'flame', hairColor: '#1c1626', accent: '#1f3070', eye: '#1a1a1a', gender: 'm' } },
-    { id: 'strawhat', series: 'pirate', name: 'Monkey D. Luffy', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'strawhat', series: 'pirate', name: 'Monkey D. Luffy', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', skin: '#f8cfa8', gender: 'm' } },
     { id: 'threeblade', series: 'pirate', name: 'Roronoa Zoro', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'cook', series: 'pirate', name: 'Sanji', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f5d04c', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
     { id: 'foxninja', series: 'ninja', name: 'Uzumaki Naruto', icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
     { id: 'avenger', series: 'ninja', name: 'Uchiha Sasuke', icon: '⚡', preset: { hair: 'wolf', hairColor: '#22243a', accent: '#7a4ac0', eye: '#c8202a', gender: 'm' } },
     { id: 'crowcloak', series: 'ninja', name: 'Uchiha Itachi', icon: '🐦', preset: { hair: 'pony', hairColor: '#1d1b22', accent: '#c81e28', eye: '#c8202a', gender: 'm' } },
-    { id: 'copyninja', series: 'ninja', name: 'Hatake Kakashi', icon: '📕', preset: { hair: 'spiky', hairColor: '#d8dce8', accent: '#2a3a6a', eye: '#4a4a5a', gender: 'm' } },
+    { id: 'copyninja', series: 'ninja', name: 'Hatake Kakashi', icon: '📕', preset: { hair: 'spiky', hairColor: '#b3b8c8', accent: '#2a3a6a', eye: '#4a4a5a', gender: 'm' } },
     { id: 'waterblade', series: 'slayer', name: 'Kamado Tanjiro', icon: '🌊', preset: { hair: 'wolf', hairColor: '#5a1f22', accent: '#2a8a62', eye: '#a8303a', gender: 'm' } },
     { id: 'thunder', series: 'slayer', name: 'Agatsuma Zenitsu', icon: '🌟', preset: { hair: 'bob', hairColor: '#f5c02a', accent: '#f5b82a', eye: '#d8a02a', gender: 'm' } },
     { id: 'soundpillar', series: 'slayer', name: 'Uzui Tengen', icon: '🥁', preset: { hair: 'long', hairColor: '#f2f2f6', accent: '#7a2a8a', eye: '#d8304a', gender: 'm' } },
@@ -359,7 +359,7 @@
     { id: 'spiderman', series: 'marvel', name: 'Người Nhện', icon: '🕷️', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#d8202a', eye: '#3a2a20', skin: '#e8c0a0', gender: 'm' } },
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
     { id: 'muzan', series: 'slayer', name: 'Kibutsuji Muzan', icon: '🩸', preset: { hair: 'curly', hairColor: '#141218', accent: '#c81e3a', eye: '#d8102a', skin: '#f3e6e0', gender: 'm' } },
-    { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#f2789c', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
+    { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#d64468', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
@@ -534,8 +534,8 @@
   SPECIALS.soundpillar.kc = { name: 'Ẩn Thân', icon: '👤', kind: 'stealth', cd: 16, c: '#b48ae0', ui: '#c8a0f0', dur: 5,
     desc: 'Nhẫn giả Âm trụ tan vào làn khói, ẨN THÂN trong 5 giây: kẻ địch, quái và boss không nhìn thấy. Ra đòn hoặc dùng chiêu sẽ lộ diện.' };
   // ---- Eren (Titan Lôi Đình): C và Z chỉ dùng được khi đã hoá Titan (phím E)
-  SPECIALS.scout.r = { name: 'Titan Lôi Đình', icon: '🗿', kind: 'buff', titan: 1, cd: 20, c: '#ffd23a', ui: '#ffd23a', dur: 25, atk: 1.0, def: 0.5, spd: 0.3, scale: 4.6, healPct: 0.3, cc: 1, morph: 'titanstorm', bolt: 1, burst: { r: 10, dmg: 70, knock: 26 }, hitR: 2.4, hitH: 8, label: '🗿 Titan Lôi Đình', pose: ['raise', 1.0],
-    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan Lôi Đình 25 giây (khổng lồ da chàm, gân sét vàng, sừng đồng, bờm trắng): +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan). Bấm E lần nữa khi đang là Titan: Eren chui ra khỏi gáy Titan.' };
+  SPECIALS.scout.r = { name: 'Titan Lôi Đình', icon: '🗿', kind: 'buff', titan: 1, cd: 20, c: '#ffd23a', ui: '#ffd23a', dur: 25, atk: 1.0, def: 0.5, spd: 0.3, scale: 4.6, healPct: 0.3, cc: 1, morph: 'erentitan', bolt: 1, burst: { r: 10, dmg: 70, knock: 26 }, hitR: 2.4, hitH: 8, label: '🗿 Titan Lôi Đình', pose: ['raise', 1.0],
+    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan Lôi Đình 25 giây (khổng lồ cơ bắp trần lộ thớ, tóc đen rối, mắt xanh lục rực sáng, nhe trọn hai hàm răng): +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan). Bấm E lần nữa khi đang là Titan: Eren chui ra khỏi gáy Titan.' };
   SPECIALS.scout.kc = { name: 'Quyền Tiến Công', icon: '👊', kind: 'titanpunch', needTitan: 1, cd: 7, c: '#ffb060', ui: '#ffb060', delay: 700, len: 14, arc: 70, dmg: 130, knock: 30, eff: { stun: 1200 }, mobStun: 1, roar: 'UOOOOOOOH!',
     desc: 'CHỈ dùng khi đang là Titan. Dồn toàn bộ trọng lượng cơ thể vào một cú đấm thẳng (hoặc móc hàm) cực mạnh kèm tiếng gầm sấm của Titan Lôi Đình: sát thương khổng lồ, hất văng và làm choáng 1,2 giây.' };
   // 4 khổng lồ cổ đại do Z của Eren gọi ra (thiết kế riêng của game). hp / dmg: hệ số nhân thêm trên K.mini
@@ -1079,11 +1079,11 @@
   SPECIALS.avenger.z = { name: 'Lôi Long Giáng Thế', icon: '🐉', kind: 'stormdragon', cd: 20, c: '#6ad0ff', c2: '#b48aff', ui: '#8ad8ff', range: 30, fwd: 16, gather: 900, dive: 600, rad: 10, dmg: 230, knock: 16, up: 900, stun: 1200, wave: 300, rad2: 15, dmg2: 60, say: 'Lôi long, giáng thế!',
     desc: 'Giơ tay điều khiển sấm sét tự nhiên: mây giông kéo kín trời, một con RỒNG SÉT khổng lồ cuộn mình trong mây rồi lao thẳng xuống kẻ địch gần hướng nhìn nhất trong 30 m (bám theo tới lúc lao). Nổ điện 10 m: sát thương cực lớn, hất tung, choáng 1,2 giây; sóng điện lan tiếp ra 15 m.' };
   // ---- Itachi: hộ thần Kim Ô – quạ mặt trời ba chân (mô hình tự thiết kế, spirits.js)
-  // C: ba mặt trời lửa phóng liên tiếp · Z: Kim Ô dang trọn cánh, lao tới đâm đại vũ kiếm, nổ lửa đỏ và phong ấn
-  SPECIALS.crowcloak.kc = { name: 'Kim Ô: Tam Dương Liệt Hỏa', icon: '☀️', kind: 'sunorbs', cd: 10, c: '#ff7a1c', c2: '#e0302a', ui: '#ffb03a', delay: 550, n: 3, every: 330, range: 30, fwd: 22, speed: 34, up: 3.4, gap: 1.0, hitR: 1.2, rad: 5.5, dmg: 50, knock: 16, eff: { stun: 350 }, mobStun: 1,
-    desc: 'Gọi Kim Ô – quạ mặt trời ba chân – dang cánh trên đầu, mỗi bộ vuốt giữ một mặt trời lửa khổng lồ rồi phóng LIÊN TIẾP 3 QUẢ về phía trước (tự ngắm kẻ địch gần hướng nhìn trong 30 m). Mỗi quả nổ sóng xung kích rộng 5,5 m, choáng 0,35 giây; quả cuối hất văng mạnh.' };
-  SPECIALS.crowcloak.z = { name: 'Kim Ô: Vũ Kiếm Phong Ấn', icon: '🪶', kind: 'crowpierce', cd: 20, c: '#e0302a', c2: '#ff8a1e', ui: '#ff6a4a', range: 28, fwd: 14, charge: 800, time: 240, stab: 110, rad: 11, dmg: 210, knock: 3, eff: { root: 2500, silence: 2500 }, say: 'Kim Ô, phong ấn!',
-    desc: 'Giải phóng Kim Ô hoàn chỉnh, lao tới kẻ địch gần hướng nhìn nhất (28 m) với tốc độ cực nhanh rồi đâm ĐẠI VŨ KIẾM – thanh kiếm hình lông quạ dài 8 m: nổ lửa đỏ rộng 11 m, sát thương cực lớn và PHONG ẤN mọi kẻ trúng chiêu 2,5 giây (đứng im + câm lặng, boss một nửa). Bất tử trong lúc lao.' };
+  // C: Kim Ô khép cánh bọc người, gương mặt trời phản đòn · Z: Kim Ô dang trọn cánh, lao tới đâm đại vũ kiếm, nổ lửa đỏ và phong ấn
+  SPECIALS.crowcloak.kc = { name: 'Kim Ô: Nhật Kính Hộ Thân', icon: '🪞', kind: 'sunmirror', cd: 10, c: '#ff7a1c', c2: '#ffd27a', ui: '#ffb03a', dur: 4, red: 0.65, refl: 0.6, reach: 40,
+    desc: 'Kim Ô – quạ mặt trời ba chân – khép cánh bọc kín toàn thân Itachi trong 4 giây, NHẬT KÍNH (gương mặt trời) xoay trước ngực: giảm 65% mọi sát thương nhận vào và PHẢN LẠI 60% đòn đánh (tính trước khi giảm) thành sát thương chuẩn lên kẻ tấn công trong 40 m. Vẫn di chuyển và ra đòn bình thường.' };
+  SPECIALS.crowcloak.z = { name: 'Kim Ô: Vũ Kiếm Phong Ấn', icon: '🪶', kind: 'crowpierce', cd: 20, c: '#e0302a', c2: '#ff8a1e', ui: '#ff6a4a', range: 28, fwd: 14, charge: 800, time: 240, stab: 110, rad: 14, dmg: 210, knock: 3, eff: { root: 2500, silence: 2500 }, say: 'Kim Ô, phong ấn!',
+    desc: 'Giải phóng Kim Ô hoàn chỉnh, lao tới kẻ địch gần hướng nhìn nhất (28 m) với tốc độ cực nhanh rồi đâm ĐẠI VŨ KIẾM – thanh kiếm hình lông quạ dài 8 m: nổ chakra lửa đỏ bao trùm 14 m, sát thương cực lớn và PHONG ẤN mọi kẻ trúng chiêu 2,5 giây (đứng im + câm lặng, boss một nửa). Bất tử trong lúc lao.' };
   // ---- Kakashi: hộ thần Nguyệt Lang – sói trăng (mô hình tự thiết kế, spirits.js)
   // C: bọc kín người, chặn đòn phía trước · Z: bay lên trời, lao xuống cắm nanh sét, nguyệt thực hút và nghiền nát
   SPECIALS.copyninja.kc = { name: 'Nguyệt Lang Giáp', icon: '🐺', kind: 'wolfguard', cd: 10, c: '#8ab4ff', c2: '#ffffff', ui: '#a8c8ff', dur: 4, red: 0.5, arc: 160,

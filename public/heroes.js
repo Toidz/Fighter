@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Fighter, buildWeapon } from './character.js';
 import { yjDragon } from './dragon.js';
+import { buildRika } from './rika.js';
 import { sunCrow, sunOrb, featherBlade, sunSeal, crowFeather, moonWolf, moonShield, stormFang, corona } from './spirits.js';
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
@@ -1980,120 +1981,8 @@ function formOff(m, p) {
 }
 
 /* ------------------------------------------------------------ Okkotsu Yuta (Chú thuật sư đặc cấp) – Rika · Lãnh địa Chân Nhân Ái */
-// Rika: lời nguyền đặc cấp khổng lồ trắng bệch – đuôi khói thay chân, đầu vòm thuôn dài như mũ trùm (sọc dọc, không mắt) cúi về trước, miệng khổng lồ há dọc đầy răng nhọn,
-// tóc trắng dài như xúc tu, hai cánh tay rất dài với bàn tay móng vuốt đen, đốm đen trên vai và cánh tay. Dựng một lần cho mỗi Yuta rồi dùng lại.
-const RK = { skin: '#efebe4', spot: '#16121a', claw: '#141016', hair: '#f3f1ee', aura: '#b04aff' };
-let rikaTex = null;
-function rikaFaceTex() { // texture "mũ trùm" của đầu (không mắt, không mặt): x = 128 là chính diện; sọc xám chạy dọc từ đỉnh xuống, đốm đen sau gáy
-  if (rikaTex) return rikaTex;
-  rikaTex = canvasTex(512, 256, (g) => {
-    g.fillStyle = RK.skin; g.fillRect(0, 0, 512, 256);
-    const sh = g.createLinearGradient(0, 0, 0, 256); sh.addColorStop(0, 'rgba(255,255,255,0.25)'); sh.addColorStop(0.55, 'rgba(160,150,170,0)'); sh.addColorStop(1, 'rgba(110,100,120,0.35)');
-    g.fillStyle = sh; g.fillRect(0, 0, 512, 256);
-    g.lineCap = 'round';
-    for (let x = 6; x < 512; x += 21) { // sọc rãnh dọc như vỏ sò, dày và đậm ở mặt trước
-      const fr = Math.max(0, 1 - Math.abs(((x - 128 + 768) % 512) - 256) / 256), w = 3 + fr * 4;
-      g.strokeStyle = `rgba(70,62,84,${0.22 + fr * 0.35})`; g.lineWidth = w;
-      g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 5, 70, x - 2, 120 + fr * 40); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w * 0.7, 4); g.quadraticCurveTo(x + 6 + w * 0.7, 70, x + w * 0.7, 112 + fr * 40); g.stroke();
-    }
-    g.fillStyle = RK.spot; // đốm đen hai bên và sau gáy
-    for (const [x, y, r] of [[300, 150, 10], [352, 176, 8], [420, 150, 9], [470, 190, 7], [382, 120, 6], [24, 200, 6], [232, 205, 6]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-  });
-  return rikaTex;
-}
-function buildRika() {
-  const grp = new THREE.Group(), body = new THREE.Group(), SK = RK.skin, out = { outline: true, ot: 1.04, cast: false };
-  grp.add(body);
-  const sph = (par, r, col, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = put(par, M(G.sph(r, 18, 14), col, out), x, y, z); m.scale.set(sx, sy, sz); return m; };
-  const spot = (par, c, dir, r) => { const s = M(G.sph(r, 10, 8), RK.spot, { cast: false }); s.scale.set(1, 1, 0.28); s.position.copy(c); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); par.add(s); };
-  // đuôi khói thay cho chân (vắt ra sau) + làn khói chú lực bao quanh
-  const tailGeo = new THREE.LatheGeometry([[0.01, -1.55], [0.1, -1.3], [0.24, -0.9], [0.42, -0.4], [0.56, 0.05], [0.6, 0.4]].map(([a, b]) => new THREE.Vector2(a, b)), 18);
-  const tail = put(body, new THREE.Mesh(tailGeo, basic('#18141c', 0.86)), 0, 0, -0.1, -0.28); tail.userData.fx = true; // đuôi khói đen (theo ảnh mẫu)
-  const tip = new THREE.Mesh(taperTube(new THREE.CatmullRomCurve3([[0, -1.3, 0], [0.22, -1.56, -0.08], [0.52, -1.6, -0.04], [0.7, -1.45, 0.06], [0.64, -1.26, 0.12]].map(([a, b, c]) => new THREE.Vector3(a, b, c))), 16, 0.12, 0.012, 8), tail.material);
-  tip.userData.fx = true; tail.add(tip); // chóp đuôi cuộn lên
-  const smoke = put(body, new THREE.Mesh(new THREE.LatheGeometry([[0.05, -1.7], [0.3, -1.3], [0.55, -0.8], [0.78, -0.2], [0.8, 0.3]].map(([a, b]) => new THREE.Vector2(a, b)), 16), basic('#e8dcff', 0.2, ADD2)), 0, 0, -0.1, -0.28);
-  smoke.userData.fx = true;
-  // thân trên gù về trước, bướu lưng, cầu vai to lốm đốm đen
-  // thân gầy cao, gù về trước (theo ảnh mẫu: lồng ngực hẹp lộ xương sườn)
-  sph(body, 0.55, SK, 0, 0.78, 0.05, 1.0, 1.28, 0.78).rotation.x = 0.35;
-  sph(body, 0.32, SK, 0, 1.28, 0.25, 1.3, 0.75, 1.0);
-  // xương sườn lộ rõ trên ngực gầy: các cung xám ôm mặt trước thân (cùng độ nghiêng với thân)
-  const ribs = put(body, new THREE.Group(), 0, 0.78, 0.05, 0.35), RM = toon('#8c8692'); ribs.scale.set(0.6, 0.98, 0.64); // khớp thân gầy
-  for (const [dy, w] of [[0.3, 0.75], [0.17, 0.95], [0.04, 1.05], [-0.09, 1.1], [-0.22, 1.05], [-0.35, 0.9]]) {
-    const rr = 0.72 * Math.sqrt(1 - (dy / 0.72) ** 2) * 1.015, wr = put(ribs, new THREE.Group(), 0, dy, 0, Math.PI / 2); wr.scale.set(1.3, 0.95, 1);
-    const half = (n) => { const m = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.022, 5, 14, w), RM); m.rotation.z = n ? Math.PI / 2 + 0.18 : Math.PI / 2 - 0.18 - w; wr.add(m); };
-    half(0); half(1); // hai nửa trái / phải, chừa khe xương ức ở giữa
-  }
-  for (const [x, y, z, r] of [[0.5, -0.75, 0.45, 0.08], [-0.45, -0.8, 0.4, 0.07], [0.8, -0.55, 0.1, 0.09], [-0.78, -0.6, 0.15, 0.08], [0.12, -0.88, 0.45, 0.06], [-0.25, -0.7, -0.65, 0.09], [0.4, -0.7, -0.55, 0.07]]) { // đốm đen chỗ thân chuyển sang đuôi khói
-    const ea = 0.936, eb = 0.72, ec = 0.684, k = 1 / Math.hypot(x / ea, y / eb, z / ec), c = new THREE.Vector3(x * k, y * k, z * k); // điểm trên mặt elip của thân
-    spot(ribs, c, new THREE.Vector3(c.x / (ea * ea), c.y / (eb * eb), c.z / (ec * ec)).normalize(), r);
-  }
-  for (const s of [-1, 1]) {
-    const c = new THREE.Vector3(s * 0.62, 1.3, 0.08); sph(body, 0.27, SK, c.x, c.y, c.z, 1.1, 0.85, 1); // vai xương nhô
-    for (const [ax, ay, az, r] of [[0.7, 0.6, -0.1, 0.06]]) { const d = new THREE.Vector3(s * ax, ay, az).normalize(); spot(body, c.clone().addScaledVector(d, 0.405), d, r); }
-  }
-  // đầu (theo ảnh mẫu): vòm trắng thuôn dài như mũ trùm, sọc dọc, KHÔNG có mắt; cúi về trước, miệng khổng lồ há dọc ở mặt dưới
-  const head = put(body, new THREE.Group(), 0, 1.62, 0.62); head.rotation.x = 0.42;
-  const fm = toon('#ffffff').clone(); fm.map = rikaFaceTex();
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 20), fm); skull.scale.set(0.92, 1.22, 1.12); skull.position.y = 0.12; outlined(skull, 1.04); head.add(skull);
-  const mouth = put(head, new THREE.Group(), 0, -0.28, 0.6, 0.3), MA = 0.27, MB = 0.4;
-  const jaw = put(head, new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), toon(RK.skin)), 0, -0.66, 0.42); jaw.scale.set(0.3, 0.17, 0.26); outlined(jaw, 1.05); // hàm dưới nhô ra đỡ miệng // tâm miệng: mặt dưới phía trước của vòm
-  put(mouth, new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), toon('#3a0612')), 0, 0, 0.02, -Math.PI / 2).scale.set(MA, MB, 0.3); // lòng miệng đỏ thẫm (khoét sâu vào trong)
-  put(mouth, new THREE.Mesh(new THREE.CircleGeometry(1, 28), basic('#12020a', 0.85)), 0, 0, -0.06).scale.set(MA * 0.6, MB * 0.62, 1); // cổ họng tối
-  const lip = put(mouth, new THREE.Mesh(new THREE.TorusGeometry(1, 0.17, 10, 36), toon(RK.skin)), 0, 0, 0.03); lip.scale.set(MA + 0.03, MB + 0.03, 0.3); outlined(lip, 1.06); // viền mũ cuộn quanh miệng
-  const gum = put(mouth, new THREE.Mesh(new THREE.TorusGeometry(1, 0.07, 8, 36), toon('#b8404e')), 0, 0, 0.02); gum.scale.set(MA * 0.9, MB * 0.9, 0.5); // lợi hồng
-  const TM = toon('#f6f1e4'), up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < 26; i++) { // răng nhọn dài mọc quanh mép, chĩa vào giữa miệng – dài nhất ở hàm trên và hàm dưới
-    const t = (i / 26) * Math.PI * 2 + 0.12, c = Math.cos(t), sn = Math.sin(t); if (Math.abs(c) > 0.93) continue;
-    const len = 0.1 + Math.abs(sn) * 0.13 + (i % 2) * 0.025, p0 = new THREE.Vector3(c * MA * 0.88, sn * MB * 0.88, 0.04);
-    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.03 + Math.abs(sn) * 0.012, len, 6), TM); outlined(tooth, 1.08);
-    const dir = new THREE.Vector3(-c * 0.55, -sn, 0.25).normalize(); tooth.quaternion.setFromUnitVectors(up, dir);
-    tooth.position.copy(p0).addScaledVector(dir, len / 2); mouth.add(tooth);
-  }
-  // tóc trắng dài như xúc tu buông sau lưng
-  const hair = put(head, new THREE.Group(), 0, 0, 0), HM = toon(RK.hair);
-  for (let i = 0; i < 13; i++) { // búi tóc dày như xúc tu (theo ảnh mẫu)
-    const a = (i / 12 - 0.5) * 2.8, sx = Math.sin(a), len = 1.7 + (i % 3) * 0.45, w = (i % 2 ? 1 : -1) * 0.14, top = 0.42 + (i % 2) * 0.1;
-    const crv = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.3, top, -0.05), new THREE.Vector3(sx * 0.64, top - 0.1, -0.55), new THREE.Vector3(sx * 0.84 + w, -0.3, -0.92), new THREE.Vector3(sx * 0.92 - w, -0.3 - len * 0.45, -1.0 - len * 0.12), new THREE.Vector3(sx * 0.97 + w, -0.3 - len * 0.85, -1.05 - len * 0.25)]);
-    hair.add(new THREE.Mesh(taperTube(crv, 22, 0.1, 0.012, 7), HM));
-  }
-  // hai cánh tay rất dài (dựng dọc trục +Z để xoay thẳng về mục tiêu): bắp tay, khuỷu, cẳng tay to dần, bàn tay vuốt đen
-  const arms = [];
-  for (const s of [-1, 1]) {
-    const pv = put(body, new THREE.Group(), s * 0.66, 1.3, 0.12), seg = put(pv, new THREE.Group()), hand = put(pv, new THREE.Group(), 0, 0, 2.05), fingers = [];
-    put(seg, M(G.cyl(0.12, 0.16, 1.05, 14), SK, out), 0, 0, 0.525, Math.PI / 2); // tay gầy guộc
-    put(seg, M(G.sph(0.13, 14, 10), SK, out), 0, 0, 1.05);
-    put(seg, M(G.cyl(0.18, 0.12, 1.0, 14), SK, out), 0, 0, 1.55, Math.PI / 2);
-    for (const [a, z, r] of [[-0.6, 0.7, 0.05]]) { const d = new THREE.Vector3(Math.sin(a), Math.cos(a), 0), rr = z < 1.05 ? 0.2 : 0.19; spot(seg, new THREE.Vector3(d.x * rr, d.y * rr, z), d, r); }
-    sph(hand, 0.22, SK, 0, 0, 0.2, 1.2, 0.5, 1.0); // lòng bàn tay gầy, ngón dài
-    for (let i = 0; i < 4; i++) {
-      const len = 0.42 - Math.abs(i - 1.5) * 0.04, f0 = put(hand, new THREE.Group(), -0.24 + i * 0.16, 0, 0.38, 0.2, (i - 1.5) * 0.12, 0);
-      put(f0, M(G.cyl(0.055, 0.065, len, 8), SK, out), 0, 0, len / 2, Math.PI / 2);
-      const f1 = put(f0, new THREE.Group(), 0, 0, len, 0.4);
-      put(f1, M(G.sph(0.06, 8, 6), SK, out));
-      put(f1, M(G.cyl(0.045, 0.055, len * 0.85, 8), SK, out), 0, 0, len * 0.42, Math.PI / 2);
-      put(f1, M(G.cone(0.048, 0.32, 8), RK.claw, out), 0, 0, len * 0.85 + 0.15, Math.PI / 2);
-      fingers.push([f0, f1]);
-    }
-    const th = put(hand, new THREE.Group(), -s * 0.3, -0.04, 0.12, 0.2, -s * 0.85, 0); // ngón cái phía trong
-    put(th, M(G.cyl(0.05, 0.065, 0.36, 8), SK, out), 0, 0, 0.18, Math.PI / 2);
-    put(th, M(G.cone(0.045, 0.26, 8), RK.claw, out), 0, 0, 0.48, Math.PI / 2);
-    hand.scale.setScalar(1.6); // bàn tay khổng lồ
-    arms.push({ pv, seg, hand, fingers, s });
-  }
-  // hào quang chú lực tím nhạt (không che Rika)
-  const prof = [[0.3, -1.6], [0.9, -0.8], [1.3, 0.3], [1.45, 1.2], [1.15, 2.0], [0.5, 2.5], [0.05, 2.7]].map(([a, b]) => new THREE.Vector2(a, b)), ag = new THREE.LatheGeometry(prof, 20), aura = [];
-  for (const k of [1, 0.8]) { const a = new THREE.Mesh(ag, basic(RK.aura, 0.04, ADD2)); a.scale.set(k, 1, k); a.userData.fx = true; body.add(a); aura.push(a); }
-  // vật liệu riêng để mờ dần khi hiện / biến mất
-  const mats = [], swap = new Map();
-  grp.traverse((o) => {
-    if (!o.isMesh || o.userData.fx) return; o.castShadow = false;
-    let m = swap.get(o.material); if (!m) { m = o.material.clone(); m.transparent = true; mats.push([m, o.material.opacity]); swap.set(o.material, m); }
-    o.material = m;
-  });
-  return { grp, body, head, hair, arms, mats, aura, smoke, tail };
-}
+// Rika: mô hình ở rika.js (dựng một lần cho mỗi Yuta rồi dùng lại)
+const RK = { aura: '#b04aff' };
 const rikas = new Map(); // Yuta → Rika
 const RIKA_SC = { n: 1.45, z: 1.95 }, RIKA_SIDE = -2.9; // tỉ lệ Rika: thường (E, cào) · nguyên hình trong lãnh địa; độ lệch trái khi hiện thường
 const _rs = new THREE.Vector3(), _rt = new THREE.Vector3(), _rw = new THREE.Vector3(), _ro = new THREE.Vector3();
@@ -2147,21 +2036,21 @@ function rikaTick(p, r) {
   for (const arm of r.arms) armPose(r, arm, a, at, sc, tn);
   r.hair.rotation.set(Math.sin(tn / 1000 * 1.3) * 0.08, 0, Math.sin(tn / 1000 * 0.9) * 0.06);
   for (const [m, o0] of r.mats) m.opacity = o0 * r.fade;
-  r.aura.forEach((m, i) => { m.material.opacity = (i ? 0.025 : 0.04) * r.fade * (0.8 + Math.sin(tn / 120 + i * 2) * 0.2); m.rotation.y += dt * (i ? -1.5 : 1.5); });
-  r.smoke.material.opacity = 0.2 * r.fade; r.tail.material.opacity = 0.86 * r.fade; r.smoke.scale.set(1 + Math.sin(tn / 200) * 0.06, 1, 1 + Math.cos(tn / 230) * 0.06);
+  r.aura.forEach((m, i) => { m.material.opacity = (i ? 0.012 : 0.02) * r.fade * (0.8 + Math.sin(tn / 120 + i * 2) * 0.2); m.rotation.y += dt * (i ? -1.5 : 1.5); });
+  r.tail.rotation.y = Math.sin(tn / 1000 * 1.1) * 0.1;
   if (r.grp.visible && Math.random() < 0.5) { const q = r.grp.position, an = Math.random() * 6.28; A.burst(q.x + Math.sin(an) * sc, q.y - 1.2 * sc + Math.random() * 2.6 * sc, q.z + Math.cos(an) * sc, Math.random() < 0.6 ? RK.aura : '#f0e8ff', 1, 1.2, 0.5, 0.1, -3); }
   if ((r.glowUntil || 0) > tn && Math.random() < 0.8) { const q = r.grp.position, an = Math.random() * 6.28; A.burst(q.x + Math.sin(an) * 1.3 * sc, q.y + (Math.random() - 0.3) * 2.4 * sc, q.z + Math.cos(an) * 1.3 * sc, Math.random() < 0.5 ? '#ffffff' : '#bfe8ff', 1, 1.5, 0.6, 0.12, -3); }
   return true;
 }
 // một cánh tay: xoay thẳng tới điểm ngắm (toạ độ thế giới) và duỗi dài ra cho tới nơi
-const ARM_LEN = 2.8;
+const ARM_LEN = 2.8, ARM_REST = 0.92; // ARM_REST: độ duỗi lúc nghỉ (khuỷu gập)
 function armPose(r, arm, a, at, sc, tn) {
   const s = arm.s, i = s > 0 ? 1 : 0;
-  r.grp.localToWorld(_rt.set(s * 1.25, -0.45 + Math.sin(tn / 1000 * 2 + i * 1.7) * 0.15, 1.25)); // nghỉ: buông thõng hơi đưa ra trước, đung đưa nhẹ
-  let ext = 1, curl = 0.45;
+  r.grp.localToWorld(_rt.set(s * 1.5, (i ? 0.15 : -0.5) + Math.sin(tn / 1000 * 2 + i * 1.7) * 0.15, i ? 1.6 : 1.2)); // nghỉ: khuỷu gập, một tay buông thấp, một tay đưa ra trước, đung đưa nhẹ
+  let ext = ARM_REST, curl = 0.4, droop = 0.55;
   if (a && (a.both || a.arm === i)) {
     const h = a.hit, out = _ro.set(Math.cos(r.face), 0, -Math.sin(r.face)).multiplyScalar(s); // hướng ra ngoài phía cánh tay này
-    arm.pv.getWorldPosition(_rs);
+    arm.pv.getWorldPosition(_rs); droop = 0;
     const T = _rw.set(a.tx, a.ty + (a.k === 'smash' ? 0.25 : 1.0), a.tz);
     if (a.k === 'smash') T.addScaledVector(out, 0.55 * sc);
     const need = () => Math.max(0.8, Math.min(3.6, _rs.distanceTo(_rt) / (ARM_LEN * sc)));
@@ -2170,20 +2059,20 @@ function armPose(r, arm, a, at, sc, tn) {
       curl = 1.45;
       if (at < h * 0.55) { r.grp.localToWorld(_rt.set(s * 1.0, 0.6, -0.8)); _rt.lerp(rest, 1 - at / (h * 0.55)); ext = 0.9; }
       else if (at < h + 0.3) { _rt.copy(T); const k = Math.min(1, (at - h * 0.55) / (h * 0.45)); ext = 0.9 + (need() - 0.9) * k * k; }
-      else { const k = Math.min(1, (at - h - 0.3) / Math.max(0.05, a.dur - h - 0.3)); _rt.copy(T); const n = need(); _rt.lerp(rest, k); ext = n + (1 - n) * k; }
+      else { const k = Math.min(1, (at - h - 0.3) / Math.max(0.05, a.dur - h - 0.3)); _rt.copy(T); const n = need(); _rt.lerp(rest, k); ext = n + (ARM_REST - n) * k; }
     } else if (a.k === 'claw') { // giơ cao ra ngoài → cào chéo xuống qua mục tiêu → thu về
       curl = 0.15;
       if (at < h * 0.7) { _rt.copy(T).addScaledVector(out, 1.5 * sc); _rt.y += 2.0 * sc; _rt.lerp(rest, 1 - at / (h * 0.7)); ext = need(); }
       else if (at < h * 1.8) { const k = Math.min(1, (at - h * 0.7) / (h * 1.1)); _rt.copy(T).addScaledVector(out, (1.5 - 2.9 * k) * sc); _rt.y += (2.0 - 2.4 * k) * sc; ext = need(); }
-      else { const k = Math.min(1, (at - h * 1.8) / Math.max(0.05, a.dur - h * 1.8)); _rt.copy(T).addScaledVector(out, -1.4 * sc); _rt.y -= 0.4 * sc; const n = need(); _rt.lerp(rest, k); ext = n + (1 - n) * k; }
+      else { const k = Math.min(1, (at - h * 1.8) / Math.max(0.05, a.dur - h * 1.8)); _rt.copy(T).addScaledVector(out, -1.4 * sc); _rt.y -= 0.4 * sc; const n = need(); _rt.lerp(rest, k); ext = n + (ARM_REST - n) * k; }
     } else { // smash: hai tay giơ cao quá đầu → đập thẳng xuống
       curl = 1.1;
       if (at < h * 0.6) { r.grp.localToWorld(_rt.set(s * 0.7, 3.2, 0.8)); ext = 1; }
       else if (at < h + 0.3) { _rt.copy(T); const k = Math.min(1, (at - h * 0.6) / (h * 0.4)); ext = 1 + (need() - 1) * k; }
-      else { const k = Math.min(1, (at - h - 0.3) / Math.max(0.05, a.dur - h - 0.3)); _rt.copy(T); const n = need(); _rt.lerp(rest, k); ext = n + (1 - n) * k; }
+      else { const k = Math.min(1, (at - h - 0.3) / Math.max(0.05, a.dur - h - 0.3)); _rt.copy(T); const n = need(); _rt.lerp(rest, k); ext = n + (ARM_REST - n) * k; }
     }
   }
-  arm.pv.lookAt(_rt); arm.seg.scale.z = ext; arm.hand.position.z = 2.05 * ext;
+  arm.pv.lookAt(_rt); arm.reach(ext); arm.hand.rotation.x += (droop - arm.hand.rotation.x) * 0.25;
   for (const [f0, f1] of arm.fingers) { f0.rotation.x = curl * 0.45; f1.rotation.x = curl; }
 }
 // ba vệt vuốt song song loé sáng ở chỗ trúng
@@ -2521,6 +2410,8 @@ function newCFx(m, p, K) {
     case 'sunorbs': sunOrbsFx(m, p, SPS.crowcloak.kc); return true;
     case 'sunorbgo': sunOrbGoFx(m, p, SPS.crowcloak.kc); return true;
     case 'sunorbhit': sunBlastFx(m, SPS.crowcloak.kc); return true;
+    case 'sunmirror': sunMirrorFx(m, p, SPS.crowcloak.kc); return true;
+    case 'smrefl': sunReflFx(m, p, SPS.crowcloak.kc); return true;
     case 'wolfguard': wolfGuardFx(m, p, SPS.copyninja.kc); return true;
     case 'wgblock': wolfBlockFx(m, p); return true;
     case 'yclaw': rikaClawFx(m, p, false, false); return true;
@@ -3784,6 +3675,40 @@ function sunBlastFx(m, K) {
   waveRing(x, y, z, r, '#ffd89a', 0.42, 0.12); A.groundRing(x, y, z, K.c2, r, 0.5); groundCrack(x, y, z, r * 0.6, '#ff6a1a');
   A.burst(x, m.y, z, K.c, 24, 10, 0.6, 0.2, 4); A.burst(x, m.y, z, '#341a2c', 14, 7, 0.9, 0.18, 5);
   if (near(x, z, 60)) { A.sfx.boom(m.last ? 1 : 0.75); A.noise(0.4, 0.25, 500); } shakeNear(x, z, r + 22, m.last ? 0.7 : 0.45);
+}
+// ---- Itachi C: Kim Ô khép cánh bọc kín người, Nhật Kính (gương mặt trời) xoay trước ngực
+function sunMirror() {
+  const grp = new THREE.Group(), face = basic('#fff1c4', 0.42, { side: THREE.DoubleSide }), rimM = basic('#ffb52e', 0.95), sheen = basic('#ffffff', 0.5, { side: THREE.DoubleSide });
+  grp.add(new THREE.Mesh(new THREE.CircleGeometry(1, 40), face));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.07, 8, 48), rimM); grp.add(rim);
+  const rays = new THREE.Group(); for (let i = 0; i < 12; i++) { const r = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 4), rimM); const a = i / 12 * PI2; r.position.set(Math.sin(a) * 1.2, Math.cos(a) * 1.2, 0); r.rotation.z = -a; rays.add(r); } grp.add(rays);
+  const sl = sunSeal(10); sl.grp.rotation.x = Math.PI / 2; sl.grp.scale.setScalar(0.5); sl.grp.position.z = 0.02; grp.add(sl.grp);
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 2), sheen); st.position.z = 0.03; grp.add(st);
+  return { grp, fade(k) { face.opacity = 0.42 * k; rimM.opacity = 0.95 * k; sheen.opacity = 0.5 * k; sl.fade(k); }, spin(t) { rays.rotation.z = t * 0.8; sl.spin(t * 1.4); st.position.x = Math.sin(t * 2.2) * 0.75; st.scale.y = Math.sqrt(Math.max(0.05, 1 - st.position.x * st.position.x)); } };
+}
+function sunMirrorFx(m, p, K) {
+  const B = sunCrow(0.9), Mi = sunMirror(), grp = new THREE.Group(), T = m.d, tok = p.sunM = { hit: 0 }; grp.add(B.grp, Mi.grp); Mi.grp.position.set(0, 1.35, 1.25);
+  B.grp.position.set(0, 2.1, -0.35); B.grp.scale.setScalar(1.25);
+  p.fighter.playAnim('qguard', 0.6); p.fighter.heroEye = { c: '#ffb03a', until: g0().t + T };
+  A.addFx(grp, T, (u) => {
+    const t = u * T, P = posOf(p), k = Math.min(1, t / 0.22) * Math.min(1, (T - t) / 0.28); grp.visible = p.alive !== false && p.sunM === tok && p.fighter.group.visible;
+    grp.position.set(P.x, P.y || 0, P.z); grp.rotation.y = yawOf(p); tok.hit = Math.max(0, tok.hit - 0.05);
+    const br = Math.sin(t * 2.4) * 0.05; for (const w of B.wings) { w.root.rotation.set(0, 0.5 + br, -1.05); w.hand.rotation.set(0, 0.7 + tok.hit * 0.3, -0.35); } B.halo.rotation.z = t * 0.7; B.fade(k * (isMe(p) ? 0.45 : 0.9)); // cánh khép ôm lấy người, người dùng nhìn xuyên qua
+    Mi.spin(t); Mi.fade(k * (0.75 + tok.hit * 0.25)); Mi.grp.scale.setScalar(0.85 + 0.1 * k + tok.hit * 0.15);
+    if (Math.random() < 0.3) A.burst(P.x + rnd(-1.2, 1.2), (P.y || 0) + rnd(0.3, 3), P.z + rnd(-1.2, 1.2), Math.random() < 0.5 ? K.c2 : K.c, 1, 1, 0.6, 0.1, -2);
+  });
+  A.groundRing(m.x, m.y, m.z, K.c, 3, 0.5); waveRing(m.x, m.y, m.z, 2.6, K.c2, 0.4, 0.08);
+  if (near(m.x, m.z)) { A.spName(m.x, m.y + 4.3, m.z, K); A.sfx.fire(); A.tone(760, 0.5, 'sine', 0.08, 320); }
+  if (isMe(p)) banner('🪞 Nhật Kính Hộ Thân ' + T + ' giây: giảm 65% sát thương, phản đòn', K.ui, 1.6);
+}
+// tia phản xạ từ gương về kẻ tấn công
+function sunReflFx(m, p, K) {
+  if (p.sunM) p.sunM.hit = 1;
+  const yw = yawOf(p), x = m.x + Math.sin(yw) * 1.25, y = m.y + 1.35, z = m.z + Math.cos(yw) * 1.25, a = new THREE.Vector3(x, y, z), b = new THREE.Vector3(m.x2, m.y2, m.z2), L = a.distanceTo(b) || 1;
+  const mat = basic('#ffe7a0', 0.95), beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, L, 8, 1, true), mat); beam.position.copy(a).lerp(b, 0.5); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  A.addFx(beam, 0.22, (u) => { mat.opacity = 0.95 * (1 - u); beam.scale.set(1 + u, 1, 1 + u); });
+  A.burst(x, y, z, '#fff4c0', 10, 5, 0.3, 0.1, 1); A.burst(m.x2, m.y2, m.z2, K.c, 10, 6, 0.4, 0.14, 2);
+  if (near(m.x, m.z, 40)) A.sfx.block();
 }
 // ---- Itachi Z: Kim Ô hoàn chỉnh + đại vũ kiếm
 function crowGatherFx(m, p, K) {
