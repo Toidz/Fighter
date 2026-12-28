@@ -1344,6 +1344,43 @@ export const COSTUMES = {
       k.box(k.body, 0.07, 0.045, 0.02, '#c8ccd4', 0, 0.06, k.br * 0.9, 0, 0, 0, true);
     },
   },
+  // ---- Geto Suguru (theo ảnh): áo tu sĩ xanh than tay rộng thùng thình, cà sa xanh lục khung vàng vắt chéo vai, dây vàng thắt nơ bên hông,
+  // hakama xanh than ống rộng túm gấu, tất trắng tabi, dép zori quai đỏ, khuyên tai lỗ lớn
+  geto: {
+    spec: () => base('#262a48', '#262a48', '#f2f0ea', { sleeve: '#262a48', leg: '#262a48', shin: '#f2f0ea', scale: 1.06,
+      skirt: { c: '#22263f', r0: 0.2, r1: 0.36, h: 0.66, y: -0.33 } }),
+    dress(k) {
+      const NV = '#262a48', NV2 = '#1a1d34', GN = '#2e5a32', GN2 = '#24472a', GD = '#c8a040', tp = k.tp, body = k.body, hh = k.hh;
+      // vạt áo chéo trước ngực (cổ áo giao lĩnh), lớp áo trong sáng hơn
+      for (const s of [-1, 1]) k.box(tp, 0.05, 0.36, 0.02, '#3a3e62', s * 0.05, 0.5, 0.155, 0, 0, s * 0.5, true);
+      // tay áo rộng: loe to từ khuỷu, buông dài
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.075, 0.135, 0.3, 14, true), NV, { outline: false, side: THREE.DoubleSide }), 0, -0.15, 0); put(a.el, M(G.cyl(0.13, 0.135, 0.02, 14), NV2, { outline: true }), 0, -0.33, 0); }
+      // cà sa xanh lục: tấm lớn phủ ngực – bụng – đùi, khung và lưới vàng
+      const kesa = new THREE.Group(); put(tp, kesa, 0.02, 0.32, 0.16, 0, 0, -0.08);
+      k.box(kesa, 0.4, 0.62, 0.02, GN, 0, 0, 0, 0, 0, 0, true);
+      for (const x of [-0.2, -0.067, 0.067, 0.2]) k.box(kesa, 0.022, 0.62, 0.026, GD, x, 0, 0.002);
+      for (const y of [-0.31, -0.12, 0.08, 0.31]) k.box(kesa, 0.42, 0.022, 0.026, GD, 0, y, 0.002);
+      k.box(kesa, 0.12, 0.17, 0.024, GN2, -0.13, 0.2, 0.001);
+      const kesa2 = new THREE.Group(); put(body, kesa2, 0.04, -0.2, k.br * 0.85, -0.12, 0, -0.08);
+      k.box(kesa2, 0.4, 0.36, 0.02, GN, 0, 0, 0, 0, 0, 0, true);
+      for (const x of [-0.2, -0.067, 0.067, 0.2]) k.box(kesa2, 0.022, 0.36, 0.026, GD, x, 0, 0.002);
+      for (const y of [-0.17, 0.05, 0.17]) k.box(kesa2, 0.42, 0.022, 0.026, GD, 0, y, 0.002);
+      // dây vàng vắt qua vai trái xuống lưng, nơ thắt bên hông phải
+      k.box(tp, 0.05, 0.62, 0.02, GD, 0.15, 0.4, 0.17, 0, 0, 0.12, true); k.box(tp, 0.05, 0.62, 0.02, GD, 0.12, 0.4, -0.17, 0, 0, -0.2, true);
+      k.box(tp, 0.06, 0.06, 0.04, GD, 0.17, 0.7, 0.02, 0, 0, 0, true);
+      for (const s of [-1, 1]) k.box(tp, 0.1, 0.03, 0.02, GD, -0.24 + s * 0.05, 0.3, 0.12, 0, 0, s * 0.5, true);
+      k.box(tp, 0.022, 0.16, 0.02, GD, -0.25, 0.2, 0.12, 0, 0, 0.2); k.box(tp, 0.022, 0.14, 0.02, GD, -0.22, 0.21, 0.12, 0, 0, -0.15);
+      k.belt(NV2, 0.06, 0.04, 1.18);
+      // hakama túm gấu ở bắp chân, tất trắng, dép zori đế nâu quai đỏ
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.knee, M(G.cyl(0.13, 0.15, 0.24, 14), NV, { outline: true }), 0, -0.14, 0); put(lg.knee, M(G.cyl(0.11, 0.1, 0.05, 14), NV2, { outline: true }), 0, -0.27, 0);
+        k.box(lg.knee, 0.15, 0.025, 0.3, '#8a6238', 0, -0.49, 0.05, 0, 0, 0, true);
+        k.box(lg.knee, 0.13, 0.018, 0.02, '#b02028', 0, -0.44, 0.1); k.box(lg.knee, 0.02, 0.03, 0.1, '#b02028', 0.02, -0.44, 0.14);
+      }
+      // khuyên tai lỗ lớn
+      for (const s of [-1, 1]) { put(hh, M(G.cyl(0.035, 0.035, 0.02, 12), '#1a1418', { outline: false }), s * 0.29, -0.06, 0.0, 0, 0, Math.PI / 2); put(hh, M(G.tor(0.035, 0.008, 12), GD, { outline: false }), s * 0.302, -0.06, 0, 0, Math.PI / 2, 0); }
+    },
+  },
   // ---- Fushiguro Megumi (theo ảnh): đồng phục Jujutsu xanh than cổ đứng cao, cúc cổ bên vai, quần cùng màu, giày nâu
   megumi: {
     spec: () => base('#1e2438', '#1e2438', '#5a3a26', { sleeve: '#1e2438', leg: '#1e2438', shin: '#1e2438' }),

@@ -1185,6 +1185,46 @@ module.exports = function createHeroes(A) {
     return true;
   };
 
+  /* ------------------------------------------------------------ Geto Suguru */
+  // Q Chú Linh Truy Kích: chú linh bay K.speed m/s tới kẻ địch gần tâm ngắm (bám theo), cắn + làm chậm; không có thì lao thẳng K.len m
+  sp.cursechase = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t);
+    setCd(p, second, K, t); busy(p, t, 300); p.yaw = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : yaw;
+    const x = p.x, y = p.y, z = p.z, len = tg ? Math.hypot(tg.x - x, tg.z - z) : S.lineLen(mapOf(room), x, z, p.yaw, K.len), ms = Math.round(len / K.speed * 1000) + 120;
+    bcast(room, { ...spMsg(p, second, p.yaw), tg: tg ? tg.id : 0, len: r2(len), d: ms / 1000 });
+    later(room, ms, () => {
+      if (!p.alive) return;
+      if (tg) { if (tg.alive) { const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1; damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk, slowFx(K)); } }
+      else beamHit(room, p, x, y + 0.9, z, p.yaw, len, 1.6, K.dmg, K.knock, wk, slowFx(K));
+    });
+    return true;
+  };
+  // E Rồng Chú Linh: rồng lao thẳng K.len m trong K.time ms, K.n lần sát thương dọc đường, lần cuối hất văng
+  sp.cursedragon = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), x = p.x, y = p.y, z = p.z, len = S.lineLen(mapOf(room), x, z, yaw, K.len);
+    setCd(p, second, K, t); busy(p, t, 450); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), len: r2(len), d: K.time / 1000, w: K.w });
+    for (let i = 0; i < K.n; i++) later(room, K.time * 0.35 + i * K.every, () => { if (p.alive) beamHit(room, p, x, y + 0.9, z, yaw, len, K.w, K.dmg, i === K.n - 1 ? K.fin : K.knock, wk); });
+    return true;
+  };
+  // C Chú Linh Phòng Hộ: lá chắn K.pct máu K.dur giây, mỗi K.every ms đẩy lùi kẻ địch trong K.rad m
+  c.curseward = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.c'), tok = p.getoWard = {};
+    p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + ms;
+    bcast(room, { t: 'spc', id: p.id, k: 'hgward', ...pos(p), a: p.armor, d: K.dur, r: K.rad });
+    for (let at = K.every; at <= ms; at += K.every) later(room, at, () => { if (p.alive && p.getoWard === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
+    return true;
+  };
+  // Z Uzumaki: gom chú linh K.charge ms (miễn khống chế), phóng luồng năng lượng thẳng K.len m rộng K.w m
+  z.uzumaki = function (room, p, K) {
+    const t = now(), wk = wkOf(p, '.z'), x = p.x, y = p.y, z0 = p.z, yaw = p.yaw, len = S.lineLen(mapOf(room), x, z0, yaw, K.len);
+    if (p.veh) dismount(room, p);
+    freeCc(p, t, K.charge + 400); busy(p, t, K.charge + 400);
+    bcast(room, { t: 'zsk', id: p.id, k: 'uzumaki', ...pos(p), yaw: r2(yaw), d: K.charge / 1000, len: r2(len), w: K.w });
+    later(room, K.charge, () => { if (p.alive) beamHit(room, p, x, y + 0.9, z0, yaw, len, K.w, K.dmg, K.knock, wk); });
+    return true;
+  };
+
   /* ------------------------------------------------------------ Ryomen Sukuna */
   // Q Giải: nhát chém vô hình trúng gần như tức thì kẻ địch gần tâm ngắm; không có thì cắt thẳng K.len m
   sp.dismantle = function (room, p, K, yaw, second) {

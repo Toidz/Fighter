@@ -5,7 +5,7 @@ import { Fighter, buildWeapon } from './character.js';
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'baki', 'whitebeard', 'sukuna', 'megumi']);
+export const HERO_IDS = new Set(['geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'baki', 'whitebeard', 'sukuna', 'megumi']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -2471,6 +2471,7 @@ function newSpecialFx(m, p, K) {
   if (o === 'whitebeard') { if (!m.r) quakePunchFx(m, p, K); else quakeSlamFx(m, p, K); return true; }
   if (o === 'sukuna') { if (!m.r) dismantleFx(m, p, K); else cleaveFx(m, p, K); return true; }
   if (o === 'megumi') { if (!m.r) dogsFx(m, p, K); else nueFx(m, p, K); return true; }
+  if (o === 'geto') { if (!m.r) curseChaseFx(m, p, K); else curseDragonFx(m, p, K); return true; }
   if (o === 'chainsaw') { if (!m.r) sawDashFx(m, p, K); else sawSpinFx(m, p, K); return true; }
   if (o === 'jinwoo') { if (!m.r) shadowStepFx(m, p, K); else shadowBladesFx(m, p, K); return true; }
   if (o === 'deku' && !m.r) { dekuSmashDash(m, p, K); return true; }
@@ -2497,6 +2498,7 @@ function newCFx(m, p, K) {
     case 'hwbshield': wbShieldFx(m, p, SPS.whitebeard.kc); return true;
     case 'hsguard': sukGuardFx(m, p, SPS.sukuna.kc); return true;
     case 'hmsink': sinkFx(m, p, SPS.megumi.kc); return true;
+    case 'hgward': curseWardFx(m, p, SPS.geto.kc); return true;
     case 'hdevil': devilRegenFx(m, p, SPS.chainsaw.kc); return true;
     case 'hsarmor': shadowArmorFx(m, p, SPS.jinwoo.kc); return true;
     case 'yclaw': rikaClawFx(m, p, false, false); return true;
@@ -2535,6 +2537,7 @@ function newZFx(m, p, K) {
     case 'sukslash': sukSlashFx(m); return true;
     case 'sukend': return true;
     case 'mahoraga': mahoragaFx(m, p, SPS.megumi.z); return true;
+    case 'uzumaki': uzumakiFx(m, p, SPS.geto.z); return true;
     case 'mhadapt': mahoAdaptFx(m); return true;
     case 'mhskill': mahoSkillFx(m, SPS.megumi.z); return true;
     case 'csm': csmFx(m, p, SPS.chainsaw.z); return true;
@@ -2830,6 +2833,97 @@ function mahoAdaptFx(m) {
   const w = o.fighter.mahoWheel, r0 = w.rotation.z;
   A.addFx(new THREE.Group(), 0.3, (u) => { w.rotation.z = r0 - u * Math.PI / 4; });
   const P = posOf(o); A.burst(P.x, (P.y || 0) + 8.5, P.z, '#ffe8a0', 10, 3, 0.4, 0.08, 0); A.dmgText(P.x, (P.y || 0) + 9.2, P.z, '☸️ THÍCH NGHI ' + m.n, 'spn');
+}
+
+/* ------------------------------------------------------------ Geto Suguru (Chú Linh Thao Thuật) */
+const GT = { pu: '#9a6aff', dk: '#140a20', sk: '#6a5a7a', sk2: '#4a3a5a', eye: '#ffe25a', te: '#f0ead8' };
+// chú linh quái vật: thân tròn xám tím, miệng ngoác răng nhọn, nhiều mắt vàng, xúc tu
+function curseSpirit(s = 1) {
+  const g = new THREE.Group(), mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), mat(GT.sk)); body.scale.set(1, 0.85, 1.15); g.add(body);
+  const maw = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), new THREE.MeshBasicMaterial({ color: '#2a0a14' })); maw.position.set(0, -0.08, 0.42); maw.scale.set(1.1, 0.6, 0.6); g.add(maw);
+  for (let i = 0; i < 8; i++) { const x = -0.3 + i * 0.085; for (const up of [1, -1]) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.13, 4), mat(GT.te)); t.position.set(x, -0.08 + up * 0.13, 0.6); t.rotation.x = up > 0 ? Math.PI : 0; g.add(t); } }
+  for (const [x, y, r] of [[-0.22, 0.28, 0.08], [0.2, 0.3, 0.09], [0, 0.42, 0.06], [-0.36, 0.12, 0.05], [0.36, 0.14, 0.055]]) { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), new THREE.MeshBasicMaterial({ color: GT.eye })); e.position.set(x, y, 0.5); g.add(e); const pu = new THREE.Mesh(new THREE.SphereGeometry(r * 0.45, 6, 5), new THREE.MeshBasicMaterial({ color: '#100808' })); pu.position.set(x, y, 0.5 + r * 0.8); g.add(pu); }
+  const legs = [];
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, l = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.7, 5), mat(GT.sk2)); l.position.set(Math.sin(a) * 0.35, -0.45, Math.cos(a) * 0.35 - 0.1); l.rotation.set(Math.PI + Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5); g.add(l); legs.push(l); }
+  g.userData.legs = legs; g.scale.setScalar(s); return g;
+}
+function curseChaseFx(m, p, K) {
+  const g = g0(), d = m.d, P0 = posOf(p), x0 = P0.x, y0 = (P0.y || 0) + 1, z0 = P0.z, yw = m.yaw;
+  const spirit = curseSpirit(1.1), tg = m.tg ? g.players.get(m.tg) || g.mobs.get(m.tg) : null;
+  A.burst(x0 + Math.sin(yw), y0, z0 + Math.cos(yw), GT.pu, 18, 3, 0.5, 0.1, 0); A.burst(x0, y0, z0, GT.dk, 14, 2, 0.6, 0.12, -1);
+  A.addFx(spirit, d + 0.05, (u) => {
+    let tx = x0 + Math.sin(yw) * m.len, tz = z0 + Math.cos(yw) * m.len, ty = y0;
+    if (tg) { const T = posOf(tg); tx = T.x; tz = T.z; ty = (T.y || 0) + 1; }
+    const k = Math.min(1, u * (d + 0.05) / d);
+    spirit.position.set(x0 + (tx - x0) * k, y0 + (ty - y0) * k + Math.sin(k * Math.PI) * 1.2, z0 + (tz - z0) * k);
+    spirit.rotation.y = Math.atan2(tx - x0, tz - z0); spirit.rotation.z = Math.sin(u * 40) * 0.15;
+    for (const [i, l] of spirit.userData.legs.entries()) l.rotation.y = Math.sin(u * 50 + i) * 0.4;
+    if (Math.random() < 0.6) A.burst(spirit.position.x, spirit.position.y, spirit.position.z, Math.random() < 0.5 ? GT.pu : GT.dk, 1, 1, 0.4, 0.1, -1);
+  });
+  if (near(x0, z0)) A.tone(90, d, 'sawtooth', 0.05, 140);
+  A.later(d, () => { const P = spirit.position; A.burst(P.x, P.y, P.z, '#a01020', 22, 5, 0.5, 0.1, 6); A.burst(P.x, P.y, P.z, GT.pu, 20, 4, 0.5, 0.1, 0); A.groundRing(P.x, (P.y || 1) - 1, P.z, GT.pu, 2, 0.4); if (near(P.x, P.z)) { A.sfx.smash && A.sfx.smash(); A.noise(0.18, 0.25, 700); } });
+}
+// rồng chú linh: đầu sừng, hàm răng, thân đốt dài uốn lượn bay thẳng tới trước
+function curseDragonFx(m, p, K) {
+  const g = g0(), d = m.d, P0 = posOf(p), x0 = P0.x, y0 = (P0.y || 0) + 1.6, z0 = P0.z, yw = m.yaw, sx = Math.sin(yw), sz = Math.cos(yw), px = Math.cos(yw), pz = -Math.sin(yw);
+  const grp = new THREE.Group(), N = 22, segs = [], mat = new THREE.MeshLambertMaterial({ color: K.c }), mat2 = new THREE.MeshLambertMaterial({ color: '#9aa0b4' });
+  const head = new THREE.Group(); grp.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), mat); skull.scale.set(0.9, 0.8, 1.4); head.add(skull);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 1.1), mat2); jaw.position.set(0, -0.45, 0.6); jaw.rotation.x = 0.35; head.add(jaw);
+  for (let i = 0; i < 7; i++) for (const yv of [-0.28, -0.52]) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 4), new THREE.MeshLambertMaterial({ color: GT.te })); t.position.set(-0.36 + i * 0.12, yv, 0.95); t.rotation.x = yv > -0.4 ? Math.PI : 0; head.add(t); }
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: GT.eye })); e.position.set(s * 0.42, 0.22, 0.6); head.add(e);
+    const h = new THREE.Mesh(new THREE.ConeGeometry(0.12, 1.0, 6), mat2); h.position.set(s * 0.35, 0.65, -0.4); h.rotation.set(-1.0, 0, s * 0.3); head.add(h); }
+  for (let i = 0; i < N; i++) { const r = 0.62 * (1 - i / N * 0.65), sg = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), i % 2 ? mat : mat2); grp.add(sg); segs.push(sg);
+    if (i % 2 === 0) { const fin = new THREE.Mesh(new THREE.ConeGeometry(r * 0.35, r * 1.2, 4), mat2); fin.position.y = r * 0.9; sg.add(fin); } }
+  const path = (s) => { const t = Math.max(0, s); return [x0 + sx * t + px * Math.sin(t * 0.7) * 0.9, y0 + Math.sin(t * 0.5) * 0.5, z0 + sz * t + pz * Math.sin(t * 0.7) * 0.9]; };
+  const span = m.len + 4, life = d + 0.45;
+  A.addFx(grp, life, (u) => {
+    const tt = u * life, s = Math.min(span, tt / d * span), fade = tt > d ? 1 - (tt - d) / 0.45 : 1;
+    const [hx, hy, hz] = path(s), [ax, ay, az] = path(s - 0.3); head.position.set(hx, hy, hz); head.lookAt(hx + (hx - ax), hy + (hy - ay), hz + (hz - az));
+    jaw.rotation.x = 0.25 + Math.abs(Math.sin(tt * 14)) * 0.35;
+    for (let i = 0; i < N; i++) { const [x, y, z] = path(s - 0.9 - i * 0.55); segs[i].position.set(x, y, z); segs[i].visible = s - 0.9 - i * 0.55 > -0.5; }
+    grp.scale.setScalar(1); grp.children.forEach((c) => { c.visible = c.visible && fade > 0.05; }); if (fade < 1) grp.position.y = -(1 - fade) * 2;
+    if (Math.random() < 0.7) A.burst(hx, hy - 0.5, hz, Math.random() < 0.5 ? GT.pu : '#8a7a6a', 2, 3, 0.5, 0.12, 4);
+  });
+  if (near(x0, z0, 60)) { A.tone(70, d + 0.3, 'sawtooth', 0.08, 30); A.noise(d, 0.18, 400); }
+  for (let i = 0; i < 4; i++) A.later(d * (0.3 + i * 0.2), () => { const [x, , z] = path(span * (0.3 + i * 0.2)); A.groundRing(x, P0.y || 0, z, GT.pu, m.w * 1.6, 0.35); });
+}
+// C: chú linh đặc cấp quấn quanh người – vỏ tím mờ, các mắt vàng xoay quanh, mỗi 0,5 giây đẩy lùi
+function curseWardFx(m, p, K) {
+  const gen = p.armorGen = (p.armorGen || 0) + 1; p.armor = m.a; p.armorEnd = tNow() / 1000 + m.d;
+  armorShell(p, m.d, GT.dk, K.c, gen);
+  const ring = new THREE.Group(), eyes = [];
+  for (let i = 0; i < 8; i++) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: GT.eye })); ring.add(e); eyes.push(e); }
+  const coil = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.22, 8, 32), new THREE.MeshLambertMaterial({ color: GT.sk, transparent: true, opacity: 0.85 })); coil.rotation.x = Math.PI / 2; ring.add(coil);
+  A.addFx(ring, m.d, (u) => { const P = posOf(p); ring.visible = p.alive && p.armorGen === gen; ring.position.set(P.x, (P.y || 0) + 1 + Math.sin(u * 20) * 0.2, P.z); ring.rotation.y = u * 18;
+    eyes.forEach((e, i) => { const a = i / 8 * Math.PI * 2; e.position.set(Math.sin(a) * 1.15, 0.2 + Math.sin(u * 30 + i) * 0.4, Math.cos(a) * 1.15); }); });
+  for (let at = 0.5; at <= m.d; at += 0.5) A.later(at, () => { if (!p.alive || p.armorGen !== gen) return; const P = posOf(p); A.groundRing(P.x, P.y || 0, P.z, GT.pu, m.r, 0.3); A.burst(P.x, (P.y || 0) + 1, P.z, GT.dk, 8, 4, 0.4, 0.1, 0); });
+  if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K);
+}
+// Z: quả cầu xoáy chú linh lớn dần trước mặt, rồi phóng luồng năng lượng hủy diệt
+function uzumakiFx(m, p, K) {
+  const g = g0(), d = m.d, x = m.x, y = m.y, z = m.z, yw = m.yaw, sx = Math.sin(yw), sz = Math.cos(yw);
+  p.fighter.playAnim('raise', d + 0.1); A.spName(x, y + 3.6, z, K);
+  if (near(x, z, 80)) { A.sayLine(x, y + 4.3, z, K.say, K.ui); A.tone(50, d + 0.6, 'sawtooth', 0.12, 160); }
+  const bx = x + sx * 1.6, by = y + 2.6, bz = z + sz * 1.6;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), basic(GT.dk, 0.92)), halo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), basic(GT.pu, 0.35, ADD));
+  const swirl = new THREE.Group(); for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 6, 40), basic(i === 1 ? '#ffffff' : GT.pu, 0.7, ADD)); t.rotation.set(i * 1.05, i * 0.6, 0); swirl.add(t); }
+  A.addFx(ball, d + 0.15, (u) => { const k = Math.min(1, u * (d + 0.15) / d), r = 0.3 + k * 1.5; ball.position.set(bx, by, bz); ball.scale.setScalar(r); halo.position.set(bx, by, bz); halo.scale.setScalar(r * 1.35); swirl.position.set(bx, by, bz); swirl.scale.setScalar(r); swirl.rotation.y += 0.25; swirl.rotation.x += 0.12;
+    if (Math.random() < 0.9) { const a = Math.random() * 6.28, b = Math.random() * 3.14, rr = 3 + Math.random() * 2; A.burst(bx + Math.sin(a) * Math.sin(b) * rr, by + Math.cos(b) * rr, bz + Math.cos(a) * Math.sin(b) * rr, Math.random() < 0.6 ? GT.sk : GT.pu, 1, 0.5, 0.35, 0.14, 0); } });
+  A.addFx(halo, d + 0.15, () => {}); A.addFx(swirl, d + 0.15, () => {});
+  // vài chú linh nhỏ bay vào quả cầu
+  for (let i = 0; i < 6; i++) { const sp = curseSpirit(0.45), a = i / 6 * Math.PI * 2, r0 = 6; A.addFx(sp, d * 0.9, (u) => { const k = 1 - u; sp.position.set(bx + Math.sin(a + u * 3) * r0 * k, by + Math.sin(i + u * 5) * k * 2, bz + Math.cos(a + u * 3) * r0 * k); sp.rotation.y = a + u * 6; }); }
+  A.later(d, () => {
+    const L = m.len, mid = L / 2, beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true), basic(GT.pu, 0.6, ADD2)), core = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 18, 1, true), basic('#ffffff', 0.8, ADD2)), dark = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true), basic(GT.dk, 0.28, { side: THREE.DoubleSide }));
+    for (const b of [beam, core, dark]) { b.rotation.set(Math.PI / 2, 0, 0); b.rotation.order = 'YXZ'; b.rotation.y = yw; }
+    A.addFx(beam, 0.7, (u) => { const k = Math.min(1, u * 5), f = 1 - Math.max(0, (u - 0.5) / 0.5); beam.position.set(x + sx * mid * k, by - 0.6, z + sz * mid * k); beam.scale.set(m.w * f, L * k, m.w * f); });
+    A.addFx(core, 0.7, (u) => { const k = Math.min(1, u * 5), f = 1 - Math.max(0, (u - 0.5) / 0.5); core.position.set(x + sx * mid * k, by - 0.6, z + sz * mid * k); core.scale.set(m.w * 0.35 * f, L * k, m.w * 0.35 * f); });
+    A.addFx(dark, 0.7, (u) => { const k = Math.min(1, u * 5), f = 1 - Math.max(0, (u - 0.5) / 0.5); dark.position.set(x + sx * mid * k, by - 0.6, z + sz * mid * k); dark.scale.set(m.w * 1.25 * f, L * k, m.w * 1.25 * f); });
+    for (let i = 0; i < 8; i++) A.later(i * 0.05, () => { const t = (i + 1) / 8 * L; shockRing(x + sx * t, by - 0.6, z + sz * t, yw, m.w * 1.2, i % 2 ? '#ffffff' : GT.pu, 0.4); A.burst(x + sx * t, 0.4, z + sz * t, '#8a7a6a', 6, 5, 0.5, 0.12, 9); });
+    A.boom(bx, by, bz, 2.6, GT.pu, 0);
+    if (near(x, z, 80)) { A.sfx.smash && A.sfx.smash(); A.noise(0.7, 0.35, 350); g.shake = Math.max(g.shake, 0.8); }
+  });
 }
 
 /* ------------------------------------------------------------ Chainsaw Man (Denji) */

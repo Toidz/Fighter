@@ -219,6 +219,8 @@
                   desc: 'Thanh đại đao (bisento) cán dài của Râu Trắng, lưỡi cong lớn sống răng cưa. Mỗi nhát quét kèm chấn động.' },
     cursedhand: { name: 'Thủ ấn Vua Lời Nguyền', icon: '🤞', type: 'melee', anim: 'punchR', dmg: 30, range: 2.8, arc: 130, cd: 0.36, dur: 0.32, hit: 0.42, knock: 5, wt: 1.1, color: '#ff3a4a', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Bàn tay trần xăm hình của Sukuna – mỗi cú đánh xen lẫn nhát chém vô hình.' },
+    getohand: { name: 'Thủ ấn Chú Linh', icon: '🐉', type: 'melee', anim: 'punchR', dmg: 28, range: 2.6, arc: 120, cd: 0.36, dur: 0.32, hit: 0.42, knock: 4, wt: 1.05, color: '#9a6aff', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Geto chiến đấu tay không, nắm trong tay hàng nghìn chú linh đã thu phục.' },
     megumifist: { name: 'Thủ ấn Thập Chủng', icon: '🐺', type: 'melee', anim: 'punchR', dmg: 28, range: 2.6, arc: 120, cd: 0.36, dur: 0.32, hit: 0.42, knock: 4, wt: 1.05, color: '#6a8aff', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Megumi chiến đấu tay không, sẵn sàng kết ấn triệu hồi thức thần từ cái bóng.' },
     mahosword:  { name: 'Kiếm Diệt Tà', icon: '⚔️', type: 'melee', anim: 'chop', dmg: 40, range: 3.6, arc: 150, cd: 1.1, dur: 0.7, hit: 0.5, knock: 9, wt: 1, color: '#f4f0e0', noLoot: 1 },
@@ -386,6 +388,7 @@
     { id: 'baki', series: 'baki', name: 'Baki Hanma', icon: '👹', preset: { hair: 'spiky', hairColor: '#141014', accent: '#c81e24', eye: '#2a1810', skin: '#d8986a', gender: 'm' } },
     { id: 'chainsaw', series: 'csm', name: 'Chainsaw Man', icon: '🪚', preset: { hair: 'short', hairColor: '#d8a04a', accent: '#ff6a1a', eye: '#3a2a20', skin: '#efcfb4', gender: 'm' } },
     { id: 'jinwoo', series: 'solo', name: 'Sung Jin-Woo', icon: '👑', preset: { hair: 'spiky', hairColor: '#121218', accent: '#4a6aff', eye: '#5ab8ff', skin: '#efd2bc', gender: 'm' } },
+    { id: 'geto', series: 'jujutsu', name: 'Geto Suguru', icon: '🐉', preset: { hair: 'long', hairColor: '#141418', accent: '#5a3a8a', eye: '#2a2020', skin: '#f0d6c0', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
   ];
@@ -977,7 +980,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', baki: 'bakifist', whitebeard: 'murakumo', sukuna: 'cursedhand', megumi: 'megumifist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', baki: 'bakifist', whitebeard: 'murakumo', sukuna: 'cursedhand', megumi: 'megumifist', geto: 'getohand', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
@@ -1007,6 +1010,15 @@
     z: { name: 'Ma Hư La', icon: '☸️', kind: 'mahoraga', cd: 30, c: '#f4f0e0', c2: '#c8a030', ui: '#f4e8c0', life: 15000, hpPct: 0.3, mul: 0.1, adapt: 0.08, adaptMax: 6, dmg: 40, range: 5.4, arc: 150, knock: 9, every: 1300, hit: 500, speed: 10, skEvery: 3000, skRange: 11,
       sk: [{ name: 'Trảm Diệt Tà', icon: '🗡️', wind: 550, len: 13, w: 3.2, dmg: 30, knock: 14 }, { name: 'Giáng Thế Chấn Địa', icon: '💥', wind: 800, rad: 6.5, dmg: 28, knock: 8, up: 1000 }, { name: 'Pháp Luân Chuyển', icon: '☸️', wind: 700, rad: 8, dmg: 22, knock: 12, stun: 900 }], say: 'Với chiếc gậy kết giới này… ta triệu hồi Ma Hư La!',
       desc: 'Triệu hồi thức thần mạnh nhất – Đại Tướng Tám Nắm Kiếm MA HƯ LA với bánh xe thích nghi trên đầu trong 15 giây: thân hình KHỔNG LỒ, liên tục truy đuổi kẻ địch và chém bằng Kiếm Diệt Tà. Cứ 3 giây Ma Hư La tung lần lượt 3 tuyệt kỹ riêng: TRẢM DIỆT TÀ (nhát chém sóng kiếm thẳng 13 m, hất văng) · GIÁNG THẾ CHẤN ĐỊA (nhảy lên giáng xuống, nứt đất 6,5 m, hất tung) · PHÁP LUÂN CHUYỂN (bánh xe xoay tạo sóng vàng 8 m, choáng 0,9 giây). Mỗi đòn đánh trúng, bánh xe xoay một nấc – Ma Hư La THÍCH NGHI, sát thương (cả tuyệt kỹ) tăng thêm 8% (tối đa 6 nấc).' } };
+  // ---- Geto Suguru (Chú Linh Thao Thuật): Q Chú Linh Truy Kích · E Rồng Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
+  SPECIALS.geto = { name: 'Chú Linh Truy Kích', icon: '👹', kind: 'cursechase', cd: 8, c: '#9a6aff', c2: '#2a1a3a', ui: '#b89aff', range: 16, len: 14, speed: 22, dmg: 88, knock: 7, slow: 1200, slowK: 0.7, pose: ['shoot', 0.4],
+    desc: 'Triệu hồi một CHÚ LINH hình quái vật lao vút tới trước, truy đuổi kẻ địch gần tâm ngắm nhất (16 m) và ngoạm xé: sát thương lớn, làm chậm 30% trong 1,2 giây. Không có mục tiêu: chú linh lao thẳng 14 m, cắn mọi kẻ địch trên đường.',
+    r: { name: 'Rồng Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 10, c: '#d8dce8', c2: '#9a6aff', ui: '#b89aff', len: 15, w: 1.8, time: 700, n: 3, every: 150, dmg: 29, knock: 2, fin: 14, pose: ['shoot', 0.6],
+      desc: 'Triệu hồi RỒNG CHÚ LINH khổng lồ thân đốt dài lao thẳng 15 m về phía trước, cuốn theo và nghiền nát mọi kẻ địch trên đường: 3 lần sát thương, lần cuối hất văng.' },
+    kc: { name: 'Chú Linh Phòng Hộ', icon: '🛡️', kind: 'curseward', cd: 10, c: '#9a6aff', c2: '#2a1a3a', ui: '#b89aff', pct: 0.15, dur: 4, every: 500, rad: 3.2, dmg: 4, knock: 14,
+      desc: 'Triệu hồi một chú linh đặc cấp quấn quanh cơ thể trong 4 giây: lá chắn hấp thụ sát thương bằng 15% máu tối đa, cứ 0,5 giây đẩy lùi mọi kẻ địch áp sát trong 3,2 m.' },
+    z: { name: 'Tối Cực Chú Thuật: Uzumaki', icon: '🌀', kind: 'uzumaki', cd: 20, c: '#9a6aff', c2: '#140a20', ui: '#b89aff', charge: 1500, len: 20, w: 2.6, dmg: 175, knock: 18, say: 'Tối cực chú thuật… Uzumaki!',
+      desc: 'Tập hợp hàng nghìn chú linh xoáy lại thành một QUẢ CẦU XOÁY khổng lồ trong 1,5 giây (miễn khống chế), rồi phóng luồng năng lượng hủy diệt thẳng 20 m, rộng 5 m về phía trước: sát thương cực lớn, hất văng mọi kẻ địch.' } };
   // ---- Baki Hanma (Quái Vật Võ Thuật): Q Liên Hoàn Quyền · E Đòn Đá Sấm Sét · C Phản Xạ Tuyệt Đối · Z Quỷ Diện Hanma
   SPECIALS.baki = { name: 'Liên Hoàn Quyền', icon: '👊', kind: 'bakirush', cd: 8, c: '#ffb070', c2: '#ff5a2a', ui: '#ffb070', n: 9, every: 90, delay: 120, len: 3.8, arc: 110, dmg: 8, fin: 18, knock: 12,
     desc: 'Tung chuỗi 9 cú đấm cực nhanh vào hình nón trước mặt (3,8 m), mỗi cú gây sát thương; cú thứ 10 dồn lực hất văng đối thủ.',
@@ -1118,6 +1130,7 @@
     jotaro:       { dr: 0.15, txt: 'Star Platinum hộ thể: giảm 15% mọi sát thương nhận' },
     whitebeard:   { dr: 0.15, knockMul: 1.4, txt: 'Người mạnh nhất thế giới: giảm 15% mọi sát thương nhận, đòn đánh hất văng mạnh hơn 40%' },
     sukuna:       { crit: 0.2, txt: 'Vua Lời Nguyền: 20% mỗi đòn chí mạng (x1,8 sát thương)' },
+    geto:         { dr: 0.1, regen: 0.008, txt: 'Chú Linh Thao Thuật: chú linh hộ thân giảm 10% mọi sát thương nhận, hồi 0,8% máu mỗi giây' },
     megumi:       { dodge: 0.1, spd: 0.08, txt: 'Thập Chủng Ảnh Pháp: 10% né đòn, +8% tốc chạy' },
     baki:         { stunCh: 0.12, stun: 500, dodge: 0.08, txt: 'Dòng máu Hanma: 12% mỗi cú đấm làm choáng 0,5 giây, 8% né hoàn toàn mọi đòn' },
     chainsaw:     { bleed: 2000, regen: 0.01, txt: 'Trái tim Quỷ Cưa: mỗi nhát cưa gây chảy máu 2 giây; hồi 1% máu mỗi giây' },
