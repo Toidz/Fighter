@@ -1315,14 +1315,30 @@ export const COSTUMES = {
   },
   // ---- Ryomen Sukuna (theo ảnh): cởi trần, hình xăm đen vòng cẳng tay và trên ngực bụng, quần đen
   sukuna: {
-    spec: () => base('#f0d0b8', '#1a1418', '#141014', { sleeve: '#f0d0b8', sleeveShort: true, leg: '#1a1418', shin: '#1a1418', skin: '#f0d0b8', scale: 1.04 }),
+    // người cao dong dỏng; quần đen ống rộng như hakama buông tới mắt cá, giày đỏ
+    spec: () => base('#f0d0b8', '#24222c', '#a82626', { sleeve: '#f0d0b8', sleeveShort: true, leg: '#24222c', shin: '#24222c', skin: '#f0d0b8', scale: 1.08,
+      skirt: { c: '#24222c', r0: 0.2, r1: 0.31, h: 0.8, y: -0.39 } }),
     dress(k) {
       const SK = '#f0d0b8', SK2 = '#dcb8a0', INK = '#16080a', tp = k.tp;
-      bareMuscles(k, SK, SK2, 0.8);
-      const ink = (par, w, h, x, y, z, rz = 0) => put(par, M(G.box(w, h, 0.01), INK, { outline: false, cast: false }), x, y, z, 0, 0, rz);
-      for (const s of [-1, 1]) { ink(tp, 0.012, 0.16, s * 0.09, 0.36, 0.165, s * 0.9); ink(tp, 0.1, 0.014, s * 0.11, 0.4, 0.166); ink(tp, 0.012, 0.14, s * 0.04, 0.18, 0.13, s * 0.15); }
-      for (const a of [k.L, k.R]) { for (const y of [-0.14, -0.22]) put(a.el, M(G.tor(0.062, 0.012, 12), INK, { outline: false }), 0, y, 0, Math.PI / 2); put(a.sh, M(G.tor(0.075, 0.012, 12), INK, { outline: false }), 0, -0.24, 0, Math.PI / 2); }
-      k.belt('#100c0e', 0.06, 0.04, 1.16);
+      // cơ ngực phẳng, bụng sáu múi gọn – không độn vai
+      for (const sd of [-1, 1]) put(tp, M(G.sph(0.11, 14, 10), SK, { outline: true, ot: 1.03 }), sd * 0.085, 0.47, 0.1).scale.set(1.05, 0.68, 0.42);
+      for (let r = 0; r < 3; r++) for (const sd of [-1, 1]) put(tp, M(G.sph(0.034, 10, 8), SK2, { outline: true, ot: 1.06 }), sd * 0.042, 0.15 + r * 0.065, 0.11).scale.set(1.1, 0.8, 0.45);
+      const ink = (par, w, h, x, y, z, rz = 0) => put(par, M(G.box(w, h, 0.008), INK, { outline: false, cast: false }), x, y, z, 0, 0, rz);
+      for (const s of [-1, 1]) {
+        ink(tp, 0.13, 0.026, s * 0.1, 0.505, 0.148, -s * 0.38); // vạch chéo trên ngực, chụm về xương ức
+        ink(tp, 0.022, 0.2, s * 0.125, 0.25, 0.138, s * 0.06); // hai vạch dọc hai bên bụng
+        ink(tp, 0.02, 0.14, s * 0.175, 0.28, 0.115, s * 0.12);
+      }
+      for (const a of [k.L, k.R]) {
+        put(a.sh, M(G.sph(0.074, 12, 9), SK, { outline: true }), 0, -0.1, 0.01).scale.set(1, 1.35, 1); // bắp tay thon
+        put(a.sh, M(new THREE.SphereGeometry(0.08, 12, 6, 0, Math.PI * 2, 0, 1.0), INK, { outline: false }), 0, -0.03, 0); // hình xăm chụp đầu vai
+        for (const y of [-0.13, -0.2]) put(a.sh, M(G.tor(0.074, 0.016, 18), INK, { outline: false }), 0, y, 0.005, Math.PI / 2); // hai vòng bắp tay
+        for (const y of [-0.08, -0.15]) put(a.el, M(G.tor(0.064, 0.015, 18), INK, { outline: false }), 0, y, 0, Math.PI / 2); // hai vòng cẳng tay
+        put(a.el, M(G.tor(0.054, 0.012, 18), INK, { outline: false }), 0, -0.25, 0, Math.PI / 2); // vòng cổ tay
+      }
+      // thắt lưng da nâu khoá bạc
+      k.belt('#6a4026', 0.055, 0.06, 1.2);
+      k.box(k.body, 0.07, 0.045, 0.02, '#c8ccd4', 0, 0.06, k.br * 0.9, 0, 0, 0, true);
     },
   },
   // ---- Fushiguro Megumi (theo ảnh): đồng phục Jujutsu xanh than cổ đứng cao, cúc cổ bên vai, quần cùng màu, giày nâu

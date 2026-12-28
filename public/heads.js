@@ -355,9 +355,16 @@ const HAIRDO = {
   },
   // Sukuna: tóc hồng ngắn dựng ngược lởm chởm, mái thưa hở trán
   sukuna(head, c) {
-    skull(head, c, 0.9, 1.85, 0.298);
-    for (let i = 0; i < 14; i++) { const az = (i / 14) * 6.28, th = 0.5 + (i % 3) * 0.12; lock(head, c, [az, th, 0.29], [az + 0.1, th - 0.15, 0.37], [az + 0.15, th - 0.3 + (Math.abs(Math.cos(az)) < 0.5 ? 0.1 : 0), 0.43], 0.16, { th: 0.6 }); }
-    for (const az of [-0.35, 0, 0.35]) lock(head, c, [az, 0.55, 0.3], [az * 1.2, 0.8, 0.34], [az * 1.4, 0.98, 0.32], 0.1, { th: 0.5 });
+    skull(head, c, 0.82, 1.4, 0.3);
+    // chân tóc quanh đầu, các lọn ngắn dựng ngược lên và xoè ra sau, lởm chởm
+    for (let i = 0; i < 18; i++) {
+      const az = (i / 18) * 6.28 + 0.17, fr = Math.cos(az), th0 = 0.8 + (1 - fr) * 0.2, j = (i * 7) % 5;
+      lock(head, c, [az, th0, 0.29], [az + 0.04, th0 - 0.28, 0.37], [az * (fr > 0.3 ? 0.8 : 1) + 0.06, th0 - 0.5 - j * 0.04, 0.46 + j * 0.012], 0.16, { th: 0.5 });
+    }
+    // chỏm đầu: mũi nhọn chĩa thẳng lên
+    for (let i = 0; i < 7; i++) { const az = i * 0.9 + 0.3; lock(head, c, [az, 0.35, 0.29], [az + 0.1, 0.22, 0.37], [az + 0.25, 0.18 + (i % 2) * 0.12, 0.47], 0.16, { th: 0.5 }); }
+    // mái thưa: vài lọn nhỏ vểnh lên trên trán
+    for (const az of [-0.32, 0.05, 0.38]) lock(head, c, [az, 0.74, 0.3], [az * 1.1, 0.86, 0.34], [az * 1.3, 0.72, 0.39], 0.07, { th: 0.5 });
   },
   // Megumi: tóc đen dựng tua tủa như nhím biển, xoè ra sau và hai bên
   megumi(head, c) {
@@ -576,14 +583,23 @@ export const FACE_PAINT = {
     line(g, 'rgba(28,48,18,0.5)', 3, [112, 226], [128, 230, 144, 226]); // bóng môi dưới
     mirror((X) => { line(g, 'rgba(20,50,15,0.7)', 3, [X(10), 112], [X(22), 120, X(14), 134]); line(g, 'rgba(20,50,15,0.6)', 2.5, [X(42), 180], [X(56), 196, X(54), 214]); });
   },
-  // Sukuna: mắt thứ hai dưới mắt chính, vạch đen ngang gò má, vạch trên trán
+  // Sukuna: mắt thứ hai sắc lẹm ngay dưới mắt chính, vạch xăm đen dày trên gò má, ấn trên trán, cười nhếch lộ răng
   sukuna(g) {
     mirror((X) => {
-      g.fillStyle = '#1a0a0c'; g.beginPath(); g.ellipse(X(52), 168, 20, 5, 0, 0, 7); g.fill();
-      g.fillStyle = '#d01828'; g.beginPath(); g.ellipse(X(52), 168, 5, 3, 0, 0, 7); g.fill();
-      line(g, '#1a0a0c', 6, [X(30), 192], [X(60), 188, X(92), 194]);
-      line(g, '#1a0a0c', 5, [X(18), 86], [X(40), 80, X(58), 86]);
+      path(g, [[X(30), 161], [X(52), 149, X(78), 152], [X(56), 168, X(30), 161]]); g.closePath(); g.fillStyle = '#fbf3f0'; g.fill();
+      g.save(); g.clip(); g.fillStyle = '#a8101e'; g.beginPath(); g.arc(X(53), 158, 6, 0, 7); g.fill(); g.fillStyle = '#0e0608'; g.beginPath(); g.arc(X(53), 158, 2.6, 0, 7); g.fill(); g.restore();
+      line(g, '#1a0a0c', 3.4, [X(28), 162], [X(52), 147, X(80), 150]); // mí trên
+      line(g, 'rgba(26,10,12,0.7)', 1.8, [X(34), 164], [X(56), 168, X(74), 156]);
+      blob(g, '#1a0a0c', [X(28), 180], [X(56), 170, X(92), 167], [X(90), 178], [X(58), 182, X(30), 190]); // vạch xăm gò má
     });
+    blob(g, '#1a0a0c', [120, 84], [128, 80, 136, 84], [133, 94], [128, 90, 123, 94]); // ấn giữa trán
+    line(g, '#1a0a0c', 3, [112, 92], [104, 98]); line(g, '#1a0a0c', 3, [144, 92], [152, 98]);
+    // miệng cười nhếch rộng, khoé vểnh lên, lộ hàm răng
+    blob(g, '#4a1018', [98, 196], [128, 212, 160, 192], [142, 226, 126, 224], [110, 222, 98, 196]);
+    blob(g, '#ffffff', [101, 198], [128, 211, 157, 195], [130, 220, 101, 198]);
+    for (const x of [114, 124, 134, 144]) line(g, 'rgba(90,40,40,0.5)', 1.2, [x, 204], [x, 212]);
+    line(g, '#4a1018', 2.8, [96, 194], [128, 212, 162, 190]);
+    line(g, 'rgba(140,70,60,0.5)', 2, [96, 190], [93, 196, 97, 201]); line(g, 'rgba(140,70,60,0.5)', 2, [163, 186], [167, 192, 163, 198]);
   },
   // Deku: tàn nhang trên hai gò má
   deku(g) {

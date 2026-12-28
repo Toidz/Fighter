@@ -62,7 +62,7 @@ const FACE_STYLE = {
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
   baki: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#141014', iris: 1.0 },
   whitebeard: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#e8e8e8', eyeColor: '#c8a030', iris: 0.9 }, // ria trăng lưỡi liềm dựng trong trang phục
-  sukuna: { eye: 'sharp', brow: 'angry', mouth: 'smirk', browColor: '#c87880', eyeColor: '#d01828', iris: 0.85 }, // vết xăm mặt vẽ trong FACE_PAINT
+  sukuna: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#b86870', eyeColor: '#a8101e', iris: 0.85 }, // mắt thứ hai, vết xăm mặt và nụ cười vẽ trong FACE_PAINT
   megumi: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#141420', eyeColor: '#2a4a5a', iris: 1.0 },
   jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
