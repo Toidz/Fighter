@@ -1335,6 +1335,9 @@ export const COSTUMES = {
         for (const y of [-0.13, -0.2]) put(a.sh, M(G.tor(0.074, 0.016, 18), INK, { outline: false }), 0, y, 0.005, Math.PI / 2); // hai vòng bắp tay
         for (const y of [-0.08, -0.15]) put(a.el, M(G.tor(0.064, 0.015, 18), INK, { outline: false }), 0, y, 0, Math.PI / 2); // hai vòng cẳng tay
         put(a.el, M(G.tor(0.054, 0.012, 18), INK, { outline: false }), 0, -0.25, 0, Math.PI / 2); // vòng cổ tay
+        // móng tay đen dài: bốn móng dẹt trên đầu các ngón gập của nắm tay + móng cái
+        for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.022; put(a.hand, M(G.sph(0.012, 8, 6), INK, { outline: false }), x, -0.026, 0.051, -0.5, 0, 0).scale.set(0.85, 1.7, 0.35); }
+        put(a.hand, M(G.sph(0.011, 8, 6), INK, { outline: false }), a === k.L ? -0.036 : 0.036, 0.004, 0.046, 0, a === k.L ? -0.6 : 0.6, 0).scale.set(0.85, 1.5, 0.35);
       }
       // thắt lưng da nâu khoá bạc
       k.belt('#6a4026', 0.055, 0.06, 1.2);
