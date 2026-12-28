@@ -3346,7 +3346,7 @@ function tryLastBreath(K) {
   L.rush = { tg: o.id, t: 0, dur: (K.time + (K.hits - 1) * K.every) / 1000, sx: L.x, sy: L.y, sz: L.z, tx: o.x, ty: o.y, tz: o.z, yaw: L.yaw, leap: 0, blink: 1, air: 1 };
   sendState(true); send({ t: 'z', tg: o.id }); updateHud();
 }
-// ---- Eren Titan: đấm / móc hàm với tiếng gầm Titan Tiến Công
+// ---- Eren Titan: đấm / móc hàm với tiếng gầm Titan Lôi Đình
 function titanPunchFx(m, p, K) {
   const g = game, d = K.delay / 1000, big = p.fighter.buffS || 1;
   p.fighter.playAnim('punchR', d + 0.3);

@@ -1489,7 +1489,7 @@ function useLastBreath(room, p, K, m) {
   for (let i = 0; i < K.hits; i++) room.actions.push({ at: t + K.time + i * K.every, fn: hitAll });
   return true;
 }
-// ---- Eren Titan Tiến Công
+// ---- Eren Titan Lôi Đình
 const titanOn = (p) => !!(p.buff && p.buff.titan && p.buffUntil > now());
 const aimYaw = (p, m) => (m && Number.isFinite(+m.y) && m.y !== undefined ? +m.y : p.yaw);
 // E lần hai: Eren chui ra khỏi gáy Titan, thân Titan tan thành hơi nước
@@ -1531,16 +1531,18 @@ function summonTitans(room, p, K, yw) {
   const t = now(), map = mapOf(room);
   for (const o of room.mobs.values()) if (o.alive && o.kind === 'titan' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
   const atkR = (S.baseAtk(p) + ((p.st && p.st.atk) || 0)) / C.ATK * (1 + (titanOn(p) ? p.buff.atk || 0 : 0));
-  const n = K.giants.length;
-  for (let i = 0; i < n; i++) {
+  const n = K.giants.length, tok = p.giantTok = {};
+  // lần lượt từng con, cách nhau K.gap ms; Eren gục hoặc gầm lại giữa chừng thì thôi gọi tiếp
+  for (let i = 0; i < n; i++) room.actions.push({ at: t + i * K.gap, fn: () => {
+    if (!p.alive || p.giantTok !== tok) return;
     const gk = K.giants[i], G = S.GIANTS[gk], a = yw + (i - (n - 1) / 2) * 0.95, d = 8 + (i % 2) * 2.5;
     const b = spawnMinion(room, p, 'titan', p.x + Math.sin(a) * d, p.z + Math.cos(a) * d, a, gk, { cfg: G.cfg, atkMs: G.atkMs, hitMs: G.hitMs });
     b.maxHp = b.hp = Math.round(p.maxHp * K.mini * G.hp); // gốc 25% của Eren × hệ số từng loại
     b.dmgMul = atkR * K.mini * G.dmg;
     b.minDef = (C.DEF + ((p.st && p.st.def) || 0)) * K.mini;
-    b.until = t + K.life; b.nextAtk = t + 900;
+    b.until = now() + K.life; b.nextAtk = now() + 900;
     bcast(room, { t: 'mob', ...mobInfo(b) });
-  }
+  } });
 }
 // Kakashi C: ảnh phân thân + hai Raikiri nối thành đường sét dài – xẻ đôi kẻ địch, khống chế bất động
 function raiLine(room, p, K, m) {
@@ -4292,7 +4294,7 @@ function botThink(room, b, dt, map) {
   if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < S.formsOf(b.profile.outfit).length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
   const fly = (SPECIALS[b.profile.outfit] || {}).kind === 'odmfly', SP = fly ? SPECIALS[b.profile.outfit].r : SPECIALS[b.profile.outfit]; // bot không bay: dùng thẳng chiêu E
   if (SP && t >= (fly ? b.rCd : b.spCd) && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
-    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'phoenix' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' ? SP.len - 1 : SP.kind === 'bloodpool' ? SP.rad - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'gorilla' ? SP.range : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'firering' || SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
+    const max = SP.kind === 'beam' ? SP.len - 4 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'phoenix' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' ? SP.len - 1 : SP.kind === 'bloodpool' ? SP.rad - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'firering' || SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
     if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw, fly);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);

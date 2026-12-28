@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { M, G, geo, put, headGeo, canvasTex, toon, outlined } from './gfx.js';
 import { leafBand } from './heads.js';
+import { stormTitan, warmStormTitan } from './stormtitan.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -3282,7 +3283,7 @@ export const COSTUMES = {
   /* ---------- Trinh sát diệt khổng lồ (theo bản thiết kế nhân vật: áo khoác lửng xanh rêu nâu, áo trong xám than, đai da nâu, bốt cao) ---------- */
   scout: {
     spec: () => base(SC.shirt, SC.pants, SC.boot, { sleeve: SC.jacket, sleeveShort: true, leg: SC.pants, shin: SC.boot }),
-    dress(k) { scUniform(k, { rolled: true, laces: true }); },
+    dress(k) { scUniform(k, { rolled: true, laces: true }); warmStormTitan(); }, // dựng sẵn dạng biến hình phím E
   },
   bladecaptain: {
     spec: () => base(SC.shirt2, SC.pants, SC.boot, { sleeve: SC.jacket, leg: SC.pants, shin: SC.boot }),
@@ -3298,6 +3299,8 @@ export const COSTUMES = {
       put(k.tp, M(G.sph(0.1, 12, 9), '#2f5a3a', { outline: true }), 0, 0.62, -0.1).scale.set(1.5, 0.55, 0.9); // mũ trùm sau cổ
     },
   },
+  // Titan Lôi Đình: dạng biến hình phím E của Eren (mô hình ở stormtitan.js)
+  titanstorm: { spec: () => base('#4d5a8c', '#3b4672', '#4d5a8c', { skin: '#4d5a8c', noHair: true, noFace: true, noEars: true }), dress(k) { stormTitan(k); } },
   // ==== 4 khổng lồ cổ đại (Z của Eren) – thiết kế riêng của game ====
   // Thạch Vệ: tượng đá phiến xếp tảng, đầu bia vuông một khe mắt, cổ tự ngọc lam, rêu phủ vai
   giantstone: {

@@ -772,23 +772,22 @@ module.exports = function createHeroes(A) {
     bcast(room, { ...spMsg(p, second, yaw), d: K.dur });
     return true;
   };
-  // E: Gorilla Arms – cú đấm hình nón trước mặt hất văng thật xa; mục tiêu bay vào tường / địa hình: thêm K.wall sát thương + choáng K.wstun ms
-  sp.gorilla = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room);
-    cyberCast(room, p);
-    setCd(p, second, K, t); busy(p, t, K.delay + 200); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000 });
+  // E: Pháo Tay – Sandevistan lướt ra sau lưng mục tiêu, K.delay ms sau bắn tia xuyên thẳng K.len m từ cánh tay phải (ngắm lại theo mục tiêu lúc bắn)
+  sp.backcannon = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), B = goBehind(room, p, K, yaw, m, t); if (!B) return false; // không có mục tiêu: không mất lượt
+    const { tg, ox, oy, oz, nx, nz } = B;
+    cyberCast(room, p); setCd(p, second, K, t); busy(p, t, K.delay + 300);
+    bcast(room, { ...spMsg(p, second, p.yaw), x: r2(ox), y: r2(oy), z: r2(oz), x2: r2(nx), z2: r2(nz), tg: tg.id, d: K.delay / 1000 });
     later(room, K.delay, () => {
       if (!p.alive) return;
-      bcast(room, { t: 'spc', id: p.id, k: 'hgorilla', ...pos(p), yaw: r2(p.yaw), r: K.range });
-      for (const o of coneHit(room, p, p.x, p.z, p.yaw, K.range, K.arc, K.dmg, K.knock, wk) || []) {
-        if (!o.alive || o.kind === 'tower') continue;
-        const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, fly = 6, free = S.lineLen(map, o.x, o.z, Math.atan2(dx, dz), fly);
-        if (free < fly - 0.4) later(room, Math.max(80, (free / fly) * 320), () => {
-          if (!p.alive || !o.alive) return;
-          damage(room, p, o, K.wall, dx / d, dz / d, 0, wk, { eff: { stun: K.wstun } }); stunMob(o, K.wstun, now());
-          bcast(room, { t: 'spc', id: p.id, k: 'hwall', x: r2(o.x), y: r2(o.y || 0), z: r2(o.z) });
-        });
+      const lock = tg.alive && Math.hypot(tg.x - p.x, tg.z - p.z) < K.len; if (lock) p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+      const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw), len = S.lineLen(mapOf(room), p.x, p.z, p.yaw, K.len);
+      bcast(room, { t: 'spc', id: p.id, k: 'hcannon', ...pos(p), yaw: r2(p.yaw), len: r2(len), ty: lock ? r2(tg.y || 0) : r2(p.y) });
+      for (const o of targets(room)) {
+        if (!o.alive || friendly(p, o)) continue;
+        const dx = o.x - p.x, dz = o.z - p.z, al = dx * sx + dz * sz, rad = o.rad || C.PLAYER_R;
+        if (!(lock && o === tg) && (al < 0 || al > len + rad || Math.abs(dx * sz - dz * sx) > K.w + rad || Math.abs((o.y || 0) - p.y) > 2.6)) continue; // mục tiêu chính luôn trúng, kể cả đang trên không
+        damage(room, p, o, K.dmg, sx, sz, K.knock, wk, { eff: { stun: K.stun } }); stunMob(o, K.stun, now());
       }
     });
     return true;
@@ -1390,7 +1389,7 @@ module.exports = function createHeroes(A) {
     return true;
   };
 
-  /* ------------------------------------------------------------ Kurosaki Ichigo (E dùng chung sp.shadowstep) */
+  /* ------------------------------------------------------------ Kurosaki Ichigo (E dùng sp.shadowstep) */
   // Q Getsuga Tensho: dồn linh lực K.charge ms rồi phóng kiếm khí bay K.len m trong K.travel ms, xuyên qua mọi kẻ địch
   sp.getsuga = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : '');
@@ -1419,18 +1418,24 @@ module.exports = function createHeroes(A) {
 
   /* ------------------------------------------------------------ Sung Jin-Woo (Chúa tể Bóng tối) */
   // Q Ảnh Bộ: hiện ra sau lưng mục tiêu (người chơi tự dịch chuyển ở client và gửi tg/x2/z2, bot do server dời) rồi chém một nhát cực nhanh
-  sp.shadowstep = function (room, p, K, yaw, second, m) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), lim = mapOf(room).half - 1, cl = (v) => Math.max(-lim, Math.min(lim, v));
+  // đưa p ra sau lưng mục tiêu (client gửi sẵn mục tiêu + điểm đáp; bot tự tính). K.back: đứng xa thêm mấy mét. Không có mục tiêu: null
+  function goBehind(room, p, K, yaw, m, t) {
+    const lim = mapOf(room).half - 1, cl = (v) => Math.max(-lim, Math.min(lim, v));
     let tg = m && m.tg ? targets(room).find((o) => o.id === +m.tg && o.alive && !friendly(p, o)) : null;
     if (!tg) tg = aimFoe(room, p, yaw, K.range, 0.4, t) || (p.bot ? foesNear(room, p, K.range, t)[0] : null);
-    if (!tg || Math.hypot(tg.x - p.x, tg.z - p.z) > K.range + (tg.rad || 0) + 3) return false; // không có mục tiêu: không mất lượt
+    if (!tg || Math.hypot(tg.x - p.x, tg.z - p.z) > K.range + (tg.rad || 0) + 3) return null;
     if (p.veh) dismount(room, p);
-    const ox = p.x, oy = p.y, oz = p.z, ty = tg.yaw || 0, bd = 0.9 + (tg.rad || C.PLAYER_R);
+    const ox = p.x, oy = p.y, oz = p.z, ty = tg.yaw || 0, bd = 0.9 + (K.back || 0) + (tg.rad || C.PLAYER_R);
     let nx = +(m && m.x2), nz = +(m && m.z2);
     if (p.bot || !Number.isFinite(nx) || !Number.isFinite(nz) || Math.hypot(nx - tg.x, nz - tg.z) > 4 + (tg.rad || 0)) { nx = tg.x - Math.sin(ty) * bd; nz = tg.z - Math.cos(ty) * bd; }
-    p.x = nx = cl(nx); p.z = nz = cl(nz);
-    setCd(p, second, K, t); busy(p, t, 260); p.yaw = Math.atan2(tg.x - nx, tg.z - nz);
+    p.x = nx = cl(nx); p.z = nz = cl(nz); p.yaw = Math.atan2(tg.x - nx, tg.z - nz);
     p.godUntil = Math.max(p.godUntil || 0, t + K.god);
+    return { tg, ox, oy, oz, nx, nz };
+  }
+  sp.shadowstep = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), B = goBehind(room, p, K, yaw, m, t); if (!B) return false; // không có mục tiêu: không mất lượt
+    const { tg, ox, oy, oz, nx, nz } = B;
+    setCd(p, second, K, t); busy(p, t, 260);
     bcast(room, { ...spMsg(p, second, p.yaw), x: r2(ox), y: r2(oy), z: r2(oz), x2: r2(nx), z2: r2(nz), tg: tg.id, d: K.at / 1000 });
     const cut = (dmg, knock, stun) => {
       const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
