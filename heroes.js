@@ -2,7 +2,7 @@
 // server.js gọi: sp[kind](room, p, K, yaw, second, m) trong useSpecial, c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
 // Mọi sát thương đi qua damage / areaHit / beamHit của server.js.
 module.exports = function createHeroes(A) {
-  const { S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion } = A;
+  const { S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea } = A;
   const r2 = (v) => Math.round(v * 100) / 100;
   const wkOf = (p, slot) => 'sp_' + p.profile.outfit + slot;
   const later = (room, ms, fn) => room.actions.push({ at: now() + ms, fn });
@@ -325,11 +325,6 @@ module.exports = function createHeroes(A) {
       bcast(room, { t: 'spc', id: tg.id, k: 'hsdodge', ...pos(tg), yaw: r2(dyaw), len: r2(len), d: 0.16 });
       if (tg.bot) { tg.x += Math.sin(dyaw) * len; tg.z += Math.cos(dyaw) * len; }
       return false;
-    }
-    if (!pure && att && att !== tg && att.alive && tg.gbKi && tg.gbKi.until > t && wk !== 'sp_gokublack.c' && dmg > 0) { // Black Goku: Thần Khí Hắc Ám phản sát thương
-      const K = tg.gbKi.K, back = dmg * K.refl;
-      later(room, 40, () => { if (!tg.alive || !att.alive) return; const ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1; damage(room, tg, att, back, ax / l, az / l, 2, 'sp_gokublack.c'); });
-      if (t >= tg.gbKi.next) { tg.gbKi.next = t + 300; bcast(room, { t: 'spc', id: tg.id, k: 'hgbrefl', ...pos(tg), ax: r2(att.x), az: r2(att.z) }); }
     }
     if (!pure && att && att !== tg && tg.bakiC && tg.bakiC.until > t && t >= tg.bakiC.next && !(typeof wk === 'string' && wk.startsWith('sp_')) && Math.hypot(att.x - tg.x, att.z - tg.z) <= tg.bakiC.K.reach + (att.rad || 0)) { // Baki: phản đòn cận chiến
       const K = tg.bakiC.K; tg.bakiC.next = t + K.gap;
@@ -1164,12 +1159,12 @@ module.exports = function createHeroes(A) {
     later(room, K.charge, () => { if (p.alive) beamHit(room, p, x, y + 0.9, z, yaw, len, K.w, K.dmg, K.knock, wk); });
     return true;
   };
-  // E Địa Chấn: giơ tay tích lực K.charge ms (đứng yên), rồi giáng xuống đất – nứt K.rad m quanh người, hất tung
+  // E Địa Chấn: giơ một tay tích lực K.charge ms (đứng yên), rồi đấm xuống đất – K.rad m quanh người, hất tung
   sp.quakeslam = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : ''), ms = K.charge + K.delay;
     setCd(p, second, K, t); busy(p, t, ms + 300); p.yaw = yaw; if (p.veh) dismount(room, p);
     bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, d2: K.delay / 1000, rad: K.rad });
-    later(room, ms, () => { if (!p.alive) return; for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, K.up, 11); });
+    later(room, ms, () => { if (!p.alive) return; for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: p.y + 6 })) if (o.alive) knockUp(room, o, K.up, 11); });
     return true;
   };
   // C Rung Chấn Phòng Ngự: giảm K.red sát thương K.dur giây, mỗi K.every ms đẩy văng kẻ địch trong K.rad m
@@ -1190,56 +1185,76 @@ module.exports = function createHeroes(A) {
     return true;
   };
 
-  /* ------------------------------------------------------------ Black Goku */
-  // tự lao tới (nx, nz): người chơi dời bằng pullTo (bỏ qua miễn khống chế của chính mình), bot dời trực tiếp
-  const selfDash = (room, p, nx, nz, sp = 160) => { if (p.bot) { p.x = nx; p.z = nz; return; } const ci = p.ccImmUntil, gd = p.godUntil; p.ccImmUntil = 0; p.godUntil = 0; pullTo(room, p, nx, nz, sp); p.ccImmUntil = ci; p.godUntil = gd; };
-  // Q Hắc Quyền: lao tới kẻ địch gần tâm ngắm (K.range m) đấm hất văng; không có thì lao K.dash m rồi đấm
-  sp.blackpunch = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t), x0 = p.x, z0 = p.z;
-    setCd(p, second, K, t); busy(p, t, 450); if (p.veh) dismount(room, p);
-    let nx, nz;
-    if (tg) { const d = Math.hypot(tg.x - x0, tg.z - z0) || 1, stop = Math.max(0, d - (tg.rad || C.PLAYER_R) - 0.9); p.yaw = Math.atan2(tg.x - x0, tg.z - z0); nx = x0 + (tg.x - x0) / d * stop; nz = z0 + (tg.z - z0) / d * stop; }
-    else { p.yaw = yaw; const len = S.lineLen(mapOf(room), x0, z0, yaw, K.dash); nx = x0 + Math.sin(yaw) * len; nz = z0 + Math.cos(yaw) * len; }
-    if (Math.hypot(nx - x0, nz - z0) > 0.5) selfDash(room, p, nx, nz);
-    bcast(room, { ...spMsg(p, second, p.yaw), x: r2(x0), z: r2(z0), x2: r2(nx), z2: r2(nz), d: 0.18 });
-    later(room, 180, () => {
-      if (!p.alive) return;
-      if (tg && tg.alive && Math.hypot(tg.x - nx, tg.z - nz) < 3.5) { const dx = tg.x - nx, dz = tg.z - nz, d = Math.hypot(dx, dz) || 1; damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk); }
-      else coneHit(room, p, nx, nz, p.yaw, 2.8, 120, K.dmg, K.knock, wk);
-    });
-    return true;
-  };
-  // E Lưỡi Hái Hắc Ám: chém hình quạt, rồi các vết nứt không gian gây thêm sát thương trong vùng chém
-  sp.blackscythe = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), x = p.x, z = p.z;
-    setCd(p, second, K, t); busy(p, t, 500); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), d: K.at / 1000, len: K.len, arc: K.arc, rift: K.rift.map((v) => v / 1000) });
-    later(room, K.at, () => { if (p.alive) coneHit(room, p, x, z, yaw, K.len, K.arc, K.dmg, K.knock, wk); });
-    for (const at of K.rift) later(room, at, () => { if (p.alive) coneHit(room, p, x, z, yaw, K.len, K.arc, K.rdmg, 1, wk); });
-    return true;
-  };
-  // C Thần Khí Hắc Ám: giảm K.red sát thương K.dur giây, phản K.refl sát thương (preDamage)
-  c.blackki = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000;
-    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🖤 THẦN KHÍ HẮC ÁM'; p.gbKi = { until: t + ms, K, next: 0 };
-    bcast(room, { t: 'spc', id: p.id, k: 'hgbki', ...pos(p), d: K.dur });
-    return true;
-  };
-  // Z Super Saiyan Rosé: tăng sức mạnh K.dur giây; mỗi K.every ms lưỡi kiếm năng lượng đâm xuống tối đa K.n kẻ địch trong K.rad m
-  z.rose = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.z'), tok = p.rose = {};
+  /* ------------------------------------------------------------ Vegeta */
+  // Z Final Explosion: bay lên K.up m, gồng K.charge ms (miễn khống chế nhưng vẫn mất máu, bị hạ thì thôi) rồi tự nổ
+  z.selfburst = function (room, p, K) {
+    const t = now(), wk = wkOf(p, '.z'), hold = K.charge + 250;
     if (p.veh) dismount(room, p);
-    p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
-    freeCc(p, t, ms); busy(p, t, 600);
-    bcast(room, { t: 'zsk', id: p.id, k: 'rose', ...pos(p), d: K.dur });
-    for (let at = 700; at < ms; at += K.every) later(room, at, () => {
-      if (p.rose !== tok || !p.alive) return;
-      const foes = foesNear(room, p, K.rad, now()).slice(0, K.n); if (!foes.length) return;
-      const pts = foes.map((o) => [r2(o.x), r2(o.y || 0), r2(o.z)]);
-      bcast(room, { t: 'zsk', id: p.id, k: 'roseblade', pts, d: 0.22, r: K.br });
-      later(room, 220, () => { if (p.rose === tok && p.alive) for (const [x, y, z] of pts) areaHit(room, p, x, y + 0.9, z, K.br, K.dmg, K.knock, wk, { flat: 1 }); });
+    freeCc(p, t, hold); busy(p, t, hold);
+    p.hangUntil = t + hold; p.hangY = (p.y || 0) + K.up;
+    if (!p.bot) send(p, { t: 'hang', y: r2(p.hangY), d: hold / 1000 });
+    const c = p.form ? S.formsOf(p.profile.outfit)[p.form].aura : K.c;
+    bcast(room, { t: 'zsk', id: p.id, k: 'selfburst', ...pos(p), d: K.charge / 1000, r: K.rad, c, up: K.up });
+    later(room, K.charge, () => {
+      if (!p.alive) return;
+      const x = p.x, y = p.y || 0, z0 = p.z;
+      p.hp = Math.max(1, p.hp * (1 - K.hp)); bcast(room, { t: 'rg', id: p.id, hp: Math.ceil(p.hp) });
+      bcast(room, { t: 'zsk', id: p.id, k: 'selfboom', x: r2(x), y: r2(y), z: r2(z0), r: K.rad, c });
+      areaHit(room, p, x, y + 0.9, z0, K.rad, K.dmg, K.knock, wk, { flat: 1 });
+      blindArea(room, p, x, z0, K.rad, K.blind, 1);
     });
-    later(room, ms, () => { if (p.rose === tok) { p.rose = null; bcast(room, { t: 'zsk', id: p.id, k: 'roseend', ...pos(p) }); } });
+    return true;
+  };
+
+  /* ------------------------------------------------------------ Black Goku */
+  // Q Lưỡi Dao Thần Khí: +K.atk sát thương K.dur giây (p.pow: riêng với dạng biến hình của Z nên cộng dồn được)
+  sp.handblade = function (room, p, K, yaw, second) {
+    const t = now(), ms = K.dur * 1000;
+    setCd(p, second, K, t); busy(p, t, 300); p.yaw = yaw;
+    p.pow = K.atk; p.powUntil = t + ms;
+    bcast(room, { ...spMsg(p, second, yaw), d: K.dur });
+    return true;
+  };
+  // E Phân Thân Thần Khí: K.n phân thân vây quanh mục tiêu (bám theo tới lúc đánh), mỗi K.every ms một nhát, cuối cùng nổ hất văng
+  sp.blackclones = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.3, t), len = S.lineLen(mapOf(room), p.x, p.z, yaw, K.len);
+    let c0 = tg ? { x: tg.x, y: tg.y || 0, z: tg.z } : { x: p.x + Math.sin(yaw) * len, y: p.y || 0, z: p.z + Math.cos(yaw) * len };
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    setCd(p, second, K, t); busy(p, t, 500); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), tg: tg ? tg.id : 0, tx: r2(c0.x), ty: r2(c0.y), tz: r2(c0.z), n: K.n, at: K.at / 1000, ev: K.every / 1000, ring: K.ring });
+    const hit = (ms, dmg, knock) => later(room, ms, () => { if (!p.alive) return; if (tg && tg.alive) c0 = { x: tg.x, y: tg.y || 0, z: tg.z }; areaHit(room, p, c0.x, c0.y + 0.9, c0.z, K.rad, dmg, knock, wk, { flat: 1 }); });
+    for (let i = 0; i < K.n; i++) hit(K.at + i * K.every, K.dmg, 0);
+    hit(K.at + K.n * K.every + 120, K.fin, K.knock);
+    return true;
+  };
+  // C Lưỡi Hái Xé Không Gian: chém quạt, mở K.n vết nứt quanh tâm (K.ahead m phía trước); mỗi K.every ms các vết nứt chém mọi kẻ địch trong K.rad m
+  c.riftscythe = function (room, p, K, m) {
+    const t = now(), yaw = yawOf(p, m), wk = wkOf(p, '.c'), x = p.x, y = p.y || 0, z0 = p.z, tok = p.gbRift = {};
+    const ah = S.lineLen(mapOf(room), x, z0, yaw, K.ahead), cx = x + Math.sin(yaw) * ah, cz = z0 + Math.cos(yaw) * ah;
+    if (p.veh) dismount(room, p);
+    busy(p, t, K.at + 250); p.yaw = yaw;
+    bcast(room, { t: 'spc', id: p.id, k: 'hgbrift', ...pos(p), yaw: r2(yaw), cx: r2(cx), cz: r2(cz), d: K.at / 1000, op: K.open / 1000, life: K.ticks * K.every / 1000 });
+    later(room, K.at, () => { if (p.alive && p.gbRift === tok) coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk); });
+    for (let i = 0; i < K.ticks; i++) later(room, K.open + i * K.every, () => {
+      if (!p.alive || p.gbRift !== tok) return;
+      const hits = areaHit(room, p, cx, y + 0.9, cz, K.rad, K.rdmg, 0, wk, { flat: 1, maxY: y + 6 });
+      if (hits.length) bcast(room, { t: 'spc', id: p.id, k: 'hgbcut', ...pos(p), pts: hits.slice(0, 8).map((o) => [r2(o.x), r2(o.y || 0), r2(o.z)]) });
+    });
+    return true;
+  };
+  // Z Super Saiyan Blue Tóc Đỏ: bật / tắt dạng (dùng chung p.form với Saiyan nên chết hoặc sang trận mới tự về dạng thường), không giới hạn thời gian
+  z.redblue = function (room, p, K) {
+    const t = now(), next = p.form ? 0 : 1;
+    if (p.bot && !next) return false; // bot: giữ dạng mạnh
+    if (p.veh) dismount(room, p);
+    busy(p, t, K.charge); if (next) freeCc(p, t, K.charge);
+    bcast(room, { t: 'tfs', id: p.id, f: next, ...pos(p), d: K.charge / 1000 });
+    later(room, K.charge, () => {
+      if (!p.alive) return;
+      const old = p.maxHp; p.form = next; p.maxHp = maxHpOf(p);
+      p.hp = p.maxHp > old ? p.hp + (p.maxHp - old) : Math.min(p.hp, p.maxHp);
+      bcast(room, { t: 'tf', id: p.id, f: next, mh: p.maxHp, hp: Math.ceil(p.hp), ...pos(p) });
+    });
     return true;
   };
 

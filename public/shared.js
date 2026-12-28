@@ -528,7 +528,7 @@
     desc: 'Chuyển sang Hơi thở Mặt Trời: chém một đường kiếm lửa hình vòng cung trước mặt (5,5 m), để lại VỆT LỬA cháy 3 giây – kẻ địch đứng trên vệt lửa nhận 40% công kích mỗi giây.' };
   SPECIALS.waterblade.z = { name: 'Thức Tỉnh Mặt Trời', icon: '☀️', kind: 'sunawaken', cd: 20, c: '#c8101e', c2: '#ff8a2a', ui: '#ff4a2a', dur: 7, atk: 0.6, asp: 1.4, gap: 400,
     len: 14, w: 2.4, dmg: 50, knock: 4, god: 450, dDelay: 220, dLen: 26, dW: 3.6, ddmg: 90, dknock: 14, say: 'Hơi thở Mặt Trời!', say2: 'Viêm Long Nhật Luân!',
-    desc: 'Lần 1 – Thức tỉnh: kích hoạt ẤN DIỆT QUỶ, lưỡi kiếm chuyển đỏ thẫm, mặt trời đỏ hiện sau lưng; tăng 60% sát thương và 40% tốc độ đánh trong 7 giây. Bấm Z lần nữa (một lần, trong 7 giây): lao xuyên qua đối thủ với tốc độ cực cao (14 m, bất tử khi lao, chém mọi kẻ trên đường) rồi một CON RỒNG LỬA khổng lồ lao xuyên chiến trường theo đường đó (26 m), gây sát thương lớn và hất văng.' };
+    desc: 'Lần 1 – Thức tỉnh: kích hoạt ẤN DIỆT QUỶ, lưỡi kiếm chuyển đỏ thẫm, mặt trời đỏ hiện sau lưng; tăng 60% sát thương và 40% tốc độ đánh trong 7 giây, mỗi nhát chém có RỒNG LỬA hiện ra phía sau. Bấm Z lần nữa (một lần, trong 7 giây): lao xuyên qua đối thủ với tốc độ cực cao (14 m, bất tử khi lao, chém mọi kẻ trên đường) rồi một CON RỒNG LỬA khổng lồ lao xuyên chiến trường theo đường đó (26 m), gây sát thương lớn và hất văng.' };
   SPECIALS.thunder.kc = { name: 'Thần Tốc: Lôi Cước', icon: '⚡', kind: 'thunderlegs', cd: 16, c: '#ffe84a', c2: '#ffffff', ui: '#ffe84a', dur: 4, spd: 0.8, atk: 0.5, len: 5.5, arc: 130, dmg: 72, knock: 12, slowAfter: 2, slowK: 0.8,
     desc: 'Dồn toàn bộ sức mạnh vào đôi chân: tăng 80% tốc độ di chuyển trong 4 giây, đòn đánh thường hoá thành nhát chém sấm sét +50% sát thương. Kết thúc bằng một nhát chém sấm sét 180% công kích; sau đó bị chậm 20% trong 2 giây.' };
   SPECIALS.thunder.z = { name: 'Hỏa Lôi Thần', icon: '🐉', kind: 'flamethunder', cd: 20, c: '#ffc21a', c2: '#ff6a1a', ui: '#ffc21a', charge: 900, len: 36, time: 220, w: 2.0, dmg: 160, knock: 10, stun: 2000, boomW: 3.6, bdmg: 110, bknock: 12, boomAt: 450, say: 'Thất thức: Hỏa Lôi Thần!',
@@ -555,7 +555,7 @@
   // icon chiêu thức theo nguyên tác: [phím 3, phím 4]
   const SKILL_ICON = {
     scout: ['🪝', '🗿'],
-    orangegi: ['🔵', '🔴'], catgod: ['🪐', '☠️'], prince: ['💥', '🌟'], 
+    orangegi: ['🔵', '🔴'], catgod: ['🪐', '☠️'], prince: ['💛', '🌟'], 
     strawhat: ['👊', '🔨'], threeblade: ['🦁', '👹'], cook: ['🦵', '🔥'],
     foxninja: ['🌀', '🌪️'], avenger: ['⚡', '🤜'], crowcloak: ['🌑', '🌕'], copyninja: ['⚡', '🐻'],
     waterblade: ['🌊', '🌀'], thunder: ['⚡', '🌩️'], flamepillar: ['🔥', '🦅'], soundpillar: ['🥁', '🎶'], toji: ['🗡️', '⚔️'], satoru: ['🟣', '♾️'],
@@ -564,12 +564,15 @@
   // không giới hạn thời gian: giữ tới khi bị hạ (server: p.kaio, client: L.kaio / p.kaio)
   SPECIALS.orangegi.r = { name: 'Kaioken', icon: '🔴', kind: 'kaioken', cd: 6, c: '#ff2a2a', max: 5, atk: 0.2, spd: 0.1, hpCost: 0.1, aura: '#ff2a2a', pose: ['scream', 0.7],
     desc: 'Bùng hào quang đỏ, mỗi lần bấm cộng dồn thêm 1 cấp Kaioken (tối đa x5): mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy. Không giới hạn thời gian – giữ tới khi bị hạ.' };
-  // Vegeta phím Q: Final Explosion – gồng hào quang vàng tại chỗ rồi bùng nổ vòm năng lượng quanh người (bất tử lúc gồng)
-  SPECIALS.prince = { r: SPECIALS.prince.r, name: 'Final Explosion', icon: '💥', kind: 'nova', final: 1, cd: 16, c: '#ffd23a', delay: 950, rad: 9, dmg: 120, knock: 30, god: 1000, pose: ['scream', 1.35],
-    desc: 'Dang tay gồng toàn bộ khí lực, hào quang vàng cuộn trào quanh người (bất tử khi gồng) rồi bùng nổ thành vòm năng lượng vàng rộng 9 m, hất văng mọi kẻ địch xung quanh.' };
+  // Vegeta phím Q: Final Flash – dang tay gồng rồi chưởng cực to (màu, độ to, tầm theo dạng biến hình: xem 'beam' ở server.js)
+  SPECIALS.prince = { r: SPECIALS.prince.r, name: 'Final Flash', icon: '💛', kind: 'beam', cd: 16, c: '#ffe04a', ui: '#ffe27a', charge: 1500, len: 50, w: 3.4, dmg: 130, knock: 34, ki: 2, pose: ['finalflash', 1.95],
+    desc: 'Dang rộng hai tay gồng khí 1,5 giây rồi chắp tay phóng luồng chưởng FINAL FLASH cực to: dài 50 m, rộng gần 7 m, hất văng mọi kẻ địch. Mỗi dạng biến hình (C): chưởng to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.' };
+  // Vegeta phím Z: Final Explosion – bay lên gồng hét K.charge ms, tự nổ: mất K.hp máu hiện tại, sát thương K.rad m, mọi kẻ địch loá mắt K.blind ms
+  SPECIALS.prince.z = { name: 'Final Explosion', icon: '💥', kind: 'selfburst', cd: 45, c: '#ffd23a', c2: '#ffffff', ui: '#ffe27a', charge: 3000, up: 6, hp: 0.5, rad: 50, dmg: 190, knock: 26, blind: 3000, say: 'HAAAAAAAAA!!!',
+    desc: 'Bay lên không trung gồng hét, ánh sáng chói loà toả ra từ cơ thể (miễn khống chế khi gồng). Sau 3 giây Vegeta TỰ PHÁT NỔ: mất 50% máu hiện tại, gây sát thương cực lớn lên mọi kẻ địch trong 50 m và làm chúng LOÁ MẮT 3 giây. Bị hạ khi đang gồng thì không nổ.' };
   // Vegeta phím E: Liên hoàn chưởng – hai tay thay nhau bắn 10 phát chưởng khí bám theo mục tiêu (dùng chung kind 'airpunch' với Akaza, K.aim: khoá mục tiêu)
-  SPECIALS.prince.r = { name: 'Liên hoàn chưởng', icon: '🌟', kind: 'airpunch', aim: 1, range: 32, n: 10, every: 110, speed: 34, life: 1.1, shape: 'ki', size: 0.9, aoe: 1.6, dmg: 13, knock: 3, cd: 14, c: '#ffe27a', pose: ['kame', 1.3],
-    desc: 'Dang hai tay thay nhau bắn liên tục 10 phát chưởng khí vàng vào kẻ địch gần hướng nhìn nhất trong 32 m (tự bám mục tiêu), mỗi phát nổ nhỏ 1,6 m.' };
+  SPECIALS.prince.r = { formC: 1, name: 'Liên hoàn chưởng', icon: '🌟', kind: 'airpunch', aim: 1, range: 32, n: 10, every: 110, speed: 34, life: 1.1, shape: 'ki', size: 0.9, aoe: 1.6, dmg: 13, knock: 3, cd: 14, c: '#ffe27a', pose: ['kame', 1.3],
+    desc: 'Dang hai tay thay nhau bắn liên tục 10 phát chưởng khí vàng vào kẻ địch gần hướng nhìn nhất trong 32 m (tự bám mục tiêu), mỗi phát nổ nhỏ 1,6 m. Chưởng đổi màu theo dạng biến hình (C).' };
   // ---- Naruto: phím 3 Rasengan – gồng quả cầu xoáy trên tay rồi lướt tới ấn vào đối thủ · phím 4 Phong độn: Rasen shuriken – gồng rồi ném phi tiêu gió khổng lồ
   SPECIALS.foxninja = { name: 'Rasengan', icon: '🌀', kind: 'dash', cd: 12, c: '#5ab8ff', charge: 550, len: 11, w: 1.4, dmg: 22, knock: 5, endR: 5, endDmg: 64, endKnock: 30, endFx: 'rasengan', pose: ['rasengan', 0.95],
     desc: 'Gồng quả cầu xoáy Rasengan trên lòng bàn tay rồi lướt 11 m ấn thẳng vào đối thủ: quả cầu nổ xoáy rộng 5 m, hất văng cực mạnh.',
@@ -988,8 +991,8 @@
   // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
     desc: 'Bao phủ nắm đấm bằng năng lượng chấn động (bầu không khí nứt vỡ như kính) rồi đấm thẳng: sóng xung kích lao 12 m về phía trước, sát thương lớn và hất văng mọi kẻ địch trên đường.',
-    r: { name: 'Địa Chấn', icon: '🌋', kind: 'quakeslam', cd: 12, c: '#cfe8ff', c2: '#8a7a6a', ui: '#cfe8ff', charge: 3000, delay: 200, rad: 4, dmg: 100, knock: 10, up: 1000, pose: ['quakecharge', 3],
-      desc: 'Cúi người, hai tay giơ lên trời TÍCH LỰC trong 3 giây (đứng yên): ánh sáng trắng trên hai tay lớn dần. Tích đủ thì giáng đòn xuống đất làm nứt nẻ mặt đất – mọi kẻ địch trong 4 m bị hất tung và chịu sát thương rất lớn.' },
+    r: { name: 'Địa Chấn', icon: '🌋', kind: 'quakeslam', cd: 12, c: '#cfe8ff', c2: '#8a7a6a', ui: '#cfe8ff', charge: 3000, delay: 200, rad: 20, dmg: 100, knock: 10, up: 1000, pose: ['quakecharge', 3],
+      desc: 'Gồng người, giơ MỘT TAY lên trời TÍCH TỤ NĂNG LƯỢNG chấn động trong 3 giây (đứng yên): quầng sáng trắng trên nắm đấm lớn dần. Tích đủ thì ĐẤM THẲNG XUỐNG ĐẤT – mặt đất nứt toác, mọi kẻ địch trong 20 m quanh người bị hất tung và chịu sát thương rất lớn.' },
     kc: { name: 'Rung Chấn Phòng Ngự', icon: '🛡️', kind: 'quakeshield', cd: 14, c: '#cfe8ff', c2: '#ffffff', ui: '#cfe8ff', dur: 3, red: 0.5, every: 500, rad: 3.2, dmg: 4, knock: 14,
       desc: 'Bao quanh cơ thể một lớp màng chấn động trong 3 giây: giảm 50% sát thương nhận vào, cứ 0,5 giây đẩy văng mọi kẻ địch áp sát trong 3,2 m.' },
     z: { name: 'Thiên Băng Địa Liệt', icon: '🌊', kind: 'gurasea', cd: 30, c: '#e8f4ff', c2: '#6ab0ff', ui: '#cfe8ff', charge: 700, n: 3, every: 550, rad: 14, dmg: 48, knock: 14, up: 700, say: 'Gura Gura no Mi!',
@@ -1014,14 +1017,14 @@
       sk: [{ name: 'Trảm Diệt Tà', icon: '🗡️', wind: 550, len: 13, w: 3.2, dmg: 30, knock: 14 }, { name: 'Giáng Thế Chấn Địa', icon: '💥', wind: 800, rad: 6.5, dmg: 28, knock: 8, up: 1000 }, { name: 'Pháp Luân Chuyển', icon: '☸️', wind: 700, rad: 8, dmg: 22, knock: 12, stun: 900 }], say: 'Với chiếc gậy kết giới này… ta triệu hồi Ma Hư La!',
       desc: 'Triệu hồi thức thần mạnh nhất – Đại Tướng Tám Nắm Kiếm MA HƯ LA với bánh xe thích nghi trên đầu trong 15 giây: thân hình KHỔNG LỒ, liên tục truy đuổi kẻ địch và chém bằng Kiếm Diệt Tà. Cứ 3 giây Ma Hư La tung lần lượt 3 tuyệt kỹ riêng: TRẢM DIỆT TÀ (nhát chém sóng kiếm thẳng 13 m, hất văng) · GIÁNG THẾ CHẤN ĐỊA (nhảy lên giáng xuống, nứt đất 6,5 m, hất tung) · PHÁP LUÂN CHUYỂN (bánh xe xoay tạo sóng vàng 8 m, choáng 0,9 giây). Mỗi đòn đánh trúng, bánh xe xoay một nấc – Ma Hư La THÍCH NGHI, sát thương (cả tuyệt kỹ) tăng thêm 8% (tối đa 6 nấc).' } };
   // ---- Black Goku (Hắc Không): Q Hắc Quyền · E Lưỡi Hái Hắc Ám · C Thần Khí Hắc Ám · Z Super Saiyan Rosé
-  SPECIALS.gokublack = { name: 'Hắc Quyền', icon: '👊', kind: 'blackpunch', cd: 8, c: '#ff4aa8', c2: '#140a14', ui: '#ff7ac0', range: 9, dash: 6, dmg: 88, knock: 24, pose: ['superpunch', 0.5],
-    desc: 'Bao phủ nắm đấm bằng THẦN KHÍ ĐEN, lao tới kẻ địch gần tâm ngắm nhất (9 m) tung cú đấm cực mạnh: sát thương lớn và đánh bật mục tiêu ra thật xa. Không có mục tiêu: lao tới 6 m rồi đấm.',
-    r: { name: 'Lưỡi Hái Hắc Ám', icon: '🌙', kind: 'blackscythe', cd: 10, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', len: 6.5, arc: 160, at: 250, dmg: 52, knock: 8, rift: [650, 1000], rdmg: 18, pose: ['sweep', 0.6],
-      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG hồng đen khổng lồ, vung chém hình quạt 160° (6,5 m) trước mặt; đường chém xé toạc không gian để lại các VẾT NỨT KHÔNG GIAN, gây thêm 2 lần sát thương lên kẻ địch trong vùng chém.' },
-    kc: { name: 'Thần Khí Hắc Ám', icon: '🛡️', kind: 'blackki', cd: 10, c: '#ff4aa8', c2: '#2a2a32', ui: '#ff7ac0', dur: 4, red: 0.45, refl: 0.3,
-      desc: 'Thần khí đen bao phủ cơ thể trong 4 giây: giảm 45% mọi sát thương nhận vào và PHẢN LẠI 30% sát thương cho kẻ tấn công.' },
-    z: { name: 'Super Saiyan Rosé', icon: '🌸', kind: 'rose', cd: 20, c: '#ff4aa8', c2: '#ffd0f0', ui: '#ff7ac0', dur: 10, atk: 0.2, def: 0.15, spd: 0.25, every: 600, rad: 12, n: 4, br: 1.8, dmg: 9, knock: 4, say: 'Hãy chiêm ngưỡng vẻ đẹp của… Super Saiyan Rosé!',
-      desc: 'Biến hình SUPER SAIYAN ROSÉ trong 10 giây (tóc hồng, hào quang hồng): +20% sát thương, giảm 15% sát thương nhận, +25% tốc chạy, miễn khống chế. Cứ 0,6 giây hàng loạt LƯỠI KIẾM NĂNG LƯỢNG HỒNG từ trên trời lao xuống đâm vào tối đa 4 kẻ địch trong 12 m, gây sát thương diện rộng.' } };
+  SPECIALS.gokublack = { name: 'Lưỡi Dao Thần Khí', icon: '🗡️', kind: 'handblade', cd: 18, c: '#ff4aa8', c2: '#ffd0f0', ui: '#ff7ac0', dur: 10, atk: 1, pose: ['raise', 0.5],
+    desc: 'Dồn thần khí vào bàn tay phải, hoá thành LƯỠI DAO NĂNG LƯỢNG MÀU HỒNG: tăng 100% sát thương mọi đòn đánh và chiêu thức trong 10 giây, đòn thường chuyển thành chém.',
+    r: { name: 'Phân Thân Thần Khí', icon: '👥', kind: 'blackclones', cd: 10, c: '#ff4aa8', c2: '#ffd0f0', ui: '#ff7ac0', range: 16, len: 7, n: 8, at: 550, every: 60, ring: 5, rad: 2.6, dmg: 13, fin: 46, knock: 12, pose: ['scream', 0.6],
+      desc: 'Tạo ra 8 PHÂN THÂN NĂNG LƯỢNG MÀU HỒNG vây quanh kẻ địch gần tâm ngắm nhất (16 m), đồng loạt lao vào chém từ mọi hướng rồi nổ tung hất văng, gây sát thương lớn. Không có mục tiêu: phân thân tấn công điểm cách 7 m phía trước.' },
+    kc: { name: 'Lưỡi Hái Xé Không Gian', icon: '🌙', kind: 'riftscythe', cd: 15, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', at: 450, len: 9, arc: 170, dmg: 70, knock: 6, n: 7, ahead: 6, rad: 9, open: 900, every: 500, ticks: 8, rdmg: 20,
+      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG HỒNG khổng lồ chém rách không gian (170°, 9 m), để lại 7 VẾT NỨT KHÔNG GIAN. Trong 4 giây, các vết nứt liên tục phóng nhát chém vào mọi kẻ địch trong vùng 9 m (mỗi 0,5 giây), gây sát thương cực lớn.' },
+    z: { name: 'Super Saiyan Blue Tóc Đỏ', icon: '🔥', kind: 'redblue', cd: 3, c: '#2aa8ff', c2: '#e0203a', ui: '#ff5a6a', charge: 700, say: 'Đây mới là sức mạnh của thần!',
+      desc: 'Biến hình SUPER SAIYAN BLUE với mái tóc ĐỎ RỰC và hào quang xanh: +20% máu, tấn công, phòng thủ và tốc chạy. KHÔNG giới hạn thời gian – bấm Z lần nữa để trở về dạng thường.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Chú Linh Truy Kích · E Rồng Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Chú Linh Truy Kích', icon: '👹', kind: 'cursechase', cd: 8, c: '#9a6aff', c2: '#2a1a3a', ui: '#b89aff', range: 20, len: 14, chase: 30, seek: 5, speed: 20, n: 4, every: 180, dmg: 20, fin: 32, knock: 8, slow: 1200, slowK: 0.7, pose: ['shoot', 0.4],
     desc: 'Triệu hồi một CHÚ LINH hình quái vật lao nhanh về phía trước, TRUY ĐUỔI kẻ địch gần tâm ngắm nhất (20 m), đuổi kịp thì ngoạm chặt và cắn xé 4 phát, phát cuối mạnh nhất: sát thương lớn, làm chậm 30%. Không có mục tiêu: lao thẳng 14 m, gặp kẻ địch nào trong 5 m thì đuổi theo.',
@@ -1180,7 +1183,7 @@
       { name: 'Bản năng vô cực',  short: 'UI',    hair: '#e4eaf4', aura: '#cfe4ff', spark: '#ffffff', eye: '#d8e4ff', style: 'base', verb: 'BẢN NĂNG VÔ CỰC' },
     ],
     byOutfit: {
-      gokublack: [{ name: 'Thường' }, { name: 'Super Saiyan Rosé', short: 'Rosé', hair: '#ff6ab8', aura: '#ff4aa8', spark: '#ffd0f0', eye: '#9a9aaa', style: 'ssj' }],
+      gokublack: [{ name: 'Thường' }, { name: 'Super Saiyan Blue Tóc Đỏ', short: 'Blue', hair: '#c80a1c', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'ssj', per: 0.2, verb: 'SUPER SAIYAN BLUE' }],
       // Naruto (phím C): Hiền nhân thuật (áo choàng đỏ, viền mắt cam) → Cửu Vĩ Kurama (thân sáng vàng, vân đen) → Baryon (đỏ cam, khói tím)
       foxninja: [
         { name: 'Thường' },
@@ -1213,9 +1216,11 @@
     { dmg: 2.0, len: 6, arc: 2.0, knock: 1.7, c: '#ffffff', fist: 3.0, hits: 3 }, // G5: cao su vô hạn
   ];
   const formsOf = (outfit) => SAIYAN.byOutfit[outfit] || SAIYAN.forms;
-  const formMul = (o) => 1 + ((o && o.form) || 0) * SAIYAN.per;
+  // phần chỉ số cộng thêm của dạng hiện tại: F.per nếu dạng có mức riêng, không thì +10% mỗi dạng
+  const formAdd = (o) => { if (!o || !o.form) return 0; const F = o.profile && formsOf(o.profile.outfit)[o.form]; return (F && F.per) || o.form * SAIYAN.per; };
+  const formMul = (o) => 1 + formAdd(o);
   // hệ số tốc chạy từ chỉ số (rương + biến hình): tối đa +50%
-  const spdMul = (o) => (1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + ((o && o.form) || 0) * SAIYAN.per)) * (1 + (((o && o.profile && PASSIVE[o.profile.outfit]) || {}).spd || 0));
+  const spdMul = (o) => (1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + formAdd(o))) * (1 + (((o && o.profile && PASSIVE[o.profile.outfit]) || {}).spd || 0));
 
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
@@ -1788,5 +1793,5 @@
   // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 17000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
-  return { NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, formAdd, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

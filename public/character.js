@@ -1284,7 +1284,9 @@ const KEYS = {
   palmR: [[0, ...IDLE], [0.15, -0.2, 0.3, -1.6, -0.25, 0, 0, -0.5, 0.15, -1.0], [0.35, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [0.7, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [1, ...IDLE]],
   palmL: [[0, ...IDLE], [0.15, -0.5, 0.15, -1.0, 0.25, 0, 0, -0.2, 0.3, -1.6], [0.35, -0.6, 0.2, -1.0, -0.3, 0.16, -0.2, -1.6, -0.05, 0], [0.7, -0.6, 0.2, -1.0, -0.3, 0.16, -0.2, -1.6, -0.05, 0], [1, ...IDLE]],
   unblind: [[0, ...IDLE], [0.25, -2.5, -0.55, -2.3, -0.1, -0.1, 0, -0.1, 0.15, -0.3], [0.45, -2.5, -0.55, -2.3, -0.1, -0.1, 0, -0.1, 0.15, -0.3], [0.62, -1.4, 0.9, -0.2, 0.2, 0.1, 0, -1.1, -0.6, -0.4], [0.88, -1.4, 0.9, -0.2, 0.2, 0.1, 0, -1.1, -0.6, -0.4], [1, ...IDLE]],
-  quakecharge: [[0, ...IDLE], [0.06, -2.95, 0.3, -0.15, 0, 0.32, 0.15, -2.95, 0.3, -0.15], [0.97, -3.05, 0.25, -0.1, 0, 0.36, 0.15, -3.05, 0.25, -0.1], [1, -3.05, 0.25, -0.1, 0, 0.36, 0.15, -3.05, 0.25, -0.1]],
+  quakecharge: [[0, ...IDLE], [0.07, -2.95, 0.16, -0.12, 0.12, -0.06, 0.12, 0.35, 0.45, -1.35], [0.97, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45], [1, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45]], // Râu Trắng: gồng người, giơ tay phải lên trời
+  finalflash: [[0, ...IDLE], [0.14, -0.35, 1.4, -0.1, 0, -0.2, 0.15, -0.35, 1.4, -0.1], [0.66, -0.35, 1.5, -0.05, 0, -0.26, 0.2, -0.35, 1.5, -0.05], [0.75, -1.55, 0.2, -0.05, 0, 0.18, 0.4, -1.55, 0.2, -0.05], [0.95, -1.55, 0.2, -0.05, 0, 0.15, 0.35, -1.55, 0.2, -0.05], [1, ...IDLE]], // Vegeta: dang hai tay gồng rồi chắp lại đẩy ra
+  groundpunch: [[0, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45], [0.22, -1.15, 0, -0.05, 0.35, 1.15, 0.75, 0.7, 0.55, -0.7], [0.75, -1.1, 0, -0.05, 0.35, 1.1, 0.7, 0.7, 0.55, -0.7], [1, ...IDLE]],
   raise: [[0, ...IDLE], [0.15, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.8, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.9, -1.2, -0.25, -0.2, 0.7, 0.28, 0.3, -0.2, 0.2, -0.4], [1, ...IDLE]],
 };
 function kf(keys, p) {
@@ -1341,7 +1343,7 @@ export class Fighter {
     put(tp, M(G.cyl(0.05, 0.055, 0.12, 8), skin, { outline: true }), 0, 0.64, 0);
     // đầu
     const hp = this.head = new THREE.Group(); put(tp, hp, 0, 0.7, 0);
-    hp.scale.setScalar(0.94); // đầu nhỏ hơn một chút cho cân người
+    hp.scale.setScalar(0.76); // đầu nhỏ cho cân với thân
     const shape = this.headShape = O.head || (f ? 'f' : 'm'), HW = HEADS[shape].w;
     const skull = M(headGeo(shape, 0.27), skin, { outline: true, ot: 1.04, soft: true }); skull.scale.set(1, 1.04, 0.98); put(hp, skull, 0, 0.27, 0);
     const hh = new THREE.Group(); hp.add(hh); hh.position.y = 0.27; this.headC = hh; // tâm đầu
@@ -1765,8 +1767,8 @@ export class Fighter {
   playAttack(wkey, mv) {
     const key = wkey || this.wkey, W = S.WEAPONS[key];
     if (wkey && wkey !== this.wkey) { this.swapT = 0; this.swapTo = null; this.equip(wkey); }
-    const brawl = key === 'fist' || W.glove;
-    let kind = W.anim;
+    const brawl = (key === 'fist' || W.glove) && !this.handBlade; // handBlade: Black Goku hoá tay thành lưỡi dao → đòn chém
+    let kind = this.handBlade ? 'slash' : W.anim;
     if (W.type === 'melee') {
       if (mv === 'air') kind = brawl ? 'jumpkick' : 'jumpslash';
       else if (mv === 'dash') kind = brawl ? 'dashpunch' : 'dashslash';

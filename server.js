@@ -377,7 +377,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bakiC: null, wbShield: null, getoWard: null, gbKi: null, rose: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bakiC: null, wbShield: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -2089,14 +2089,14 @@ function useBlindBomb(room, p, K, m) {
   return true;
 }
 // làm mù: người chơi tối màn hình; quái / boss / bot chỉ thấy kẻ đứng sát bên (nearestFoe). Không cộng dồn thời gian, boss nửa thời gian
-function blindArea(room, p, x, z, r, ms) {
+function blindArea(room, p, x, z, r, ms, white) { // white: loá trắng (Vegeta) thay vì tối đen
   const t = now();
   for (const o of targets(room)) {
     if (o === p || !o.alive || friendly(p, o) || o.godUntil > t || o.ccImmUntil > t || o.blindUntil > t) continue;
     if (Math.hypot(o.x - x, o.z - z) > r + (o.rad || 0)) continue;
     const d = ms * (o.kind === 'boss' ? 0.5 : 1);
     o.blindUntil = t + d;
-    bcast(room, { t: 'blind', id: o.id, d: d / 1000 });
+    bcast(room, { t: 'blind', id: o.id, d: d / 1000, ...(white ? { w: 1 } : {}) });
   }
 }
 // bắn trễ vào mục tiêu: Gojo C (bật cao, lộn người rồi bắn Hách) · Sanji C (đá sút cầu lửa)
@@ -2425,6 +2425,7 @@ function useSpecial(room, p, yaw, second, want, m) {
     K = { ...K, c: F.aura, w: K.w * (1 + 0.35 * p.form), len: K.len + 5 * p.form, ki: Math.max(K.ki || 0, p.form >= 2 ? 2 : 1) };
     Object.assign(msg, { fc: K.c, fw: r2(K.w), fl: K.len });
   }
+  if (K.formC && p.form && SAIYAN.outfits[id]) { K = { ...K, c: S.formsOf(id)[p.form].aura }; msg.fc = K.c; } // Vegeta E: chỉ đổi màu chưởng theo dạng
   const gear = id === 'strawhat' ? p.form || 0 : 0;
   if (gear && K.kind === 'cone') {
     const G = S.GEAR[gear];
@@ -4306,7 +4307,7 @@ function botThink(room, b, dt, map) {
 }
 
 // chiêu riêng của nhóm nhân vật mới + sự kiện map Phố Neon / Trạm Không Gian
-const H = require('./heroes.js')({ S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion });
+const H = require('./heroes.js')({ S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea });
 const Z = require('./zombie.js')({
   S, C, now, mapOf, WEAPONS, RARE, rollWeapon, rand, bcast, send, damage, areaHit, targets, friendly, steer, moveMob, nearestFoe, knockUp, mobInfo, addDrop,
   maxHpOf, startAmmo, sendAmmo, endGame, recordBossKill, kdaKill, nextId: () => nextPid++,

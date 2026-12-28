@@ -1795,7 +1795,7 @@ export const COSTUMES = {
     spec: () => base('#6f9150', '#2a2a2e', '#6f9150', { sleeve: '#6f9150', sleeveShort: true, leg: '#2a2a2e', shin: '#6f9150', skin: '#6f9150', scale: 1.42 }),
     dress(k) {
       const SK = '#6f9150', SK2 = '#5c7d40', SK3 = '#4d6a35', PA = '#2a2a2e', PA2 = '#19191c', tp = k.tp, body = k.body, fg = k.fighter;
-      fg.head.scale.setScalar(0.8); fg.head.position.y = 0.66; // đầu nhỏ, cổ ngắn so với tấm thân khổng lồ
+      fg.head.scale.setScalar(0.66); fg.head.position.y = 0.66; // đầu nhỏ, cổ ngắn so với tấm thân khổng lồ
       // thân trên: ngực nở, cầu vai dày dốc từ cổ xuống vai, vai u, lưng xô bành rộng, bụng sáu múi
       put(tp, M(G.cyl(0.28, 0.2, 0.38, 18), SK, { outline: true, ot: 1.04 }), 0, 0.38, 0).scale.z = 0.74;
       put(tp, M(G.sph(0.17, 16, 12), SK, { outline: true, ot: 1.04 }), 0, 0.6, -0.05).scale.set(1.75, 0.62, 1.0); // cầu vai
@@ -1844,7 +1844,7 @@ export const COSTUMES = {
       const BL = '#1d3c84', BK = '#0e0e12', WH = '#f6f6fa', tp = k.tp, hh = k.hh, body = k.body, T = mvTex();
       const mesh = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; return o; };
       const web = mvMat(T.spTile), wm = (geo, ot = 1.06) => outlined(mesh(geo, web), ot);
-      k.fighter.torsoMesh.material = mvMat(T.spTorso); k.fighter.torsoMesh.scale.set(1.1, 1, 0.7); k.fighter.head.scale.setScalar(0.88); // vân lưới, nhện, mảng đỏ – xanh vẽ trên thân
+      k.fighter.torsoMesh.material = mvMat(T.spTorso); k.fighter.torsoMesh.scale.set(1.1, 1, 0.7); k.fighter.head.scale.setScalar(0.73); // vân lưới, nhện, mảng đỏ – xanh vẽ trên thân
       put(tp, wm(G.cyl(0.058, 0.064, 0.13, 14)), 0, 0.64, 0); // cổ đỏ
       // đũng: mảng đỏ vân lưới thu nhọn chữ V
       const vm = mvMat(T.spV); vm.transparent = true; vm.alphaTest = 0.5;
