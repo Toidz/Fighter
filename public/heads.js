@@ -340,6 +340,19 @@ const HAIRDO = {
     for (const a of [-0.35, 0.35]) lock(head, BK, [Math.PI + a, 1.1, 0.3], [Math.PI + a * 1.2, 1.7, 0.39], [Math.PI + a * 1.4, 2.35, 0.4], 0.22, { th: 0.5 }); // tua rách
     both((s) => { lock(head, BK, [s * 2.4, 1.0, 0.3], [s * 2.5, 1.6, 0.38], [s * 2.6, 2.1, 0.38], 0.2, { th: 0.5 }); lock(head, c, [s * 1.3, 1.0, 0.29], [s * 1.4, 1.45, 0.33], [s * 1.3, 1.85, 0.31], 0.12); });
   },
+  // Sung Jin-Woo: tóc đen rối bồng, mái nhọn lởm chởm rủ xuống giữa trán và hai bên mắt, tóc gáy vểnh nhọn
+  jinwoo(head, c) {
+    skull(head, c, 1.0, 2.2, 0.3);
+    for (const [az, end, bend, w] of [[0, 1.32, 0.05, 0.15], [0.3, 1.28, 0.16, 0.14], [-0.3, 1.3, -0.14, 0.14], [0.6, 1.36, 0.2, 0.14], [-0.6, 1.34, -0.22, 0.14], [0.14, 1.18, -0.1, 0.1], [-0.16, 1.2, 0.12, 0.1], [0.88, 1.4, 0.18, 0.13], [-0.88, 1.42, -0.18, 0.13]])
+      lock(head, c, [az * 0.3, 0.3, 0.32], [az + bend * 0.5, 0.82, 0.375], [az + bend, end, 0.322], w, { th: 0.45 });
+    both((s) => {
+      lock(head, c, [s * 1.15, 0.55, 0.3], [s * 1.4, 1.1, 0.37], [s * 1.38, 1.7, 0.335], 0.17, { th: 0.45 });
+      lock(head, c, [s * 1.6, 0.7, 0.29], [s * 1.85, 1.2, 0.37], [s * 1.95, 1.8, 0.34], 0.17, { th: 0.45 });
+      lock(head, c, [s * 2.2, 0.8, 0.29], [s * 2.35, 1.4, 0.37], [s * 2.55, 1.9, 0.36], 0.17, { th: 0.5 });
+    });
+    for (let i = 0; i < 7; i++) { const az = Math.PI + (i - 3) * 0.38; lock(head, c, [az, 0.85, 0.3], [az + (i - 3) * 0.04, 1.55, 0.37], [az + (i - 3) * 0.1, 2.15 + (i % 2) * 0.12, 0.37], 0.2, { th: 0.5 }); }
+    for (let i = 0; i < 8; i++) { const az = (i / 8) * 6.28 + 0.2; lock(head, c, [az, 0.2, 0.3], [az + 0.3, 0.32, 0.37], [az + 0.65, 0.62 + (i % 3) * 0.1, 0.38], 0.16, { th: 0.55 }); }
+  },
   // Hulk: tóc đen ngắn rối dựng lởm chởm
   hulk(head, c) {
     skull(head, c, 0.95, 1.85, 0.298);
@@ -423,7 +436,7 @@ const HAIRDO = {
   },
 };
 HAIRDO.davidskel = HAIRDO.david; // Cyberskeleton giữ nguyên đầu David
-const HAIR_OF = { hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -533,6 +546,17 @@ export const FACE_PAINT = {
     mirror((X) => { g.strokeStyle = '#0e1428'; g.lineWidth = 3; g.beginPath(); g.ellipse(X(51), 135, 31, 21, 0, 0, 7); g.stroke(); });
   },
 
+  // Sung Jin-Woo: mắt trái loé ánh xanh, vệt lửa xanh toé ngược ra đuôi mắt
+  jinwoo(g) {
+    const X = (d) => 128 + d, cx = X(51), cy = 135;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const rg = g.createRadialGradient(cx, cy, 2, cx, cy, 46); rg.addColorStop(0, 'rgba(190,235,255,0.95)'); rg.addColorStop(0.35, 'rgba(70,160,255,0.6)'); rg.addColorStop(1, 'rgba(40,90,255,0)');
+    g.fillStyle = rg; g.beginPath(); g.ellipse(cx, cy, 46, 30, 0, 0, 7); g.fill();
+    for (const [dy, len, w] of [[-14, 70, 9], [-2, 82, 7], [10, 60, 6]]) {
+      g.fillStyle = 'rgba(90,180,255,0.75)'; g.beginPath(); g.moveTo(cx + 18, cy + dy * 0.4 - w); g.quadraticCurveTo(cx + len * 0.6, cy + dy - 8, cx + len, cy + dy - 18); g.quadraticCurveTo(cx + len * 0.55, cy + dy + 2, cx + 18, cy + dy * 0.4 + w); g.closePath(); g.fill();
+    }
+    g.restore();
+  },
   // Hulk: miệng mím chặt trễ khoé, nếp nhăn giận dữ
   hulk(g) {
     line(g, '#1c2812', 4.4, [100, 214], [128, 200, 156, 214]); // miệng mím chặt, khoé trễ xuống (giận dữ)

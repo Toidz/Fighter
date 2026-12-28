@@ -215,6 +215,12 @@
                   desc: 'Cây thương dài thép lam, mũi nhọn sắc lẹm, đâm rất xa. Được trang bị sẵn khi vào trận.' },
     ekkoblade:  { name: 'Kiếm thời gian Z-Drive', icon: '⏳', type: 'melee', anim: 'slash', dmg: 34, range: 3.2, arc: 110, cd: 0.4, dur: 0.36, hit: 0.44, knock: 5, wt: 1.04, color: '#3ee8c8', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm bản to màu xanh ngọc, chuôi quấn vải, vòng ngọc ở đuôi chuôi, khung kim loại kẹp lưỡi. Ekko được trang bị sẵn khi vào trận.' },
+    kamish:     { name: 'Song đao Kamish', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 18, range: 2.8, arc: 140, cd: 0.34, dur: 0.32, hit: 0.44, knock: 3, wt: 1.1, color: '#ff3a2a', noLoot: 1, sig: 1, dual: 1, dual2: 'kamish2',
+                  desc: 'Song đao rèn từ nanh rồng Kamish: mỗi tay một thanh, lưỡi cong răng cưa rực ánh đỏ. Sung Jin-Woo được trang bị sẵn khi vào trận.' },
+    igrisblade: { name: 'Hắc kiếm Igris', icon: '⚔️', type: 'melee', anim: 'slash', dmg: 30, range: 3.2, arc: 140, cd: 0.9, dur: 0.6, hit: 0.46, knock: 6, wt: 1, color: '#5ab0ff', noLoot: 1 },
+    bellionwhip:{ name: 'Kiếm roi Bellion', icon: '🪢', type: 'melee', anim: 'sweep', dmg: 34, range: 5.5, arc: 240, cd: 1.3, dur: 0.8, hit: 0.5, knock: 8, wt: 1, color: '#b08aff', noLoot: 1 },
+    beruclaw:   { name: 'Vuốt kiến Beru', icon: '🐜', type: 'melee', anim: 'slash', dmg: 18, range: 2.6, arc: 130, cd: 0.5, dur: 0.36, hit: 0.44, knock: 3, wt: 1, color: '#5ab8ff', noLoot: 1, glove: 1 },
+    shadowblade:{ name: 'Kiếm bóng tối', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 12, range: 2.4, arc: 120, cd: 1, dur: 0.5, hit: 0.45, knock: 2, wt: 1, color: '#6a8aff', noLoot: 1 },
     zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
                   desc: 'Hai lưỡi dao gắn trên cẳng tay của Zed: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
@@ -363,6 +369,7 @@
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
     { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
+    { id: 'jinwoo', series: 'solo', name: 'Sung Jin-Woo', icon: '👑', preset: { hair: 'spiky', hairColor: '#121218', accent: '#4a6aff', eye: '#5ab8ff', skin: '#efd2bc', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
   ];
@@ -390,6 +397,7 @@
     mha:    '⚡ My Hero Academia',
     jojo:   '⭐ JoJo',
     edgerun: '🌃 Cyberpunk: Edgerunners',
+    solo:   '🗡️ Solo Leveling',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -951,10 +959,26 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
+  // ---- Sung Jin-Woo (Solo Leveling – Chúa tể Bóng tối): Q Ảnh Bộ · E Truy Kích Bóng Tối · C Giáp Bóng Tối · Z Đội Quân Bóng Tối
+  SPECIALS.jinwoo = { name: 'Ảnh Bộ', icon: '👤', kind: 'shadowstep', cd: 8, c: '#4a6aff', c2: '#ff3a2a', ui: '#7a9aff', range: 14, at: 90, god: 300, dmg: 90, knock: 6, stun: 500, pose: ['dashslash', 0.3],
+    desc: 'Tan vào bóng tối rồi hiện ra NGAY SAU LƯNG kẻ địch gần tâm ngắm nhất (14 m), tung một nhát song đao cực nhanh: sát thương lớn, choáng 0,5 giây. Không có mục tiêu thì không mất lượt.',
+    r: { name: 'Truy Kích Bóng Tối', icon: '🗡️', kind: 'shadowblades', cd: 12, c: '#3a5aff', c2: '#0c0820', ui: '#7a8aff', n: 8, range: 16, arc: 110, delay: 250, step: 70, speed: 24, dmg: 11, knock: 2, slow: 1200, slowK: 0.3, pose: ['throw', 0.45],
+      desc: 'Triệu hồi 8 lưỡi kiếm bóng tối trồi lên từ cái bóng sau lưng, lần lượt lao về phía trước và TRUY ĐUỔI kẻ địch trong 16 m (chia đều cho các mục tiêu): mỗi lưỡi gây sát thương và làm chậm 30% trong 1,2 giây. Không có kẻ địch: các lưỡi kiếm bay thẳng toả quạt.' },
+    kc: { name: 'Giáp Bóng Tối', icon: '🛡️', kind: 'shadowarmor', cd: 16, c: '#2a2a7a', c2: '#6a8aff', ui: '#8a9aff', pct: 0.2, red: 0.25, dur: 5,
+      desc: 'Bóng tối bao phủ toàn thân thành bộ giáp đen: lá chắn hấp thụ sát thương bằng 20% máu tối đa và giảm 25% mọi sát thương nhận vào trong 5 giây.' },
+    z: { name: 'Đội Quân Bóng Tối', icon: '👑', kind: 'shadowarmy', cd: 30, c: '#5a5aff', c2: '#0a0618', ui: '#9a8aff', dur: 14, rad: 12, rise: 700, n: 6, every: 1000, tdmg: 5, mul: 0.1, leash: 20,
+      units: {
+        igris:   { hp: 0.12, dmg: 30, range: 3.2, arc: 140, knock: 6, every: 900, hit: 360, speed: 9.5, rad: 0.55, h: 2.4, w: 'igrisblade' },
+        beru:    { hp: 0.1, dmg: 18, range: 2.6, arc: 130, knock: 3, every: 520, hit: 220, speed: 12.5, rad: 0.6, h: 2.4, w: 'beruclaw', heal: 0.04 },
+        bellion: { hp: 0.16, dmg: 34, range: 5.5, arc: 240, knock: 8, every: 1300, hit: 480, speed: 8.5, rad: 0.8, h: 3.0, stop: 3, w: 'bellionwhip' },
+        soldier: { hp: 0.04, dmg: 12, range: 2.4, arc: 120, knock: 2, every: 1000, hit: 300, speed: 8.5, rad: 0.45, h: 2.0, w: 'shadowblade' },
+      },
+      say: 'Hãy trỗi dậy!',
+      desc: 'Jin-Woo ra lệnh "HÃY TRỖI DẬY!": bóng tối lan khắp mặt đất bán kính 12 m, triệu hồi ĐỘI QUÂN BÓNG TỐI trong 14 giây – 3 Thống soái: BELLION (Tổng chỉ huy, kiếm roi quét rộng cực mạnh), BERU (Kiến Vương, tốc độ cực cao, đánh trúng là hồi máu), IGRIS (Kỵ sĩ giáp đỏ, kiếm thuật điêu luyện) cùng 6 lính bóng tối, tự lao vào bao vây kẻ địch. Trong suốt thời gian đó, gai bóng tối liên tục đâm lên tấn công TẤT CẢ kẻ địch trong phạm vi 12 m quanh Jin-Woo.' } };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
-  const SIG_STATS = { hp: 10000, atk: 100 };
+  const SIG_STATS = { hp: 17000, atk: 100 };
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
   const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
   const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);
@@ -1028,6 +1052,7 @@
     saitama:      { hakaiCh: 0.1, hakai: 0.15, txt: 'Một đấm: 10% mỗi cú đấm trừ thêm 15% máu hiện tại của mục tiêu (boss chỉ 2%)' },
     deku:         { stunCh: 0.15, stun: 600, txt: 'One For All: 15% mỗi cú đấm làm choáng 0,6 giây' },
     jotaro:       { dr: 0.15, txt: 'Star Platinum hộ thể: giảm 15% mọi sát thương nhận' },
+    jinwoo:       { crit: 0.15, spd: 0.08, txt: 'Chúa tể Bóng tối: 15% mỗi nhát đao chí mạng (x1,8 sát thương), +8% tốc chạy' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },
     lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
     honglien:     { crit: 0.2, spin: 24, txt: 'Dấu ấn sát thủ: 20% mỗi nhát chém chí mạng (x1,8). Mỗi khi chiêu trúng mục tiêu, Akali xoay tròn liềm kama chém thêm một nhát CHÍ MẠNG' },
@@ -1653,7 +1678,7 @@
   }
 
   // nhân vật anime dùng cho chế độ random
-  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'bleach', 'opm', 'mha', 'jojo', 'edgerun'];
+  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'bleach', 'opm', 'mha', 'jojo', 'edgerun', 'solo'];
   // ARAM: đội 0 ở phía z âm, đội 1 ở phía z dương (vị trí trụ theo z của đội 1, đội 0 lấy đối xứng)
   const ARAM = {
     size: 5, respawn: 15000, range: 10, shotEvery: 1200, shotPct: 0.2, mainRegen: 0.05,
@@ -1664,7 +1689,7 @@
     sideZ: (team, z) => (team === 0 ? -z : z),
   };
   const ANIME_POOL = OUTFITS.filter((o) => ANIME_SERIES.includes(o.series) && o.preset).map((o) => o.id);
-  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 10000 máu) có đủ chiêu Q, E, C
+  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 17000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
   return { NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };

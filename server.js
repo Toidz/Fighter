@@ -244,6 +244,7 @@ const TITAN = { hp: 100, rad: 1.4, h: 6, speed: 7.2, life: 22000, stop: 3.0, mel
 const BLACKDOG = { hp: 1, rad: 0.7, h: 1.2, speed: 13.5, life: 20000, melee: { dmg: 62, range: 2.2, arc: 120, knock: 3 } }; // thần khuyển đen của Dương Tiễn: 40% chỉ số chủ
 const SOULW = { hp: 90, rad: 0.5, h: 1.9, speed: 9.2, life: 12000, melee: { dmg: 24, range: 2.1, arc: 120, knock: 5 } }; // chiến binh linh hồn của Hades
 const FLESH = { hp: 1, rad: 0.45, h: 1.9, speed: 9.6, life: 6000, melee: { dmg: 12, range: 2.3, arc: 120, knock: 3 } }; // phân thân máu thịt của Muzan: 70% công kích của chủ
+const SHADOW = { hp: 100, rad: 0.5, h: 2.2, speed: 9, life: 14000, melee: { dmg: 12, range: 2.4, arc: 120, knock: 2 } }; // lính bóng tối của Sung Jin-Woo (chỉ số riêng từng con trong m.cfg)
 const MIXI = { hp: 80, rad: 0.45, h: 1.8, speed: 8.8, life: 20000, melee: { dmg: 14, range: 1.8, arc: 120, knock: 4 } }; // anh em của Độ Mixi
 const KI = { k: 'kiball', speed: 34, life: 2.2, grav: 0, r: 0.6, count: 1, spread: 0, aoe: 2.2 };
 const SLOW = { icestaff: 1500 }; // vũ khí làm chậm (ms)
@@ -376,7 +377,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -727,7 +728,7 @@ function startGame(room) {
     p.profile.weapons = FISTS(); freshState(p); // không chọn trang bị trước trận: bắt đầu tay không
     const sig = S.SIG_WEAPON[p.profile.outfit]; // nhân vật cosplay: vào trận đã cầm vũ khí đặc trưng ở ô 1
     if (sig && WEAPONS[sig]) { p.profile.weapons[0] = sig; p.ammo[0] = startAmmo(sig); }
-    p.dmgMul = 1; p.maxHp = maxHpOf(p); // nhân vật nguyên tác: máu 2000, tấn công 100 (SIG_STATS)
+    p.dmgMul = 1; p.maxHp = maxHpOf(p); // nhân vật nguyên tác: máu 17000, tấn công 100 (SIG_STATS)
     let sx, sz, sy;
     if (room.aram) { const sp = map.spawns[p.team * S.ARAM.size + ((teamIdx[p.team] = (teamIdx[p.team] || 0) + 1) - 1) % S.ARAM.size]; sx = sp[0]; sz = sp[1]; sy = sp[2]; p.coreN = 0; p.coreOpts = null; }
     else if (n) { // cả đội xuất phát cạnh nhau
@@ -2857,7 +2858,7 @@ function useSpecial(room, p, yaw, second, want, m) {
 }
 
 /* ------------------------------------------------------------- Quái */
-const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : kind === 'soulw' ? SOULW : kind === 'blackdog' ? BLACKDOG : kind === 'bear' ? BEAR : kind === 'titan' ? TITAN : kind === 'flesh' ? FLESH : ZOMBIE);
+const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : kind === 'soulw' ? SOULW : kind === 'blackdog' ? BLACKDOG : kind === 'bear' ? BEAR : kind === 'titan' ? TITAN : kind === 'flesh' ? FLESH : kind === 'shadow' ? SHADOW : ZOMBIE);
 function spawnMinion(room, owner, kind, x, z, yaw, sw, init) {
   const t = now(), Z = minionCfg(kind);
   const m = { id: nextPid++, mob: true, kind, sw, owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: Z.hp * C.DMGX, maxHp: Z.hp * C.DMGX,
@@ -3407,7 +3408,8 @@ function blinkSpot(map, m, tg) {
 
 /* --------------------------------------------------------------- AI quái */
 function zombieThink(room, m, dt, t) {
-  const Z = minionCfg(m.kind), mwk = m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'bear' ? 'sp_copyninja.r' : m.kind === 'titan' ? 'titanfist' : m.kind === 'blackdog' ? 'sp_yangjian.c' : m.kind === 'flesh' ? 'sp_muzan.c' : 'zombie';
+  if (m.kind === 'shadow') { const ow = room.players.get(m.owner); if (!ow || !ow.alive) m.until = 0; } // Jin-Woo gục: đội quân bóng tối tan biến
+  const Z = m.cfg || minionCfg(m.kind), mwk = m.kind === 'shadow' ? 'sp_jinwoo.z' : m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'bear' ? 'sp_copyninja.r' : m.kind === 'titan' ? 'titanfist' : m.kind === 'blackdog' ? 'sp_yangjian.c' : m.kind === 'flesh' ? 'sp_muzan.c' : 'zombie';
   if (t >= m.until) {
     m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 });
     if (m.kind === 'soulw') { // hết giờ: phát nổ thành linh hồn gây sát thương diện rộng
@@ -3417,7 +3419,7 @@ function zombieThink(room, m, dt, t) {
     }
     return;
   }
-  let tg = nearestFoe(room, m, t, 200);
+  let tg = nearestFoe(room, m, t, m.leash || 200);
   if (m.kind === 'soulw') { const ow = room.players.get(m.owner), f = ow && ow.hFocus && ow.hFocus.until > t ? room.players.get(ow.hFocus.id) || room.mobs.get(ow.hFocus.id) : null; if (f && f.alive && !friendly(m, f)) tg = f; }
   // khoảng cách tính tới mép mục tiêu (boss to hơn người)
   const bd = tg ? Math.hypot(tg.x - m.x, tg.z - m.z) - ((tg.rad || C.PLAYER_R) - C.PLAYER_R) : 1e9;
@@ -3429,9 +3431,9 @@ function zombieThink(room, m, dt, t) {
     if (bd > (Z.stop || (m.kind === 'bear' || m.kind === 'blackdog' ? 2.2 : 1.25)) || wall) [mx, mz] = steer(m, tg.x, tg.z, t, map);
     if (!wall && bd < Z.melee.range + 0.3 && t >= m.nextAtk && Math.abs(angDiff(want, m.yaw)) < 0.7 && Math.abs(tg.y - m.y) < 1.7) {
       m.nextAtk = t + 1000; m.lastAtkAt = t;
-      if (m.kind === 'blackdog') m.nextAtk = t + 750; else if (m.kind === 'flesh') m.nextAtk = t + 1200; else if (m.kind === 'bear') m.nextAtk = t + 1100; else if (m.kind === 'titan') m.nextAtk = t + 1500;
-      bcast(room, { t: 'matk', id: m.id, w: m.kind === 'flesh' ? 'muzanclaw' : m.kind === 'clone' ? 'ruyi' : m.kind === 'bear' || m.kind === 'blackdog' ? 'claw' : m.kind === 'titan' ? 'titanfist' : 'fist' });
-      room.actions.push({ at: t + (m.kind === 'flesh' ? 300 : m.kind === 'clone' ? 420 : m.kind === 'bear' || m.kind === 'blackdog' ? 380 : m.kind === 'titan' ? 520 : 180), fn: () => { if (m.alive) meleeHit(room, m, m.yaw, Z.melee, mwk); } });
+      if (m.atkMs) m.nextAtk = t + m.atkMs; else if (m.kind === 'blackdog') m.nextAtk = t + 750; else if (m.kind === 'flesh') m.nextAtk = t + 1200; else if (m.kind === 'bear') m.nextAtk = t + 1100; else if (m.kind === 'titan') m.nextAtk = t + 1500;
+      bcast(room, { t: 'matk', id: m.id, w: m.w ? m.w : m.kind === 'flesh' ? 'muzanclaw' : m.kind === 'clone' ? 'ruyi' : m.kind === 'bear' || m.kind === 'blackdog' ? 'claw' : m.kind === 'titan' ? 'titanfist' : 'fist' });
+      room.actions.push({ at: t + (m.hitMs ? m.hitMs : m.kind === 'flesh' ? 300 : m.kind === 'clone' ? 420 : m.kind === 'bear' || m.kind === 'blackdog' ? 380 : m.kind === 'titan' ? 520 : 180), fn: () => { if (!m.alive) return; const h = meleeHit(room, m, m.yaw, Z.melee, mwk); if (m.healPct && h && h.size) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * m.healPct); } });
     }
   } else {
     const o = room.players.get(m.owner) || room.mobs.get(m.owner);
@@ -3442,7 +3444,7 @@ function zombieThink(room, m, dt, t) {
     const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz), min = m.rad + o.rad + 0.1;
     if (d < min && d > 1e-3) { mx += (dx / d) * 1.2; mz += (dz / d) * 1.2; }
   }
-  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'soulw' || m.kind === 'blackdog' || m.kind === 'flesh' ? 1.3 : 0.75);
+  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'soulw' || m.kind === 'blackdog' || m.kind === 'flesh' || m.kind === 'shadow' ? 1.3 : 0.75);
 }
 // mục tiêu gần nhất không cùng phe (kẻ tàng hình chỉ bị phát hiện khi ở sát)
 function nearestFoe(room, m, t, maxD) {
@@ -4082,7 +4084,7 @@ function tickMobs(room, dt, t, map) {
     if (m.hop && m.airUntil) { const u = (t - m.hop.start) / (m.hop.end - m.hop.start); if (u >= 1) { m.y = 0; m.hop = null; } else m.y = Math.sin(Math.max(0, u) * Math.PI) * 3; }
     if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
     else if (room.zm && (m.kind === 'zm' || m.kind === 'boss')) Z.think(room, m, dt, t, map);
-    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'soulw' || m.kind === 'blackdog' || m.kind === 'flesh') zombieThink(room, m, dt, t);
+    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'soulw' || m.kind === 'blackdog' || m.kind === 'flesh' || m.kind === 'shadow') zombieThink(room, m, dt, t);
     else if (m.kind === 'sec') secThink(room, m, dt, t, map);
     else if (m.kind === 'dancer') dancerThink(room, m, dt, t, map);
     else bossThink(room, m, dt, t, map);

@@ -32,6 +32,49 @@ function kit(c) {
   return k;
 }
 
+// kỵ sĩ bóng tối (Igris / Bellion): giáp ngực vân sáng, giáp vai gai, mũ giáp khe mắt sáng, chùm lông đỏ (Igris) hoặc sừng cao (Bellion), áo choàng bay
+function shadowKnight(k, o) {
+  const { glow: GL, dark: DK, dark2: DK2 } = o, tp = k.tp, hh = k.hh, body = k.body;
+  const vein = (par, w, h, x, y, z, rz = 0) => put(par, M(G.box(w, h, 0.012), GL, { emissive: GL, outline: false, cast: false }), x, y, z, 0, 0, rz);
+  // giáp ngực: vân sáng hình chữ V xếp lớp
+  put(tp, M(G.cyl(0.24, 0.17, 0.4, 16), DK2, { outline: true, ot: 1.04 }), 0, 0.42, 0.01).scale.z = 0.7;
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) vein(tp, 0.012, 0.12, s * (0.03 + i * 0.012), 0.5 - i * 0.07, 0.15, s * 0.9);
+  vein(tp, 0.012, 0.3, 0, 0.36, 0.152);
+  // giáp vai gai nhọn
+  for (const s of [-1, 1]) {
+    put(tp, M(G.sph(0.15, 12, 9), DK2, { outline: true }), s * 0.31, 0.6, 0).scale.set(1.2, 0.8, 1.15);
+    for (let i = 0; i < 3; i++) k.cone(tp, 0.035, 0.26 - i * 0.05, DK, s * (0.32 + i * 0.04), 0.7, -0.06 + i * 0.06, -0.2, 0, -s * (0.35 + i * 0.3), 5);
+    vein(tp, 0.1, 0.012, s * 0.31, 0.58, 0.14, s * 0.25);
+  }
+  // găng giáp, giáp gối, ủng giáp
+  for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.078, 0.066, 0.22, 12), DK2, { outline: true }), 0, -0.18, 0); vein(a.el, 0.012, 0.14, 0, -0.18, 0.075); put(a.hand, M(G.sph(0.068, 10, 8), DK, { outline: true }), 0, 0, 0); k.cone(a.el, 0.025, 0.14, DK, 0, -0.1, -0.08, 2.4, 0, 0, 4); }
+  for (const lg of [k.LL, k.LR]) { k.cone(lg.knee, 0.045, 0.14, DK2, 0, 0.02, 0.1, 1.2, 0, 0, 5); put(lg.knee, M(G.cyl(0.088, 0.08, 0.3, 12), DK2, { outline: true }), 0, -0.28, 0); vein(lg.knee, 0.012, 0.22, 0, -0.27, 0.088); }
+  k.belt(DK2, 0.08, 0.04, 1.18); for (const s of [-1, 1]) k.box(body, 0.14, 0.26, 0.03, DK2, s * 0.12, -0.14, 0.1, 0.1, 0, s * 0.12, true);
+  // mũ giáp kín: khe mắt sáng, sống mũ
+  put(hh, M(G.sph(0.305, 18, 14), DK2, { outline: true, ot: 1.04 }), 0, 0.03, 0).scale.set(1, 1.08, 1.05);
+  put(hh, M(G.box(0.24, 0.03, 0.02), GL, { emissive: GL, outline: false }), 0, 0.03, 0.3);
+  put(hh, M(G.box(0.03, 0.14, 0.02), GL, { emissive: GL, outline: false }), 0, -0.06, 0.3);
+  k.box(hh, 0.03, 0.12, 0.42, DK, 0, 0.3, -0.02, 0, 0, 0, true);
+  if (o.plume) { // chùm lông đỏ dài mọc từ đỉnh mũ, buông ra sau lưng
+    const pm = new THREE.MeshLambertMaterial({ color: o.plume, emissive: '#3a0402' });
+    for (const [dx, sc] of [[0, 1], [-0.05, 0.8], [0.05, 0.85]]) {
+      const cv = new THREE.CatmullRomCurve3([[dx, 0.34, 0.08], [dx, 0.52, -0.12], [dx * 2, 0.42, -0.42], [dx * 3, 0.05, -0.62], [dx * 4, -0.4, -0.66]].map((v) => new THREE.Vector3(...v)));
+      const tb = new THREE.Mesh(new THREE.TubeGeometry(cv, 24, 0.055 * sc, 7, false), pm); tb.castShadow = true; hh.add(outlined(tb, 1.08));
+    }
+  }
+  if (o.horns) { // sừng cao cong ngược + mào gai giữa
+    for (const s of [-1, 1]) { const cv = new THREE.CatmullRomCurve3([[s * 0.2, 0.16, 0], [s * 0.36, 0.26, -0.04], [s * 0.46, 0.44, -0.1], [s * 0.44, 0.6, -0.2]].map((v) => new THREE.Vector3(...v))); hh.add(outlined(new THREE.Mesh(new THREE.TubeGeometry(cv, 16, 0.05, 6, false), new THREE.MeshLambertMaterial({ color: DK })), 1.1)); }
+    k.cone(hh, 0.06, 0.5, DK, 0, 0.52, 0, -0.15, 0, 0, 5);
+  }
+  if (o.dots) for (const [par, x, y, z] of [[tp, 0.12, 0.55, 0.16], [tp, -0.12, 0.55, 0.16], [tp, 0.16, 0.36, 0.13], [tp, -0.16, 0.36, 0.13], [tp, 0.3, 0.6, 0.14], [tp, -0.3, 0.6, 0.14], [tp, 0, 0.22, 0.13], [hh, 0.1, 0.16, 0.27], [hh, -0.1, 0.16, 0.27]])
+    put(par, M(G.sph(0.022, 8, 6), o.dots, { emissive: o.dots, outline: false, cast: false }), x, y, z);
+  // áo choàng rách bay sau lưng (character.js cập nhật từng khung hình)
+  const h = 1.1, geom = new THREE.PlaneGeometry(0.55, h, 8, 12); geom.translate(0, -h / 2, 0);
+  const pos = geom.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); if (y < -h * 0.7) pos.setY(i, y + Math.abs(Math.sin(x * 37)) * 0.2); }
+  const cape = M(geom, o.cape, { side: THREE.DoubleSide }); cape.position.set(0, 0.58, -0.18); cape.frustumCulled = false; tp.add(cape);
+  k.fighter.cape = { mesh: cape, h, lift: 0, base: Float32Array.from(pos.array) };
+}
+
 const BELT_TEX = {}; // vân thắt lưng Jotaro (dựng một lần)
 const base = (top, pants, shoe, o = {}) => Object.assign({ top, sleeve: top, sleeveShort: false, pants, leg: pants, shin: null, shoe, skirt: null }, o);
 
@@ -1215,6 +1258,100 @@ export const COSTUMES = {
       for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.1, 0.1, 0.05, 12), BK2, { outline: true }), 0, -0.22, 0); k.sph(a.el, 0.012, GD, 0.07, -0.22, 0.07, false); k.sph(a.el, 0.012, GD, 0.08, -0.22, 0.04, false); }
       // giày da đen mũi tròn bóng
       for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.sph(0.075, 12, 9), '#121216', { outline: true }), 0, -0.45, 0.13).scale.set(0.95, 0.6, 1.2); k.sph(lg.knee, 0.02, '#4a4a56', 0.02, -0.42, 0.18, false); }
+    },
+  },
+  // ---- Sung Jin-Woo (theo ảnh): áo khoác dài đen mở vạt, cổ dựng viền xanh ngọc, áo thun xám, quần đen, thắt lưng đen khoá bạc có sợi xích buông bên hông, bốt đen
+  jinwoo: {
+    spec: () => base('#a2a6b0', '#141418', '#0e0e12', { sleeve: '#17171d', leg: '#141418', shin: '#141418', scale: 1.05 }),
+    dress(k) {
+      const BK = '#17171d', BK2 = '#22222a', IN = '#0c0c10', TL = '#36d6c6', SIL = '#a8aeba', tp = k.tp, body = k.body;
+      const trim = (par, w, h, x, y, z, rx = 0, ry = 0, rz = 0) => put(par, M(G.box(w, h, 0.012), TL, { emissive: '#0a6a62', outline: false, cast: false }), x, y, z, rx, ry, rz);
+      // thân áo khoác: hai vạt trước mở lộ áo thun xám, lưng áo kín
+      for (const s of [-1, 1]) { k.box(tp, 0.105, 0.6, 0.035, BK, s * 0.135, 0.35, 0.118, 0, s * 0.42, s * 0.06, true); trim(tp, 0.012, 0.56, s * 0.085, 0.35, 0.141, 0, s * 0.42, s * 0.06); }
+      k.box(tp, 0.44, 0.64, 0.035, BK, 0, 0.34, -0.128, 0, 0, 0, true);
+      k.pads(BK, 0.088);
+      // cổ áo dựng cao, viền xanh ngọc
+      for (const s of [-1, 1]) { k.box(tp, 0.07, 0.17, 0.15, BK2, s * 0.13, 0.72, -0.03, -0.15, 0, s * 0.32, true); trim(tp, 0.012, 0.15, s * 0.1, 0.72, 0.05, -0.15, 0, s * 0.32); }
+      k.box(tp, 0.22, 0.16, 0.04, BK2, 0, 0.73, -0.12, -0.2, 0, 0, true);
+      // vạt dưới áo khoác dài quá gối, mở phía trước, lót đen
+      const coat = (r0, r1, mat) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, 0.86, 24, 1, true, 0.5, Math.PI * 2 - 1.0), mat); put(body, m, 0, -0.37, 0).scale.z = 0.86; m.castShadow = true; return m; };
+      coat(0.215, 0.4, toon(BK, { side: THREE.FrontSide })); coat(0.21, 0.393, toon(IN, { side: THREE.BackSide }));
+      for (const s of [-1, 1]) trim(body, 0.012, 0.84, s * 0.15, -0.37, 0.22, -0.17, s * 0.5, s * 0.1);
+      // tay áo khoác, cổ tay viền xanh
+      k.sleeve(BK, 0.1);
+      for (const a of [k.L, k.R]) { put(a.el, M(G.cyl(0.098, 0.098, 0.06, 12), BK2, { outline: true }), 0, -0.22, 0); put(a.el, M(G.tor(0.098, 0.008, 12), TL, { emissive: '#0a6a62' }), 0, -0.25, 0, Math.PI / 2); }
+      // thắt lưng đen khoá bạc, sợi xích buông bên hông phải
+      k.belt(BK2, 0.06, 0.04, 1.18); k.box(body, 0.07, 0.05, 0.02, SIL, 0, 0.04, k.br * 0.87 + 0.012, 0, 0, 0, true);
+      for (let i = 0; i < 9; i++) { const u = i / 8; put(body, M(G.tor(0.018, 0.006, 6, 10), SIL, { outline: false }), -0.16 + u * 0.1, 0.0 - Math.sin(u * Math.PI) * 0.16, 0.13 - u * 0.02, i % 2 ? Math.PI / 2 : 0, 0.4, 0); }
+      // bốt đen
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.082, 0.078, 0.24, 14), '#0e0e12', { outline: true }), 0, -0.32, 0); k.box(lg.knee, 0.14, 0.085, 0.28, '#0e0e12', 0, -0.44, 0.05, 0, 0, 0, true); }
+    },
+  },
+  // ---- Lính bóng tối của Sung Jin-Woo (theo ảnh): giáp đen vân sáng xanh / tím, không thấy mặt
+  // Igris: kỵ sĩ giáp đen gai nhọn, vân sáng xanh lam, mũ giáp khe mắt sáng, chùm lông đỏ dài bay sau mũ, áo choàng rách
+  igris: {
+    spec: () => base('#141622', '#141622', '#0c0d16', { sleeve: '#141622', leg: '#141622', shin: '#1a1d2c', skin: '#141622', noHair: true, noFace: true, noEars: true, scale: 1.16 }),
+    dress(k) { shadowKnight(k, { glow: '#5ab0ff', dark: '#141622', dark2: '#22263a', plume: '#d8201c', cape: '#10121e' }); },
+  },
+  // Beru: Kiến Vương – vỏ giáp đen bóng, đầu côn trùng có hàm kìm và râu, mắt kép sáng xanh, 4 cánh mỏng, vuốt nhọn, sét xanh chạy dọc thân
+  beru: {
+    spec: () => base('#121420', '#121420', '#0c0d16', { sleeve: '#121420', leg: '#121420', shin: '#1a1d2c', skin: '#121420', noHair: true, noFace: true, noEars: true, scale: 1.2 }),
+    dress(k) {
+      const DK = '#121420', DK2 = '#1e2234', GL = '#5ab8ff', tp = k.tp, hh = k.hh, body = k.body;
+      const vein = (par, w, h, x, y, z, rz = 0, rx = 0) => put(par, M(G.box(w, h, 0.012), GL, { emissive: GL, outline: false, cast: false }), x, y, z, rx, 0, rz);
+      // đầu côn trùng: sọ dài vuốt ra sau, mắt kép, hàm kìm, râu
+      put(hh, M(G.sph(0.28, 18, 14), DK, { outline: true, ot: 1.04 }), 0, 0.02, -0.04).scale.set(0.95, 0.9, 1.25);
+      put(hh, M(G.cone(0.16, 0.42, 8), DK2, { outline: true }), 0, 0.16, -0.32, -1.9);
+      for (const s of [-1, 1]) {
+        put(hh, M(G.sph(0.075, 12, 9), GL, { emissive: GL, outline: false }), s * 0.13, 0.06, 0.2).scale.set(1, 0.7, 0.6);
+        k.cone(hh, 0.03, 0.2, DK2, s * 0.08, -0.17, 0.2, Math.PI - 0.3, 0, s * 0.7, 5);
+        const ant = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[s * 0.08, 0.22, 0.18], [s * 0.18, 0.5, 0.22], [s * 0.32, 0.68, 0.05], [s * 0.42, 0.7, -0.15]].map((v) => new THREE.Vector3(...v))), 16, 0.012, 5, false), new THREE.MeshLambertMaterial({ color: DK2 })); hh.add(ant);
+      }
+      vein(hh, 0.012, 0.18, 0, 0.18, 0.22, 0, -0.5);
+      // vỏ giáp ngực xếp lớp, gai vai, sét xanh
+      for (let i = 0; i < 4; i++) put(tp, M(G.tor(0.13 - i * 0.01, 0.024, 14, Math.PI), DK2), 0, 0.52 - i * 0.09, 0.05, 0, 0, Math.PI);
+      for (const s of [-1, 1]) {
+        put(tp, M(G.sph(0.13, 12, 9), DK2, { outline: true }), s * 0.3, 0.6, 0).scale.set(1.1, 0.8, 1.1);
+        for (let i = 0; i < 3; i++) k.cone(tp, 0.03, 0.22 - i * 0.04, DK, s * (0.3 + i * 0.05), 0.7, -0.05 + i * 0.05, 0, 0, -s * (0.4 + i * 0.3), 5);
+        vein(tp, 0.012, 0.3, s * 0.1, 0.38, 0.14, s * 0.4); vein(tp, 0.012, 0.18, s * 0.17, 0.22, 0.13, -s * 0.5);
+      }
+      // 4 cánh mỏng trong mờ sau lưng
+      const wm = new THREE.MeshBasicMaterial({ color: '#3a5aa8', transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
+      for (const s of [-1, 1]) for (const [y, len, a] of [[0.55, 0.85, 0.5], [0.4, 0.65, 0.95]]) {
+        const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(len * 0.5, 0.16, len, 0.03); sh.quadraticCurveTo(len * 0.55, -0.1, 0, 0);
+        const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), wm); put(tp, w, s * 0.06, y, -0.16, 0, s > 0 ? -0.5 : Math.PI + 0.5, s * a * 0.6);
+      }
+      // tay: giáp cẳng tay gai, vuốt dài
+      for (const a of [k.L, k.R]) {
+        put(a.el, M(G.cyl(0.074, 0.06, 0.22, 10), DK2, { outline: true }), 0, -0.18, 0); k.cone(a.el, 0.025, 0.14, DK, 0, -0.12, -0.08, 2.4, 0, 0, 4); vein(a.el, 0.01, 0.14, 0, -0.18, 0.072);
+        for (let i = 0; i < 3; i++) k.cone(a.hand, 0.016, 0.16, '#2a2e44', (i - 1) * 0.032, -0.09, 0.04, Math.PI - 0.35, 0, 0, 4);
+      }
+      // chân: giáp gối nhọn, cẳng chân gai
+      for (const lg of [k.LL, k.LR]) { k.cone(lg.knee, 0.04, 0.14, DK2, 0, 0.0, 0.1, 1.2, 0, 0, 5); vein(lg.knee, 0.01, 0.2, 0, -0.22, 0.08); }
+      k.belt(DK2, 0.08, 0.04, 1.16);
+    },
+  },
+  // Bellion: Tổng chỉ huy – khổng lồ, giáp tím đen dày đặc gai, đốm sáng trắng khắp giáp, biểu tượng sáng trên ngực, mũ giáp sừng cao, áo choàng tím
+  bellion: {
+    spec: () => base('#1c1430', '#1c1430', '#120c22', { sleeve: '#1c1430', leg: '#1c1430', shin: '#261a40', skin: '#1c1430', noHair: true, noFace: true, noEars: true, scale: 1.45 }),
+    dress(k) {
+      shadowKnight(k, { glow: '#c8a8ff', dark: '#1c1430', dark2: '#2e2250', cape: '#1a1030', horns: true, dots: '#f4ecff' });
+      const GL = '#d8c0ff';
+      const s = new THREE.Shape(); s.moveTo(-0.12, 0); s.quadraticCurveTo(-0.06, 0.06, 0, 0.02); s.quadraticCurveTo(0.06, 0.06, 0.12, 0); s.quadraticCurveTo(0.06, -0.02, 0.03, -0.05); s.lineTo(0, -0.02); s.lineTo(-0.03, -0.05); s.quadraticCurveTo(-0.06, -0.02, -0.12, 0);
+      put(k.tp, M(new THREE.ShapeGeometry(s), GL, { emissive: GL, outline: false, cast: false }), 0, 0.48, 0.155); // biểu tượng sáng trên ngực
+    },
+  },
+  // lính bóng tối: giáp đen nhẹ, mắt sáng xanh, vân sáng
+  shsoldier: {
+    spec: () => base('#10121c', '#10121c', '#0a0b12', { sleeve: '#10121c', leg: '#10121c', shin: '#181b28', skin: '#10121c', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const DK = '#10121c', DK2 = '#1c2032', GL = '#6a8aff', hh = k.hh, tp = k.tp;
+      put(hh, M(G.sph(0.3, 16, 12), DK2, { outline: true, ot: 1.04 }), 0, 0.03, 0).scale.set(1, 1.05, 1.05);
+      for (const s of [-1, 1]) put(hh, M(G.sph(0.035, 8, 6), GL, { emissive: GL, outline: false }), s * 0.09, 0.02, 0.28).scale.set(1.4, 0.6, 0.5);
+      k.cone(hh, 0.05, 0.22, DK, 0, 0.34, -0.02, -0.2, 0, 0, 5);
+      k.pads(DK2, 0.1); k.belt(DK2, 0.07, 0.04, 1.16);
+      put(tp, M(G.box(0.012, 0.3, 0.012), GL, { emissive: GL, outline: false, cast: false }), 0, 0.4, 0.14);
+      for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.07, 0.06, 0.2, 10), DK2, { outline: true }), 0, -0.18, 0);
     },
   },
   // ---- Stand Star Platinum (theo bản thiết kế, Jotaro triệu hồi): da tím oải hương, cơ bắp cuồn cuộn, tóc tím than dài hất ngược,

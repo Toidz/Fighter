@@ -60,6 +60,7 @@ const FACE_STYLE = {
   captain: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#8a6a30', iris: 1.0 }, // mặt nạ xanh vẽ trong FACE_PAINT
   hulk: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#0e1a0c', eyeColor: '#2a8a1a', iris: 0.85 }, // miệng gầm vẽ trong FACE_PAINT
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
+  jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
@@ -600,6 +601,41 @@ export function buildWeapon(key) {
       for (let i = 0; i < 5; i++) P(G.tor(0.018, 0.005, 8), '#c8ccd6', 0, -0.23 - i * 0.04, 0, i % 2 ? 0 : Math.PI / 2, 0, 0, { outline: false }); // xích
       break;
     }
+    case 'kamish': case 'kamish2': { EDGE_FWD(); // song đao Kamish: lưỡi cong dài rực đỏ phát sáng, chuôi quấn vảy đen; thanh phải chân lưỡi đen gai nhọn, thanh trái chắn gai màu xương
+      const RD = '#ff3a22', RDE = '#c01406', BKK = '#18121a', BONE = '#efe2b8', two = key === 'kamish2';
+      wrap(-0.16, 0.1, 0.026, '#2a2430', '#5a5266'); P(G.cone(0.03, 0.1, 6), BKK, 0, -0.22, 0, Math.PI); glow(G.sph(0.018, 6, 5), RD, 0, -0.27, 0);
+      if (!two) {
+        SH(shapeGeo('kmbase', [[-0.05, 0], [-0.085, 0.06], [-0.05, 0.1], [-0.08, 0.17], [-0.035, 0.2], [0, 0.34], [0.035, 0.2], [0.09, 0.15], [0.05, 0.1], [0.08, 0.04], [0.05, 0]], 0.03), BKK, 0, 0.1, 0, { ot: 1.04 });
+        for (const s of [-1, 1]) P(G.cone(0.016, 0.12, 4), BKK, s * 0.09, 0.2, 0, 0, 0, -s * 0.9);
+        SH(shapeGeo('kmblade', [[-0.035, 0], [-0.05, 0.3], ['q', -0.06, 0.62, 0.02, 0.86], ['q', 0.0, 0.55, 0.035, 0.25], [0.03, 0]], 0.016), RD, -0.005, 0.32, 0, { ot: 1.04, emissive: RDE });
+        glow(G.box(0.012, 0.42, 0.024), '#ffd0a0', -0.01, 0.52, 0);
+      } else {
+        SH(shapeGeo('km2blade', [[-0.03, 0], [-0.08, 0.2], ['q', -0.1, 0.5, -0.02, 0.78], ['q', 0.05, 0.55, 0.06, 0.3], [0.04, 0]], 0.016), RD, 0, 0.22, 0, { ot: 1.04, emissive: RDE });
+        SH(shapeGeo('km2bone', [[-0.06, 0], [-0.1, 0.04], [-0.07, 0.08], [-0.11, 0.13], [-0.06, 0.15], [-0.08, 0.22], [-0.02, 0.2], [0.0, 0.27], [0.03, 0.19], [0.09, 0.22], [0.06, 0.14], [0.1, 0.09], [0.05, 0.06], [0.08, 0.01]], 0.034), BONE, 0, 0.13, 0, { ot: 1.04 });
+        P(G.cone(0.02, 0.14, 4), RD, 0.05, 0.36, 0, 0, 0, -0.5, { emissive: RDE });
+        glow(G.box(0.012, 0.36, 0.024), '#ffd0a0', -0.02, 0.48, 0);
+      }
+      break;
+    }
+    case 'igrisblade': { EDGE_FWD(); // Igris: trường kiếm đen, lưỡi viền xanh phát sáng
+      wrap(-0.2, 0.08, 0.03, '#141622', '#3a5aa8'); P(G.box(0.3, 0.05, 0.08), '#1a1c2a', 0, 0.11); for (const s of [-1, 1]) P(G.cone(0.025, 0.1, 4), '#1a1c2a', s * 0.17, 0.12, 0, 0, 0, -s * Math.PI / 2);
+      SH(shapeGeo('igblade', [[-0.05, 0], [-0.05, 1.0], [0, 1.16], [0.05, 1.0], [0.05, 0]], 0.02), '#22283a', 0, 0.14, 0, { ot: 1.04 });
+      glow(G.box(0.016, 1.0, 0.026), '#5ab0ff', 0, 0.64, 0);
+      break;
+    }
+    case 'shadowblade': { EDGE_FWD(); // kiếm lính bóng tối
+      wrap(-0.14, 0.06, 0.025, '#10121c', '#2a3a6a'); P(G.box(0.18, 0.035, 0.06), '#1a1c2a', 0, 0.08);
+      SH(shapeGeo('shblade', [[-0.035, 0], [-0.04, 0.6], [0, 0.72], [0.04, 0.6], [0.035, 0]], 0.014), '#1e2232', 0, 0.1, 0, { ot: 1.04 });
+      glow(G.box(0.01, 0.6, 0.02), '#6a8aff', 0, 0.42, 0);
+      break;
+    }
+    case 'bellionwhip': { EDGE_FWD(); // Bellion: kiếm roi – chuỗi đốt lưỡi kiếm nối nhau uốn cong, ánh tím
+      wrap(-0.2, 0.1, 0.034, '#1a1426', '#8a6ad8'); P(G.box(0.26, 0.05, 0.08), '#2a2040', 0, 0.13);
+      const cv = new THREE.CatmullRomCurve3([[0, 0.16, 0], [0.02, 0.55, 0], [0.1, 0.95, 0], [0.26, 1.3, 0], [0.48, 1.55, 0], [0.74, 1.66, 0]].map((v) => new THREE.Vector3(...v)));
+      const N = 11; for (let i = 0; i < N; i++) { const u = (i + 0.5) / N, pt = cv.getPointAt(u), tn = cv.getTangentAt(u); const sg = P(G.cone(0.05 - i * 0.002, 0.2, 4), i % 2 ? '#2a2040' : '#3a2e58', pt.x, pt.y, pt.z); sg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tn); sg.scale.z = 0.3; }
+      for (let i = 0; i < 6; i++) { const pt = cv.getPointAt((i + 0.5) / 6); glow(G.sph(0.022, 6, 5), '#c8a8ff', pt.x, pt.y, pt.z + 0.02); }
+      break;
+    }
     case 'zedblade': { EDGE_FWD(); // lưỡi dao cẳng tay của Zed: ốp thép đen trên nắm tay, hai lưỡi cong sắc vươn ra trước, viền đỏ
       P(G.box(0.1, 0.16, 0.12), '#26262e', 0, 0.02, 0); P(G.box(0.104, 0.03, 0.124), '#c81e28', 0, 0.08, 0, 0, 0, 0, { outline: false });
       SH(shapeGeo('zedbl1', [[-0.04, 0], [-0.03, 0.4], ['q', 0.0, 0.62, 0.1, 0.78], ['q', 0.08, 0.45, 0.05, 0]], 0.014), '#3a3c46', 0, 0.1, 0.025, { ot: 1.04 });
@@ -1067,7 +1103,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1682,7 +1718,7 @@ export class Fighter {
     this.wobj = buildWeapon(wkey);
     (W.hand === 'L' ? this.L : this.R).hand.add(this.wobj);
     if (this.wobj2 && this.wobj2.parent) this.wobj2.parent.remove(this.wobj2);
-    this.wobj2 = W.dual ? buildWeapon(wkey) : null; // song đao: tay trái cầm thanh thứ hai
+    this.wobj2 = W.dual ? buildWeapon(W.dual2 || wkey) : null; // song đao: tay trái cầm thanh thứ hai
     if (this.wobj2) this.L.hand.add(this.wobj2);
     this.idleVec = IDLE_BY[wkey] || IDLE;
   }

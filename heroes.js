@@ -1109,5 +1109,77 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
+  /* ------------------------------------------------------------ Sung Jin-Woo (Chúa tể Bóng tối) */
+  // Q Ảnh Bộ: hiện ra sau lưng mục tiêu (người chơi tự dịch chuyển ở client và gửi tg/x2/z2, bot do server dời) rồi chém một nhát cực nhanh
+  sp.shadowstep = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), lim = mapOf(room).half - 1, cl = (v) => Math.max(-lim, Math.min(lim, v));
+    let tg = m && m.tg ? targets(room).find((o) => o.id === +m.tg && o.alive && !friendly(p, o)) : null;
+    if (!tg) tg = aimFoe(room, p, yaw, K.range, 0.4, t) || (p.bot ? foesNear(room, p, K.range, t)[0] : null);
+    if (!tg || Math.hypot(tg.x - p.x, tg.z - p.z) > K.range + (tg.rad || 0) + 3) return false; // không có mục tiêu: không mất lượt
+    if (p.veh) dismount(room, p);
+    const ox = p.x, oy = p.y, oz = p.z, ty = tg.yaw || 0, bd = 0.9 + (tg.rad || C.PLAYER_R);
+    let nx = +(m && m.x2), nz = +(m && m.z2);
+    if (p.bot || !Number.isFinite(nx) || !Number.isFinite(nz) || Math.hypot(nx - tg.x, nz - tg.z) > 4 + (tg.rad || 0)) { nx = tg.x - Math.sin(ty) * bd; nz = tg.z - Math.cos(ty) * bd; }
+    p.x = nx = cl(nx); p.z = nz = cl(nz);
+    setCd(p, second, K, t); busy(p, t, 260); p.yaw = Math.atan2(tg.x - nx, tg.z - nz);
+    p.godUntil = Math.max(p.godUntil || 0, t + K.god);
+    bcast(room, { ...spMsg(p, second, p.yaw), x: r2(ox), y: r2(oy), z: r2(oz), x2: r2(nx), z2: r2(nz), tg: tg.id, d: K.at / 1000 });
+    later(room, K.at, () => {
+      if (!p.alive || !tg.alive) return;
+      const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+      damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk, { eff: { stun: K.stun } });
+      stunMob(tg, K.stun, now());
+    });
+    return true;
+  };
+  // E Truy Kích Bóng Tối: K.n lưỡi kiếm lần lượt lao đi, mỗi lưỡi bám một kẻ địch phía trước (chia vòng); không có ai thì bay thẳng toả quạt
+  sp.shadowblades = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), fx = Math.sin(yaw), fz = Math.cos(yaw), cosA = Math.cos((K.arc / 2) * Math.PI / 180);
+    setCd(p, second, K, t); busy(p, t, 350); p.yaw = yaw; if (p.veh) dismount(room, p);
+    const foes = foesNear(room, p, K.range, t).filter((o) => { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; return d < 2 + (o.rad || 0) || (dx * fx + dz * fz) / d >= cosA; });
+    const tgs = []; for (let i = 0; i < K.n; i++) tgs.push(foes.length ? foes[i % foes.length] : null);
+    bcast(room, { ...spMsg(p, second, yaw), ids: tgs.map((o) => (o ? o.id : 0)), d: K.delay / 1000, step: K.step / 1000, sp: K.speed, len: K.range });
+    tgs.forEach((o, i) => later(room, K.delay + i * K.step, () => {
+      if (!p.alive) return;
+      if (!o) { const a = yaw + (i / Math.max(1, K.n - 1) - 0.5) * 0.7; travel(room, p, p.x, p.y, p.z, a, K.range, 0.9, (K.range / K.speed) * 1000, (tg, sx, sz) => damage(room, p, tg, K.dmg, sx, sz, K.knock, wk, slowFx(K))); return; }
+      if (!o.alive) return;
+      const fly = Math.min(900, (Math.hypot(o.x - p.x, o.z - p.z) / K.speed) * 1000 + 120); // client tính cùng công thức
+      later(room, fly, () => { if (!p.alive || !o.alive) return; const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; damage(room, p, o, K.dmg, dx / d, dz / d, K.knock, wk, slowFx(K)); });
+    }));
+    return true;
+  };
+  // C Giáp Bóng Tối: lá chắn K.pct máu tối đa + giảm K.red sát thương nhận trong K.dur giây
+  c.shadowarmor = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000;
+    p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + ms;
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🛡️ GIÁP BÓNG TỐI';
+    bcast(room, { t: 'spc', id: p.id, k: 'hsarmor', ...pos(p), a: p.armor, d: K.dur });
+    return true;
+  };
+  // Z Đội Quân Bóng Tối: 3 Thống soái (Igris · Beru · Bellion) + K.n lính bóng tối tự bao vây kẻ địch trong K.dur giây (gọi lại thì thay đội cũ);
+  // mỗi K.every ms gai bóng tối đâm lên trúng mọi kẻ địch trong K.rad m quanh Jin-Woo
+  z.shadowarmy = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.z'), tok = {};
+    for (const o of room.mobs.values()) if (o.alive && o.kind === 'shadow' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
+    if (p.veh) dismount(room, p);
+    busy(p, t, 700); p.shArmy = tok;
+    bcast(room, { t: 'zsk', id: p.id, k: 'sharmy', ...pos(p), yaw: r2(p.yaw), r: K.rad, d: K.dur, rise: K.rise / 1000 });
+    const list = ['igris', 'beru', 'bellion']; for (let i = 0; i < K.n; i++) list.push('soldier');
+    list.forEach((sw, i) => later(room, K.rise + i * 90, () => {
+      if (p.shArmy !== tok || !p.alive) return;
+      const U = K.units[sw], a = p.yaw + (i < 3 ? (i - 1) * 0.9 : Math.PI + ((i - 3) / Math.max(1, K.n - 1) - 0.5) * 3.6), r = i < 3 ? 2.6 : 3.6, hp = Math.max(1, p.maxHp * U.hp), tn = now();
+      spawnMinion(room, p, 'shadow', p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, p.yaw, sw, {
+        until: t + ms, hp, maxHp: hp, rad: U.rad, h: U.h, dmgMul: (S.baseAtk(p) / C.ATK) * K.mul, nextAtk: tn + 500, leash: K.leash,
+        cfg: { rad: U.rad, h: U.h, speed: U.speed, stop: U.stop, melee: { dmg: U.dmg, range: U.range, arc: U.arc, knock: U.knock } }, atkMs: U.every, hitMs: U.hit, w: U.w, healPct: U.heal || 0 });
+    }));
+    for (let at = K.rise + 400; at <= ms; at += K.every) later(room, at, () => {
+      if (p.shArmy !== tok || !p.alive) return;
+      const foes = foesNear(room, p, K.rad, now()); if (!foes.length) return;
+      bcast(room, { t: 'zsk', id: p.id, k: 'shspike', ids: foes.map((o) => o.id) });
+      later(room, 180, () => { for (const o of foes) if (o.alive && p.alive) damage(room, p, o, K.tdmg, 0, 0, 0, wk); });
+    });
+    later(room, ms, () => { if (p.shArmy === tok) p.shArmy = null; });
+    return true;
+  };
   return { sp, c, z, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };

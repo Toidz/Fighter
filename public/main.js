@@ -9,7 +9,7 @@ import { weaponIcon } from './icons.js';
 import { skillIconHTML } from './skillicons.js';
 import { badmintonRacket } from './costumes.js';
 import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
-import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroQcd, heroEvent, heroTryF, heroPreZ, heroAspMul, heroJumpMul, heroAttack, heroAttackFx } from './heroes.js';
+import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroQcd, heroEvent, heroTryF, heroPreZ, heroAspMul, heroJumpMul, heroAttack, heroAttackFx, heroTrySp, shadowMob, heroMobAtk } from './heroes.js';
 
 const S = window.SHARED, C = S.C, W = S.WEAPONS, SPS = S.SPECIALS, SK = S.SKILLS, VEH = S.VEHICLES, ST = S.STATS, TEAMS = S.TEAMS;
 // biểu tượng/màu cho các nguồn sát thương không phải vũ khí
@@ -879,8 +879,9 @@ function addMob(m) {
   const ex = game.mobs.get(m.id); if (ex) { ex.hp = m.hp; ex.max = m.max; return ex; } // gói cập nhật chỉ số (Titan triệu hồi)
   const boss = m.k === 'boss', clone = m.k === 'clone', sec = m.k === 'sec', dancer = m.k === 'dancer', bt = m.bt || 'demon';
   const zk = isZombieMob(m) ? zombieModel(m) : null;
-  let f;
+  let f, sh = null;
   if (zk) f = zk.f;
+  else if (m.k === 'shadow') { sh = shadowMob(m); f = sh.f; } // đội quân bóng tối của Sung Jin-Woo
   else if (boss && (bt === 'firedragon' || bt === 'icedragon')) f = new Dragon(bt === 'icedragon' ? 'ice' : 'fire');
   else if (boss) { f = new Fighter(BOSS_PROFILES()[bt] || BOSS_PROFILE); decorateBoss(f, bt); }
   else if (clone && m.sw === 'mk' && game.players.get(m.o)) f = new Fighter(game.players.get(m.o).profile); // Ngộ Không Z: phân thân y hệt chủ
@@ -907,6 +908,7 @@ function addMob(m) {
     if (m.k === 'tower' || m.k === 'aminion') { const tc = teamColor(m.tm) || '#fff', mine = game.me && game.me.team === m.tm; tag.innerHTML = `<span style="color:${tc}">${m.k === 'tower' ? (m.sw === 'main' ? '🏰 Trụ chính' : '🗼 Trụ phụ') : '🪖 Lính'}${mine ? ' (đội bạn)' : ''}</span><div class="hb"><i></i></div>`; }
     if (m.sw === 'mk') { summonSmoke(m.x, m.z, 1.8); burst(m.x, 1.2, m.z, '#ffcc33', 16, 4, 0.6, 0.1, 2); }
     else if (m.k === 'decoy') crowFx(m.x, 0, m.z, 6);
+    else if (m.k === 'shadow') {}
     else if (m.k === 'tower') {}
     else if (m.k === 'aminion') burst(m.x, 1, m.z, teamColor(m.tm) || '#fff', 10, 3, 0.5, 0.12, -1);
     else if (m.k === 'bear') { summonSmoke(m.x, m.z, 2.4); f.playAnim('roar', 0.9); }
@@ -925,6 +927,7 @@ function addMob(m) {
   if (boss && m.km) later(0, () => { const ob = game.mobs.get(m.id); if (ob) ksanteBlades(ob); }); // vào giữa trận: boss đã Khô máu
   const o = { id: m.id, k: m.k, bt, mob: true, owner: m.o, name: boss ? BS[bt].name : m.k === 'titan' ? 'Titan' : m.k === 'bear' ? 'Gấu xám' : clone ? 'Phân thân' : sec ? 'Thư ký' : dancer ? 'Vũ công' : m.k === 'mixi' ? m.sw : 'Xác sống', fighter: f, x: m.x, y: 0, z: m.z, yaw: 0, tx: m.x, ty: 0, tz: m.z, tyaw: 0, sp: 0, flags: 2, hp: m.hp, max: m.max, alive: true, tag, removeAt: 0 };
   if (m.k === 'blackdog') { const ow = game.players.get(m.o); o.name = 'Thần khuyển đen'; o.tagH = 1.9; if (tag) tag.innerHTML = '<span style="color:#b08aff">🐕‍⬛ Thần khuyển đen' + (ow ? ' · ' + esc(ow.name) : '') + '</span><div class="hb"><i></i></div>'; }
+  if (sh) { const ow = game.players.get(m.o); o.name = sh.name; o.tagH = sh.tagH; if (tag) tag.innerHTML = `<span style="color:${sh.c}">${sh.label}${ow ? ' · ' + esc(ow.name) : ''}</span><div class="hb"><i></i></div>`; }
   if (m.k === 'soulw') { o.name = 'Chiến binh linh hồn'; if (tag) tag.innerHTML = '<span style="color:#b898ff">👻 Chiến binh linh hồn</span><div class="hb"><i></i></div>'; }
   if (m.k === 'titan') o.tagH = f.group.scale.y * 1.9;
   if (m.k === 'tower') { o.tagH = m.sw === 'main' ? 9.4 : 7.6; o.team = m.tm; o.name = m.sw === 'main' ? 'Trụ chính' : 'Trụ phụ'; }
@@ -2266,6 +2269,7 @@ function gameMsg(m) {
     case 'matk': {
       const o = g.mobs.get(m.id); if (!o || !o.alive) break;
       const d = o.fighter.playAttack(m.w);
+      heroMobAtk(o, m.w, d);
       if (m.w === 'claw') later(d, () => { if (!game || !o.alive) return; for (let i = 0; i < 3; i++) crescent(o.x, o.y, o.z, o.yaw, i === 1 ? (o.k === 'blackdog' ? '#b08aff' : '#ffffff') : (o.k === 'blackdog' ? '#2a1640' : '#d8d0c4'), 2.6 - i * 0.25, 70, Math.PI / 2 + (i - 1) * 0.25, 0.22, 0.4); burst(o.x + Math.sin(o.yaw) * 2, 0.3, o.z + Math.cos(o.yaw) * 2, '#b8a888', 12, 5, 0.4, 0.12, 4); if (Math.hypot(o.x - g.L.x, o.z - g.L.z) < 35) { sfx.smash(); g.shake = Math.max(g.shake, 0.15); } });
       if (W[m.w]) later(d, () => attackFx(o, m.w, o.k === 'boss' ? o.fighter.group.scale.x / 0.88 : 1));
       else if (m.w === 'bite') later(d, () => { if (!game) return; const hx = o.x + Math.sin(o.yaw) * 4, hz = o.z + Math.cos(o.yaw) * 4; burst(hx, 2, hz, '#ffffff', 10, 5, 0.3, 0.12, 2); crescent(o.x, 0, o.z, o.yaw, colorOf('boss_' + o.bt), 4.6, 100, 1.2, 0.25, 2.2); sfx.smash(); });
@@ -5441,6 +5445,7 @@ function trySpecial(second) {
   const g = game, L = g.L, me = g.me; if (!me || !me.alive || g.over || performance.now() < g.cdEnd) return;
   const base = SPS[me.profile.outfit], K = second ? base && base.r : base;
   if (K && K.kind === 'rush') { tryRush(!!second); return; }
+  if (heroTrySp(K, !!second)) return; // Jin-Woo Q: Ảnh Bộ (dịch chuyển ra sau lưng mục tiêu)
   if (K && K.kind === 'blink') { tryBlinkSp(K, !!second); return; }
   if (K && K.kind === 'stance') { tryStance(K, !!second); return; }
   if (K && K.kind === 'zedshadow') { tryZedShadow(K); return; }

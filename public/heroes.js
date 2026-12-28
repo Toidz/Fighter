@@ -5,7 +5,7 @@ import { Fighter, buildWeapon } from './character.js';
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta']);
+export const HERO_IDS = new Set(['quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -2467,6 +2467,7 @@ function newSpecialFx(m, p, K) {
   if (o === 'david') { if (!m.r) sandeFx(m, p, K); else gorillaCast(m, p, K); return true; }
   if (o === 'davidskel') { if (!m.r) gravCrushFx(m, p, K); else titanPunchFx(m, p, K); return true; }
   if (o === 'yuta') { if (!m.r) yutaDashFx(m, p, K); else rikaPunchFx(m, p, K); return true; }
+  if (o === 'jinwoo') { if (!m.r) shadowStepFx(m, p, K); else shadowBladesFx(m, p, K); return true; }
   if (o === 'deku' && !m.r) { dekuSmashDash(m, p, K); return true; }
   return false;
 }
@@ -2486,6 +2487,7 @@ function newCFx(m, p, K) {
     case 'hgfield': gravFieldFx(m, p, K); return true;
     case 'hsmash': dekuSmashHit(m, p); return true;
     case 'hrct': rctFx(m, p, SPS.yuta.kc); return true;
+    case 'hsarmor': shadowArmorFx(m, p, SPS.jinwoo.kc); return true;
     case 'yclaw': rikaClawFx(m, p, false, false); return true;
     case 'yexec': rikaClawFx(m, p, true, false); return true;
   }
@@ -2515,6 +2517,8 @@ function newZFx(m, p, K) {
     case 'yend': yutaEndFx(m, p, SPS.yuta.z); return true;
     case 'tojiz': tojiZFx(m, p, SPS.toji.z); return true;
     case 'tojiz2': tojiVanishFx(m, p, SPS.toji.z); return true;
+    case 'sharmy': shadowArmyFx(m, p, SPS.jinwoo.z); return true;
+    case 'shspike': shadowSpikeFx(m, p); return true;
   }
   return false;
 }
@@ -2588,6 +2592,160 @@ function tojiVanishFx(m, p, K) {
     p.fighter.playAnim('slash', 0.3);
   });
   if (near(x, z, 55) || near(x2, z2, 55)) { A.sfx.blink(); A.noise(0.12, 0.2, 3800); A.tone(1200, 0.12, 'sine', 0.04, -600); }
+}
+
+/* ------------------------------------------------------------ Sung Jin-Woo (Chúa tể Bóng tối) */
+const JW = { dark: '#0c0a1e', blue: '#4a6aff', pale: '#b8d0ff', red: '#ff3a22' };
+// cột khói đen trồi lên rồi tan (dịch chuyển bóng tối)
+function shadowPuff(x, y, z, r = 1) {
+  A.burst(x, y + 0.9, z, JW.dark, 26, 3 * r, 0.7, 0.09, -1.5); A.burst(x, y + 0.9, z, JW.blue, 12, 3 * r, 0.5, 0.1, -1);
+  const mat = basic(JW.dark, 0.7), disk = new THREE.Mesh(new THREE.CircleGeometry(1, 28), mat); disk.rotation.x = -Math.PI / 2;
+  A.addFx(disk, 0.6, (u) => { disk.position.set(x, y + 0.04, z); disk.scale.setScalar(r * (0.4 + u * 1.2)); mat.opacity = 0.7 * (1 - u); });
+}
+// Q (client của mình): hiện ra sau lưng mục tiêu, server chém
+export function heroTrySp(K, second) {
+  if (!K || K.kind !== 'shadowstep') return false;
+  const g = g0(), L = g.L, me = g.me, cdk = second ? 'rCd' : 'spCd';
+  if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng – không dùng được chiêu!'); return true; }
+  if (L[cdk] > 0) { A.toast('⏳ ' + K.name + ' hồi chiêu: ' + L[cdk].toFixed(1) + 's'); return true; }
+  if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return true;
+  const o = tojiPick(K.range);
+  if (!o) { A.toast('👤 Không có kẻ địch trong ' + K.range + ' m'); return true; } // không mất lượt
+  const b = tojiBehind(o), ny = S.groundAt(g.map, b.x, b.z, (o.y || 0) + 0.5);
+  if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
+  L.x = b.x; L.z = b.z; L.y = ny; L.vx = L.vz = L.kx = L.kz = 0; L.vy = 0; L.dashT = 0; L.rush = null; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
+  L.yaw = me.yaw = Math.atan2(o.x - b.x, o.z - b.z); me.x = b.x; me.z = b.z; L.aimT = 0.5;
+  L[cdk] = g.demo ? 1.2 : K.cd;
+  A.sendState(true); A.send({ t: 'sp', ...(second ? { r: 1 } : {}), y: +L.yaw.toFixed(3), tg: o.id, x2: +b.x.toFixed(2), z2: +b.z.toFixed(2) }); A.updateHud();
+  return true;
+}
+function shadowStepFx(m, p, K) {
+  const x = m.x, y = m.y, z = m.z, x2 = m.x2, z2 = m.z2, y2 = yAt(x2, z2), d = m.d || 0.09;
+  A.afterimage(p, x, y, z, p.yaw, K.c); shadowPuff(x, y, z, 1);
+  if (!isMe(p)) { p.x = p.tx = x2; p.z = p.tz = z2; }
+  A.later(0.03, () => shadowPuff(x2, y2, z2, 0.8));
+  A.later(d, () => {
+    const o = g0().players.get(m.tg) || g0().mobs.get(m.tg), tx = o ? posOf(o).x : x2 + Math.sin(m.yaw), tz = o ? posOf(o).z : z2 + Math.cos(m.yaw), ty = (o ? posOf(o).y || 0 : y2) + 1.1;
+    p.fighter.playAnim('dualslash', 0.3);
+    A.crescent(x2, y2, z2, m.yaw, JW.red, 2.6, 160, 0.5, 0.26, 1.15); A.crescent(x2, y2, z2, m.yaw, JW.blue, 2.4, 160, -0.5, 0.26, 1.05);
+    impactStar(tx, ty, tz, m.yaw, 0.8); A.burst(tx, ty, tz, JW.red, 16, 6, 0.35, 0.1, 0); A.burst(tx, ty, tz, JW.dark, 14, 4, 0.5, 0.09, 0);
+    if (near(tx, tz)) { A.sfx.swing(); A.noise(0.1, 0.25, 3200); }
+  });
+  if (near(x, z) || near(x2, z2)) { A.sfx.blink(); A.tone(220, 0.18, 'sawtooth', 0.04, -120); }
+}
+// E: lưỡi kiếm bóng tối trồi lên từ cái bóng rồi lao đi truy đuổi mục tiêu
+const JWG = {};
+function shadowBladeMesh() {
+  if (!JWG.b) Object.assign(JWG, { b: new THREE.ConeGeometry(0.09, 1.1, 4), e: new THREE.BoxGeometry(0.03, 0.95, 0.03) });
+  const grp = new THREE.Group(), inner = new THREE.Group(); grp.add(inner);
+  const bl = new THREE.Mesh(JWG.b, new THREE.MeshBasicMaterial({ color: '#141030' })); bl.scale.z = 0.35; inner.add(bl);
+  const ed = new THREE.Mesh(JWG.e, basic(JW.blue, 0.95, ADD)); ed.position.y = -0.05; inner.add(ed);
+  inner.rotation.x = Math.PI / 2; // mũi kiếm hướng +Z (lookAt)
+  return grp;
+}
+function shadowBladesFx(m, p, K) {
+  const g = g0(), x0 = m.x, z0 = m.z, y0 = m.y, yaw = m.yaw, n = m.ids.length;
+  if (near(x0, z0)) { A.tone(140, 0.4, 'sawtooth', 0.05, 200); A.noise(0.25, 0.14, 700); }
+  A.groundRing(x0, y0, z0, JW.blue, 2.4, 0.5); A.burst(x0, y0 + 0.4, z0, JW.dark, 20, 3, 0.6, 0.09, -2);
+  m.ids.forEach((id, i) => {
+    const side = (i % 2 ? 1 : -1) * (0.6 + Math.floor(i / 2) * 0.35), bx = x0 - Math.sin(yaw) * 0.8 + Math.cos(yaw) * side, bz = z0 - Math.cos(yaw) * 0.8 - Math.sin(yaw) * side, rise = 0.25;
+    const t0 = m.d + i * m.step, bl = shadowBladeMesh(); let px = bx, py = y0 + 1.6 + (i % 3) * 0.25, pz = bz, fly = 0, done = false, tx = 0, ty = 0, tz = 0, dir = 0;
+    A.later(Math.max(0, t0 - rise), () => {
+      const o = id ? g.players.get(id) || g.mobs.get(id) : null;
+      if (o) { const P = posOf(o); fly = Math.min(0.9, Math.hypot(P.x - x0, P.z - z0) / m.sp + 0.12); } else { dir = yaw + (i / Math.max(1, n - 1) - 0.5) * 0.7; fly = m.len / m.sp; }
+      A.burst(bx, y0 + 0.2, bz, JW.dark, 8, 2, 0.4, 0.09, -3);
+      A.addFx(bl, rise + fly + 0.05, (u) => {
+        const T = u * (rise + fly + 0.05);
+        if (T < rise) { const k = T / rise; bl.position.set(bx, y0 + 0.2 + (py - y0 - 0.2) * k, bz); bl.lookAt(bx + Math.sin(yaw), y0 + 3, bz + Math.cos(yaw)); return; }
+        const k = Math.min(1, (T - rise) / fly);
+        if (o) { const P = posOf(o); tx = P.x; ty = (P.y || 0) + 1.1; tz = P.z; } else { tx = bx + Math.sin(dir) * m.len; ty = py - 0.6; tz = bz + Math.cos(dir) * m.len; }
+        const arc = Math.sin(k * Math.PI) * 1.2, nx = bx + (tx - bx) * k, nz = bz + (tz - bz) * k, ny = py + (ty - py) * k + arc;
+        bl.position.set(nx, ny, nz); bl.lookAt(nx + (nx - px) * 5 + 1e-4, ny + (ny - py) * 5, nz + (nz - pz) * 5 + 1e-4); px = nx; pz = nz;
+        if (Math.random() < 0.7) A.burst(nx, ny, nz, Math.random() < 0.5 ? JW.dark : JW.blue, 1, 0.6, 0.35, 0.1, 0);
+        if (k >= 1 && !done) { done = true; bl.visible = false; A.burst(tx, ty, tz, JW.blue, 10, 5, 0.3, 0.1, 0); A.burst(tx, ty, tz, JW.dark, 8, 3, 0.4, 0.09, 0); if (o) impactStar(tx, ty, tz, dir || yaw, 0.45); if (near(tx, tz) && i % 2 === 0) A.sfx.swing(); }
+      });
+    });
+  });
+}
+// C: giáp bóng tối – khói đen cuộn quanh thân, vỏ giáp mờ ánh xanh
+function shadowArmorFx(m, p, K) {
+  const g = g0(), d = m.d, gen = p.armorGen = (p.armorGen || 0) + 1;
+  p.armor = m.a; p.armorEnd = tNow() / 1000 + d;
+  const live = () => p.armorGen === gen && p.alive && p.armor > 0;
+  p.fighter.playAnim('glare', 0.6);
+  const mat = basic('#1a1640', 0.32), shell = new THREE.Mesh(new THREE.SphereGeometry(1.1, 22, 16), mat), rim = new THREE.Mesh(new THREE.SphereGeometry(1.14, 22, 16), basic(JW.blue, 0.18, { ...ADD, wireframe: true }));
+  shell.add(rim); shell.scale.set(0.8, 1.15, 0.8);
+  A.addFx(shell, d, (u) => { const on = live(); shell.visible = on && p.fighter.group.visible; const P = posOf(p); shell.position.set(P.x, P.y + 1.05, P.z); mat.opacity = 0.22 + Math.sin(u * d * 7) * 0.06; rim.rotation.y = u * d * 1.5; });
+  bodyAura(p, d, [JW.dark, JW.dark, '#2a2a7a', JW.blue], 0.9, live);
+  A.groundRing(m.x, m.y, m.z, JW.blue, 2.2, 0.5); A.burst(m.x, m.y + 1, m.z, JW.dark, 30, 4, 0.7, 0.09, -2);
+  if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.tone(180, 0.4, 'sine', 0.06, -60); }
+  if (isMe(p)) banner('🛡️ Giáp Bóng Tối: chắn ' + m.a + ' sát thương, giảm ' + Math.round(K.red * 100) + '% sát thương trong ' + d + ' giây', K.ui, 2.2);
+}
+// Z: bóng tối lan khắp mặt đất quanh Jin-Woo, đội quân trồi lên
+function shadowArmyFx(m, p, K) {
+  const g = g0(), d = m.d, R = m.r, until = p.shArmyUntil = tNow() + d * 1000, live = () => p.shArmyUntil === until && p.alive;
+  p.fighter.playAnim('raise', 1.0);
+  A.spName(m.x, m.y + 2.9, m.z, K); if (near(m.x, m.z, 70)) { A.sayLine(m.x, m.y + 3.6, m.z, K.say, K.ui); A.tone(70, 1.2, 'sawtooth', 0.1, 50); A.noise(0.8, 0.2, 500); }
+  const grp = new THREE.Group(), dm = basic(JW.dark, 0.0), disk = new THREE.Mesh(new THREE.CircleGeometry(1, 48), dm); disk.rotation.x = -Math.PI / 2; grp.add(disk);
+  const rm = basic(JW.blue, 0, ADD), ring = new THREE.Mesh(new THREE.RingGeometry(0.97, 1, 64), rm); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; grp.add(ring);
+  A.addFx(grp, d, (u) => {
+    const T = u * d, P = posOf(p), on = live(), f = Math.min(1, T / m.rise) * (T > d - 0.6 ? Math.max(0, (d - T) / 0.6) : 1) * (on ? 1 : 0);
+    grp.visible = f > 0; grp.position.set(P.x, (P.y || 0) + 0.05, P.z); grp.scale.setScalar(Math.max(0.01, R * Math.min(1, T / m.rise)));
+    dm.opacity = 0.55 * f; rm.opacity = (0.5 + Math.sin(T * 5) * 0.2) * f;
+    if (on && Math.random() < 0.6) { const a = Math.random() * 6.28, r = Math.random() * R; A.burst(P.x + Math.sin(a) * r, (P.y || 0) + 0.2, P.z + Math.cos(a) * r, Math.random() < 0.6 ? JW.dark : JW.blue, 1, 0.8, 0.9, 0.16, -2.5); }
+  });
+  for (let i = 0; i < 3; i++) A.later(i * 0.2, () => A.groundRing(m.x, m.y, m.z, i % 2 ? '#ffffff' : JW.blue, R * (0.4 + i * 0.3), 0.6));
+  if (isMe(p)) { g.shake = Math.max(g.shake, 0.4); banner('👑 Đội Quân Bóng Tối – ' + d + ' giây', K.ui, 2.4); }
+}
+// gai bóng tối đâm lên dưới chân từng kẻ địch
+function shadowSpikeFx(m, p) {
+  const g = g0();
+  for (const id of m.ids) {
+    const o = g.players.get(id) || g.mobs.get(id); if (!o) continue;
+    const P = posOf(o), y = P.y || 0;
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + Math.random(), r = 0.5 + Math.random() * 0.4, sp = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.6, 5), new THREE.MeshBasicMaterial({ color: '#141030', transparent: true }));
+      const x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r, tilt = 0.35;
+      sp.rotation.set(Math.cos(a) * -tilt, 0, Math.sin(a) * tilt);
+      A.addFx(sp, 0.55, (u) => { const k = u < 0.3 ? u / 0.3 : 1; sp.position.set(x, y - 0.8 + k * 0.9, z); sp.material.opacity = u > 0.7 ? (1 - u) / 0.3 : 1; });
+    }
+    A.burst(P.x, y + 0.6, P.z, JW.blue, 8, 4, 0.35, 0.1, 0); A.burst(P.x, y + 0.3, P.z, JW.dark, 8, 3, 0.5, 0.09, -2);
+  }
+}
+// mô hình lính bóng tối (main.js addMob gọi): Igris · Beru · Bellion · lính thường
+const SH_LOOK = {
+  igris: { name: 'Igris', label: '⚔️ Igris', c: '#ff5a4a', look: 'igris', w: 'igrisblade', eye: '#5ab0ff', tagH: 2.9 },
+  beru: { name: 'Beru', label: '🐜 Beru', c: '#7ac0ff', look: 'beru', w: 'beruclaw', eye: '#5ab8ff', tagH: 3.0 },
+  bellion: { name: 'Bellion', label: '👑 Bellion', c: '#c8a8ff', look: 'bellion', w: 'bellionwhip', eye: '#c8a8ff', tagH: 3.6 },
+  soldier: { name: 'Lính bóng tối', label: '👤 Lính bóng tối', c: '#8aa0ff', look: 'shsoldier', w: 'shadowblade', eye: '#6a8aff', tagH: 2.3 },
+};
+export function shadowMob(m) {
+  const L0 = SH_LOOK[m.sw] || SH_LOOK.soldier;
+  const f = new Fighter({ name: L0.name, gender: 'm', outfit: 'office', bossLook: L0.look, hair: 'short', hairColor: '#0a0a10', skin: '#141622', eye: L0.eye, accent: L0.eye, acc: 'none', weapons: [L0.w, 'fist', 'fist'] });
+  f.noShield = true;
+  if (f.aura) { f.aura.material.color.set(m.sw === 'bellion' ? '#8a5aff' : JW.blue); f.aura.material.opacity = 0.25; }
+  const t0 = tNow();
+  A.addFx(new THREE.Group(), 16, () => { // khói bóng tối bốc lên từ thân
+    if (!f.group.parent || !f.group.visible || Math.random() > 0.5) return;
+    const P = f.group.position, s = f.group.scale.y, a = Math.random() * 6.28;
+    A.burst(P.x + Math.sin(a) * 0.4 * s, P.y + Math.random() * 1.8 * s, P.z + Math.cos(a) * 0.4 * s, Math.random() < 0.6 ? JW.dark : (m.sw === 'bellion' ? '#9a7aff' : JW.blue), 1, 0.6, 0.6, 0.12, -3);
+  });
+  // trồi lên từ mặt đất
+  A.burst(m.x, 0.3, m.z, JW.dark, 24, 3, 0.8, 0.09, -2); A.burst(m.x, 0.8, m.z, m.sw === 'bellion' ? '#b08aff' : JW.blue, 12, 3, 0.6, 0.1, -1); A.groundRing(m.x, 0, m.z, JW.blue, 1.6, 0.5);
+  const base = f.group.scale.y; A.addFx(new THREE.Group(), 0.45, (u) => { f.group.position.y = -1.6 * base * (1 - u); });
+  if (m.sw !== 'soldier' && near(m.x, m.z, 50)) A.spName(m.x, 3.4, m.z, { name: L0.name, icon: L0.label.split(' ')[0], c: L0.c });
+  return { f, name: L0.name, label: L0.label, c: L0.c, tagH: L0.tagH };
+}
+// hiệu ứng thêm khi lính bóng tối ra đòn
+export function heroMobAtk(o, w, d) {
+  if (o.k !== 'shadow') return;
+  A.later(d, () => {
+    const P = posOf(o), y = P.y || 0;
+    if (w === 'bellionwhip') { for (let i = 0; i < 3; i++) A.crescent(P.x, y, P.z, o.yaw, i === 1 ? '#f0e6ff' : '#9a6aff', 5.6 - i * 0.4, 240, (i - 1) * 0.2, 0.32, 1.4); A.groundRing(P.x, y, P.z, '#9a6aff', 5.5, 0.35); if (near(P.x, P.z)) A.noise(0.15, 0.25, 1200); }
+    else if (w === 'igrisblade') { A.crescent(P.x, y, P.z, o.yaw, '#5ab0ff', 3.4, 150, 0.4, 0.26, 1.3); A.crescent(P.x, y, P.z, o.yaw, '#ffffff', 3.1, 140, 0.4, 0.2, 1.3); }
+    else if (w === 'beruclaw') for (let i = 0; i < 3; i++) A.crescent(P.x, y, P.z, o.yaw, i === 1 ? '#bfe4ff' : '#3a7aff', 2.6 - i * 0.2, 120, -0.7 + i * 0.7, 0.2, 1.2);
+    else A.crescent(P.x, y, P.z, o.yaw, '#6a8aff', 2.3, 120, 0.3, 0.2, 1.1);
+  });
 }
 
 /* ---- móc cho main.js */
