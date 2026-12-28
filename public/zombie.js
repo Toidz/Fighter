@@ -117,7 +117,7 @@ function hud(game, st) {
   const Z = ZM.zones[st.stage], done = st.obj.filter((o) => o[3]).length;
   let line;
   if (st.phase === 'explore') line = `${Z.obj.icon} ${Z.obj.text}: <b>${done}/${st.obj.length}</b> · 🧟 Hạ zombie: <b>${Math.min(st.kills, st.quota)}/${st.quota}</b>`;
-  else if (st.phase === 'wave') line = `🌊 Sống sót qua Zombie Wave <b>${st.wave}/2</b> · còn <b>${st.left}</b>`;
+  else if (st.phase === 'wave') line = `🌊 Sống sót qua Zombie Wave · còn <b>${st.left}</b>`;
   else line = `☠️ Hạ boss <b>${S.BOSSES[Z.boss].name}</b>`;
   const busy = st.phase === 'explore' && game.zm.markers.find((m) => !m.done && m.p > 0.01);
   $('zm-obj').innerHTML = `<small>Khu ${st.stage + 1}/6 · ${Z.name} · ${Z.diff}</small><div>${line}</div>` + (busy ? `<div class="zm-prog"><i style="width:${busy.p * 100}%"></i><span>${Z.obj.verb}…</span></div>` : '');

@@ -459,11 +459,8 @@ module.exports = function createZombie(A) {
       if (z.obj.every((o) => o.done) && z.kills >= z.quota) { z.phase = 'wave'; z.wave = 0; z.waveAt = t + 3000; z.queue = 0; msg(room, '🚨 Zombie Wave sắp ập tới – chuẩn bị!', '#ff8a3a'); }
     } else if (z.phase === 'wave') {
       const alive = zombies(room).filter((m) => m.wave).length;
-      if (z.waveAt && t >= z.waveAt) { z.waveAt = 0; z.wave++; z.queue = 9 + z.stage * 2 + 2 * (n - 1); z.waveEnd = t + 75000; msg(room, '🌊 Wave ' + z.wave + '/2', '#ff8a3a'); }
-      else if (!z.waveAt && !z.queue && (alive === 0 || t > z.waveEnd)) {
-        if (z.wave >= 2) { z.phase = 'boss'; spawnBoss(room, Z.boss, t); }
-        else z.waveAt = t + 5000;
-      }
+      if (z.waveAt && t >= z.waveAt) { z.waveAt = 0; z.wave++; z.queue = 9 + z.stage * 2 + 2 * (n - 1); z.waveEnd = t + 75000; msg(room, '🌊 Zombie Wave!', '#ff8a3a'); }
+      else if (!z.waveAt && !z.queue && (alive === 0 || t > z.waveEnd)) { z.phase = 'boss'; spawnBoss(room, Z.boss, t); } // mỗi khu chỉ 1 wave, dọn xong là ra boss
     }
 
     // sinh quái: hàng đợi wave + quái lang thang
