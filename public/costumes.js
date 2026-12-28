@@ -1358,7 +1358,7 @@ export const COSTUMES = {
   },
   // ---- Ma Hư La (thức thần của Megumi): khổng lồ trắng ngà, cơ bắp, đôi cánh nhỏ trên đầu, bánh xe tám nan vàng trên đỉnh đầu, khố đen
   mahoraga: {
-    spec: () => base('#e8e0d0', '#2a2430', '#e8e0d0', { sleeve: '#e8e0d0', sleeveShort: true, leg: '#e8e0d0', shin: '#e8e0d0', skin: '#e8e0d0', noHair: true, noFace: true, noEars: true, scale: 1.6 }),
+    spec: () => base('#e8e0d0', '#2a2430', '#e8e0d0', { sleeve: '#e8e0d0', sleeveShort: true, leg: '#e8e0d0', shin: '#e8e0d0', skin: '#e8e0d0', noHair: true, noFace: true, noEars: true, scale: 3.2 }),
     dress(k) {
       const SK = '#e8e0d0', SK2 = '#d0c6b2', GD = '#d8b040', hh = k.hh, body = k.body;
       bareMuscles(k, SK, SK2, 1.1);
@@ -1372,38 +1372,56 @@ export const COSTUMES = {
       put(body, M(G.cyl(k.br * 1.15, k.br * 1.3, 0.34, 16), '#2a2430', { outline: true }), 0, -0.12, 0).scale.z = 0.8;
     },
   },
-  // ---- Chainsaw Man (theo ảnh): đầu quỷ cưa cam đỏ, lưỡi cưa lớn mọc ra từ trán, miệng răng nhọn lởm chởm; sơ mi trắng xắn tay, cà vạt đen,
-  // quần tây đen, giày da nâu; dây giật khởi động thò ra giữa ngực
+  // ---- Chainsaw Man (theo ảnh, dạng lai): đầu máy cưa cam đỏ – hộp máy xám có gân tản nhiệt và tay cầm vòng trên đỉnh, bộ khởi động bên hông,
+  // lưỡi cưa dài mọc từ trán chĩa ra trước, hàm răng nhọn cong theo hàm dưới, khe mắt sáng; sơ mi trắng xắn tay bê bết máu, cà vạt đen
+  // buông lỏng, thắt lưng nâu, quần tây đen, giày thể thao trắng đỏ. Lưỡi cưa tay mọc dọc cẳng tay (vũ khí chainsawarm)
   chainsaw: {
-    spec: () => base('#ecebe6', '#18181e', '#2a2018', { sleeve: '#ecebe6', sleeveShort: true, leg: '#18181e', shin: '#18181e', noHair: true, noFace: true, noEars: true, scale: 1.04 }),
+    spec: () => base('#ecebe6', '#1c1c22', '#e8e6e2', { sleeve: '#ecebe6', sleeveShort: true, leg: '#1c1c22', shin: '#1c1c22', noHair: true, noFace: true, noEars: true, scale: 1.04 }),
     dress(k) {
-      const OR = '#d8641e', OR2 = '#a8441a', MAW = '#3a0808', TE = '#f4efe2', ST = '#d8dde4', CH = '#2a2a32', BK = '#141418', WH = '#ecebe6', hh = k.hh, tp = k.tp, body = k.body;
-      // đầu quỷ cưa: sọ cam, gờ mày, miệng rộng răng nhọn, mắt nhỏ trắng
-      put(hh, M(headGeo(k.shape, 0.285, 30, 22), OR, { outline: true, ot: 1.03 }), 0, 0, 0).scale.set(1, 1.02, 1.02);
-      k.box(hh, 0.36, 0.05, 0.08, OR2, 0, 0.09, 0.24, 0.2, 0, 0, true);
-      for (const s of [-1, 1]) { put(hh, M(G.sph(0.03, 8, 6), '#fff8e0', { emissive: '#605030', outline: false }), s * 0.1, 0.03, 0.27).scale.set(1.2, 0.7, 0.5); k.cone(hh, 0.03, 0.12, OR2, s * 0.2, 0.2, 0.06, 0.2, 0, -s * 0.6, 4); }
-      put(hh, M(G.box(0.36, 0.13, 0.06), MAW, { outline: false }), 0, -0.12, 0.245);
-      for (let i = 0; i < 9; i++) { const x = -0.16 + i * 0.04; k.cone(hh, 0.016, 0.06, TE, x, -0.085, 0.27, Math.PI, 0, 0, 3); k.cone(hh, 0.016, 0.055, TE, x + 0.02, -0.16, 0.27, 0, 0, 0, 3); }
-      // lưỡi cưa lớn mọc từ trán, chĩa ra trước và hơi ngửa lên
-      const saw = new THREE.Group(); put(hh, saw, 0, 0.2, 0.18, -1.25, 0, 0);
-      k.box(saw, 0.16, 0.12, 0.13, OR, 0, 0.02, 0, 0, 0, 0, true);
-      put(saw, M(G.box(0.12, 0.72, 0.03), ST, { outline: true, ot: 1.04 }), 0, 0.42, 0);
-      put(saw, M(G.cyl(0.06, 0.06, 0.03, 12), ST, { outline: true }), 0, 0.78, 0, Math.PI / 2, 0, 0);
-      for (let i = 0; i < 13; i++) for (const s of [-1, 1]) put(saw, M(G.cone(0.018, 0.045, 3), CH, { outline: false }), s * 0.07, 0.12 + i * 0.054, 0, 0, 0, -s * Math.PI / 2);
-      for (let i = 0; i < 3; i++) put(saw, M(G.sph(0.02, 6, 5), '#a01010', { outline: false }), (i - 1) * 0.03, 0.3 + i * 0.16, 0.018);
-      // sơ mi trắng: cổ áo, nẹp cúc; cà vạt đen buông lỏng
+      const OR = '#d8541a', OR2 = '#a83a14', GR = '#4a4a52', GR2 = '#2a2a30', MAW = '#1a0406', TE = '#f4efe2', ST = '#c8ccd2', CH = '#2a2a32', BK = '#141418', WH = '#ecebe6', BL = '#9a0c0c', hh = k.hh, tp = k.tp, body = k.body;
+      // đầu máy cưa: khối cam, hàm hơi nhô ra trước
+      put(hh, M(headGeo(k.shape, 0.285, 30, 22), OR, { outline: true, ot: 1.03 }), 0, 0, 0).scale.set(0.98, 1, 1.08);
+      k.box(hh, 0.34, 0.045, 0.06, OR2, 0, 0.12, 0.25, 0.25, 0, 0, true); // gờ trán
+      // hộp máy xám trên đỉnh – sau đầu, gân tản nhiệt, tay cầm vòng đen
+      k.box(hh, 0.24, 0.1, 0.3, GR, 0, 0.27, -0.07, 0, 0, 0, true);
+      for (let i = 0; i < 5; i++) k.box(hh, 0.25, 0.016, 0.022, GR2, 0, 0.325, -0.18 + i * 0.05);
+      put(hh, M(G.tor(0.13, 0.026, 18, Math.PI), BK, { outline: true }), 0, 0.31, -0.08, 0, Math.PI / 2, 0);
+      // bộ khởi động bên phải đầu + núm giật
+      put(hh, M(G.cyl(0.085, 0.085, 0.05, 14), GR, { outline: true }), -0.275, 0.04, -0.05, 0, 0, Math.PI / 2);
+      k.box(hh, 0.03, 0.03, 0.08, BK, -0.31, 0.04, -0.05, 0, 0, 0, true);
+      // khe mắt sáng hai bên chân lưỡi cưa
+      for (const s of [-1, 1]) put(hh, M(G.box(0.075, 0.022, 0.02), '#fff0b8', { emissive: '#a08040', outline: false }), s * 0.12, 0.06, 0.285, 0, 0, -s * 0.3);
+      // hàm răng nhọn hoắt cong theo hàm dưới
+      for (let i = 0; i < 11; i++) {
+        const an = (i - 5) * 0.15, rr = 0.262, x = Math.sin(an) * rr, z = Math.cos(an) * rr * 1.08;
+        put(hh, M(G.box(0.05, 0.12, 0.03), MAW, { outline: false }), x, -0.1, z, 0, an, 0);
+        k.cone(hh, 0.017, 0.065, TE, x, -0.065, z + 0.012, Math.PI, 0, 0, 3);
+        k.cone(hh, 0.017, 0.06, TE, x + Math.cos(an) * 0.022, -0.14, z + 0.012, 0, 0, 0, 3);
+      }
+      // lưỡi cưa lớn mọc từ trán, chĩa ra trước và ngửa lên
+      const saw = new THREE.Group(); put(hh, saw, 0, 0.17, 0.22, -1.0, 0, 0);
+      k.box(saw, 0.15, 0.12, 0.12, OR, 0, 0.02, 0, 0, 0, 0, true);
+      put(saw, M(G.box(0.13, 0.86, 0.03), ST, { outline: true, ot: 1.04 }), 0, 0.5, 0);
+      put(saw, M(G.cyl(0.065, 0.065, 0.03, 14), ST, { outline: true }), 0, 0.93, 0, Math.PI / 2, 0, 0);
+      put(saw, M(G.box(0.07, 0.76, 0.034), '#9aa2ac', { outline: false }), 0, 0.52, 0);
+      for (let i = 0; i < 16; i++) for (const s of [-1, 1]) put(saw, M(G.cone(0.018, 0.045, 3), CH, { outline: false }), s * 0.075, 0.12 + i * 0.053, 0, 0, 0, -s * Math.PI / 2);
+      for (let i = 0; i < 4; i++) put(saw, M(G.sph(0.022, 6, 5), BL, { outline: false }), (i % 2 ? 0.03 : -0.03), 0.3 + i * 0.16, 0.018).scale.set(1, 1.8, 0.4);
+      // sơ mi trắng: cổ áo, nẹp cúc; cà vạt đen buông lỏng lệch sang một bên
       for (const s of [-1, 1]) k.box(tp, 0.1, 0.05, 0.06, WH, s * 0.06, 0.67, 0.1, -0.4, 0, s * 0.5, true);
       k.box(tp, 0.012, 0.5, 0.012, '#c8c6c0', 0.02, 0.36, 0.142);
-      put(tp, M(G.box(0.05, 0.05, 0.03), BK, { outline: true }), 0, 0.62, 0.135);
-      put(tp, M(G.box(0.06, 0.36, 0.02), BK, { outline: true }), -0.01, 0.42, 0.142, 0, 0, 0.06);
+      put(tp, M(G.box(0.05, 0.05, 0.03), BK, { outline: true }), 0.02, 0.6, 0.135);
+      put(tp, M(G.box(0.055, 0.4, 0.02), BK, { outline: true }), 0.06, 0.4, 0.145, 0, 0, 0.3);
       // dây giật khởi động thò ra giữa ngực
-      put(tp, M(G.cyl(0.006, 0.006, 0.1, 5), '#c8c0a8', { outline: false }), 0.05, 0.5, 0.18, Math.PI / 2, 0, 0);
-      put(tp, M(G.box(0.07, 0.02, 0.02), '#1a1a1a', { outline: true }), 0.05, 0.5, 0.23);
-      // tay áo xắn tới khuỷu
-      for (const a of [k.L, k.R]) put(a.sh, M(G.cyl(0.078, 0.074, 0.08, 12), WH, { outline: true }), 0, -0.26, 0);
-      // thắt lưng đen, giày da nâu
-      k.belt(BK, 0.05, 0.04, 1.16); k.box(body, 0.05, 0.035, 0.02, '#a8aeba', 0, 0.04, k.br * 0.86 + 0.01);
-      for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.14, 0.08, 0.28, '#2a2018', 0, -0.44, 0.05, 0, 0, 0, true);
+      put(tp, M(G.cyl(0.006, 0.006, 0.1, 5), '#c8c0a8', { outline: false }), -0.04, 0.5, 0.18, Math.PI / 2, 0, 0);
+      put(tp, M(G.box(0.07, 0.02, 0.02), '#1a1a1a', { outline: true }), -0.04, 0.5, 0.23);
+      // vết máu trên áo và hai cẳng tay
+      const blood = (par, r, x, y, z, sy = 1.4) => put(par, M(G.sph(r, 8, 6), BL, { outline: false, cast: false }), x, y, z).scale.set(1, sy, 0.3);
+      blood(tp, 0.03, -0.09, 0.56, 0.14); blood(tp, 0.022, 0.12, 0.3, 0.13, 2); blood(tp, 0.018, -0.05, 0.22, 0.13);
+      for (const a of [k.L, k.R]) { put(a.sh, M(G.cyl(0.078, 0.074, 0.08, 12), WH, { outline: true }), 0, -0.26, 0); for (const [y, z] of [[-0.08, 0.045], [-0.17, -0.04], [-0.22, 0.04]]) put(a.el, M(G.sph(0.022, 8, 6), BL, { outline: false }), 0, y, z).scale.set(0.9, 2, 0.5); }
+      // thắt lưng da nâu khoá bạc
+      k.belt('#5a3a22', 0.05, 0.04, 1.16); k.box(body, 0.05, 0.035, 0.02, '#a8aeba', 0, 0.04, k.br * 0.86 + 0.01);
+      // giày thể thao trắng, mũi và sọc đỏ, đế xám
+      for (const lg of [k.LL, k.LR]) { k.box(lg.knee, 0.136, 0.035, 0.1, '#c82424', 0, -0.43, 0.15); k.box(lg.knee, 0.136, 0.022, 0.2, '#c82424', 0, -0.41, 0.03); k.box(lg.knee, 0.14, 0.02, 0.28, '#8a8a90', 0, -0.485, 0.05); }
     },
   },
   // ---- Sung Jin-Woo (theo ảnh): áo khoác dài đen mở vạt, cổ dựng viền xanh ngọc, áo thun xám, quần đen, thắt lưng đen khoá bạc có sợi xích buông bên hông, bốt đen

@@ -1159,12 +1159,12 @@ module.exports = function createHeroes(A) {
     later(room, K.charge, () => { if (p.alive) beamHit(room, p, x, y + 0.9, z, yaw, len, K.w, K.dmg, K.knock, wk); });
     return true;
   };
-  // E Địa Chấn: đấm xuống đất, nứt K.rad m quanh người, hất tung
+  // E Địa Chấn: giơ tay tích lực K.charge ms (đứng yên), rồi giáng xuống đất – nứt K.rad m quanh người, hất tung
   sp.quakeslam = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : '');
-    setCd(p, second, K, t); busy(p, t, K.delay + 300); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000, rad: K.rad });
-    later(room, K.delay, () => { if (!p.alive) return; for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, K.up, 11); });
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), ms = K.charge + K.delay;
+    setCd(p, second, K, t); busy(p, t, ms + 300); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, d2: K.delay / 1000, rad: K.rad });
+    later(room, ms, () => { if (!p.alive) return; for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, K.up, 11); });
     return true;
   };
   // C Rung Chấn Phòng Ngự: giảm K.red sát thương K.dur giây, mỗi K.every ms đẩy văng kẻ địch trong K.rad m
@@ -1269,11 +1269,33 @@ module.exports = function createHeroes(A) {
     later(room, 600, () => {
       if (!p.alive) return;
       const hp = Math.max(1, p.maxHp * K.hpPct), a = p.yaw, tn = now();
-      spawnMinion(room, p, 'shadow', p.x + Math.sin(a) * 2.6, p.z + Math.cos(a) * 2.6, p.yaw, 'mahoraga', {
-        until: tn + K.life, hp, maxHp: hp, rad: 0.85, h: 3.3, dmgMul: (S.baseAtk(p) / C.ATK) * K.mul, nextAtk: tn + 500, leash: 30, wk: 'sp_megumi.z',
-        cfg: { rad: 0.85, h: 3.3, speed: K.speed, stop: 2.2, melee: { dmg: K.dmg, range: K.range, arc: K.arc, knock: K.knock } }, atkMs: K.every, hitMs: K.hit, w: 'mahosword', adapt: K.adapt, adaptMax: K.adaptMax, adaptN: 0 });
+      const mob = spawnMinion(room, p, 'shadow', p.x + Math.sin(a) * 4, p.z + Math.cos(a) * 4, p.yaw, 'mahoraga', {
+        until: tn + K.life, hp, maxHp: hp, rad: 1.7, h: 6.6, dmgMul: (S.baseAtk(p) / C.ATK) * K.mul, nextAtk: tn + 500, leash: 30, wk: 'sp_megumi.z',
+        cfg: { rad: 1.7, h: 6.6, speed: K.speed, stop: 3.6, melee: { dmg: K.dmg, range: K.range, arc: K.arc, knock: K.knock } }, atkMs: K.every, hitMs: K.hit, w: 'mahosword', adapt: K.adapt, adaptMax: K.adaptMax, adaptN: 0 });
+      // 3 tuyệt kỹ riêng xoay vòng, cứ K.skEvery ms một lần khi có kẻ địch trong K.skRange m
+      let i = 0;
+      const tick = () => {
+        if (!mob || !mob.alive || !p.alive) return;
+        const foes = foesAt(room, p, mob.x, mob.z, K.skRange).filter((o) => o !== mob);
+        if (!foes.length) { later(room, 400, tick); return; }
+        let tg = foes[0]; for (const o of foes) if (Math.hypot(o.x - mob.x, o.z - mob.z) < Math.hypot(tg.x - mob.x, tg.z - mob.z)) tg = o;
+        mahoSkill(room, p, mob, K, i++ % 3, tg); later(room, K.skEvery, tick);
+      };
+      later(room, 1500, tick);
     });
     return true;
+  };
+  const mahoSkill = (room, p, mob, K, s, tg) => {
+    const t = now(), Q = K.sk[s], wk = 'sp_megumi.z';
+    mob.yaw = Math.atan2(tg.x - mob.x, tg.z - mob.z); mob.nextAtk = Math.max(mob.nextAtk || 0, t + Q.wind + 600);
+    bcast(room, { t: 'zsk', id: p.id, k: 'mhskill', mid: mob.id, s, yaw: r2(mob.yaw), d: Q.wind / 1000, r: Q.rad || Q.len, w: Q.w || 0 });
+    later(room, Q.wind, () => {
+      if (!mob.alive || !p.alive) return;
+      const f = Math.pow(1 + K.adapt, mob.adaptN || 0), t2 = now();
+      if (s === 0) beamHit(room, p, mob.x, 1, mob.z, mob.yaw, Q.len, Q.w, Q.dmg * f, Q.knock, wk);
+      else if (s === 1) { for (const o of areaHit(room, p, mob.x, 1, mob.z, Q.rad, Q.dmg * f, Q.knock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, Q.up, 11); }
+      else for (const o of areaHit(room, p, mob.x, 1, mob.z, Q.rad, Q.dmg * f, Q.knock, wk, { flat: 1, fx: { eff: { stun: Q.stun } } })) stunMob(o, Q.stun, t2);
+    });
   };
 
   /* ------------------------------------------------------------ Chainsaw Man (Denji) */
