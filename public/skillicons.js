@@ -219,11 +219,13 @@ ART.chainsaw = {
     g.beginPath(); g.moveTo(64, 60); g.lineTo(98, 22); g.lineWidth = 2.5; g.strokeStyle = '#e8dcc0'; g.stroke(); rrect(g, 90, 14, 20, 8, 3); fill(g, '#1a1a1a'); ink(g, 2);
     g.fillStyle = '#6aff9a'; rrect(g, 34, 66, 18, 6, 2); g.fill(); rrect(g, 40, 60, 6, 18, 2); g.fill(); },
   Z(g) { disc(g, '#ff3a1a');
+    for (const [x0, y0, x1, y1] of [[40, 100, 8, 60], [88, 100, 120, 60], [44, 108, 14, 112], [84, 108, 114, 112]]) sawBar(g, x0, y0, x1, y1, 7);
+    for (const x of [40, 52, 76, 88]) { g.beginPath(); g.moveTo(x - 6, 54); g.lineTo(x + (x - 64) * 0.35, 18); g.lineTo(x + 6, 54); fill(g, '#1b1b21'); ink(g, 2); }
     sawBar(g, 64, 50, 64, 6, 11);
-    g.beginPath(); g.ellipse(64, 74, 34, 32, 0, 0, TAU); glow(g, CSO, 12, () => fill(g, '#d8641e')); ink(g, 3.5);
+    g.beginPath(); g.ellipse(64, 74, 34, 32, 0, 0, TAU); glow(g, '#ff2a2a', 12, () => fill(g, '#24242c')); ink(g, 3.5);
     g.beginPath(); g.ellipse(64, 86, 24, 10, 0, 0, TAU); fill(g, '#3a0808');
     g.fillStyle = '#f4efe2'; for (let i = 0; i < 7; i++) { const x = 44 + i * 6.5; g.beginPath(); g.moveTo(x, 77); g.lineTo(x + 3.2, 86); g.lineTo(x + 6.5, 77); g.fill(); g.beginPath(); g.moveTo(x + 3, 95); g.lineTo(x + 6.2, 87); g.lineTo(x + 9.5, 95); g.fill(); }
-    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(64 + s * 15, 64, 5, 3, s * 0.3, 0, TAU); glow(g, '#fff8e0', 6, () => fill(g, '#fff8e0')); } },
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(64 + s * 15, 64, 5, 3, s * 0.3, 0, TAU); glow(g, '#ff2a2a', 8, () => fill(g, '#ff4a3a')); } },
 };
 
 // Baki · Râu Trắng · Sukuna · Megumi

@@ -1309,6 +1309,7 @@ IDLE_BY.shackles = [-0.08, 0.34, -0.35, 0, 0.07, 0, -0.08, 0.34, -0.35]; // Syla
 IDLE_BY.fist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9]; // thủ thế đấm
 
 /* ---------------------------------------------------------------- Fighter */
+const HIDE_MAT = new THREE.MeshBasicMaterial({ visible: false });
 export class Fighter {
   static GUARD = [-1.45, -0.55, -1.75]; // thế thủ tay bắt chéo: [nâng vai, khép vào giữa, gập khuỷu]
   constructor(profile) {
@@ -1395,7 +1396,7 @@ export class Fighter {
     // vầng sáng dưới chân (màu chủ đạo) + sao khi choáng
     this.ring = new THREE.Mesh(G.tor(0.62, 0.025, 28), new THREE.MeshBasicMaterial({ color: col(a), transparent: true, opacity: 0.7 }));
     this.ring.rotation.x = Math.PI / 2; this.ring.position.y = 0.03; root.add(this.ring);
-    this.stars = new THREE.Group(); this.stars.visible = false; this.stars.position.y = 2.45;
+    this.stars = new THREE.Group(); this.stars.visible = false; this.stars.position.y = 2.45 + this.bodyY - 0.95;
     for (let i = 0; i < 3; i++) this.stars.add(put(new THREE.Group(), M(G.sph(0.07, 6, 5), '#ffe14d', { emissive: '#aa8800', cast: false }), Math.cos(i * 2.1) * 0.4, 0, Math.sin(i * 2.1) * 0.4));
     root.add(this.stars);
   }
@@ -1750,6 +1751,7 @@ export class Fighter {
     if (this.wobj2 && this.wobj2.parent) this.wobj2.parent.remove(this.wobj2);
     this.wobj2 = W.dual ? buildWeapon(W.dual2 || wkey) : null; // song đao: tay trái cầm thanh thứ hai
     if (this.wobj2) this.L.hand.add(this.wobj2);
+    if (this.hideW) for (const w of [this.wobj, this.wobj2]) if (w) w.traverse((o) => { if (o.isMesh) o.material = HIDE_MAT; }); // dạng quỷ: lưỡi cưa mọc sẵn trên tay
     this.idleVec = IDLE_BY[wkey] || IDLE;
   }
   setSlot(i, instant) {
@@ -1825,7 +1827,7 @@ export class Fighter {
     const blocking = !!c.blocking && !this.dead;
     this.blockT += ((blocking ? 1 : 0) - this.blockT) * Math.min(1, dt * 14);
 
-    let [arx, arz, are, ty, tx, lz, alx, alz, ale] = this.idleVec;
+    let [arx, arz, are, ty, tx, lz, alx, alz, ale] = this.idleOv || this.idleVec; // idleOv: thế đứng riêng của trang phục (Cyberskeleton)
     let lrx = 0, lrk = 0, llx = 0, llk = 0, hx = 0, by = Math.sin(this.time * 2.2) * 0.012;
     const ph = this.phase;
     if (grounded && sp > 0.05) {
@@ -1958,6 +1960,23 @@ export class Fighter {
       this.stoneBoost = Math.max(0, (this.stoneBoost || 0) - dt * 0.5);
       const bst = this.stoneBoost > 0 ? Math.min(1, this.stoneBoost * 1.5) : 0;
       this.stones.forEach((s, i) => { const u = this.time * (3 + i * 0.7) + i, k = 1 + Math.sin(u) * 0.12 + bst * (1.6 + Math.sin(u * 5) * 0.4); s.halo.scale.setScalar(k); s.halo.material.opacity = 0.28 + Math.sin(u) * 0.08 + bst * 0.5; s.st.scale.setScalar(1 + bst * 0.5); });
+    }
+    if (this.arms2) { // Ác Quỷ Cưa Máy: hai tay dưới vung theo tay trên cùng bên, trễ nhịp, dang rộng hơn
+      const q = Math.min(1, dt * 13);
+      for (const b of this.arms2) {
+        const A = b.a.sh.rotation, tx = A.x * 0.85 + 0.12 + Math.sin(this.time * 2.1 + b.s) * 0.05, tz = b.s * (Math.abs(A.z) * 0.6 + 0.72), te = b.a.el.rotation.x * 0.8 - 0.25;
+        b.sh.rotation.x += (tx - b.sh.rotation.x) * q; b.sh.rotation.z += (tz - b.sh.rotation.z) * q; b.el.rotation.x += (te - b.el.rotation.x) * q;
+      }
+    }
+    if (this.sways) for (const w of this.sways) { const u = this.time * (2.2 + sp * 3) + w.ph; w.g.rotation.x = Math.sin(u) * w.amp - (w.amp > 0.15 ? sp * 0.15 : 0); w.g.rotation.y = Math.cos(u * 0.8) * w.amp; }
+    if (this.skelRig) { // Cyberskeleton: giáp cánh tay bung ra lúc biến hình, đung đưa theo tay và nhịp thở
+      this.rigT = Math.min(1, (this.rigT || 0) + dt / 0.45);
+      const u = this.rigT - 1, open = 1 + 2.2 * u * u * u + 1.2 * u * u; // vọt quá đà rồi về 1
+      for (const r of this.skelRig) {
+        r.g.scale.setScalar(Math.max(0.05, open));
+        r.g.rotation.x = Math.max(-0.6, Math.min(0.35, (r.a.sh.rotation.x - 0.02) * 0.28));
+        r.g.rotation.z = r.s * (Math.sin(this.time * 1.8) * 0.015 + (1 - this.rigT) * 0.9);
+      }
     }
     if (this.mech) { // cơ giáp: xoè cánh khi bay, mở hộp tên lửa, lõi sáng dần khi tụ đại pháo
       const m = this.mech, k = Math.min(1, dt * 8);

@@ -6231,7 +6231,7 @@ function updateGame(dt) {
     const god = p.alive && (p === g.me ? g.L.godT > 0 : (p.flags & C.F_GOD) > 0);
     if (god && !f.bubble) {
       f.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.25, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffe07a', transparent: true, opacity: 0.28, depthWrite: false }));
-      f.bubble.position.y = 1.05; f.group.add(f.bubble);
+      f.bubble.position.y = 1.05; if (f.big) { f.bubble.scale.setScalar(f.big.tag); f.bubble.position.y *= f.big.tag; } f.group.add(f.bubble);
     }
     if (f.bubble) { f.bubble.visible = god; if (god) { f.bubble.material.opacity = 0.22 + Math.sin(g.t * 8) * 0.08; f.bubble.rotation.y += dt * 2; } }
     if (p !== g.me && p.speedT > 0) { p.speedT -= dt; if (p.sp > 0.3 && Math.random() < 0.5 && f.group.visible) burst(p.x, p.y + 0.4 + Math.random(), p.z, '#ffe14d', 1, 1, 0.35, 0.12, 0); }
@@ -6290,7 +6290,7 @@ function updateGame(dt) {
     { const s = f.baseScale * f.buffS * f.formS; f.group.scale.set(s * f.bulkS, s, s * f.bulkS); }
     if (big > 1 && Math.random() < dt * 9) burst(p.x, p.y + Math.random() * 3, p.z, bk.c, 1, 1, 0.7, 0.16, -2);
     const iced = p.alive && fxs.freezeT > 0;
-    if (iced && !f.ice) { f.ice = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 2.3, 7), new THREE.MeshBasicMaterial({ color: '#a8ecff', transparent: true, opacity: 0.42, depthWrite: false })); f.ice.position.y = 1.15; f.group.add(f.ice); }
+    if (iced && !f.ice) { f.ice = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 2.3, 7), new THREE.MeshBasicMaterial({ color: '#a8ecff', transparent: true, opacity: 0.42, depthWrite: false })); f.ice.position.y = 1.15; if (f.big) { f.ice.scale.setScalar(f.big.tag); f.ice.position.y *= f.big.tag; } f.group.add(f.ice); }
     if (f.ice) f.ice.visible = iced;
     if (p.alive && f.group.visible) {
       if (fxs.bleedT > 0 && Math.random() < dt * 14) burst(p.x, p.y + 0.9 + Math.random() * 0.6, p.z, '#c00c24', 1, 0.8, 0.5, 0.1, 9);
@@ -6402,7 +6402,9 @@ function updateCamera(dt) {
   const fov = 66 + (zf - 66) * view.aim;
   if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   const tv = target.veh ? g.veh.get(target.veh) : null, seatUp = tv ? VEH[tv.k].seat - 0.84 : 0;
-  const px = target.x, py = target.y + 1.55 * (target.fighter.buffS || 1) + seatUp, pz = target.z;
+  const BG = target.fighter.big; g.bigK = (g.bigK || 0) + ((BG ? 1 : 0) - (g.bigK || 0)) * Math.min(1, dt * 6); if (BG) g.bigV = BG; // thân máy khổng lồ (Cyberskeleton): camera nâng lên, lùi ra
+  const bigUp = g.bigV ? g.bigV.up * g.bigK : 0, bigBack = g.bigV ? g.bigV.back * g.bigK : 0;
+  const px = target.x, py = target.y + 1.55 * (target.fighter.buffS || 1) + seatUp + bigUp, pz = target.z;
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
   g.shake = Math.max(0, g.shake - dt * 1.6);
   const sh = g.shake * 0.25;
@@ -6412,7 +6414,7 @@ function updateCamera(dt) {
     cam.lookAt(cam.position.x + fx * cpp * 10, ey + Math.sin(pitch) * 10, cam.position.z + fz * cpp * 10);
   } else {
     view.dk += (CAM_DIST[view.dl].k - view.dk) * Math.min(1, dt * 6); // P: Gần / Xa / Xa hơn, đổi mượt
-    const dist = ((tv ? (tv.k === 'car' ? 7.5 : 6.2) : 5.4) + (target.fighter.buffS > 1 ? (target.fighter.buffS - 1) * 3.5 : 0)) * view.dk - 2.8 * view.aim, cp = Math.cos(camElev), sp = Math.sin(camElev);
+    const dist = ((tv ? (tv.k === 'car' ? 7.5 : 6.2) : 5.4) + (target.fighter.buffS > 1 ? (target.fighter.buffS - 1) * 3.5 : 0) + bigBack) * view.dk - 2.8 * view.aim, cp = Math.cos(camElev), sp = Math.sin(camElev);
     const off = target === g.me ? 0.8 + 0.2 * view.aim : 0.0;
     cam.position.set(px - fx * dist * cp + rx * off + (Math.random() - 0.5) * sh, Math.max(0.35, py + dist * sp) + (Math.random() - 0.5) * sh, pz - fz * dist * cp + rz * off + (Math.random() - 0.5) * sh);
     cam.lookAt(px + rx * off, py + 0.1, pz + rz * off);
@@ -6442,7 +6444,7 @@ function updateTags() {
     const h = g.me.alive ? buffHtml(g.me) : ''; setBuff($('pbuffs'), h);
     if (!g.myTag || !g.myTag.isConnected) { g.myTag = document.createElement('div'); g.myTag.className = 'ptag mine'; g.myTag.innerHTML = '<div class="pb"></div>'; $('tags').appendChild(g.myTag); }
     setBuff(g.myTag.firstChild, h);
-    if (h) { tmpV.set(g.me.x, g.me.y + 2.45 * (g.me.fighter.buffS || 1), g.me.z).project(g.cam); g.myTag.style.display = tmpV.z > 1 ? 'none' : 'block'; g.myTag.style.transform = `translate(-50%,0) translate(${((tmpV.x * 0.5 + 0.5) * innerWidth).toFixed(0)}px,${((-tmpV.y * 0.5 + 0.5) * innerHeight).toFixed(0)}px)`; }
+    if (h) { tmpV.set(g.me.x, g.me.y + 2.45 * (g.me.fighter.buffS || 1) * (g.me.fighter.big ? g.me.fighter.big.tag : 1), g.me.z).project(g.cam); g.myTag.style.display = tmpV.z > 1 ? 'none' : 'block'; g.myTag.style.transform = `translate(-50%,0) translate(${((tmpV.x * 0.5 + 0.5) * innerWidth).toFixed(0)}px,${((-tmpV.y * 0.5 + 0.5) * innerHeight).toFixed(0)}px)`; }
     else g.myTag.style.display = 'none';
   }
   const place = (p, h, maxD, pct) => {
@@ -6457,7 +6459,7 @@ function updateTags() {
     const ally = isAlly(p);
     if ((p.flags & C.F_INVIS) && !ally) { p.tag.style.display = 'none'; continue; }
     const pv = p.veh ? g.veh.get(p.veh) : null;
-    place(p, 2.3 * (p.fighter.buffS || 1) + (pv ? VEH[pv.k].seat - 0.84 : 0), ally ? 140 : 70, (p.hp / (p.mh || C.HP)) * 100);
+    place(p, 2.3 * (p.fighter.buffS || 1) * (p.fighter.big ? p.fighter.big.tag : 1) + (pv ? VEH[pv.k].seat - 0.84 : 0), ally ? 140 : 70, (p.hp / (p.mh || C.HP)) * 100);
     p.tag.classList.toggle('ally', ally);
     setBuff(p.tag.lastChild, buffHtml(p));
   }
