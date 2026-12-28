@@ -175,11 +175,21 @@ module.exports = function createHeroes(A) {
       later(room, dur, () => { if (p.alive && p.bot) { p.x = ox; p.z = oz; } });
       return true;
     },
-    // Ichigo: đeo mặt nạ Hollow K.dur giây – useSpecial (server.js) đọc p.hollowUntil: Getsuga đen viền đỏ, hồi chiêu giảm K.qcd
-    hollowmask(room, p, K) {
-      const t = now();
-      p.hollowUntil = t + K.dur * 1000; busy(p, t, 300);
-      bcast(room, { t: 'zsk', id: p.id, k: 'hollowmask', ...pos(p), d: K.dur });
+    // Levi: bay vòng quanh K.time ms (client tự lái theo cùng công thức), K.n đợt chém mọi kẻ địch trong K.rad m quanh điểm bấm, rồi lao xuyên mục tiêu chính
+    odmstorm(room, p, K, m) {
+      const t = now(), foes = foesNear(room, p, K.rad, t);
+      if (!foes.length) { p.zCd = 0; return false; } // không có ai: không tính hồi chiêu
+      if (p.veh) dismount(room, p);
+      const main = aimFoe(room, p, yawOf(p, m), K.rad, 0.5, t) || foes[0], x = p.x, y = p.y, z0 = p.z, wk = wkOf(p, '.z'), end = K.time + K.finAt;
+      busy(p, t, end + 200); shield(p, t, end + 250);
+      bcast(room, { t: 'zsk', id: p.id, k: 'odmstorm', ...pos(p), yaw: r2(yawOf(p, m)), tg: main.id, ids: foes.slice(0, 14).map((o) => o.id) });
+      for (let i = 1; i <= K.n; i++) later(room, K.time * i / (K.n + 1), () => { if (p.alive) areaHit(room, p, x, y + 0.9, z0, K.rad, K.dmg, 0, wk, { flat: 1 }); });
+      later(room, end, () => {
+        const tg = main.alive ? main : foesAt(room, p, x, z0, K.rad)[0]; if (!p.alive || !tg) return; // mục tiêu chính đã gục: chém kẻ còn lại
+        const dx = tg.x - x, dz = tg.z - z0, d = Math.hypot(dx, dz) || 1;
+        damage(room, p, tg, K.fin, dx / d, dz / d, K.knock, wk);
+        if (p.bot) { p.x = tg.x + dx / d * 2; p.z = tg.z + dz / d * 2; S.resolveCircles(mapOf(room), p, C.PLAYER_R); }
+      });
       return true;
     },
     // Saitama · Deku: gồng K.charge ms rồi phóng luồng sát thương thẳng (xuyên vật cản), có thể tốn máu.
@@ -325,10 +335,6 @@ module.exports = function createHeroes(A) {
       bcast(room, { t: 'spc', id: tg.id, k: 'hsdodge', ...pos(tg), yaw: r2(dyaw), len: r2(len), d: 0.16 });
       if (tg.bot) { tg.x += Math.sin(dyaw) * len; tg.z += Math.cos(dyaw) * len; }
       return false;
-    }
-    if (!pure && att && att !== tg && tg.bakiC && tg.bakiC.until > t && t >= tg.bakiC.next && !(typeof wk === 'string' && wk.startsWith('sp_')) && Math.hypot(att.x - tg.x, att.z - tg.z) <= tg.bakiC.K.reach + (att.rad || 0)) { // Baki: phản đòn cận chiến
-      const K = tg.bakiC.K; tg.bakiC.next = t + K.gap;
-      later(room, 60, () => { if (!tg.alive || !att.alive) return; const ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1; tg.yaw = Math.atan2(ax, az); damage(room, tg, att, K.cdmg, ax / l, az / l, K.knock, 'sp_baki.c'); bcast(room, { t: 'spc', id: tg.id, k: 'hbcounter', ...pos(tg), tx: r2(att.x), ty: r2(att.y || 0), tz: r2(att.z), yaw: r2(tg.yaw) }); });
     }
     if (!pure && att && att !== tg && tg.aegis && tg.aegis.until > t) { // Đội trưởng Mỹ: khiên chặn đòn từ phía trước, tích động lực
       const fx2 = Math.sin(tg.yaw), fz2 = Math.cos(tg.yaw), ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, A = tg.aegis;
@@ -1114,42 +1120,6 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  /* ------------------------------------------------------------ Baki Hanma */
-  // Q Liên Hoàn Quyền: K.n cú đấm hình nón trước mặt mỗi K.every ms, cú cuối hất văng
-  sp.bakirush = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : '');
-    setCd(p, second, K, t); busy(p, t, K.delay + K.n * K.every + 200); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), n: K.n, ev: K.every / 1000, d: K.delay / 1000 });
-    for (let i = 0; i <= K.n; i++) later(room, K.delay + i * K.every, () => { if (!p.alive) return; const fin = i === K.n; coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, fin ? K.fin : K.dmg, fin ? K.knock : 1, wk); });
-    return true;
-  };
-  // E Đòn Đá Sấm Sét: xoay người đá vòng cầu quét K.arc° trước mặt, hất văng + hất tung
-  sp.thunderkick = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : '');
-    setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000, len: K.len });
-    later(room, K.delay, () => { if (!p.alive) return; for (const o of coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.dmg, K.knock, wk) || []) if (o.alive) knockUp(room, o, K.up, 9); });
-    return true;
-  };
-  // C Phản Xạ Tuyệt Đối: giảm K.red sát thương; đòn cận chiến trúng người bị phản đòn (preDamage)
-  c.abscounter = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000;
-    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🛡️ PHẢN XẠ TUYỆT ĐỐI'; p.bakiC = { until: t + ms, next: 0, K };
-    bcast(room, { t: 'spc', id: p.id, k: 'hbstance', ...pos(p), d: K.dur });
-    return true;
-  };
-  // Z Quỷ Diện Hanma: buff K.dur giây rồi chuỗi K.hits đòn quét K.rad m, đấm nổ mặt đất kết thúc
-  z.demonback = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.z'), end = K.delay + K.hits * K.every;
-    if (p.veh) dismount(room, p);
-    setHaste(room, p, { asp: K.asp, dur: K.dur });
-    p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms; freeCc(p, t, ms); busy(p, t, end + 300);
-    bcast(room, { t: 'zsk', id: p.id, k: 'bakiz', ...pos(p), d: K.dur, dl: K.delay / 1000, n: K.hits, ev: K.every / 1000, r: K.rad });
-    for (let i = 0; i < K.hits; i++) later(room, K.delay + i * K.every, () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, 2, wk, { flat: 1 }); });
-    later(room, end + 150, () => { if (!p.alive) return; for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.boom, K.bknock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, 800, 11); bcast(room, { t: 'zsk', id: p.id, k: 'bakizboom', ...pos(p), r: K.rad }); });
-    return true;
-  };
-
   /* ------------------------------------------------------------ Râu Trắng */
   // Q Chấn Động Quyền: gồng K.charge ms rồi sóng xung kích thẳng K.len m (từ chỗ tung chiêu)
   sp.quakepunch = function (room, p, K, yaw, second) {
@@ -1379,74 +1349,6 @@ module.exports = function createHeroes(A) {
     return true;
   };
 
-  /* ------------------------------------------------------------ Fushiguro Megumi */
-  // Q Ngọc Khuyển: 2 thần khuyển trồi lên, cắn mục tiêu (K.at ms) rồi truy đuổi K.life ms
-  sp.divinedogs = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.4, t) || foesNear(room, p, K.range, t)[0];
-    setCd(p, second, K, t); busy(p, t, 400); p.yaw = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : yaw; if (p.veh) dismount(room, p);
-    for (const o of room.mobs.values()) if (o.alive && o.kind === 'blackdog' && o.owner === p.id && (o.sw === 'gyokuB' || o.sw === 'gyokuW')) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
-    bcast(room, { ...spMsg(p, second, p.yaw), tg: tg ? tg.id : 0 });
-    const hp = Math.max(1, p.maxHp * K.hpPct);
-    ['gyokuW', 'gyokuB'].forEach((sw, i) => {
-      const a = p.yaw + (i ? -1 : 1) * 0.8, sx = tg ? tg.x - Math.sin(p.yaw + (i ? -1 : 1) * 1.2) * 1.6 : p.x + Math.sin(a) * 1.6, sz = tg ? tg.z - Math.cos(p.yaw + (i ? -1 : 1) * 1.2) * 1.6 : p.z + Math.cos(a) * 1.6;
-      spawnMinion(room, p, 'blackdog', sx, sz, p.yaw, sw, { until: t + K.life, hp, maxHp: hp, dmgMul: (S.baseAtk(p) / C.ATK) * K.mul, nextAtk: t + K.at + 600, wk: 'sp_megumi' });
-    });
-    if (tg) for (let i = 0; i < 2; i++) later(room, K.at + i * 120, () => { if (!p.alive || !tg.alive) return; const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1; damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk); });
-    return true;
-  };
-  // E Nue: chim sét lao xuống điểm chỉ định, sét diện rộng K.rad m + choáng
-  sp.nue = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), pt = aimPoint(room, p, yaw, K, t);
-    setCd(p, second, K, t); busy(p, t, 350); p.yaw = pt.yaw;
-    bcast(room, { ...spMsg(p, second, pt.yaw), tx: r2(pt.x), tz: r2(pt.z), d: K.delay / 1000, rad: K.rad });
-    later(room, K.delay, () => { if (!p.alive) return; const t2 = now(); for (const o of areaHit(room, p, pt.x, 1, pt.z, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: { stun: K.stun } } })) stunMob(o, K.stun, t2); });
-    return true;
-  };
-  // C Thế Thân Bóng Tối: bất tử K.god ms, tàng hình K.invis ms, giảm K.red sát thương K.dur giây
-  c.shadowsink = function (room, p, K) {
-    const t = now();
-    p.godUntil = Math.max(p.godUntil || 0, t + K.god); p.invisUntil = t + K.invis; p.dr = K.red; p.drUntil = t + K.dur * 1000; p.drTxt = '🌑 THẾ THÂN BÓNG TỐI';
-    bcast(room, { t: 'spc', id: p.id, k: 'hmsink', ...pos(p), d: K.invis / 1000 });
-    return true;
-  };
-  // Z Ma Hư La: thức thần truy đuổi kẻ địch K.life ms; mỗi đòn trúng thích nghi +K.adapt sát thương (tối đa K.adaptMax nấc)
-  z.mahoraga = function (room, p, K) {
-    const t = now();
-    for (const o of room.mobs.values()) if (o.alive && o.kind === 'shadow' && o.owner === p.id && o.sw === 'mahoraga') { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
-    busy(p, t, 700);
-    bcast(room, { t: 'zsk', id: p.id, k: 'mahoraga', ...pos(p), yaw: r2(p.yaw) });
-    later(room, 600, () => {
-      if (!p.alive) return;
-      const hp = Math.max(1, p.maxHp * K.hpPct), a = p.yaw, tn = now();
-      const mob = spawnMinion(room, p, 'shadow', p.x + Math.sin(a) * 4, p.z + Math.cos(a) * 4, p.yaw, 'mahoraga', {
-        until: tn + K.life, hp, maxHp: hp, rad: 1.7, h: 6.6, dmgMul: (S.baseAtk(p) / C.ATK) * K.mul, nextAtk: tn + 500, leash: 30, wk: 'sp_megumi.z',
-        cfg: { rad: 1.7, h: 6.6, speed: K.speed, stop: 3.6, melee: { dmg: K.dmg, range: K.range, arc: K.arc, knock: K.knock } }, atkMs: K.every, hitMs: K.hit, w: 'mahosword', adapt: K.adapt, adaptMax: K.adaptMax, adaptN: 0 });
-      // 3 tuyệt kỹ riêng xoay vòng, cứ K.skEvery ms một lần khi có kẻ địch trong K.skRange m
-      let i = 0;
-      const tick = () => {
-        if (!mob || !mob.alive || !p.alive) return;
-        const foes = foesAt(room, p, mob.x, mob.z, K.skRange).filter((o) => o !== mob);
-        if (!foes.length) { later(room, 400, tick); return; }
-        let tg = foes[0]; for (const o of foes) if (Math.hypot(o.x - mob.x, o.z - mob.z) < Math.hypot(tg.x - mob.x, tg.z - mob.z)) tg = o;
-        mahoSkill(room, p, mob, K, i++ % 3, tg); later(room, K.skEvery, tick);
-      };
-      later(room, 1500, tick);
-    });
-    return true;
-  };
-  const mahoSkill = (room, p, mob, K, s, tg) => {
-    const t = now(), Q = K.sk[s], wk = 'sp_megumi.z';
-    mob.yaw = Math.atan2(tg.x - mob.x, tg.z - mob.z); mob.nextAtk = Math.max(mob.nextAtk || 0, t + Q.wind + 600);
-    bcast(room, { t: 'zsk', id: p.id, k: 'mhskill', mid: mob.id, s, yaw: r2(mob.yaw), d: Q.wind / 1000, r: Q.rad || Q.len, w: Q.w || 0 });
-    later(room, Q.wind, () => {
-      if (!mob.alive || !p.alive) return;
-      const f = Math.pow(1 + K.adapt, mob.adaptN || 0), t2 = now();
-      if (s === 0) beamHit(room, p, mob.x, 1, mob.z, mob.yaw, Q.len, Q.w, Q.dmg * f, Q.knock, wk);
-      else if (s === 1) { for (const o of areaHit(room, p, mob.x, 1, mob.z, Q.rad, Q.dmg * f, Q.knock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, Q.up, 11); }
-      else for (const o of areaHit(room, p, mob.x, 1, mob.z, Q.rad, Q.dmg * f, Q.knock, wk, { flat: 1, fx: { eff: { stun: Q.stun } } })) stunMob(o, Q.stun, t2);
-    });
-  };
-
   /* ------------------------------------------------------------ Chainsaw Man (Denji) */
   // Q Cưa Xé: lao K.len m (người chơi tự lướt ở client, bot do server dời), K.n nhát cưa dọc đường lao, nhát cuối hất văng
   sp.sawdash = function (room, p, K, yaw, second) {
@@ -1477,23 +1379,41 @@ module.exports = function createHeroes(A) {
     for (let s = 1; s <= K.dur; s++) later(room, s * 1000, () => { if (p.devilRegen === tok && p.alive) healBy(room, p, p.maxHp * K.regen); });
     return true;
   };
-  // Z Ác Quỷ Cưa Máy: K.dur giây buff + hút máu (postDamage); mỗi K.every ms tự lao vào kẻ địch gần nhất trong K.range m rồi cưa K.rad m
+  // Z Ác Quỷ Cưa Máy: biến hình K.dur giây, chỉ buff + hút máu (postDamage), người chơi tự điều khiển
   z.csmdevil = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.z'), tok = p.csm = { until: t + ms, K };
+    const t = now(), ms = K.dur * 1000, tok = p.csm = { until: t + ms, K };
     if (p.veh) dismount(room, p);
     p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
     freeCc(p, t, ms); busy(p, t, 500);
     bcast(room, { t: 'zsk', id: p.id, k: 'csm', ...pos(p), d: K.dur });
-    for (let at = 600; at < ms; at += K.every) later(room, at, () => {
-      if (p.csm !== tok || !p.alive) return;
-      const tg = foesNear(room, p, K.range, now())[0]; if (!tg) return;
-      const x0 = p.x, z0 = p.z, d = Math.hypot(tg.x - x0, tg.z - z0) || 1, stop = Math.max(0, d - (tg.rad || C.PLAYER_R) - 1.1), nx = x0 + (tg.x - x0) / d * stop, nz = z0 + (tg.z - z0) / d * stop;
-      p.yaw = Math.atan2(tg.x - x0, tg.z - z0);
-      if (p.bot) { p.x = nx; p.z = nz; } else if (stop > 0.5) { const ci = p.ccImmUntil, gd = p.godUntil; p.ccImmUntil = 0; p.godUntil = 0; pullTo(room, p, nx, nz, 160); p.ccImmUntil = ci; p.godUntil = gd; } // tự lao: bỏ qua miễn khống chế của chính mình
-      bcast(room, { t: 'zsk', id: p.id, k: 'csmlunge', x: r2(x0), y: r2(p.y), z: r2(z0), x2: r2(nx), z2: r2(nz), yaw: r2(p.yaw), r: K.rad });
-      later(room, 180, () => { if (p.csm === tok && p.alive) areaHit(room, p, nx, p.y + 0.9, nz, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: { bleed: 1500 } } }); });
-    });
     later(room, ms, () => { if (p.csm === tok) { p.csm = null; bcast(room, { t: 'zsk', id: p.id, k: 'csmend', ...pos(p) }); } });
+    return true;
+  };
+
+  /* ------------------------------------------------------------ Kurosaki Ichigo (E dùng chung sp.shadowstep) */
+  // Q Getsuga Tensho: dồn linh lực K.charge ms rồi phóng kiếm khí bay K.len m trong K.travel ms, xuyên qua mọi kẻ địch
+  sp.getsuga = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : '');
+    setCd(p, second, K, t); busy(p, t, K.charge + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, len: K.len, w: K.w, tr: K.travel / 1000, x4: p.bankai ? 1 : 0 });
+    later(room, K.charge, () => { if (p.alive) travel(room, p, p.x, p.y, p.z, yaw, K.len, K.w, K.travel, (o, sx, sz) => damage(room, p, o, K.dmg, sx, sz, K.knock, wk)); });
+    return true;
+  };
+  // C Linh Áp Phòng Ngự: giảm K.red sát thương nhận trong K.dur giây, mỗi K.every ms đẩy lùi kẻ địch trong K.rad m
+  c.reiatsu = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.c'), tok = p.reiatsu = {};
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🛡️ LINH ÁP';
+    bcast(room, { t: 'spc', id: p.id, k: 'hreiatsu', ...pos(p), d: K.dur, r: K.rad, ev: K.every / 1000 });
+    for (let at = 0; at < ms; at += K.every) later(room, at, () => { if (p.alive && p.reiatsu === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
+    return true;
+  };
+  // Z Getsuga Jujisho: Bankai + mặt nạ Hollow K.dur giây (chỉ buff; Q đổi hình chữ thập nhờ p.bankai)
+  z.bankai = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, tok = p.bankai = {};
+    if (p.veh) dismount(room, p);
+    p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms; busy(p, t, 400);
+    bcast(room, { t: 'zsk', id: p.id, k: 'bankai', ...pos(p), d: K.dur });
+    later(room, ms, () => { if (p.bankai === tok) p.bankai = null; });
     return true;
   };
 
@@ -1512,12 +1432,17 @@ module.exports = function createHeroes(A) {
     setCd(p, second, K, t); busy(p, t, 260); p.yaw = Math.atan2(tg.x - nx, tg.z - nz);
     p.godUntil = Math.max(p.godUntil || 0, t + K.god);
     bcast(room, { ...spMsg(p, second, p.yaw), x: r2(ox), y: r2(oy), z: r2(oz), x2: r2(nx), z2: r2(nz), tg: tg.id, d: K.at / 1000 });
-    later(room, K.at, () => {
-      if (!p.alive || !tg.alive) return;
+    const cut = (dmg, knock, stun) => {
       const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
-      damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk, { eff: { stun: K.stun } });
-      stunMob(tg, K.stun, now());
-    });
+      if (!p.alive || !tg.alive || d > 6 + (tg.rad || 0)) return;
+      damage(room, p, tg, dmg, dx / d, dz / d, knock, wk, stun ? { eff: { stun } } : undefined);
+      if (stun) stunMob(tg, stun, now());
+    };
+    if (K.n) { // Ichigo Shunpo Trảm: K.n nhát liên tiếp (nhát đầu làm choáng) rồi cú chém kết liễu
+      busy(p, t, K.finAt + 150); freeCc(p, t, K.finAt);
+      for (let i = 0; i < K.n; i++) later(room, K.at + i * K.every, () => cut(K.dmg, 0, i ? 0 : K.stun));
+      later(room, K.finAt, () => cut(K.fin, K.knock, 0));
+    } else later(room, K.at, () => cut(K.dmg, K.knock, K.stun));
     return true;
   };
   // E Truy Kích Bóng Tối: K.n lưỡi kiếm lần lượt lao đi, mỗi lưỡi bám một kẻ địch phía trước (chia vòng); không có ai thì bay thẳng toả quạt

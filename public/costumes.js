@@ -128,7 +128,7 @@ function shadowSoldier(k, big) {
   if (big) for (const s of [-1, 1]) hh.add(outlined(new THREE.Mesh(taper('soHorn' + s, [[s * 0.2, 0.14, 0], [s * 0.42, 0.2, 0.02], [s * 0.5, 0.42, 0.04], [s * 0.36, 0.62, 0.06]], 0.065, 0.008), new THREE.MeshLambertMaterial({ color: '#1c2236' })), 1.06));
 }
 
-// cơ bắp cởi trần (Baki, Râu Trắng, Sukuna, Ma Hư La): ngực, bụng sáu múi, vai, bắp tay. s: độ cuồn cuộn
+// cơ bắp cởi trần (Râu Trắng, Sukuna, Ma Hư La): ngực, bụng sáu múi, vai, bắp tay. s: độ cuồn cuộn
 function bareMuscles(k, SK, SK2, s) {
   const tp = k.tp;
   for (const sd of [-1, 1]) {
@@ -153,6 +153,15 @@ function sawBlade(par, L, W, x, y, z, rx = 0, ry = 0, rz = 0) {
 
 const SHADOW_BASE = () => base('#0c0f1a', '#0c0f1a', '#070910', { sleeve: '#0c0f1a', leg: '#0c0f1a', shin: '#0c0f1a', skin: '#0c0f1a', noHair: true, noFace: true, noEars: true });
 const BELT_TEX = {}; // vân thắt lưng Jotaro (dựng một lần)
+// tảng đá cạnh phẳng (khối 12 mặt méo ngẫu nhiên theo seed), bán kính theo ba trục
+function rock(par, rx, ry, rz, col, x, y, z, seed = 0) {
+  const g = geo('rock' + seed, () => {
+    const q = new THREE.DodecahedronGeometry(1.08, 0), p = q.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = Math.sin(Math.round(v.x * 50) * 12.9898 + Math.round(v.y * 50) * 78.233 + Math.round(v.z * 50) * 37.719 + seed * 4.13) * 43758.5453; v.multiplyScalar(0.9 + (n - Math.floor(n)) * 0.2); p.setXYZ(i, v.x, v.y, v.z); }
+    q.computeVertexNormals(); return q;
+  });
+  const m = put(par, M(g, col, { outline: true, ot: 1.06 }), x, y, z); m.scale.set(rx, ry, rz); return m;
+}
 const base = (top, pants, shoe, o = {}) => Object.assign({ top, sleeve: top, sleeveShort: false, pants, leg: pants, shin: null, shoe, skirt: null }, o);
 
 // Khuôn mặt vẽ riêng (theo tỉ lệ đo từ ảnh mẫu). Canvas 256x307, phủ xuống tận cằm.
@@ -1210,6 +1219,27 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.07, 0.068, 0.14, 12), WH, { outline: true }), 0, -0.4, 0); k.box(lg.knee, 0.14, 0.02, 0.27, '#a88a5a', 0, -0.485, 0.05); }
     },
   },
+  // ---- Ichigo Bankai (chiêu Z): áo khoác đen ôm thân lót đỏ, cổ dựng, dây chéo trắng trước ngực, tà áo dài rách te tua bay sau lưng; kiếm đổi thành Tensa Zangetsu
+  ichigobankai: {
+    spec: () => base('#121118', '#121118', '#f2efe6', { sleeve: '#121118', leg: '#17161d', skirt: { c: '#121118', r0: 0.2, r1: 0.31, h: 0.5, y: -0.19 } }),
+    dress(k) {
+      const BK = '#121118', WH = '#f2efe6', RD = '#a01420', tp = k.tp, o0 = { cast: false, side: THREE.DoubleSide };
+      k.fighter.wlook = { zangetsu: 'tensazangetsu' };
+      for (const s of [-1, 1]) { k.box(tp, 0.045, 0.5, 0.022, RD, s * 0.05, 0.43, 0.157, 0, 0, s * 0.33); k.box(tp, 0.012, 0.5, 0.026, WH, s * 0.078, 0.43, 0.158, 0, 0, s * 0.33); }
+      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) k.box(tp, 0.2, 0.014, 0.014, WH, 0, 0.2 + i * 0.11, 0.172, 0, 0, s * 0.42, false); // dây đan chéo trước ngực
+      for (const s of [-1, 1]) k.box(tp, 0.15, 0.11, 0.025, BK, s * 0.1, 0.69, -0.02, -0.15, s * 0.9, 0);       // cổ áo dựng
+      k.belt(BK, 0.07, 0.04, 1.18); k.sleeve(BK, 0.12);
+      for (const a of [k.L, k.R]) k.tor(a.el, 0.075, 0.012, RD, 0, -0.2, 0, Math.PI / 2, 0, 0);
+      // tà áo dài: gấu rách thành nhiều vạt nhọn, mặt trong đỏ sẫm
+      const h = 1.25, geom = new THREE.PlaneGeometry(0.62, h, 12, 12); geom.translate(0, -h / 2, 0); const ps = geom.attributes.position;
+      for (let i = 0; i <= 12; i++) { const cutUp = [0, 0.3, 0.08, 0.36, 0.02, 0.26, 0.1, 0.38, 0.0, 0.3, 0.06, 0.34, 0.04][i]; for (let j = 0; j <= 12; j++) { const q = j * 13 + i, y = ps.getY(q); if (-y > h * 0.55) ps.setY(q, y + cutUp * (-y / h - 0.55) / 0.45); } }
+      geom.computeVertexNormals();
+      const tail = M(geom, BK, o0); tail.position.set(0, 0.5, -0.165); tail.frustumCulled = false; tp.add(tail);
+      k.fighter.cape = { mesh: tail, h, lift: 0, base: Float32Array.from(ps.array) };
+      const lining = M(geom, RD, { cast: false, outline: false }); lining.material = new THREE.MeshBasicMaterial({ color: '#7a0e18', side: THREE.BackSide }); lining.frustumCulled = false; lining.position.z = 0.004; tail.add(lining);
+      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.07, 0.068, 0.14, 12), WH, { outline: true }), 0, -0.4, 0); k.box(lg.knee, 0.14, 0.02, 0.27, '#a88a5a', 0, -0.485, 0.05); }
+    },
+  },
   // ---- Saitama (theo bản thiết kế): bộ liền thân vàng, cổ tròn kem + khoá kéo ngắn; áo choàng trắng có cổ trùm qua vai,
   // cài hai cúc đen trước ngực; găng đỏ dài loe cổ; ủng đỏ cao tới dưới gối; thắt lưng đen khoá tròn vàng; đầu trọc bóng
   saitama: {
@@ -1337,22 +1367,6 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.sph(0.075, 12, 9), '#121216', { outline: true }), 0, -0.45, 0.13).scale.set(0.95, 0.6, 1.2); k.sph(lg.knee, 0.02, '#4a4a56', 0.02, -0.42, 0.18, false); }
     },
   },
-  // ---- Baki Hanma (theo ảnh): cởi trần cơ bắp cuồn cuộn, quần đùi đỏ chữ trắng, băng trắng quấn cổ tay cổ chân, chân trần
-  baki: {
-    spec: () => base('#d8986a', '#b81c22', '#d8986a', { sleeve: '#d8986a', sleeveShort: true, leg: '#d8986a', shin: '#d8986a', skin: '#d8986a', scale: 1.1 }),
-    dress(k) {
-      const SK = '#d8986a', SK2 = '#c0825a', RD = '#b81c22', WH = '#f4f0e6', body = k.body;
-      bareMuscles(k, SK, SK2, 1);
-      // quần đùi đỏ, cạp đen, chữ trắng bên hông
-      put(body, M(G.cyl(k.br * 1.12, k.br * 1.2, 0.3, 16), RD, { outline: true }), 0, -0.1, 0).scale.z = 0.8;
-      k.belt('#2a1a1a', 0.05, 0.04, 1.14);
-      const tx = canvasTex(64, 64, (g) => { g.fillStyle = RD; g.fillRect(0, 0, 64, 64); g.fillStyle = WH; g.font = '900 26px serif'; g.textAlign = 'center'; g.fillText('範', 32, 28); g.fillText('馬', 32, 58); });
-      put(body, new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.13), new THREE.MeshBasicMaterial({ map: tx })), k.br * 1.15, -0.1, 0.06, 0, Math.PI / 2 - 0.4, 0);
-      for (const lg of [k.LL, k.LR]) put(lg.hip, M(G.cyl(0.1, 0.095, 0.16, 12), RD, { outline: true }), 0, -0.08, 0);
-      for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.06, 0.058, 0.07, 10), WH, { outline: true }), 0, -0.25, 0);
-      for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.062, 0.06, 0.06, 10), WH, { outline: true }), 0, -0.4, 0);
-    },
-  },
   // ---- Râu Trắng (theo ảnh): khổng lồ, ria trắng lưỡi liềm, khăn đen trùm đầu, ngực trần sẹo chữ thập, áo choàng thuyền trưởng trắng lót đỏ khoác vai,
   // cầu vai vàng, đai lưng tím, quần ống túm vàng nhạt, ủng đen
   whitebeard: {
@@ -1445,34 +1459,6 @@ export const COSTUMES = {
       }
       // khuyên tai lỗ lớn
       for (const s of [-1, 1]) { put(hh, M(G.cyl(0.035, 0.035, 0.02, 12), '#1a1418', { outline: false }), s * 0.29, -0.06, 0.0, 0, 0, Math.PI / 2); put(hh, M(G.tor(0.035, 0.008, 12), GD, { outline: false }), s * 0.302, -0.06, 0, 0, Math.PI / 2, 0); }
-    },
-  },
-  // ---- Fushiguro Megumi (theo ảnh): đồng phục Jujutsu xanh than cổ đứng cao, cúc cổ bên vai, quần cùng màu, giày nâu
-  megumi: {
-    spec: () => base('#1e2438', '#1e2438', '#5a3a26', { sleeve: '#1e2438', leg: '#1e2438', shin: '#1e2438' }),
-    dress(k) {
-      const NV = '#1e2438', NV2 = '#151a2a', GD = '#c8a040', tp = k.tp;
-      put(tp, M(G.cyl(0.13, 0.12, 0.2, 18), NV, { outline: true }), 0, 0.72, 0); // cổ đứng cao
-      k.sph(tp, 0.016, GD, 0.1, 0.72, 0.08, false); k.sph(tp, 0.016, GD, 0.12, 0.66, 0.06, false);
-      k.box(tp, 0.012, 0.5, 0.012, NV2, 0.06, 0.38, 0.135);
-      k.sleeve(NV, 0.09); k.belt(NV2, 0.05, 0.04, 1.16);
-      for (const lg of [k.LL, k.LR]) k.box(lg.knee, 0.14, 0.08, 0.27, '#5a3a26', 0, -0.44, 0.05, 0, 0, 0, true);
-    },
-  },
-  // ---- Ma Hư La (thức thần của Megumi): khổng lồ trắng ngà, cơ bắp, đôi cánh nhỏ trên đầu, bánh xe tám nan vàng trên đỉnh đầu, khố đen
-  mahoraga: {
-    spec: () => base('#e8e0d0', '#2a2430', '#e8e0d0', { sleeve: '#e8e0d0', sleeveShort: true, leg: '#e8e0d0', shin: '#e8e0d0', skin: '#e8e0d0', noHair: true, noFace: true, noEars: true, scale: 3.2 }),
-    dress(k) {
-      const SK = '#e8e0d0', SK2 = '#d0c6b2', GD = '#d8b040', hh = k.hh, body = k.body;
-      bareMuscles(k, SK, SK2, 1.1);
-      put(hh, M(G.sph(0.29, 16, 12), SK, { outline: true }), 0, 0, 0).scale.set(1, 1.08, 1);
-      for (const s of [-1, 1]) { k.box(hh, 0.1, 0.02, 0.02, '#1a1418', s * 0.1, 0.06, 0.28); for (let i = 0; i < 3; i++) k.cone(hh, 0.035, 0.3 - i * 0.05, '#f4f0e8', s * (0.28 + i * 0.02), 0.12 + i * 0.09, -0.05, 0, 0, -s * (1.2 - i * 0.2), 4); } // mắt khép + cánh nhỏ hai bên đầu
-      const wheel = new THREE.Group(); wheel.position.set(0, 0.62, -0.05); hh.add(wheel); // bánh xe thích nghi
-      wheel.add(outlined(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 8, 32), new THREE.MeshLambertMaterial({ color: GD })), 1.1));
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, sp = new THREE.Mesh(G.box(0.025, 0.3, 0.025), new THREE.MeshLambertMaterial({ color: GD })); sp.position.set(Math.sin(a) * 0.15, Math.cos(a) * 0.15, 0); sp.rotation.z = -a; wheel.add(sp); const kn = new THREE.Mesh(G.sph(0.04, 8, 6), new THREE.MeshLambertMaterial({ color: GD })); kn.position.set(Math.sin(a) * 0.33, Math.cos(a) * 0.33, 0); wheel.add(kn); }
-      wheel.add(new THREE.Mesh(G.sph(0.05, 10, 8), new THREE.MeshLambertMaterial({ color: GD })));
-      k.fighter.mahoWheel = wheel;
-      put(body, M(G.cyl(k.br * 1.15, k.br * 1.3, 0.34, 16), '#2a2430', { outline: true }), 0, -0.12, 0).scale.z = 0.8;
     },
   },
   // ---- Chainsaw Man (theo ảnh, dạng lai): mũ máy cưa cam nhọn mũi như kính lật, ba khe cong hai bên, LƯỠI CƯA LỚN đâm thẳng ra trước từ trán,
@@ -3312,6 +3298,128 @@ export const COSTUMES = {
       put(k.tp, M(G.sph(0.1, 12, 9), '#2f5a3a', { outline: true }), 0, 0.62, -0.1).scale.set(1.5, 0.55, 0.9); // mũ trùm sau cổ
     },
   },
+  // ==== 4 khổng lồ cổ đại (Z của Eren) – thiết kế riêng của game ====
+  // Thạch Vệ: tượng đá phiến xếp tảng, đầu bia vuông một khe mắt, cổ tự ngọc lam, rêu phủ vai
+  giantstone: {
+    spec: () => base('#4a5566', '#3f4959', '#4a5566', { skin: '#4a5566', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const A = '#66758a', B = '#4d596c', C = '#8492a6', GL = '#4ae0d0', MS = '#5f8a3a', tp = k.tp, hh = k.hh;
+      k.fighter.head.children[0].visible = false; // bỏ hộp sọ người
+      const rune = (par, w, h, x, y, z, rz = 0) => put(par, M(G.box(w, h, 0.02), GL, { emissive: GL, cast: false }), x, y, z, 0, 0, rz);
+      rock(tp, 0.33, 0.21, 0.22, A, 0, 0.47, 0.02, 1); rock(tp, 0.24, 0.16, 0.18, B, 0, 0.24, 0.02, 2); rock(tp, 0.27, 0.13, 0.19, A, 0, 0.06, 0, 3);
+      for (const s of [-1, 1]) {
+        rock(tp, 0.2, 0.17, 0.19, C, s * 0.36, 0.62, -0.02, 4 + s); rock(tp, 0.13, 0.06, 0.13, MS, s * 0.37, 0.76, -0.02, 6 + s);
+        rock(tp, 0.12, 0.13, 0.08, C, s * 0.13, 0.5, 0.17, 8 + s);
+      }
+      // cổ tự giữa ngực: vòng tròn khuyết và ba vạch
+      put(tp, M(G.tor(0.075, 0.014, 20, 4.9), GL, { emissive: GL, cast: false }), 0, 0.46, 0.262, 0, 0, 2.3); rune(tp, 0.022, 0.1, 0, 0.45, 0.262);
+      rune(tp, 0.1, 0.018, 0, 0.27, 0.205); rune(tp, 0.07, 0.018, 0, 0.22, 0.205);
+      for (const a of [k.L, k.R]) {
+        rock(a.sh, 0.105, 0.14, 0.105, B, 0, -0.17, 0, 11); rock(a.el, 0.15, 0.19, 0.15, A, 0, -0.14, 0, 12); rock(a.hand, 0.14, 0.13, 0.15, C, 0, -0.04, 0.01, 13);
+        rune(a.el, 0.02, 0.16, 0, -0.14, 0.148); rune(a.el, 0.07, 0.018, 0, -0.1, 0.148, 0.5);
+      }
+      for (const l of [k.LL, k.LR]) {
+        rock(l.hip, 0.14, 0.2, 0.14, B, 0, -0.2, 0, 14); rock(l.knee, 0.11, 0.09, 0.11, C, 0, 0.0, 0.05, 15);
+        rock(l.knee, 0.145, 0.2, 0.15, A, 0, -0.24, 0, 16); rock(l.knee, 0.17, 0.08, 0.22, B, 0, -0.42, 0.05, 17); rune(l.knee, 0.02, 0.13, 0, -0.22, 0.148);
+      }
+      // đầu: bia đá vuông, mũ đá chìa ra, khe mắt ngang
+      k.box(hh, 0.46, 0.5, 0.44, A, 0, 0.02, 0, 0, 0, 0, true); k.box(hh, 0.56, 0.13, 0.54, C, 0, 0.27, 0.02, 0.05, 0.06, 0.03, true); k.box(hh, 0.36, 0.14, 0.4, B, 0, -0.27, 0.04, 0, 0, 0, true);
+      k.box(hh, 0.38, 0.1, 0.03, '#161c26', 0, 0.08, 0.22); rune(hh, 0.32, 0.04, 0, 0.08, 0.24); rune(hh, 0.02, 0.17, 0, -0.1, 0.225); rune(hh, 0.09, 0.02, 0, -0.13, 0.225);
+      rock(hh, 0.22, 0.06, 0.2, MS, -0.08, 0.36, -0.03, 18);
+    },
+  },
+  // Mộc Lão: thân gỗ xoắn vỏ nứt, tán lá trên đầu và vai, mắt hổ phách trong hốc cây, chân rễ, tay cành
+  gianttree: {
+    spec: () => base('#5c4430', '#523c2a', '#5c4430', { skin: '#5c4430', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const W = '#6e523a', W2 = '#4a3524', W3 = '#8a6a4a', LF = ['#4f8a34', '#6aa83e', '#3c6e2c', '#8ab848'], AM = '#ffc04a', tp = k.tp, hh = k.hh;
+      k.fighter.head.children[0].visible = false; // bỏ hộp sọ người
+      const limb = (par, pts, r, col = W) => { const cv = new THREE.CatmullRomCurve3(pts.map((v) => new THREE.Vector3(...v))); const q = new THREE.Mesh(new THREE.TubeGeometry(cv, 14, r, 7, false), toon(col)); q.castShadow = true; par.add(outlined(q, 1.03)); return q; };
+      put(tp, M(G.cyl(0.29, 0.2, 0.62, 9), W, { outline: true, ot: 1.04 }), 0, 0.32, 0).scale.z = 0.78;
+      for (let i = 0; i < 13; i++) { const a = (i / 13) * 6.283, x = Math.sin(a), z = Math.cos(a) * 0.78; limb(tp, [[x * 0.2, 0.0, z * 0.2], [Math.sin(a + 0.25) * 0.25, 0.25, Math.cos(a + 0.25) * 0.2], [x * 0.29, 0.6, z * 0.29]], 0.03 + (i % 3) * 0.008, i % 2 ? W2 : W3); }
+      put(tp, M(G.sph(0.075, 12, 9), '#20150c', {}), 0.05, 0.36, 0.2).scale.set(0.9, 1.4, 0.5); put(tp, M(G.sph(0.045, 10, 8), AM, { emissive: AM, cast: false }), 0.05, 0.35, 0.225); // nhựa cây sáng trong hốc ngực
+      for (const s of [-1, 1]) {
+        rock(tp, 0.17, 0.13, 0.17, LF[0], s * 0.36, 0.68, -0.03, 20 + s); rock(tp, 0.12, 0.1, 0.12, LF[1], s * 0.45, 0.74, 0.06, 23 + s); rock(tp, 0.11, 0.09, 0.11, LF[2], s * 0.28, 0.72, -0.15, 26 + s);
+        limb(tp, [[s * 0.26, 0.6, -0.1], [s * 0.38, 0.85, -0.18], [s * 0.36, 1.08, -0.2]], 0.026, W2); rock(tp, 0.1, 0.09, 0.1, LF[3], s * 0.36, 1.1, -0.2, 29 + s);
+      }
+      for (const a of [k.L, k.R]) {
+        for (let i = 0; i < 4; i++) { const t = i * 1.571; limb(a.sh, [[Math.sin(t) * 0.05, 0.04, Math.cos(t) * 0.05], [Math.sin(t + 0.7) * 0.075, -0.15, Math.cos(t + 0.7) * 0.075], [Math.sin(t + 1.4) * 0.05, -0.32, Math.cos(t + 1.4) * 0.05]], 0.04, i % 2 ? W : W2); }
+        for (let i = 0; i < 5; i++) { const t = i * 1.257; limb(a.el, [[Math.sin(t) * 0.05, 0.03, Math.cos(t) * 0.05], [Math.sin(t + 0.8) * 0.1, -0.16, Math.cos(t + 0.8) * 0.1], [Math.sin(t + 1.5) * 0.07, -0.32, Math.cos(t + 1.5) * 0.07]], 0.045, i % 2 ? W3 : W); }
+        for (let i = 0; i < 4; i++) limb(a.hand, [[(i - 1.5) * 0.035, 0, 0], [(i - 1.5) * 0.06, -0.1, 0.03], [(i - 1.5) * 0.065, -0.2, 0.09 + (i % 2) * 0.03]], 0.021, W2);
+        rock(a.el, 0.07, 0.05, 0.07, LF[1], 0.07, -0.08, -0.07, 33);
+      }
+      for (const l of [k.LL, k.LR]) {
+        put(l.hip, M(G.cyl(0.125, 0.105, 0.44, 8), W2, { outline: true, ot: 1.05 }), 0, -0.2, 0); put(l.knee, M(G.cyl(0.11, 0.14, 0.44, 8), W, { outline: true, ot: 1.05 }), 0, -0.21, 0); rock(l.knee, 0.1, 0.08, 0.1, W3, 0, 0.0, 0.05, 34);
+        for (let i = 0; i < 6; i++) { const t = i * 1.047 + 0.3, x = Math.sin(t), z = Math.cos(t); limb(l.knee, [[x * 0.09, -0.24, z * 0.09], [x * 0.15, -0.4, z * 0.15], [x * 0.27, -0.46, z * 0.27]], 0.032, i % 2 ? W3 : W2); }
+      }
+      // đầu: gốc cây, mặt khắc trong vỏ, râu rêu, tán lá um tùm
+      put(hh, M(G.cyl(0.24, 0.2, 0.5, 9), W, { outline: true, ot: 1.04 }), 0, -0.02, 0);
+      for (const s of [-1, 1]) { put(hh, M(G.sph(0.07, 10, 8), '#1c120a', {}), s * 0.1, 0.05, 0.19).scale.set(1.1, 0.8, 0.6); put(hh, M(G.sph(0.034, 10, 8), AM, { emissive: AM, cast: false }), s * 0.1, 0.045, 0.228); limb(hh, [[s * 0.02, 0.09, 0.23], [s * 0.12, 0.15, 0.22], [s * 0.22, 0.14, 0.13]], 0.026, W2); }
+      limb(hh, [[0, 0.1, 0.22], [0.01, 0.0, 0.27], [0, -0.07, 0.24]], 0.032, W3); limb(hh, [[-0.1, -0.13, 0.19], [0, -0.115, 0.225], [0.1, -0.14, 0.19]], 0.014, '#1c120a');
+      for (let i = 0; i < 9; i++) k.cone(hh, 0.035, 0.24 + (i % 3) * 0.06, LF[i % 3], (i - 4) * 0.045, -0.3 - (i % 2) * 0.03, 0.17 - Math.abs(i - 4) * 0.018, Math.PI, 0, 0, 5);
+      [[0, 0.42, 0, 0.27], [0.24, 0.32, 0.02, 0.19], [-0.24, 0.34, 0.0, 0.2], [0.05, 0.34, -0.24, 0.2], [-0.08, 0.36, 0.2, 0.15], [0.14, 0.52, 0.06, 0.15], [-0.16, 0.54, -0.06, 0.16]].forEach(([x, y, z, r], i) => rock(hh, r, r * 0.8, r, LF[i % 4], x, y, z, 40 + i));
+    },
+  },
+  // Dung Chúa: khối hắc diện thạch khổng lồ, dung nham chảy trong khe nứt, bụng lò nung, lưng là miệng núi lửa
+  giantmagma: {
+    spec: () => base('#ff6a14', '#e8500c', '#2a2026', { skin: '#ff6a14', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const D = '#2b2229', D2 = '#3b2f36', D3 = '#1d171c', HOT = '#ff7a1a', YL = '#ffd04a', tp = k.tp, hh = k.hh;
+      k.fighter.head.children[0].visible = false; // bỏ hộp sọ người
+      const hot = (par, r, x, y, z, sx, sy, sz, c = HOT) => put(par, M(G.sph(r, 14, 10), c, { emissive: c === HOT ? '#d83a00' : c, cast: false }), x, y, z).scale.set(sx, sy, sz);
+      hot(tp, 0.28, 0, 0.42, 0, 1.15, 1.0, 0.8); hot(tp, 0.27, 0, 0.14, 0.03, 1.1, 0.8, 0.95); hot(tp, 0.1, 0, 0.17, 0.24, 1.25, 0.8, 0.5, YL); // lõi nóng và miệng lò ở bụng
+      for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; k.cone(tp, 0.035, 0.1, D3, Math.sin(a) * 0.14, 0.17 + Math.cos(a) * 0.105, 0.275, 0, 0, -a + Math.PI, 4); } // răng đá quanh miệng lò
+      for (const s of [-1, 1]) {
+        rock(tp, 0.19, 0.15, 0.13, D, s * 0.17, 0.5, 0.15, 50 + s); rock(tp, 0.12, 0.17, 0.2, D2, s * 0.27, 0.22, 0.03, 52 + s); rock(tp, 0.19, 0.22, 0.13, D, s * 0.15, 0.42, -0.18, 54 + s); rock(tp, 0.15, 0.15, 0.12, D3, s * 0.13, 0.12, -0.18, 56 + s);
+        rock(tp, 0.23, 0.18, 0.22, D2, s * 0.41, 0.6, 0, 58 + s); k.cone(tp, 0.08, 0.26, D3, s * 0.5, 0.78, -0.02, 0, 0, -s * 0.5, 5); k.cone(tp, 0.06, 0.18, D3, s * 0.36, 0.8, 0.05, 0, 0, -s * 0.1, 5);
+      }
+      put(tp, M(G.cyl(0.1, 0.19, 0.3, 8), D, { outline: true }), 0, 0.72, -0.24, -0.45); hot(tp, 0.09, 0, 0.86, -0.305, 1, 0.5, 1, YL); // miệng núi lửa trên lưng
+      for (const a of [k.L, k.R]) {
+        hot(a.sh, 0.1, 0, -0.17, 0, 1, 1.7, 1); hot(a.el, 0.115, 0, -0.14, 0, 1, 1.6, 1);
+        for (let i = 0; i < 3; i++) { const t = i * 2.094 + 0.4; rock(a.sh, 0.085, 0.13, 0.075, D, Math.sin(t) * 0.07, -0.17, Math.cos(t) * 0.07, 60 + i); rock(a.el, 0.1, 0.16, 0.085, i ? D2 : D, Math.sin(t + 1) * 0.09, -0.15, Math.cos(t + 1) * 0.09, 64 + i); }
+        rock(a.hand, 0.17, 0.15, 0.17, D, 0, -0.06, 0.01, 68); hot(a.hand, 0.14, 0, -0.06, 0.05, 0.9, 0.35, 0.95);
+      }
+      for (const l of [k.LL, k.LR]) {
+        hot(l.hip, 0.125, 0, -0.2, 0, 1, 1.6, 1); hot(l.knee, 0.125, 0, -0.2, 0, 1, 1.6, 1);
+        for (let i = 0; i < 3; i++) { const t = i * 2.094; rock(l.hip, 0.11, 0.17, 0.09, D, Math.sin(t) * 0.085, -0.2, Math.cos(t) * 0.085, 70 + i); rock(l.knee, 0.115, 0.17, 0.095, D2, Math.sin(t + 0.2) * 0.095, -0.2, Math.cos(t + 0.2) * 0.095, 74 + i); }
+        rock(l.knee, 0.2, 0.1, 0.23, D3, 0, -0.41, 0.04, 78);
+      }
+      // đầu nhỏ lún giữa hai vai: mặt nạ hắc diện thạch, ba mắt lửa xếp tam giác, vương miện gai đá
+      rock(hh, 0.27, 0.28, 0.26, D, 0, 0.0, 0, 80); hot(hh, 0.2, 0, -0.12, 0.06, 1.05, 0.5, 1.02); rock(hh, 0.2, 0.1, 0.18, D2, 0, -0.22, 0.09, 81);
+      for (const [x, y] of [[-0.09, 0.02], [0.09, 0.02], [0, 0.13]]) { put(hh, M(G.sph(0.045, 10, 8), YL, { emissive: YL, cast: false }), x, y, 0.232).scale.set(1.1, 0.75, 0.6); }
+      k.box(hh, 0.2, 0.025, 0.03, HOT, 0, -0.135, 0.245);
+      for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; k.cone(hh, 0.05, 0.22 + (i % 2) * 0.1, D3, Math.sin(a) * 0.17, 0.27, Math.cos(a) * 0.17, Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35, 5); }
+    },
+  },
+  // Băng Nha: thú pha lê gầy, lưng tua tủa gai băng, đầu mõm dài sừng cong, móng băng dài
+  giantice: {
+    spec: () => base('#5a8ab8', '#4c7aa8', '#5a8ab8', { skin: '#5a8ab8', noHair: true, noFace: true, noEars: true }),
+    dress(k) {
+      const I = '#a8dcf4', I2 = '#6aaedc', I3 = '#e8f8ff', DK = '#2c4a72', EY = '#d86aff', tp = k.tp, hh = k.hh;
+      k.fighter.head.children[0].visible = false; // bỏ hộp sọ người
+      const shard = (par, r, h, c, x, y, z, rx = 0, rz = 0) => k.cone(par, r, h, c, x, y, z, rx, 0, rz, 5);
+      rock(tp, 0.27, 0.2, 0.2, I2, 0, 0.47, 0.01, 90); rock(tp, 0.17, 0.17, 0.14, DK, 0, 0.2, 0, 91); rock(tp, 0.1, 0.13, 0.07, I3, 0, 0.45, 0.17, 92);
+      for (const s of [-1, 1]) { rock(tp, 0.12, 0.1, 0.12, I, s * 0.31, 0.6, 0, 93 + s); shard(tp, 0.05, 0.3, I3, s * 0.38, 0.76, -0.05, -0.4, -s * 0.6); for (let i = 0; i < 3; i++) k.box(tp, 0.13, 0.022, 0.03, I, s * 0.1, 0.32 - i * 0.055, 0.115, 0, 0, s * 0.3); }
+      for (let i = 0; i < 6; i++) { shard(tp, 0.06, 0.42 - Math.abs(i - 3) * 0.06, i % 2 ? I : I3, 0, 0.66 - i * 0.1, -0.24, -1.05 - i * 0.12); for (const s of [-1, 1]) if (i < 4) shard(tp, 0.04, 0.26, I2, s * 0.13, 0.62 - i * 0.12, -0.2, -1.0, -s * 0.45); }
+      for (let i = 0; i < 5; i++) rock(k.body, 0.075 - i * 0.011, 0.075 - i * 0.011, 0.12, i % 2 ? I : I2, 0, -0.04 - i * 0.05, -0.2 - i * 0.15, 100 + i); shard(k.body, 0.07, 0.3, I3, 0, -0.29, -0.98, -1.8); // đuôi chùy băng
+      for (const a of [k.L, k.R]) {
+        rock(a.sh, 0.085, 0.16, 0.085, DK, 0, -0.16, 0, 106); rock(a.el, 0.1, 0.17, 0.1, I2, 0, -0.14, 0, 107); shard(a.el, 0.045, 0.28, I3, 0, -0.02, -0.12, -0.7);
+        rock(a.hand, 0.08, 0.07, 0.09, I, 0, -0.02, 0, 108); for (let i = 0; i < 3; i++) shard(a.hand, 0.026, 0.27, I3, (i - 1) * 0.05, -0.17, 0.05, Math.PI - 0.3);
+      }
+      for (const l of [k.LL, k.LR]) {
+        rock(l.hip, 0.12, 0.19, 0.13, I2, 0, -0.18, 0, 109); shard(l.knee, 0.05, 0.2, I3, 0, 0.06, 0.11, 0.5); rock(l.knee, 0.085, 0.19, 0.09, DK, 0, -0.2, 0, 110); rock(l.knee, 0.1, 0.06, 0.16, I, 0, -0.42, 0.05, 111);
+        for (let i = 0; i < 3; i++) shard(l.knee, 0.026, 0.15, I3, (i - 1) * 0.06, -0.44, 0.24, 1.7);
+      }
+      rock(hh, 0.23, 0.21, 0.27, I2, 0, 0.04, -0.02, 112); put(hh, M(G.cyl(0.1, 0.13, 0.26, 7), DK, { outline: true }), 0, -0.2, -0.05); rock(hh, 0.13, 0.09, 0.22, I, 0, -0.01, 0.24, 113); rock(hh, 0.1, 0.045, 0.18, DK, 0, -0.15, 0.2, 114);
+      for (const s of [-1, 1]) {
+        put(hh, M(G.sph(0.036, 10, 8), EY, { emissive: EY, cast: false }), s * 0.135, 0.08, 0.205).scale.set(1.0, 0.75, 1.1); k.box(hh, 0.11, 0.03, 0.12, I3, s * 0.125, 0.14, 0.19, 0.25, 0, -s * 0.35);
+        for (let i = 0; i < 3; i++) shard(hh, 0.018, 0.09, I3, s * (0.085 - i * 0.012), -0.1, 0.24 + i * 0.07, Math.PI);
+        const cv = new THREE.CatmullRomCurve3([[s * 0.14, 0.17, -0.05], [s * 0.3, 0.3, -0.18], [s * 0.4, 0.24, -0.38], [s * 0.36, 0.06, -0.42]].map((v) => new THREE.Vector3(...v))); // sừng cừu cong
+        const hn = new THREE.Mesh(new THREE.TubeGeometry(cv, 14, 0.045, 6, false), toon(I3)); hn.castShadow = true; hh.add(outlined(hn, 1.04));
+      }
+      for (let i = 0; i < 4; i++) shard(hh, 0.05, 0.28 - i * 0.03, i % 2 ? I2 : I, 0, 0.24 - i * 0.04, -0.02 - i * 0.09, -0.5 - i * 0.3);
+    },
+  },
   // Titan Tiến Công của Eren: da nâu đỏ lộ thớ cơ, tóc đen dài rối, hàm răng nhe rộng, mắt xanh lục rực sáng. Dùng làm mô hình biến hình của Eren và cho 5 Titan triệu hồi (p.bossLook)
   erentitan: {
     spec: () => base('#d9a07a', '#c88e68', '#d9a07a', { skin: '#d9a07a', noHair: true, noFace: true }),
@@ -3383,7 +3491,7 @@ export const COSTUMES = {
     },
   },
   prince: { // Hoàng tử Saiyan (theo bản thiết kế mới): bộ bó xanh chàm, giáp trắng viền vàng, vai giáp lớn, áo choàng xanh viền vàng, vạt giáp giữa, giáp tay – gối – ống chân
-    spec: () => base('#1f3070', '#1f3070', '#1f3070', { shin: '#1f3070', sleeve: '#1f3070', scale: 1.05 }),
+    spec: () => base('#1f3070', '#1f3070', '#1f3070', { shin: '#1f3070', sleeve: '#1f3070', scale: 1.05, head: 'vegeta' }),
     dress(k) {
       const GL = '#e0b648', GL2 = '#a98228', WH = '#f1f1f6', WH2 = '#c9ccd8', NV = '#1f3070', NV2 = '#2c3f8a', BR = '#5a3a24', tp = k.tp, body = k.body, br = k.br;
       // áo choàng xanh chàm viền vàng buông sau lưng

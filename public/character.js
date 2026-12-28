@@ -53,6 +53,7 @@ const FACE_STYLE = {
   leesin: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#1a1612' },
   quanvu: { eye: 'narrow', brow: 'thick', mouth: 'none', browColor: '#141014' },
   ichigo: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
+  ichigobankai: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
   saitama: { eye: 'none', brow: 'none', mouth: 'none' },   // mặt chán đời, vẽ trong FACE_PAINT
   saitama_s: { eye: 'none', brow: 'none', mouth: 'none' }, // mặt nghiêm túc (Fighter.setExpr)
   deku: { eye: 'round', brow: 'thick', mouth: 'neutral', browColor: '#163a2c', iris: 1.22 }, // tàn nhang vẽ trong FACE_PAINT
@@ -60,19 +61,17 @@ const FACE_STYLE = {
   captain: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#8a6a30', iris: 1.0 }, // mặt nạ xanh vẽ trong FACE_PAINT
   hulk: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#0e1a0c', eyeColor: '#2a8a1a', iris: 0.85 }, // miệng gầm vẽ trong FACE_PAINT
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
-  baki: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#141014', iris: 1.0 },
   whitebeard: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#e8e8e8', eyeColor: '#c8a030', iris: 0.9 }, // ria trăng lưỡi liềm dựng trong trang phục
   sukuna: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#b86870', eyeColor: '#a8101e', iris: 0.85 }, // mắt thứ hai, vết xăm mặt và nụ cười vẽ trong FACE_PAINT
   gokublack: { eye: 'sharp', brow: 'angry', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2a32', iris: 0.9 },
   geto: { eye: 'narrow', brow: 'flat', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2020', iris: 0.9 },
-  megumi: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#141420', eyeColor: '#2a4a5a', iris: 1.0 },
   jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
 for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 'sharp', mouth: 'redlips', marks: ['shadow', 'wing', 'mole'], iris: 1.08 };
 // mặt Goku theo nét nguyên tác: mắt trắng to, đồng tử đen nhỏ, lông mày đậm gấp khúc, mũi nhọn, cười mỉm
-function gokuFace(g, p, stern) {
+function gokuFace(g, p) {
   const INK = '#171018', brow = darker(p.hairColor, 0.6);
   const poly = (pts, fill) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.closePath(); g.fillStyle = fill; g.fill(); };
   const stroke = (c, w, a, ...rest) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...a); for (const q of rest) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
@@ -91,9 +90,33 @@ function gokuFace(g, p, stern) {
     if (p.brows !== 0) poly([[X(12), 109], [X(24), 91], [X(86), 84], [X(90), 94], [X(31), 102], [X(23), 113]], brow);
   }
   stroke('rgba(120,60,40,0.8)', 3, [132, 150], [141, 177], [127, 180]); // mũi nhọn
-  if (stern) stroke(INK, 3.6, [104, 212], [128, 200, 154, 212]); // Vegeta: mím môi khinh khỉnh
-  else { stroke(INK, 3.6, [103, 202], [126, 216, 158, 197]); stroke(INK, 2.4, [154, 192], [160, 197, 162, 202]); } // miệng cười mỉm
+  stroke(INK, 3.6, [103, 202], [126, 216, 158, 197]); stroke(INK, 2.4, [154, 192], [160, 197, 162, 202]); // miệng cười mỉm
   stroke('rgba(140,70,50,0.55)', 2.4, [118, 223], [128, 226, 139, 222]);
+}
+// mặt Vegeta theo ảnh: lông mày đen dày chau xếch sát mắt, mắt xếch hẹp lòng trắng to đồng tử nhỏ, nếp nhăn giữa trán, gò má sắc, nhếch mép ngạo nghễ
+function vegetaFace(g, p) {
+  const INK = '#171018', LN = 'rgba(110,58,36,0.85)', brow = darker(p.hairColor, 0.6);
+  const path = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); };
+  const poly = (pts, fill) => { path(pts); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const stroke = (c, w, ...pts) => { path(pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  for (const s of [-1, 1]) {
+    const X = (d) => 128 + s * d, eye = [[X(17), 136], [X(84), 112], [X(80), 130, X(66), 141], [X(40), 149, X(22), 143]];
+    poly([[X(74), 168], [X(92), 150], [X(96), 178], [X(80), 206]], 'rgba(170,95,50,0.2)'); // mảng tối dưới gò má
+    poly([[X(17), 140], [X(24), 150], [X(66), 148], [X(82), 128], [X(74), 154], [X(40), 160, X(20), 152]], 'rgba(170,95,50,0.24)'); // hốc mắt
+    poly(eye, '#ffffff');
+    g.save(); path(eye); g.closePath(); g.clip();
+    g.fillStyle = p.eye === '#1a1a1a' ? INK : p.eye; g.beginPath(); g.arc(X(42), 133, 9, 0, 7); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(X(42), 133, 4.6, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(42) - 3, 131, 2.2, 0, 7); g.fill();
+    g.restore();
+    stroke(INK, 6, [X(14), 138], [X(84), 112]); stroke(INK, 3, [X(84), 112], [X(80), 130, X(66), 141]); stroke(INK, 2.2, [X(62), 143], [X(40), 149, X(22), 143]);
+    stroke(LN, 2.4, [X(20), 153], [X(38), 161, X(64), 154]); // nếp dưới mắt
+    if (p.brows !== 0) poly([[X(8), 128], [X(14), 111], [X(60), 87], [X(98), 80], [X(92), 97], [X(56), 111], [X(16), 134]], brow);
+    stroke(LN, 2.6, [X(6), 112], [X(10), 98], [X(7), 86]); stroke(LN, 2.2, [X(16), 100], [X(22), 88]); // chau mày
+    stroke(LN, 2.6, [X(90), 160], [X(84), 178], [X(70), 196]); // gò má
+  }
+  poly([[128, 150], [143, 180], [130, 185]], 'rgba(170,95,50,0.28)'); stroke(LN, 3, [134, 150], [143, 180], [128, 185], [117, 180]); // mũi thẳng nhọn
+  stroke(INK, 3.8, [100, 205], [112, 211], [134, 209], [160, 197]); stroke(INK, 2.6, [158, 190], [165, 196], [163, 203]); stroke(INK, 2.4, [97, 201], [101, 207]); // nhếch mép
+  stroke(LN, 2.4, [116, 221], [129, 224, 142, 219]);
 }
 // tóc Goku: các gai nhọn lớn uốn cong. [hướng mọc x,y,z, dài, bán kính, độ cong, trục cong]
 function gokuHair(head, color) {
@@ -139,7 +162,7 @@ function faceTexture(p) {
     g.clearRect(0, 0, 256, 256);
     g.lineCap = 'round'; g.lineJoin = 'round';
     if (p.outfit === 'orangegi') return gokuFace(g, p);
-    if (p.outfit === 'prince') return gokuFace(g, p, true);
+    if (p.outfit === 'prince') return vegetaFace(g, p);
     const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const stroke = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
     for (const sx of [-1, 1]) soft(128 + sx * 66, 172, 24, '255,105,125', f ? 0.34 : st.mouth === 'grin' ? 0.2 : 0.13); // má hồng
@@ -614,12 +637,6 @@ export function buildWeapon(key) {
       for (let i = 0; i < 7; i++) P(G.cone(0.02, 0.05, 3), '#3a3a44', -0.075 + (i > 4 ? (i - 4) * 0.02 : 0), 1.56 + i * 0.08, 0, 0, 0, Math.PI / 2, { outline: false }); // sống răng cưa
       break;
     }
-    case 'mahosword': { EDGE_FWD(); // Kiếm Diệt Tà của Ma Hư La: lưỡi to bản trắng ngà, gắn liền cẳng tay
-      P(G.box(0.12, 0.2, 0.12), '#d8d0bc', 0, -0.02, 0);
-      SH(shapeGeo('mhblade', [[-0.07, 0], [-0.09, 0.9], ['q', -0.04, 1.2, 0.02, 1.26], ['q', 0.08, 1.0, 0.07, 0.4], [0.06, 0]], 0.03), '#f4f0e0', 0, 0.1, 0, { ot: 1.04 });
-      glow(G.box(0.014, 0.9, 0.036), '#ffe8a0', 0, 0.6, 0);
-      break;
-    }
     case 'chainsawarm': { grip = [0, 0, 0]; // lưỡi cưa mọc dọc cẳng tay (+y hướng về khuỷu), xé thịt chĩa ra quá nắm tay
       P(G.sph(0.05, 8, 6), '#8a1010', 0, 0.12, 0, 0, 0, 0, { outline: false }).scale.set(1.1, 1.6, 1.1); // thịt rách nơi lưỡi cưa trồi ra
       P(G.box(0.05, 0.16, 0.12), '#e8641a', 0, 0.1, 0); // chân lưỡi cưa cam
@@ -1091,7 +1108,7 @@ export function buildWeapon(key) {
       P(G.box(0.03, 0.5, 0.006), '#f2efe6', -0.04, -0.55, 0, 0, 0, 0.2, { outline: false });
       break;
     }
-    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': case 'yutakatana': { EDGE_FWD();
+    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': case 'yutakatana': case 'tensazangetsu': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
@@ -1101,12 +1118,14 @@ export function buildWeapon(key) {
         flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
         yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#e8eef6', '#cfe0ff', 'square', 0.02],
+        tensazangetsu: ['#141016', '#b01424', '#0c0a10', '#0e0c12', '#ff1a2e', 'manji', 0.03], // Ichigo Bankai: kiếm đen tuyền mảnh, chắn kiếm hình chữ vạn, xích đứt ở chuôi
         yutakatana:   ['#7a0c22', '#1c0a10', '#c8a040', '#e8eef6', '#c04aff', 'oval', 0.04],
       }[key];
       wrap(-0.24, 0.12, 0.026, K[0], K[1]); P(G.cyl(0.03, 0.026, 0.04, 10), GOLD, 0, -0.26);
       if (K[5] === 'oval') { P(G.cyl(0.08, 0.08, 0.024, 16), K[2], 0, 0.14).scale.set(1, 1, 0.75); }
       else if (K[5] === 'square') { P(G.box(0.15, 0.024, 0.15), K[2], 0, 0.14); for (const sx of [-1, 1]) for (const sz of [-1, 1]) P(G.box(0.03, 0.026, 0.03), '#3a3a3a', sx * 0.05, 0.14, sz * 0.05, 0, 0, 0, { outline: false }); }
       else if (K[5] === 'flame') { P(G.cyl(0.075, 0.075, 0.024, 12), K[2], 0, 0.14, 0, 0, 0, 0, { emissive: '#8a2a00' }); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; P(G.cone(0.03, 0.08, 5), '#ffb02a', Math.sin(a) * 0.08, 0.14, Math.cos(a) * 0.08, Math.cos(a) * 1.4, 0, -Math.sin(a) * 1.4, { outline: false, emissive: '#c05a00' }); } }
+      else if (K[5] === 'manji') { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, s = Math.sin(a), c = Math.cos(a); P(G.box(0.035, 0.024, 0.11), K[2], s * 0.055, 0.14, c * 0.055, 0, a); P(G.box(0.08, 0.024, 0.03), K[2], s * 0.1 + c * 0.03, 0.14, c * 0.1 - s * 0.03, 0, a); } for (let i = 0; i < 6; i++) P(G.tor(0.022, 0.007, 8), '#3a3640', 0.01 * i, -0.3 - i * 0.036, 0, 0, i % 2 ? Math.PI / 2 : 0, 0, { outline: false }); }
       else P(G.cyl(0.032, 0.032, 0.04, 10), K[2], 0, 0.14);
       P(G.cyl(0.03, 0.03, 0.03, 10), GOLD, 0, 0.165);
       const cv = K[6];
@@ -1146,7 +1165,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'bakifist': case 'cursedhand': case 'megumifist': case 'getohand': case 'blackfist':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1762,7 +1781,7 @@ export class Fighter {
     const W = S.WEAPONS[wkey];
     if (this.wobj && this.wobj.parent) this.wobj.parent.remove(this.wobj);
     this.wkey = wkey; this.W = W;
-    this.wobj = buildWeapon(wkey);
+    this.wobj = buildWeapon((this.wlook && this.wlook[wkey]) || wkey); // wlook: dạng biến hình đổi hình vũ khí (Ichigo Bankai)
     (W.hand === 'L' ? this.L : this.R).hand.add(this.wobj);
     if (this.wobj2 && this.wobj2.parent) this.wobj2.parent.remove(this.wobj2);
     this.wobj2 = W.dual ? buildWeapon(W.dual2 || wkey) : null; // song đao: tay trái cầm thanh thứ hai
