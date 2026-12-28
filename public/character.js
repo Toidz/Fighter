@@ -63,6 +63,7 @@ const FACE_STYLE = {
   baki: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#141014', iris: 1.0 },
   whitebeard: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#e8e8e8', eyeColor: '#c8a030', iris: 0.9 }, // ria trăng lưỡi liềm dựng trong trang phục
   sukuna: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#b86870', eyeColor: '#a8101e', iris: 0.85 }, // mắt thứ hai, vết xăm mặt và nụ cười vẽ trong FACE_PAINT
+  gokublack: { eye: 'sharp', brow: 'angry', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2a32', iris: 0.9 },
   geto: { eye: 'narrow', brow: 'flat', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2020', iris: 0.9 },
   megumi: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#141420', eyeColor: '#2a4a5a', iris: 1.0 },
   jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
@@ -297,7 +298,7 @@ function leviHair(head, color) {
 function buildHair(p, head) {
   if (customHair(p, head)) return;
   if (p.outfit === 'bladecaptain' && p.hair === 'undercut') return leviHair(head, p.hairColor);
-  if (p.outfit === 'orangegi' && p.hair === 'spiky') return gokuHair(head, p.hairColor);
+  if ((p.outfit === 'orangegi' || p.outfit === 'gokublack') && p.hair === 'spiky') return gokuHair(head, p.hairColor);
   const hc = p.hairColor;
   const hm = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, ot = 1.05) => put(head, M(g, hc, { outline: true, ot }), x, y, z, rx, ry, rz);
   const R = 0.292;
@@ -1131,7 +1132,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'bakifist': case 'cursedhand': case 'megumifist': case 'getohand':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'bakifist': case 'cursedhand': case 'megumifist': case 'getohand': case 'blackfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');

@@ -219,6 +219,8 @@
                   desc: 'Thanh đại đao (bisento) cán dài của Râu Trắng, lưỡi cong lớn sống răng cưa. Mỗi nhát quét kèm chấn động.' },
     cursedhand: { name: 'Thủ ấn Vua Lời Nguyền', icon: '🤞', type: 'melee', anim: 'punchR', dmg: 30, range: 2.8, arc: 130, cd: 0.36, dur: 0.32, hit: 0.42, knock: 5, wt: 1.1, color: '#ff3a4a', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Bàn tay trần xăm hình của Sukuna – mỗi cú đánh xen lẫn nhát chém vô hình.' },
+    blackfist: { name: 'Hắc Quyền', icon: '🖤', type: 'melee', anim: 'punchR', dmg: 30, range: 2.6, arc: 120, cd: 0.34, dur: 0.3, hit: 0.4, knock: 5, wt: 1.1, color: '#ff4aa8', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Black Goku chiến đấu tay không, nắm đấm phủ thần khí đen.' },
     getohand: { name: 'Thủ ấn Chú Linh', icon: '🐉', type: 'melee', anim: 'punchR', dmg: 28, range: 2.6, arc: 120, cd: 0.36, dur: 0.32, hit: 0.42, knock: 4, wt: 1.05, color: '#9a6aff', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Geto chiến đấu tay không, nắm trong tay hàng nghìn chú linh đã thu phục.' },
     megumifist: { name: 'Thủ ấn Thập Chủng', icon: '🐺', type: 'melee', anim: 'punchR', dmg: 28, range: 2.6, arc: 120, cd: 0.36, dur: 0.32, hit: 0.42, knock: 4, wt: 1.05, color: '#6a8aff', noLoot: 1, sig: 1, glove: 1,
@@ -336,6 +338,7 @@
     // trang phục cosplay (theo nhóm): preset = kiểu tóc/màu gợi ý khi chọn. Mỗi bộ có 1 chiêu đặc biệt (phím E)
     { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#4a3426', accent: '#2f6a4a', eye: '#7cb4bc', gender: 'm' } },
     { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
+    { id: 'gokublack', series: 'dragon', name: 'Black Goku', icon: '🖤', preset: { hair: 'spiky', hairColor: '#141418', accent: '#ff4aa8', eye: '#2a2a32', gender: 'm' } },
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
     { id: 'catgod', series: 'dragon', name: 'Beerus', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
     { id: 'prince', series: 'dragon', name: 'Vegeta', icon: '👑', preset: { hair: 'flame', hairColor: '#1c1626', accent: '#1f3070', eye: '#1a1a1a', gender: 'm' } },
@@ -980,7 +983,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', baki: 'bakifist', whitebeard: 'murakumo', sukuna: 'cursedhand', megumi: 'megumifist', geto: 'getohand', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', baki: 'bakifist', whitebeard: 'murakumo', sukuna: 'cursedhand', megumi: 'megumifist', geto: 'getohand', gokublack: 'blackfist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
@@ -1010,6 +1013,15 @@
     z: { name: 'Ma Hư La', icon: '☸️', kind: 'mahoraga', cd: 30, c: '#f4f0e0', c2: '#c8a030', ui: '#f4e8c0', life: 15000, hpPct: 0.3, mul: 0.1, adapt: 0.08, adaptMax: 6, dmg: 40, range: 5.4, arc: 150, knock: 9, every: 1300, hit: 500, speed: 10, skEvery: 3000, skRange: 11,
       sk: [{ name: 'Trảm Diệt Tà', icon: '🗡️', wind: 550, len: 13, w: 3.2, dmg: 30, knock: 14 }, { name: 'Giáng Thế Chấn Địa', icon: '💥', wind: 800, rad: 6.5, dmg: 28, knock: 8, up: 1000 }, { name: 'Pháp Luân Chuyển', icon: '☸️', wind: 700, rad: 8, dmg: 22, knock: 12, stun: 900 }], say: 'Với chiếc gậy kết giới này… ta triệu hồi Ma Hư La!',
       desc: 'Triệu hồi thức thần mạnh nhất – Đại Tướng Tám Nắm Kiếm MA HƯ LA với bánh xe thích nghi trên đầu trong 15 giây: thân hình KHỔNG LỒ, liên tục truy đuổi kẻ địch và chém bằng Kiếm Diệt Tà. Cứ 3 giây Ma Hư La tung lần lượt 3 tuyệt kỹ riêng: TRẢM DIỆT TÀ (nhát chém sóng kiếm thẳng 13 m, hất văng) · GIÁNG THẾ CHẤN ĐỊA (nhảy lên giáng xuống, nứt đất 6,5 m, hất tung) · PHÁP LUÂN CHUYỂN (bánh xe xoay tạo sóng vàng 8 m, choáng 0,9 giây). Mỗi đòn đánh trúng, bánh xe xoay một nấc – Ma Hư La THÍCH NGHI, sát thương (cả tuyệt kỹ) tăng thêm 8% (tối đa 6 nấc).' } };
+  // ---- Black Goku (Hắc Không): Q Hắc Quyền · E Lưỡi Hái Hắc Ám · C Thần Khí Hắc Ám · Z Super Saiyan Rosé
+  SPECIALS.gokublack = { name: 'Hắc Quyền', icon: '👊', kind: 'blackpunch', cd: 8, c: '#ff4aa8', c2: '#140a14', ui: '#ff7ac0', range: 9, dash: 6, dmg: 88, knock: 24, pose: ['superpunch', 0.5],
+    desc: 'Bao phủ nắm đấm bằng THẦN KHÍ ĐEN, lao tới kẻ địch gần tâm ngắm nhất (9 m) tung cú đấm cực mạnh: sát thương lớn và đánh bật mục tiêu ra thật xa. Không có mục tiêu: lao tới 6 m rồi đấm.',
+    r: { name: 'Lưỡi Hái Hắc Ám', icon: '🌙', kind: 'blackscythe', cd: 10, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', len: 6.5, arc: 160, at: 250, dmg: 52, knock: 8, rift: [650, 1000], rdmg: 18, pose: ['sweep', 0.6],
+      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG hồng đen khổng lồ, vung chém hình quạt 160° (6,5 m) trước mặt; đường chém xé toạc không gian để lại các VẾT NỨT KHÔNG GIAN, gây thêm 2 lần sát thương lên kẻ địch trong vùng chém.' },
+    kc: { name: 'Thần Khí Hắc Ám', icon: '🛡️', kind: 'blackki', cd: 10, c: '#ff4aa8', c2: '#2a2a32', ui: '#ff7ac0', dur: 4, red: 0.45, refl: 0.3,
+      desc: 'Thần khí đen bao phủ cơ thể trong 4 giây: giảm 45% mọi sát thương nhận vào và PHẢN LẠI 30% sát thương cho kẻ tấn công.' },
+    z: { name: 'Super Saiyan Rosé', icon: '🌸', kind: 'rose', cd: 20, c: '#ff4aa8', c2: '#ffd0f0', ui: '#ff7ac0', dur: 10, atk: 0.2, def: 0.15, spd: 0.25, every: 600, rad: 12, n: 4, br: 1.8, dmg: 9, knock: 4, say: 'Hãy chiêm ngưỡng vẻ đẹp của… Super Saiyan Rosé!',
+      desc: 'Biến hình SUPER SAIYAN ROSÉ trong 10 giây (tóc hồng, hào quang hồng): +20% sát thương, giảm 15% sát thương nhận, +25% tốc chạy, miễn khống chế. Cứ 0,6 giây hàng loạt LƯỠI KIẾM NĂNG LƯỢNG HỒNG từ trên trời lao xuống đâm vào tối đa 4 kẻ địch trong 12 m, gây sát thương diện rộng.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Chú Linh Truy Kích · E Rồng Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Chú Linh Truy Kích', icon: '👹', kind: 'cursechase', cd: 8, c: '#9a6aff', c2: '#2a1a3a', ui: '#b89aff', range: 16, len: 14, speed: 22, dmg: 88, knock: 7, slow: 1200, slowK: 0.7, pose: ['shoot', 0.4],
     desc: 'Triệu hồi một CHÚ LINH hình quái vật lao vút tới trước, truy đuổi kẻ địch gần tâm ngắm nhất (16 m) và ngoạm xé: sát thương lớn, làm chậm 30% trong 1,2 giây. Không có mục tiêu: chú linh lao thẳng 14 m, cắn mọi kẻ địch trên đường.',
@@ -1130,6 +1142,7 @@
     jotaro:       { dr: 0.15, txt: 'Star Platinum hộ thể: giảm 15% mọi sát thương nhận' },
     whitebeard:   { dr: 0.15, knockMul: 1.4, txt: 'Người mạnh nhất thế giới: giảm 15% mọi sát thương nhận, đòn đánh hất văng mạnh hơn 40%' },
     sukuna:       { crit: 0.2, txt: 'Vua Lời Nguyền: 20% mỗi đòn chí mạng (x1,8 sát thương)' },
+    gokublack:    { crit: 0.15, spd: 0.06, txt: 'Thân xác Saiyan đánh cắp: 15% mỗi cú đấm chí mạng (x1,8 sát thương), +6% tốc chạy' },
     geto:         { dr: 0.1, regen: 0.008, txt: 'Chú Linh Thao Thuật: chú linh hộ thân giảm 10% mọi sát thương nhận, hồi 0,8% máu mỗi giây' },
     megumi:       { dodge: 0.1, spd: 0.08, txt: 'Thập Chủng Ảnh Pháp: 10% né đòn, +8% tốc chạy' },
     baki:         { stunCh: 0.12, stun: 500, dodge: 0.08, txt: 'Dòng máu Hanma: 12% mỗi cú đấm làm choáng 0,5 giây, 8% né hoàn toàn mọi đòn' },
@@ -1167,6 +1180,7 @@
       { name: 'Bản năng vô cực',  short: 'UI',    hair: '#e4eaf4', aura: '#cfe4ff', spark: '#ffffff', eye: '#d8e4ff', style: 'base', verb: 'BẢN NĂNG VÔ CỰC' },
     ],
     byOutfit: {
+      gokublack: [{ name: 'Thường' }, { name: 'Super Saiyan Rosé', short: 'Rosé', hair: '#ff6ab8', aura: '#ff4aa8', spark: '#ffd0f0', eye: '#9a9aaa', style: 'ssj' }],
       // Naruto (phím C): Hiền nhân thuật (áo choàng đỏ, viền mắt cam) → Cửu Vĩ Kurama (thân sáng vàng, vân đen) → Baryon (đỏ cam, khói tím)
       foxninja: [
         { name: 'Thường' },

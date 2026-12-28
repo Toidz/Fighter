@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Baki, Râu Trắng, Sukuna, Megumi, Geto).
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Baki, Râu Trắng, Sukuna, Megumi, Geto, Black Goku).
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -268,6 +268,20 @@ ART.megumi = {
     g.beginPath(); g.ellipse(64, 96, 22, 26, 0, 0, TAU); fill(g, '#e8e0d0'); ink(g, 3); g.beginPath(); g.arc(64, 70, 12, 0, TAU); fill(g, '#e8e0d0'); ink(g, 3); },
 };
 
+// Black Goku: nắm đấm thần khí đen · lưỡi hái hồng đen · giáp thần khí phản đòn · Super Saiyan Rosé
+ART.gokublack = {
+  Q(g) { disc(g, '#ff4aa8'); speedLines(g, 22, 64, 30, 5, '#ff7ac088', 10, 3); glow(g, '#ff4aa8', 16, () => { g.beginPath(); g.arc(78, 64, 30, 0, TAU); fill(g, rgrad(g, 78, 64, 4, 30, [[0, '#ff7ac0'], [0.5, '#2a0a20'], [1, '#14081400']])); }); fist(g, 76, 64, 1.05, '#f0d0b8', '#141418'); },
+  E(g) { disc(g, '#ff4aa8'); g.save(); g.translate(64, 64); g.rotate(-0.5);
+    g.beginPath(); g.moveTo(-6, 52); g.lineTo(2, -40); g.lineWidth = 6; g.strokeStyle = '#140a14'; g.stroke();
+    g.beginPath(); g.moveTo(2, -40); g.quadraticCurveTo(40, -46, 52, -4); g.quadraticCurveTo(34, -30, 0, -26); g.closePath(); glow(g, '#ff4aa8', 14, () => fill(g, grad(g, 0, -40, 52, -4, [[0, '#2a0a20'], [0.5, '#ff4aa8'], [1, '#ffffff']]))); ink(g, 2.5); g.restore();
+    bolt(g, 22, 96, 44, 108, '#ff4aa8', 3, 3, 4); bolt(g, 84, 100, 106, 88, '#ff4aa8', 3, 3, 4); },
+  C(g) { disc(g, '#2a2a32'); g.beginPath(); g.ellipse(64, 66, 40, 46, 0, 0, TAU); glow(g, '#ff4aa8', 14, () => { g.lineWidth = 6; g.strokeStyle = '#ff4aa8'; g.stroke(); }); fill(g, '#14081499');
+    g.beginPath(); g.ellipse(64, 76, 16, 22, 0, 0, TAU); fill(g, '#3c3c46'); ink(g, 3); g.beginPath(); g.arc(64, 46, 11, 0, TAU); fill(g, '#f0d0b8'); ink(g, 3);
+    for (const [x0, y0, x1, y1] of [[96, 40, 120, 26], [98, 84, 122, 98]]) bolt(g, x0, y0, x1, y1, '#ff7ac0', 3, 3, 3); },
+  Z(g) { disc(g, '#ff4aa8'); for (let i = 0; i < 5; i++) { g.save(); g.translate(26 + i * 19, 20 + (i % 2) * 8); g.rotate(0.15 * (i - 2)); g.beginPath(); g.moveTo(-4, 0); g.lineTo(4, 0); g.lineTo(0, 30); g.closePath(); glow(g, '#ff4aa8', 8, () => fill(g, '#ffd0f0')); g.restore(); }
+    g.beginPath(); g.moveTo(64, 50); for (let i = 0; i < 9; i++) { const a = Math.PI + i / 8 * Math.PI, r = i % 2 ? 22 : 34; g.lineTo(64 + Math.cos(a) * r, 82 + Math.sin(a) * r * 1.1); } g.closePath(); glow(g, '#ff4aa8', 12, () => fill(g, '#ff6ab8')); ink(g, 3);
+    g.beginPath(); g.arc(64, 90, 20, 0, TAU); fill(g, '#f0d0b8'); ink(g, 3); g.beginPath(); g.moveTo(54, 92); g.lineTo(60, 90); g.moveTo(74, 92); g.lineTo(68, 90); g.lineWidth = 2.5; g.strokeStyle = '#2a2a32'; g.stroke(); },
+};
 // Geto Suguru: chú linh quái vật lao tới · rồng chú linh · chú linh quấn thân · quả cầu xoáy Uzumaki
 const curseFace = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s);
   g.beginPath(); g.ellipse(0, 0, 30, 26, 0, 0, TAU); fill(g, '#6a5a7a'); ink(g, 3);

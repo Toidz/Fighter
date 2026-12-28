@@ -3080,6 +3080,40 @@ export const COSTUMES = {
       }
     },
   },
+  /* ---------- Black Goku: võ phục xám than cổ chữ V, áo lót đen, đai đỏ thắt nút, quần xám, bốt trắng Kaioshin,
+     khuyên Potara xanh lục tai trái, Nhẫn Thời Gian xanh lục ngón trỏ tay phải ---------- */
+  gokublack: {
+    spec: () => base('#3c3c46', '#3c3c46', '#eeeef2', { sleeve: '#141418', sleeveShort: true, leg: '#3c3c46', shin: '#eeeef2', head: 'goku' }),
+    dress(k) {
+      const GR = '#3c3c46', GR2 = '#2a2a32', BK = '#141418', RD = '#b81e32', RD2 = '#8a1424', WH = '#eeeef2', JD = '#3ad86a', tp = k.tp, body = k.body, br = k.br;
+      // áo lót đen cổ tròn lộ ở cổ chữ V
+      k.box(tp, 0.2, 0.26, 0.03, BK, 0, 0.5, 0.125, 0, 0, 0, true); put(tp, M(G.tor(0.1, 0.04, 14), BK, { outline: true }), 0, 0.64, 0.01, Math.PI / 2);
+      for (const s of [-1, 1]) {
+        k.box(tp, 0.17, 0.46, 0.045, GR, s * 0.105, 0.36, 0.14, 0, 0, -s * 0.3, true);
+        k.box(tp, 0.012, 0.4, 0.05, GR2, s * 0.06, 0.4, 0.142, 0, 0, -s * 0.3);
+        put(tp, M(G.sph(0.105, 12, 9), GR, { outline: true }), s * k.sx, 0.58, 0).scale.set(1.15, 0.75, 1);
+      }
+      k.box(tp, 0.44, 0.5, 0.04, GR, 0, 0.34, -0.14, 0, 0, 0, true);
+      // đai đỏ quấn dày, nút thắt lệch trái, hai đuôi dải buông
+      k.belt(RD, 0.12, 0.07, 1.2); k.belt(RD2, 0.03, 0.115, 1.205);
+      k.sph(body, 0.06, RD, 0.1, 0.07, br * 0.74 + 0.04).scale.set(1.2, 1, 0.8);
+      k.box(body, 0.085, 0.4, 0.025, RD, 0.1, -0.2, br * 0.74 + 0.04, 0, 0, 0.08, true); k.box(body, 0.075, 0.32, 0.025, RD2, 0.17, -0.17, br * 0.74 + 0.035, 0, 0, -0.12, true);
+      // cổ tay đen
+      k.wrist(BK, -0.21, 0.1);
+      // quần xám thùng thình; bốt trắng Kaioshin mũi nhọn, cổ bốt cao có gờ
+      for (const lg of [k.LL, k.LR]) {
+        put(lg.hip, M(G.cyl(0.14, 0.15, 0.42, 14), GR, { outline: true }), 0, -0.2, 0);
+        put(lg.knee, M(G.cyl(0.15, 0.125, 0.22, 14), GR, { outline: true }), 0, -0.04, 0);
+        put(lg.knee, M(G.cyl(0.115, 0.1, 0.26, 14), WH, { outline: true }), 0, -0.3, 0);
+        put(lg.knee, M(G.tor(0.115, 0.016, 14), '#c8c8d0', { outline: false }), 0, -0.17, 0, Math.PI / 2);
+        k.cone(lg.knee, 0.06, 0.12, WH, 0, -0.44, 0.2, Math.PI / 2, 0, 0, 8);
+      }
+      // khuyên Potara xanh lục (tai trái), Nhẫn Thời Gian (tay phải)
+      put(k.hh, M(G.tor(0.022, 0.006, 10), '#e7c24b', { outline: false }), 0.29, -0.07, 0.0, 0, Math.PI / 2, 0);
+      put(k.hh, M(G.sph(0.032, 10, 8), JD, { outline: true, emissive: '#0a4a1a' }), 0.3, -0.12, 0.0);
+      put(k.R.hand, M(G.tor(0.04, 0.012, 12), JD, { outline: false, emissive: '#0a4a1a' }), 0, -0.02, 0.05, 0, 0, Math.PI / 2);
+    },
+  },
   /* ---------- Trinh sát diệt khổng lồ (theo bản thiết kế nhân vật: áo khoác lửng xanh rêu nâu, áo trong xám than, đai da nâu, bốt cao) ---------- */
   scout: {
     spec: () => base(SC.shirt, SC.pants, SC.boot, { sleeve: SC.jacket, sleeveShort: true, leg: SC.pants, shin: SC.boot }),

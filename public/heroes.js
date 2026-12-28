@@ -5,7 +5,7 @@ import { Fighter, buildWeapon } from './character.js';
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'baki', 'whitebeard', 'sukuna', 'megumi']);
+export const HERO_IDS = new Set(['gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'baki', 'whitebeard', 'sukuna', 'megumi']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -2471,6 +2471,7 @@ function newSpecialFx(m, p, K) {
   if (o === 'whitebeard') { if (!m.r) quakePunchFx(m, p, K); else quakeSlamFx(m, p, K); return true; }
   if (o === 'sukuna') { if (!m.r) dismantleFx(m, p, K); else cleaveFx(m, p, K); return true; }
   if (o === 'megumi') { if (!m.r) dogsFx(m, p, K); else nueFx(m, p, K); return true; }
+  if (o === 'gokublack') { if (!m.r) blackPunchFx(m, p, K); else blackScytheFx(m, p, K); return true; }
   if (o === 'geto') { if (!m.r) curseChaseFx(m, p, K); else curseDragonFx(m, p, K); return true; }
   if (o === 'chainsaw') { if (!m.r) sawDashFx(m, p, K); else sawSpinFx(m, p, K); return true; }
   if (o === 'jinwoo') { if (!m.r) shadowStepFx(m, p, K); else shadowBladesFx(m, p, K); return true; }
@@ -2498,6 +2499,8 @@ function newCFx(m, p, K) {
     case 'hwbshield': wbShieldFx(m, p, SPS.whitebeard.kc); return true;
     case 'hsguard': sukGuardFx(m, p, SPS.sukuna.kc); return true;
     case 'hmsink': sinkFx(m, p, SPS.megumi.kc); return true;
+    case 'hgbki': blackKiFx(m, p, SPS.gokublack.kc); return true;
+    case 'hgbrefl': blackReflFx(m, p); return true;
     case 'hgward': curseWardFx(m, p, SPS.geto.kc); return true;
     case 'hdevil': devilRegenFx(m, p, SPS.chainsaw.kc); return true;
     case 'hsarmor': shadowArmorFx(m, p, SPS.jinwoo.kc); return true;
@@ -2537,6 +2540,9 @@ function newZFx(m, p, K) {
     case 'sukslash': sukSlashFx(m); return true;
     case 'sukend': return true;
     case 'mahoraga': mahoragaFx(m, p, SPS.megumi.z); return true;
+    case 'rose': roseFx(m, p, SPS.gokublack.z); return true;
+    case 'roseblade': roseBladeFx(m); return true;
+    case 'roseend': if (p.roseEnd) p.roseEnd(); return true;
     case 'uzumaki': uzumakiFx(m, p, SPS.geto.z); return true;
     case 'mhadapt': mahoAdaptFx(m); return true;
     case 'mhskill': mahoSkillFx(m, SPS.megumi.z); return true;
@@ -2833,6 +2839,80 @@ function mahoAdaptFx(m) {
   const w = o.fighter.mahoWheel, r0 = w.rotation.z;
   A.addFx(new THREE.Group(), 0.3, (u) => { w.rotation.z = r0 - u * Math.PI / 4; });
   const P = posOf(o); A.burst(P.x, (P.y || 0) + 8.5, P.z, '#ffe8a0', 10, 3, 0.4, 0.08, 0); A.dmgText(P.x, (P.y || 0) + 9.2, P.z, '☸️ THÍCH NGHI ' + m.n, 'spn');
+}
+
+/* ------------------------------------------------------------ Black Goku (Hắc Không) */
+const GB = { pk: '#ff4aa8', pk2: '#ffd0f0', dk: '#140a14', gr: '#2a2a32' };
+// Q: lao tới, nắm đấm bọc thần khí đen, cú đấm nổ tung đánh bật
+function blackPunchFx(m, p, K) {
+  const g = g0(), yw = m.yaw;
+  A.afterimage(p, m.x, m.y, m.z, yw, GB.pk);
+  if (!isMe(p)) { p.x = p.tx = m.x2; p.z = p.tz = m.z2; }
+  const v = new THREE.Vector3(), orb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), basic(GB.dk, 0.9)), rim = new THREE.Mesh(new THREE.SphereGeometry(0.4, 14, 10), basic(GB.pk, 0.45, ADD));
+  const hand = p.fighter.R && p.fighter.R.hand;
+  A.addFx(orb, m.d + 0.25, (u) => { if (hand) hand.getWorldPosition(v); orb.position.copy(v); rim.position.copy(v); const s = 1 + Math.sin(u * 40) * 0.15; orb.scale.setScalar(s); rim.scale.setScalar(s * 1.1); if (Math.random() < 0.6) A.burst(v.x, v.y, v.z, Math.random() < 0.5 ? GB.dk : GB.pk, 1, 1.5, 0.3, 0.08, 0); });
+  A.addFx(rim, m.d + 0.25, () => {});
+  A.later(m.d, () => {
+    const x = m.x2 + Math.sin(yw) * 1.2, z = m.z2 + Math.cos(yw) * 1.2, y = (m.y || 0) + 1.2;
+    A.boom(x, y, z, 1.8, GB.dk, 0); A.boom(x, y, z, 1.2, GB.pk, 0); shockRing(x, y, z, yw, 1.6, GB.pk, 0.4);
+    A.burst(x, y, z, GB.dk, 24, 7, 0.5, 0.12, 0); A.burst(x, y, z, GB.pk, 16, 6, 0.4, 0.08, 0);
+    if (near(x, z, 60)) { A.sfx.smash(); A.noise(0.25, 0.3, 600); g.shake = Math.max(g.shake, 0.4); }
+  });
+}
+// vết nứt không gian: các đường gãy khúc đen viền hồng lơ lửng, vỡ ra như kính
+function spaceCrack(x, y, z, life = 0.9) {
+  for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, b = Math.random() * 1.2 - 0.6, r = 0.9 + Math.random() * 0.8; A.zigzag3(x, y, z, x + Math.sin(a) * r, y + b * r, z + Math.cos(a) * r, i % 2 ? GB.dk : GB.pk, life * 0.5); }
+  const pane = new THREE.Mesh(new THREE.CircleGeometry(0.7, 6), basic(GB.dk, 0.85, { side: THREE.DoubleSide })); pane.rotation.set(Math.random(), Math.random() * 3, Math.random());
+  A.addFx(pane, life, (u) => { pane.position.set(x, y, z); pane.scale.setScalar(u < 0.2 ? u / 0.2 : 1); pane.material.opacity = 0.85 * (1 - Math.max(0, (u - 0.6) / 0.4)); });
+  A.burst(x, y, z, GB.pk, 6, 3, 0.4, 0.07, 0);
+}
+// E: lưỡi hái năng lượng hồng đen khổng lồ vung qua trước mặt, để lại các vết nứt không gian
+function blackScytheFx(m, p, K) {
+  const g = g0(), P0 = posOf(p), x = P0.x, y = (P0.y || 0), z = P0.z, yw = m.yaw, d = m.d, half = m.arc / 2 * Math.PI / 180;
+  const sc = new THREE.Group(), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 8), basic(GB.dk, 0.95));
+  pole.position.y = 1.3; sc.add(pole);
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(1.6, 0.5, 2.8, -0.9); sh.quadraticCurveTo(1.5, -0.1, 0, -0.45); sh.closePath();
+  const blade = new THREE.Mesh(new THREE.ShapeGeometry(sh), basic(GB.pk, 0.85, ADD2)); blade.position.y = 2.55; sc.add(blade);
+  const core = new THREE.Mesh(new THREE.ShapeGeometry(sh), basic('#ffffff', 0.6, ADD2)); core.scale.set(0.7, 0.5, 1); core.position.y = 2.5; sc.add(core);
+  const life = d + 0.35;
+  A.addFx(sc, life, (u) => { const k = Math.min(1, (u * life) / (d + 0.15)), a = yw + half - k * half * 2; const P = posOf(p); sc.position.set(P.x + Math.sin(yw) * 0.6, (P.y || 0) + 0.3, P.z + Math.cos(yw) * 0.6); sc.rotation.set(0, a - Math.PI / 2, -1.25); blade.material.opacity = 0.85 * (u > 0.8 ? (1 - u) / 0.2 : 1); });
+  A.later(d, () => {
+    for (let i = 0; i < 3; i++) A.crescent(x, y, z, yw, i === 1 ? '#ffffff' : i ? GB.pk : GB.dk, m.len - i * 0.4, m.arc, (i - 1) * 0.2, 0.35, 1.2);
+    if (near(x, z, 60)) { A.sfx.swing(); A.noise(0.2, 0.25, 1800); g.shake = Math.max(g.shake, 0.3); }
+  });
+  (m.rift || []).forEach((t, j) => A.later(t, () => { for (let i = 0; i < 3; i++) { const a = yw + (i - 1) * half * 0.6 + (j - 0.5) * 0.3, r = m.len * (0.45 + i * 0.12 + j * 0.1); spaceCrack(x + Math.sin(a) * r, y + 1 + Math.random() * 0.8, z + Math.cos(a) * r, 0.8); } if (near(x, z)) A.noise(0.15, 0.2, 3000); }));
+}
+// C: thần khí đen bao quanh thân; tia hồng khi phản sát thương
+function blackKiFx(m, p, K) {
+  bodyAura(p, m.d, [GB.dk, GB.pk], 0.7);
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 14), basic(GB.gr, 0.22)), rim = new THREE.Mesh(new THREE.SphereGeometry(1.36, 20, 14), basic(GB.pk, 0.18, ADD));
+  A.addFx(sh, m.d, (u) => { const P = posOf(p); sh.visible = rim.visible = p.alive; sh.position.set(P.x, (P.y || 0) + 1.1, P.z); rim.position.copy(sh.position); const s = 1 + Math.sin(u * 30) * 0.04; sh.scale.set(s, 1.3 * s, s); rim.scale.copy(sh.scale); });
+  A.addFx(rim, m.d, () => {});
+  if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K);
+}
+function blackReflFx(m, p) {
+  const P = posOf(p), y = (P.y || 0) + 1.1; A.zigzag3(P.x, y, P.z, m.ax, y, m.az, GB.pk, 0.25); A.burst(m.ax, y, m.az, GB.pk, 8, 3, 0.3, 0.07, 0);
+}
+// Z: biến hình Super Saiyan Rosé – tóc hồng, hào quang hồng; lưỡi kiếm năng lượng hồng đâm xuống
+function roseFx(m, p, K) {
+  const g = g0(), f = p.fighter, tok = p.roseTok = {};
+  f.playAnim('scream', 1.0); if (f.setForm) f.setForm(1);
+  A.boom(m.x, m.y + 1, m.z, 3, GB.pk, 1); A.groundRing(m.x, m.y, m.z, GB.pk, 5, 0.7);
+  for (let i = 0; i < 3; i++) A.later(i * 0.12, () => A.burst(m.x, m.y + 1.2, m.z, i % 2 ? GB.pk2 : GB.pk, 26, 7, 0.7, 0.08, -1));
+  A.spName(m.x, m.y + 3.3, m.z, K); if (near(m.x, m.z, 70)) { A.sayLine(m.x, m.y + 4, m.z, K.say, K.ui); A.tone(110, 1.2, 'sine', 0.1, 340); }
+  A.addFx(new THREE.Group(), m.d, () => { if (p.roseTok !== tok || !p.alive || Math.random() > 0.4) return; const P = posOf(p), a = Math.random() * 6.28; A.burst(P.x + Math.sin(a) * 0.5, (P.y || 0) + Math.random() * 2.2, P.z + Math.cos(a) * 0.5, Math.random() < 0.5 ? GB.pk : GB.pk2, 1, 1, 0.5, 0.06, -3); });
+  const end = () => { if (p.roseTok !== tok) return; p.roseTok = null; if (f.setForm) f.setForm(0); };
+  p.roseEnd = end; A.later(m.d + 0.2, end);
+  if (isMe(p)) { const L = g.L; L.buffT = m.d; L.buffK = { spd: K.spd }; L.stunT = L.freezeT = L.rootT = L.slowT = 0; g.shake = Math.max(g.shake, 0.5); banner('🌸 SUPER SAIYAN ROSÉ – ' + m.d + ' giây', K.ui, 2.4); }
+}
+function roseBladeFx(m) {
+  for (const [x, y, z] of m.pts) {
+    const bl = new THREE.Group(), body = new THREE.Mesh(new THREE.ConeGeometry(0.22, 2.4, 4), basic(GB.pk, 0.85, ADD)), core = new THREE.Mesh(new THREE.ConeGeometry(0.1, 2.2, 4), basic('#ffffff', 0.85, ADD));
+    bl.add(body, core); bl.rotation.x = Math.PI; const a = Math.random() * 6.28, tilt = 0.35;
+    A.addFx(bl, m.d + 0.25, (u) => { const k = Math.min(1, u * (m.d + 0.25) / m.d); bl.position.set(x + Math.sin(a) * 4 * (1 - k), y + 1.2 + 9 * (1 - k), z + Math.cos(a) * 4 * (1 - k)); bl.rotation.set(Math.PI + Math.cos(a) * tilt * (1 - k), 0, -Math.sin(a) * tilt * (1 - k)); body.material.opacity = k >= 1 ? 0.85 * (1 - (u * (m.d + 0.25) - m.d) / 0.25) : 0.85; });
+    A.later(m.d, () => { A.groundRing(x, y, z, GB.pk, m.r, 0.35); A.burst(x, y + 0.8, z, GB.pk, 12, 5, 0.4, 0.08, 4); A.burst(x, y + 0.8, z, GB.pk2, 6, 4, 0.3, 0.06, 0); });
+  }
+  const [x0, , z0] = m.pts[0]; if (near(x0, z0)) A.noise(0.12, 0.18, 2600);
 }
 
 /* ------------------------------------------------------------ Geto Suguru (Chú Linh Thao Thuật) */
