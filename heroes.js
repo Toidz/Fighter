@@ -1259,7 +1259,7 @@ module.exports = function createHeroes(A) {
   };
 
   /* ------------------------------------------------------------ Geto Suguru */
-  // chú linh bay có dẫn đường: mỗi 60 ms tiến 1 bước, bẻ lái tối đa turn rad về phía o.tg, gửi vị trí đầu cho client (tin zsk, o.k; e: 0 bay · 1 cắn · 2 tan)
+  // chú linh bay có dẫn đường: mỗi 60 ms tiến 1 bước, bẻ lái tối đa turn rad về phía o.tg, gửi vị trí đầu cho client (tin zsk, o.k; e: 0 bay · 2 kết thúc)
   // step(h) trả true thì dừng (step tự lo phần sau); đi hết len hoặc Geto gục thì gọi end(h)
   let curseSeq = 0;
   const curseMsg = (room, p, h, e, extra) => bcast(room, { t: 'zsk', id: p.id, k: h.k, q: h.q, x: r2(h.x), y: r2(h.y), z: r2(h.z), e, ...(extra || {}) });
@@ -1276,28 +1276,22 @@ module.exports = function createHeroes(A) {
     };
     later(room, h.delay || 60, tick);
   }
-  // Q Chú Linh Truy Kích: chú linh bay K.speed m/s bám theo kẻ địch gần tâm ngắm (không có thì lao thẳng K.len m, thấy ai trong K.seek m thì đuổi);
-  // đuổi kịp thì ngoạm chặt, cắn xé K.n lần mỗi K.every ms, phát cuối K.fin
-  sp.cursechase = function (room, p, K, yaw, second) {
+  // E Cầu Chú Linh: gom chú linh K.charge ms thành quả cầu, ném thẳng K.len m (chạm kẻ địch, vật cản hoặc hết tầm thì nổ K.rad m)
+  sp.curseorb = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t);
-    setCd(p, second, K, t); busy(p, t, 300); p.yaw = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : yaw;
-    const h = { k: 'gtq', q: ++curseSeq, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: K.speed, turn: 0.5, len: tg ? K.chase : K.len, tg, delay: 180 };
-    bcast(room, { ...spMsg(p, second, p.yaw), q: h.q });
-    curseGuide(room, p, h, () => {
-      if (h.tg && !h.tg.alive) h.tg = null;
-      if (!h.tg) { const o = foesAt(room, p, h.x, h.z, K.seek).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0]; if (o) { h.tg = o; h.len = Math.max(h.len, K.seek * 2); } }
-      const o = h.tg; if (!o || Math.hypot(o.x - h.x, o.z - h.z) > 1.1 + (o.rad || C.PLAYER_R)) return false;
-      curseMsg(room, p, h, 1, { tg: o.id, n: K.n, ev: K.every / 1000 });
-      for (let i = 0; i < K.n; i++) later(room, 60 + i * K.every, () => {
-        if (!p.alive || !o.alive) return;
-        const last = i === K.n - 1, a = i * 2.4; // giằng xé: mỗi phát lôi về một phía
-        damage(room, p, o, last ? K.fin : K.dmg, last ? Math.sin(h.yaw) : Math.sin(a), last ? Math.cos(h.yaw) : Math.cos(a), last ? K.knock : 1.5, wk, slowFx(K));
-      });
-      return true;
-    }, () => curseMsg(room, p, h, 2));
+    setCd(p, second, K, t); busy(p, t, K.charge + 200); if (p.veh) dismount(room, p); p.yaw = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : yaw;
+    const h = { k: 'gto', q: ++curseSeq, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: K.speed, turn: 0, delay: 10 };
+    bcast(room, { ...spMsg(p, second, p.yaw), q: h.q, d: K.charge / 1000 });
+    const boom = () => { curseMsg(room, p, h, 2, { r: K.rad }); if (p.alive) for (const o of areaHit(room, p, h.x, h.y + 0.9, h.z, K.rad, K.dmg, K.knock, wk, { flat: 1 })) if (o.alive) knockUp(room, o, K.up, 8); };
+    later(room, K.charge, () => {
+      if (!p.alive) return curseMsg(room, p, h, 2);
+      if (tg && tg.alive) h.yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+      h.x = p.x; h.y = p.y; h.z = p.z; h.len = S.lineLen(mapOf(room), p.x, p.z, h.yaw, K.len);
+      curseGuide(room, p, h, () => { if (!foesAt(room, p, h.x, h.z, K.w).some((o) => Math.abs((o.y || 0) - h.y) < 3)) return false; boom(); return true; }, boom);
+    });
     return true;
   };
-  // E Rồng Chú Linh: rồng lao tới kẻ địch gần tâm ngắm (bẻ lái theo), đi đủ K.len m; ai trong K.w m bị cuốn theo đầu rồng (boss không bị kéo),
+  // Q Bạch Long Chú Linh: rồng trắng lao tới kẻ địch gần tâm ngắm (bẻ lái theo), đi đủ K.len m; ai trong K.w m bị cuốn theo đầu rồng (boss không bị kéo),
   // nghiền K.n lần mỗi K.every ms, cuối đường quật xuống K.fin + hất tung K.up ms
   sp.cursedragon = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t), got = new Map();
@@ -1330,12 +1324,12 @@ module.exports = function createHeroes(A) {
     for (let at = K.every; at <= ms; at += K.every) later(room, at, () => { if (p.alive && p.getoWard === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
     return true;
   };
-  // Z Uzumaki: gom chú linh K.charge ms (miễn khống chế), phóng luồng năng lượng thẳng K.len m rộng K.w m
+  // Z Uzumaki: hấp thụ K.n chú linh trong K.charge ms (miễn khống chế), bắn luồng năng lượng đen thẳng K.len m rộng K.w m
   z.uzumaki = function (room, p, K) {
     const t = now(), wk = wkOf(p, '.z'), x = p.x, y = p.y, z0 = p.z, yaw = p.yaw, len = S.lineLen(mapOf(room), x, z0, yaw, K.len);
     if (p.veh) dismount(room, p);
     freeCc(p, t, K.charge + 400); busy(p, t, K.charge + 400);
-    bcast(room, { t: 'zsk', id: p.id, k: 'uzumaki', ...pos(p), yaw: r2(yaw), d: K.charge / 1000, len: r2(len), w: K.w });
+    bcast(room, { t: 'zsk', id: p.id, k: 'uzumaki', ...pos(p), yaw: r2(yaw), d: K.charge / 1000, len: r2(len), w: K.w, n: K.n });
     later(room, K.charge, () => { if (p.alive) beamHit(room, p, x, y + 0.9, z0, yaw, len, K.w, K.dmg, K.knock, wk); });
     return true;
   };
@@ -1550,7 +1544,7 @@ module.exports = function createHeroes(A) {
     bcast(room, { t: 'spc', id: p.id, k: 'hsarmor', ...pos(p), a: p.armor, d: K.dur });
     return true;
   };
-  // Z Đội Quân Bóng Tối: 3 Thống soái (Igris · Beru · Bellion) + K.n lính bóng tối tự bao vây kẻ địch trong K.dur giây (gọi lại thì thay đội cũ);
+  // Z Ngai Vương Bóng Tối: Igris · Beru + 5 lính bóng tối (K.list) tự bao vây kẻ địch trong K.dur giây (gọi lại thì thay đội cũ); Igris và Beru xoay vòng 2 tuyệt kỹ (shadowSkill);
   // mỗi K.every ms gai bóng tối đâm lên trúng mọi kẻ địch trong K.rad m quanh Jin-Woo
   z.shadowarmy = function (room, p, K) {
     const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.z'), tok = {};
@@ -1558,13 +1552,22 @@ module.exports = function createHeroes(A) {
     if (p.veh) dismount(room, p);
     busy(p, t, 700); p.shArmy = tok;
     bcast(room, { t: 'zsk', id: p.id, k: 'sharmy', ...pos(p), yaw: r2(p.yaw), r: K.rad, d: K.dur, rise: K.rise / 1000 });
-    const list = ['igris', 'beru', 'bellion']; for (let i = 0; i < K.n; i++) list.push('soldier');
-    list.forEach((sw, i) => later(room, K.rise + i * 90, () => {
+    K.list.forEach((sw, i) => later(room, K.rise + i * 90, () => {
       if (p.shArmy !== tok || !p.alive) return;
-      const U = K.units[sw], a = p.yaw + (i < 3 ? (i - 1) * 0.9 : Math.PI + ((i - 3) / Math.max(1, K.n - 1) - 0.5) * 3.6), r = i < 3 ? 2.6 : 3.6, hp = Math.max(1, p.maxHp * U.hp), tn = now();
-      spawnMinion(room, p, 'shadow', p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, p.yaw, sw, {
+      const U = K.units[sw], n = K.list.length - 2, a = p.yaw + (i < 2 ? (i ? -0.55 : 0.55) : Math.PI + ((i - 2) / Math.max(1, n - 1) - 0.5) * 3.4), r = i < 2 ? 3.4 : 3.6, hp = Math.max(1, p.maxHp * U.hp), tn = now();
+      const mob = spawnMinion(room, p, 'shadow', p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, p.yaw, sw, {
         until: t + ms, hp, maxHp: hp, rad: U.rad, h: U.h, dmgMul: (S.baseAtk(p) / C.ATK) * K.mul, nextAtk: tn + 500, leash: K.leash,
         cfg: { rad: U.rad, h: U.h, speed: U.speed, stop: U.stop, melee: { dmg: U.dmg, range: U.range, arc: U.arc, knock: U.knock } }, atkMs: U.every, hitMs: U.hit, w: U.w, healPct: U.heal || 0 });
+      if (!K.sk[sw]) return;
+      let s = 0;
+      const tick = () => {
+        if (!mob.alive || !p.alive || p.shArmy !== tok) return;
+        const t2 = now(), map = mapOf(room), dist = (o) => Math.hypot(o.x - mob.x, o.z - mob.z);
+        const tg = mob.stunUntil > t2 || mob.freezeUntil > t2 ? null : foesAt(room, p, mob.x, mob.z, K.skRange).filter((o) => o !== mob && !invis(o, t2) && !S.lineBlocked(map, mob.x, mob.z, o.x, o.z)).sort((a, b) => dist(a) - dist(b))[0];
+        if (!tg) { later(room, 300, tick); return; }
+        shadowSkill(room, p, mob, K.sk[sw][s++ % 2], tg, wk); later(room, K.skEvery, tick);
+      };
+      later(room, 700 + i * 700, tick);
     }));
     for (let at = K.rise + 400; at <= ms; at += K.every) later(room, at, () => {
       if (p.shArmy !== tok || !p.alive) return;
@@ -1574,6 +1577,40 @@ module.exports = function createHeroes(A) {
     });
     later(room, ms, () => { if (p.shArmy === tok) p.shArmy = null; });
     return true;
+  };
+  // tuyệt kỹ của Igris và Beru (tin zsk 'shsk': bắt đầu · 'shbq': mỗi lần Beru dịch chuyển · 'shbe': Beru lao xuống)
+  const shadowSkill = (room, p, mob, Q, tg, wk) => {
+    const t = now(), map = mapOf(room), ok = () => mob.alive && p.alive, yaw = mob.yaw = Math.atan2(tg.x - mob.x, tg.z - mob.z), msg = (k, o) => bcast(room, { t: 'zsk', id: p.id, k, mid: mob.id, ...o });
+    const hold = (ms) => { mob.castUntil = t + ms; mob.sp = 0; mob.nextAtk = Math.max(mob.nextAtk || 0, t + ms + 150); };
+    const base = { q: Q.kind, x: r2(mob.x), z: r2(mob.z), yaw: r2(yaw), d: Q.wind / 1000 };
+    if (Q.kind === 'dashcut') { // lao Q.dash m rồi chém kiếm khí đỏ sẫm bay thêm Q.wave m
+      const x0 = mob.x, z0 = mob.z, L = S.lineLen(map, x0, z0, yaw, Q.dash), all = S.lineLen(map, x0, z0, yaw, Q.dash + Q.wave), n = 5;
+      hold(Q.wind + Q.time + 250); msg('shsk', { ...base, dt: Q.time / 1000, len: r2(L), all: r2(all) });
+      for (let i = 1; i <= n; i++) later(room, Q.wind + Q.time * i / n, () => { if (!ok()) return; mob.x = x0 + Math.sin(yaw) * L * i / n; mob.z = z0 + Math.cos(yaw) * L * i / n; if (i === n) beamHit(room, p, x0, 0, z0, yaw, all, Q.w, Q.dmg, Q.knock, wk); });
+    } else if (Q.kind === 'xwave') { // hai nhát chữ X, kiếm khí bay Q.len m
+      const x0 = mob.x, z0 = mob.z, len = S.lineLen(map, x0, z0, yaw, Q.len);
+      hold(Q.wind + 350); msg('shsk', { ...base, len: r2(len) });
+      later(room, Q.wind + 120, () => { if (ok()) beamHit(room, p, x0, 0, z0, yaw, len, Q.w, Q.dmg, Q.knock, wk); });
+    } else if (Q.kind === 'shadowrush') { // dịch chuyển quanh mục tiêu Q.n lần, nhát cuối mạnh và hất văng
+      hold(Q.wind + Q.n * Q.every + 200); msg('shsk', { ...base, n: Q.n });
+      let a = yaw + Math.PI;
+      for (let i = 0; i < Q.n; i++) later(room, Q.wind + i * Q.every, () => {
+        if (!ok() || !tg.alive) return;
+        const last = i === Q.n - 1; a += 2.1 + Math.random() * 0.8;
+        const d = (tg.rad || C.PLAYER_R) + 1.7, b = { x: tg.x + Math.sin(a) * d, z: tg.z + Math.cos(a) * d }; S.resolveCircles(map, b, mob.rad);
+        mob.x = b.x; mob.z = b.z; mob.yaw = Math.atan2(tg.x - b.x, tg.z - b.z);
+        msg('shbq', { x: r2(b.x), z: r2(b.z), yaw: r2(mob.yaw), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z), i, e: last ? 1 : 0 });
+        areaHit(room, p, tg.x, (tg.y || 0) + 0.9, tg.z, Q.rad, last ? Q.fin : Q.dmg, last ? Q.knock : 0, wk, { flat: 1 });
+      });
+    } else { // divebomb: bay lên Q.wind ms rồi lao xuống chỗ mục tiêu trong Q.dive ms, nổ Q.rad m
+      hold(Q.wind + Q.dive + 350); msg('shsk', base);
+      later(room, Q.wind, () => {
+        if (!ok()) return;
+        const b = { x: tg.x, z: tg.z }; S.resolveCircles(map, b, mob.rad); mob.yaw = Math.atan2(b.x - mob.x, b.z - mob.z);
+        msg('shbe', { x: r2(b.x), z: r2(b.z), yaw: r2(mob.yaw), d: Q.dive / 1000, r: Q.rad });
+        later(room, Q.dive, () => { if (!ok()) return; mob.x = b.x; mob.z = b.z; for (const o of areaHit(room, p, b.x, 0.9, b.z, Q.rad, Q.dmg, Q.knock, wk, { flat: 1, maxY: 6 })) if (o.alive) knockUp(room, o, Q.up, 10); });
+      });
+    }
   };
   return { sp, c, z, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };

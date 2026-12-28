@@ -646,10 +646,24 @@ export function buildWeapon(key) {
       }
       break;
     }
-    case 'igrisblade': { EDGE_FWD(); // Igris: trường kiếm đen, lưỡi viền xanh phát sáng
-      wrap(-0.2, 0.08, 0.03, '#141622', '#3a5aa8'); P(G.box(0.3, 0.05, 0.08), '#1a1c2a', 0, 0.11); for (const s of [-1, 1]) P(G.cone(0.025, 0.1, 4), '#1a1c2a', s * 0.17, 0.12, 0, 0, 0, -s * Math.PI / 2);
-      SH(shapeGeo('igblade', [[-0.05, 0], [-0.05, 1.0], [0, 1.16], [0.05, 1.0], [0.05, 0]], 0.02), '#22283a', 0, 0.14, 0, { ot: 1.04 });
-      glow(G.box(0.016, 1.0, 0.026), '#5ab0ff', 0, 0.64, 0);
+    case 'igrisblade': { EDGE_FWD(); // Igris: đại đao bản rộng, hai mép gai lượn, lõi xanh rực, vân nứt sáng
+      wrap(-0.3, 0.1, 0.034, '#0c1020', '#3a7ad8'); P(G.cone(0.05, 0.16, 5), '#141c34', 0, -0.36, 0, Math.PI);
+      for (const s of [-1, 1]) { P(G.cone(0.05, 0.3, 5), '#141c34', s * 0.15, 0.13, 0, 0, 0, -s * 1.25); P(G.cone(0.03, 0.2, 4), '#141c34', s * 0.1, 0.05, 0, 0, 0, -s * 2.2); }
+      const half = [[0.07, 0], [0.19, 0.1], [0.12, 0.2], [0.24, 0.36], [0.15, 0.46], [0.22, 0.68], [0.14, 0.76], [0.2, 0.98], [0.13, 1.06], [0.15, 1.36]], tip = [0, 1.9];
+      SH(shapeGeo('igblade2', [...half, tip, ...half.map(([x, y]) => [-x, y]).reverse()], 0.03), '#16264a', 0, 0.12, 0, { ot: 1.03 });
+      const inn = half.map(([x, y]) => [x * 0.42, y + 0.06]); glow(shapeGeo('igcore', [...inn, [0, 1.72], ...inn.map(([x, y]) => [-x, y]).reverse()], 0.042).g, '#3aa0f0', 0, 0.12 + 0.89, 0);
+      glow(G.box(0.014, 1.35, 0.064), '#d8f6ff', 0, 0.85, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) glow(G.box(0.01, 0.13, 0.052), '#9ae8ff', s * 0.07, 0.34 + i * 0.22, 0, 0, 0, -s * 0.7);
+      break;
+    }
+    case 'shadowspear': { // lính bóng tối: thương dài mũi lá, viền sáng xanh
+      P(G.cyl(0.022, 0.026, 2.1, 10), '#0e111c', 0, 0.6); for (const y of [-0.2, 0.25, 1.5]) glow(G.cyl(0.029, 0.029, 0.03, 10), '#7ad8ff', 0, y, 0); P(G.cone(0.035, 0.14, 6), '#1c2236', 0, -0.5, 0, Math.PI);
+      SH(shapeGeo('shspearhead', [[-0.03, 0], [-0.1, 0.1], [-0.04, 0.16], ['q', -0.09, 0.28, 0, 0.55], ['q', 0.09, 0.28, 0.04, 0.16], [0.1, 0.1], [0.03, 0]], 0.02), '#1c2236', 0, 1.64, 0, { ot: 1.04 });
+      glow(G.box(0.014, 0.4, 0.045), '#9fe6ff', 0, 1.88, 0); grip = [Math.PI / 2 + 0.05, 0, 0];
+      break;
+    }
+    case 'shadowaxe': { EDGE_FWD(); // lính khiên thịt: rìu chiến hai lưỡi
+      P(G.cyl(0.032, 0.036, 1.7, 10), '#0e111c', 0, 0.5); wrap(-0.2, 0.12, 0.042, '#141828', '#3a5aa8'); P(G.cone(0.05, 0.2, 5), '#1c2236', 0, 1.43);
+      for (const s of [-1, 1]) { const q = SH(shapeGeo('shaxe' + s, [[0, -0.1], [s * 0.18, -0.12], ['q', s * 0.34, -0.3, s * 0.4, -0.34], ['q', s * 0.5, 0, s * 0.4, 0.34], ['q', s * 0.34, 0.2, s * 0.18, 0.12], [0, 0.1]], 0.03), '#1c2236', 0, 1.12, 0, { ot: 1.03 }); glow(shapeGeo('shaxee' + s, [[s * 0.4, -0.34], ['q', s * 0.5, 0, s * 0.4, 0.34], ['q', s * 0.44, 0, s * 0.4, -0.34]], 0.04).g, '#9fe6ff', s * 0.425, 1.12, 0); glow(G.box(0.16, 0.014, 0.055), '#7ad8ff', s * 0.13, 1.12, 0); }
       break;
     }
     case 'shadowblade': { EDGE_FWD(); // kiếm lính bóng tối

@@ -236,6 +236,8 @@
     bellionwhip:{ name: 'Kiếm roi Bellion', icon: '🪢', type: 'melee', anim: 'sweep', dmg: 34, range: 5.5, arc: 240, cd: 1.3, dur: 0.8, hit: 0.5, knock: 8, wt: 1, color: '#b08aff', noLoot: 1 },
     beruclaw:   { name: 'Vuốt kiến Beru', icon: '🐜', type: 'melee', anim: 'slash', dmg: 18, range: 2.6, arc: 130, cd: 0.5, dur: 0.36, hit: 0.44, knock: 3, wt: 1, color: '#5ab8ff', noLoot: 1, glove: 1 },
     shadowblade:{ name: 'Kiếm bóng tối', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 12, range: 2.4, arc: 120, cd: 1, dur: 0.5, hit: 0.45, knock: 2, wt: 1, color: '#6a8aff', noLoot: 1 },
+    shadowspear:{ name: 'Thương bóng tối', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 14, range: 3.8, arc: 50, cd: 1.1, dur: 0.55, hit: 0.47, knock: 3, wt: 1, color: '#7ad8ff', noLoot: 1 },
+    shadowaxe:  { name: 'Rìu bóng tối', icon: '🪓', type: 'melee', anim: 'chop', dmg: 20, range: 3.2, arc: 150, cd: 1.5, dur: 0.75, hit: 0.5, knock: 7, wt: 1, color: '#7ad8ff', noLoot: 1 },
     zedblade:   { name: 'Song nhận Bóng tối', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 17, range: 2.7, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 3, wt: 1.08, color: '#ff3a3a', noLoot: 1, sig: 1, dual: 1,
                   desc: 'Hai lưỡi dao gắn trên cẳng tay của Zed: mỗi đòn chém liền hai tay. Được trang bị sẵn khi vào trận.' },
     invspear:   { name: 'Thiên Nghịch Mâu', icon: '🔱', type: 'melee', anim: 'thrust', dmg: 27, range: 3.4, arc: 60, cd: 0.5, dur: 0.45, hit: 0.47, knock: 6, wt: 1.05, color: '#b8a0ff', rare: 1,
@@ -1025,15 +1027,15 @@
       desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG HỒNG khổng lồ chém rách không gian (170°, 9 m), để lại 7 VẾT NỨT KHÔNG GIAN. Trong 4 giây, các vết nứt liên tục phóng nhát chém vào mọi kẻ địch trong vùng 9 m (mỗi 0,5 giây), gây sát thương cực lớn.' },
     z: { name: 'Super Saiyan Blue Tóc Đỏ', icon: '🔥', kind: 'redblue', cd: 3, c: '#2aa8ff', c2: '#e0203a', ui: '#ff5a6a', charge: 700, say: 'Đây mới là sức mạnh của thần!',
       desc: 'Biến hình SUPER SAIYAN BLUE với mái tóc ĐỎ RỰC và hào quang xanh: +20% máu, tấn công, phòng thủ và tốc chạy. KHÔNG giới hạn thời gian – bấm Z lần nữa để trở về dạng thường.' } };
-  // ---- Geto Suguru (Chú Linh Thao Thuật): Q Chú Linh Truy Kích · E Rồng Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
-  SPECIALS.geto = { name: 'Chú Linh Truy Kích', icon: '👹', kind: 'cursechase', cd: 8, c: '#9a6aff', c2: '#2a1a3a', ui: '#b89aff', range: 20, len: 14, chase: 30, seek: 5, speed: 20, n: 4, every: 180, dmg: 20, fin: 32, knock: 8, slow: 1200, slowK: 0.7, pose: ['shoot', 0.4],
-    desc: 'Triệu hồi một CHÚ LINH hình quái vật lao nhanh về phía trước, TRUY ĐUỔI kẻ địch gần tâm ngắm nhất (20 m), đuổi kịp thì ngoạm chặt và cắn xé 4 phát, phát cuối mạnh nhất: sát thương lớn, làm chậm 30%. Không có mục tiêu: lao thẳng 14 m, gặp kẻ địch nào trong 5 m thì đuổi theo.',
-    r: { name: 'Rồng Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 10, c: '#d8dce8', c2: '#9a6aff', ui: '#b89aff', range: 20, len: 22, speed: 19, w: 2, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
-      desc: 'Triệu hồi RỒNG CHÚ LINH khổng lồ chui ra từ cổng chú lực, lao tới kẻ địch gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung, sát thương lớn. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.' },
+  // ---- Geto Suguru (Chú Linh Thao Thuật): Q Bạch Long Chú Linh · E Cầu Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
+  SPECIALS.geto = { name: 'Bạch Long Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 8, c: '#f0f4ff', c2: '#a9c2f0', ui: '#dfeaff', range: 20, len: 22, speed: 19, w: 2.3, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
+    desc: 'Triệu hồi con RỒNG TRẮNG khổng lồ chui ra từ cổng chú lực, lao tới mục tiêu gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.',
+    r: { name: 'Cầu Chú Linh', icon: '🟣', kind: 'curseorb', cd: 10, c: '#7a34e0', c2: '#0c0416', ui: '#b46aff', charge: 700, range: 24, len: 24, speed: 24, w: 1.2, size: 1.15, rad: 5, dmg: 115, knock: 14, up: 450, pose: ['raise', 0.75],
+      desc: 'Tập hợp nhiều chú linh thành một QUẢ CẦU NĂNG LƯỢNG tím đen trong 0,7 giây rồi phóng thẳng 24 m về phía trước: PHÁT NỔ khi va chạm kẻ địch hoặc vật cản, gây sát thương lớn và hất tung mọi kẻ địch trong 5 m.' },
     kc: { name: 'Chú Linh Phòng Hộ', icon: '🛡️', kind: 'curseward', cd: 10, c: '#9a6aff', c2: '#2a1a3a', ui: '#b89aff', pct: 0.15, dur: 4, every: 500, rad: 3.2, dmg: 4, knock: 14,
-      desc: 'Triệu hồi một chú linh đặc cấp quấn quanh cơ thể trong 4 giây: lá chắn hấp thụ sát thương bằng 15% máu tối đa, cứ 0,5 giây đẩy lùi mọi kẻ địch áp sát trong 3,2 m.' },
-    z: { name: 'Tối Cực Chú Thuật: Uzumaki', icon: '🌀', kind: 'uzumaki', cd: 20, c: '#9a6aff', c2: '#140a20', ui: '#b89aff', charge: 1500, len: 20, w: 2.6, dmg: 175, knock: 18, say: 'Tối cực chú thuật… Uzumaki!',
-      desc: 'Tập hợp hàng nghìn chú linh xoáy lại thành một QUẢ CẦU XOÁY khổng lồ trong 1,5 giây (miễn khống chế), rồi phóng luồng năng lượng hủy diệt thẳng 20 m, rộng 5 m về phía trước: sát thương cực lớn, hất văng mọi kẻ địch.' } };
+      desc: 'Triệu hồi một CHÚ LINH ĐẶC CẤP bao quanh cơ thể trong 4 giây: lá chắn hấp thụ sát thương bằng 15% máu tối đa, cứ 0,5 giây đẩy lùi mọi kẻ địch áp sát trong 3,2 m.' },
+    z: { name: 'Tối Cực Chú Thuật: Uzumaki', icon: '🌀', kind: 'uzumaki', cd: 20, c: '#9a6aff', c2: '#140a20', ui: '#b89aff', n: 20, charge: 1700, len: 28, w: 3, dmg: 210, knock: 20, say: 'Tối cực chú thuật… Uzumaki!',
+      desc: 'Hấp thụ 20 CHÚ LINH trong 1,7 giây (miễn khống chế), hợp nhất thành một LUỒNG NĂNG LƯỢNG ĐEN khổng lồ có HẮC LONG dẫn đầu, bắn thẳng 28 m, rộng 6 m về phía trước: quét sạch kẻ địch trên đường đi, sát thương cực lớn, hất văng.' } };
   // ---- Baki Hanma (Quái Vật Võ Thuật): Q Liên Hoàn Quyền · E Đòn Đá Sấm Sét · C Phản Xạ Tuyệt Đối · Z Quỷ Diện Hanma
   SPECIALS.baki = { name: 'Liên Hoàn Quyền', icon: '👊', kind: 'bakirush', cd: 8, c: '#ffb070', c2: '#ff5a2a', ui: '#ffb070', n: 9, every: 90, delay: 120, len: 3.8, arc: 110, dmg: 8, fin: 18, knock: 12,
     desc: 'Tung chuỗi 9 cú đấm cực nhanh vào hình nón trước mặt (3,8 m), mỗi cú gây sát thương; cú thứ 10 dồn lực hất văng đối thủ.',
@@ -1059,15 +1061,28 @@
       desc: 'Triệu hồi 8 lưỡi kiếm bóng tối trồi lên từ cái bóng sau lưng, lần lượt lao về phía trước và TRUY ĐUỔI kẻ địch trong 16 m (chia đều cho các mục tiêu): mỗi lưỡi gây sát thương và làm chậm 30% trong 1,2 giây. Không có kẻ địch: các lưỡi kiếm bay thẳng toả quạt.' },
     kc: { name: 'Giáp Bóng Tối', icon: '🛡️', kind: 'shadowarmor', cd: 16, c: '#2a2a7a', c2: '#6a8aff', ui: '#8a9aff', pct: 0.2, red: 0.25, dur: 5,
       desc: 'Bóng tối bao phủ toàn thân thành bộ giáp đen: lá chắn hấp thụ sát thương bằng 20% máu tối đa và giảm 25% mọi sát thương nhận vào trong 5 giây.' },
-    z: { name: 'Đội Quân Bóng Tối', icon: '👑', kind: 'shadowarmy', cd: 30, c: '#5a5aff', c2: '#0a0618', ui: '#9a8aff', dur: 14, rad: 12, rise: 700, n: 6, every: 1000, tdmg: 5, mul: 0.1, leash: 20,
+    z: { name: 'Ngai Vương Bóng Tối', icon: '👑', kind: 'shadowarmy', cd: 20, c: '#5a5aff', c2: '#0a0618', ui: '#9a8aff', dur: 20, rad: 15, rise: 700, every: 1000, tdmg: 6, mul: 0.15, leash: 25, skEvery: 2600, skRange: 16,
+      list: ['igris', 'beru', 'soldier', 'shspear', 'shtank', 'shspear', 'soldier'],
       units: {
-        igris:   { hp: 0.12, dmg: 30, range: 3.2, arc: 140, knock: 6, every: 900, hit: 360, speed: 9.5, rad: 0.55, h: 2.4, w: 'igrisblade' },
-        beru:    { hp: 0.1, dmg: 18, range: 2.6, arc: 130, knock: 3, every: 520, hit: 220, speed: 12.5, rad: 0.6, h: 2.4, w: 'beruclaw', heal: 0.04 },
-        bellion: { hp: 0.16, dmg: 34, range: 5.5, arc: 240, knock: 8, every: 1300, hit: 480, speed: 8.5, rad: 0.8, h: 3.0, stop: 3, w: 'bellionwhip' },
-        soldier: { hp: 0.04, dmg: 12, range: 2.4, arc: 120, knock: 2, every: 1000, hit: 300, speed: 8.5, rad: 0.45, h: 2.0, w: 'shadowblade' },
+        igris:   { hp: 0.25, dmg: 34, range: 4.6, arc: 150, knock: 8, every: 1000, hit: 420, speed: 9.5, rad: 0.8, h: 3.7, stop: 2.4, w: 'igrisblade' },
+        beru:    { hp: 0.22, dmg: 20, range: 3.8, arc: 140, knock: 4, every: 540, hit: 230, speed: 12.5, rad: 0.85, h: 4.1, stop: 2.1, w: 'beruclaw', heal: 0.04 },
+        soldier: { hp: 0.06, dmg: 13, range: 2.6, arc: 120, knock: 2, every: 1000, hit: 300, speed: 8.5, rad: 0.45, h: 2.1, w: 'shadowblade' },
+        shspear: { hp: 0.06, dmg: 14, range: 3.8, arc: 50, knock: 3, every: 1100, hit: 320, speed: 8.5, rad: 0.45, h: 2.3, stop: 2.4, w: 'shadowspear' },
+        shtank:  { hp: 0.12, dmg: 20, range: 3.2, arc: 150, knock: 7, every: 1500, hit: 420, speed: 7.5, rad: 0.7, h: 2.9, stop: 1.8, w: 'shadowaxe' },
+      },
+      // tuyệt kỹ riêng (Q rồi E xoay vòng, mỗi skEvery ms khi có kẻ địch trong skRange m)
+      sk: {
+        igris: [
+          { name: 'Huyết Kiếm Trảm', icon: '🩸', kind: 'dashcut', wind: 300, dash: 8, time: 220, wave: 8, w: 1.8, dmg: 48, knock: 12 },
+          { name: 'Thập Tự Kiếm', icon: '❌', kind: 'xwave', wind: 750, len: 17, w: 3.2, dmg: 62, knock: 14 },
+        ],
+        beru: [
+          { name: 'Trùng Ảnh Truy Sát', icon: '👊', kind: 'shadowrush', wind: 250, n: 8, every: 120, rad: 1.8, dmg: 9, fin: 26, knock: 8 },
+          { name: 'Hắc Dực Long Kích', icon: '🦇', kind: 'divebomb', wind: 750, dive: 240, rad: 5.5, dmg: 62, knock: 10, up: 900 },
+        ],
       },
       say: 'Hãy trỗi dậy!',
-      desc: 'Jin-Woo ra lệnh "HÃY TRỖI DẬY!": bóng tối lan khắp mặt đất bán kính 12 m, triệu hồi ĐỘI QUÂN BÓNG TỐI trong 14 giây – 3 Thống soái: BELLION (Tổng chỉ huy, kiếm roi quét rộng cực mạnh), BERU (Kiến Vương, tốc độ cực cao, đánh trúng là hồi máu), IGRIS (Kỵ sĩ giáp đỏ, kiếm thuật điêu luyện) cùng 6 lính bóng tối, tự lao vào bao vây kẻ địch. Trong suốt thời gian đó, gai bóng tối liên tục đâm lên tấn công TẤT CẢ kẻ địch trong phạm vi 12 m quanh Jin-Woo.' } };
+      desc: 'Giải phóng toàn bộ sức mạnh CHÚA TỂ BÓNG TỐI, triệu hồi đội quân trong 20 giây: IGRIS (Huyết Kiếm Trảm – lao tới chém kiếm khí đỏ sẫm · Thập Tự Kiếm – kiếm khí chữ X khổng lồ), BERU (Trùng Ảnh Truy Sát – dịch chuyển đấm liên hoàn quanh mục tiêu · Hắc Dực Long Kích – bay lên rồi lao xuống phát nổ) cùng 5 lính bóng tối tấn công dồn dập. Gai bóng tối liên tục đâm mọi kẻ địch trong 15 m quanh Jin-Woo.' } };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
   const SIG_STATS = { hp: 17000, atk: 100 };
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);

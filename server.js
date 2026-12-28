@@ -3420,6 +3420,7 @@ function zombieThink(room, m, dt, t) {
     }
     return;
   }
+  if (m.castUntil > t) return; // đang tung tuyệt kỹ (Igris · Beru): heroes.js tự dời vị trí
   let tg = nearestFoe(room, m, t, m.leash || 200);
   if (m.kind === 'soulw') { const ow = room.players.get(m.owner), f = ow && ow.hFocus && ow.hFocus.until > t ? room.players.get(ow.hFocus.id) || room.mobs.get(ow.hFocus.id) : null; if (f && f.alive && !friendly(m, f)) tg = f; }
   // khoảng cách tính tới mép mục tiêu (boss to hơn người)

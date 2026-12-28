@@ -188,10 +188,10 @@ ART.jinwoo = {
   Z(g) { disc(g, '#5a5aff');
     g.beginPath(); g.ellipse(64, 102, 54, 14, 0, 0, TAU); glow(g, JWB, 14, () => fill(g, JWD));
     const fig = (x, y, s, col) => { g.beginPath(); g.ellipse(x, y + 22 * s, 13 * s, 24 * s, 0, 0, TAU); fill(g, col); g.beginPath(); g.arc(x, y - 8 * s, 10 * s, 0, TAU); fill(g, col); };
-    fig(30, 64, 1.05, '#1c1430'); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(30 + sd * 8, 50); g.quadraticCurveTo(30 + sd * 18, 40, 30 + sd * 14, 28); g.lineWidth = 4; g.strokeStyle = '#1c1430'; g.stroke(); }  // Bellion: sừng
+    fig(16, 78, 0.6, '#161c30'); fig(112, 80, 0.6, '#161c30'); fig(34, 70, 0.8, '#161c30');  // lính bóng tối
     fig(98, 66, 0.95, '#121420'); for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(98 + sd * 4, 52); g.quadraticCurveTo(98 + sd * 12, 38, 98 + sd * 20, 34); g.lineWidth = 2; g.strokeStyle = '#121420'; g.stroke(); } // Beru: râu
     fig(64, 58, 1.15, '#141622'); g.beginPath(); g.moveTo(64, 36); g.quadraticCurveTo(86, 26, 84, 62); g.lineWidth = 7; g.strokeStyle = '#d8201c'; g.stroke(); // Igris: chùm lông đỏ
-    for (const [x, y, c] of [[30, 56, '#d8c0ff'], [64, 49, '#8ad0ff'], [98, 59, '#8ad0ff']]) glow(g, c, 8, () => { g.beginPath(); g.ellipse(x, y, 6, 2, 0, 0, TAU); fill(g, c); });
+    for (const [x, y, c] of [[16, 73, '#a4ecff'], [112, 75, '#a4ecff'], [34, 63, '#a4ecff'], [64, 49, '#8ad0ff'], [98, 59, '#8ad0ff']]) glow(g, c, 8, () => { g.beginPath(); g.ellipse(x, y, 6, 2, 0, 0, TAU); fill(g, c); });
     star(g, 64, 16, 4, 10, 4, '#cfd8ff'); },
 };
 
@@ -293,25 +293,27 @@ ART.gokublack = {
     g.beginPath(); g.moveTo(40, 78); for (let i = 0; i < 9; i++) { const a = Math.PI + i / 8 * Math.PI, r = i % 2 ? 27 : 50; g.lineTo(64 + Math.cos(a) * r * 0.75, 76 + Math.sin(a) * r * 1.15); } g.closePath(); glow(g, '#ff4a4a', 12, () => fill(g, '#e0203a')); ink(g, 3);
     g.beginPath(); g.arc(64, 84, 21, 0, TAU); fill(g, '#f0d0b8'); ink(g, 3); g.lineWidth = 3; g.strokeStyle = '#2a9aff'; g.beginPath(); g.moveTo(52, 86); g.lineTo(60, 84); g.moveTo(76, 86); g.lineTo(68, 84); g.stroke(); },
 };
-// Geto Suguru: chú linh quái vật lao tới · rồng chú linh · chú linh quấn thân · quả cầu xoáy Uzumaki
+// Geto Suguru: rồng trắng · quả cầu chú linh tím đen · chú linh quấn thân · luồng năng lượng đen Uzumaki
 const curseFace = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s);
   g.beginPath(); g.ellipse(0, 0, 30, 26, 0, 0, TAU); fill(g, '#6a5a7a'); ink(g, 3);
   g.beginPath(); g.ellipse(0, 8, 20, 11, 0, 0, TAU); fill(g, '#2a0a14'); for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-16 + i * 6.4, 0); g.lineTo(-13 + i * 6.4, 7); g.lineTo(-10 + i * 6.4, 0); fill(g, '#f0ead8'); g.beginPath(); g.moveTo(-14 + i * 6.4, 17); g.lineTo(-11 + i * 6.4, 10); g.lineTo(-8 + i * 6.4, 17); fill(g, '#f0ead8'); }
   for (const [ex, ey, r] of [[-12, -12, 5], [11, -13, 6], [0, -19, 4], [-21, -3, 3.5], [21, -4, 3.5]]) { g.beginPath(); g.arc(ex, ey, r, 0, TAU); glow(g, '#ffe25a', 6, () => fill(g, '#ffe25a')); g.beginPath(); g.arc(ex, ey, r * 0.4, 0, TAU); fill(g, '#100808'); }
   g.restore(); };
 ART.geto = {
-  Q(g) { disc(g, '#9a6aff'); speedLines(g, 18, 64, 34, 5, '#b89aff88', 10, 3); curseFace(g, 74, 64, 1.25); },
-  E(g) { disc(g, '#b89aff');
-    g.beginPath(); g.moveTo(20, 100); g.bezierCurveTo(30, 60, 70, 110, 80, 66); g.lineWidth = 20; g.strokeStyle = '#9aa0b4'; g.stroke(); g.lineWidth = 12; g.strokeStyle = '#d8dce8'; g.stroke();
-    g.save(); g.translate(86, 52); g.rotate(-0.5); g.beginPath(); g.ellipse(0, 0, 22, 15, 0, 0, TAU); fill(g, '#d8dce8'); ink(g, 3); g.beginPath(); g.moveTo(6, 6); g.lineTo(26, 14); g.lineTo(4, 14); fill(g, '#2a0a14');
-    g.beginPath(); g.arc(4, -5, 4, 0, TAU); glow(g, '#ffe25a', 6, () => fill(g, '#ffe25a')); g.beginPath(); g.moveTo(-10, -12); g.lineTo(-20, -30); g.lineTo(-4, -14); fill(g, '#9aa0b4'); ink(g, 2); g.restore(); },
+  Q(g) { disc(g, '#7a9ae0');
+    g.beginPath(); g.moveTo(20, 100); g.bezierCurveTo(30, 60, 70, 110, 80, 66); g.lineWidth = 20; g.strokeStyle = '#b8cdf2'; g.stroke(); g.lineWidth = 12; g.strokeStyle = '#ffffff'; g.stroke();
+    g.save(); g.translate(86, 52); g.rotate(-0.5); g.beginPath(); g.ellipse(0, 0, 22, 15, 0, 0, TAU); fill(g, '#ffffff'); ink(g, 3); g.beginPath(); g.moveTo(6, 6); g.lineTo(26, 14); g.lineTo(4, 14); fill(g, '#2a0a14');
+    g.beginPath(); g.arc(4, -5, 4, 0, TAU); glow(g, '#ffe25a', 6, () => fill(g, '#ffe25a')); g.beginPath(); g.moveTo(-10, -12); g.lineTo(-20, -30); g.lineTo(-4, -14); fill(g, '#b8cdf2'); ink(g, 2); g.restore(); },
+  E(g) { disc(g, '#9a4aff'); speedLines(g, 10, 64, 40, 6, '#b46aff99', 9, 4);
+    g.beginPath(); g.arc(74, 64, 38, 0, TAU); glow(g, '#9a4aff', 16, () => fill(g, rgrad(g, 74, 64, 4, 38, [[0, '#0c0416'], [0.6, '#1c0838'], [0.85, '#5a1ea8'], [1, '#b46aff']]))); ink(g, 3);
+    for (const [x, y, s] of [[62, 50, 0.52], [90, 58, 0.46], [72, 82, 0.5]]) curseFace(g, x, y, s); g.lineWidth = 4; g.strokeStyle = '#e4ccff'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(74, 64, 34 - i * 3, i * 2.1, i * 2.1 + 1.2); g.stroke(); } },
   C(g) { disc(g, '#5a3a8a'); g.beginPath(); g.ellipse(64, 70, 22, 34, 0, 0, TAU); fill(g, '#262a48'); ink(g, 3); g.beginPath(); g.arc(64, 34, 12, 0, TAU); fill(g, '#f0d6c0'); ink(g, 3);
     g.beginPath(); g.ellipse(64, 66, 46, 16, 0, 0, TAU); g.lineWidth = 12; g.strokeStyle = '#6a5a7a'; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#140c1c'; g.stroke();
     for (const [ex, ey] of [[22, 64], [44, 80], [84, 80], [106, 64]]) { g.beginPath(); g.arc(ex, ey, 4.5, 0, TAU); glow(g, '#ffe25a', 6, () => fill(g, '#ffe25a')); } },
   Z(g) { disc(g, '#9a6aff');
-    g.beginPath(); g.moveTo(64, 56); g.lineTo(124, 40); g.lineTo(124, 90); g.closePath(); glow(g, '#b89aff', 14, () => fill(g, grad(g, 64, 64, 124, 64, [[0, '#ffffff'], [0.4, '#b89aff'], [1, '#9a6aff00']])));
-    g.beginPath(); g.arc(52, 64, 30, 0, TAU); fill(g, rgrad(g, 52, 64, 2, 30, [[0, '#ffffff'], [0.25, '#9a6aff'], [0.7, '#2a1a3a'], [1, '#140a20']])); ink(g, 3);
-    g.lineWidth = 3; g.strokeStyle = '#d8c8ff'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(52, 64, 10 + i * 7, i * 1.6, i * 1.6 + 3.6); g.stroke(); } },
+    g.beginPath(); g.moveTo(40, 58); g.lineTo(126, 26); g.lineTo(126, 102); g.lineTo(40, 70); g.closePath(); glow(g, '#b46aff', 14, () => fill(g, '#7a34e0')); g.beginPath(); g.moveTo(40, 61); g.lineTo(126, 38); g.lineTo(126, 90); g.lineTo(40, 67); g.closePath(); fill(g, '#07020e');
+    g.lineWidth = 3; g.strokeStyle = '#d8b4ff'; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(58 + i * 18, 56 - i * 6); g.quadraticCurveTo(72 + i * 18, 64, 62 + i * 18, 73 + i * 6); g.stroke(); }
+    g.beginPath(); g.arc(38, 64, 25, 0, TAU); fill(g, rgrad(g, 38, 64, 3, 25, [[0, '#07020e'], [0.65, '#1c0838'], [1, '#8a3af0']])); ink(g, 3); curseFace(g, 38, 64, 0.55); },
 };
 
 /* ------------------------------------------------------------ tra cứu */

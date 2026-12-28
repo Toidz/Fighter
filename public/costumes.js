@@ -55,7 +55,7 @@ function shadowKnight(k, o) {
   put(hh, M(G.box(0.24, 0.03, 0.02), GL, { emissive: GL, outline: false }), 0, 0.03, 0.3);
   put(hh, M(G.box(0.03, 0.14, 0.02), GL, { emissive: GL, outline: false }), 0, -0.06, 0.3);
   k.box(hh, 0.03, 0.12, 0.42, DK, 0, 0.3, -0.02, 0, 0, 0, true);
-  if (o.plume) { // chùm lông đỏ dài mọc từ đỉnh mũ, buông ra sau lưng
+  if (o.plume && !o.bigPlume) { // chùm lông đỏ dài mọc từ đỉnh mũ, buông ra sau lưng
     const pm = new THREE.MeshLambertMaterial({ color: o.plume, emissive: '#3a0402' });
     for (const [dx, sc] of [[0, 1], [-0.05, 0.8], [0.05, 0.85]]) {
       const cv = new THREE.CatmullRomCurve3([[dx, 0.34, 0.08], [dx, 0.52, -0.12], [dx * 2, 0.42, -0.42], [dx * 3, 0.05, -0.62], [dx * 4, -0.4, -0.66]].map((v) => new THREE.Vector3(...v)));
@@ -69,10 +69,63 @@ function shadowKnight(k, o) {
   if (o.dots) for (const [par, x, y, z] of [[tp, 0.12, 0.55, 0.16], [tp, -0.12, 0.55, 0.16], [tp, 0.16, 0.36, 0.13], [tp, -0.16, 0.36, 0.13], [tp, 0.3, 0.6, 0.14], [tp, -0.3, 0.6, 0.14], [tp, 0, 0.22, 0.13], [hh, 0.1, 0.16, 0.27], [hh, -0.1, 0.16, 0.27]])
     put(par, M(G.sph(0.022, 8, 6), o.dots, { emissive: o.dots, outline: false, cast: false }), x, y, z);
   // áo choàng rách bay sau lưng (character.js cập nhật từng khung hình)
-  const h = 1.1, geom = new THREE.PlaneGeometry(0.55, h, 8, 12); geom.translate(0, -h / 2, 0);
-  const pos = geom.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); if (y < -h * 0.7) pos.setY(i, y + Math.abs(Math.sin(x * 37)) * 0.2); }
+  const h = o.capeH || 1.1, geom = new THREE.PlaneGeometry(o.capeW || 0.55, h, o.capeW ? 18 : 8, 12); geom.translate(0, -h / 2, 0);
+  const pos = geom.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i); if (y < -h * 0.7) pos.setY(i, y + Math.abs(Math.sin(x * (o.capeW ? 23 : 37))) * (o.capeW ? 0.42 : 0.2)); }
   const cape = M(geom, o.cape, { side: THREE.DoubleSide }); cape.position.set(0, 0.58, -0.18); cape.frustumCulled = false; tp.add(cape);
   k.fighter.cape = { mesh: cape, h, lift: 0, base: Float32Array.from(pos.array) };
+}
+
+// ống cong thon dần từ r0 về r1 (sừng, lông mũ, vuốt, tua gai) – đường đi qua các điểm pts
+function taper(key, pts, r0, r1, seg = 14, rad = 6) {
+  return geo('tp' + key, () => {
+    const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(cv, seg, 1, rad, false), a = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let i = 0; i <= seg; i++) { cv.getPointAt(i / seg, c); const r = r0 + (r1 - r0) * i / seg; for (let j = 0; j <= rad; j++) { const n = i * (rad + 1) + j; v.fromBufferAttribute(a, n).sub(c).multiplyScalar(r).add(c); a.setXYZ(n, v.x, v.y, v.z); } }
+    g.computeVertexNormals(); return g;
+  });
+}
+// vân sáng trên giáp: các dải mảnh nhọn hai đầu ôm theo mặt giáp, gộp thành một lưới. lines: [bề rộng, [x,y,z], …]
+function veins(par, key, col, lines) {
+  const g = geo('vn' + key, () => {
+    const P = [], side = new THREE.Vector3(), nor = new THREE.Vector3();
+    for (const [w, ...pts] of lines) {
+      const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), n = Math.max(6, pts.length * 4), L = [], R = [];
+      for (let i = 0; i <= n; i++) { const u = i / n, c = cv.getPoint(u), t = cv.getTangent(u); nor.set(c.x, 0, c.z).normalize(); side.crossVectors(t, nor).normalize().multiplyScalar(w * (0.12 + Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.88) / 2); L.push(c.clone().add(side)); R.push(c.clone().sub(side)); }
+      for (let i = 0; i < n; i++) for (const q of [L[i], R[i], L[i + 1], R[i], R[i + 1], L[i + 1]]) P.push(q.x, q.y, q.z);
+    }
+    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return b;
+  });
+  return put(par, new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })), 0, 0, 0);
+}
+const onTube = (r, kz = 1, dz = 0) => (a, y, k = 1) => [Math.sin(a) * r * k, y, Math.cos(a) * r * kz * k + dz];       // điểm trên ống tròn quanh trục Y
+const chestAt = (a, y) => { const r = 0.186 + 0.07 * (y - 0.22) / 0.4; return [Math.sin(a) * r, y, Math.cos(a) * r * 0.7 + 0.01]; }; // điểm trên giáp ngực của shadowKnight
+// lửa bóng tối: cụm lưỡi lửa cong nhọn, lay động theo fighter.sways
+function shadowFlame(k, par, x, y, z, s, col = '#4ac0ff', n = 5) {
+  const g = put(par, new THREE.Group(), x, y, z), m1 = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.6, depthWrite: false }), m2 = new THREE.MeshBasicMaterial({ color: '#d4f6ff', transparent: true, opacity: 0.75, depthWrite: false });
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283, d = i % 2 ? 1 : 0.7, ge = taper('fl' + (i % 3), [[0, 0, 0], [[0.05, 0.14, 0], [-0.04, 0.16, 0], [0.03, 0.12, 0]][i % 3], [[-0.03, 0.3, 0], [0.05, 0.3, 0], [-0.05, 0.26, 0]][i % 3], [[0.05, 0.46, 0], [-0.02, 0.44, 0], [0.02, 0.4, 0]][i % 3]], 0.085, 0.004, 10, 6), r = 0.11; for (const [mt, q] of [[m1, 1], [m2, 0.5]]) { const o = put(g, new THREE.Mesh(ge, mt), Math.sin(a) * r, 0, Math.cos(a) * r, Math.cos(a) * 0.25, a, 0); o.scale.setScalar(d * q); } }
+  g.scale.setScalar(s); (k.fighter.sways = k.fighter.sways || []).push({ g, amp: 0.13, ph: k.fighter.sways.length * 1.3 }); return g;
+}
+// lính bóng tối: hiệp sĩ giáp đen, mảng nứt sáng xanh, khe mắt sáng, lửa bóng tối trên đầu và vai. big: lính khiên thịt có sừng
+function shadowSoldier(k, big) {
+  const DK = '#0c0f1a', DK2 = '#171c2c', GL = '#a4ecff', tp = k.tp, hh = k.hh, body = k.body, w = big ? 1.25 : 1;
+  put(tp, M(G.cyl(0.24, 0.17, 0.4, 16), DK2, { outline: true, ot: 1.04 }), 0, 0.42, 0.01).scale.set(w > 1 ? 1.08 : 1, 1, w > 1 ? 0.85 : 0.7);
+  const C = big ? (a, y) => { const p = chestAt(a, y); return [p[0] * 1.09, y, p[2] * 1.22]; } : chestAt, both = (fn) => [-1, 1].flatMap(fn);
+  veins(tp, 'soCh' + (big ? 1 : 0), GL, both((s) => [[0.05, C(s * 1.3, 0.5), C(s * 0.8, 0.43), C(s * 0.3, 0.48), C(0, 0.42)], [0.026, C(s * 1.1, 0.58), C(s * 0.6, 0.55), C(s * 0.25, 0.59)], [0.045, C(s * 1.5, 0.36), C(s * 0.9, 0.33), C(s * 0.5, 0.26)], [0.022, C(s * 0.4, 0.38), C(s * 0.2, 0.3), C(s * 0.35, 0.24)], [0.018, C(s * 0.8, 0.43), C(s * 0.75, 0.36), C(s * 0.9, 0.33)]]));
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) put(tp, M(G.sph(0.135, 12, 8), i % 2 ? DK2 : DK, { outline: true }), s * (0.31 + i * 0.012) * (big ? 1.08 : 1), 0.64 - i * 0.07, 0).scale.set((1.15 - i * 0.08) * w, 0.5, (1.15 - i * 0.05) * w);
+    veins(tp, 'soSh' + s + (big ? 1 : 0), GL, [[0.028, [s * 0.24 * w, 0.68, 0.11 * w], [s * 0.33 * w, 0.66, 0.152 * w], [s * 0.42 * w, 0.6, 0.1 * w]], [0.022, [s * 0.27 * w, 0.56, 0.14 * w], [s * 0.36 * w, 0.53, 0.15 * w], [s * 0.42 * w, 0.48, 0.08 * w]]]);
+    shadowFlame(k, tp, s * 0.33 * w, 0.68, -0.05, big ? 0.85 : 0.55);
+  }
+  const AR = onTube(0.08), LG = onTube(0.094), TH = onTube(0.108);
+  for (const [i, a] of [k.L, k.R].entries()) { put(a.el, M(G.cyl(0.082, 0.066, 0.23, 12), DK2, { outline: true }), 0, -0.17, 0); put(a.hand, M(G.sph(0.07, 10, 8), DK, { outline: true }), 0, 0, 0); veins(a.el, 'soAr' + i, GL, [[0.024, AR(-0.5, -0.07), AR(0.3, -0.13), AR(-0.2, -0.2), AR(0.4, -0.26)], [0.018, AR(1.4, -0.08), AR(1.0, -0.17), AR(1.5, -0.25)]]); a.sh.scale.set(w, 1, w); }
+  for (const lg of [k.LL, k.LR]) { put(lg.hip, M(G.cyl(0.105, 0.092, 0.3, 12), DK2, { outline: true }), 0, -0.22, 0); put(lg.knee, M(G.cyl(0.092, 0.08, 0.3, 12), DK2, { outline: true }), 0, -0.28, 0); k.cone(lg.knee, 0.05, 0.13, DK, 0, 0.02, 0.09, 1.1, 0, 0, 5);
+    veins(lg.hip, 'soTh', GL, [[0.026, TH(-0.6, -0.08), TH(0.1, -0.2), TH(-0.3, -0.35)], [0.018, TH(0.7, -0.12), TH(0.4, -0.26), TH(0.8, -0.36)]]); veins(lg.knee, 'soLg', GL, [[0.024, LG(-0.4, -0.14), LG(0.2, -0.22), LG(-0.2, -0.3), LG(0.2, -0.4)]]); }
+  k.belt(DK2, 0.09, 0.04, 1.2); for (const s of [-1, 1]) k.box(body, 0.14, 0.24, 0.03, DK2, s * 0.12, -0.13, 0.11, 0.1, 0, s * 0.12, true);
+  // mũ giáp trụ, khe mắt dài sáng, sống mũ
+  put(hh, M(G.sph(0.31, 18, 14), DK2, { outline: true, ot: 1.04 }), 0, 0.03, 0).scale.set(0.98, 1.1, 1.05); put(hh, M(G.cone(0.2, 0.26, 6), DK2, { outline: true }), 0, -0.14, 0.12, Math.PI - 0.2);
+  veins(hh, 'soEye', '#e8fbff', [[0.075, [-0.24, 0.07, 0.24], [-0.1, 0.03, 0.332], [0, 0.015, 0.345], [0.1, 0.03, 0.332], [0.24, 0.07, 0.24]]]); veins(hh, 'soHelm', GL, both((s) => [[0.022, [s * 0.06, 0.33, 0.14], [s * 0.13, 0.22, 0.27], [s * 0.24, 0.17, 0.23]]]));
+  k.box(hh, 0.035, 0.12, 0.42, DK, 0, 0.32, -0.03, 0, 0, 0, true);
+  shadowFlame(k, hh, 0, 0.26, -0.08, big ? 1.15 : 0.9, '#4ac0ff', 6);
+  if (big) for (const s of [-1, 1]) hh.add(outlined(new THREE.Mesh(taper('soHorn' + s, [[s * 0.2, 0.14, 0], [s * 0.42, 0.2, 0.02], [s * 0.5, 0.42, 0.04], [s * 0.36, 0.62, 0.06]], 0.065, 0.008), new THREE.MeshLambertMaterial({ color: '#1c2236' })), 1.06));
 }
 
 // cơ bắp cởi trần (Baki, Râu Trắng, Sukuna, Ma Hư La): ngực, bụng sáu múi, vai, bắp tay. s: độ cuồn cuộn
@@ -98,6 +151,7 @@ function sawBlade(par, L, W, x, y, z, rx = 0, ry = 0, rz = 0) {
   return g;
 }
 
+const SHADOW_BASE = () => base('#0c0f1a', '#0c0f1a', '#070910', { sleeve: '#0c0f1a', leg: '#0c0f1a', shin: '#0c0f1a', skin: '#0c0f1a', noHair: true, noFace: true, noEars: true });
 const BELT_TEX = {}; // vân thắt lưng Jotaro (dựng một lần)
 const base = (top, pants, shoe, o = {}) => Object.assign({ top, sleeve: top, sleeveShort: false, pants, leg: pants, shin: null, shoe, skirt: null }, o);
 
@@ -1584,47 +1638,86 @@ export const COSTUMES = {
     },
   },
   // ---- Lính bóng tối của Sung Jin-Woo (theo ảnh): giáp đen vân sáng xanh / tím, không thấy mặt
-  // Igris: kỵ sĩ giáp đen gai nhọn, vân sáng xanh lam, mũ giáp khe mắt sáng, chùm lông đỏ dài bay sau mũ, áo choàng rách
+  // Igris (theo ảnh): hiệp sĩ cao lớn giáp xanh đen, mảng vân xanh rực trên ngực, mũ giáp vương miện gai, chùm lông đỏ khổng lồ dựng cao đổ ra sau, gai vai dài, áo choàng rách rộng
   igris: {
-    spec: () => base('#141622', '#141622', '#0c0d16', { sleeve: '#141622', leg: '#141622', shin: '#1a1d2c', skin: '#141622', noHair: true, noFace: true, noEars: true, scale: 1.16 }),
-    dress(k) { shadowKnight(k, { glow: '#5ab0ff', dark: '#141622', dark2: '#22263a', plume: '#d8201c', cape: '#10121e' }); },
-  },
-  // Beru: Kiến Vương – vỏ giáp đen bóng, đầu côn trùng có hàm kìm và râu, mắt kép sáng xanh, 4 cánh mỏng, vuốt nhọn, sét xanh chạy dọc thân
-  beru: {
-    spec: () => base('#121420', '#121420', '#0c0d16', { sleeve: '#121420', leg: '#121420', shin: '#1a1d2c', skin: '#121420', noHair: true, noFace: true, noEars: true, scale: 1.2 }),
+    spec: () => base('#10162c', '#10162c', '#090c18', { sleeve: '#10162c', leg: '#10162c', shin: '#161f3c', skin: '#10162c', noHair: true, noFace: true, noEars: true, scale: 1.8 }),
     dress(k) {
-      const DK = '#121420', DK2 = '#1e2234', GL = '#5ab8ff', tp = k.tp, hh = k.hh, body = k.body;
-      const vein = (par, w, h, x, y, z, rz = 0, rx = 0) => put(par, M(G.box(w, h, 0.012), GL, { emissive: GL, outline: false, cast: false }), x, y, z, rx, 0, rz);
-      // đầu côn trùng: sọ dài vuốt ra sau, mắt kép, hàm kìm, râu
-      put(hh, M(G.sph(0.28, 18, 14), DK, { outline: true, ot: 1.04 }), 0, 0.02, -0.04).scale.set(0.95, 0.9, 1.25);
-      put(hh, M(G.cone(0.16, 0.42, 8), DK2, { outline: true }), 0, 0.16, -0.32, -1.9);
+      const DK = '#0e1428', DK2 = '#1a2750', GL = '#5cc4ff', WH = '#d8f8ff', tp = k.tp, hh = k.hh, body = k.body, both = (fn) => [-1, 1].flatMap(fn), C = chestAt;
+      shadowKnight(k, { glow: GL, dark: DK, dark2: DK2, plume: '#d8201c', bigPlume: true, cape: '#0c1430', capeW: 1.05, capeH: 1.4 });
+      // ngực: các mảng chữ V xanh rực xếp lớp, lõi trắng
+      veins(tp, 'igCh', GL, both((s) => [0, 1, 2, 3].map((i) => [0.05 - i * 0.007, C(s * (1.0 - i * 0.14), 0.6 - i * 0.085), C(s * 0.5, 0.52 - i * 0.085), C(s * 0.06, 0.49 - i * 0.08)]).concat([[0.03, C(s * 1.45, 0.52), C(s * 1.15, 0.38), C(s * 1.3, 0.25)]])));
+      veins(tp, 'igCh2', WH, both((s) => [0, 1, 2, 3].map((i) => [0.018, C(s * (0.85 - i * 0.12), 0.594 - i * 0.085).map((v, j) => (j === 2 ? v + 0.004 : v)), C(s * 0.45, 0.525 - i * 0.085).map((v, j) => (j === 2 ? v + 0.004 : v)), C(s * 0.1, 0.5 - i * 0.08).map((v, j) => (j === 2 ? v + 0.004 : v))])));
+      // vai: gai dài chĩa xiên ra ngoài, tầng giáp nhọn
       for (const s of [-1, 1]) {
-        put(hh, M(G.sph(0.075, 12, 9), GL, { emissive: GL, outline: false }), s * 0.13, 0.06, 0.2).scale.set(1, 0.7, 0.6);
-        k.cone(hh, 0.03, 0.2, DK2, s * 0.08, -0.17, 0.2, Math.PI - 0.3, 0, s * 0.7, 5);
-        const ant = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[s * 0.08, 0.22, 0.18], [s * 0.18, 0.5, 0.22], [s * 0.32, 0.68, 0.05], [s * 0.42, 0.7, -0.15]].map((v) => new THREE.Vector3(...v))), 16, 0.012, 5, false), new THREE.MeshLambertMaterial({ color: DK2 })); hh.add(ant);
+        for (const [l, x, y, z, a] of [[0.62, 0.42, 0.78, -0.04, 0.75], [0.4, 0.45, 0.66, 0.02, 1.25], [0.34, 0.34, 0.8, 0.05, 0.35]]) k.cone(tp, 0.04, l, DK, s * x, y, z, -0.12, 0, -s * a, 5);
+        put(tp, M(G.cone(0.13, 0.26, 6), DK2, { outline: true }), s * 0.4, 0.5, 0, 0, 0, s * 2.4).scale.z = 0.8;
+        veins(tp, 'igSh' + s, GL, [[0.03, [s * 0.22, 0.68, 0.12], [s * 0.33, 0.63, 0.182], [s * 0.45, 0.54, 0.1]], [0.02, [s * 0.26, 0.56, 0.15], [s * 0.36, 0.54, 0.168], [s * 0.44, 0.48, 0.08]]]);
       }
-      vein(hh, 0.012, 0.18, 0, 0.18, 0.22, 0, -0.5);
-      // vỏ giáp ngực xếp lớp, gai vai, sét xanh
-      for (let i = 0; i < 4; i++) put(tp, M(G.tor(0.13 - i * 0.01, 0.024, 14, Math.PI), DK2), 0, 0.52 - i * 0.09, 0.05, 0, 0, Math.PI);
+      const AR = onTube(0.079), LG = onTube(0.092), TH = onTube(0.106);
+      for (const [i, a] of [k.L, k.R].entries()) { put(a.sh, M(G.cyl(0.085, 0.075, 0.2, 12), DK2, { outline: true }), 0, -0.17, 0); veins(a.sh, 'igUp', GL, [[0.03, onTube(0.086)(-0.5, -0.1), onTube(0.086)(0.3, -0.17), onTube(0.086)(-0.2, -0.26)]]); veins(a.el, 'igAr' + i, GL, [[0.026, AR(-0.6, -0.08), AR(0.1, -0.16), AR(-0.3, -0.27)], [0.02, AR(0.9, -0.08), AR(0.6, -0.18), AR(1, -0.27)]]); for (const [y, l] of [[-0.08, 0.24], [-0.17, 0.17]]) k.cone(a.el, 0.03, l, DK, 0, y, -0.11, 2.2, 0, 0, 4); }
+      for (const lg of [k.LL, k.LR]) { put(lg.hip, M(G.cyl(0.104, 0.092, 0.32, 12), DK2, { outline: true }), 0, -0.22, 0); veins(lg.hip, 'igTh', GL, [[0.03, TH(-0.7, -0.08), TH(0, -0.2), TH(-0.4, -0.36)], [0.022, TH(0.8, -0.1), TH(0.4, -0.25), TH(0.7, -0.37)]]); veins(lg.knee, 'igLg', GL, [[0.026, LG(-0.5, -0.14), LG(0.1, -0.24), LG(-0.2, -0.4)], [0.018, LG(0.7, -0.16), LG(0.4, -0.28), LG(0.6, -0.4)]]); k.cone(lg.knee, 0.05, 0.26, DK, 0, 0.08, 0.1, 0.35, 0, 0, 5); k.cone(lg.knee, 0.035, 0.2, DK, 0, -0.3, -0.12, -2.3, 0, 0, 4); }
+      for (const [x, r] of [[-0.2, 0.35], [-0.07, 0.1], [0.07, -0.1], [0.2, -0.35]]) k.cone(body, 0.075, 0.36, DK2, x, -0.14, x > 0.1 || x < -0.1 ? 0.06 : 0.13, Math.PI + 0.12, 0, r, 4);
+      // mũ giáp: tấm che mặt nhọn, vương miện gai, mắt xếch sáng
+      put(hh, M(G.cone(0.2, 0.3, 6), DK2, { outline: true }), 0, -0.16, 0.12, Math.PI - 0.2);
+      for (let i = -2; i <= 2; i++) k.cone(hh, 0.05, 0.36 - Math.abs(i) * 0.05, DK, i * 0.11, 0.34 - Math.abs(i) * 0.045, 0.2 - Math.abs(i) * 0.05, 0.15, 0, -i * 0.2, 5);
+      veins(hh, 'igEye', '#eafcff', both((s) => [[0.075, [s * 0.03, -0.01, 0.35], [s * 0.13, 0.05, 0.325], [s * 0.26, 0.13, 0.22]]])); veins(hh, 'igHelm', GL, both((s) => [[0.026, [s * 0.05, -0.1, 0.335], [s * 0.1, -0.17, 0.27], [s * 0.05, -0.27, 0.2]], [0.022, [s * 0.2, -0.02, 0.27], [s * 0.26, -0.12, 0.17], [s * 0.2, -0.2, 0.14]]]));
+      // chùm lông đỏ: bó sợi dựng cao từ đỉnh mũ, uốn đổ dài ra sau
+      const pl = put(hh, new THREE.Group(), 0, 0.3, 0), pm = new THREE.MeshLambertMaterial({ color: '#e8201c', emissive: '#4a0604' }), pd = new THREE.MeshLambertMaterial({ color: '#a01014', emissive: '#2a0204' });
+      for (let i = 0; i < 11; i++) { const u = (i - 5) / 5, q = 1 - Math.abs(u) * 0.22, e = (i % 3) * 0.07; const t = new THREE.Mesh(taper('igPl' + i, [[u * 0.05, 0, 0.06 - Math.abs(u) * 0.05], [u * 0.13, 0.34 * q, 0.02], [u * 0.2, 0.5 * q + e, -0.26], [u * 0.22, 0.34 * q + e, -0.62], [u * 0.24, -0.1, -0.84 - e], [u * 0.3, -0.56 - e * 2, -0.86 - e]], 0.075, 0.008, 18, 6), i % 3 === 1 ? pd : pm); t.castShadow = true; pl.add(i % 2 ? t : outlined(t, 1.03)); }
+      (k.fighter.sways = k.fighter.sways || []).push({ g: pl, amp: 0.06, ph: 0 });
+    },
+  },
+  // Beru (theo ảnh): Vua Kiến bóng tối – cao gầy, giáp đen gai xoắn, mặt xanh tím mắt trắng rực, sừng cong, mảng sáng xanh tím ở ngực, vân trắng khắp thân, vuốt khổng lồ, cánh lửa xanh
+  // fighter.beruWings: các cánh lửa (heroes.js cho vỗ và xoè khi bay)
+  beru: {
+    spec: () => base('#0b0c16', '#0b0c16', '#06070e', { sleeve: '#0b0c16', leg: '#0b0c16', shin: '#0b0c16', skin: '#0b0c16', noHair: true, noFace: true, noEars: true, scale: 2.0 }),
+    dress(k) {
+      const DK = '#0b0c16', DK2 = '#171a30', VI = '#4c4ef0', WH = '#e4eaff', tp = k.tp, hh = k.hh, body = k.body, F = k.fighter, both = (fn) => [-1, 1].flatMap(fn), blk = new THREE.MeshLambertMaterial({ color: DK });
+      const thorn = (par, key, pts, r0, r1 = 0.004) => { const t = new THREE.Mesh(taper('be' + key, pts, r0, r1, 16, 6), blk); t.castShadow = true; par.add(t); return t; };
+      const el = (par, r, c, x, y, z, sx, sy, sz, o = {}) => { const q = put(par, M(G.sph(r, 14, 10), c, o), x, y, z); q.scale.set(sx, sy, sz); return q; };
+      const lit = { emissive: '#2c2ec0', outline: false, cast: false };
+      // thân: ngực nở eo thắt, mảng sáng xanh tím hai bên sườn và cổ
+      put(tp, M(G.cyl(0.25, 0.14, 0.44, 16), DK2, { outline: true, ot: 1.04 }), 0, 0.42, 0.01).scale.z = 0.68;
+      for (const s of [-1, 1]) { el(tp, 0.12, DK, s * 0.1, 0.49, 0.1, 1.15, 0.85, 0.6, { outline: true }); el(tp, 0.1, VI, s * 0.19, 0.37, 0.075, 0.55, 1.35, 0.6, lit); }
+      put(tp, M(G.cone(0.1, 0.2, 4), VI, lit), 0, 0.6, 0.12, Math.PI).scale.z = 0.4;
+      const T = (a, y) => { const r = 0.158 + 0.11 * (y - 0.2) / 0.44; return [Math.sin(a) * r, y, Math.cos(a) * r * 0.72 + 0.022]; };
+      veins(tp, 'beCh', WH, both((s) => [[0.012, T(s * 0.08, 0.36), T(s * 0.3, 0.33), T(s * 0.6, 0.37)], [0.012, T(s * 0.06, 0.29), T(s * 0.32, 0.26), T(s * 0.7, 0.3)], [0.011, T(s * 0.05, 0.22), T(s * 0.4, 0.19), T(s * 0.8, 0.23)], [0.012, T(s * 1.3, 0.55), T(s * 1.0, 0.42), T(s * 1.2, 0.28)], [0.014, [s * 0.02, 0.44, 0.175], [s * 0.1, 0.405, 0.178], [s * 0.19, 0.44, 0.145]], [0.012, [s * 0.05, 0.57, 0.165], [s * 0.13, 0.565, 0.16], [s * 0.2, 0.52, 0.13]]]).concat([[0.01, T(0, 0.38), T(0.05, 0.28), T(0, 0.18)]]));
+      // đầu: sọ thuôn, mặt nạ xanh tím nhọn cằm, mắt xếch trắng rực, sừng và gai cong tua tủa
+      el(hh, 0.27, DK, 0, 0.02, -0.03, 0.9, 1.05, 1.05, { outline: true, ot: 1.04 });
+      el(hh, 0.21, VI, 0, -0.02, 0.07, 0.93, 1.1, 0.98, lit); put(hh, M(G.cone(0.15, 0.3, 6), VI, { emissive: '#2c2ec0', outline: true }), 0, -0.2, 0.12, Math.PI - 0.25).scale.z = 0.75;
+      put(hh, M(G.cone(0.1, 0.26, 4), DK, { cast: false }), 0, 0.17, 0.235, Math.PI + 0.35).scale.z = 0.35; // mỏ giáp đen giữa trán
+      veins(hh, 'beEye', '#ffffff', both((s) => [[0.085, [s * 0.035, -0.02, 0.285], [s * 0.11, 0.035, 0.275], [s * 0.215, 0.12, 0.2]]])); veins(hh, 'beEye2', '#8a9cff', both((s) => [[0.02, [s * 0.05, -0.07, 0.285], [s * 0.11, -0.05, 0.25], [s * 0.19, 0.0, 0.2]], [0.016, [s * 0.02, 0.1, 0.285], [s * 0.05, 0.2, 0.24], [s * 0.03, 0.29, 0.14]]]));
       for (const s of [-1, 1]) {
-        put(tp, M(G.sph(0.13, 12, 9), DK2, { outline: true }), s * 0.3, 0.6, 0).scale.set(1.1, 0.8, 1.1);
-        for (let i = 0; i < 3; i++) k.cone(tp, 0.03, 0.22 - i * 0.04, DK, s * (0.3 + i * 0.05), 0.7, -0.05 + i * 0.05, 0, 0, -s * (0.4 + i * 0.3), 5);
-        vein(tp, 0.012, 0.3, s * 0.1, 0.38, 0.14, s * 0.4); vein(tp, 0.012, 0.18, s * 0.17, 0.22, 0.13, -s * 0.5);
+        thorn(hh, 'h1' + s, [[s * 0.13, 0.18, 0], [s * 0.34, 0.36, 0.02], [s * 0.36, 0.62, 0], [s * 0.2, 0.84, -0.04]], 0.06); thorn(hh, 'h2' + s, [[s * 0.2, 0.1, -0.04], [s * 0.42, 0.14, 0], [s * 0.54, 0.34, 0], [s * 0.6, 0.6, -0.08]], 0.045);
+        thorn(hh, 'h3' + s, [[s * 0.06, 0.26, 0.04], [s * 0.12, 0.48, 0.06], [s * 0.04, 0.66, 0]], 0.04); thorn(hh, 'h4' + s, [[s * 0.2, -0.05, 0], [s * 0.36, -0.1, 0.06], [s * 0.4, 0.02, 0.12]], 0.03);
+        // vai: giáp lớn, gai cong, tua xoắn lơ lửng
+        el(tp, 0.16, DK2, s * 0.33, 0.6, 0, 1.15, 0.85, 1.1, { outline: true });
+        thorn(tp, 's1' + s, [[s * 0.3, 0.66, 0], [s * 0.46, 0.86, 0], [s * 0.66, 0.94, 0.02], [s * 0.78, 0.86, 0.04]], 0.07); thorn(tp, 's2' + s, [[s * 0.38, 0.6, 0], [s * 0.58, 0.66, 0.02], [s * 0.72, 0.58, 0.04]], 0.055); thorn(tp, 's3' + s, [[s * 0.28, 0.68, -0.05], [s * 0.36, 0.95, -0.08], [s * 0.28, 1.15, -0.08]], 0.05);
+        const td = put(tp, new THREE.Group(), s * 0.36, 0.66, -0.06); thorn(td, 't1' + s, [[0, 0, 0], [s * 0.3, 0.3, -0.05], [s * 0.52, 0.08, 0], [s * 0.4, -0.16, 0.05], [s * 0.26, -0.02, 0.05]], 0.025); thorn(td, 't2' + s, [[0, -0.1, 0], [s * 0.34, -0.1, 0], [s * 0.42, -0.44, 0.04], [s * 0.26, -0.62, 0.06], [s * 0.36, -0.8, 0.02]], 0.022);
+        (F.sways = F.sways || []).push({ g: td, amp: 0.1, ph: s });
+        veins(tp, 'beSh' + s, WH, [[0.014, [s * 0.2, 0.68, 0.13], [s * 0.32, 0.65, 0.178], [s * 0.45, 0.58, 0.1]], [0.012, [s * 0.24, 0.57, 0.16], [s * 0.34, 0.55, 0.172], [s * 0.42, 0.5, 0.11]]]);
       }
-      // 4 cánh mỏng trong mờ sau lưng
-      const wm = new THREE.MeshBasicMaterial({ color: '#3a5aa8', transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
-      for (const s of [-1, 1]) for (const [y, len, a] of [[0.55, 0.85, 0.5], [0.4, 0.65, 0.95]]) {
-        const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(len * 0.5, 0.16, len, 0.03); sh.quadraticCurveTo(len * 0.55, -0.1, 0, 0);
-        const w = new THREE.Mesh(new THREE.ShapeGeometry(sh), wm); put(tp, w, s * 0.06, y, -0.16, 0, s > 0 ? -0.5 : Math.PI + 0.5, s * a * 0.6);
+      // tay dài, giáp cẳng tay gai, vuốt cong khổng lồ
+      const AR = onTube(0.084);
+      for (const [i, a] of [k.L, k.R].entries()) {
+        const s = i ? -1 : 1; a.sh.scale.set(1.05, 1.12, 1.05);
+        el(a.sh, 0.075, VI, 0, -0.13, 0.03, 0.8, 1.3, 0.7, lit); put(a.el, M(G.cyl(0.07, 0.092, 0.26, 10), DK2, { outline: true }), 0, -0.17, 0); veins(a.el, 'beAr', WH, [[0.013, AR(-0.7, -0.06), AR(-0.1, -0.13), AR(-0.5, -0.22)], [0.012, AR(0.7, -0.08), AR(0.2, -0.17), AR(0.6, -0.27)]]);
+        thorn(a.el, 'e1' + s, [[s * 0.05, -0.04, -0.02], [s * 0.17, 0.04, -0.06], [s * 0.2, 0.2, -0.08]], 0.045); thorn(a.el, 'e2' + s, [[s * 0.06, -0.18, 0], [s * 0.18, -0.16, -0.02], [s * 0.24, -0.04, -0.04]], 0.035);
+        el(a.hand, 0.085, '#1c1430', 0, -0.02, 0, 1.1, 1, 0.9, { outline: true });
+        for (let j = 0; j < 4; j++) thorn(a.hand, 'c' + j, [[(j - 1.5) * 0.045, -0.05, 0.03], [(j - 1.5) * 0.075, -0.16, 0.08], [(j - 1.5) * 0.07, -0.27, 0.05], [(j - 1.5) * 0.045, -0.33, -0.03]], 0.028, 0.003); thorn(a.hand, 'cT' + s, [[-s * 0.06, 0, 0.02], [-s * 0.14, -0.1, 0.07], [-s * 0.1, -0.2, 0.08]], 0.028, 0.003);
       }
-      // tay: giáp cẳng tay gai, vuốt dài
-      for (const a of [k.L, k.R]) {
-        put(a.el, M(G.cyl(0.074, 0.06, 0.22, 10), DK2, { outline: true }), 0, -0.18, 0); k.cone(a.el, 0.025, 0.14, DK, 0, -0.12, -0.08, 2.4, 0, 0, 4); vein(a.el, 0.01, 0.14, 0, -0.18, 0.072);
-        for (let i = 0; i < 3; i++) k.cone(a.hand, 0.016, 0.16, '#2a2e44', (i - 1) * 0.032, -0.09, 0.04, Math.PI - 0.35, 0, 0, 4);
+      // chân: vân trắng, gai lưỡi liềm ở gối và bắp chân
+      const TH = onTube(0.099), LG = onTube(0.085); let q = 0;
+      for (const lg of [k.LL, k.LR]) {
+        const s = lg === k.LL ? 1 : -1; q++; veins(lg.hip, 'beTh' + s, WH, [[0.012, TH(-0.5, -0.06), TH(0.1, -0.12), TH(0.6, -0.08)], [0.012, TH(-0.6, -0.2), TH(0, -0.27), TH(0.6, -0.21)], [0.012, TH(-0.5, -0.33), TH(0, -0.39), TH(0.6, -0.33)]]); veins(lg.knee, 'beLg' + s, WH, [[0.013, LG(-0.5, -0.12), LG(0, -0.2), LG(0.5, -0.12)], [0.012, LG(-0.4, -0.27), LG(0, -0.34), LG(0.5, -0.27)]]);
+        thorn(lg.knee, 'k1' + s, [[s * 0.03, -0.12, 0.05], [s * 0.13, 0.0, 0.08], [s * 0.15, 0.18, 0.07]], 0.05); thorn(lg.knee, 'k2' + s, [[s * 0.03, -0.26, 0], [s * 0.15, -0.18, -0.02], [s * 0.2, 0.0, -0.04]], 0.045); thorn(lg.knee, 'k3', [[0, -0.2, -0.05], [0, -0.14, -0.17], [0, 0.04, -0.24]], 0.04);
       }
-      // chân: giáp gối nhọn, cẳng chân gai
-      for (const lg of [k.LL, k.LR]) { k.cone(lg.knee, 0.04, 0.14, DK2, 0, 0.0, 0.1, 1.2, 0, 0, 5); vein(lg.knee, 0.01, 0.2, 0, -0.22, 0.08); }
-      k.belt(DK2, 0.08, 0.04, 1.16);
+      k.belt(DK2, 0.08, 0.04, 1.1); for (const s of [-1, 1]) thorn(body, 'w' + s, [[s * 0.12, 0.06, 0.03], [s * 0.24, 0, 0.03], [s * 0.3, -0.16, 0.02]], 0.05);
+      // cánh lửa xanh: dải lửa lượn sóng, lõi sáng trắng
+      const wm = new THREE.MeshBasicMaterial({ color: '#4a9cf4', transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }), wc = new THREE.MeshBasicMaterial({ color: '#d0f0ff', transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false });
+      const wg = (L, w) => geo('beW' + L + '_' + w, () => { const s = new THREE.Shape(), n = 9, up = [], dn = []; for (let i = 0; i <= n; i++) { const u = i / n, y = Math.sin(u * 5) * 0.16 * u + u * u * 0.2, h = w * Math.sin(Math.PI * Math.min(1, 0.14 + u * 0.86)) * (i % 2 ? 1.3 : 0.75); up.push([u * L, y + h]); dn.push([u * L, y - h * 0.8]); } s.moveTo(...up[0]); s.splineThru(up.slice(1).map((p) => new THREE.Vector2(...p))); s.splineThru(dn.reverse().map((p) => new THREE.Vector2(...p))); return new THREE.ShapeGeometry(s, 10); });
+      F.beruWings = [];
+      for (const s of [-1, 1]) for (const [L, w, y, r] of [[1.35, 0.13, 0.62, 0.6], [1.15, 0.11, 0.48, 0.02], [0.95, 0.09, 0.36, -0.6]]) { const g = put(tp, new THREE.Group(), s * 0.08, y, -0.16); g.scale.x = s; g.add(new THREE.Mesh(wg(L, w), wm), new THREE.Mesh(wg(L, w * 0.4), wc)); g.children[1].position.z = 0.01; g.rotation.set(0, s * 0.45, s * r); F.beruWings.push({ g, s, r }); }
     },
   },
   // Bellion: Tổng chỉ huy – khổng lồ, giáp tím đen dày đặc gai, đốm sáng trắng khắp giáp, biểu tượng sáng trên ngực, mũ giáp sừng cao, áo choàng tím
@@ -1637,19 +1730,10 @@ export const COSTUMES = {
       put(k.tp, M(new THREE.ShapeGeometry(s), GL, { emissive: GL, outline: false, cast: false }), 0, 0.48, 0.155); // biểu tượng sáng trên ngực
     },
   },
-  // lính bóng tối: giáp đen nhẹ, mắt sáng xanh, vân sáng
-  shsoldier: {
-    spec: () => base('#10121c', '#10121c', '#0a0b12', { sleeve: '#10121c', leg: '#10121c', shin: '#181b28', skin: '#10121c', noHair: true, noFace: true, noEars: true }),
-    dress(k) {
-      const DK = '#10121c', DK2 = '#1c2032', GL = '#6a8aff', hh = k.hh, tp = k.tp;
-      put(hh, M(G.sph(0.3, 16, 12), DK2, { outline: true, ot: 1.04 }), 0, 0.03, 0).scale.set(1, 1.05, 1.05);
-      for (const s of [-1, 1]) put(hh, M(G.sph(0.035, 8, 6), GL, { emissive: GL, outline: false }), s * 0.09, 0.02, 0.28).scale.set(1.4, 0.6, 0.5);
-      k.cone(hh, 0.05, 0.22, DK, 0, 0.34, -0.02, -0.2, 0, 0, 5);
-      k.pads(DK2, 0.1); k.belt(DK2, 0.07, 0.04, 1.16);
-      put(tp, M(G.box(0.012, 0.3, 0.012), GL, { emissive: GL, outline: false, cast: false }), 0, 0.4, 0.14);
-      for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.07, 0.06, 0.2, 10), DK2, { outline: true }), 0, -0.18, 0);
-    },
-  },
+  // lính bóng tối (theo ảnh): kiếm sĩ · thương sĩ · khiên thịt có sừng cầm rìu
+  shsoldier: { spec: () => ({ ...SHADOW_BASE(), scale: 1.08 }), dress(k) { shadowSoldier(k); } },
+  shspear: { spec: () => ({ ...SHADOW_BASE(), scale: 1.16 }), dress(k) { shadowSoldier(k); } },
+  shtank: { spec: () => ({ ...SHADOW_BASE(), scale: 1.42 }), dress(k) { shadowSoldier(k, true); } },
   // ---- Stand Star Platinum (theo bản thiết kế, Jotaro triệu hồi): da tím oải hương, cơ bắp cuồn cuộn, tóc tím than dài hất ngược,
   // băng đô vàng đính ngọc, khăn đỏ quấn cổ, giáp vai xanh olive viền vàng, găng đen hở ngón cổ vàng, thắt lưng vàng có mề đay, khố trắng
   starplat: {
