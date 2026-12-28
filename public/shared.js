@@ -215,6 +215,8 @@
                   desc: 'Cây thương dài thép lam, mũi nhọn sắc lẹm, đâm rất xa. Được trang bị sẵn khi vào trận.' },
     ekkoblade:  { name: 'Kiếm thời gian Z-Drive', icon: '⏳', type: 'melee', anim: 'slash', dmg: 34, range: 3.2, arc: 110, cd: 0.4, dur: 0.36, hit: 0.44, knock: 5, wt: 1.04, color: '#3ee8c8', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm bản to màu xanh ngọc, chuôi quấn vải, vòng ngọc ở đuôi chuôi, khung kim loại kẹp lưỡi. Ekko được trang bị sẵn khi vào trận.' },
+    chainsawarm:{ name: 'Lưỡi cưa tay', icon: '🪚', type: 'melee', anim: 'dualslash', dmg: 19, range: 3.0, arc: 150, cd: 0.38, dur: 0.34, hit: 0.44, knock: 3, wt: 1.05, color: '#ff6a2a', noLoot: 1, sig: 1, dual: 1,
+                  desc: 'Lưỡi cưa máy mọc ra từ hai cẳng tay của Chainsaw Man, xích cưa gầm rú cắt xé mọi thứ. Được trang bị sẵn khi vào trận.' },
     kamish:     { name: 'Song đao Kamish', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 18, range: 2.8, arc: 140, cd: 0.34, dur: 0.32, hit: 0.44, knock: 3, wt: 1.1, color: '#ff3a2a', noLoot: 1, sig: 1, dual: 1, dual2: 'kamish2',
                   desc: 'Song đao rèn từ nanh rồng Kamish: mỗi tay một thanh, lưỡi cong răng cưa rực ánh đỏ. Sung Jin-Woo được trang bị sẵn khi vào trận.' },
     igrisblade: { name: 'Hắc kiếm Igris', icon: '⚔️', type: 'melee', anim: 'slash', dmg: 30, range: 3.2, arc: 140, cd: 0.9, dur: 0.6, hit: 0.46, knock: 6, wt: 1, color: '#5ab0ff', noLoot: 1 },
@@ -369,6 +371,7 @@
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
     { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
+    { id: 'chainsaw', series: 'csm', name: 'Chainsaw Man', icon: '🪚', preset: { hair: 'short', hairColor: '#d8a04a', accent: '#ff6a1a', eye: '#3a2a20', skin: '#efcfb4', gender: 'm' } },
     { id: 'jinwoo', series: 'solo', name: 'Sung Jin-Woo', icon: '👑', preset: { hair: 'spiky', hairColor: '#121218', accent: '#4a6aff', eye: '#5ab8ff', skin: '#efd2bc', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
@@ -398,6 +401,7 @@
     jojo:   '⭐ JoJo',
     edgerun: '🌃 Cyberpunk: Edgerunners',
     solo:   '🗡️ Solo Leveling',
+    csm:    '🪚 Chainsaw Man',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -959,8 +963,17 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
+  // ---- Chainsaw Man (Denji): Q Cưa Xé · E Cuồng Cưa · C Bản Năng Quỷ · Z Ác Quỷ Cưa Máy
+  SPECIALS.chainsaw = { name: 'Cưa Xé', icon: '🪚', kind: 'sawdash', cd: 8, c: '#ff6a1a', c2: '#d01020', ui: '#ff8a3a', len: 9, time: 260, w: 1.8, n: 3, every: 110, dmg: 30, knock: 7, bleed: 2500, pose: ['dashslash', 0.5],
+    desc: 'Rồ máy lưỡi cưa rồi lao thẳng 9 m về phía trước, xé nát mọi kẻ địch trên đường: 3 nhát cưa liên tiếp, nhát cuối hất văng, gây chảy máu 2,5 giây.',
+    r: { name: 'Cuồng Cưa', icon: '🌀', kind: 'sawspin', cd: 12, c: '#ff6a1a', c2: '#ffd27a', ui: '#ffa04a', dur: 2.4, every: 300, rad: 3.8, dmg: 9, knock: 2, bleed: 1500, spd: 0.2,
+      desc: 'Dang hai tay xoay người liên tục trong 2,4 giây (vẫn chạy được, +20% tốc chạy): hai lưỡi cưa tạo thành CƠN BÃO CƯA bán kính 3,8 m, mỗi 0,3 giây cắt trúng mọi kẻ địch xung quanh và gây chảy máu.' },
+    kc: { name: 'Bản Năng Quỷ', icon: '🩸', kind: 'devilregen', cd: 18, c: '#d01020', c2: '#ff8a3a', ui: '#ff5a5a', heal: 0.12, regen: 0.02, red: 0.3, dur: 5, anyCc: 1,
+      desc: 'Kéo dây khởi động trái tim quỷ: hồi ngay 12% máu tối đa, sau đó hồi thêm 2% máu mỗi giây và giảm 30% sát thương nhận vào trong 5 giây; giải trừ choáng / đóng băng / trói (dùng được cả khi đang bị khống chế).' },
+    z: { name: 'Ác Quỷ Cưa Máy', icon: '😈', kind: 'csmdevil', cd: 30, c: '#ff3a1a', c2: '#ffb03a', ui: '#ff6a3a', dur: 10, atk: 0.35, def: 0.2, spd: 0.25, steal: 0.12, every: 1100, range: 9, rad: 3.4, dmg: 14, knock: 5, scale: 1.22, say: 'CHAINSAW MAN!',
+      desc: 'Giải phóng toàn bộ sức mạnh Quỷ Cưa trong 10 giây: thân hình to lớn hơn, lưỡi cưa mọc khắp người; +35% sát thương, +25% tốc chạy, giảm 20% sát thương nhận, miễn khống chế, mọi đòn đánh hút 12% sát thương thành máu. Cứ mỗi 1,1 giây tự LAO VÀO kẻ địch gần nhất (9 m) và cưa nát mọi thứ xung quanh 3,4 m.' } };
   // ---- Sung Jin-Woo (Solo Leveling – Chúa tể Bóng tối): Q Ảnh Bộ · E Truy Kích Bóng Tối · C Giáp Bóng Tối · Z Đội Quân Bóng Tối
   SPECIALS.jinwoo = { name: 'Ảnh Bộ', icon: '👤', kind: 'shadowstep', cd: 8, c: '#4a6aff', c2: '#ff3a2a', ui: '#7a9aff', range: 14, at: 90, god: 300, dmg: 90, knock: 6, stun: 500, pose: ['dashslash', 0.3],
     desc: 'Tan vào bóng tối rồi hiện ra NGAY SAU LƯNG kẻ địch gần tâm ngắm nhất (14 m), tung một nhát song đao cực nhanh: sát thương lớn, choáng 0,5 giây. Không có mục tiêu thì không mất lượt.',
@@ -1052,6 +1065,7 @@
     saitama:      { hakaiCh: 0.1, hakai: 0.15, txt: 'Một đấm: 10% mỗi cú đấm trừ thêm 15% máu hiện tại của mục tiêu (boss chỉ 2%)' },
     deku:         { stunCh: 0.15, stun: 600, txt: 'One For All: 15% mỗi cú đấm làm choáng 0,6 giây' },
     jotaro:       { dr: 0.15, txt: 'Star Platinum hộ thể: giảm 15% mọi sát thương nhận' },
+    chainsaw:     { bleed: 2000, regen: 0.01, txt: 'Trái tim Quỷ Cưa: mỗi nhát cưa gây chảy máu 2 giây; hồi 1% máu mỗi giây' },
     jinwoo:       { crit: 0.15, spd: 0.08, txt: 'Chúa tể Bóng tối: 15% mỗi nhát đao chí mạng (x1,8 sát thương), +8% tốc chạy' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },
     lucius:       { crit: 0.25, txt: 'Mũi thương sắc lẹm: 25% mỗi nhát đâm chí mạng (x1,8 sát thương)' },
@@ -1678,7 +1692,7 @@
   }
 
   // nhân vật anime dùng cho chế độ random
-  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'bleach', 'opm', 'mha', 'jojo', 'edgerun', 'solo'];
+  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'bleach', 'opm', 'mha', 'jojo', 'edgerun', 'solo', 'csm'];
   // ARAM: đội 0 ở phía z âm, đội 1 ở phía z dương (vị trí trụ theo z của đội 1, đội 0 lấy đối xứng)
   const ARAM = {
     size: 5, respawn: 15000, range: 10, shotEvery: 1200, shotPct: 0.2, mainRegen: 0.05,

@@ -5,7 +5,7 @@ import { Fighter, buildWeapon } from './character.js';
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo']);
+export const HERO_IDS = new Set(['quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -2467,6 +2467,7 @@ function newSpecialFx(m, p, K) {
   if (o === 'david') { if (!m.r) sandeFx(m, p, K); else gorillaCast(m, p, K); return true; }
   if (o === 'davidskel') { if (!m.r) gravCrushFx(m, p, K); else titanPunchFx(m, p, K); return true; }
   if (o === 'yuta') { if (!m.r) yutaDashFx(m, p, K); else rikaPunchFx(m, p, K); return true; }
+  if (o === 'chainsaw') { if (!m.r) sawDashFx(m, p, K); else sawSpinFx(m, p, K); return true; }
   if (o === 'jinwoo') { if (!m.r) shadowStepFx(m, p, K); else shadowBladesFx(m, p, K); return true; }
   if (o === 'deku' && !m.r) { dekuSmashDash(m, p, K); return true; }
   return false;
@@ -2487,6 +2488,7 @@ function newCFx(m, p, K) {
     case 'hgfield': gravFieldFx(m, p, K); return true;
     case 'hsmash': dekuSmashHit(m, p); return true;
     case 'hrct': rctFx(m, p, SPS.yuta.kc); return true;
+    case 'hdevil': devilRegenFx(m, p, SPS.chainsaw.kc); return true;
     case 'hsarmor': shadowArmorFx(m, p, SPS.jinwoo.kc); return true;
     case 'yclaw': rikaClawFx(m, p, false, false); return true;
     case 'yexec': rikaClawFx(m, p, true, false); return true;
@@ -2517,6 +2519,9 @@ function newZFx(m, p, K) {
     case 'yend': yutaEndFx(m, p, SPS.yuta.z); return true;
     case 'tojiz': tojiZFx(m, p, SPS.toji.z); return true;
     case 'tojiz2': tojiVanishFx(m, p, SPS.toji.z); return true;
+    case 'csm': csmFx(m, p, SPS.chainsaw.z); return true;
+    case 'csmlunge': csmLungeFx(m, p); return true;
+    case 'csmend': if (p.csmEnd) p.csmEnd(); return true;
     case 'sharmy': shadowArmyFx(m, p, SPS.jinwoo.z); return true;
     case 'shspike': shadowSpikeFx(m, p); return true;
   }
@@ -2592,6 +2597,77 @@ function tojiVanishFx(m, p, K) {
     p.fighter.playAnim('slash', 0.3);
   });
   if (near(x, z, 55) || near(x2, z2, 55)) { A.sfx.blink(); A.noise(0.12, 0.2, 3800); A.tone(1200, 0.12, 'sine', 0.04, -600); }
+}
+
+/* ------------------------------------------------------------ Chainsaw Man (Denji) */
+const CS = { or: '#ff6a1a', red: '#d01020', blood: '#a00810', spark: '#ffd27a' };
+function sawSparks(x, y, z, n = 8) { A.burst(x, y, z, CS.spark, n, 6, 0.25, 0.06, 6); A.burst(x, y, z, CS.blood, Math.ceil(n * 0.7), 4, 0.5, 0.09, 9); }
+function sawRev(x, z, sec = 0.4) { if (near(x, z)) { A.tone(95, sec, 'sawtooth', 0.07, 60); A.noise(sec, 0.12, 2400); } }
+// Q: lao thẳng, lưỡi cưa xé dọc đường
+function sawDashFx(m, p, K) {
+  const x = m.x, y = m.y, z = m.z, yw = m.yaw, d = m.d, sx = Math.sin(yw), sz = Math.cos(yw);
+  p.fighter.playAnim('dashslash', d + 0.3); sawRev(x, z, d + 0.4);
+  ghostTrail(p, d + 0.1, CS.or, 0.8, 0.3, 0.35);
+  for (let i = 0; i < m.n; i++) A.later(d * 0.5 + i * m.ev, () => {
+    const P = posOf(p);
+    for (let k = 0; k < 2; k++) A.crescent(P.x, P.y, P.z, yw, k ? '#ffffff' : CS.or, 2.6 - k * 0.3, 150, (i % 2 ? 0.7 : -0.7) + k * 0.1, 0.22, 1.1);
+    for (let j = 0; j < 4; j++) { const t = Math.random() * m.len; sawSparks(x + sx * t, y + 1, z + sz * t, 4); }
+  });
+  A.later(d, () => { const P = posOf(p); sawSparks(P.x + sx, P.y + 1.1, P.z + sz, 14); if (p === g0().me) g0().shake = Math.max(g0().shake, 0.25); });
+}
+// E: dang tay xoay liên tục, hai vòng cưa quay quanh người
+function sawSpinFx(m, p, K) {
+  const d = m.d, until = p.sawSpinUntil = tNow() + d * 1000, live = () => p.sawSpinUntil === until && p.alive;
+  p.fighter.playAnim('odmspin', d); sawRev(m.x, m.z, d);
+  const grp = new THREE.Group(), mats = [];
+  for (let i = 0; i < 2; i++) {
+    const mt = basic(i ? '#ffffff' : CS.or, 0.55, ADD2); mats.push(mt);
+    const ring = new THREE.Mesh(crescentGeo(K.rad, 0.5, 0, Math.PI * 0.8), mt); ring.rotation.x = -Math.PI / 2; const h = new THREE.Group(); h.add(ring); h.position.y = 0.9 + i * 0.4; h.rotation.y = i * Math.PI; grp.add(h);
+  }
+  A.addFx(grp, d, (u) => {
+    const on = live(), P = posOf(p); grp.visible = on && p.fighter.group.visible; grp.position.set(P.x, P.y, P.z); grp.rotation.y = u * d * 18;
+    if (on && Math.random() < 0.8) { const a = Math.random() * 6.28; sawSparks(P.x + Math.sin(a) * K.rad * 0.8, P.y + 0.9, P.z + Math.cos(a) * K.rad * 0.8, 2); }
+  });
+  if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K);
+  if (isMe(p)) { const L = g0().L; L.buffT = d; L.buffK = { spd: K.spd }; }
+}
+// C: kéo dây khởi động, máu quỷ hồi phục cơ thể
+function devilRegenFx(m, p, K) {
+  const d = m.d;
+  p.fighter.playAnim('raise', 0.5); sawRev(m.x, m.z, 0.6);
+  A.groundRing(m.x, m.y, m.z, K.c, 2.6, 0.5); A.burst(m.x, m.y + 1.2, m.z, CS.red, 26, 5, 0.6, 0.1, 2); A.burst(m.x, m.y + 1.2, m.z, '#6aff9a', 14, 3, 0.8, 0.08, -2);
+  bodyAura(p, d, [CS.red, CS.blood, '#ff8a6a'], 0.5);
+  for (let s = 1; s <= d; s++) A.later(s, () => { const P = posOf(p); if (p.alive) A.burst(P.x, P.y + 1.2, P.z, '#6aff9a', 8, 2, 0.6, 0.07, -2); });
+  if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K);
+  if (isMe(p)) { const L = g0().L; L.stunT = L.freezeT = L.rootT = L.slowT = 0; banner('🩸 Bản Năng Quỷ: hồi máu, giảm ' + Math.round(K.red * 100) + '% sát thương trong ' + d + ' giây', K.ui, 2); }
+}
+// Z: hoá Ác Quỷ Cưa Máy – to lớn, lưỡi cưa mọc khắp vai lưng, hào quang đỏ cam
+function csmFx(m, p, K) {
+  const g = g0(), f = p.fighter, grp = f.group, base = f.baseScale, d = m.d, tok = p.csmTok = {};
+  f.playAnim('scream', 0.9); grp.scale.setScalar(base * K.scale);
+  const extra = [], tp = f.torsoPivot;
+  if (tp) for (const [x, y, z, rx, rz] of [[0.18, 0.62, -0.12, -0.9, -0.5], [-0.18, 0.62, -0.12, -0.9, 0.5], [0.1, 0.4, -0.16, -1.2, -0.2], [-0.1, 0.4, -0.16, -1.2, 0.2]]) {
+    const b = buildWeapon('chainsawarm'); b.scale.setScalar(0.7); b.position.set(x, y, z); b.rotation.set(rx, 0, rz); tp.add(b); extra.push(b);
+  }
+  const aura = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 2.8, 18, 1, true), basic(CS.or, 0.16, ADD2));
+  A.addFx(aura, d, (u) => { const P = posOf(p), on = p.csmTok === tok && p.alive; aura.visible = on; aura.position.set(P.x, P.y + 1.4, P.z); aura.rotation.y += 0.12; if (on && Math.random() < 0.5) sawSparks(P.x + (Math.random() - 0.5) * 1.4, P.y + 0.5 + Math.random() * 2, P.z + (Math.random() - 0.5) * 1.4, 2); });
+  A.boom(m.x, m.y + 1, m.z, 2.6, CS.or, 1); A.groundRing(m.x, m.y, m.z, CS.red, 5, 0.7);
+  for (let i = 0; i < 3; i++) A.later(i * 0.12, () => A.burst(m.x, m.y + 1.2, m.z, i % 2 ? CS.or : CS.blood, 24, 7, 0.7, 0.07, 3));
+  A.spName(m.x, m.y + 3.3, m.z, K); if (near(m.x, m.z, 70)) { A.sayLine(m.x, m.y + 4, m.z, K.say, K.ui); sawRev(m.x, m.z, 1.2); A.sfx.roar && A.sfx.roar(); }
+  const end = () => { if (p.csmTok !== tok) return; p.csmTok = null; grp.scale.setScalar(base); for (const b of extra) if (b.parent) b.parent.remove(b); };
+  p.csmEnd = end; A.later(d + 0.1, end);
+  if (isMe(p)) { const L = g.L; L.buffT = d; L.buffK = { spd: K.spd }; L.stunT = L.freezeT = L.rootT = L.slowT = 0; g.shake = Math.max(g.shake, 0.5); banner('😈 ÁC QUỶ CƯA MÁY – ' + d + ' giây', K.ui, 2.4); }
+}
+function csmLungeFx(m, p) {
+  const yw = m.yaw;
+  A.afterimage(p, m.x, m.y, m.z, yw, CS.or);
+  if (!isMe(p)) { p.x = p.tx = m.x2; p.z = p.tz = m.z2; }
+  A.later(0.17, () => {
+    p.fighter.playAnim('dualslash', 0.3);
+    for (let i = 0; i < 3; i++) A.crescent(m.x2, m.y, m.z2, yw + i * 2.1, i === 1 ? '#ffffff' : CS.or, m.r, 200, (i - 1) * 0.5, 0.28, 1.1);
+    sawSparks(m.x2, m.y + 1, m.z2, 16); A.groundRing(m.x2, m.y, m.z2, CS.red, m.r, 0.35);
+    if (near(m.x2, m.z2)) { A.sfx.swing(); A.noise(0.15, 0.2, 2600); }
+  });
 }
 
 /* ------------------------------------------------------------ Sung Jin-Woo (Chúa tể Bóng tối) */

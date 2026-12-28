@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo).
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man).
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -193,6 +193,37 @@ ART.jinwoo = {
     fig(64, 58, 1.15, '#141622'); g.beginPath(); g.moveTo(64, 36); g.quadraticCurveTo(86, 26, 84, 62); g.lineWidth = 7; g.strokeStyle = '#d8201c'; g.stroke(); // Igris: chùm lông đỏ
     for (const [x, y, c] of [[30, 56, '#d8c0ff'], [64, 49, '#8ad0ff'], [98, 59, '#8ad0ff']]) glow(g, c, 8, () => { g.beginPath(); g.ellipse(x, y, 6, 2, 0, 0, TAU); fill(g, c); });
     star(g, 64, 16, 4, 10, 4, '#cfd8ff'); },
+};
+
+// Chainsaw Man: lưỡi cưa máy · bão cưa · trái tim dây giật · đầu quỷ cưa
+const CSO = '#ff6a1a', CSR = '#d01020';
+function sawBar(g, x0, y0, x1, y1, w = 12) { // hộp máy (x0,y0) → mũi thanh dẫn (x1,y1)
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  rrect(g, -6, -w * 0.9, L * 0.26, w * 1.8, 4); fill(g, CSO); ink(g, 3);
+  rrect(g, L * 0.2, -w / 2, L * 0.8, w, w / 2); fill(g, '#d8dde4'); ink(g, 3);
+  g.fillStyle = '#2a2a32'; for (let t = L * 0.24; t < L * 0.97; t += 7) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(t, s * w / 2); g.lineTo(t + 3.5, s * (w / 2 + 5)); g.lineTo(t + 7, s * w / 2); g.fill(); }
+  g.beginPath(); g.moveTo(L * 0.26, 0); g.lineTo(L * 0.94, 0); g.lineWidth = 2; g.strokeStyle = '#9aa2ac'; g.stroke();
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(L * (0.45 + i * 0.16), (i % 2 ? 2 : -2), 2.5, 0, TAU); fill(g, '#a00810'); }
+  g.restore();
+}
+const sparks = (g, x, y, n, r) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = r * (0.4 + (i % 3) * 0.3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); glow(g, '#ffd27a', 6, () => { g.lineWidth = 2.5; g.strokeStyle = '#ffd27a'; g.stroke(); }); } };
+ART.chainsaw = {
+  Q(g) { disc(g, CSO); speedLines(g, 40, 70, 30, 5, '#ffd0a0aa', 8, 2.5); sawBar(g, 20, 96, 110, 34, 12); sparks(g, 104, 38, 7, 18); },
+  E(g) { disc(g, '#ffa04a');
+    for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(64, 64, 40 - i * 12, i * 1.5, i * 1.5 + Math.PI * 1.5); glow(g, CSO, 10, () => { g.lineWidth = 9; g.strokeStyle = '#d8dde4'; g.stroke(); }); g.lineWidth = 2; g.strokeStyle = '#2a2a32'; g.setLineDash([3, 4]); g.stroke(); g.setLineDash([]); }
+    g.beginPath(); g.arc(64, 64, 11, 0, TAU); fill(g, CSO); ink(g, 3); sparks(g, 100, 40, 5, 14); sparks(g, 30, 92, 5, 14); },
+  C(g) { disc(g, CSR);
+    g.beginPath(); g.moveTo(64, 102); g.bezierCurveTo(20, 72, 26, 30, 52, 32); g.quadraticCurveTo(62, 34, 64, 46); g.quadraticCurveTo(66, 34, 76, 32); g.bezierCurveTo(102, 30, 108, 72, 64, 102); g.closePath();
+    glow(g, CSR, 14, () => fill(g, grad(g, 64, 30, 64, 102, [[0, '#ff4a3a'], [1, '#8a0810']]))); ink(g, 3.5);
+    g.beginPath(); g.moveTo(64, 60); g.lineTo(98, 22); g.lineWidth = 2.5; g.strokeStyle = '#e8dcc0'; g.stroke(); rrect(g, 90, 14, 20, 8, 3); fill(g, '#1a1a1a'); ink(g, 2);
+    g.fillStyle = '#6aff9a'; rrect(g, 34, 66, 18, 6, 2); g.fill(); rrect(g, 40, 60, 6, 18, 2); g.fill(); },
+  Z(g) { disc(g, '#ff3a1a');
+    sawBar(g, 64, 50, 64, 6, 11);
+    g.beginPath(); g.ellipse(64, 74, 34, 32, 0, 0, TAU); glow(g, CSO, 12, () => fill(g, '#d8641e')); ink(g, 3.5);
+    g.beginPath(); g.ellipse(64, 86, 24, 10, 0, 0, TAU); fill(g, '#3a0808');
+    g.fillStyle = '#f4efe2'; for (let i = 0; i < 7; i++) { const x = 44 + i * 6.5; g.beginPath(); g.moveTo(x, 77); g.lineTo(x + 3.2, 86); g.lineTo(x + 6.5, 77); g.fill(); g.beginPath(); g.moveTo(x + 3, 95); g.lineTo(x + 6.2, 87); g.lineTo(x + 9.5, 95); g.fill(); }
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(64 + s * 15, 64, 5, 3, s * 0.3, 0, TAU); glow(g, '#fff8e0', 6, () => fill(g, '#fff8e0')); } },
 };
 
 /* ------------------------------------------------------------ tra cứu */

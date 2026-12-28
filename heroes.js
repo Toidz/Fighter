@@ -983,6 +983,7 @@ module.exports = function createHeroes(A) {
     if (!att || att === tg) return;
     const t = now();
     if (!(final > 0)) return;
+    if (att.csm && att.csm.until > t && !att.mob) healBy(room, att, final * att.csm.K.steal); // Chainsaw Man Z: hút máu
     if (wHit && !att.mob && att.profile && att.profile.outfit === 'david' && (att.cyber || 0) < 100) { att.cyber = Math.min(100, (att.cyber || 0) + S.PASSIVE.david.cyber); send(att, { t: 'cyber', n: att.cyber }); }
   }
   // David: máu dưới 40% thì đánh nhanh hơn 10%
@@ -1109,6 +1110,56 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
+  /* ------------------------------------------------------------ Chainsaw Man (Denji) */
+  // Q Cưa Xé: lao K.len m (người chơi tự lướt ở client, bot do server dời), K.n nhát cưa dọc đường lao, nhát cuối hất văng
+  sp.sawdash = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len);
+    setCd(p, second, K, t); busy(p, t, K.time + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    if (p.bot) { p.x += Math.sin(yaw) * len; p.z += Math.cos(yaw) * len; }
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.time / 1000, n: K.n, ev: K.every / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, K.time * 0.5 + i * K.every, () => { if (p.alive) beamHit(room, p, x0, y0, z0, yaw, len + 1, K.w, K.dmg, i === K.n - 1 ? K.knock : 1, wk, { eff: { bleed: K.bleed } }); });
+    return true;
+  };
+  // E Cuồng Cưa: xoay người K.dur giây, mỗi K.every ms cưa trúng mọi kẻ địch trong K.rad m quanh người (đi theo người)
+  sp.sawspin = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), ms = K.dur * 1000, tok = p.sawSpin = {};
+    setCd(p, second, K, t); busy(p, t, 200); p.nextAtk = Math.max(p.nextAtk || 0, t + ms);
+    p.buff = { atk: 0, def: 0, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
+    bcast(room, { ...spMsg(p, second, yaw), d: K.dur, r: second ? 1 : 0 });
+    for (let at = K.every; at <= ms; at += K.every) later(room, at, () => { if (p.alive && p.sawSpin === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: { bleed: K.bleed } } }); });
+    later(room, ms, () => { if (p.sawSpin === tok) p.sawSpin = null; });
+    return true;
+  };
+  // C Bản Năng Quỷ: hồi K.heal máu, hồi thêm K.regen mỗi giây + giảm K.red sát thương trong K.dur giây, giải khống chế
+  c.devilregen = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, tok = p.devilRegen = {};
+    freeCc(p, t, 300); p.slowUntil = 0;
+    healBy(room, p, p.maxHp * K.heal);
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🩸 BẢN NĂNG QUỶ';
+    bcast(room, { t: 'spc', id: p.id, k: 'hdevil', ...pos(p), d: K.dur });
+    for (let s = 1; s <= K.dur; s++) later(room, s * 1000, () => { if (p.devilRegen === tok && p.alive) healBy(room, p, p.maxHp * K.regen); });
+    return true;
+  };
+  // Z Ác Quỷ Cưa Máy: K.dur giây buff + hút máu (postDamage); mỗi K.every ms tự lao vào kẻ địch gần nhất trong K.range m rồi cưa K.rad m
+  z.csmdevil = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.z'), tok = p.csm = { until: t + ms, K };
+    if (p.veh) dismount(room, p);
+    p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
+    freeCc(p, t, ms); busy(p, t, 500);
+    bcast(room, { t: 'zsk', id: p.id, k: 'csm', ...pos(p), d: K.dur });
+    for (let at = 600; at < ms; at += K.every) later(room, at, () => {
+      if (p.csm !== tok || !p.alive) return;
+      const tg = foesNear(room, p, K.range, now())[0]; if (!tg) return;
+      const x0 = p.x, z0 = p.z, d = Math.hypot(tg.x - x0, tg.z - z0) || 1, stop = Math.max(0, d - (tg.rad || C.PLAYER_R) - 1.1), nx = x0 + (tg.x - x0) / d * stop, nz = z0 + (tg.z - z0) / d * stop;
+      p.yaw = Math.atan2(tg.x - x0, tg.z - z0);
+      if (p.bot) { p.x = nx; p.z = nz; } else if (stop > 0.5) { const ci = p.ccImmUntil, gd = p.godUntil; p.ccImmUntil = 0; p.godUntil = 0; pullTo(room, p, nx, nz, 160); p.ccImmUntil = ci; p.godUntil = gd; } // tự lao: bỏ qua miễn khống chế của chính mình
+      bcast(room, { t: 'zsk', id: p.id, k: 'csmlunge', x: r2(x0), y: r2(p.y), z: r2(z0), x2: r2(nx), z2: r2(nz), yaw: r2(p.yaw), r: K.rad });
+      later(room, 180, () => { if (p.csm === tok && p.alive) areaHit(room, p, nx, p.y + 0.9, nz, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: { bleed: 1500 } } }); });
+    });
+    later(room, ms, () => { if (p.csm === tok) { p.csm = null; bcast(room, { t: 'zsk', id: p.id, k: 'csmend', ...pos(p) }); } });
+    return true;
+  };
+
   /* ------------------------------------------------------------ Sung Jin-Woo (Chúa tể Bóng tối) */
   // Q Ảnh Bộ: hiện ra sau lưng mục tiêu (người chơi tự dịch chuyển ở client và gửi tg/x2/z2, bot do server dời) rồi chém một nhát cực nhanh
   sp.shadowstep = function (room, p, K, yaw, second, m) {

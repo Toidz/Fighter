@@ -601,6 +601,15 @@ export function buildWeapon(key) {
       for (let i = 0; i < 5; i++) P(G.tor(0.018, 0.005, 8), '#c8ccd6', 0, -0.23 - i * 0.04, 0, i % 2 ? 0 : Math.PI / 2, 0, 0, { outline: false }); // xích
       break;
     }
+    case 'chainsawarm': { EDGE_FWD(); // lưỡi cưa máy mọc ra từ cẳng tay: hộp máy cam, thanh dẫn thép dài, xích răng cưa sẫm chạy quanh mép
+      P(G.box(0.14, 0.2, 0.12), '#e8641a', 0, -0.02, 0); P(G.box(0.15, 0.05, 0.13), '#3a2a24', 0, 0.06, 0, 0, 0, 0, { outline: false });
+      P(G.cyl(0.03, 0.03, 0.16, 8), '#2a2226', 0, -0.06, 0.07, Math.PI / 2, 0, 0);
+      SH(shapeGeo('csbar', [[-0.06, 0], [-0.06, 0.78], ['q', -0.06, 0.88, 0, 0.9], ['q', 0.06, 0.88, 0.06, 0.78], [0.06, 0]], 0.02), '#d8dde4', 0, 0.1, 0, { ot: 1.04 });
+      for (let i = 0; i < 15; i++) for (const s of [-1, 1]) P(G.cone(0.016, 0.04, 3), '#2a2a32', s * 0.068, 0.14 + i * 0.054, 0, 0, 0, -s * Math.PI / 2, { outline: false });
+      P(G.box(0.06, 0.62, 0.024), '#9aa2ac', 0, 0.48, 0, 0, 0, 0, { outline: false });
+      for (let i = 0; i < 4; i++) P(G.sph(0.018, 6, 5), '#a01010', (i % 2 ? 0.02 : -0.025), 0.3 + i * 0.15, 0.012, 0, 0, 0, { outline: false }); // vệt máu
+      break;
+    }
     case 'kamish': case 'kamish2': { EDGE_FWD(); // song đao Kamish: lưỡi cong dài rực đỏ phát sáng, chuôi quấn vảy đen; thanh phải chân lưỡi đen gai nhọn, thanh trái chắn gai màu xương
       const RD = '#ff3a22', RDE = '#c01406', BKK = '#18121a', BONE = '#efe2b8', two = key === 'kamish2';
       wrap(-0.16, 0.1, 0.026, '#2a2430', '#5a5266'); P(G.cone(0.03, 0.1, 6), BKK, 0, -0.22, 0, Math.PI); glow(G.sph(0.018, 6, 5), RD, 0, -0.27, 0);
