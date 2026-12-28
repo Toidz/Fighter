@@ -377,7 +377,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bakiC: null, wbShield: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, hollowUntil: 0, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -3409,7 +3409,7 @@ function blinkSpot(map, m, tg) {
 /* --------------------------------------------------------------- AI quái */
 function zombieThink(room, m, dt, t) {
   if (m.kind === 'shadow') { const ow = room.players.get(m.owner); if (!ow || !ow.alive) m.until = 0; } // Jin-Woo gục: đội quân bóng tối tan biến
-  const Z = m.cfg || minionCfg(m.kind), mwk = m.kind === 'shadow' ? 'sp_jinwoo.z' : m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'bear' ? 'sp_copyninja.r' : m.kind === 'titan' ? 'titanfist' : m.kind === 'blackdog' ? 'sp_yangjian.c' : m.kind === 'flesh' ? 'sp_muzan.c' : 'zombie';
+  const Z = m.cfg || minionCfg(m.kind), mwk = m.wk ? m.wk : m.kind === 'shadow' ? 'sp_jinwoo.z' : m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'bear' ? 'sp_copyninja.r' : m.kind === 'titan' ? 'titanfist' : m.kind === 'blackdog' ? 'sp_yangjian.c' : m.kind === 'flesh' ? 'sp_muzan.c' : 'zombie';
   if (t >= m.until) {
     m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 });
     if (m.kind === 'soulw') { // hết giờ: phát nổ thành linh hồn gây sát thương diện rộng
@@ -3433,7 +3433,7 @@ function zombieThink(room, m, dt, t) {
       m.nextAtk = t + 1000; m.lastAtkAt = t;
       if (m.atkMs) m.nextAtk = t + m.atkMs; else if (m.kind === 'blackdog') m.nextAtk = t + 750; else if (m.kind === 'flesh') m.nextAtk = t + 1200; else if (m.kind === 'bear') m.nextAtk = t + 1100; else if (m.kind === 'titan') m.nextAtk = t + 1500;
       bcast(room, { t: 'matk', id: m.id, w: m.w ? m.w : m.kind === 'flesh' ? 'muzanclaw' : m.kind === 'clone' ? 'ruyi' : m.kind === 'bear' || m.kind === 'blackdog' ? 'claw' : m.kind === 'titan' ? 'titanfist' : 'fist' });
-      room.actions.push({ at: t + (m.hitMs ? m.hitMs : m.kind === 'flesh' ? 300 : m.kind === 'clone' ? 420 : m.kind === 'bear' || m.kind === 'blackdog' ? 380 : m.kind === 'titan' ? 520 : 180), fn: () => { if (!m.alive) return; const h = meleeHit(room, m, m.yaw, Z.melee, mwk); if (m.healPct && h && h.size) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * m.healPct); } });
+      room.actions.push({ at: t + (m.hitMs ? m.hitMs : m.kind === 'flesh' ? 300 : m.kind === 'clone' ? 420 : m.kind === 'bear' || m.kind === 'blackdog' ? 380 : m.kind === 'titan' ? 520 : 180), fn: () => { if (!m.alive) return; const h = meleeHit(room, m, m.yaw, Z.melee, mwk); if (m.healPct && h && h.size) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * m.healPct); if (m.adapt && h && h.size && m.adaptN < m.adaptMax) { m.adaptN++; m.dmgMul *= 1 + m.adapt; bcast(room, { t: 'zsk', id: m.owner, k: 'mhadapt', mid: m.id, n: m.adaptN }); } } });
     }
   } else {
     const o = room.players.get(m.owner) || room.mobs.get(m.owner);

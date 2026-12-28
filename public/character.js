@@ -60,6 +60,10 @@ const FACE_STYLE = {
   captain: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#8a6a30', iris: 1.0 }, // mặt nạ xanh vẽ trong FACE_PAINT
   hulk: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#0e1a0c', eyeColor: '#2a8a1a', iris: 0.85 }, // miệng gầm vẽ trong FACE_PAINT
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
+  baki: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#141014', iris: 1.0 },
+  whitebeard: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#e8e8e8', eyeColor: '#c8a030', iris: 0.9 }, // ria trăng lưỡi liềm dựng trong trang phục
+  sukuna: { eye: 'sharp', brow: 'angry', mouth: 'smirk', browColor: '#c87880', eyeColor: '#d01828', iris: 0.85 }, // vết xăm mặt vẽ trong FACE_PAINT
+  megumi: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#141420', eyeColor: '#2a4a5a', iris: 1.0 },
   jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
@@ -601,6 +605,19 @@ export function buildWeapon(key) {
       for (let i = 0; i < 5; i++) P(G.tor(0.018, 0.005, 8), '#c8ccd6', 0, -0.23 - i * 0.04, 0, i % 2 ? 0 : Math.PI / 2, 0, 0, { outline: false }); // xích
       break;
     }
+    case 'murakumo': { grip = [Math.PI / 2 + 0.1, 0, 0]; // đại đao Murakumogiri: cán dài quấn sọc đen nâu, chuôi đồng, lưỡi cong lớn sống răng cưa
+      P(G.cyl(0.032, 0.036, 2.2, 10), '#5a3a26', 0, 0.3, 0); for (let y = -0.7; y < 1.35; y += 0.09) P(G.tor(0.036, 0.01, 8), '#1a1412', 0, y, 0, Math.PI / 2, 0, 0.5, { outline: false });
+      P(G.cyl(0.05, 0.04, 0.1, 10), '#c8a050', 0, -0.82, 0); P(G.box(0.1, 0.16, 0.08), '#c8a050', 0, 1.42, 0); P(G.box(0.12, 0.03, 0.09), '#8a6a2a', 0, 1.35, 0, 0, 0, 0, { outline: false });
+      SH(shapeGeo('mkblade', [[-0.05, 0], [-0.07, 0.3], ['q', -0.06, 0.62, 0.08, 0.78], ['q', 0.16, 0.5, 0.14, 0.2], [0.06, 0]], 0.02), '#e8eef6', 0.02, 1.5, 0, { ot: 1.04 });
+      for (let i = 0; i < 7; i++) P(G.cone(0.02, 0.05, 3), '#3a3a44', -0.075 + (i > 4 ? (i - 4) * 0.02 : 0), 1.56 + i * 0.08, 0, 0, 0, Math.PI / 2, { outline: false }); // sống răng cưa
+      break;
+    }
+    case 'mahosword': { EDGE_FWD(); // Kiếm Diệt Tà của Ma Hư La: lưỡi to bản trắng ngà, gắn liền cẳng tay
+      P(G.box(0.12, 0.2, 0.12), '#d8d0bc', 0, -0.02, 0);
+      SH(shapeGeo('mhblade', [[-0.07, 0], [-0.09, 0.9], ['q', -0.04, 1.2, 0.02, 1.26], ['q', 0.08, 1.0, 0.07, 0.4], [0.06, 0]], 0.03), '#f4f0e0', 0, 0.1, 0, { ot: 1.04 });
+      glow(G.box(0.014, 0.9, 0.036), '#ffe8a0', 0, 0.6, 0);
+      break;
+    }
     case 'chainsawarm': { EDGE_FWD(); // lưỡi cưa máy mọc ra từ cẳng tay: hộp máy cam, thanh dẫn thép dài, xích răng cưa sẫm chạy quanh mép
       P(G.box(0.14, 0.2, 0.12), '#e8641a', 0, -0.02, 0); P(G.box(0.15, 0.05, 0.13), '#3a2a24', 0, 0.06, 0, 0, 0, 0, { outline: false });
       P(G.cyl(0.03, 0.03, 0.16, 8), '#2a2226', 0, -0.06, 0.07, Math.PI / 2, 0, 0);
@@ -1112,7 +1129,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw':
+    case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'bakifist': case 'cursedhand': case 'megumifist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');

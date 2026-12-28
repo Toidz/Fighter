@@ -353,6 +353,18 @@ const HAIRDO = {
     for (let i = 0; i < 7; i++) { const az = Math.PI + (i - 3) * 0.38; lock(head, c, [az, 0.85, 0.3], [az + (i - 3) * 0.04, 1.55, 0.37], [az + (i - 3) * 0.1, 2.15 + (i % 2) * 0.12, 0.37], 0.2, { th: 0.5 }); }
     for (let i = 0; i < 8; i++) { const az = (i / 8) * 6.28 + 0.2; lock(head, c, [az, 0.2, 0.3], [az + 0.3, 0.32, 0.37], [az + 0.65, 0.62 + (i % 3) * 0.1, 0.38], 0.16, { th: 0.55 }); }
   },
+  // Sukuna: tóc hồng ngắn dựng ngược lởm chởm, mái thưa hở trán
+  sukuna(head, c) {
+    skull(head, c, 0.9, 1.85, 0.298);
+    for (let i = 0; i < 14; i++) { const az = (i / 14) * 6.28, th = 0.5 + (i % 3) * 0.12; lock(head, c, [az, th, 0.29], [az + 0.1, th - 0.15, 0.37], [az + 0.15, th - 0.3 + (Math.abs(Math.cos(az)) < 0.5 ? 0.1 : 0), 0.43], 0.16, { th: 0.6 }); }
+    for (const az of [-0.35, 0, 0.35]) lock(head, c, [az, 0.55, 0.3], [az * 1.2, 0.8, 0.34], [az * 1.4, 0.98, 0.32], 0.1, { th: 0.5 });
+  },
+  // Megumi: tóc đen dựng tua tủa như nhím biển, xoè ra sau và hai bên
+  megumi(head, c) {
+    skull(head, c, 1.0, 2.0, 0.3);
+    for (let i = 0; i < 16; i++) { const az = (i / 16) * 6.28, front = Math.cos(az) > 0.6, th = front ? 0.7 : 0.55 + (i % 3) * 0.15; lock(head, c, [az, th, 0.29], [az + 0.08, th - 0.1, 0.4], [az + 0.12, th - (front ? 0.05 : 0.25), front ? 0.4 : 0.52], front ? 0.14 : 0.2, { th: 0.55 }); }
+    for (const az of [-0.3, 0.05, 0.38]) lock(head, c, [az, 0.5, 0.3], [az, 0.9, 0.35], [az + 0.1, 1.18, 0.32], 0.11, { th: 0.5 });
+  },
   // Hulk: tóc đen ngắn rối dựng lởm chởm
   hulk(head, c) {
     skull(head, c, 0.95, 1.85, 0.298);
@@ -436,7 +448,8 @@ const HAIRDO = {
   },
 };
 HAIRDO.davidskel = HAIRDO.david; // Cyberskeleton giữ nguyên đầu David
-const HAIR_OF = { jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+HAIRDO.baki = HAIRDO.jinwoo; // Baki: tóc đen rối bồng giống kiểu Jin-Woo
+const HAIR_OF = { baki: ['spiky'], sukuna: ['spiky'], megumi: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -562,6 +575,15 @@ export const FACE_PAINT = {
     line(g, '#1c2812', 4.4, [100, 214], [128, 200, 156, 214]); // miệng mím chặt, khoé trễ xuống (giận dữ)
     line(g, 'rgba(28,48,18,0.5)', 3, [112, 226], [128, 230, 144, 226]); // bóng môi dưới
     mirror((X) => { line(g, 'rgba(20,50,15,0.7)', 3, [X(10), 112], [X(22), 120, X(14), 134]); line(g, 'rgba(20,50,15,0.6)', 2.5, [X(42), 180], [X(56), 196, X(54), 214]); });
+  },
+  // Sukuna: mắt thứ hai dưới mắt chính, vạch đen ngang gò má, vạch trên trán
+  sukuna(g) {
+    mirror((X) => {
+      g.fillStyle = '#1a0a0c'; g.beginPath(); g.ellipse(X(52), 168, 20, 5, 0, 0, 7); g.fill();
+      g.fillStyle = '#d01828'; g.beginPath(); g.ellipse(X(52), 168, 5, 3, 0, 0, 7); g.fill();
+      line(g, '#1a0a0c', 6, [X(30), 192], [X(60), 188, X(92), 194]);
+      line(g, '#1a0a0c', 5, [X(18), 86], [X(40), 80, X(58), 86]);
+    });
   },
   // Deku: tàn nhang trên hai gò má
   deku(g) {

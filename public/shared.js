@@ -215,6 +215,15 @@
                   desc: 'Cây thương dài thép lam, mũi nhọn sắc lẹm, đâm rất xa. Được trang bị sẵn khi vào trận.' },
     ekkoblade:  { name: 'Kiếm thời gian Z-Drive', icon: '⏳', type: 'melee', anim: 'slash', dmg: 34, range: 3.2, arc: 110, cd: 0.4, dur: 0.36, hit: 0.44, knock: 5, wt: 1.04, color: '#3ee8c8', noLoot: 1, sig: 1,
                   desc: 'Thanh kiếm bản to màu xanh ngọc, chuôi quấn vải, vòng ngọc ở đuôi chuôi, khung kim loại kẹp lưỡi. Ekko được trang bị sẵn khi vào trận.' },
+    murakumo:   { name: 'Đại đao Murakumogiri', icon: '🔱', type: 'melee', anim: 'sweep', dmg: 40, range: 4.4, arc: 160, cd: 0.7, dur: 0.6, hit: 0.5, knock: 9, wt: 0.95, color: '#e8f0ff', noLoot: 1, sig: 1,
+                  desc: 'Thanh đại đao (bisento) cán dài của Râu Trắng, lưỡi cong lớn sống răng cưa. Mỗi nhát quét kèm chấn động.' },
+    cursedhand: { name: 'Thủ ấn Vua Lời Nguyền', icon: '🤞', type: 'melee', anim: 'punchR', dmg: 30, range: 2.8, arc: 130, cd: 0.36, dur: 0.32, hit: 0.42, knock: 5, wt: 1.1, color: '#ff3a4a', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Bàn tay trần xăm hình của Sukuna – mỗi cú đánh xen lẫn nhát chém vô hình.' },
+    megumifist: { name: 'Thủ ấn Thập Chủng', icon: '🐺', type: 'melee', anim: 'punchR', dmg: 28, range: 2.6, arc: 120, cd: 0.36, dur: 0.32, hit: 0.42, knock: 4, wt: 1.05, color: '#6a8aff', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Megumi chiến đấu tay không, sẵn sàng kết ấn triệu hồi thức thần từ cái bóng.' },
+    mahosword:  { name: 'Kiếm Diệt Tà', icon: '⚔️', type: 'melee', anim: 'chop', dmg: 40, range: 3.6, arc: 150, cd: 1.1, dur: 0.7, hit: 0.5, knock: 9, wt: 1, color: '#f4f0e0', noLoot: 1 },
+    bakifist:   { name: 'Quyền Hanma', icon: '👊', type: 'melee', anim: 'punchR', dmg: 30, range: 2.6, arc: 120, cd: 0.34, dur: 0.3, hit: 0.42, knock: 5, wt: 1.1, color: '#ffb070', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Nắm đấm trần của Baki Hanma – quấn băng cổ tay, mỗi cú đấm đủ sức đánh gục thú dữ.' },
     chainsawarm:{ name: 'Lưỡi cưa tay', icon: '🪚', type: 'melee', anim: 'dualslash', dmg: 19, range: 3.0, arc: 150, cd: 0.38, dur: 0.34, hit: 0.44, knock: 3, wt: 1.05, color: '#ff6a2a', noLoot: 1, sig: 1, dual: 1,
                   desc: 'Lưỡi cưa máy mọc ra từ hai cẳng tay của Chainsaw Man, xích cưa gầm rú cắt xé mọi thứ. Được trang bị sẵn khi vào trận.' },
     kamish:     { name: 'Song đao Kamish', icon: '🗡️', type: 'melee', anim: 'dualslash', dmg: 18, range: 2.8, arc: 140, cd: 0.34, dur: 0.32, hit: 0.44, knock: 3, wt: 1.1, color: '#ff3a2a', noLoot: 1, sig: 1, dual: 1, dual2: 'kamish2',
@@ -371,6 +380,10 @@
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
     { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
+    { id: 'whitebeard', series: 'pirate', name: 'Râu Trắng', icon: '🌙', preset: { hair: 'short', hairColor: '#e8e8e8', accent: '#e8e0c8', eye: '#c8a030', skin: '#d8a078', gender: 'm' } },
+    { id: 'sukuna', series: 'jujutsu', name: 'Ryomen Sukuna', icon: '👺', preset: { hair: 'spiky', hairColor: '#f2a0a8', accent: '#c81e2a', eye: '#d01828', skin: '#f0d0b8', gender: 'm' } },
+    { id: 'megumi', series: 'jujutsu', name: 'Fushiguro Megumi', icon: '🐺', preset: { hair: 'spiky', hairColor: '#141420', accent: '#2a3a8a', eye: '#2a3a4a', skin: '#f0d2bc', gender: 'm' } },
+    { id: 'baki', series: 'baki', name: 'Baki Hanma', icon: '👹', preset: { hair: 'spiky', hairColor: '#141014', accent: '#c81e24', eye: '#2a1810', skin: '#d8986a', gender: 'm' } },
     { id: 'chainsaw', series: 'csm', name: 'Chainsaw Man', icon: '🪚', preset: { hair: 'short', hairColor: '#d8a04a', accent: '#ff6a1a', eye: '#3a2a20', skin: '#efcfb4', gender: 'm' } },
     { id: 'jinwoo', series: 'solo', name: 'Sung Jin-Woo', icon: '👑', preset: { hair: 'spiky', hairColor: '#121218', accent: '#4a6aff', eye: '#5ab8ff', skin: '#efd2bc', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#16161c', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
@@ -402,6 +415,7 @@
     edgerun: '🌃 Cyberpunk: Edgerunners',
     solo:   '🗡️ Solo Leveling',
     csm:    '🪚 Chainsaw Man',
+    baki:   '👹 Baki',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -963,8 +977,44 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', baki: 'bakifist', whitebeard: 'murakumo', sukuna: 'cursedhand', megumi: 'megumifist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
+  // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
+  SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
+    desc: 'Bao phủ nắm đấm bằng năng lượng chấn động (bầu không khí nứt vỡ như kính) rồi đấm thẳng: sóng xung kích lao 12 m về phía trước, sát thương lớn và hất văng mọi kẻ địch trên đường.',
+    r: { name: 'Địa Chấn', icon: '🌋', kind: 'quakeslam', cd: 11, c: '#cfe8ff', c2: '#8a7a6a', ui: '#cfe8ff', delay: 450, rad: 6.5, dmg: 85, knock: 10, up: 900, pose: ['smash', 0.7],
+      desc: 'Đấm mạnh xuống mặt đất: vết nứt chấn động lan rộng 6,5 m quanh người, sát thương lớn và hất tung mọi kẻ địch trong phạm vi.' },
+    kc: { name: 'Rung Chấn Phòng Ngự', icon: '🛡️', kind: 'quakeshield', cd: 14, c: '#cfe8ff', c2: '#ffffff', ui: '#cfe8ff', dur: 3, red: 0.5, every: 500, rad: 3.2, dmg: 4, knock: 14,
+      desc: 'Bao quanh cơ thể một lớp màng chấn động trong 3 giây: giảm 50% sát thương nhận vào, cứ 0,5 giây đẩy văng mọi kẻ địch áp sát trong 3,2 m.' },
+    z: { name: 'Thiên Băng Địa Liệt', icon: '🌊', kind: 'gurasea', cd: 30, c: '#e8f4ff', c2: '#6ab0ff', ui: '#cfe8ff', charge: 700, n: 3, every: 550, rad: 14, dmg: 48, knock: 14, up: 700, say: 'Gura Gura no Mi!',
+      desc: 'Giải phóng toàn bộ sức mạnh trái Gura Gura: hai tay đấm nứt cả bầu trời, tạo 3 đợt sóng chấn động khổng lồ lan rộng 14 m – mỗi đợt gây sát thương cực lớn, hất tung mọi kẻ địch; mặt đất rung chuyển dữ dội.' } };
+  // ---- Ryomen Sukuna (Vua Lời Nguyền): Q Giải · E Bát · C Chú Lực Phòng Ngự · Z Phục Ma Ngự Trù Tử
+  SPECIALS.sukuna = { name: 'Giải (Dismantle)', icon: '✂️', kind: 'dismantle', cd: 7, c: '#ff2a3a', c2: '#ffffff', ui: '#ff5a6a', range: 14, at: 90, len: 12, dmg: 88, knock: 6, pose: ['shoot', 0.35],
+    desc: 'Phẩy tay phóng một nhát chém VÔ HÌNH cực nhanh vào kẻ địch gần tâm ngắm nhất (14 m) – trúng gần như tức thì, sát thương lớn. Không có mục tiêu: nhát chém cắt thẳng 12 m về phía trước.',
+    r: { name: 'Bát (Cleave)', icon: '🔪', kind: 'cleave', cd: 11, c: '#ff2a3a', c2: '#2a0008', ui: '#ff5a6a', n: 6, every: 90, delay: 150, len: 9, arc: 100, dmg: 14, knock: 2, pose: ['slash', 0.6],
+      desc: 'Tung 6 nhát chém liên tiếp theo hình quạt 100° (9 m) trước mặt, cắt xuyên mọi kẻ địch bên trong.' },
+    kc: { name: 'Chú Lực Phòng Ngự', icon: '🛡️', kind: 'cursedguard', cd: 16, c: '#c81e2a', c2: '#2a0008', ui: '#ff5a6a', pct: 0.12, red: 0.35, dur: 4,
+      desc: 'Chú lực đỏ thẫm bao phủ cơ thể trong 4 giây: lá chắn bằng 12% máu tối đa và giảm 35% sát thương nhận vào.' },
+    z: { name: 'Lãnh Địa Triển Khai: Phục Ma Ngự Trù Tử', icon: '⛩️', kind: 'malevolent', cd: 30, c: '#d01828', c2: '#1a0004', ui: '#ff4a5a', dur: 6, rad: 14, every: 300, first: 600, dmg: 8, say: 'Lãnh địa triển khai… Phục Ma Ngự Trù Tử!',
+      desc: 'Triển khai lãnh địa KHÔNG CẦN VÁCH NGĂN bán kính 14 m quanh chỗ đứng trong 6 giây: điện thờ quỷ dữ hiện lên sau lưng, cứ 0,3 giây vô số nhát Giải và Bát chém trúng chắc chắn MỌI kẻ địch bên trong.' } };
+  // ---- Fushiguro Megumi (Thập Chủng Ảnh Pháp Thuật): Q Ngọc Khuyển · E Nue · C Thế Thân Bóng Tối · Z Ma Hư La
+  SPECIALS.megumi = { name: 'Ngọc Khuyển', icon: '🐺', kind: 'divinedogs', cd: 12, c: '#6a8aff', c2: '#e8e8f0', ui: '#8aa0ff', range: 16, at: 420, dmg: 44, knock: 4, life: 6000, hpPct: 0.06, mul: 0.04, pose: ['raise', 0.5],
+    desc: 'Kết ấn triệu hồi hai thần khuyển Ngọc Khuyển (một trắng, một đen) trồi lên từ cái bóng, lao tới cắn xé kẻ địch gần tâm ngắm nhất (16 m): mỗi con một nhát cắn sát thương lớn, rồi tiếp tục truy đuổi cắn xé trong 6 giây.',
+    r: { name: 'Nue – Lôi Điểu', icon: '🦅', kind: 'nue', cd: 12, c: '#8ad8ff', c2: '#ffffff', ui: '#8ad8ff', range: 16, fwd: 10, delay: 750, rad: 4.5, dmg: 85, knock: 6, stun: 700, pose: ['raise', 0.5],
+      desc: 'Triệu hồi Nue – chim sét khổng lồ bay vút lên rồi lao xuống khu vực chỉ định (kẻ địch gần tâm ngắm, tối đa 16 m), phóng sét diện rộng 4,5 m: sát thương lớn và gây choáng 0,7 giây.' },
+    kc: { name: 'Thế Thân Bóng Tối', icon: '🌑', kind: 'shadowsink', cd: 14, c: '#1a1a3a', c2: '#6a8aff', ui: '#8aa0ff', god: 1000, invis: 1500, red: 0.3, dur: 3,
+      desc: 'Hòa mình vào cái bóng: miễn nhiễm mọi đòn trong 1 giây, tàng hình 1,5 giây và giảm 30% sát thương nhận vào trong 3 giây.' },
+    z: { name: 'Ma Hư La', icon: '☸️', kind: 'mahoraga', cd: 30, c: '#f4f0e0', c2: '#c8a030', ui: '#f4e8c0', life: 15000, hpPct: 0.3, mul: 0.22, adapt: 0.08, adaptMax: 6, dmg: 40, range: 3.6, arc: 150, knock: 9, every: 1100, hit: 450, speed: 9.5, say: 'Với chiếc gậy kết giới này… ta triệu hồi Ma Hư La!',
+      desc: 'Triệu hồi thức thần mạnh nhất – Đại Tướng Tám Nắm Kiếm MA HƯ LA với bánh xe thích nghi trên đầu trong 15 giây: liên tục truy đuổi kẻ địch và chém bằng Kiếm Diệt Tà cực mạnh. Mỗi đòn đánh trúng, bánh xe xoay một nấc – Ma Hư La THÍCH NGHI, sát thương tăng thêm 8% (tối đa 6 nấc).' } };
+  // ---- Baki Hanma (Quái Vật Võ Thuật): Q Liên Hoàn Quyền · E Đòn Đá Sấm Sét · C Phản Xạ Tuyệt Đối · Z Quỷ Diện Hanma
+  SPECIALS.baki = { name: 'Liên Hoàn Quyền', icon: '👊', kind: 'bakirush', cd: 8, c: '#ffb070', c2: '#ff5a2a', ui: '#ffb070', n: 9, every: 90, delay: 120, len: 3.8, arc: 110, dmg: 8, fin: 18, knock: 12,
+    desc: 'Tung chuỗi 9 cú đấm cực nhanh vào hình nón trước mặt (3,8 m), mỗi cú gây sát thương; cú thứ 10 dồn lực hất văng đối thủ.',
+    r: { name: 'Đòn Đá Sấm Sét', icon: '🦵', kind: 'thunderkick', cd: 11, c: '#ffd23a', c2: '#ff7a2a', ui: '#ffd23a', delay: 320, len: 4.6, arc: 240, dmg: 85, knock: 18, up: 700, pose: ['highkick', 0.55],
+      desc: 'Xoay người tung cú đá vòng cầu như sấm sét: quét 240° trước mặt (4,6 m), sát thương lớn, hất văng và hất tung kẻ địch.' },
+    kc: { name: 'Phản Xạ Tuyệt Đối', icon: '🛡️', kind: 'abscounter', cd: 14, c: '#ffe0a0', c2: '#ff7a2a', ui: '#ffe0a0', dur: 2.5, red: 0.6, reach: 4.5, cdmg: 50, knock: 14, gap: 350,
+      desc: 'Vào thế phòng thủ tuyệt đối trong 2,5 giây: giảm 60% mọi sát thương nhận vào; mỗi đòn CẬN CHIẾN trúng Baki (kẻ đánh trong 4,5 m) bị phản đòn ngay lập tức bằng một cú đấm hất văng.' },
+    z: { name: 'Quỷ Diện Hanma', icon: '👹', kind: 'demonback', cd: 30, c: '#ff2a1a', c2: '#ffb070', ui: '#ff5a3a', dur: 8, atk: 0.4, def: 0.15, spd: 0.35, asp: 1.3, delay: 700, hits: 8, every: 150, rad: 5, dmg: 12, boom: 32, bknock: 20, say: 'Đây là… dòng máu Hanma!',
+      desc: 'Cơ lưng cuộn lên thành GƯƠNG MẶT QUỶ, giải phóng dòng máu Hanma trong 8 giây: +40% sát thương, +35% tốc chạy, +30% tốc đánh, giảm 15% sát thương nhận, miễn khống chế. Ngay khi kích hoạt tung chuỗi 8 đòn hủy diệt quét quanh 5 m rồi đấm nổ mặt đất hất văng mọi kẻ địch.' } };
   // ---- Chainsaw Man (Denji): Q Cưa Xé · E Cuồng Cưa · C Bản Năng Quỷ · Z Ác Quỷ Cưa Máy
   SPECIALS.chainsaw = { name: 'Cưa Xé', icon: '🪚', kind: 'sawdash', cd: 8, c: '#ff6a1a', c2: '#d01020', ui: '#ff8a3a', len: 9, time: 260, w: 1.8, n: 3, every: 110, dmg: 30, knock: 7, bleed: 2500, pose: ['dashslash', 0.5],
     desc: 'Rồ máy lưỡi cưa rồi lao thẳng 9 m về phía trước, xé nát mọi kẻ địch trên đường: 3 nhát cưa liên tiếp, nhát cuối hất văng, gây chảy máu 2,5 giây.',
@@ -1065,6 +1115,10 @@
     saitama:      { hakaiCh: 0.1, hakai: 0.15, txt: 'Một đấm: 10% mỗi cú đấm trừ thêm 15% máu hiện tại của mục tiêu (boss chỉ 2%)' },
     deku:         { stunCh: 0.15, stun: 600, txt: 'One For All: 15% mỗi cú đấm làm choáng 0,6 giây' },
     jotaro:       { dr: 0.15, txt: 'Star Platinum hộ thể: giảm 15% mọi sát thương nhận' },
+    whitebeard:   { dr: 0.15, knockMul: 1.4, txt: 'Người mạnh nhất thế giới: giảm 15% mọi sát thương nhận, đòn đánh hất văng mạnh hơn 40%' },
+    sukuna:       { crit: 0.2, txt: 'Vua Lời Nguyền: 20% mỗi đòn chí mạng (x1,8 sát thương)' },
+    megumi:       { dodge: 0.1, spd: 0.08, txt: 'Thập Chủng Ảnh Pháp: 10% né đòn, +8% tốc chạy' },
+    baki:         { stunCh: 0.12, stun: 500, dodge: 0.08, txt: 'Dòng máu Hanma: 12% mỗi cú đấm làm choáng 0,5 giây, 8% né hoàn toàn mọi đòn' },
     chainsaw:     { bleed: 2000, regen: 0.01, txt: 'Trái tim Quỷ Cưa: mỗi nhát cưa gây chảy máu 2 giây; hồi 1% máu mỗi giây' },
     jinwoo:       { crit: 0.15, spd: 0.08, txt: 'Chúa tể Bóng tối: 15% mỗi nhát đao chí mạng (x1,8 sát thương), +8% tốc chạy' },
     zeus:         { crit: 0.2, stunCh: 0.12, stun: 500, zap: 1, txt: 'Quyền sấm chớp: 20% chí mạng (x1,8), 12% mỗi cú đấm giật điện choáng 0,5 giây' },
@@ -1692,7 +1746,7 @@
   }
 
   // nhân vật anime dùng cho chế độ random
-  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'bleach', 'opm', 'mha', 'jojo', 'edgerun', 'solo', 'csm'];
+  const ANIME_SERIES = ['aot', 'dragon', 'pirate', 'ninja', 'slayer', 'jujutsu', 'bleach', 'opm', 'mha', 'jojo', 'edgerun', 'solo', 'csm', 'baki'];
   // ARAM: đội 0 ở phía z âm, đội 1 ở phía z dương (vị trí trụ theo z của đội 1, đội 0 lấy đối xứng)
   const ARAM = {
     size: 5, respawn: 15000, range: 10, shotEvery: 1200, shotPct: 0.2, mainRegen: 0.05,
