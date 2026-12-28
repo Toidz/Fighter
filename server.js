@@ -377,7 +377,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, wbShield: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, wbShield: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, kaio: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -958,7 +958,7 @@ function aramRespawn(room, p) {
   p.form = 0; p.maxHp = maxHpOf(p);
   if (p.csm || p.bankai) { p.csm = p.bankai = null; p.buffUntil = 0; } // gục giữa lúc biến hình: hồi sinh ở dạng thường
   Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
-    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, muzanRegen: null, sunZ: null, hover: false, horse: false, poss: null, sense: null, aegis: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, muzanRegen: null, sunZ: null, hover: false, horse: false, poss: null, sense: null, aegis: null, wolfG: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
   bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
 }
 // lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
@@ -2236,14 +2236,6 @@ function useChronobreak(room, p, K, m) {
   } });
   return true;
 }
-// Itachi C: kiếm Susanoo chém dọc xuống phía trước sau K.delay ms (đường thẳng dài K.len, rộng K.w × 2)
-function useSusaSword(room, p, K, m) {
-  const t = now(), yaw = zYaw(p, m), cx = p.x, cz = p.z, len = S.lineLen(mapOf(room), cx, cz, yaw, K.len);
-  p.yaw = yaw; p.nextAtk = Math.max(p.nextAtk || 0, t + K.delay + 300);
-  bcast(room, { t: 'spc', id: p.id, k: 'susasword', x: r2(cx), y: r2(p.y), z: r2(cz), yaw: r2(yaw), len: r2(len), d: K.delay / 1000 });
-  room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) beamHit(room, p, cx, p.y + 0.9, cz, yaw, len, K.w, K.dmg, K.knock, 'sp_crowcloak.c'); } });
-  return true;
-}
 // Ngộ Không E: tàng hình K.invis ms (đánh là lộ), để lại 1 phân thân tự chạy tới mục tiêu gần nhất đánh gậy trong K.life ms
 function monkeyClone(room, p, K, yaw) {
   const t = now();
@@ -2321,7 +2313,6 @@ function useC(room, p, m) {
   p.cCd = t + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
   if (H.c[K.kind]) return H.c[K.kind](room, p, K, m); // chiêu C của nhóm nhân vật mới (heroes.js)
   if (K.kind === 'flipblast' || K.kind === 'fireshot') return useFlipBlast(room, p, K, m);
-  if (K.kind === 'susasword') return useSusaSword(room, p, K, m);
   if (K.kind === 'counter') { p.counterUntil = t + K.dur; bcast(room, { t: 'spc', id: p.id, k: 'counter', x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur / 1000 }); return true; } // Châu Tinh Trì: thế phản đòn
   if (K.kind === 'ekkodash') return useEkkoDash(room, p, K, m);
   if (K.kind === 'titanpunch') return titanPunch(room, p, K, m);
@@ -2346,7 +2337,7 @@ function useC(room, p, m) {
     bcast(room, { t: 'spc', id: p.id, k: 'zshield', x: r2(p.x), y: r2(p.y), z: r2(p.z), d: K.dur });
     return true;
   }
-  if (K.kind === 'railine' || K.kind === 'godspeed') return raiLine(room, p, K, m);
+  if (K.kind === 'godspeed') return raiLine(room, p, K, m);
   if (K.kind === 'leapslash') return useLeapSlash(room, p, K, m);
   if (K.kind === 'spiral') return useSpiral(room, p, K, m);
   if (K.kind === 'inferno') return useInferno(room, p, K, m);

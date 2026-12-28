@@ -547,9 +547,6 @@
   };
   SPECIALS.scout.z = { name: 'Tiếng gầm Thủy Tổ', icon: '🌋', kind: 'founding', needTitan: 1, cd: 40, c: '#ffe27a', delay: 900, len: 34, arc: 110, rad: 11, dmg: 90, knock: 40, eff: { stun: 1800 }, mobStun: 1, giants: ['magma', 'stone', 'ice', 'tree'], gap: 700, mini: 0.25, life: 22000, roar: 'AAAAAAAAH!',
     desc: 'CHỈ dùng khi đang là Titan. Tiếng gầm vang dội khắp chiến trường khi năng lượng Thủy Tổ bùng phát, Titan dồn hết sức vào một cú đấm thẳng: làn sóng chấn động quét nghiền mọi thứ phía trước 34 m (hất văng, choáng 1,8 giây) và đánh thức LẦN LƯỢT 4 khổng lồ cổ đại, cách nhau 0,7 giây, mỗi con tự tìm kẻ địch trong 22 giây: Dung Chúa (to nhất, đấm nặng nhất) → Thạch Vệ (trâu, chậm) → Băng Nha (nhỏ, nhanh, vồ liên tục) → Mộc Lão (tầm vung rộng). Chỉ số gốc mỗi con bằng 25% của Eren.' };
-  // Kakashi phím C: ảnh phân thân + hai Raikiri nối thành đường sét dài
-  SPECIALS.copyninja.kc = { name: 'Song Lôi Thiết', icon: '⚡', kind: 'railine', cd: 24, c: '#7ae8ff', ui: '#bff4ff', charge: 550, len: 26, w: 1.6, time: 260, dmg: 110, knock: 3, bossMul: 1.6, eff: { stun: 1800 }, mobStun: 1,
-    desc: 'Kakashi gọi ảnh phân thân đứng ở đầu kia, cả hai nắm Raikiri rồi nối thành MỘT ĐƯỜNG SÉT DÀI 26 m: Kakashi lao dọc theo đường sét, xẻ đôi kẻ địch trên đường (boss bị chém thêm 60%) và khống chế chúng bất động 1,8 giây.' };
   // Kakashi phím E: Nhẫn thuật triệu hồi – gấu xám (thay Thuỷ long đạn)
   SPECIALS.copyninja.r = { name: 'Triệu hồi: Gấu xám', icon: '🐻', kind: 'beast', cd: 18, c: '#cfc8bc', ui: '#cfc8bc', delay: 450, dist: 2.8, rad: 3.2, dmg: 30, knock: 10, eff: { bleed: 3000 }, pose: ['smash', 0.6],
     desc: 'Áp tay xuống đất kết ấn nhẫn thuật triệu hồi: một con GẤU XÁM khổng lồ hiện ra trong làn khói, giáng xuống làm văng kẻ địch xung quanh (3,2 m) rồi lao vào cắn xé kẻ địch gần nhất trong 12 giây. Mỗi cú vả móng làm chảy máu. Triệu hồi lại thì con cũ biến mất.' };
@@ -678,9 +675,6 @@
   // ---- Sanji phím C: Hoả cước – sút quả cầu lửa bay xa vào mục tiêu (dùng chung hàm bắn trễ với Gojo C)
   SPECIALS.cook.kc = { name: 'Hoả cước: Sút cầu lửa', icon: '☄️', kind: 'fireshot', cd: 10, c: '#ff6a1a', ui: '#ffa040', delay: 280, range: 40, speed: 30, life: 1.5, size: 1.5, hitR: 1, shape: 'fireball', aoe: 3.5, dmg: 70, knock: 18, eff: { bleed: 3000 },
     desc: 'Chân bốc lửa, tung cú đá sút quả cầu lửa bay xa tới kẻ địch gần hướng nhìn nhất trong 40 m: nổ lửa rộng 3,5 m, hất văng và gây bỏng 3 giây.' };
-  // ---- Itachi phím C: Susanoo – triệu hồi thanh kiếm Totsuka khổng lồ chém dọc xuống phía trước, mặt đất nứt toác theo đường chém
-  SPECIALS.crowcloak.kc = { name: 'Susanoo: Kiếm Totsuka', icon: '🗡️', kind: 'susasword', cd: 22, c: '#ff6a3a', ui: '#ff8a5a', delay: 850, len: 16, w: 2.6, dmg: 130, knock: 14, eff: { stun: 900 }, mobStun: 1,
-    desc: 'Triệu hồi Susanoo đỏ rực sau lưng, giơ cao thanh kiếm khổng lồ rồi chém mạnh xuống phía trước: đường chém dài 16 m, rộng hơn 5 m, choáng 0,9 giây, mặt đất nứt toác, đá văng tung toé.' };
   SPECIALS.satoru.kc = { name: 'Thuật thức đảo chuyển: Hách', icon: '🔴', kind: 'flipblast', cd: 14, c: '#ff3a4a', ui: '#ff6a6a', jump: 3, delay: 480, range: 32, speed: 34, life: 1.3, size: 2.8, hitR: 1.5, aoe: 6, dmg: 150, knock: 30,
     desc: 'Bật cao 3 m, lộn người giữa không trung rồi bắn quả cầu Hách đỏ rực khổng lồ vào kẻ địch gần hướng nhìn nhất trong 32 m: nổ rộng 6 m, sát thương cực lớn, đẩy văng cực mạnh.' };
   // ---- Gojo phím Z: Vô hạn chú lực – chú lực xanh bao quanh người, +50% sát thương 7 giây (buff chung của phím Z, hào quang theo K.aura)
@@ -1081,6 +1075,21 @@
   // Sasuke C: Hỏa độn – thổi lửa liên tục 4 giây theo hướng nhìn
   SPECIALS.avenger.kc = { name: 'Hỏa độn: Hào hỏa diệt thất', icon: '🔥', kind: 'breath', cd: 22, c: '#ff6a1a', dur: 4000, every: 250, len: 9, arc: 50, dmg: 7, knock: 1, eff: { bleed: 2000 },
     desc: 'Kết ấn rồi thổi luồng lửa dài 9 m liên tục 4 giây theo hướng nhìn (xoay người để quét lửa): mỗi 0,25 giây gây sát thương và thiêu đốt kẻ trong luồng lửa.' };
+  // ---- Sasuke Z: Lôi Long Giáng Thế – gọi giông, rồng sét khổng lồ (mô hình Thần Long của Dương Tiễn, dragon.js) lao từ mây xuống
+  SPECIALS.avenger.z = { name: 'Lôi Long Giáng Thế', icon: '🐉', kind: 'stormdragon', cd: 20, c: '#6ad0ff', c2: '#b48aff', ui: '#8ad8ff', range: 30, fwd: 16, gather: 900, dive: 600, rad: 10, dmg: 230, knock: 16, up: 900, stun: 1200, wave: 300, rad2: 15, dmg2: 60, say: 'Lôi long, giáng thế!',
+    desc: 'Giơ tay điều khiển sấm sét tự nhiên: mây giông kéo kín trời, một con RỒNG SÉT khổng lồ cuộn mình trong mây rồi lao thẳng xuống kẻ địch gần hướng nhìn nhất trong 30 m (bám theo tới lúc lao). Nổ điện 10 m: sát thương cực lớn, hất tung, choáng 1,2 giây; sóng điện lan tiếp ra 15 m.' };
+  // ---- Itachi: hộ thần Kim Ô – quạ mặt trời ba chân (mô hình tự thiết kế, spirits.js)
+  // C: ba mặt trời lửa phóng liên tiếp · Z: Kim Ô dang trọn cánh, lao tới đâm đại vũ kiếm, nổ lửa đỏ và phong ấn
+  SPECIALS.crowcloak.kc = { name: 'Kim Ô: Tam Dương Liệt Hỏa', icon: '☀️', kind: 'sunorbs', cd: 10, c: '#ff7a1c', c2: '#e0302a', ui: '#ffb03a', delay: 550, n: 3, every: 330, range: 30, fwd: 22, speed: 34, up: 3.4, gap: 1.0, hitR: 1.2, rad: 5.5, dmg: 50, knock: 16, eff: { stun: 350 }, mobStun: 1,
+    desc: 'Gọi Kim Ô – quạ mặt trời ba chân – dang cánh trên đầu, mỗi bộ vuốt giữ một mặt trời lửa khổng lồ rồi phóng LIÊN TIẾP 3 QUẢ về phía trước (tự ngắm kẻ địch gần hướng nhìn trong 30 m). Mỗi quả nổ sóng xung kích rộng 5,5 m, choáng 0,35 giây; quả cuối hất văng mạnh.' };
+  SPECIALS.crowcloak.z = { name: 'Kim Ô: Vũ Kiếm Phong Ấn', icon: '🪶', kind: 'crowpierce', cd: 20, c: '#e0302a', c2: '#ff8a1e', ui: '#ff6a4a', range: 28, fwd: 14, charge: 800, time: 240, stab: 110, rad: 11, dmg: 210, knock: 3, eff: { root: 2500, silence: 2500 }, say: 'Kim Ô, phong ấn!',
+    desc: 'Giải phóng Kim Ô hoàn chỉnh, lao tới kẻ địch gần hướng nhìn nhất (28 m) với tốc độ cực nhanh rồi đâm ĐẠI VŨ KIẾM – thanh kiếm hình lông quạ dài 8 m: nổ lửa đỏ rộng 11 m, sát thương cực lớn và PHONG ẤN mọi kẻ trúng chiêu 2,5 giây (đứng im + câm lặng, boss một nửa). Bất tử trong lúc lao.' };
+  // ---- Kakashi: hộ thần Nguyệt Lang – sói trăng (mô hình tự thiết kế, spirits.js)
+  // C: bọc kín người, chặn đòn phía trước · Z: bay lên trời, lao xuống cắm nanh sét, nguyệt thực hút và nghiền nát
+  SPECIALS.copyninja.kc = { name: 'Nguyệt Lang Giáp', icon: '🐺', kind: 'wolfguard', cd: 10, c: '#8ab4ff', c2: '#ffffff', ui: '#a8c8ff', dur: 4, red: 0.5, arc: 160,
+    desc: 'Nguyệt Lang – sói trăng khổng lồ – bọc kín toàn thân trong 4 giây: CHẶN HOÀN TOÀN mọi đòn đánh từ phía trước (góc 160°), đòn từ hướng khác giảm 50% sát thương. Vẫn di chuyển và ra đòn bình thường.' };
+  SPECIALS.copyninja.z = { name: 'Nguyệt Thực Lôi Nha', icon: '🌘', kind: 'wolfdive', cd: 20, c: '#5a9cff', c2: '#e2ecff', ui: '#a8c8ff', range: 28, fwd: 12, jump: 9, diveAt: 1000, landAt: 1250, rad: 14, dmg: 60, pull: 450, crushAt: 650, dmg2: 190, knock: 14, up: 900, hold: 900, say: 'Nguyệt Lang, nuốt trăng!',
+    desc: 'Nguyệt Lang cõng Kakashi bay vút lên không trung rồi lao xuống kẻ địch gần hướng nhìn nhất (28 m), cắm chiếc NANH SÉT khổng lồ: không gian vỡ thành nguyệt thực, HÚT mọi kẻ địch trong 14 m vào tâm (không kéo được boss) rồi NGHIỀN NÁT bằng vụ nổ cực lớn, hất tung. Bất tử trong lúc bay.' };
   // ---- Zoro: C Quỷ Trảm · Z Cửu Kiếm Phái Asura
   SPECIALS.threeblade.kc = { name: 'Quỷ Trảm (Oni Giri)', icon: '👹', kind: 'leapslash', cd: 18, c: '#3affa0', range: 12, def: 8, h: 2, r: 4.5, dmg: 110, knock: 10, eff: { bleed: 3000, stun: 600 },
     desc: 'Bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba thanh kiếm bổ thẳng xuống: mặt đất NỨT TOÁC, sát thương lớn trong 4,5 m quanh điểm đáp, choáng 0,6 giây và chảy máu 3 giây.' };
@@ -1092,7 +1101,7 @@
     desc: 'Lao vào kẻ địch gần nhất phía trước (10 m), không thể bị chọn làm mục tiêu trong lúc lao, chém và để lại DẤU ẤN TỬ THẦN; chỗ Zed đứng trước khi lao để lại một dư ảnh (bấm E để đổi chỗ về). Sau 4 giây dấu ấn nổ, gây thêm 70% tổng sát thương Zed đã gây lên mục tiêu kể từ lúc đánh dấu (sát thương chuẩn).' };
   // icon chiêu C / Z cho đúng nguyên tác (đặt sau khi mọi chiêu đã được khai báo)
   const fixIcon = (k, key, ic) => { const K = SPECIALS[k] && SPECIALS[k][key]; if (K) K.icon = ic; };
-  fixIcon('waterblade', 'kc', '☀️'); fixIcon('thunder', 'kc', '⚡'); fixIcon('copyninja', 'kc', '🌩️'); fixIcon('scout', 'z', '🗣️'); fixIcon('orangegi', 'z', '✨');
+  fixIcon('waterblade', 'kc', '☀️'); fixIcon('thunder', 'kc', '⚡'); fixIcon('scout', 'z', '🗣️'); fixIcon('orangegi', 'z', '✨');
   // Cân bằng sát thương chiêu (đo bằng giả lập server lên bot đứng yên, tính theo sát thương / giây hồi chiêu):
   // chiêu vượt 1,8 lần trung vị cùng loại phím bị hạ về mức đó, chiêu Q yếu dưới 0,55 lần trung vị được nâng lên.
   // Hệ số nhân vào mọi trường sát thương của chiêu (kind 'rush' tính theo mult / min).

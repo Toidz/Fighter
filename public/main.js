@@ -3379,30 +3379,6 @@ function foundingFx(m, p, K) {
     if (near) { g.shake = Math.max(g.shake, 1.0); sfx.smash(); }
   });
 }
-// ---- Kakashi: ảnh phân thân đứng đầu kia, hai Raikiri nối thành đường sét dài
-function railFx(m, p, K) {
-  const g = game, ch = m.ch, tm = m.tm, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw), len = m.len, near = Math.hypot(p.x - g.L.x, p.z - g.L.z) < 70;
-  const ex = m.x + sx * len, ez = m.z + sz * len;
-  // ảnh phân thân hiện ra ở cuối đường sét, quay mặt về phía Kakashi, tay phải nắm Raikiri
-  const cid = 'rc' + m.id + '_' + Math.floor(g.t * 100), clone = addMob({ id: cid, k: 'decoy', o: p.id, x: ex, z: ez, hp: 1, max: 1 });
-  if (clone.tag) clone.tag.style.display = 'none';
-  clone.yaw = clone.tyaw = Math.atan2(m.x - ex, m.z - ez); clone.fighter.group.rotation.y = clone.yaw; clone.fighter.playAnim('chidori', ch + tm + 0.3);
-  p.fighter.playAnim('chidori', ch + 0.2);
-  if (near) { tone(1300, ch, 'sawtooth', 0.06, 900); noise(ch, 0.12, 4000); }
-  const hand = (x, z) => [x + sx * 0.5, 1.15, z + sz * 0.5];
-  for (let i = 0; i < 8; i++) later(i * ch / 8, () => { if (!game) return; const a = hand(m.x, m.z), b = hand(ex, ez); zigzag3(a[0], a[1], a[2], a[0] + (Math.random() - 0.5) * 1.2, 1 + Math.random(), a[2] + (Math.random() - 0.5) * 1.2, K.c); zigzag3(b[0], b[1], b[2], b[0] + (Math.random() - 0.5) * 1.2, 1 + Math.random(), b[2] + (Math.random() - 0.5) * 1.2, K.c); burst(a[0], a[1], a[2], '#bff4ff', 4, 2, 0.3, 0.1, 0); burst(b[0], b[1], b[2], '#bff4ff', 4, 2, 0.3, 0.1, 0); });
-  // đường sét nối hai bàn tay: lõi trắng, vỏ xanh, các nhánh sét giật quanh
-  const total = ch + tm + 0.5, grp = new THREE.Group();
-  for (const [w, c, o] of [[0.25, '#ffffff', 0.95], [0.6, K.c, 0.5]]) { const mat = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }), b = new THREE.Mesh(new THREE.BoxGeometry(w, w, 1), mat); b.userData.o = o; grp.add(b); }
-  grp.visible = false;
-  addFx(grp, total, (u) => {
-    const T = u * total; if (T < ch) return; grp.visible = true; const fade = T > ch + tm ? Math.max(0, 1 - (T - ch - tm) / 0.5) : 1;
-    grp.position.set(m.x + sx * len / 2, 1.15, m.z + sz * len / 2); grp.rotation.y = m.yaw; grp.children.forEach((b) => { b.scale.z = len; b.material.opacity = b.userData.o * fade * (0.7 + Math.random() * 0.3); });
-    if (fade > 0.3 && Math.random() < 0.9) { const d = Math.random() * len; zigzag3(m.x + sx * d, 1.15, m.z + sz * d, m.x + sx * d + (Math.random() - 0.5) * 3, 0.2 + Math.random() * 2, m.z + sz * d + (Math.random() - 0.5) * 3, Math.random() < 0.5 ? '#ffffff' : K.c); }
-  });
-  later(ch, () => { if (!game) return; if (near) { sfx.boom && sfx.boom(0.6); g.shake = Math.max(g.shake, 0.5); noise(0.4, 0.3, 3500); } for (let i = 0; i <= 6; i++) groundRing(m.x + sx * len * i / 6, 0, m.z + sz * len * i / 6, i % 2 ? '#ffffff' : K.c, 1.8, 0.4); });
-  later(ch + tm + 0.45, () => { if (game && g.mobs.has(cid)) { summonSmoke(ex, ez, 1.8); removeMob(g.mobs.get(cid)); } }); // phân thân tan biến trong làn khói
-}
 // ---- Alistar Bò Sữa
 function tryBell() { // X: đứng gõ chuông bò
   const g = game; if (!g.me || !g.me.alive || g.over || (g.L.bellT || 0) > performance.now()) return;
@@ -3546,39 +3522,6 @@ function fireShotFx(m, p, K) {
     if (!game) return; const [x, y, z] = foot();
     burst(x, y + 0.4, z, K.c, 26, 8, 0.45, 0.16, 0); burst(x, y + 0.4, z, '#ffe27a', 12, 5, 0.3, 0.1, 0); groundRing(m.x, m.y, m.z, K.c, 2, 0.4);
     if (near) { sfx.smash(); noise(0.25, 0.25, 1200); }
-  });
-}
-// ---- Itachi C: Susanoo đỏ hiện sau lưng, giơ kiếm Totsuka rồi chém dọc xuống; mặt đất nứt theo đường chém
-function susaSwordFx(m, p, K) {
-  const g = game, d = m.d, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 60, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw), len = Math.max(2, m.len), stay = 0.8, tot = d + stay;
-  p.fighter.playAnim('raise', d + 0.2);
-  if (near) { spName(m.x, m.y + 3.3, m.z, K); tone(80, d, 'sawtooth', 0.1, 90); }
-  lineWarn(m.x, m.z, m.yaw, len, K.w * 2, K.c, d);
-  // thân Susanoo: lồng ngực + đầu trong suốt màu đỏ cam, mọc lên sau lưng Itachi
-  const body = new THREE.Group(), sm = new THREE.MeshBasicMaterial({ color: K.c, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.0, 3.4, 12), sm); torso.position.y = 3.2;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 10), sm); head.position.y = 5.5; head.scale.set(1, 1.15, 1);
-  for (let i = 0; i < 4; i++) { const rib = new THREE.Mesh(new THREE.TorusGeometry(1.35 - i * 0.08, 0.07, 6, 20, Math.PI), sm); rib.rotation.set(0, Math.PI / 2, Math.PI / 2); rib.position.y = 2.4 + i * 0.55; body.add(rib); }
-  for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), bmat('#ffe8a0')); eye.position.set(s * 0.32, 5.6, 0.78); body.add(eye); }
-  body.add(torso, head);
-  addFx(body, tot, (u) => { const t = u * tot; body.position.set(m.x - sx * 0.8, m.y - 1 + Math.min(1, t / 0.35), m.z - sz * 0.8); body.rotation.y = m.yaw; sm.opacity = 0.4 * Math.min(1, t / 0.3) * (t > d ? Math.max(0, 1 - (t - d) / stay) : 1); });
-  // kiếm Totsuka: lưỡi dài bằng đường chém, vung từ trên cao xuống chạm đất phía trước
-  const H = 5.2, pivot = new THREE.Group(), bm = new THREE.MeshBasicMaterial({ color: '#ffd0b0', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.55, len, 0.14), bm); blade.position.y = len / 2;
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.9, len, 0.06), new THREE.MeshBasicMaterial({ color: K.c, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); edge.position.y = len / 2;
-  pivot.add(blade, edge);
-  const a0 = -0.5, a1 = Math.PI / 2 + Math.atan(H / len);
-  addFx(pivot, tot, (u) => {
-    const t = u * tot, k = Math.min(1, t / d), e = k < 0.6 ? k / 0.6 * 0.15 : 0.15 + Math.pow((k - 0.6) / 0.4, 2) * 0.85; // giơ lên chậm rồi bổ xuống thật nhanh
-    pivot.position.set(m.x, m.y + H, m.z); pivot.rotation.set(a0 + (a1 - a0) * e, m.yaw, 0, 'YXZ');
-    bm.opacity = 0.85 * (t > d ? Math.max(0, 1 - (t - d) / stay) : 1);
-  });
-  later(d, () => {
-    if (!game) return;
-    groundCracks(m.x, m.z, m.yaw, len);
-    for (let i = 1; i <= 4; i++) { const k = (i / 4) * len; rockSmash(m.x + sx * k, m.z + sz * k, { rad: 2 }); }
-    burst(m.x + sx * len, 1, m.z + sz * len, K.c, 30, 9, 0.6, 0.18, 4); groundRing(m.x + sx * len * 0.5, m.y, m.z + sz * len * 0.5, K.c, len * 0.5, 0.5);
-    if (near) { sfx.smash(); noise(0.7, 0.35, 250); g.shake = Math.max(g.shake, 0.8); }
   });
 }
 // ---- Tôn Ngộ Không
@@ -5107,7 +5050,7 @@ function tryC() {
     L.cCd = g.demo ? 1.5 : K.cd; L.yaw = g.me.yaw = camYaw; L.aimT = 1; L.chargeT = K.delay / 1000;
     send({ t: 'spc', y: +camYaw.toFixed(3) }); updateHud(); return;
   }
-  if (K.kind === 'railine' || K.kind === 'godspeed' || K.kind === 'spiral' || K.kind === 'inferno' || K.kind === 'ekkodash' || K.kind === 'lancedash') {
+  if (K.kind === 'godspeed' || K.kind === 'spiral' || K.kind === 'inferno' || K.kind === 'ekkodash' || K.kind === 'lancedash') {
     if (L.chargeT > 0) return;
     const yaw = camYaw; L.cCd = g.demo ? 2 : K.cd; L.yaw = g.me.yaw = yaw; L.aimT = 1; L.chargeT = K.charge / 1000 + 0.05; L.blocking = false; g.me.flags &= ~C.F_BLOCK;
     send({ t: 'spc', y: +yaw.toFixed(3) }); updateHud();
@@ -5245,7 +5188,6 @@ function onMixiCall(m) {
   if (K.kind === 'godki') { godKiFx(p, K); return; }
   if (m.k === 'flipblast') { flipBlastFx(m, p, K); return; }
   if (m.k === 'fireshot') { fireShotFx(m, p, K); return; }
-  if (m.k === 'susasword') { susaSwordFx(m, p, K); return; }
   if (m.k === 'ekkodash') { ekkoDashFx(m, p, K); return; }
   if (m.k === 'lancedash') { lanceDashFx(m, p, K); return; }
   if (m.k === 'zshield') { zeusShieldFx(m, p, K); return; }
@@ -5258,7 +5200,6 @@ function onMixiCall(m) {
   if (K.kind === 'lsshield') { lsShieldFx(m, p, K); return; }
   if (K.kind === 'hover') { hoverSet(p, !!m.on, K); return; }
   if (K.kind === 'titanpunch') { titanPunchFx(m, p, K); return; }
-  if (K.kind === 'railine') { railFx(m, p, K); return; }
   if (K.kind === 'godspeed') { godspeedFx(m, p, K); return; }
   p.fighter.playAnim('scream', 1.2);
   const phone = new THREE.Group(); phone.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.38, 0.06), bmat('#17161d')), new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.07), bmat(K.c)));
