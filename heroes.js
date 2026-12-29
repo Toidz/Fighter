@@ -1342,7 +1342,7 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  // Z Super Saiyan Blue Tóc Đỏ: bật / tắt dạng (dùng chung p.form với Saiyan nên chết hoặc sang trận mới tự về dạng thường), không giới hạn thời gian
+  // Z Super Saiyan Blue Tóc Hồng: bật / tắt dạng (dùng chung p.form với Saiyan nên chết hoặc sang trận mới tự về dạng thường), không giới hạn thời gian
   z.redblue = function (room, p, K) {
     const t = now(), next = p.form ? 0 : 1;
     if (p.bot && !next) return false; // bot: giữ dạng mạnh
@@ -1673,5 +1673,80 @@ module.exports = function createHeroes(A) {
       });
     }
   };
+  /* ------------------------------------------------------------ Gojo */
+  // C: Thuật thức thuận chuyển: Lam – quả cầu Lam hiện ra ở kẻ địch gần tâm ngắm (K.range m; không có thì trước mặt K.fwd m), lơ lửng K.dur ms:
+  // mỗi K.pullEvery ms hút mọi kẻ địch trong K.rad m về tâm (K.pullSpd m/giây; boss đứng yên), mỗi K.every ms gây K.dmg + làm chậm;
+  // hết giờ cầu co sập: nổ K.boomR m gây K.fin và làm chậm K.slow ms
+  c.lapseblue = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.c'), P = aimPoint(room, p, yawOf(p, m), K, t), map = mapOf(room);
+    const x = P.x, z = P.z, y = (P.tg ? P.tg.y || 0 : S.groundAt(map, x, z, p.y + 0.5)) + K.up, step = K.pullSpd * K.pullEvery / 1000;
+    p.yaw = P.yaw; busy(p, t, K.delay + 150); if (p.veh) dismount(room, p);
+    bcast(room, { t: 'spc', id: p.id, k: 'lapseblue', ...pos(p), yaw: r2(P.yaw), x2: r2(x), y2: r2(y), z2: r2(z), d: K.delay / 1000, dur: K.dur / 1000, rad: K.rad });
+    const inside = () => foesAt(room, p, x, z, K.rad).filter((o) => Math.abs((o.y || 0) + 0.9 - y) < K.rad);
+    for (let at = K.pullEvery; at <= K.dur; at += K.pullEvery) later(room, K.delay + at, () => {
+      if (!p.alive) return;
+      for (const o of inside()) {
+        if (o.kind === 'boss') continue;
+        const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz), k = Math.min(step, d - 0.7) / (d || 1);
+        if (k > 0.01) pullTo(room, o, o.x + dx * k, o.z + dz * k, K.pullEvery);
+      }
+    });
+    for (let at = K.every; at <= K.dur; at += K.every) later(room, K.delay + at, () => {
+      if (p.alive) areaHit(room, p, x, y, z, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { slow: K.every + 200, slowK: 0.5 } } });
+    });
+    later(room, K.delay + K.dur + 80, () => {
+      if (!p.alive) return;
+      areaHit(room, p, x, y, z, K.boomR, K.fin, K.knock, wk, { flat: 1, fx: slowFx(K) });
+      bcast(room, { t: 'spc', id: p.id, k: 'lapseboom', x: r2(x), y: r2(y), z: r2(z), r: K.boomR });
+    });
+    return true;
+  };
+  /* ------------------------------------------------------------ Broly */
+  // Q Cuồng Nộ Bạo Kích: lao thẳng K.len m theo hướng ngắm (dừng trước kẻ địch đầu tiên trên đường, client tự lướt, bot do server dời) trong K.time ms,
+  // miễn khống chế lúc lao; tới nơi K.punch ms sau tung cú đấm hình nón K.reach m: K.dmg + hất văng K.knock
+  sp.brolyrush = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), x0 = p.x, y0 = p.y, z0 = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw);
+    let len = S.lineLen(map, x0, z0, yaw, K.len);
+    for (const o of foesNear(room, p, K.len + 2, t)) { // kẻ địch đầu tiên nằm trên đường lao
+      const dx = o.x - x0, dz = o.z - z0, along = dx * sx + dz * sz, side = Math.abs(dx * sz - dz * sx);
+      if (along > 0 && side < 0.9 + (o.rad || C.PLAYER_R)) len = Math.min(len, Math.max(0, along - 1.4 - (o.rad || C.PLAYER_R)));
+    }
+    setCd(p, second, K, t); busy(p, t, K.time + K.punch + 250); freeCc(p, t, K.time + K.punch); p.yaw = yaw; if (p.veh) dismount(room, p);
+    if (p.bot) { p.x = x0 + sx * len; p.z = z0 + sz * len; S.resolveCircles(map, p, C.PLAYER_R); }
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.time / 1000, pd: K.punch / 1000 });
+    later(room, K.time + K.punch, () => {
+      if (!p.alive) return;
+      coneHit(room, p, x0 + sx * len, z0 + sz * len, yaw, K.reach, K.arc, K.dmg, K.knock, wk);
+    });
+    return true;
+  };
+  // E Eraser Cannon: gom năng lượng K.charge ms, bắn quả cầu xanh lục bay về kẻ địch gần tâm ngắm (bẻ lái K.turn rad mỗi bước, đi tối đa K.len m);
+  // chạm kẻ địch (K.w m) hoặc hết đường thì nổ K.rad m: K.dmg + đẩy lùi K.knock. Vị trí cầu gửi bằng tin zsk 'bre' (như cầu chú linh của Geto)
+  sp.eraser = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t);
+    setCd(p, second, K, t); busy(p, t, K.charge + 200); if (p.veh) dismount(room, p); p.yaw = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : yaw;
+    const h = { k: 'bre', q: ++curseSeq, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: K.speed, turn: K.turn, tg, delay: 10 };
+    bcast(room, { ...spMsg(p, second, p.yaw), q: h.q, d: K.charge / 1000 });
+    const boom = () => { curseMsg(room, p, h, 2, { r: K.rad }); if (p.alive) areaHit(room, p, h.x, h.y + 0.9, h.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); };
+    later(room, K.charge, () => {
+      if (!p.alive) return curseMsg(room, p, h, 2);
+      if (tg && tg.alive) h.yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+      h.x = p.x; h.y = p.y; h.z = p.z; h.len = S.lineLen(mapOf(room), p.x, p.z, h.yaw, K.len);
+      curseGuide(room, p, h, () => { if (!foesAt(room, p, h.x, h.z, K.w).some((o) => Math.abs((o.y || 0) - h.y) < 3)) return false; boom(); return true; }, boom);
+    });
+    return true;
+  };
+  // C Legendary Defense: gầm lên – sóng khí đẩy lùi mọi kẻ địch trong K.rad m (K.dmg), rồi K.dur giây giảm K.red sát thương nhận vào và miễn khống chế
+  c.legenddef = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.c');
+    if (p.veh) dismount(room, p);
+    busy(p, t, 450); freeCc(p, t, ms);
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🛡️ HUYỀN THOẠI';
+    bcast(room, { t: 'spc', id: p.id, k: 'hbroar', ...pos(p), d: K.dur, r: K.rad });
+    later(room, 140, () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: p.y + 4 }); });
+    return true;
+  };
+  // Z Gigantic Roar: bật / tắt dạng Legendary Super Saiyan (cùng cơ chế dạng biến hình của Black Goku: p.form, không giới hạn thời gian)
+  z.lssj = function (room, p, K) { return z.redblue(room, p, K); };
   return { sp, c, z, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };

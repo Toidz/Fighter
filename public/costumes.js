@@ -3248,6 +3248,66 @@ export const COSTUMES = {
   },
   /* ---------- Black Goku: võ phục xám than cổ chữ V, áo lót đen, đai đỏ thắt nút, quần xám, bốt trắng Kaioshin,
      khuyên Potara xanh lục tai trái, Nhẫn Thời Gian xanh lục ngón trỏ tay phải ---------- */
+  // ---- Broly (theo ảnh): dạng thường – giáp ngực Saiyan xanh lục, quai và đệm vai đen, ngọc tròn giữa ngực, tay trần vạm vỡ, cổ tay đen dày,
+  // váy lông xanh tơi tả tới gối, quần tím ống phồng, bốt trắng mũi xanh. Dạng Legendary Super Saiyan (Z): giáp vỡ (ẩn), lộ cơ ngực khổng lồ, bụng tám múi, vai và tay phình to
+  broly: {
+    spec: () => base('#e2b088', '#5a2a7a', '#e8e8ee', { sleeve: '#e2b088', sleeveShort: true, leg: '#5a2a7a', shin: '#e8e8ee', skin: '#e2b088', scale: 1.12, head: 'broly' }),
+    dress(k) {
+      const SK = '#e2b088', SK2 = '#c48a62', GN = '#3aa84a', GN2 = '#24783a', BK = '#18181e', FUR = '#5aa03a', FUR2 = '#3c7a2a', PU = '#5a2a7a', WH = '#e8e8ee', tp = k.tp, body = k.body, br = k.br, F = k.fighter;
+      F.formHide = []; F.formShow = [];
+      const hide = (m) => { F.formHide.push(m); return m; }, show = (m) => { F.formShow.push(m); m.visible = false; return m; };
+      const P = (par, g, c, x, y, z, rx = 0, ry = 0, rz = 0, o = { outline: true }) => put(par, M(g, c, o), x, y, z, rx, ry, rz);
+      P(tp, G.cyl(0.078, 0.095, 0.12, 12), SK, 0, 0.63, 0); // cổ to bè
+      P(tp, G.cyl(0.25, 0.19, 0.52, 18), SK, 0, 0.32, 0, 0, 0, 0, { outline: true, ot: 1.04 }).scale.z = 0.7; // thân vạm vỡ, ngực rộng
+      show(P(tp, G.cyl(0.1, 0.135, 0.15, 12), SK, 0, 0.62, -0.01)); // biến hình: cổ bạnh
+      // Legendary Super Saiyan: ngực khổng lồ, cơ cầu vai, lưng xô, bụng tám múi
+      for (const s of [-1, 1]) {
+        show(P(tp, G.sph(0.13, 16, 12), SK, s * 0.1, 0.45, 0.152, 0, 0, 0, { outline: true, ot: 1.03 })).scale.set(1.12, 0.76, 0.5);
+        show(P(tp, G.sph(0.09, 12, 9), SK, s * 0.14, 0.62, -0.02)).scale.set(1.25, 0.7, 1);
+        show(P(tp, G.sph(0.12, 12, 9), SK, s * 0.19, 0.36, -0.02, 0, 0, 0, { outline: true, ot: 1.03 })).scale.set(0.62, 1.25, 1);
+        for (let r = 0; r < 4; r++) show(P(tp, G.sph(0.036, 10, 8), SK2, s * 0.045, 0.08 + r * 0.068, 0.133 + r * 0.007, 0, 0, 0, { outline: true, ot: 1.06 })).scale.set(1.15, 0.85, 0.45);
+      }
+      // giáp ngực Saiyan xanh lục (vỡ khi biến hình)
+      hide(P(tp, G.cyl(0.262, 0.2, 0.5, 18), GN, 0, 0.33, 0, 0, 0, 0, { outline: true, ot: 1.04 })).scale.z = 0.72;
+      hide(P(tp, G.cyl(0.206, 0.206, 0.06, 18), GN2, 0, 0.1, 0)).scale.z = 0.72;            // viền dưới
+      hide(P(tp, G.cyl(0.266, 0.266, 0.05, 18), GN2, 0, 0.56, 0)).scale.z = 0.72;             // viền trên
+      for (const s of [-1, 1]) {
+        hide(k.box(tp, 0.075, 0.34, 0.03, BK, s * 0.12, 0.45, 0.176, 0, 0, -s * 0.2, true)); // quai đen trước ngực
+        hide(k.box(tp, 0.075, 0.34, 0.03, BK, s * 0.12, 0.45, -0.176, 0, 0, -s * 0.2, true));
+        hide(P(tp, G.sph(0.105, 12, 9), BK, s * 0.22, 0.6, 0)).scale.set(1.25, 0.55, 1.15);   // đệm vai đen
+        hide(P(tp, G.sph(0.11, 12, 9), GN, s * 0.25, 0.57, 0)).scale.set(1.15, 0.45, 1.1);
+      }
+      hide(P(tp, G.cyl(0.058, 0.058, 0.02, 16), GN2, 0, 0.42, 0.182, Math.PI / 2));         // ngọc tròn giữa ngực
+      hide(P(tp, G.sph(0.036, 12, 9), '#7aff8a', 0, 0.42, 0.19, 0, 0, 0, { emissive: '#1a5a1a' })).scale.z = 0.5;
+      hide(P(tp, G.tor(0.092, 0.022, 16), BK, 0, 0.6, 0, Math.PI / 2));                       // cổ giáp đen
+      // tay trần vạm vỡ; dạng biến hình phình to thêm
+      for (const a of [k.L, k.R]) {
+        P(a.sh, G.sph(0.09, 12, 9), SK, 0, 0, 0).scale.set(1.15, 1, 1.1);
+        P(a.sh, G.sph(0.072, 12, 9), SK, 0, -0.13, 0.02).scale.set(1, 1.4, 1.05);
+        P(a.el, G.sph(0.06, 10, 8), SK, 0, -0.08, 0.005).scale.set(1, 1.5, 1);
+        show(P(a.sh, G.sph(0.112, 12, 9), SK, 0, -0.02, 0)).scale.set(1.22, 1, 1.16);
+        show(P(a.sh, G.sph(0.09, 12, 9), SK, 0, -0.14, 0.03)).scale.set(1.06, 1.45, 1.06);
+        show(P(a.el, G.sph(0.072, 10, 8), SK, 0, -0.09, 0.01)).scale.set(1.06, 1.5, 1.06);
+      }
+      k.wrist(BK, -0.22, 0.13);
+      // đai lông + váy lông xanh tơi tả tới gối (mỗi dải một nhóm xoay quanh hông, nghiêng ra ngoài, đuôi nhọn)
+      k.belt(FUR2, 0.08, 0.05, 1.27);
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, len = 0.3 + ((i * 37) % 7) * 0.02, r = br * 1.2, c = i % 2 ? FUR : FUR2;
+        const yaw = put(body, new THREE.Group(), Math.sin(a) * r, 0.03, Math.cos(a) * r * 0.82, 0, a, 0), tilt = put(yaw, new THREE.Group(), 0, 0, 0, -0.1, 0, 0);
+        P(tilt, G.box(0.088, len, 0.022), c, 0, -len / 2, 0, 0, 0, 0, { outline: true, ot: 1.05 });
+        P(tilt, G.cone(0.044, 0.11, 4), c, ((i % 3) - 1) * 0.02, -len - 0.05, 0, Math.PI, 0, 0, { outline: true, ot: 1.08 });
+      }
+      // quần tím ống phồng, bốt trắng mũi xanh, viền cổ bốt
+      for (const lg of [k.LL, k.LR]) {
+        P(lg.hip, G.cyl(0.118, 0.104, 0.42, 14), PU, 0, -0.22, 0);
+        P(lg.knee, G.cyl(0.104, 0.088, 0.2, 14), PU, 0, -0.07, 0);
+        P(lg.knee, G.cyl(0.09, 0.084, 0.28, 14), WH, 0, -0.3, 0);
+        P(lg.knee, G.tor(0.092, 0.018, 14), '#a8a8b4', 0, -0.17, 0, Math.PI / 2, 0, 0, { outline: false });
+        P(lg.knee, G.box(0.138, 0.075, 0.11), GN, 0, -0.445, 0.14);
+      }
+    },
+  },
   gokublack: {
     spec: () => base('#3c3c46', '#3c3c46', '#eeeef2', { sleeve: '#141418', sleeveShort: true, leg: '#3c3c46', shin: '#eeeef2', head: 'goku' }),
     dress(k) {

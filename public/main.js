@@ -3062,6 +3062,13 @@ function tryTransform() {
   if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
   sendState(true); send({ t: 'tf' }); updateHud();
 }
+// chỉ số dạng biến hình: '+20% chỉ số', hoặc tách riêng khi dạng có mức sát thương / phòng thủ riêng (Black Goku)
+function formTxt(p) {
+  const F = S.formsOf(p.profile.outfit)[p.form] || {}, pct = (v) => Math.round(v * 100);
+  const a = pct(S.formAtkMul(p) - 1), d = pct(S.formDefMul(p) - 1), b = pct(S.formAdd(p)), sp = pct(F.spd !== undefined ? F.spd : S.formAdd(p));
+  if (a === b && d === b && sp === b) return '+' + b + '% chỉ số';
+  return '+' + a + '% sát thương · +' + d + '% phòng thủ · +' + b + '% máu' + (sp ? (sp === b ? ', tốc chạy' : ' · +' + sp + '% tốc chạy') : '');
+}
 // gồng hét: khí tụ lại, đá vụn bay lên, mặt đất rung
 function onTransformStart(m) {
   const g = game, p = g.players.get(m.id); if (!p) return;
@@ -3082,12 +3089,13 @@ function onTransform(m) {
   const g = game, p = g.players.get(m.id); if (!p) return;
   const FS = S.formsOf(p.profile.outfit), F = FS[m.f] || FS[0], c = m.f ? F.aura : '#ffffff';
   p.form = m.f; p.mh = m.mh; p.hp = m.hp; p.fighter.setForm(m.f);
+  if (p.profile.outfit === 'broly' && m.f) { burst(p.x, p.y + 1.3, p.z, '#3aa84a', 26, 7, 0.9, 0.16, 10); burst(p.x, p.y + 1.4, p.z, '#18181e', 12, 6, 0.9, 0.14, 10); } // Broly: giáp ngực vỡ tung khi hoá Legendary
   const dist = Math.hypot(m.x - g.L.x, m.z - g.L.z), near = dist < 50;
   boom(p.x, p.y + 0.2, p.z, m.f ? 3.2 + m.f * 0.4 : 1.8, c, 1); burst(p.x, p.y + 1.2, p.z, '#ffffff', 40, 10, 0.7, 0.16, 0); burst(p.x, p.y + 1.2, p.z, c, 50, 8, 1, 0.2, -2);
   for (let i = 0; i < 3; i++) later(i * 0.1, () => groundRing(p.x, p.y, p.z, i % 2 ? '#ffffff' : c, 3 + i * 2.5, 0.6));
   if (m.f) for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; zigzag3(p.x, p.y + 1.4, p.z, p.x + Math.sin(a) * 3, p.y + 0.2 + Math.random() * 2, p.z + Math.cos(a) * 3, F.spark || c); }
   if (near) {
-    dmgText(m.x, m.y + 3.1, m.z, m.f ? '⚡ ' + F.name.toUpperCase() + '! +' + Math.round(S.formAdd(p) * 100) + '%' : '💨 Trở về dạng thường', 'spn'); const el = document.body.lastElementChild; if (el && el.classList.contains('spn')) el.style.setProperty('--c', c);
+    dmgText(m.x, m.y + 3.1, m.z, m.f ? '⚡ ' + F.name.toUpperCase() + '! ' + formTxt(p) : '💨 Trở về dạng thường', 'spn'); const el = document.body.lastElementChild; if (el && el.classList.contains('spn')) el.style.setProperty('--c', c);
     sfx.roar(); sfx.boom(0.9); tone(m.f === 3 ? 520 : 260, 0.9, 'sine', 0.12, 400); if (dist < 30) g.shake = Math.max(g.shake, p === g.me ? 0.9 : 0.5);
   }
   if (p === g.me) { if (m.f) g.flash = 1; updateHud(); }
@@ -6347,7 +6355,7 @@ function updateHud() {
   // máu / tấn công theo chỉ số gốc thật của nhân vật (nhân vật nguyên tác cao hơn) – khớp với thanh máu
   $('st-hp').lastChild.textContent = mh;
   { const buffA = L.buffT > 0 && L.buffK ? L.buffK.atk || 0 : 0, powA = L.powT > 0 ? L.powA || 0 : 0;
-    const atk = (S.baseAtk(me) + (st.atk || 0)) * (me.form ? S.formMul(me) : 1) * (1 + buffA) * (1 + powA) * (1 + (L.kaio || 0) * SPS.orangegi.r.atk), up = buffA > 0 || powA > 0 || me.form > 0 || L.kaio > 0;
+    const atk = (S.baseAtk(me) + (st.atk || 0)) * (me.form ? S.formAtkMul(me) : 1) * (1 + buffA) * (1 + powA) * (1 + (L.kaio || 0) * SPS.orangegi.r.atk), up = buffA > 0 || powA > 0 || me.form > 0 || L.kaio > 0;
     const el = $('st-atk').lastChild; el.textContent = Math.round(atk) + (up ? ' ▲' : ''); el.style.color = up ? '#ff7a5a' : ''; }
   $('shfill').style.width = Math.max(0, (me.sh / C.SHIELD) * 100) + '%'; $('shfill').classList.toggle('broken', L.broken);
   [0, 1].forEach((i) => {
@@ -6414,7 +6422,7 @@ function updateHud() {
   if (L.kaio) bf.push('🔴 Kaioken x' + L.kaio + ' (+' + Math.round(L.kaio * SPS.orangegi.r.atk * 100) + '% tấn công)');
   if (L.powT > 0) bf.push('💥 Sức mạnh +' + Math.round((L.powA || 1) * 100) + '% ' + L.powT.toFixed(1) + 's');
   if (L.buffT > 0) bf.push(((L.buffK || SPS[g.me.profile.outfit] || {}).label || '💪 Biến hình') + ' ' + L.buffT.toFixed(1) + 's');
-  if (g.me.form) bf.push('⚡ ' + S.formsOf(g.me.profile.outfit)[g.me.form].name + ' +' + Math.round(S.formAdd(g.me) * 100) + '% chỉ số');
+  if (g.me.form) bf.push('⚡ ' + S.formsOf(g.me.profile.outfit)[g.me.form].name + ' ' + formTxt(g.me));
   if (L.stunT > 0) bf.push('💫 Choáng ' + L.stunT.toFixed(1) + 's');
   if (L.invisT > 0) bf.push('👻 Tàng hình ' + L.invisT.toFixed(1) + 's');
   if (L.speedT > 0) bf.push('⚡ Chạy nhanh ' + L.speedT.toFixed(1) + 's');

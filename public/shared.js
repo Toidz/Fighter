@@ -219,6 +219,8 @@
                   desc: 'Thanh đại đao (bisento) cán dài của Râu Trắng, lưỡi cong lớn sống răng cưa. Mỗi nhát quét kèm chấn động.' },
     cursedhand: { name: 'Thủ ấn Vua Lời Nguyền', icon: '🤞', type: 'melee', anim: 'punchR', dmg: 30, range: 2.8, arc: 130, cd: 0.36, dur: 0.32, hit: 0.42, knock: 5, wt: 1.1, color: '#ff3a4a', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Bàn tay trần xăm hình của Sukuna – mỗi cú đánh xen lẫn nhát chém vô hình.' },
+    brolyfist: { name: 'Quyền Huyền Thoại', icon: '💚', type: 'melee', anim: 'punchR', dmg: 32, range: 2.7, arc: 120, cd: 0.36, dur: 0.3, hit: 0.4, knock: 7, wt: 1.1, color: '#5aff3a', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Broly chiến đấu tay không, nắm đấm khổng lồ toả khí xanh lục.' },
     blackfist: { name: 'Hắc Quyền', icon: '🖤', type: 'melee', anim: 'punchR', dmg: 30, range: 2.6, arc: 120, cd: 0.34, dur: 0.3, hit: 0.4, knock: 5, wt: 1.1, color: '#ff4aa8', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Black Goku chiến đấu tay không, nắm đấm phủ thần khí đen.' },
     getohand: { name: 'Thủ ấn Chú Linh', icon: '🐉', type: 'melee', anim: 'punchR', dmg: 28, range: 2.6, arc: 120, cd: 0.36, dur: 0.32, hit: 0.42, knock: 4, wt: 1.05, color: '#9a6aff', noLoot: 1, sig: 1, glove: 1,
@@ -336,6 +338,7 @@
     { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#4a3426', accent: '#2f6a4a', eye: '#7cb4bc', gender: 'm' } },
     { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
     { id: 'gokublack', series: 'dragon', name: 'Black Goku', icon: '🖤', preset: { hair: 'spiky', hairColor: '#141418', accent: '#ff4aa8', eye: '#2a2a32', gender: 'm' } },
+    { id: 'broly', series: 'dragon', name: 'Broly', icon: '💚', preset: { hair: 'long', hairColor: '#121216', accent: '#3aa84a', eye: '#1e1a1a', skin: '#e2b088', gender: 'm' } },
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
     { id: 'catgod', series: 'dragon', name: 'Beerus', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
     { id: 'prince', series: 'dragon', name: 'Vegeta', icon: '👑', preset: { hair: 'flame', hairColor: '#1c1626', accent: '#1f3070', eye: '#1a1a1a', gender: 'm' } },
@@ -451,7 +454,7 @@
     toji:         { name: 'Ám sát sau lưng',        icon: '🗡️', kind: 'rush', blink: 1, cd: 10, c: '#7affc8', range: 22, time: 170, mult: 3, min: 60, knock: 2, god: 3000, eff: { silence: 5000, root: 5000 }, desc: 'Dịch chuyển ra ngay sau lưng mục tiêu trong 22 m và chém một nhát gấp 3 lần đòn vũ khí đang cầm (tối thiểu 60). Mục tiêu bị CÂM LẶNG và ĐỨNG IM 5 giây: không di chuyển, không dùng được chiêu nhân vật, kỹ năng thần thoại hay biến hình (boss 2,5 giây). Toji miễn nhiễm mọi sát thương trong 3 giây.' },
     // ghost: xuyên tường, vật cản, bay hết bản đồ · hitR: bán kính trúng đòn · at: ms gồng trước khi bắn
     satoru:       { name: 'Hư thức: Tử',           icon: '🟣', kind: 'orb', cd: 6, c: '#a04aff', at: 1100, speed: 30, life: 5.6, size: 13, hitR: 6.8, shape: 'hollow', pierce: 1, ghost: 1, dmg: 234, knock: 30, pose: ['kame', 1.5],
-                    desc: 'Hợp nhất cầu xanh "Thương" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
+                    desc: 'Hợp nhất cầu xanh "Lam" và cầu đỏ "Hách" thành khối cầu tím khổng lồ, bắn thẳng XUYÊN TOÀN BẢN ĐỒ (xuyên tường, vật cản, mọi kẻ địch): ai bị quét trúng nhận sát thương cực lớn và bị hất văng.' },
   };
   // Chiêu thứ hai (phím R) cho Anh em và các bộ cosplay anime (trang phục thường không có)
   const SECOND = {
@@ -675,8 +678,9 @@
   // ---- Sanji phím C: Hoả cước – sút quả cầu lửa bay xa vào mục tiêu (dùng chung hàm bắn trễ với Gojo C)
   SPECIALS.cook.kc = { name: 'Hoả cước: Sút cầu lửa', icon: '☄️', kind: 'fireshot', cd: 10, c: '#ff6a1a', ui: '#ffa040', delay: 280, range: 40, speed: 30, life: 1.5, size: 1.5, hitR: 1, shape: 'fireball', aoe: 3.5, dmg: 70, knock: 18, eff: { bleed: 3000 },
     desc: 'Chân bốc lửa, tung cú đá sút quả cầu lửa bay xa tới kẻ địch gần hướng nhìn nhất trong 40 m: nổ lửa rộng 3,5 m, hất văng và gây bỏng 3 giây.' };
-  SPECIALS.satoru.kc = { name: 'Thuật thức đảo chuyển: Hách', icon: '🔴', kind: 'flipblast', cd: 14, c: '#ff3a4a', ui: '#ff6a6a', jump: 3, delay: 480, range: 32, speed: 34, life: 1.3, size: 2.8, hitR: 1.5, aoe: 6, dmg: 150, knock: 30,
-    desc: 'Bật cao 3 m, lộn người giữa không trung rồi bắn quả cầu Hách đỏ rực khổng lồ vào kẻ địch gần hướng nhìn nhất trong 32 m: nổ rộng 6 m, sát thương cực lớn, đẩy văng cực mạnh.' };
+  // ---- Gojo phím C: Thuật thức thuận chuyển: Lam – quả cầu Lam hút kẻ địch vào tâm rồi co sập (heroes.js c.lapseblue)
+  SPECIALS.satoru.kc = { name: 'Thuật thức thuận chuyển: Lam', icon: '🔵', kind: 'lapseblue', cd: 8, c: '#3a8cff', c2: '#bfe8ff', ui: '#6ab8ff', range: 16, fwd: 8, up: 1.3, delay: 300, dur: 1500, every: 250, pullEvery: 125, pullSpd: 9, rad: 7, dmg: 10, boomR: 3.2, fin: 72, knock: 0, slow: 1200, slowK: 0.6,
+    desc: 'Tụ chú lực thuận chuyển thành quả cầu LAM xanh rực ở kẻ địch gần tâm ngắm (trong 16 m; không có thì trước mặt 8 m). Cầu lơ lửng 1,5 giây HÚT mọi kẻ địch trong 7 m sát vào tâm, liên tục gây sát thương và làm chậm, rồi co sập nghiền nát – sát thương lớn.' };
   // ---- Gojo phím Z: Vô hạn chú lực – chú lực xanh bao quanh người, +50% sát thương 7 giây (buff chung của phím Z, hào quang theo K.aura)
   SPECIALS.satoru.z = { name: 'Vô hạn chú lực', icon: '♾️', kind: 'buff', cd: 30, c: '#4ab8ff', ui: '#8ad8ff', dur: 7, atk: 0.5, def: 0, spd: 0, aura: '#3a9cff', auraHi: '#e0f6ff', label: '♾️ Vô hạn chú lực',
     desc: 'Giải phóng chú lực vô hạn: chú lực xanh cuộn trào bao quanh người trong 7 giây, +50% sát thương.' };
@@ -984,7 +988,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', whitebeard: 'murakumo', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', whitebeard: 'murakumo', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', broly: 'brolyfist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
@@ -1009,10 +1013,19 @@
     desc: 'Dồn thần khí vào bàn tay phải, hoá thành LƯỠI DAO NĂNG LƯỢNG MÀU HỒNG: tăng 100% sát thương mọi đòn đánh và chiêu thức trong 10 giây, đòn thường chuyển thành chém.',
     r: { name: 'Phân Thân Thần Khí', icon: '👥', kind: 'blackclones', cd: 10, c: '#ff4aa8', c2: '#ffd0f0', ui: '#ff7ac0', range: 16, len: 7, n: 8, at: 550, every: 60, ring: 5, rad: 2.6, dmg: 13, fin: 46, knock: 12, pose: ['scream', 0.6],
       desc: 'Tạo ra 8 PHÂN THÂN NĂNG LƯỢNG MÀU HỒNG vây quanh kẻ địch gần tâm ngắm nhất (16 m), đồng loạt lao vào chém từ mọi hướng rồi nổ tung hất văng, gây sát thương lớn. Không có mục tiêu: phân thân tấn công điểm cách 7 m phía trước.' },
-    kc: { name: 'Lưỡi Hái Xé Không Gian', icon: '🌙', kind: 'riftscythe', cd: 15, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', at: 450, len: 9, arc: 170, dmg: 70, knock: 6, n: 7, ahead: 6, rad: 9, open: 900, every: 500, ticks: 8, rdmg: 20,
-      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG HỒNG khổng lồ chém rách không gian (170°, 9 m), để lại 7 VẾT NỨT KHÔNG GIAN. Trong 4 giây, các vết nứt liên tục phóng nhát chém vào mọi kẻ địch trong vùng 9 m (mỗi 0,5 giây), gây sát thương cực lớn.' },
-    z: { name: 'Super Saiyan Blue Tóc Đỏ', icon: '🔥', kind: 'redblue', cd: 3, c: '#2aa8ff', c2: '#e0203a', ui: '#ff5a6a', charge: 700, say: 'Đây mới là sức mạnh của thần!',
-      desc: 'Biến hình SUPER SAIYAN BLUE với mái tóc ĐỎ RỰC và hào quang xanh: +20% máu, tấn công, phòng thủ và tốc chạy. KHÔNG giới hạn thời gian – bấm Z lần nữa để trở về dạng thường.' } };
+    kc: { name: 'Lưỡi Hái Xé Không Gian', icon: '🌙', kind: 'riftscythe', cd: 15, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', at: 450, len: 9, arc: 170, dmg: 70, knock: 6, n: 10, ahead: 6, rad: 9, open: 900, every: 500, ticks: 8, rdmg: 20,
+      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG HỒNG khổng lồ chém rách không gian (170°, 9 m), để lại 10 VẾT NỨT KHÔNG GIAN. Trong 4 giây, các vết nứt liên tục phóng nhát chém vào mọi kẻ địch trong vùng 9 m (mỗi 0,5 giây), gây sát thương cực lớn.' },
+    z: { name: 'Super Saiyan Blue Tóc Hồng', icon: '🔥', kind: 'redblue', cd: 3, c: '#2aa8ff', c2: '#ff4aa8', ui: '#ff5a6a', charge: 700, say: 'Đây mới là sức mạnh của thần!',
+      desc: 'Biến hình SUPER SAIYAN BLUE với mái tóc HỒNG và hào quang xanh: +100% sát thương, +50% phòng thủ, +20% máu và tốc chạy. KHÔNG giới hạn thời gian – bấm Z lần nữa để trở về dạng thường.' } };
+  // ---- Broly (Saiyan Huyền Thoại): Q Cuồng Nộ Bạo Kích · E Eraser Cannon · C Legendary Defense · Z Gigantic Roar (Legendary Super Saiyan)
+  SPECIALS.broly = { name: 'Cuồng Nộ Bạo Kích', icon: '👊', kind: 'brolyrush', cd: 8, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', len: 9, time: 260, punch: 110, reach: 3.4, arc: 120, dmg: 88, knock: 28, pose: ['superpunch', 0.55],
+    desc: 'Broly lao thẳng về phía trước 9 m như một con bò tót (dừng ngay trước kẻ địch đầu tiên trên đường), tung cú đấm cực mạnh: sát thương lớn và hất văng kẻ địch thật xa. Không bị khống chế trong lúc lao.',
+    r: { name: 'Eraser Cannon', icon: '🟢', kind: 'eraser', cd: 10, c: '#5aff3a', c2: '#e8ffd0', ui: '#8aff6a', pose: ['shoot', 0.85], charge: 650, range: 26, len: 26, speed: 24, turn: 0.07, w: 1.4, size: 1.0, rad: 5, dmg: 96, knock: 16,
+      desc: 'Tập trung năng lượng vào lòng bàn tay rồi bắn ra QUẢ CẦU NĂNG LƯỢNG XANH LỤC bay về phía kẻ địch gần tâm ngắm (26 m): chạm mục tiêu hoặc hết đường thì phát nổ rộng 5 m, gây sát thương lớn và đẩy lùi.' },
+    kc: { name: 'Legendary Defense', icon: '🛡️', kind: 'legenddef', cd: 10, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', dur: 4, red: 0.4, rad: 5.5, dmg: 12, knock: 24,
+      desc: 'Broly GẦM LÊN giải phóng khí tức cuồng nộ: sóng khí xanh đẩy lùi mọi kẻ địch trong 5,5 m; trong 4 giây giảm 40% sát thương nhận vào và miễn mọi hiệu ứng khống chế.' },
+    z: { name: 'Gigantic Roar', icon: '💥', kind: 'lssj', cd: 3, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', charge: 900,
+      desc: 'Gầm lên hoá LEGENDARY SUPER SAIYAN toàn diện: tóc xanh lục dựng ngược, mắt trắng dã, cơ bắp phình to xé toạc giáp ngực. +100% sát thương, +50% phòng ngự, +30% máu. Biến hình KHÔNG có thời gian hết hiệu lực – bấm Z lần nữa để trở về dạng thường.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Bạch Long Chú Linh · E Cầu Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Bạch Long Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 8, c: '#f0f4ff', c2: '#a9c2f0', ui: '#dfeaff', range: 20, len: 22, speed: 19, w: 2.3, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
     desc: 'Triệu hồi con RỒNG TRẮNG khổng lồ chui ra từ cổng chú lực, lao tới mục tiêu gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.',
@@ -1153,6 +1166,7 @@
     whitebeard:   { dr: 0.15, knockMul: 1.4, txt: 'Người mạnh nhất thế giới: giảm 15% mọi sát thương nhận, đòn đánh hất văng mạnh hơn 40%' },
     sukuna:       { crit: 0.2, txt: 'Vua Lời Nguyền: 20% mỗi đòn chí mạng (x1,8 sát thương)' },
     gokublack:    { crit: 0.15, spd: 0.06, txt: 'Thân xác Saiyan đánh cắp: 15% mỗi cú đấm chí mạng (x1,8 sát thương), +6% tốc chạy' },
+    broly:        { dr: 0.08, aspLow: 0.5, aspUp: 0.3, txt: 'Saiyan Huyền Thoại: giảm 8% mọi sát thương nhận vào; dưới 50% máu cơn cuồng nộ bùng lên: +30% tốc đánh' },
     geto:         { dr: 0.1, regen: 0.008, txt: 'Chú Linh Thao Thuật: chú linh hộ thân giảm 10% mọi sát thương nhận, hồi 0,8% máu mỗi giây' },
     chainsaw:     { bleed: 2000, regen: 0.01, txt: 'Trái tim Quỷ Cưa: mỗi nhát cưa gây chảy máu 2 giây; hồi 1% máu mỗi giây' },
     jinwoo:       { crit: 0.15, spd: 0.08, txt: 'Chúa tể Bóng tối: 15% mỗi nhát đao chí mạng (x1,8 sát thương), +8% tốc chạy' },
@@ -1180,15 +1194,17 @@
     per: 0.1,      // +10% mỗi dạng
     forms: [
       { name: 'Thường' },
-      // Goku: tóc dựng thẳng có 1 lọn mái rủ → bờm dài không lông mày → tóc thường màu đỏ, người mảnh → dựng thẳng màu xanh
+      // Goku (theo ảnh): tóc vàng dựng ngược → bờm dài không lông mày → dáng tóc thường màu đỏ, người mảnh → dựng ngược màu xanh, mỉm cười
       { name: 'Siêu Saiyan 2',    short: 'SSJ2',  hair: '#ffe14d', aura: '#ffe14d', spark: '#bfe8ff', eye: '#2ad0c0', style: 'ssj2' },
       { name: 'Siêu Saiyan 3',    short: 'SSJ3',  hair: '#ffd23a', aura: '#ffd23a', spark: '#bfe8ff', eye: '#2ad0c0', style: 'ss3', brows: 0 },
-      { name: 'Siêu Saiyan God',  short: 'God',   hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1, style: 'spiky' },
-      { name: 'Siêu Saiyan Blue', short: 'Blue',  hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'ssj' },
+      { name: 'Siêu Saiyan God',  short: 'God',   hair: '#e0203a', aura: '#ff4a3a', eye: '#d81a40', slim: 1, style: 'god' },
+      { name: 'Siêu Saiyan Blue', short: 'Blue',  hair: '#36c8ff', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'ssj', mood: 'smile' },
       { name: 'Bản năng vô cực',  short: 'UI',    hair: '#e4eaf4', aura: '#cfe4ff', spark: '#ffffff', eye: '#d8e4ff', style: 'base', verb: 'BẢN NĂNG VÔ CỰC' },
     ],
     byOutfit: {
-      gokublack: [{ name: 'Thường' }, { name: 'Super Saiyan Blue Tóc Đỏ', short: 'Blue', hair: '#c80a1c', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'ssj', per: 0.2, verb: 'SUPER SAIYAN BLUE' }],
+      // Broly Z: Legendary Super Saiyan – to lớn hơn (scale, bulk), không tăng tốc chạy (spd: 0); mood 'rage': mắt trắng dã, miệng gầm
+      broly: [{ name: 'Thường' }, { name: 'Legendary Super Saiyan', short: 'LSSJ', hair: '#9cf03a', aura: '#5aff3a', spark: '#d8ffb0', eye: '#ffffff', style: 'lssj', mood: 'rage', per: 0.3, atk: 1, def: 0.5, spd: 0, scale: 1.14, bulk: 1.1, verb: 'LEGENDARY SUPER SAIYAN' }],
+      gokublack: [{ name: 'Thường' }, { name: 'Super Saiyan Blue Tóc Hồng', short: 'Blue', hair: '#ff6ab8', aura: '#2aa8ff', spark: '#e8faff', eye: '#2a9aff', style: 'ssj', per: 0.2, atk: 1, def: 0.5, verb: 'SUPER SAIYAN BLUE' }], // atk / def: mức riêng cho sát thương và phòng thủ (máu, tốc chạy theo per)
       // Naruto (phím C): Hiền nhân thuật (áo choàng đỏ, viền mắt cam) → Cửu Vĩ Kurama (thân sáng vàng, vân đen) → Baryon (đỏ cam, khói tím)
       foxninja: [
         { name: 'Thường' },
@@ -1224,8 +1240,10 @@
   // phần chỉ số cộng thêm của dạng hiện tại: F.per nếu dạng có mức riêng, không thì +10% mỗi dạng
   const formAdd = (o) => { if (!o || !o.form) return 0; const F = o.profile && formsOf(o.profile.outfit)[o.form]; return (F && F.per) || o.form * SAIYAN.per; };
   const formMul = (o) => 1 + formAdd(o);
+  const formStat = (o, k) => { if (!o || !o.form) return 0; const F = o.profile && formsOf(o.profile.outfit)[o.form]; return F && F[k] !== undefined ? F[k] : formAdd(o); };
+  const formAtkMul = (o) => 1 + formStat(o, 'atk'), formDefMul = (o) => 1 + formStat(o, 'def');
   // hệ số tốc chạy từ chỉ số (rương + biến hình): tối đa +50%
-  const spdMul = (o) => (1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + formAdd(o))) * (1 + (((o && o.profile && PASSIVE[o.profile.outfit]) || {}).spd || 0));
+  const spdMul = (o) => (1 + Math.min(STATS.spd.max, ((o && o.st && o.st.spd) || 0) + formStat(o, 'spd'))) * (1 + (((o && o.profile && PASSIVE[o.profile.outfit]) || {}).spd || 0));
 
   const HAIRS = [
     { id: 'short', name: 'Ngắn' }, { id: 'spiky', name: 'Dựng nhọn' }, { id: 'long', name: 'Dài' },
@@ -1798,5 +1816,5 @@
   // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 17000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
-  return { GIANTS, NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, formAdd, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  return { GIANTS, NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, formAdd, formAtkMul, formDefMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

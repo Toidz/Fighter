@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku) và chiêu mới của Sasuke, Itachi, Kakashi.
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly) và chiêu mới của Sasuke, Itachi, Kakashi.
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -337,6 +337,29 @@ ART.geto = {
     g.beginPath(); g.arc(38, 64, 25, 0, TAU); fill(g, rgrad(g, 38, 64, 3, 25, [[0, '#07020e'], [0.65, '#1c0838'], [1, '#8a3af0']])); ink(g, 3); curseFace(g, 38, 64, 0.55); },
 };
 
+// Broly: nắm đấm lao tới · Eraser Cannon trong lòng bàn tay · gầm lên toả khí bảo hộ · Legendary Super Saiyan tóc xanh lục mắt trắng
+ART.broly = {
+  Q(g) { disc(g, '#3aa84a'); speedLines(g, 14, 64, 34, 5, '#8aff6a99', 10, 4);
+    star(g, 92, 62, 16, 34, 8, '#d8ffb0'); glow(g, '#5aff3a', 16, () => { g.beginPath(); g.arc(88, 62, 24, 0, TAU); fill(g, rgrad(g, 88, 62, 2, 24, [[0, '#ffffff'], [0.5, '#5aff3a'], [1, '#5aff3a00']])); });
+    fist(g, 70, 64, 1.15, '#e2b088', '#18181e'); },
+  E(g) { disc(g, '#2a7a30');
+    g.beginPath(); g.arc(70, 56, 34, 0, TAU); glow(g, '#5aff3a', 22, () => fill(g, rgrad(g, 70, 56, 3, 34, [[0, '#ffffff'], [0.35, '#d8ffb0'], [0.7, '#3ad82a'], [1, '#1e6a1a']]))); ink(g, 3);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3; g.beginPath(); g.moveTo(70 + Math.cos(a) * 40, 56 + Math.sin(a) * 40); g.lineTo(70 + Math.cos(a) * 52, 56 + Math.sin(a) * 52); g.lineWidth = 3; g.strokeStyle = '#b8ff9a'; g.stroke(); }
+    g.beginPath(); g.ellipse(46, 102, 22, 14, -0.5, 0, TAU); fill(g, '#e2b088'); ink(g, 3);
+    g.beginPath(); g.ellipse(30, 112, 12, 9, -0.5, 0, TAU); fill(g, '#18181e'); ink(g, 2.5); },
+  C(g) { disc(g, '#1e4a22');
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(64, 64, 26 + i * 12, 0, TAU); g.lineWidth = 4 - i; glow(g, '#5aff3a', 10, () => { g.strokeStyle = i ? '#8aff6a' + (i === 1 ? 'aa' : '66') : '#d8ffb0'; g.stroke(); }); }
+    g.beginPath(); g.moveTo(64, 34); g.quadraticCurveTo(92, 38, 92, 50); g.quadraticCurveTo(92, 82, 64, 98); g.quadraticCurveTo(36, 82, 36, 50); g.quadraticCurveTo(36, 38, 64, 34); g.closePath();
+    fill(g, grad(g, 40, 34, 90, 98, [[0, '#5ad84a'], [1, '#1e6a1a']])); ink(g, 3.5);
+    g.beginPath(); g.arc(64, 62, 9, 0, TAU); glow(g, '#b8ffb0', 8, () => fill(g, '#9aff8a')); ink(g, 2.5); },
+  Z(g) { disc(g, '#5aff3a');
+    g.beginPath(); for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.02 + i / 14 * 0.96), r = i % 2 ? 34 : 56; g.lineTo(64 + Math.cos(a) * r, 74 + Math.sin(a) * r * 1.05); } g.closePath();
+    glow(g, '#5aff3a', 14, () => fill(g, grad(g, 64, 16, 64, 74, [[0, '#e8ff9a'], [1, '#7ad82a']]))); ink(g, 3);
+    g.beginPath(); g.ellipse(64, 84, 24, 27, 0, 0, TAU); fill(g, '#e2b088'); ink(g, 3);
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 + s * 4, 76); g.lineTo(64 + s * 18, 72); g.lineTo(64 + s * 17, 80); g.lineTo(64 + s * 5, 81); g.closePath(); glow(g, '#d8ffb0', 8, () => fill(g, '#ffffff')); ink(g, 2); g.beginPath(); g.moveTo(64 + s * 3, 70); g.lineTo(64 + s * 20, 64); g.lineWidth = 3.5; g.strokeStyle = '#5a8a1a'; g.stroke(); }
+    g.beginPath(); g.moveTo(52, 92); g.quadraticCurveTo(64, 88, 76, 92); g.quadraticCurveTo(72, 104, 64, 104); g.quadraticCurveTo(56, 104, 52, 92); g.closePath(); fill(g, '#4a0e10'); ink(g, 2);
+    g.beginPath(); g.moveTo(54, 93); g.quadraticCurveTo(64, 90, 74, 93); g.lineTo(73, 96); g.quadraticCurveTo(64, 93, 55, 96); g.closePath(); fill(g, '#ffffff'); },
+};
 /* ------------------------------------------------------------ tra cứu */
 let byK = null;
 const cache = new Map();

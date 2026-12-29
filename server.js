@@ -3078,8 +3078,8 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (pure) dmg = (fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg) * BM; // fx.cur: theo % máu hiện tại
   else {
     dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1) * BM;
-    if (att.form) dmg *= S.formMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng
-    if (tg.form) dmg /= S.formMul(tg);   // …và +10% phòng thủ mỗi dạng
+    if (att.form) dmg *= S.formAtkMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng (dạng có F.atk riêng: theo F.atk)
+    if (tg.form) dmg /= S.formDefMul(tg);   // …và +10% phòng thủ mỗi dạng (F.def riêng: theo F.def)
     if (att.alloutUntil > now()) dmg *= att.alloutMult || 1; // K'Sante Tất tay
     if (att.khomau) dmg *= BOSS_TYPES[att.bt].khomau.mult;   // K'Sante Khô máu: gấp đôi sát thương
     if (tg.alloutUntil > now()) dmg *= 1.2;
