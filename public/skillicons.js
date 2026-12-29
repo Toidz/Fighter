@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly, Jiren, Goku SSJ4) và chiêu mới của Sasuke, Itachi, Kakashi.
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly, Jiren, Goku SSJ4, Son Goku) và chiêu mới của Sasuke, Itachi, Kakashi.
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -409,6 +409,55 @@ ART.gokussj4 = {
     g.beginPath(); g.moveTo(10, 108); g.bezierCurveTo(8, 40, 74, 122, 84, 76); g.bezierCurveTo(92, 40, 40, 62, 46, 30); g.lineWidth = 18; g.lineCap = 'round'; glow(g, '#ffc020', 14, () => { g.strokeStyle = '#f0a81c'; g.stroke(); }); g.lineWidth = 7; g.strokeStyle = '#fff2b0'; g.stroke();
     dragonIconHead(g, 72, 34, 1.25); },
 };
+/* ---- Goku: đầu Goku (tóc theo màu dạng biến hình), chưởng xanh, Kaioken, Bản năng vô cực */
+function gokuIconHead(g, x, y, s, hair = '#1d1b22', eye = '#1a1a22', long = false) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (long) { g.beginPath(); g.moveTo(-28, -16); g.lineTo(-44, 46); g.lineTo(-28, 30); g.lineTo(-20, 54); g.lineTo(-6, 32); g.lineTo(6, 56); g.lineTo(16, 32); g.lineTo(34, 48); g.lineTo(28, -16); g.closePath(); fill(g, hair); ink(g, 3); }
+  g.beginPath(); g.ellipse(0, 10, 20, 24, 0, 0, TAU); fill(g, '#f2c8a0'); ink(g, 3);
+  // tóc gai: chỏm lớn vút lên, gai xoè hai bên, mái rủ xuống trán
+  g.beginPath();
+  for (const [px, py] of [[-22, 14], [-40, 12], [-28, 0], [-46, -14], [-28, -16], [-38, -38], [-16, -28], [-14, -52], [2, -32], [18, -50], [18, -28], [40, -36], [28, -16], [46, -8], [28, 0], [40, 14], [22, 14], [18, -6], [10, 6], [6, -10], [-2, 8], [-8, -10], [-16, 4], [-18, -6]]) g.lineTo(px, py);
+  g.closePath(); fill(g, hair); ink(g, 3);
+  for (const k of [-1, 1]) {
+    g.beginPath(); g.moveTo(k * 3, 13); g.lineTo(k * 15, 9); g.lineTo(k * 14, 16); g.lineTo(k * 4, 17); g.closePath(); fill(g, '#ffffff'); ink(g, 1.6);
+    g.beginPath(); g.arc(k * 8, 13.6, 2.6, 0, TAU); fill(g, eye);
+    g.beginPath(); g.moveTo(k * 2, 9); g.lineTo(k * 16, 4); g.lineWidth = 3; g.strokeStyle = '#140c1c'; g.stroke();
+  }
+  g.beginPath(); g.moveTo(-5, 27); g.lineTo(5, 27); g.lineWidth = 2; g.strokeStyle = '#140c1c'; g.stroke();
+  g.restore();
+}
+ART.orangegi = {
+  // Kamehameha: hai bàn tay ôm quả cầu khí xanh, chùm chưởng phóng sang phải
+  Q(g) { disc(g, '#3ab8ff');
+    g.beginPath(); g.moveTo(52, 52); g.lineTo(126, 28); g.lineTo(126, 100); g.lineTo(52, 76); g.closePath(); glow(g, '#5ad8ff', 18, () => fill(g, grad(g, 52, 64, 126, 64, [[0, '#ffffff'], [0.45, '#7ae0ff'], [1, '#1a5ab8']])));
+    g.beginPath(); g.moveTo(56, 58); g.lineTo(126, 50); g.lineTo(126, 78); g.lineTo(56, 70); g.closePath(); fill(g, '#ffffffcc');
+    for (const [y, r] of [[40, 0.6], [88, -0.6]]) { g.beginPath(); g.ellipse(36, y, 22, 11, r, 0, TAU); fill(g, '#f2c8a0'); ink(g, 3); g.beginPath(); g.ellipse(20, y < 64 ? y - 9 : y + 9, 9, 8, r, 0, TAU); fill(g, '#2a4ab8'); ink(g, 3); }
+    g.beginPath(); g.arc(50, 64, 21, 0, TAU); glow(g, '#5ad8ff', 18, () => fill(g, rgrad(g, 50, 64, 2, 21, [[0, '#ffffff'], [0.5, '#a8ecff'], [1, '#1a8ae8']]))); ink(g, 2.5); },
+  // Kaioken: Goku trong lửa đỏ
+  E(g) { disc(g, '#ff2a2a');
+    g.beginPath(); g.moveTo(64, 4); g.lineTo(82, 30); g.lineTo(100, 18); g.lineTo(100, 48); g.lineTo(122, 56); g.lineTo(104, 76); g.lineTo(114, 104); g.lineTo(84, 104); g.lineTo(64, 124); g.lineTo(44, 104); g.lineTo(14, 104); g.lineTo(24, 76); g.lineTo(6, 56); g.lineTo(28, 48); g.lineTo(28, 18); g.lineTo(46, 30); g.closePath();
+    glow(g, '#ff2a2a', 16, () => fill(g, rgrad(g, 64, 70, 10, 64, [[0, '#ffb0a0'], [0.55, '#ff3a2a'], [1, '#8a0a10']])));
+    gokuIconHead(g, 64, 68, 0.95, '#2a0a10', '#ff2a2a');
+    g.globalAlpha = 0.28; g.beginPath(); g.arc(64, 66, 46, 0, TAU); fill(g, '#ff2a2a'); g.globalAlpha = 1; },
+  // Bản năng vô cực: Goku tóc bạc mắt bạc, hai dư ảnh mờ phía sau
+  Z(g) { disc(g, '#9ac4ff');
+    for (const [dx, a] of [[-30, 0.28], [-16, 0.5]]) { g.save(); g.globalAlpha = a; gokuIconHead(g, 68 + dx, 66, 1.0, '#8ab4ff', '#ffffff'); g.restore(); }
+    glow(g, '#e4f0ff', 14, () => gokuIconHead(g, 74, 66, 1.05, '#e8eef8', '#7a9ad8'));
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(8, 40 + i * 26); g.lineTo(30, 40 + i * 26); g.lineWidth = 3; g.strokeStyle = '#ffffffaa'; g.stroke(); } },
+};
+// nút biến hình C của Goku: đầu Goku với màu tóc của dạng sắp biến (F = null: trở về dạng thường)
+const formCache = new Map();
+export function formIconHTML(F, cls = 'wic sic') {
+  const key = F ? F.name : 'base';
+  if (!formCache.has(key)) {
+    const c = document.createElement('canvas'); c.width = c.height = SIZE; const g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round';
+    const col = F ? F.aura : '#c8c8d0', long = !!F && F.style === 'ss3';
+    disc(g, col); if (F) star(g, 64, 66, 40, 60, 14, col + '88');
+    gokuIconHead(g, 64, long ? 60 : 70, long ? 0.95 : 1.08, F ? F.hair || '#1d1b22' : '#1d1b22', F ? F.eye || '#1a1a22' : '#1a1a22', long);
+    formCache.set(key, c.toDataURL('image/png'));
+  }
+  return `<img class="${cls}" src="${formCache.get(key)}" alt="">`;
+}
 /* ------------------------------------------------------------ tra cứu */
 let byK = null;
 const cache = new Map();

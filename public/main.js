@@ -7,7 +7,7 @@ import { buildVehicle } from './vehicles.js';
 import { Dragon, Bear } from './bosses.js';
 import { yjDragonHead, yjDragonSeg, yjDragonLeg } from './dragon.js';
 import { weaponIcon } from './icons.js';
-import { skillIconHTML } from './skillicons.js';
+import { skillIconHTML, formIconHTML } from './skillicons.js';
 import { badmintonRacket } from './costumes.js';
 import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
 import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroEvent, heroTryF, heroPreZ, heroAspMul, heroJumpMul, heroAttack, heroAttackFx, heroTrySp, shadowMob, heroMobAtk } from './heroes.js';
@@ -2479,7 +2479,7 @@ function onHit(m) {
   const hx = v.x, hy = v.y + (v.k === 'boss' ? 2.6 : 1.2), hz = v.z;
   v.hp = m.hp; if (!v.mob) v.sh = m.sh;
   if (m.g && v.buffK && (v.buffK.dodgeAll || v.buffK.dodgeCh) && v.fighter) { // Bản năng vô cực: lách người né đòn, để lại tàn ảnh
-    v.dodgeT = 0.35; v.dodgeS = (v.dodgeS || 1) * -1;
+    if (v.buffK.dodgeAll) { ghostImage(v.fighter, '#9cc4ff', 0.4, 0.55); dmgText(hx, hy + 0.6, hz, '💨 NÉ', 'blk'); updateHud(); return; }
     const gm = new THREE.MeshBasicMaterial({ color: '#cfe4ff', transparent: true, opacity: 0.45, depthWrite: false }), ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 1.1, 4, 10), gm);
     ghost.position.set(v.x, v.y + 1, v.z); addFx(ghost, 0.35, (u) => { gm.opacity = 0.45 * (1 - u); });
     dmgText(hx, hy + 0.6, hz, '💨 NÉ', 'blk'); updateHud(); return;
@@ -3051,6 +3051,19 @@ function afterimage(p, x, y, z, yaw, c) {
   const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.45, depthWrite: false });
   for (const [w, h, py] of [[0.42, 0.62, 1.25], [0.3, 0.3, 1.78], [0.34, 0.85, 0.45]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), mat); b.position.y = py; grp.add(b); }
   grp.position.set(x, y, z); grp.rotation.y = yaw; addFx(grp, 0.45, (u) => { mat.opacity = 0.45 * (1 - u); grp.scale.set(1 + u * 0.3, 1, 1 + u * 0.3); });
+}
+// dư ảnh đúng dáng nhân vật lúc này: chép mọi khối đang hiện (bỏ viền, hào quang, vòng chân) sang một bản trong mờ đứng yên tại chỗ rồi tan dần
+function ghostImage(f, color, life, opacity) {
+  if (!f.group.visible) return;
+  f.group.updateMatrixWorld(true);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }), grp = new THREE.Group(), skip = new Set([f.ring, f.stars, f.aura, f.kaio, f.ice, f.shield]);
+  const walk = (o) => {
+    if (!o.visible || skip.has(o) || o.userData.outline) return;
+    if (o.isMesh && !(o.material && o.material.transparent)) { const m = new THREE.Mesh(o.geometry, mat); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); grp.add(m); } // dùng chung geometry, không sao chép
+    for (const c of o.children) walk(c);
+  };
+  walk(f.group);
+  addFx(grp, life, (u) => { mat.opacity = opacity * (1 - u); });
 }
 /* ---------- Biến hình Saiyan (phím T, ẩn) ---------- */
 const SY = S.SAIYAN;
@@ -6173,11 +6186,12 @@ function updateGame(dt) {
     // Quái vật số 8: thay mô hình khi biến thân · Giải phóng sức mạnh: lửa cam bốc quanh người
     if (f.wobj) f.wobj.visible = !(on && bk.titan) && !(f.bareUntil > performance.now()); // bareUntil: tạm cất vũ khí để đánh tay không (Râu Trắng E)
     const morph = (on && bk.morph) || null; if ((f.morphId || null) !== morph && f.setMorph) f.setMorph(morph);
-    // Bản năng vô cực: người lả lướt qua lại, bạc lấp lánh
-    const ui = !!(on && bk.dodgeAll);
-    p.dodgeT = Math.max(0, (p.dodgeT || 0) - dt);
-    if (ui) { f.lean.position.x = Math.sin(g.t * 4.2) * 0.16 + (p.dodgeS || 1) * Math.sin((p.dodgeT / 0.35) * Math.PI) * 0.8; f.lean.rotation.z = Math.sin(g.t * 3.1) * 0.13 - f.lean.position.x * 0.22; if (Math.random() < dt * 28) burst(p.x + (Math.random() - 0.5), p.y + Math.random() * 2.2, p.z + (Math.random() - 0.5), Math.random() < 0.5 ? '#ffffff' : '#bcd4ff', 1, 1.2, 0.5, 0.1, -3); f.uiOn = true; }
-    else if (f.uiOn) { f.lean.position.x = 0; f.lean.rotation.z = 0; f.uiOn = false; }
+    // Bản năng vô cực: bạc lấp lánh, di chuyển để lại dư ảnh phía sau (mỗi ~0,45 m một bóng)
+    if (on && bk.dodgeAll && p.alive) {
+      if (Math.random() < dt * 28) burst(p.x + (Math.random() - 0.5), p.y + Math.random() * 2.2, p.z + (Math.random() - 0.5), Math.random() < 0.5 ? '#ffffff' : '#bcd4ff', 1, 1.2, 0.5, 0.1, -3);
+      if (p.ghX === undefined) { p.ghX = p.x; p.ghZ = p.z; }
+      else if (Math.hypot(p.x - p.ghX, p.z - p.ghZ) > 0.45) { ghostImage(f, '#9cc4ff', 0.42, 0.5); p.ghX = p.x; p.ghZ = p.z; }
+    } else p.ghX = undefined;
     if (f.setLook) f.setLook(!p.alive ? null : (on && bk.look) || (p.profile.outfit === 'strawhat' && p.form ? 'gear' + (p.form + 1) : p.profile.outfit === 'foxninja' && p.form ? 'fox' + p.form : null)); // Tam kiếm phái · Gear 2–5 · Naruto
     const susOn = !!(on && bk.susanoo);
     if (susOn && !p.susan) { p.susan = buildSusanoo(); f.group.add(p.susan); p.susan.scale.setScalar(0.05); }
@@ -6464,7 +6478,8 @@ function updateHud() {
     el.style.display = on ? 'flex' : 'none';
     if (on) {
       const FS = S.formsOf(me.profile.outfit), nf = (me.form || 0) >= FS.length - 1 ? 0 : (me.form || 0) + 1, F = FS[nf], key = 'f' + nf;
-      if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = `<kbd>C</kbd><span>${nf ? '⚡' : '💨'}</span><small>${esc(nf ? F.short : 'Thường')}</small><em></em><i></i>`; el.style.setProperty('--c', nf ? F.aura : '#cccccc'); }
+      const ic = me.profile.outfit === 'orangegi' ? formIconHTML(nf ? F : null) : nf ? '⚡' : '💨'; // Goku: icon đầu Goku theo màu tóc dạng kế tiếp
+      if (el.dataset.k !== key + me.profile.outfit) { el.dataset.k = key + me.profile.outfit; el.innerHTML = `<kbd>C</kbd><span>${ic}</span><small>${esc(nf ? F.short : 'Thường')}</small><em></em><i></i>`; el.style.setProperty('--c', nf ? F.aura : '#cccccc'); }
       el.classList.toggle('ready', cd <= 0); el.lastChild.style.height = Math.min(100, (cd / SY.cd) * 100) + '%'; el.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) : '';
     } }
   if (cSkill()) { const el = $('slt'), K = cSkill(), cd = L.cCd || 0; // C: chiêu riêng (Độ Mixi, Levi)

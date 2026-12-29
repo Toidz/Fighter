@@ -636,7 +636,7 @@
     desc: 'Lướt tới 8 m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó) rồi tung cú đá cực mạnh đánh văng mọi kẻ trên đường. Dùng liên tiếp 3 lần rồi mới hồi chiêu 12 giây.' };
   // ---- Goku: phím Z chỉ mở khi đang ở dạng Bản năng vô cực
   SPECIALS.orangegi.z = { name: 'Bản năng vô cực', icon: '🌌', kind: 'buff', cd: 28, c: '#e4f0ff', dur: 8, atk: 0.2, def: 0, spd: 0.35, dodgeAll: 1, cc: 1, needForm: 'Bản năng vô cực', label: '🌌 Bản năng vô cực',
-    desc: 'Chỉ dùng được ở dạng Bản năng vô cực (bấm C tới dạng cuối). 8 giây cơ thể tự né mọi đòn, miễn khống chế, di chuyển lả lướt.' };
+    desc: 'Chỉ dùng được ở dạng Bản năng vô cực (bấm C tới dạng cuối). 8 giây cơ thể tự né mọi đòn, miễn khống chế, di chuyển để lại dư ảnh phía sau.' };
   // ---- Sylas: Q quất xích · E lướt rồi bấm lại để phóng xích đu tới · C Đồ vương · Z cướp chiêu E của đối thủ
   SPECIALS.sylas = { name: 'Quất xích', icon: '⛓️', kind: 'chainslam', cd: 8, c: '#6ad8ff', delay: 300, len: 9, wide: 1.3, dmg: 34, endR: 3.8, endDmg: 46, knock: 6, eff: { slow: 2000 }, pose: ['smash', 0.8],
     desc: 'Giơ hai xích đập xuống phía trước 9 m rồi nổ năng lượng ở đầu xích, làm chậm 2 giây.',
@@ -1034,23 +1034,14 @@
     z: { name: 'Gigantic Roar', icon: '💥', kind: 'lssj', cd: 3, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', charge: 900,
       desc: 'Gầm lên hoá LEGENDARY SUPER SAIYAN toàn diện: tóc xanh lục dựng ngược, mắt trắng dã, cơ bắp phình to xé toạc giáp ngực. +100% sát thương, +50% phòng ngự, +30% máu. Biến hình KHÔNG có thời gian hết hiệu lực – bấm Z lần nữa để trở về dạng thường.' } };
   // ---- Jiren (Vũ trụ 11): Q Power Impact · E Omegaheat Magnetron · C Ki Khí Tuyệt Đối · Z Power Rush
-  SPECIALS.jiren = { name: 'Power Impact', icon: '👊', kind: 'powerimpact', cd: 8, c: '#ff3a3a', c2: '#ffd8d0', ui: '#ff6a5a', at: 280, len: 10, arc: 55, dmg: 90, knock: 30, up: 450, pose: ['superpunch', 0.55],
-    desc: 'Jiren tung cú đấm giải phóng LUỒNG KHÍ năng lượng cực mạnh về phía trước (10 m): mọi kẻ địch trên đường chịu sát thương lớn và bị đánh bay.',
-    r: { name: 'Omegaheat Magnetron', icon: '🔴', kind: 'beam', cd: 10, c: '#ff2a2a', ui: '#ff6a5a', charge: 700, len: 30, w: 2.2, dmg: 92, knock: 18, ki: 1, pose: ['kame', 1.2],
-      desc: 'Tập trung năng lượng vào lòng bàn tay rồi bắn ra CHÙM NĂNG LƯỢNG ĐỎ khổng lồ dài 30 m, rộng 4,4 m: sát thương lớn trên diện rộng.' },
-    kc: { name: 'Ki Khí Tuyệt Đối', icon: '🛡️', kind: 'absoluteki', cd: 10, c: '#ff3a3a', c2: '#ffd8d0', ui: '#ff6a5a', dur: 4, red: 0.45, rad: 5.5, dmg: 12, push: 4.5,
-      desc: 'Giải phóng khí tức áp đảo: đẩy lùi mọi kẻ địch trong 5,5 m; lớp năng lượng bao bọc cơ thể trong 4 giây giảm 45% sát thương nhận vào và miễn khống chế.' },
-    z: { name: 'Power Rush', icon: '💥', kind: 'powerrush', cd: 20, c: '#ff2a2a', c2: '#ffd8d0', ui: '#ff6a5a', range: 16, fwd: 5, n: 10, every: 140, rad: 2.4, dmg: 7, wind: 450, boomR: 5.5, fin: 105, knock: 34, up: 700,
-      desc: 'Jiren bùng nổ toàn bộ sức mạnh: liên tục DỊCH CHUYỂN áp sát mục tiêu (16 m) từ mọi phía, tung 10 đòn cực nhanh, kết thúc bằng CÚ ĐẤM NĂNG LƯỢNG KHỔNG LỒ nổ rộng 5,5 m, sát thương cực lớn. Không thể bị đánh trúng trong lúc ra chiêu.' } };
-  // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z Limit Breaker Dragon Fist
-  SPECIALS.gokussj4 = { name: 'Dragon Fist', icon: '🐲', kind: 'dragonfist', cd: 8, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', dash: 7, len: 15, time: 300, w: 1.6, dmg: 90, knock: 24, pose: ['dashpunch', 0.6],
-    desc: 'Goku lao tới (tối đa 7 m) tung CÚ ĐẤM RỒNG: con rồng năng lượng vàng xuyên thẳng qua mọi kẻ địch trên đường dài 15 m, gây sát thương lớn và đánh văng.',
-    r: { name: '10x Kamehameha', icon: '🔴', kind: 'beam', cd: 10, c: '#ff3020', ui: '#ff6a4a', charge: 150, hold: 3, len: 34, w: 2.3, wMax: 3.4, dmg: 94, dmgMax: 195, knock: 20, knockMax: 34, ki: 1, pose: ['kamefire', 0.9],
-      desc: 'GIỮ phím để đứng tấn, tụ năng lượng đỏ bên hông phải (tối đa 3 giây), THẢ ra để đẩy hai tay phóng luồng 10x KAMEHAMEHA dài 34 m. Tụ càng lâu chưởng càng to, sát thương càng lớn (tới hơn 2 lần) và hất càng mạnh.' },
-    kc: { name: 'Saiyan Instinct', icon: '🔥', kind: 'saiyaninstinct', cd: 10, c: '#ff2a3a', c2: '#ffb0a0', ui: '#ff6a5a', dur: 4, red: 0.3, dodge: 0.35,
-      desc: 'Tập trung bản năng chiến đấu, hào quang đỏ bao phủ cơ thể trong 4 giây: né 35% đòn đánh, giảm 30% sát thương nhận vào và miễn khống chế.' },
-    z: { name: 'Limit Breaker Dragon Fist', icon: '🐉', kind: 'limitdragon', cd: 20, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', charge: 600, len: 32, time: 900, w: 4.5, dmg: 100, dmg2: 76, knock: 26, up: 800,
-      desc: 'Bùng nổ toàn bộ sức mạnh SSJ4, hoá thành RỒNG NĂNG LƯỢNG VÀNG khổng lồ lao xuyên chiến trường 32 m, rộng 9 m: cuốn hất tung mọi kẻ địch rồi nổ dọc đường bay, sát thương cực lớn. Không thể bị đánh trúng khi đang lao.' } };
+  SPECIALS.jiren = { name: 'Power Impact', icon: '👊', kind: 'powerimpact', cd: 8, c: '#ff3a3a', c2: '#ffd8d0', ui: '#ff6a5a', at: 450, len: 13, arc: 70, dmg: 116, knock: 40, up: 600, pose: ['superpunch', 1.0],
+    desc: 'Jiren dồn toàn bộ sức mạnh vào nắm đấm rồi tung cú đấm tạo SÓNG XUNG KÍCH khổng lồ (13 m): PHÁ VỠ phòng thủ (khiên, giáp, thế đỡ, giảm sát thương), đánh bay và hất tung kẻ địch, sát thương cực lớn.',
+    r: { name: 'Omegaheat Magnetron', icon: '🔴', kind: 'omega', cd: 10, c: '#ff2a2a', c2: '#ffd8d0', ui: '#ff6a5a', charge: 900, len: 30, w: 2.4, dmg: 90, dmg2: 46, boomR: 7, knock: 20, endFx: 1, pose: ['omegacharge', 1.0],
+      desc: 'Giơ hai tay tích tụ năng lượng đỏ rồi phóng CHÙM KHÍ CÔNG khổng lồ xuyên qua mọi kẻ địch trên đường 30 m, sau đó PHÁT NỔ rộng 7 m ở cuối đường: sát thương cực lớn.' },
+    kc: { name: 'Ki Khí Tuyệt Đối', icon: '🛡️', kind: 'absoluteki', cd: 10, c: '#ff3a3a', c2: '#ffd8d0', ui: '#ff6a5a', dur: 5, red: 0.6, pct: 0.12, rad: 6, dmg: 14, push: 5,
+      desc: 'Giải phóng khí tức FULL POWER bao phủ toàn thân: đẩy lùi mọi kẻ địch trong 6 m; trong 5 giây có lớp giáp năng lượng (12% máu tối đa), giảm 60% sát thương nhận vào và miễn mọi hiệu ứng khống chế.' },
+    z: { name: 'Power Rush: Limit Breaker', icon: '💥', kind: 'powerrush', cd: 20, c: '#ff2a2a', c2: '#ffd8d0', ui: '#ff6a5a', range: 18, fwd: 5, n: 15, every: 130, rad: 2.4, dmg: 6, wind: 500, boomR: 9, fin: 130, knock: 40, up: 900,
+      desc: 'Jiren vượt giới hạn: lao đi cực nhanh áp sát mục tiêu (18 m), liên tục tung 15 cú ĐẤM, ĐÁ đan xen từ mọi phía rồi kết thúc bằng CÚ ĐẤM NĂNG LƯỢNG KHỔNG LỒ, vụ nổ đỏ 9 m bao trùm chiến trường: sát thương cực lớn. Không thể bị đánh trúng trong lúc ra chiêu.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Bạch Long Chú Linh · E Cầu Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Bạch Long Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 8, c: '#f0f4ff', c2: '#a9c2f0', ui: '#dfeaff', range: 20, len: 22, speed: 19, w: 2.3, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
     desc: 'Triệu hồi con RỒNG TRẮNG khổng lồ chui ra từ cổng chú lực, lao tới mục tiêu gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.',

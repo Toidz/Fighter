@@ -1757,9 +1757,37 @@ module.exports = function createHeroes(A) {
     bcast(room, { ...spMsg(p, second, yaw), d: K.at / 1000, len: K.len });
     later(room, K.at, () => {
       if (!p.alive) return;
+      const fx = Math.sin(yaw), fz = Math.cos(yaw), cos = Math.cos((K.arc / 2 + 8) * Math.PI / 180);
+      for (const o of foesNear(room, p, K.len, now())) { // phá thủ trước khi đánh: khiên, giáp, giảm sát thương, thế đỡ đều mất
+        const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1;
+        if (d > 1.5 && (dx * fx + dz * fz) / d < cos) continue;
+        o.shield = 0; o.armor = 0; o.drUntil = 0; o.shieldBroken = true; if (!o.mob) o.flags &= ~C.F_BLOCK;
+      }
       const hits = (coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk) || []).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
       for (const o of hits) knockUp(room, o, K.up, 7);
       if (hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+    });
+    return true;
+  };
+  // E Omegaheat Magnetron: giơ hai tay tụ K.charge ms (miễn khống chế), bắn chùm xuyên mọi kẻ địch (K.dmg), rồi nổ K.boomR m (K.dmg2)
+  // ở ngay sau kẻ địch xa nhất bị trúng (không trúng ai thì ở cuối chùm)
+  sp.omega = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.len, 0.85, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    setCd(p, second, K, t); busy(p, t, K.charge + 400); freeCc(p, t, K.charge); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000 });
+    later(room, K.charge, () => {
+      if (!p.alive) return;
+      const x = p.x, y = p.y, z = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw), len = S.lineLen(mapOf(room), x, z, yaw, K.len);
+      const hits = beamHit(room, p, x, y, z, yaw, len, K.w, K.dmg, K.knock, wk) || [];
+      const end = hits.length ? Math.min(len, Math.max(...hits.map((o) => (o.x - x) * sx + (o.z - z) * sz)) + 0.5) : len, ex = x + sx * end, ez = z + sz * end;
+      bcast(room, { t: 'kamex', id: p.id, x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), len: r2(len), c: K.c, w: K.w, ki: 1 });
+      bcast(room, { t: 'spc', id: p.id, k: 'jromega', x: r2(x), y: r2(y), z: r2(z), yaw: r2(yaw), ex: r2(ex), ez: r2(ez) });
+      later(room, 260, () => {
+        if (!p.alive) return;
+        areaHit(room, p, ex, y + 0.9, ez, K.boomR, K.dmg2, K.knock, wk, { flat: 1 });
+        bcast(room, { t: 'spc', id: p.id, k: 'jrboom', x: r2(ex), y: r2(y), z: r2(ez), r: K.boomR });
+      });
     });
     return true;
   };
@@ -1769,7 +1797,8 @@ module.exports = function createHeroes(A) {
     if (p.veh) dismount(room, p);
     busy(p, t, 400); freeCc(p, t, ms);
     p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🛡️ KHÍ TỐI THƯỢNG';
-    bcast(room, { t: 'spc', id: p.id, k: 'jrki', ...pos(p), d: K.dur, r: K.rad });
+    p.armor = Math.round(p.maxHp * K.pct); p.armorUntil = t + ms; // lớp giáp năng lượng
+    bcast(room, { t: 'spc', id: p.id, k: 'jrki', ...pos(p), d: K.dur, r: K.rad, a: p.armor });
     later(room, 120, () => {
       if (!p.alive) return;
       for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, 0, wk, { flat: 1, maxY: p.y + 4 })) {

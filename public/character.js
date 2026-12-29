@@ -1424,6 +1424,9 @@ const KEYS = {
   // Goku tụ Kamehameha: đứng tấn, xoay người, hai tay chụm bên hông phải (giữ suốt lúc tụ) · kamefire: đẩy hai tay ra trước
   kamecharge: [[0, ...IDLE], [0.008, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48], [1, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48]],
   kamefire: [[0, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48], [0.14, -1.55, 0.25, -0.05, 0, 0.18, 0.35, -1.55, 0.25, -0.05], [0.85, -1.55, 0.25, -0.05, 0, 0.18, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
+  // Jiren Omegaheat Magnetron: giơ hai tay lên trời tụ khí rồi hạ xuống đẩy ra trước
+  omegacharge: [[0, ...IDLE], [0.22, -2.95, 0.22, -0.2, 0, -0.18, 0, -2.95, 0.22, -0.2], [1, -3.02, 0.18, -0.12, 0, -0.22, 0, -3.02, 0.18, -0.12]],
+  omegafire: [[0, -3.02, 0.18, -0.12, 0, -0.22, 0, -3.02, 0.18, -0.12], [0.14, -1.55, 0.2, -0.05, 0, 0.22, 0.3, -1.55, 0.2, -0.05], [0.85, -1.55, 0.2, -0.05, 0, 0.22, 0.3, -1.55, 0.2, -0.05], [1, ...IDLE]],
   qcharge: [[0, ...IDLE], [0.06, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [1, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9]],
   palmpush: [[0, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.25, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [0.75, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
   palmR: [[0, ...IDLE], [0.15, -0.2, 0.3, -1.6, -0.25, 0, 0, -0.5, 0.15, -1.0], [0.35, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [0.7, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [1, ...IDLE]],
@@ -2045,6 +2048,7 @@ export class Fighter {
         if (wind) { lrx = llx = -0.65; lrk = llk = 1.25; by -= 0.24; }
         else if (held) { lrx = 0.15; lrk = 0.05; llx = -0.35; llk = 0.2; by += 0.13; }
       }
+      if (A.kind === 'omegacharge' || A.kind === 'omegafire') { lrx = -0.35; lrk = 0.55; llx = 0.15; llk = 0.45; lrz = -0.3; llz = 0.3; by -= 0.08; }
       if (A.kind === 'kamecharge') { lrx = -0.5; lrk = 0.9; llx = -0.4; llk = 0.8; lrz = -0.36; llz = 0.36; by -= 0.13; } // thế tấn: dạng chân, khuỵu gối
       else if (A.kind === 'kamefire' && pr < 0.85) { lrx = -0.75; lrk = 0.95; llx = 0.5; llk = 0.2; lrz = -0.22; llz = 0.22; by -= 0.12; }
       if (A.kind === 'stomp') { // co chân khi bay, duỗi chân đạp xuống, rồi khuỵu gối tiếp đất
@@ -2087,6 +2091,14 @@ export class Fighter {
     }
     this.LR.hip.rotation.x = cur.lrx; this.LR.knee.rotation.x = cur.lrk; this.LR.hip.rotation.z = cur.lrz; this.LR.knee.rotation.z = -cur.lrz; // lrz/llz: dạng chân, cẳng chân vẫn thẳng đứng
     this.LL.hip.rotation.x = cur.llx; this.LL.knee.rotation.x = cur.llk; this.LL.hip.rotation.z = cur.llz; this.LL.knee.rotation.z = -cur.llz;
+    if (this.stillPose) { // thế đứng yên riêng (Jiren khoanh tay): xoay đủ 3 trục vai, khuỷu; pha vào khi không đi, không ra đòn
+      const still = sp < 0.05 && grounded && !c.ride && !this.atk && !this.dead && this.stunT <= 0 && this.blockT < 0.05 && this.swapT <= 0;
+      this.stillK = (this.stillK || 0) + ((still ? 1 : 0) - (this.stillK || 0)) * Math.min(1, dt * (still ? 8 : 30));
+      for (const [a, q] of [[this.R, this.stillPose.R], [this.L, this.stillPose.L]]) {
+        const k = this.stillK, s = a.sh.rotation, e = a.el.rotation;
+        s.set(s.x + (q[0] - s.x) * k, q[1] * k, s.z + (q[2] - s.z) * k); e.set(e.x + (q[3] - e.x) * k, 0, q[4] * k);
+      }
+    }
     this.torsoPivot.rotation.set(cur.tx, cur.ty, 0);
     this.head.rotation.set(cur.hx, -cur.ty * 0.5, 0);
     this.body.position.y = this.bodyY + cur.by;
