@@ -1045,8 +1045,8 @@
   // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z Limit Breaker Dragon Fist
   SPECIALS.gokussj4 = { name: 'Dragon Fist', icon: '🐲', kind: 'dragonfist', cd: 8, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', dash: 7, len: 15, time: 300, w: 1.6, dmg: 90, knock: 24, pose: ['dashpunch', 0.6],
     desc: 'Goku lao tới (tối đa 7 m) tung CÚ ĐẤM RỒNG: con rồng năng lượng vàng xuyên thẳng qua mọi kẻ địch trên đường dài 15 m, gây sát thương lớn và đánh văng.',
-    r: { name: '10x Kamehameha', icon: '🔴', kind: 'beam', cd: 10, c: '#ff3020', ui: '#ff6a4a', charge: 900, len: 34, w: 2.3, dmg: 94, knock: 20, ki: 1, pose: ['kame', 1.4],
-      desc: 'Tích tụ năng lượng đỏ trong hai tay rồi phóng luồng KAMEHAMEHA khổng lồ dài 34 m: sát thương lớn lên mọi kẻ địch trên đường bay.' },
+    r: { name: '10x Kamehameha', icon: '🔴', kind: 'beam', cd: 10, c: '#ff3020', ui: '#ff6a4a', charge: 150, hold: 3, len: 34, w: 2.3, wMax: 3.4, dmg: 94, dmgMax: 195, knock: 20, knockMax: 34, ki: 1, pose: ['kamefire', 0.9],
+      desc: 'GIỮ phím để đứng tấn, tụ năng lượng đỏ bên hông phải (tối đa 3 giây), THẢ ra để đẩy hai tay phóng luồng 10x KAMEHAMEHA dài 34 m. Tụ càng lâu chưởng càng to, sát thương càng lớn (tới hơn 2 lần) và hất càng mạnh.' },
     kc: { name: 'Saiyan Instinct', icon: '🔥', kind: 'saiyaninstinct', cd: 10, c: '#ff2a3a', c2: '#ffb0a0', ui: '#ff6a5a', dur: 4, red: 0.3, dodge: 0.35,
       desc: 'Tập trung bản năng chiến đấu, hào quang đỏ bao phủ cơ thể trong 4 giây: né 35% đòn đánh, giảm 30% sát thương nhận vào và miễn khống chế.' },
     z: { name: 'Limit Breaker Dragon Fist', icon: '🐉', kind: 'limitdragon', cd: 20, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', charge: 600, len: 32, time: 900, w: 4.5, dmg: 100, dmg2: 76, knock: 26, up: 800,

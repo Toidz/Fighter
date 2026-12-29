@@ -2420,15 +2420,12 @@ function dragonFistFx(m, p, K) {
     shakeNear(ex, ez, 22, 0.55);
   });
 }
-// E 10x Kamehameha: chùm do hiệu ứng chùm chung vẽ; ở đây là hai quả cầu đỏ tụ giữa hai tay và tiếng hô
+// E 10x Kamehameha: tụ lực do main.js (chargeKame) lo, chùm do hiệu ứng chùm chung vẽ; ở đây là cú bùng nổ lúc phóng
 function kame10Fx(m, p, K) {
-  const yw = m.yaw, d = K.charge / 1000, at = () => { const P = posOf(p), y = yawOf(p); return [P.x + Math.sin(y) * 0.62, (P.y || 0) + 1.35, P.z + Math.cos(y) * 0.62]; };
-  const g = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff4f0' })), glow = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), basic('#ff2a1a', 0.62)), halo = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 10), basic(G4.red2, 0.22, ADD2));
-  g.add(core, glow, halo); g.position.set(...at());
-  A.addFx(g, d, (u) => { g.position.set(...at()); g.scale.setScalar((0.1 + 0.32 * u) * (1 + Math.sin(u * 70) * 0.07)); });
-  gatherTo(at, d, '#ff5a3a', 22); bodyAura(p, d + 0.4, [G4.red, G4.red2, '#ffffff'], 0.8);
-  if (near(m.x, m.z, 60)) { A.sayLine(m.x, (m.y || 0) + 3.4, m.z, 'Ka… me… ha… me…', K.c); A.tone(80, d, 'sine', 0.13, 340); }
-  A.later(d, () => { const h = at(); shockRing(h[0], h[1], h[2], yw, 0.9, G4.red, 0.3); A.burst(h[0], h[1], h[2], '#ffffff', 16, 8, 0.3, 0.11, 0); if (near(m.x, m.z, 60)) A.sayLine(posOf(p).x, (m.y || 0) + 3.4, posOf(p).z, 'HAAA!!!', K.c); shakeNear(m.x, m.z, K.len, 0.55); });
+  const yw = m.yaw, x = m.x + Math.sin(yw) * 0.8, y = (m.y || 0) + 1.35, z = m.z + Math.cos(yw) * 0.8, pw = m.pw || 0;
+  shockRing(x, y, z, yw, 0.8 + pw * 0.9, G4.red, 0.3); A.burst(x, y, z, '#ffffff', 12 + Math.round(pw * 18), 8, 0.3, 0.11, 0); A.burst(x, y, z, G4.red2, 14 + Math.round(pw * 22), 7, 0.4, 0.13, 0);
+  bodyAura(p, 0.6, [G4.red, G4.red2, '#ffffff'], 0.8);
+  shakeNear(m.x, m.z, K.len, 0.4 + pw * 0.35);
 }
 // C Saiyan Instinct: hào quang đỏ bùng lên như lửa quanh người trong m.d giây
 function instinctFx(m, p, K) {

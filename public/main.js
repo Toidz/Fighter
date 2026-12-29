@@ -2317,8 +2317,8 @@ function gameMsg(m) {
     case 'syh': onSylasHeal(m); break;
     case 'syp': g.pburst = m.n; updateHud(); break;
     case 'syst': onSylasSteal(m); break;
-    case 'chg': { const p = g.players.get(m.id), B = p && SPS[p.profile.outfit], K = B && B.r;
-      if (B && B.kind === 'beam' && B.hold) { if (m.off) stopKame(p); else chargeKame(p, B); }
+    case 'chg': { const p = g.players.get(m.id), B = p && SPS[p.profile.outfit], K = B && B.r, H = m.r ? K : B; // H: chưởng giữ phím (m.r: phím E)
+      if (H && H.kind === 'beam' && H.hold) { if (m.off) stopKame(p); else chargeKame(p, H); }
       else if (K && (K.kind === 'chargeorb' || K.kind === 'zeusspear')) chargeBall(p, K); break; }
     case 'cdr': if (m.v) { if (m.s === 0) g.L.spCd = Math.max(0, g.L.spCd - m.v); else g.L.rCd = Math.max(0, g.L.rCd - m.v); } else if (m.s === 0) g.L.spCd = 0; else g.L.rCd = 0; updateHud(); break; // m.v: giảm hồi chiêu m.v giây (Tanjiro Q)
     case 'cyber': g.L.cyber = m.n; updateHud(); break; // David: điểm Cyberware // Thor: búa trúng → hồi chiêu ngay
@@ -3131,16 +3131,16 @@ function hammerTick(dt) {
   if (Math.random() < 0.5) burst(L.x, L.y + 1.6, L.z, '#bfe8ff', 1, 2, 0.3, 0.1, 0);
   const h = $('hint'); h.innerHTML = '🔨 Xoay búa: <b>' + Math.round(pw * 100) + '%</b> · tầm ' + Math.round(K.min + (K.max - K.min) * pw) + ' m – thả phím để ném'; h.style.display = 'block';
 }
-/* ---------- Goku: giữ Q tụ Kamehameha, thả để bắn ---------- */
-const kameK = () => { const me = game && game.me; const K = me && SPS[me.profile.outfit]; return K && K.kind === 'beam' && K.hold ? K : null; };
-function startKame() {
-  const g = game, L = g.L, me = g.me, K = kameK(); if (!K || !me || !me.alive || g.over || performance.now() < g.cdEnd || L.kmT) return;
-  if (L.spCd > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + L.spCd.toFixed(1) + 's'); return; }
+/* ---------- Chưởng giữ phím: Goku (Q), Goku SSJ4 (E) – giữ để tụ, thả để bắn ---------- */
+const kameK = (second) => { const me = game && game.me; const B = me && SPS[me.profile.outfit], K = second ? B && B.r : B; return K && K.kind === 'beam' && K.hold ? K : null; };
+function startKame(second) {
+  const g = game, L = g.L, me = g.me, K = kameK(second); if (!K || !me || !me.alive || g.over || performance.now() < g.cdEnd || L.kmT) return;
+  const cd = second ? L.rCd : L.spCd; if (cd > 0) { toast('⏳ ' + K.name + ' hồi chiêu: ' + cd.toFixed(1) + 's'); return; }
   if ((L.silT || 0) > 0) { toast('🔇 Đang bị câm lặng – không dùng được chiêu!'); return; }
   if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return;
   if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
-  L.kmT = performance.now(); L.blocking = false; L.invisT = 0; L.dashT = 0; L.yaw = me.yaw = camYaw; me.flags &= ~C.F_BLOCK;
-  sendState(true); send({ t: 'chg' }); chargeKame(me, K);
+  L.kmT = performance.now(); L.kmR = second ? 1 : 0; L.blocking = false; L.invisT = 0; L.dashT = 0; L.yaw = me.yaw = camYaw; me.flags &= ~C.F_BLOCK;
+  sendState(true); send(second ? { t: 'chg', r: 1 } : { t: 'chg' }); chargeKame(me, K);
 }
 function cancelKame() {
   const g = game; if (!g || !g.L.kmT) return;
@@ -3149,15 +3149,15 @@ function cancelKame() {
 function releaseKame() {
   const g = game, L = g.L, me = g.me; if (!L.kmT) return;
   if (!me.alive || g.over || L.stunT > 0 || L.freezeT > 0 || (L.silT || 0) > 0) { cancelKame(); return; }
-  L.kmT = 0; $('hint').style.display = 'none'; stopKame(me); trySpecial();
-  if (!(L.spCd > 0)) send({ t: 'chg', off: 1 }); // không bắn được: bỏ phần đã tụ
+  L.kmT = 0; $('hint').style.display = 'none'; stopKame(me); trySpecial(!!L.kmR);
+  if (!((L.kmR ? L.rCd : L.spCd) > 0)) send({ t: 'chg', off: 1 }); // không bắn được: bỏ phần đã tụ
 }
 function kameTick() {
-  const g = game, K = kameK(); if (!g || !g.L.kmT || !K) return;
+  const g = game, K = g && kameK(g.L.kmR); if (!g || !g.L.kmT || !K) return;
   const L = g.L; if (!g.me.alive || g.over || L.stunT > 0 || L.freezeT > 0 || (L.silT || 0) > 0) { cancelKame(); return; }
   L.yaw = g.me.yaw = camYaw; L.aimT = 0.3; // đứng tấn, xoay theo hướng nhìn
   const pw = Math.min(1, (performance.now() - L.kmT) / (K.hold * 1000)), h = $('hint');
-  h.innerHTML = '🌀 Kamehameha: <b>' + (pw >= 1 ? 'CỰC ĐẠI ' : '') + Math.round(100 + (K.dmgMax / K.dmg - 1) * 100 * pw) + '%</b> sát thương – thả phím để bắn'; h.style.display = 'block';
+  h.innerHTML = '🌀 ' + K.name + ': <b>' + (pw >= 1 ? 'CỰC ĐẠI ' : '') + Math.round(100 + (K.dmgMax / K.dmg - 1) * 100 * pw) + '%</b> sát thương – thả phím để bắn'; h.style.display = 'block';
 }
 function stopKame(p) {
   if (p.kmBall) { p.kmBall.stop = true; p.kmBall = null; }
@@ -3168,7 +3168,7 @@ function chargeKame(p, K) {
   stopKame(p);
   const st = { stop: false }; p.kmBall = st;
   const grp = new THREE.Group(), mk = (r, c, o, add) => new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, ...(add ? { blending: THREE.AdditiveBlending } : {}) }));
-  const core = mk(0.2, '#ffffff', 0.98), glow = mk(0.36, K.c, 0.65), halo = mk(0.62, '#2a7aff', 0.22, true); grp.add(core, glow, halo);
+  const core = mk(0.2, '#ffffff', 0.98), glow = mk(0.36, K.c, 0.65), halo = mk(0.62, K.c, 0.22, true); grp.add(core, glow, halo);
   const born = performance.now(), a = new THREE.Vector3(), b = new THREE.Vector3(); let said = 0, last = 0;
   addFx(grp, 60, () => {
     const held = (performance.now() - born) / 1000, pw = Math.min(1, held / K.hold), f = p.fighter;
@@ -6586,7 +6586,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true;
   const L = game.L;
   if (!game.me) return;
-  if (L.kmT && ['Space', 'ShiftLeft', 'ShiftRight', 'Tab', 'Digit1', 'Digit2', 'KeyE', 'KeyC', 'KeyZ', 'KeyX', 'KeyR', 'KeyT', 'KeyF'].includes(e.code)) return; // đang đứng tấn tụ chưởng: không làm việc khác
+  if (L.kmT && ['Space', 'ShiftLeft', 'ShiftRight', 'Tab', 'Digit1', 'Digit2', 'KeyQ', 'KeyE', 'KeyC', 'KeyZ', 'KeyX', 'KeyR', 'KeyT', 'KeyF'].includes(e.code)) return; // đang đứng tấn tụ chưởng: không làm việc khác
   const V = L.veh && game.veh.get(L.veh) ? VEH[game.veh.get(L.veh).k] : null;
   if (e.code === 'Space' && locked() && game.me.alive && L.grounded && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && performance.now() >= game.cdEnd && (!V || V.jump) && !(L.wchair && !V)) { L.vy = V ? 10 : 8.3 * heroJumpMul(); L.grounded = false; L.airJ = 0; }
   else if (e.code === 'Space' && !e.repeat && locked() && game.me.alive && !L.grounded && !V && !L.airJ && !L.rush && !L.hover && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && !L.wchair && performance.now() >= game.cdEnd) { // nhảy lần 2 trên không
@@ -6602,7 +6602,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Tab') swapWeapon(1 - L.slot);
   if (e.code === 'KeyF') tryPickup();
   if (e.code === 'KeyQ') { if (hammerK()) startHammer(); else if (kameK()) startKame(); else castKey(() => trySpecial()); }
-  if (e.code === 'KeyE') { if (orbK()) startOrb(); else castKey(() => skillR()); }
+  if (e.code === 'KeyE') { if (orbK()) startOrb(); else if (kameK(true)) startKame(true); else castKey(() => skillR()); }
   const sy = isSylas(); // Sylas: C (Đồ vương) / Z (cướp chiêu) là chiêu của mình; 2 kỹ năng rương đỏ ở R / T (V vẫn là kỹ năng rương đỏ thứ hai)
   if (e.code === 'KeyZ') { if (sy) sySteal(); else castKey(() => tryZ()); } // Sylas: phím Z = cướp chiêu
   if (e.code === 'KeyV') { if (sy) trySkill(1); else lockNext(); } // V: khoá / đổi mục tiêu (Sylas: V vẫn là kỹ năng rương đỏ)
@@ -6614,7 +6614,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyC') { if (sy) syKing(); else castKey(() => { if (cSkill()) tryC(); else tryTransform(); }); } // Sylas: phím C = Đồ vương
   if (e.code === 'KeyX') { if (game && game.me && game.me.profile.outfit === 'yasuo') tryWheelchair(); else if (game && game.me && game.me.profile.outfit === 'alistar') tryBell(); else tryBeer(); } // Yasuo: X = xe lăn
 });
-addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'KeyQ' && game && game.L && game.L.hamT) releaseHammer(); if (e.code === 'KeyE' && game && game.L && game.L.orbT) releaseOrb(); if (e.code === 'KeyQ' && game && game.L && game.L.kmT) releaseKame(); });
+addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === 'KeyQ' && game && game.L && game.L.hamT) releaseHammer(); if (e.code === 'KeyE' && game && game.L && game.L.orbT) releaseOrb(); if (game && game.L && game.L.kmT && e.code === (game.L.kmR ? 'KeyE' : 'KeyQ')) releaseKame(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; if (game && game.L && game.L.kmT) cancelKame(); });
 canvas.addEventListener('mousedown', (e) => {
   if (!game) return;
