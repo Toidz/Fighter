@@ -1421,6 +1421,9 @@ const KEYS = {
   flip: [[0, ...IDLE], [0.15, -1.3, 0.9, -0.3, 0, 0, 0, -1.3, -0.9, -0.3], [0.85, -1.3, 1.3, -0.1, 0, 0, 0, -1.3, -1.3, -0.1], [1, ...IDLE]],
   // Tần Thủy Hoàng: qguard hạ tấn hai tay chắn trước ngực · qcharge dồn khí hai tay bên hông · palmpush đẩy hai chưởng · palmR / palmL chưởng một tay · unblind tay đưa lên tháo bịt mắt rồi hất ra
   qguard: [[0, ...IDLE], [0.12, -1.45, -0.55, -1.75, 0, 0.14, 0, -1.45, -0.55, -1.75], [0.88, -1.45, -0.55, -1.75, 0, 0.14, 0, -1.45, -0.55, -1.75], [1, ...IDLE]],
+  // Goku tụ Kamehameha: đứng tấn, xoay người, hai tay chụm bên hông phải (giữ suốt lúc tụ) · kamefire: đẩy hai tay ra trước
+  kamecharge: [[0, ...IDLE], [0.008, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48], [1, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48]],
+  kamefire: [[0, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48], [0.14, -1.55, 0.25, -0.05, 0, 0.18, 0.35, -1.55, 0.25, -0.05], [0.85, -1.55, 0.25, -0.05, 0, 0.18, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
   qcharge: [[0, ...IDLE], [0.06, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [1, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9]],
   palmpush: [[0, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.25, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [0.75, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
   palmR: [[0, ...IDLE], [0.15, -0.2, 0.3, -1.6, -0.25, 0, 0, -0.5, 0.15, -1.0], [0.35, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [0.7, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [1, ...IDLE]],
@@ -1462,7 +1465,7 @@ export class Fighter {
     this.group = new THREE.Group();
     this.time = Math.random() * 10; this.phase = 0; this.blockT = 0;
     this.atk = null; this.hurtT = 0; this.stunT = 0; this.dead = false; this.deadT = 0; this.swapT = 0; this.dashT = 0;
-    this.names = ['arx', 'arz', 'are', 'ty', 'tx', 'lz', 'alx', 'alz', 'ale', 'lrx', 'lrk', 'llx', 'llk', 'hx', 'by'];
+    this.names = ['arx', 'arz', 'are', 'ty', 'tx', 'lz', 'alx', 'alz', 'ale', 'lrx', 'lrk', 'llx', 'llk', 'hx', 'by', 'lrz', 'llz'];
     this.cur = {}; this.tgt = {};
     for (const n of this.names) this.cur[n] = this.tgt[n] = 0;
     this.build();
@@ -1970,7 +1973,7 @@ export class Fighter {
     this.blockT += ((blocking ? 1 : 0) - this.blockT) * Math.min(1, dt * 14);
 
     let [arx, arz, are, ty, tx, lz, alx, alz, ale] = this.idleOv || this.idleVec; // idleOv: thế đứng riêng của trang phục (Cyberskeleton)
-    let lrx = 0, lrk = 0, llx = 0, llk = 0, hx = 0, by = Math.sin(this.time * 2.2) * 0.012;
+    let lrz = 0, llz = 0, lrx = 0, lrk = 0, llx = 0, llk = 0, hx = 0, by = Math.sin(this.time * 2.2) * 0.012;
     const ph = this.phase;
     if (grounded && sp > 0.05) {
       lrx = -Math.sin(ph) * 0.85 * sp; llx = Math.sin(ph) * 0.85 * sp;
@@ -2042,6 +2045,8 @@ export class Fighter {
         if (wind) { lrx = llx = -0.65; lrk = llk = 1.25; by -= 0.24; }
         else if (held) { lrx = 0.15; lrk = 0.05; llx = -0.35; llk = 0.2; by += 0.13; }
       }
+      if (A.kind === 'kamecharge') { lrx = -0.5; lrk = 0.9; llx = -0.4; llk = 0.8; lrz = -0.36; llz = 0.36; by -= 0.13; } // thế tấn: dạng chân, khuỵu gối
+      else if (A.kind === 'kamefire' && pr < 0.85) { lrx = -0.75; lrk = 0.95; llx = 0.5; llk = 0.2; lrz = -0.22; llz = 0.22; by -= 0.12; }
       if (A.kind === 'stomp') { // co chân khi bay, duỗi chân đạp xuống, rồi khuỵu gối tiếp đất
         if (pr < 0.4) { lrx = -1.2; lrk = 1.7; llx = -0.5; llk = 1.5; }
         else if (pr < 0.66) { lrx = -1.15; lrk = 0.05; llx = 0.35; llk = 1.6; }
@@ -2066,7 +2071,7 @@ export class Fighter {
       const u = Math.min(1, this.atk.t / this.atk.dur), e = u < 0.15 ? 0 : u > 0.85 ? 1 : (u - 0.15) / 0.7, ang = -e * Math.PI * 2;
       this.lean.rotation.x = ang; this.lean.position.y = 1.0 - Math.cos(ang) * 1.0 + Math.sin(Math.PI * e) * 0.5; this.flipOn = true;
     } else if (this.flipOn) { this.flipOn = false; this.lean.rotation.x = 0; this.lean.position.y = 0; }
-    Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by });
+    Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by, lrz, llz });
     const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát
     for (const n of this.names) cur[n] += (T[n] - cur[n]) * k;
     if (this.chains) this.updateChains(sp);
@@ -2080,8 +2085,8 @@ export class Fighter {
       this.upright.quaternion.copy(this.L.sh.quaternion).multiply(this.L.el.quaternion).invert(); this.upright.rotateX(-sip * 1.1);
       this.upright.visible = !this.shield.visible;
     }
-    this.LR.hip.rotation.x = cur.lrx; this.LR.knee.rotation.x = cur.lrk;
-    this.LL.hip.rotation.x = cur.llx; this.LL.knee.rotation.x = cur.llk;
+    this.LR.hip.rotation.x = cur.lrx; this.LR.knee.rotation.x = cur.lrk; this.LR.hip.rotation.z = cur.lrz; this.LR.knee.rotation.z = -cur.lrz; // lrz/llz: dạng chân, cẳng chân vẫn thẳng đứng
+    this.LL.hip.rotation.x = cur.llx; this.LL.knee.rotation.x = cur.llk; this.LL.hip.rotation.z = cur.llz; this.LL.knee.rotation.z = -cur.llz;
     this.torsoPivot.rotation.set(cur.tx, cur.ty, 0);
     this.head.rotation.set(cur.hx, -cur.ty * 0.5, 0);
     this.body.position.y = this.bodyY + cur.by;

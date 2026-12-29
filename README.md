@@ -235,6 +235,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 ## Cập nhật chiêu thức
 
 - **Đánh thường:** tay không / găng võ đánh liên hoàn đấm phải – đấm trái – đá – đá xoay. Đang nhảy mà đánh = đòn nhảy (+30% sát thương, hất mạnh); vừa lướt mà đánh = đòn lướt (+20% sát thương, xa hơn 1,2 m).
+- **Goku – Kamehameha giữ phím:** giữ Q để đứng tấn, thu hai tay bên hông phải tụ khí (tối đa 3 giây, quả cầu sáng to dần), thả ra để đẩy hai tay bắn chưởng; tụ càng lâu chưởng càng to và đau (tới 2,4 lần). Bị choáng, đóng băng hoặc câm lặng thì mất phần đã tụ; lúc tụ không di chuyển được.
 - **Goku / Vegeta:** mỗi dạng biến hình, chưởng (Kamehameha / Final Flash) to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.
 - **Luffy:** biến hình C qua Gear 2 → 3 → 4 → 5, mỗi Gear một ngoại hình; Gatling và Búa cao su khổng lồ to hơn theo Gear.
 - **Zoro:** Q Sư tử ca ca hiệu ứng chém đậm hơn; E Tam kiếm phái (15 giây, +50% tấn công, ba kiếm, đòn đánh ra ba đường kiếm khí).

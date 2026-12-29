@@ -505,7 +505,8 @@
     anhhoang:     [{ aoe: 3, dmg: 62, desc: 'Bật nhảy thật cao rồi đập quả cầu lông cắm thẳng vào mục tiêu: nổ rộng 3 m, hất văng và gây choáng.' },
                    { dmg: 50, eff: { slow: 2500 }, desc: 'Ném cây vợt Yonex xoay tít bay thẳng 30 m, xuyên qua mọi kẻ địch và làm chậm 2,5 giây.' }],
     // ---- Võ sĩ khí công: chưởng to, dài, lực hất cực mạnh (ki: luồng chưởng hoành tráng hơn)
-    orangegi:     [{ name: 'Kamehameha', charge: 750, len: 40, w: 2.0, dmg: 70, knock: 28, ki: 1, desc: 'Ka… me… ha… me… HA! Gồng khí rồi phóng luồng chưởng xanh khổng lồ dài 40 m, hất văng cực mạnh.' },
+    orangegi:     [{ name: 'Kamehameha', charge: 150, hold: 3, len: 40, w: 2.0, wMax: 3.2, dmg: 50, dmgMax: 180, knock: 28, knockMax: 38, ki: 1, pose: ['kamefire', 0.9], // giữ phím tụ lực (tối đa hold giây): sát thương, độ to, lực hất tăng từ dmg/w/knock tới dmgMax/wMax/knockMax
+                     desc: 'GIỮ phím để đứng tấn, thu hai tay bên hông phải tụ khí (tối đa 3 giây), THẢ ra để đẩy hai tay phóng Kamehameha dài 40 m. Tụ càng lâu chưởng càng to, sát thương càng lớn (tới 2,4 lần) và hất càng mạnh.' },
                    { size: 3, aoe: 9, dmg: 110, knock: 32, desc: 'Gom năng lượng vạn vật thành quả cầu nguyên khí khổng lồ, nổ cực rộng 9 m.' }],
     catgod:       [{ size: 2, aoe: 6.5, dmg: 76, knock: 22, desc: 'Ném quả cầu huỷ diệt khổng lồ bay chậm, nổ rộng 6,5 m.' },
                    { len: 24, dmg: 80, eff: { weak: 6000 }, ki: 1, desc: 'Chỉ tay huỷ diệt: tia mảnh 24 m, làm đối thủ yếu đi 6 giây.' }],

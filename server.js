@@ -652,8 +652,8 @@ function handle(p, m) {
     case 'z': // chiêu phím Z (Goku Bản năng vô cực, Akaza La châm)
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt) useZ(r, p, m);
       break;
-    case 'chg': // bắt đầu giữ phím tụ cầu: server tự tính thời gian giữ
-      if (r && r.state === 'playing' && p.alive) { p.chgAt = now(); bcast(r, { t: 'chg', id: p.id }, p); }
+    case 'chg': // bắt đầu giữ phím tụ cầu / tụ chưởng: server tự tính thời gian giữ (off: huỷ tụ)
+      if (r && r.state === 'playing' && p.alive) { p.chgAt = m.off ? 0 : now(); bcast(r, { t: 'chg', id: p.id, ...(m.off ? { off: 1 } : {}) }, p); }
       break;
     case 'atk':
       if (r && r.state === 'playing' && p.alive) doAttack(r, p, m.s === 1 ? 1 : 0, +m.y || p.yaw, typeof m.p === 'number' && Number.isFinite(m.p) ? clamp(m.p, -1.4, 1.4) : undefined, m.mv === 'air' || m.mv === 'dash' ? m.mv : undefined);
@@ -2408,6 +2408,11 @@ function useSpecial(room, p, yaw, second, want, m) {
   const msg = { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw) };
   if (p.castStolen) msg.st = 1;
   if (id === 'sylas') petricite(p, 1);
+  if (K.kind === 'beam' && K.hold) { // chưởng giữ phím tụ lực (Goku): pw 0..1 theo thời gian giữ, bot tụ vừa phải
+    const pw = p.chgAt && t - p.chgAt < 60000 ? clamp((t - p.chgAt) / (K.hold * 1000), 0, 1) : p.bot ? 0.3 : 0, mix = (a, b) => a + (b - a) * pw; p.chgAt = 0;
+    K = { ...K, dmg: Math.round(mix(K.dmg, K.dmgMax)), w: mix(K.w, K.wMax), knock: mix(K.knock, K.knockMax) };
+    Object.assign(msg, { fc: K.c, fw: r2(K.w), fl: K.len, pw: r2(pw) });
+  }
   if (K.kind === 'beam' && p.form && SAIYAN.outfits[id]) { // Saiyan: mỗi dạng chưởng to hơn, dài hơn, đổi màu theo hào quang
     const F = S.formsOf(id)[p.form];
     K = { ...K, c: F.aura, w: K.w * (1 + 0.35 * p.form), len: K.len + 5 * p.form, ki: Math.max(K.ki || 0, p.form >= 2 ? 2 : 1) };
