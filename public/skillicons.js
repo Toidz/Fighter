@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly) và chiêu mới của Sasuke, Itachi, Kakashi.
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly, Jiren) và chiêu mới của Sasuke, Itachi, Kakashi.
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -359,6 +359,28 @@ ART.broly = {
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 + s * 4, 76); g.lineTo(64 + s * 18, 72); g.lineTo(64 + s * 17, 80); g.lineTo(64 + s * 5, 81); g.closePath(); glow(g, '#d8ffb0', 8, () => fill(g, '#ffffff')); ink(g, 2); g.beginPath(); g.moveTo(64 + s * 3, 70); g.lineTo(64 + s * 20, 64); g.lineWidth = 3.5; g.strokeStyle = '#5a8a1a'; g.stroke(); }
     g.beginPath(); g.moveTo(52, 92); g.quadraticCurveTo(64, 88, 76, 92); g.quadraticCurveTo(72, 104, 64, 104); g.quadraticCurveTo(56, 104, 52, 92); g.closePath(); fill(g, '#4a0e10'); ink(g, 2);
     g.beginPath(); g.moveTo(54, 93); g.quadraticCurveTo(64, 90, 74, 93); g.lineTo(73, 96); g.quadraticCurveTo(64, 93, 55, 96); g.closePath(); fill(g, '#ffffff'); },
+};
+// Jiren: nắm đấm phóng luồng khí đỏ · chùm năng lượng đỏ từ lòng bàn tay · khiên khí tối thượng · đầu Jiren giữa loạt đấm
+function jirenHead(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.beginPath(); g.ellipse(0, -2, 26, 30, 0, 0, TAU); fill(g, '#dcd6e0'); ink(g, 3);
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 3, 6); g.quadraticCurveTo(k * 12, -8, k * 22, -7); g.quadraticCurveTo(k * 18, 8, k * 3, 6); g.closePath(); fill(g, '#16111c'); g.beginPath(); g.arc(k * 11, 1, 2.6, 0, TAU); fill(g, '#ffffff'); }
+  g.beginPath(); g.moveTo(-7, 20); g.quadraticCurveTo(0, 16, 7, 20); g.lineWidth = 2.5; g.strokeStyle = '#4a3a5a'; g.stroke(); g.restore();
+}
+ART.jiren = {
+  Q(g) { disc(g, '#e01c28'); speedLines(g, 14, 64, 26, 5, '#ff7a5a99', 10, 4);
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(82 + i * 13, 64, 8 + i * 3, 22 + i * 11, 0, -1.3, 1.3); g.lineWidth = 6 - i; glow(g, '#ff2a2a', 10, () => { g.strokeStyle = i % 2 ? '#ffd8d0' : '#ff5a4a'; g.stroke(); }); }
+    fist(g, 54, 64, 1.15, '#eeeaf4', '#d01c28'); },
+  E(g) { disc(g, '#a01018');
+    g.beginPath(); g.moveTo(40, 58); g.lineTo(126, 22); g.lineTo(126, 106); g.lineTo(40, 72); g.closePath(); glow(g, '#ff2a2a', 18, () => fill(g, grad(g, 40, 64, 126, 64, [[0, '#ffd8d0'], [0.45, '#ff3a3a'], [1, '#8a0a14']])));
+    g.beginPath(); g.moveTo(44, 62); g.lineTo(126, 50); g.lineTo(126, 78); g.lineTo(44, 68); g.closePath(); fill(g, '#ffffffcc');
+    g.beginPath(); g.arc(38, 65, 22, 0, TAU); glow(g, '#ff2a2a', 16, () => fill(g, rgrad(g, 38, 65, 2, 22, [[0, '#ffffff'], [0.45, '#ff8a7a'], [1, '#c01020']]))); ink(g, 3); },
+  C(g) { disc(g, '#5a0610');
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(64, 66, 30 + i * 11, 38 + i * 9, 0, 0, TAU); g.lineWidth = 4 - i; glow(g, '#ff2a2a', 12, () => { g.strokeStyle = i ? '#ff5a4a' + (i === 1 ? 'aa' : '66') : '#ffd8d0'; g.stroke(); }); }
+    jirenHead(g, 64, 66, 0.95); },
+  Z(g) { disc(g, '#ff2a2a'); star(g, 64, 64, 30, 60, 12, '#c0101c');
+    jirenHead(g, 64, 50, 0.8);
+    fist(g, 38, 96, 0.9, '#eeeaf4', '#d01c28', -0.5); g.save(); g.translate(90, 96); g.scale(-1, 1); fist(g, 0, 0, 0.9, '#eeeaf4', '#d01c28', -0.5); g.restore(); },
 };
 /* ------------------------------------------------------------ tra cứu */
 let byK = null;

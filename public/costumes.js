@@ -3248,6 +3248,57 @@ export const COSTUMES = {
   },
   /* ---------- Black Goku: võ phục xám than cổ chữ V, áo lót đen, đai đỏ thắt nút, quần xám, bốt trắng Kaioshin,
      khuyên Potara xanh lục tai trái, Nhẫn Thời Gian xanh lục ngón trỏ tay phải ---------- */
+  // ---- Jiren (theo ảnh): đầu to trọc xám nhạt không tai, bộ đồ bó đen; vai và hai tay đỏ cơ bắp cuồn cuộn, mảng đỏ chữ V quấn quanh bụng,
+  // găng trắng dài loe cổ tay, bốt trắng mũi nhọn
+  jiren: {
+    spec: () => base('#22222a', '#22222a', '#e8e4ee', { sleeve: '#d01c28', leg: '#22222a', shin: '#22222a', skin: '#dcd6e0', scale: 1.12, head: 'jiren', noHair: true, noEars: true }),
+    dress(k) {
+      const SK = '#dcd6e0', BK = '#22222a', BK2 = '#30303c', RD = '#d01c28', WH = '#eeeaf4', tp = k.tp, body = k.body;
+      const P = (par, g, c, x, y, z, rx = 0, ry = 0, rz = 0, o = { outline: true }) => put(par, M(g, c, o), x, y, z, rx, ry, rz);
+      put(k.hh, M(G.sph(0.278, 22, 16), SK, { outline: true, ot: 1.03, soft: true }), 0, 0.075, -0.03); // chỏm sọ to
+      P(tp, G.cyl(0.082, 0.11, 0.13, 14), SK, 0, 0.63, 0); // cổ to
+      P(tp, G.tor(0.11, 0.035, 18), BK, 0, 0.585, 0, Math.PI / 2, 0, 0, { outline: false });
+      // thân hình chữ V đồ sộ: ngực nở, eo thon
+      P(tp, G.cyl(0.262, 0.17, 0.52, 20), BK, 0, 0.32, 0, 0, 0, 0, { outline: true, ot: 1.04 }).scale.z = 0.7;
+      for (const s of [-1, 1]) {
+        P(tp, G.sph(0.125, 16, 12), BK, s * 0.098, 0.465, 0.14, 0, 0, -s * 0.2, { outline: true, ot: 1.02 }).scale.set(1.15, 0.68, 0.44); // cơ ngực
+        P(tp, G.sph(0.1, 12, 9), RD, s * 0.17, 0.61, -0.02).scale.set(1.3, 0.72, 1.05); // cơ cầu vai
+        P(tp, G.sph(0.12, 12, 9), BK, s * 0.19, 0.36, -0.02, 0, 0, 0, { outline: true, ot: 1.03 }).scale.set(0.6, 1.25, 1); // cơ xô
+      }
+      // mảng đỏ chữ V ôm quanh bụng: lưới dán sát mặt trụ thân, góc mở rộng dần từ rốn lên sườn
+      {
+        const ROWS = 14, COLS = 24, pos = [], idx = [];
+        for (let i = 0; i <= ROWS; i++) {
+          const u = i / ROWS, y = 0.07 + u * 0.32, r = 0.17 + ((y - 0.06) / 0.52) * 0.092 + 0.006, half = 0.05 + Math.pow(u, 0.9) * 1.5;
+          for (let j = 0; j <= COLS; j++) { const a = -half + (2 * half * j) / COLS; pos.push(Math.sin(a) * r, y, Math.cos(a) * r * 0.7 + 0.003); }
+        }
+        for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) { const a = i * (COLS + 1) + j, b = a + COLS + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+        put(tp, M(geo, RD, { outline: false, side: THREE.DoubleSide, cast: false }), 0, 0, 0);
+      }
+      for (let r = 0; r < 3; r++) for (const s of [-1, 1]) P(tp, G.sph(0.034, 10, 8), RD, s * 0.042, 0.19 + r * 0.063, 0.135 + r * 0.006, 0, 0, 0, { outline: true, ot: 1.05 }).scale.set(1.15, 0.85, 0.4); // múi bụng
+      // tay đỏ khổng lồ
+      for (const a of [k.L, k.R]) {
+        P(a.sh, G.sph(0.118, 14, 11), RD, 0, -0.01, 0).scale.set(1.22, 1.02, 1.15); // cơ delta
+        P(a.sh, G.sph(0.092, 14, 11), RD, 0, -0.15, 0.025).scale.set(1.08, 1.4, 1.08); // bắp tay
+        P(a.el, G.sph(0.074, 12, 9), RD, 0, -0.06, 0.005).scale.set(1.08, 1.35, 1.08);
+        // găng trắng dài loe cổ
+        P(a.el, G.cyl(0.092, 0.068, 0.19, 14), WH, 0, -0.2, 0);
+        P(a.el, G.tor(0.092, 0.014, 16), WH, 0, -0.105, 0, Math.PI / 2);
+        P(a.hand, G.sph(0.072, 12, 9), WH, 0, 0, 0);
+      }
+      // hông, đai đen, chân cơ bắp, bốt trắng mũi nhọn
+      k.belt(BK2, 0.04, 0.05, 1.14);
+      for (const lg of [k.LL, k.LR]) {
+        P(lg.hip, G.sph(0.108, 14, 11), BK, 0, -0.16, 0.012).scale.set(1.02, 1.75, 1.05);
+        P(lg.knee, G.sph(0.082, 12, 9), BK, 0, -0.11, -0.012).scale.set(1, 1.5, 1);
+        P(lg.knee, G.cyl(0.082, 0.078, 0.2, 14), WH, 0, -0.34, 0);
+        P(lg.knee, G.tor(0.084, 0.012, 16), WH, 0, -0.245, 0, Math.PI / 2);
+        P(lg.knee, G.box(0.138, 0.08, 0.14), WH, 0, -0.44, 0.075);
+        k.cone(lg.knee, 0.055, 0.12, WH, 0, -0.445, 0.19, Math.PI / 2, 0, 0, 8);
+      }
+    },
+  },
   // ---- Broly (theo ảnh): dạng thường – giáp ngực Saiyan xanh lục, quai và đệm vai đen, ngọc tròn giữa ngực, tay trần vạm vỡ, cổ tay đen dày,
   // váy lông xanh tơi tả tới gối, quần tím ống phồng, bốt trắng mũi xanh. Dạng Legendary Super Saiyan (Z): giáp vỡ (ẩn), lộ cơ ngực khổng lồ, bụng tám múi, vai và tay phình to
   broly: {

@@ -1748,5 +1748,83 @@ module.exports = function createHeroes(A) {
   };
   // Z Gigantic Roar: bật / tắt dạng Legendary Super Saiyan (cùng cơ chế dạng biến hình của Black Goku: p.form, không giới hạn thời gian)
   z.lssj = function (room, p, K) { return z.redblue(room, p, K); };
+  /* ------------------------------------------------------------ Jiren */
+  // Q Power Impact: sau K.at ms, luồng khí từ cú đấm quét hình nón K.len m: K.dmg, đánh bay (knock + hất tung K.up ms)
+  sp.powerimpact = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.len, 0.8, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    setCd(p, second, K, t); busy(p, t, K.at + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.at / 1000, len: K.len });
+    later(room, K.at, () => {
+      if (!p.alive) return;
+      const hits = (coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk) || []).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
+      for (const o of hits) knockUp(room, o, K.up, 7);
+      if (hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+    });
+    return true;
+  };
+  // C Ki Khí Tuyệt Đối: đẩy văng mọi kẻ địch trong K.rad m ra ngoài K.push m, rồi K.dur giây giảm K.red sát thương nhận vào và miễn khống chế
+  c.absoluteki = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, wk = wkOf(p, '.c');
+    if (p.veh) dismount(room, p);
+    busy(p, t, 400); freeCc(p, t, ms);
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🛡️ KHÍ TỐI THƯỢNG';
+    bcast(room, { t: 'spc', id: p.id, k: 'jrki', ...pos(p), d: K.dur, r: K.rad });
+    later(room, 120, () => {
+      if (!p.alive) return;
+      for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, 0, wk, { flat: 1, maxY: p.y + 4 })) {
+        if (!o.alive || o.kind === 'boss' || o.kind === 'tower') continue;
+        const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1;
+        pullTo(room, o, o.x + (dx / d) * K.push, o.z + (dz / d) * K.push, 220);
+      }
+    });
+    return true;
+  };
+  // Jiren tự dịch chuyển: pullTo từ chối người đang bất tử / miễn khống chế nên tạm bỏ hai cờ đó quanh lệnh gọi
+  function jirenMove(room, p, x, z) {
+    const cc = p.ccImmUntil, god = p.godUntil; p.ccImmUntil = 0; p.godUntil = 0;
+    pullTo(room, p, x, z, 60);
+    p.ccImmUntil = cc; p.godUntil = god;
+  }
+  // Z Power Rush: K.n lần dịch chuyển quanh mục tiêu (mỗi K.every ms một đòn K.dmg), rồi gồng K.wind ms và tung cú đấm năng lượng nổ K.boomR m.
+  // Không có mục tiêu: đánh vào điểm cách K.fwd m phía trước. Mục tiêu gục giữa chừng thì chuyển sang kẻ gần nhất, không còn thì đánh chỗ cũ
+  z.powerrush = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.z'), map = mapOf(room), P = aimPoint(room, p, yawOf(p, m), K, t);
+    const total = K.n * K.every + K.wind;
+    if (p.veh) dismount(room, p);
+    p.yaw = P.yaw; busy(p, t, total + 300); freeCc(p, t, total + 100); p.godUntil = Math.max(p.godUntil || 0, t + total + 100);
+    let tg = P.tg, cx = P.x, cz = P.z, cy = tg ? tg.y || 0 : p.y, a = P.yaw + Math.PI;
+    const track = () => {
+      if (tg && !tg.alive) tg = foesAt(room, p, cx, cz, 8)[0] || null;
+      if (tg) { cx = tg.x; cz = tg.z; cy = tg.y || 0; }
+    };
+    const stand = (dist) => {
+      const at = { x: cx + Math.sin(a) * dist, z: cz + Math.cos(a) * dist, y: 0 }; S.resolveCircles(map, at, C.PLAYER_R);
+      p.yaw = Math.atan2(cx - at.x, cz - at.z); jirenMove(room, p, at.x, at.z); return at;
+    };
+    bcast(room, { t: 'zsk', id: p.id, k: 'jrstart', ...pos(p), yaw: r2(P.yaw), d: total / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, i * K.every, () => {
+      if (!p.alive) return;
+      track(); a += 2.4; // nhảy sang phía khác của mục tiêu
+      const from = pos(p), at = stand(1.4 + (tg ? tg.rad || 0 : 0));
+      areaHit(room, p, cx, cy + 0.9, cz, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { stun: K.every + 120 } } });
+      bcast(room, { t: 'zsk', id: p.id, k: 'jrhit', i, x: from.x, y: from.y, z: from.z, x2: r2(at.x), z2: r2(at.z), tx: r2(cx), ty: r2(cy), tz: r2(cz), yaw: r2(p.yaw) });
+    });
+    later(room, K.n * K.every, () => {
+      if (!p.alive) return;
+      track(); a += 2.4;
+      const from = pos(p), at = stand(2.2 + (tg ? tg.rad || 0 : 0));
+      bcast(room, { t: 'zsk', id: p.id, k: 'jrwind', x: from.x, y: from.y, z: from.z, x2: r2(at.x), z2: r2(at.z), tx: r2(cx), ty: r2(cy), tz: r2(cz), yaw: r2(p.yaw), d: K.wind / 1000 });
+    });
+    later(room, total, () => {
+      if (!p.alive) return;
+      track();
+      const hits = areaHit(room, p, cx, cy + 0.9, cz, K.boomR, K.fin, K.knock, wk, { flat: 1 }).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
+      for (const o of hits) knockUp(room, o, K.up, 10);
+      if (hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+      bcast(room, { t: 'zsk', id: p.id, k: 'jrfin', x: r2(cx), y: r2(cy), z: r2(cz), yaw: r2(p.yaw), r: K.boomR });
+    });
+    return true;
+  };
   return { sp, c, z, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };
