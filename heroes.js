@@ -1701,38 +1701,69 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  /* ------------------------------------------------------------ Broly */
-  // Q Cuồng Nộ Bạo Kích: lao thẳng K.len m theo hướng ngắm (dừng trước kẻ địch đầu tiên trên đường, client tự lướt, bot do server dời) trong K.time ms,
-  // miễn khống chế lúc lao; tới nơi K.punch ms sau tung cú đấm hình nón K.reach m: K.dmg + hất văng K.knock
-  sp.brolyrush = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), x0 = p.x, y0 = p.y, z0 = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw);
-    let len = S.lineLen(map, x0, z0, yaw, K.len);
-    for (const o of foesNear(room, p, K.len + 2, t)) { // kẻ địch đầu tiên nằm trên đường lao
-      const dx = o.x - x0, dz = o.z - z0, along = dx * sx + dz * sz, side = Math.abs(dx * sz - dz * sx);
-      if (along > 0 && side < 0.9 + (o.rad || C.PLAYER_R)) len = Math.min(len, Math.max(0, along - 1.4 - (o.rad || C.PLAYER_R)));
-    }
-    setCd(p, second, K, t); busy(p, t, K.time + K.punch + 250); freeCc(p, t, K.time + K.punch); p.yaw = yaw; if (p.veh) dismount(room, p);
-    if (p.bot) { p.x = x0 + sx * len; p.z = z0 + sz * len; S.resolveCircles(map, p, C.PLAYER_R); }
-    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.time / 1000, pd: K.punch / 1000 });
-    later(room, K.time + K.punch, () => {
+  /* ------------------------------------------------------------ Eren */
+  // Z The Rumbling: gầm K.delay ms, 6 Titan Đại Hình trồi lên (K.rise ms) thành hàng ngang (K.lanes: lệch ngang so với hướng nhìn), cách Eren K.back m phía trước,
+  // rồi tiến thẳng K.len m trong K.march ms. Cả hàng giẫm trúng ai thì người đó chịu K.dmg + hất tung (mỗi người một lần);
+  // mỗi K.step ms bước chân gây chấn động K.qr m quanh chân từng Titan (K.qdmg + khựng, mỗi nhịp mỗi người một lần)
+  z.rumbling = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.z'), yaw = yawOf(p, m), sx = Math.sin(yaw), sz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    if (p.veh) dismount(room, p);
+    p.yaw = yaw; busy(p, t, K.delay + 200);
+    const x0 = p.x + sx * K.back, z0 = p.z + sz * K.back, y0 = p.y;
+    bcast(room, { t: 'zsk', id: p.id, k: 'rumble', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yaw), d: K.delay / 1000, rise: K.rise / 1000, march: K.march / 1000, len: K.len, lanes: K.lanes, H: K.H });
+    later(room, K.delay + K.rise, () => {
       if (!p.alive) return;
-      coneHit(room, p, x0 + sx * len, z0 + sz * len, yaw, K.reach, K.arc, K.dmg, K.knock, wk);
+      const half = Math.max(...K.lanes.map(Math.abs)) + K.w; // cả hàng Titan là một bức tường: mỗi kẻ địch bị giẫm đúng một lần
+      travel(room, p, x0, y0, z0, yaw, K.len, half, K.march, (o, ax, az) => {
+        damage(room, p, o, K.dmg, ax, az, K.knock, wk);
+        if (o.alive && o.kind !== 'boss' && o.kind !== 'tower' && knockUp(room, o, K.up, 8)) bcast(room, { t: 'yaup', id: p.id, ids: [o.id] });
+      });
+      for (let at = 0; at <= K.march; at += K.step) later(room, at, () => {
+        if (!p.alive) return;
+        const d = (K.len * at) / K.march, skip = new Set();
+        for (const off of K.lanes) for (const h of areaHit(room, p, x0 + sx * d + rx * off, y0 + 0.9, z0 + sz * d + rz * off, K.qr, K.qdmg, 0, wk, { flat: 1, skip, fx: { eff: { stun: 250 } } })) skip.add(h.id);
+      });
     });
     return true;
   };
-  // E Eraser Cannon: gom năng lượng K.charge ms, bắn quả cầu xanh lục bay về kẻ địch gần tâm ngắm (bẻ lái K.turn rad mỗi bước, đi tối đa K.len m);
-  // chạm kẻ địch (K.w m) hoặc hết đường thì nổ K.rad m: K.dmg + đẩy lùi K.knock. Vị trí cầu gửi bằng tin zsk 'bre' (như cầu chú linh của Geto)
-  sp.eraser = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t);
-    setCd(p, second, K, t); busy(p, t, K.charge + 200); if (p.veh) dismount(room, p); p.yaw = tg ? Math.atan2(tg.x - p.x, tg.z - p.z) : yaw;
-    const h = { k: 'bre', q: ++curseSeq, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: K.speed, turn: K.turn, tg, delay: 10 };
-    bcast(room, { ...spMsg(p, second, p.yaw), q: h.q, d: K.charge / 1000 });
-    const boom = () => { curseMsg(room, p, h, 2, { r: K.rad }); if (p.alive) areaHit(room, p, h.x, h.y + 0.9, h.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); };
+  /* ------------------------------------------------------------ Broly */
+  // Q Gigantic Rampage: lao tới kẻ địch gần tâm ngắm (người chơi tự lướt, bot do server dời) trong K.time ms, đấm K.n nhát (mỗi K.every ms, làm khựng),
+  // rồi gồng K.wind ms giáng cú đấm xuống đất: nổ K.boomR m (K.fin) + hất tung
+  sp.rampage = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), tg = aimFoe(room, p, yaw, K.len + 2, 0.7, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    const x0 = p.x, y0 = p.y, z0 = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw);
+    const len = S.lineLen(map, x0, z0, yaw, tg ? Math.max(0, Math.min(K.len, Math.hypot(tg.x - x0, tg.z - z0) - 1.4 - (tg.rad || C.PLAYER_R))) : K.len);
+    const combo = K.time + K.n * K.every, total = combo + K.wind;
+    setCd(p, second, K, t); busy(p, t, total + 200); freeCc(p, t, total); p.yaw = yaw; if (p.veh) dismount(room, p);
+    if (p.bot) { p.x = x0 + sx * len; p.z = z0 + sz * len; S.resolveCircles(map, p, C.PLAYER_R); }
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.time / 1000, n: K.n, ev: K.every / 1000, wind: K.wind / 1000 });
+    const cx = x0 + sx * (len + K.reach), cz = z0 + sz * (len + K.reach);
+    for (let i = 0; i < K.n; i++) later(room, K.time + i * K.every, () => { if (p.alive) areaHit(room, p, cx, y0 + 0.9, cz, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { stun: K.every + 160 } } }); });
+    later(room, total, () => {
+      if (!p.alive) return;
+      const hits = areaHit(room, p, cx, y0 + 0.9, cz, K.boomR, K.fin, K.knock, wk, { flat: 1 }).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
+      for (const o of hits) knockUp(room, o, K.up, 10);
+      if (hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+    });
+    return true;
+  };
+  // E Eraser Nova: giơ tay tụ quả cầu khổng lồ K.charge ms (miễn khống chế), ném xuống chỗ kẻ địch gần tâm ngắm (không có thì trước mặt K.fwd m);
+  // cầu bay K.fly ms rồi nổ K.rad m: K.dmg + đẩy lùi + hất tung
+  sp.eranova = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t);
+    setCd(p, second, K, t); busy(p, t, K.charge + 400); freeCc(p, t, K.charge); p.yaw = P.yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, P.yaw), d: K.charge / 1000 });
     later(room, K.charge, () => {
-      if (!p.alive) return curseMsg(room, p, h, 2);
-      if (tg && tg.alive) h.yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
-      h.x = p.x; h.y = p.y; h.z = p.z; h.len = S.lineLen(mapOf(room), p.x, p.z, h.yaw, K.len);
-      curseGuide(room, p, h, () => { if (!foesAt(room, p, h.x, h.z, K.w).some((o) => Math.abs((o.y || 0) - h.y) < 3)) return false; boom(); return true; }, boom);
+      if (!p.alive) return;
+      const tx = P.tg && P.tg.alive ? P.tg.x : P.x, tz = P.tg && P.tg.alive ? P.tg.z : P.z, ty = S.groundAt(mapOf(room), tx, tz, p.y + 0.5);
+      bcast(room, { t: 'spc', id: p.id, k: 'brthrow', ...pos(p), yaw: r2(p.yaw), tx: r2(tx), ty: r2(ty), tz: r2(tz), d: K.fly / 1000, r: K.rad });
+      later(room, K.fly, () => {
+        if (!p.alive) return;
+        const hits = areaHit(room, p, tx, ty + 0.9, tz, K.rad, K.dmg, K.knock, wk, { flat: 1 }).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
+        for (const o of hits) knockUp(room, o, K.up, 10);
+        if (hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
+      });
     });
     return true;
   };

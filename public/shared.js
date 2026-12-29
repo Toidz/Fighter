@@ -555,8 +555,10 @@
     magma: { name: 'Dung Chúa', icon: '🌋', look: 'giantmagma', c: '#ff7a1a', scale: 4.7, hp: 1.1, dmg: 1.4, atkMs: 2000, hitMs: 620, cfg: { speed: 5.4, stop: 3.8, melee: { dmg: 32, range: 5.6, arc: 140, knock: 20 } } },
     ice: { name: 'Băng Nha', icon: '❄️', look: 'giantice', c: '#8ae0ff', scale: 2.8, hp: 0.5, dmg: 0.7, atkMs: 950, hitMs: 340, cfg: { speed: 10.5, stop: 2.4, melee: { dmg: 32, range: 3.8, arc: 130, knock: 8 } } },
   };
-  SPECIALS.scout.z = { name: 'Tiếng gầm Thủy Tổ', icon: '🌋', kind: 'founding', needTitan: 1, cd: 40, c: '#ffe27a', delay: 900, len: 34, arc: 110, rad: 11, dmg: 90, knock: 40, eff: { stun: 1800 }, mobStun: 1, giants: ['magma', 'stone', 'ice', 'tree'], gap: 700, mini: 0.25, life: 22000, roar: 'AAAAAAAAH!',
-    desc: 'CHỈ dùng khi đang là Titan. Tiếng gầm vang dội khắp chiến trường khi năng lượng Thủy Tổ bùng phát, Titan dồn hết sức vào một cú đấm thẳng: làn sóng chấn động quét nghiền mọi thứ phía trước 34 m (hất văng, choáng 1,8 giây) và đánh thức LẦN LƯỢT 4 khổng lồ cổ đại, cách nhau 0,7 giây, mỗi con tự tìm kẻ địch trong 22 giây: Dung Chúa (to nhất, đấm nặng nhất) → Thạch Vệ (trâu, chậm) → Băng Nha (nhỏ, nhanh, vồ liên tục) → Mộc Lão (tầm vung rộng). Chỉ số gốc mỗi con bằng 25% của Eren.' };
+  // Eren phím Z: The Rumbling – 6 Titan Đại Hình trồi lên thành hàng ngang rồi sải bước tiến thẳng về phía trước (heroes.js z.rumbling)
+  SPECIALS.scout.z = { name: 'The Rumbling', icon: '👣', kind: 'rumbling', cd: 20, c: '#ff7a3a', c2: '#f2d0b8', delay: 700, rise: 700, march: 4500, len: 44, back: 3,
+    lanes: [-14.8, -9, -3.2, 3.2, 9, 14.8], w: 3, dmg: 150, knock: 30, up: 900, step: 500, qr: 5, qdmg: 10, H: 13, roar: 'AAAAAAAAH!',
+    desc: 'Eren triệu hồi ĐỘI QUÂN 6 TITAN ĐẠI HÌNH cao 13 m: chúng trồi lên giữa cột khói hơi nước thành một hàng ngang rộng gần 36 m rồi sải bước tiến thẳng về phía trước 44 m, giẫm nát mọi kẻ địch trên đường (sát thương cực lớn, hất tung). Mỗi bước chân tạo chấn động làm khựng kẻ địch xung quanh. Dùng được cả lúc là người lẫn lúc là Titan.' };
   // Kakashi phím E: Nhẫn thuật triệu hồi – gấu xám (thay Thuỷ long đạn)
   SPECIALS.copyninja.r = { name: 'Triệu hồi: Gấu xám', icon: '🐻', kind: 'beast', cd: 18, c: '#cfc8bc', ui: '#cfc8bc', delay: 450, dist: 2.8, rad: 3.2, dmg: 30, knock: 10, eff: { bleed: 3000 }, pose: ['smash', 0.6],
     desc: 'Áp tay xuống đất kết ấn nhẫn thuật triệu hồi: một con GẤU XÁM khổng lồ hiện ra trong làn khói, giáng xuống làm văng kẻ địch xung quanh (3,2 m) rồi lao vào cắn xé kẻ địch gần nhất trong 12 giây. Mỗi cú vả móng làm chảy máu. Triệu hồi lại thì con cũ biến mất.' };
@@ -1025,10 +1027,10 @@
     z: { name: 'Super Saiyan Blue Tóc Hồng', icon: '🔥', kind: 'redblue', cd: 3, c: '#2aa8ff', c2: '#ff4aa8', ui: '#ff5a6a', charge: 700, say: 'Đây mới là sức mạnh của thần!',
       desc: 'Biến hình SUPER SAIYAN BLUE với mái tóc HỒNG và hào quang xanh: +100% sát thương, +50% phòng thủ, +20% máu và tốc chạy. KHÔNG giới hạn thời gian – bấm Z lần nữa để trở về dạng thường.' } };
   // ---- Broly (Saiyan Huyền Thoại): Q Cuồng Nộ Bạo Kích · E Eraser Cannon · C Legendary Defense · Z Gigantic Roar (Legendary Super Saiyan)
-  SPECIALS.broly = { name: 'Cuồng Nộ Bạo Kích', icon: '👊', kind: 'brolyrush', cd: 8, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', len: 9, time: 260, punch: 110, reach: 3.4, arc: 120, dmg: 88, knock: 28, pose: ['superpunch', 0.55],
-    desc: 'Broly lao thẳng về phía trước 9 m như một con bò tót (dừng ngay trước kẻ địch đầu tiên trên đường), tung cú đấm cực mạnh: sát thương lớn và hất văng kẻ địch thật xa. Không bị khống chế trong lúc lao.',
-    r: { name: 'Eraser Cannon', icon: '🟢', kind: 'eraser', cd: 10, c: '#5aff3a', c2: '#e8ffd0', ui: '#8aff6a', pose: ['shoot', 0.85], charge: 650, range: 26, len: 26, speed: 24, turn: 0.07, w: 1.4, size: 1.0, rad: 5, dmg: 96, knock: 16,
-      desc: 'Tập trung năng lượng vào lòng bàn tay rồi bắn ra QUẢ CẦU NĂNG LƯỢNG XANH LỤC bay về phía kẻ địch gần tâm ngắm (26 m): chạm mục tiêu hoặc hết đường thì phát nổ rộng 5 m, gây sát thương lớn và đẩy lùi.' },
+  SPECIALS.broly = { name: 'Gigantic Rampage', icon: '👊', kind: 'rampage', cd: 8, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', len: 10, time: 280, n: 6, every: 130, reach: 1.6, rad: 2.4, dmg: 8, wind: 320, boomR: 5, fin: 76, knock: 26, up: 700, pose: ['scream', 0.3],
+    desc: 'Broly bùng nổ khí tức xanh lục, lao đến kẻ địch (10 m) tung CHUỖI 6 ĐẤM liên hoàn, kết thúc bằng cú đấm NGHIỀN NÁT MẶT ĐẤT: nổ rộng 5 m, hất tung, sát thương cực lớn. Miễn khống chế khi ra chiêu.',
+    r: { name: 'Eraser Nova', icon: '🟢', kind: 'eranova', cd: 10, c: '#5aff3a', c2: '#e8ffd0', ui: '#8aff6a', charge: 1000, fly: 550, range: 26, fwd: 12, rad: 8, dmg: 140, knock: 24, up: 800, endFx: 1, pose: ['quakecharge', 1.2],
+      desc: 'Tạo QUẢ CẦU NĂNG LƯỢNG XANH khổng lồ trên tay rồi NÉM xuống chiến trường, vào chỗ kẻ địch gần tâm ngắm (26 m; không có thì trước mặt 12 m): VỤ NỔ HUỶ DIỆT rộng 8 m, hất tung, sát thương cực lớn.' },
     kc: { name: 'Legendary Defense', icon: '🛡️', kind: 'legenddef', cd: 10, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', dur: 4, red: 0.4, rad: 5.5, dmg: 12, knock: 24,
       desc: 'Broly GẦM LÊN giải phóng khí tức cuồng nộ: sóng khí xanh đẩy lùi mọi kẻ địch trong 5,5 m; trong 4 giây giảm 40% sát thương nhận vào và miễn mọi hiệu ứng khống chế.' },
     z: { name: 'Gigantic Roar', icon: '💥', kind: 'lssj', cd: 3, c: '#5aff3a', c2: '#d8ffb0', ui: '#8aff6a', charge: 900,
@@ -1042,6 +1044,15 @@
       desc: 'Giải phóng khí tức FULL POWER bao phủ toàn thân: đẩy lùi mọi kẻ địch trong 6 m; trong 5 giây có lớp giáp năng lượng (12% máu tối đa), giảm 60% sát thương nhận vào và miễn mọi hiệu ứng khống chế.' },
     z: { name: 'Power Rush: Limit Breaker', icon: '💥', kind: 'powerrush', cd: 20, c: '#ff2a2a', c2: '#ffd8d0', ui: '#ff6a5a', range: 18, fwd: 5, n: 15, every: 130, rad: 2.4, dmg: 6, wind: 500, boomR: 9, fin: 130, knock: 40, up: 900,
       desc: 'Jiren vượt giới hạn: lao đi cực nhanh áp sát mục tiêu (18 m), liên tục tung 15 cú ĐẤM, ĐÁ đan xen từ mọi phía rồi kết thúc bằng CÚ ĐẤM NĂNG LƯỢNG KHỔNG LỒ, vụ nổ đỏ 9 m bao trùm chiến trường: sát thương cực lớn. Không thể bị đánh trúng trong lúc ra chiêu.' } };
+  // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z Limit Breaker Dragon Fist
+  SPECIALS.gokussj4 = { name: 'Dragon Fist', icon: '🐲', kind: 'dragonfist', cd: 8, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', dash: 7, len: 15, time: 300, w: 1.6, dmg: 90, knock: 24, pose: ['dashpunch', 0.6],
+    desc: 'Goku lao tới (tối đa 7 m) tung CÚ ĐẤM RỒNG: con rồng năng lượng vàng xuyên thẳng qua mọi kẻ địch trên đường dài 15 m, gây sát thương lớn và đánh văng.',
+    r: { name: '10x Kamehameha', icon: '🔴', kind: 'beam', cd: 10, c: '#ff3020', ui: '#ff6a4a', charge: 150, hold: 3, len: 34, w: 2.3, wMax: 3.4, dmg: 94, dmgMax: 195, knock: 20, knockMax: 34, ki: 1, pose: ['kamefire', 0.9],
+      desc: 'GIỮ phím để đứng tấn, tụ năng lượng đỏ bên hông phải (tối đa 3 giây), THẢ ra để đẩy hai tay phóng luồng 10x KAMEHAMEHA dài 34 m. Tụ càng lâu chưởng càng to, sát thương càng lớn (tới hơn 2 lần) và hất càng mạnh.' },
+    kc: { name: 'Saiyan Instinct', icon: '🔥', kind: 'saiyaninstinct', cd: 10, c: '#ff2a3a', c2: '#ffb0a0', ui: '#ff6a5a', dur: 4, red: 0.3, dodge: 0.35,
+      desc: 'Tập trung bản năng chiến đấu, hào quang đỏ bao phủ cơ thể trong 4 giây: né 35% đòn đánh, giảm 30% sát thương nhận vào và miễn khống chế.' },
+    z: { name: 'Limit Breaker Dragon Fist', icon: '🐉', kind: 'limitdragon', cd: 20, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', charge: 600, len: 32, time: 900, w: 4.5, dmg: 100, dmg2: 76, knock: 26, up: 800,
+      desc: 'Bùng nổ toàn bộ sức mạnh SSJ4, hoá thành RỒNG NĂNG LƯỢNG VÀNG khổng lồ lao xuyên chiến trường 32 m, rộng 9 m: cuốn hất tung mọi kẻ địch rồi nổ dọc đường bay, sát thương cực lớn. Không thể bị đánh trúng khi đang lao.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Bạch Long Chú Linh · E Cầu Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Bạch Long Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 8, c: '#f0f4ff', c2: '#a9c2f0', ui: '#dfeaff', range: 20, len: 22, speed: 19, w: 2.3, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
     desc: 'Triệu hồi con RỒNG TRẮNG khổng lồ chui ra từ cổng chú lực, lao tới mục tiêu gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.',
