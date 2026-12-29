@@ -2460,8 +2460,9 @@ function rumbleFx(m, p, K) {
   p.fighter.playAnim('scream', d + 0.5);
   if (near(m.x, m.z, 90)) { A.sayLine(m.x, y + 3.2, m.z, K.roar, K.c); A.sfx.roar(); A.tone(40, life, 'sawtooth', 0.12, 20); }
   shakeNear(m.x, m.z, 60, 0.6);
+  const fxK = 6 / m.lanes.length; // nhiều Titan thì bớt hạt khói mỗi con
   m.lanes.forEach((off, i) => {
-    const sx = m.x + rx * off, sz = m.z + rz * off, T = colossal(), lastStep = { n: -1 };
+    const dp = (m.deep && m.deep[i]) || 0, sx = m.x + rx * off + fx * dp, sz = m.z + rz * off + fz * dp, T = colossal(), lastStep = { n: -1 };
     T.g.scale.setScalar(H); T.g.rotation.y = yw; T.g.visible = false;
     A.later(d - 0.15 + i * 0.03, () => { // sét vàng cam giáng xuống chỗ Titan sắp trồi lên
       A.zigzag3(sx, y + H * 1.6, sz, sx, y, sz, '#ffd27a', 0.5); A.zigzag3(sx + 1, y + H * 1.4, sz - 1, sx, y, sz, '#ffffff', 0.4);
@@ -2473,12 +2474,12 @@ function rumbleFx(m, p, K) {
       T.g.visible = true;
       if (t < d + rise) { // trồi lên giữa hơi nước
         const k = (t - d) / rise; T.g.position.set(sx, y - H * (1 - k * (2 - k)), sz);
-        if (Math.random() < 0.7) A.burst(sx + (Math.random() - 0.5) * H * 0.35, y + Math.random() * H * 0.5, sz + (Math.random() - 0.5) * H * 0.35, Math.random() < 0.6 ? '#f4ece6' : '#cfc4b8', 2, 3, 0.9, 0.9, -2);
+        if (Math.random() < 0.7 * fxK) A.burst(sx + (Math.random() - 0.5) * H * 0.35, y + Math.random() * H * 0.5, sz + (Math.random() - 0.5) * H * 0.35, Math.random() < 0.6 ? '#f4ece6' : '#cfc4b8', 2, 3, 0.9, 0.9, -2);
         return;
       }
       const tm = Math.min(t - d - rise, march), dist = (m.len * tm) / march, ph = (dist / stride) * Math.PI;
       let sinkY = 0;
-      if (t > d + rise + march) { const k = (t - d - rise - march) / sink; sinkY = -H * 0.7 * k * k; if (Math.random() < 0.8) A.burst(sx + fx * dist + (Math.random() - 0.5) * H * 0.3, y + Math.random() * H * 0.6, sz + fz * dist + (Math.random() - 0.5) * H * 0.3, '#f4ece6', 2, 3, 0.9, 0.9, -2); }
+      if (t > d + rise + march) { const k = (t - d - rise - march) / sink; sinkY = -H * 0.7 * k * k; if (Math.random() < 0.8 * fxK) A.burst(sx + fx * dist + (Math.random() - 0.5) * H * 0.3, y + Math.random() * H * 0.6, sz + fz * dist + (Math.random() - 0.5) * H * 0.3, '#f4ece6', 2, 3, 0.9, 0.9, -2); }
       T.g.position.set(sx + fx * dist, y + sinkY, sz + fz * dist);
       for (const L of T.legs) { const w = Math.sin(ph) * L.s; L.hip.rotation.x = -w * 0.42; L.knee.rotation.x = Math.max(0, w) * 0.55; }
       for (const A2 of T.arms) A2.sh.rotation.x = Math.sin(ph) * A2.s * 0.32;
@@ -3052,7 +3053,6 @@ function quakePunchFx(m, p, K) {
 }
 function quakeSlamFx(m, p, K) {
   const f = p.fighter, d = m.d, d2 = m.d2 || 0.2, tok = p.wbSlamTok = {}, live = () => p.wbSlamTok === tok && p.alive; f.bareUntil = tNow() + (d + 0.9) * 1000; // cất đại đao, đấm tay không
-  if (isMe(p)) g0().L.rootT = Math.max(g0().L.rootT || 0, d + d2); // đứng yên tích lực
   // ánh sáng trắng trên nắm tay phải lớn dần; tia sáng hút vào tay
   const v = new THREE.Vector3();
   for (const arm of [f.R]) {

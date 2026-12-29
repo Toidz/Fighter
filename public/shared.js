@@ -544,8 +544,8 @@
   SPECIALS.soundpillar.kc = { name: 'Ẩn Thân', icon: '👤', kind: 'stealth', cd: 16, c: '#b48ae0', ui: '#c8a0f0', dur: 5,
     desc: 'Nhẫn giả Âm trụ tan vào làn khói, ẨN THÂN trong 5 giây: kẻ địch, quái và boss không nhìn thấy. Ra đòn hoặc dùng chiêu sẽ lộ diện.' };
   // ---- Eren (Titan Lôi Đình): C và Z chỉ dùng được khi đã hoá Titan (phím E)
-  SPECIALS.scout.r = { name: 'Titan Lôi Đình', icon: '🗿', kind: 'buff', titan: 1, cd: 20, c: '#ffd23a', ui: '#ffd23a', dur: 25, atk: 1.0, def: 0.5, spd: 0.3, scale: 4.6, healPct: 0.3, cc: 1, morph: 'erentitan', bolt: 1, burst: { r: 10, dmg: 70, knock: 26 }, hitR: 2.4, hitH: 8, label: '🗿 Titan Lôi Đình', pose: ['raise', 1.0],
-    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan Lôi Đình 25 giây (khổng lồ cơ bắp trần lộ thớ, tóc đen rối, mắt xanh lục rực sáng, nhe trọn hai hàm răng): +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan). Bấm E lần nữa khi đang là Titan: Eren chui ra khỏi gáy Titan.' };
+  SPECIALS.scout.r = { name: 'Titan Lôi Đình', icon: '🗿', kind: 'buff', titan: 1, cd: 30, c: '#ffd23a', ui: '#ffd23a', dur: 15, atk: 1.0, def: 0.5, spd: 0.3, scale: 4.6, healPct: 0.3, cc: 1, morph: 'erentitan', bolt: 1, burst: { r: 10, dmg: 70, knock: 26 }, hitR: 2.4, hitH: 8, label: '🗿 Titan Lôi Đình', pose: ['raise', 1.0],
+    desc: 'Tia sét vàng giáng xuống khi Eren giải phóng năng lượng và hoá thành Titan Lôi Đình 15 giây (khổng lồ cơ bắp trần lộ thớ, tóc đen rối, mắt xanh lục rực sáng, nhe trọn hai hàm răng): +100% sát thương, giảm 50% sát thương nhận, hồi 30% máu, miễn nhiễm khống chế, nổ choáng xung quanh. Mở khoá chiêu C và Z (không dùng được bộ cơ động khi là Titan). Bấm E lần nữa khi đang là Titan: Eren chui ra khỏi gáy Titan.' };
   SPECIALS.scout.kc = { name: 'Quyền Tiến Công', icon: '👊', kind: 'titanpunch', needTitan: 1, cd: 7, c: '#ffb060', ui: '#ffb060', delay: 700, len: 14, arc: 70, dmg: 130, knock: 30, eff: { stun: 1200 }, mobStun: 1, roar: 'UOOOOOOOH!',
     desc: 'CHỈ dùng khi đang là Titan. Dồn toàn bộ trọng lượng cơ thể vào một cú đấm thẳng (hoặc móc hàm) cực mạnh kèm tiếng gầm sấm của Titan Lôi Đình: sát thương khổng lồ, hất văng và làm choáng 1,2 giây.' };
   // 4 khổng lồ cổ đại do Z của Eren gọi ra (thiết kế riêng của game). hp / dmg: hệ số nhân thêm trên K.mini
@@ -555,10 +555,10 @@
     magma: { name: 'Dung Chúa', icon: '🌋', look: 'giantmagma', c: '#ff7a1a', scale: 4.7, hp: 1.1, dmg: 1.4, atkMs: 2000, hitMs: 620, cfg: { speed: 5.4, stop: 3.8, melee: { dmg: 32, range: 5.6, arc: 140, knock: 20 } } },
     ice: { name: 'Băng Nha', icon: '❄️', look: 'giantice', c: '#8ae0ff', scale: 2.8, hp: 0.5, dmg: 0.7, atkMs: 950, hitMs: 340, cfg: { speed: 10.5, stop: 2.4, melee: { dmg: 32, range: 3.8, arc: 130, knock: 8 } } },
   };
-  // Eren phím Z: The Rumbling – 6 Titan Đại Hình trồi lên thành hàng ngang rồi sải bước tiến thẳng về phía trước (heroes.js z.rumbling)
+  // Eren phím Z: The Rumbling – 10 Titan Đại Hình trồi lên thành hàng ngang rồi sải bước tiến thẳng về phía trước (heroes.js z.rumbling)
   SPECIALS.scout.z = { name: 'The Rumbling', icon: '👣', kind: 'rumbling', cd: 20, c: '#ff7a3a', c2: '#f2d0b8', delay: 700, rise: 700, march: 4500, len: 44, back: 3,
-    lanes: [-14.8, -9, -3.2, 3.2, 9, 14.8], w: 3, dmg: 150, knock: 30, up: 900, step: 500, qr: 5, qdmg: 10, H: 13, roar: 'AAAAAAAAH!',
-    desc: 'Eren triệu hồi ĐỘI QUÂN 6 TITAN ĐẠI HÌNH cao 13 m: chúng trồi lên giữa cột khói hơi nước thành một hàng ngang rộng gần 36 m rồi sải bước tiến thẳng về phía trước 44 m, giẫm nát mọi kẻ địch trên đường (sát thương cực lớn, hất tung). Mỗi bước chân tạo chấn động làm khựng kẻ địch xung quanh. Dùng được cả lúc là người lẫn lúc là Titan.' };
+    lanes: [-20.25, -15.75, -11.25, -6.75, -2.25, 2.25, 6.75, 11.25, 15.75, 20.25], deep: [6, 0, 6, 0, 6, 0, 6, 0, 6, 0], w: 3, dmg: 150, knock: 30, up: 900, step: 500, qr: 5, qdmg: 10, H: 13, roar: 'AAAAAAAAH!',
+    desc: 'Eren triệu hồi ĐỘI QUÂN 10 TITAN ĐẠI HÌNH cao 13 m: chúng trồi lên giữa cột khói hơi nước thành hai hàng so le rộng gần 47 m rồi sải bước tiến thẳng về phía trước 44 m, giẫm nát mọi kẻ địch trên đường (sát thương cực lớn, hất tung). Mỗi bước chân tạo chấn động làm khựng kẻ địch xung quanh. Dùng được cả lúc là người lẫn lúc là Titan.' };
   // Kakashi phím E: Nhẫn thuật triệu hồi – gấu xám (thay Thuỷ long đạn)
   SPECIALS.copyninja.r = { name: 'Triệu hồi: Gấu xám', icon: '🐻', kind: 'beast', cd: 18, c: '#cfc8bc', ui: '#cfc8bc', delay: 450, dist: 2.8, rad: 3.2, dmg: 30, knock: 10, eff: { bleed: 3000 }, pose: ['smash', 0.6],
     desc: 'Áp tay xuống đất kết ấn nhẫn thuật triệu hồi: một con GẤU XÁM khổng lồ hiện ra trong làn khói, giáng xuống làm văng kẻ địch xung quanh (3,2 m) rồi lao vào cắn xé kẻ địch gần nhất trong 12 giây. Mỗi cú vả móng làm chảy máu. Triệu hồi lại thì con cũ biến mất.' };
@@ -956,7 +956,7 @@
       desc: 'Đập tay xuống đất giải phóng máu quỷ: tạo BIỂN MÁU bán kính 7 m trong 5 giây, gai và xúc tu liên tục trồi lên. Kẻ địch bên trong bị giảm 35% tốc độ di chuyển và mỗi giây chịu 100% sát thương huyết thuật. Muzan được tăng 25% tốc độ di chuyển khi đứng trong vùng máu.' },
     kc: { name: 'Tái Tạo Tối Thượng', icon: '🫀', kind: 'muzanregen', cd: 22, c: '#d81e3a', c2: '#ffd0d6', ui: '#ff4a5a', dur: 6, heal: 0.08, lowHeal: 0.12, low: 0.2, red: 0.4,
       desc: 'Kích hoạt khả năng tái tạo tối thượng trong 6 giây: mỗi giây hồi 8% máu tối đa (khi máu dưới 20%: 12%), giảm 40% sát thương nhận vào và thanh tẩy các hiệu ứng làm chậm, suy yếu.' },
-    z: { name: 'Quỷ Vương Giáng Thế', icon: '👹', kind: 'demonking', cd: 25, c: '#d81e3a', c2: '#f0e6d0', ui: '#ff4a5a', form: 15, rad: 15, n: 8, first: 700, every: 330, warn: 280, hitR: 2.4, dmg: 32, fin: 112, finR: 3.6, knock: 3, finKnock: 14, slow: 2000, slowK: 0.6, heal: 0.15, say: 'Quỳ xuống trước Thủy tổ!',
+    z: { name: 'Quỷ Vương Giáng Thế', icon: '👹', kind: 'demonking', cd: 30, c: '#d81e3a', c2: '#f0e6d0', ui: '#ff4a5a', form: 15, rad: 15, n: 8, first: 700, every: 330, warn: 280, hitR: 2.4, dmg: 32, fin: 112, finR: 3.6, knock: 3, finKnock: 14, slow: 2000, slowK: 0.6, heal: 0.15, say: 'Quỳ xuống trước Thủy tổ!',
       desc: 'Giải phóng toàn bộ sức mạnh quỷ: hoá DẠNG QUỶ (tóc trắng, thân thịt đỏ, xúc tu xương) trong 15 giây và triệu hồi hàng loạt xúc tu máu trồi lên khắp chiến trường (15 m quanh mình): 8 đợt sát thương, mỗi đợt 100% công kích; kẻ địch trúng từ 2 đợt trở lên bị giảm 40% tốc độ di chuyển; đợt cuối gây thêm 250% sát thương. Hồi 15% máu tối đa nếu trúng ít nhất một mục tiêu.' } };
   SPECIALS.muzandemon = { ...SPECIALS.muzan }; // dạng quỷ (sau Z): giữ nguyên Q / E / C
   // ---- David Martinez (Cyberpunk: Edgerunners): Q Sandevistan · E Pháo Tay (lướt ra sau lưng rồi bắn) · C Quickhack · Z Cyberskeleton (đổi bộ chiêu: SPECIALS.davidskel)
@@ -1003,7 +1003,7 @@
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
     desc: 'Bao phủ nắm đấm bằng năng lượng chấn động (bầu không khí nứt vỡ như kính) rồi đấm thẳng: sóng xung kích lao 12 m về phía trước, sát thương lớn và hất văng mọi kẻ địch trên đường.',
     r: { name: 'Địa Chấn', icon: '🌋', kind: 'quakeslam', cd: 12, c: '#cfe8ff', c2: '#8a7a6a', ui: '#cfe8ff', charge: 3000, delay: 200, rad: 20, dmg: 100, knock: 10, up: 1000, pose: ['quakecharge', 3],
-      desc: 'Gồng người, giơ MỘT TAY lên trời TÍCH TỤ NĂNG LƯỢNG chấn động trong 3 giây (đứng yên): quầng sáng trắng trên nắm đấm lớn dần. Tích đủ thì ĐẤM THẲNG XUỐNG ĐẤT – mặt đất nứt toác, mọi kẻ địch trong 20 m quanh người bị hất tung và chịu sát thương rất lớn.' },
+      desc: 'Gồng người, giơ MỘT TAY lên trời TÍCH TỤ NĂNG LƯỢNG chấn động trong 3 giây (vẫn di chuyển được): quầng sáng trắng trên nắm đấm lớn dần. Tích đủ thì ĐẤM THẲNG XUỐNG ĐẤT ngay chỗ đang đứng – mặt đất nứt toác, mọi kẻ địch trong 20 m quanh người bị hất tung và chịu sát thương rất lớn.' },
     kc: { name: 'Rung Chấn Phòng Ngự', icon: '🛡️', kind: 'quakeshield', cd: 14, c: '#cfe8ff', c2: '#ffffff', ui: '#cfe8ff', dur: 3, red: 0.5, every: 500, rad: 3.2, dmg: 4, knock: 14,
       desc: 'Bao quanh cơ thể một lớp màng chấn động trong 3 giây: giảm 50% sát thương nhận vào, cứ 0,5 giây đẩy văng mọi kẻ địch áp sát trong 3,2 m.' },
     z: { name: 'Thiên Băng Địa Liệt', icon: '🌊', kind: 'gurasea', cd: 30, c: '#e8f4ff', c2: '#6ab0ff', ui: '#cfe8ff', charge: 700, n: 3, every: 550, rad: 14, dmg: 48, knock: 14, up: 700, say: 'Gura Gura no Mi!',
@@ -1133,7 +1133,7 @@
   // ---- Zoro: C Quỷ Trảm · Z Cửu Kiếm Phái Asura
   SPECIALS.threeblade.kc = { name: 'Quỷ Trảm (Oni Giri)', icon: '👹', kind: 'leapslash', cd: 18, c: '#3affa0', range: 12, def: 8, h: 2, r: 4.5, dmg: 110, knock: 10, eff: { bleed: 3000, stun: 600 },
     desc: 'Bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba thanh kiếm bổ thẳng xuống: mặt đất NỨT TOÁC, sát thương lớn trong 4,5 m quanh điểm đáp, choáng 0,6 giây và chảy máu 3 giây.' };
-  SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 40, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
+  SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 20, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
     desc: 'Bùng nổ sức mạnh: hào quang quỷ bao phủ, ảo ảnh ba đầu sáu tay cầm chín thanh kiếm trong 10 giây. Mỗi đòn đánh thường chém 3 lần liên tiếp, tầm chém rộng hơn; +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.' };
   SPECIALS.zed.kc = { name: 'Đường kiếm bóng tối', icon: '🌀', kind: 'zedspin', cd: 6, c: '#ff3a3a', ui: '#ff3a3a', delay: 120, rad: 4, dmg: 66, knock: 4, eff: { slow: 1500 },
     desc: 'Xoay người chém một vòng quanh mình bán kính 4 m, làm chậm kẻ trúng 1,5 giây. Dư ảnh (nếu có) cũng xoay chém cùng lúc tại chỗ của nó.' };

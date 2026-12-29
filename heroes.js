@@ -1259,7 +1259,7 @@ module.exports = function createHeroes(A) {
     later(room, K.charge, () => { if (p.alive) beamHit(room, p, x, y + 0.9, z, yaw, len, K.w, K.dmg, K.knock, wk); });
     return true;
   };
-  // E Địa Chấn: giơ một tay tích lực K.charge ms (đứng yên), rồi đấm xuống đất – K.rad m quanh người, hất tung
+  // E Địa Chấn: giơ một tay tích lực K.charge ms (vẫn đi lại được, chỉ không đánh được), rồi đấm xuống đất – K.rad m quanh người, hất tung
   sp.quakeslam = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : ''), ms = K.charge + K.delay;
     setCd(p, second, K, t); busy(p, t, ms + 300); p.yaw = yaw; if (p.veh) dismount(room, p);
@@ -1702,7 +1702,7 @@ module.exports = function createHeroes(A) {
     return true;
   };
   /* ------------------------------------------------------------ Eren */
-  // Z The Rumbling: gầm K.delay ms, 6 Titan Đại Hình trồi lên (K.rise ms) thành hàng ngang (K.lanes: lệch ngang so với hướng nhìn), cách Eren K.back m phía trước,
+  // Z The Rumbling: gầm K.delay ms, 10 Titan Đại Hình trồi lên (K.rise ms) thành hai hàng so le (K.lanes: lệch ngang, K.deep: lệch dọc so với hướng nhìn), cách Eren K.back m phía trước,
   // rồi tiến thẳng K.len m trong K.march ms. Cả hàng giẫm trúng ai thì người đó chịu K.dmg + hất tung (mỗi người một lần);
   // mỗi K.step ms bước chân gây chấn động K.qr m quanh chân từng Titan (K.qdmg + khựng, mỗi nhịp mỗi người một lần)
   z.rumbling = function (room, p, K, m) {
@@ -1710,18 +1710,18 @@ module.exports = function createHeroes(A) {
     if (p.veh) dismount(room, p);
     p.yaw = yaw; busy(p, t, K.delay + 200);
     const x0 = p.x + sx * K.back, z0 = p.z + sz * K.back, y0 = p.y;
-    bcast(room, { t: 'zsk', id: p.id, k: 'rumble', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yaw), d: K.delay / 1000, rise: K.rise / 1000, march: K.march / 1000, len: K.len, lanes: K.lanes, H: K.H });
+    bcast(room, { t: 'zsk', id: p.id, k: 'rumble', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yaw), d: K.delay / 1000, rise: K.rise / 1000, march: K.march / 1000, len: K.len, lanes: K.lanes, deep: K.deep, H: K.H });
     later(room, K.delay + K.rise, () => {
       if (!p.alive) return;
       const half = Math.max(...K.lanes.map(Math.abs)) + K.w; // cả hàng Titan là một bức tường: mỗi kẻ địch bị giẫm đúng một lần
-      travel(room, p, x0, y0, z0, yaw, K.len, half, K.march, (o, ax, az) => {
+      travel(room, p, x0, y0, z0, yaw, K.len + Math.max(0, ...(K.deep || [0])), half, K.march, (o, ax, az) => {
         damage(room, p, o, K.dmg, ax, az, K.knock, wk);
         if (o.alive && o.kind !== 'boss' && o.kind !== 'tower' && knockUp(room, o, K.up, 8)) bcast(room, { t: 'yaup', id: p.id, ids: [o.id] });
       });
       for (let at = 0; at <= K.march; at += K.step) later(room, at, () => {
         if (!p.alive) return;
         const d = (K.len * at) / K.march, skip = new Set();
-        for (const off of K.lanes) for (const h of areaHit(room, p, x0 + sx * d + rx * off, y0 + 0.9, z0 + sz * d + rz * off, K.qr, K.qdmg, 0, wk, { flat: 1, skip, fx: { eff: { stun: 250 } } })) skip.add(h.id);
+        K.lanes.forEach((off, i) => { const dd = d + ((K.deep && K.deep[i]) || 0); for (const h of areaHit(room, p, x0 + sx * dd + rx * off, y0 + 0.9, z0 + sz * dd + rz * off, K.qr, K.qdmg, 0, wk, { flat: 1, skip, fx: { eff: { stun: 250 } } })) skip.add(h.id); });
       });
     });
     return true;
