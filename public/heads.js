@@ -244,6 +244,27 @@ export function brolyLSSJ(head, c) {
   gokuBang(head, t, 0.02, 0.5, -0.05, 1.12, 0.14, 0.04);
   both((s) => gspike(head, c, SPH(s * 1.3, 1.25, 0.29), SPH(s * 1.36, 1.5, 0.31), SPH(s * 1.32, 1.78, 0.3), 0.1, { thick: 0.3, fwd: [s, 0, 0.4] }));
 }
+// Goku SSJ4 (theo ảnh): bờm đen dài rậm – gai lớn toả lên và sang hai bên, lọn dài đổ xuống lưng và trước vai, mái dày có lọn lớn hất chéo giữa trán
+export function gokuSSJ4(head, c) {
+  const t = gokuTones(c);
+  skull(head, c, 1.04, 2.0, 0.3);
+  for (const [x0, x1, y1, z1, w, col] of [[0, 0, -0.66, -0.42, 0.4, 'c'], [-0.14, -0.36, -0.62, -0.38, 0.37, 'b'], [0.14, 0.36, -0.62, -0.38, 0.37, 'b'], [-0.22, -0.56, -0.44, -0.28, 0.32, 'c'], [0.22, 0.56, -0.44, -0.28, 0.32, 'c']])
+    gspike(head, col === 'b' ? t.back : t.c, [x0, 0.2, -0.18], [x0 * 1.5 + x1 * 0.3, 0.04, -0.52], [x1, y1, z1], w, { hi: col === 'c' ? t.hi : null, fwd: [x1 * 0.6, 0.15, -1] });
+  for (const [ck, r, w] of [[180, 0.55, 0.3], [-140, 0.58, 0.3], [140, 0.58, 0.3]]) backSpike(head, t, ck, r, w, null, 0.02);
+  for (const [ck, back, r, w, curl] of [[-118, 0.45, 0.6, 0.22, -0.06], [-90, 0.36, 0.74, 0.27, 0.04], [-62, 0.28, 0.76, 0.29, 0.08], [-32, 0.2, 0.84, 0.31, 0.08], [0, 0.2, 0.82, 0.3, 0.02],
+    [32, 0.2, 0.8, 0.3, 0.08], [62, 0.28, 0.74, 0.28, 0.08], [90, 0.36, 0.72, 0.26, 0.04], [118, 0.45, 0.58, 0.21, -0.06]])
+    fanSpike(head, t, ck, back, r, w, curl);
+  both((s) => { // lọn dài rủ trước vai
+    gspike(head, t.c, [s * 0.24, 0.08, 0.04], [s * 0.42, -0.14, 0.14], [s * 0.3, -0.52, 0.2], 0.17, { hi: t.hi, fwd: [s * 0.5, 0, 1] });
+    gspike(head, t.back, [s * 0.26, 0.02, -0.08], [s * 0.46, -0.18, -0.06], [s * 0.5, -0.5, 0.02], 0.2, { fwd: [s, 0.1, 0.2] });
+  });
+  gokuBang(head, t, 0.3, 0.34, -0.34, 1.22, 0.23, 0.07); // lọn lớn hất chéo
+  gokuBang(head, t, -0.34, 0.42, -0.62, 1.48, 0.2, 0.05);
+  gokuBang(head, t, 0.36, 0.44, 0.6, 1.36, 0.18, 0.04);
+  gokuBang(head, t, -0.72, 0.52, -1.02, 1.6, 0.19);
+  gokuBang(head, t, 0.72, 0.52, 1.02, 1.6, 0.19);
+  both((s) => gspike(head, c, SPH(s * 1.3, 1.2, 0.29), SPH(s * 1.38, 1.55, 0.32), SPH(s * 1.34, 1.95, 0.31), 0.13, { thick: 0.3, fwd: [s, 0, 0.4] }));
+}
 // lọn xoăn sóng: 2 đoạn cong nối nhau p0→p1→p2 rồi p2→p3→p4 (đoạn sau mảnh dần, cuộn ra ngoài)
 function wavy(head, c, p0, p1, p2, p3, p4, w) {
   lock(head, c, p0, p1, p2, w, { th: 0.5, u1: 0.92 });
@@ -303,6 +324,7 @@ const HAIRDO = {
   orangegi(head, c, hair) { if (hair === 'ss3') gokuSS3(head, c); else if (hair === 'ssj' || hair === 'ssj2') gokuSSJ(head, c); else gokuBase(head, c, hair === 'god'); },
   // Broly: tóc đen dài bù xù; dạng Legendary Super Saiyan (Z) tóc xanh lục dựng ngược khổng lồ
   broly(head, c, hair) { if (hair === 'lssj') brolyLSSJ(head, c); else brolyBase(head, c); },
+  gokussj4(head, c) { gokuSSJ4(head, c); },
   // Black Goku: cùng dáng tóc Goku, gai dựng hơi ngược lên, thêm mảng xám (đổ bóng cel) trên các lọn
   gokublack(head, c, hair) { if (hair === 'ssj') gokuSSJ(head, c); else gokuStyle(head, c, '#55545c', 1); }, // dạng Z (tóc hồng): dáng dựng ngược như Goku SSJ
   // Vegeta (theo ảnh): các mũi tóc bản rộng dựng đứng như ngọn lửa, mũi giữa cao nhất, hai bên xoè dần ra, mép phải mỗi mũi ánh xám; chân tóc chữ M
@@ -744,7 +766,7 @@ const HAIRDO = {
 };
 HAIRDO.davidskel = HAIRDO.david; // Cyberskeleton giữ nguyên đầu David
 HAIRDO.ichigobankai = HAIRDO.ichigo; // Bankai: vẫn mái tóc cam của Ichigo
-const HAIR_OF = { copyninja: ['spiky'], strawhat: ['short'], threeblade: ['short'], orangegi: ['spiky', 'ssj', 'ssj2', 'ss3', 'god'], gokublack: ['spiky', 'ssj'], broly: ['long', 'lssj'], ichigobankai: ['spiky'], geto: ['long'], sukuna: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { copyninja: ['spiky'], strawhat: ['short'], threeblade: ['short'], orangegi: ['spiky', 'ssj', 'ssj2', 'ss3', 'god'], gokublack: ['spiky', 'ssj'], broly: ['long', 'lssj'], gokussj4: ['spiky'], ichigobankai: ['spiky'], geto: ['long'], sukuna: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {

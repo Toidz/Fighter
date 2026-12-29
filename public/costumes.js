@@ -3248,6 +3248,79 @@ export const COSTUMES = {
   },
   /* ---------- Black Goku: võ phục xám than cổ chữ V, áo lót đen, đai đỏ thắt nút, quần xám, bốt trắng Kaioshin,
      khuyên Potara xanh lục tai trái, Nhẫn Thời Gian xanh lục ngón trỏ tay phải ---------- */
+  // ---- Goku SSJ4 (theo ảnh): ngực bụng trần săn chắc, lông đỏ hồng phủ vai – tay – sườn – lưng, đuôi dài; khăn đỏ rách quấn hông,
+  // đai vải xanh buông hai đuôi, quần xám đen thùng thình, bao cổ tay và bốt xanh
+  gokussj4: {
+    spec: () => base('#c4184e', '#2e2a30', '#2a6ab8', { sleeve: '#c4184e', leg: '#2e2a30', shin: '#2e2a30', skin: '#f2c8a0', scale: 1.08, head: 'goku' }),
+    dress(k) {
+      const SK = '#f2c8a0', SK2 = '#d8a078', FUR = '#c4184e', FUR2 = '#98103a', RD = '#c22028', RD2 = '#8e141c', BL = '#3a8ad8', BL2 = '#2660a8', PT = '#2e2a30', tp = k.tp, body = k.body, br = k.br;
+      const P = (par, g, c, x, y, z, rx = 0, ry = 0, rz = 0, o = { outline: true }) => put(par, M(g, c, o), x, y, z, rx, ry, rz);
+      const tuft = (par, c, x, y, z, rx, rz, h = 0.1, r = 0.028) => put(par, M(G.cone(r, h, 5), c, { outline: true, ot: 1.08 }), x, y, z, rx, 0, rz); // chỏm lông
+      P(tp, G.cyl(0.075, 0.092, 0.12, 12), SK, 0, 0.63, 0);
+      P(tp, G.cyl(0.25, 0.175, 0.52, 20), FUR, 0, 0.32, 0, 0, 0, 0, { outline: true, ot: 1.04 }).scale.z = 0.7;
+      P(tp, G.sph(0.25, 18, 12), FUR, 0, 0.565, -0.045).scale.set(0.98, 0.28, 0.55); // lưng trên bo tròn
+      { // mảng da trần trước ngực bụng: lưới dán sát mặt trụ thân, hở hình chữ V xuống tới đai
+        const ROWS = 14, COLS = 18, pos = [], idx = [];
+        for (let i = 0; i <= ROWS; i++) {
+          const u = i / ROWS, y = 0.07 + u * 0.5, r = 0.175 + ((y - 0.06) / 0.52) * 0.075 + 0.006, half = 0.34 + Math.sin(Math.min(1, u * 1.1) * Math.PI / 2) * 0.62;
+          for (let j = 0; j <= COLS; j++) { const a = -half + (2 * half * j) / COLS; pos.push(Math.sin(a) * r, y, Math.cos(a) * r * 0.7 + 0.003); }
+        }
+        for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) { const a = i * (COLS + 1) + j, b = a + COLS + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+        put(tp, M(geo, SK, { outline: false, side: THREE.DoubleSide, cast: false }), 0, 0, 0);
+      }
+      for (const s of [-1, 1]) {
+        P(tp, G.sph(0.11, 16, 12), SK, s * 0.078, 0.475, 0.138, 0, 0, s * 0.08, { outline: false }).scale.set(1.18, 0.66, 0.34); // cơ ngực phẳng, liền giữa
+        put(tp, M(G.box(0.13, 0.008, 0.006), SK2, { outline: false, cast: false }), s * 0.075, 0.402, 0.176, 0, s * 0.22, s * 0.14); // bóng dưới cơ ngực
+        put(tp, M(G.box(0.008, 0.2, 0.006), SK2, { outline: false, cast: false }), s * 0.092, 0.2, 0.148, 0, s * 0.45, s * 0.1); // rãnh bên bụng
+        for (let r = 0; r < 3; r++) P(tp, G.sph(0.035, 10, 8), SK, s * 0.042, 0.14 + r * 0.066, 0.127 + r * 0.008, 0, 0, 0, { outline: true, ot: 1.07 }).scale.set(1.15, 0.85, 0.42); // bụng sáu múi
+        P(tp, G.sph(0.1, 12, 9), FUR, s * 0.165, 0.6, -0.02).scale.set(1.25, 0.75, 1.05); // cầu vai lông
+        for (let i = 0; i < 5; i++) tuft(tp, i % 2 ? FUR : FUR2, s * (0.215 - i * 0.014), 0.5 - i * 0.085, 0.02, 0.1, -s * 1.9, 0.11); // lông chỉa ở sườn
+        for (let i = 0; i < 3; i++) tuft(tp, FUR, s * (0.1 + i * 0.07), 0.62 - i * 0.02, 0.07, 0.9, -s * (0.5 + i * 0.35), 0.1); // lông quanh cổ vai
+      }
+      for (let i = 0; i < 9; i++) tuft(tp, i % 2 ? FUR : FUR2, ((i % 3) - 1) * 0.11, 0.54 - Math.floor(i / 3) * 0.14, -0.165, -2.3, 0, 0.13, 0.038); // lông lưng
+      for (const a of [k.L, k.R]) {
+        const s = a === k.L ? 1 : -1;
+        P(a.sh, G.sph(0.102, 14, 11), FUR, 0, -0.01, 0).scale.set(1.18, 1, 1.12);
+        P(a.sh, G.sph(0.082, 14, 11), FUR, 0, -0.15, 0.02).scale.set(1.05, 1.4, 1.05);
+        P(a.el, G.sph(0.07, 12, 9), FUR, 0, -0.09, 0.005).scale.set(1.08, 1.55, 1.08);
+        for (let i = 0; i < 4; i++) { tuft(a.sh, i % 2 ? FUR : FUR2, s * 0.09, -0.03 - i * 0.06, -0.02, -0.4, -s * 2.0, 0.11); tuft(a.el, i % 2 ? FUR : FUR2, s * 0.055, -0.02 - i * 0.042, -0.03, -0.5, -s * 2.3, 0.09, 0.024); }
+        P(a.el, G.cyl(0.068, 0.064, 0.1, 14), BL, 0, -0.22, 0);
+        P(a.el, G.tor(0.068, 0.01, 16), BL2, 0, -0.175, 0, Math.PI / 2, 0, 0, { outline: false });
+        P(a.hand, G.sph(0.064, 10, 8), SK2, 0, 0, 0);
+      }
+      // khăn đỏ rách quấn hông: vành trụ + các mảnh nhọn tơi tả rủ xuống và chìa lên sườn
+      P(body, G.cyl(br * 1.24, br * 1.38, 0.17, 20), RD, 0, -0.03, 0).scale.z = 0.76;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2, r = br * 1.36, len = 0.09 + ((i * 29) % 5) * 0.028;
+        put(body, M(G.cone(0.055, len, 4), i % 2 ? RD : RD2, { outline: true, ot: 1.06 }), Math.sin(a) * r, -0.11 - len / 2, Math.cos(a) * r * 0.76, Math.PI, a, 0).scale.z = 0.4;
+      }
+      for (const s of [-1, 1]) { put(tp, M(G.cone(0.06, 0.2, 4), RD, { outline: true, ot: 1.06 }), s * 0.17, 0.12, 0.07, 0, 0, -s * 0.35).scale.z = 0.4; }
+      // đai vải xanh: hai vòng, nút thắt giữa, hai đuôi dài
+      k.belt(BL, 0.075, 0.055, 1.3); k.belt(BL2, 0.02, 0.02, 1.33);
+      k.sph(body, 0.055, BL, 0.02, 0.05, br * 0.98).scale.set(1.2, 0.95, 0.75);
+      k.box(body, 0.072, 0.34, 0.024, BL, 0.0, -0.16, br * 1.06, -0.05, 0, -0.1, true); k.box(body, 0.062, 0.27, 0.022, BL2, 0.085, -0.13, br * 1.02, -0.05, 0, 0.18, true);
+      // quần thùng thình, bốt xanh quấn
+      for (const lg of [k.LL, k.LR]) {
+        P(lg.hip, G.cyl(0.125, 0.145, 0.42, 14), PT, 0, -0.22, 0);
+        P(lg.knee, G.cyl(0.145, 0.085, 0.27, 14), PT, 0, -0.08, 0);
+        P(lg.knee, G.cyl(0.086, 0.078, 0.2, 14), BL, 0, -0.31, 0);
+        for (const y of [-0.24, -0.29, -0.34]) P(lg.knee, G.tor(0.086, 0.011, 16), BL2, 0, y, 0, Math.PI / 2, 0, 0, { outline: false });
+        P(lg.knee, G.box(0.135, 0.078, 0.14), BL, 0, -0.442, 0.075);
+      }
+      // đuôi lông xù: cong từ thắt lưng ra sau, vắt sang một bên rồi vểnh lên, chóp bo tròn
+      const path = new THREE.CatmullRomCurve3([[0, -0.01, -0.11], [0.12, -0.2, -0.3], [0.34, -0.44, -0.33], [0.54, -0.4, -0.22], [0.62, -0.2, -0.12], [0.58, -0.02, -0.1]].map((v) => new THREE.Vector3(...v)));
+      P(body, new THREE.TubeGeometry(path, 40, 0.048, 10), FUR, 0, 0, 0);
+      const tip = path.getPoint(1);
+      P(body, G.sph(0.06, 12, 9), FUR, tip.x, tip.y, tip.z);
+      const up = new THREE.Vector3(0, 1, 0);
+      for (let i = 2; i <= 13; i++) { // chỏm lông dọc đuôi, ngả về phía chóp
+        const u = i / 13, q = path.getPoint(u), t = path.getTangent(u), side = new THREE.Vector3().crossVectors(t, up).normalize().applyAxisAngle(t, i * 2.4);
+        const d = side.addScaledVector(t, 1.2).normalize(), m = P(body, G.cone(0.028, 0.11, 5), i % 2 ? FUR : FUR2, q.x + d.x * 0.055, q.y + d.y * 0.055, q.z + d.z * 0.055);
+        m.quaternion.setFromUnitVectors(up, d);
+      }
+    },
+  },
   // ---- Jiren (theo ảnh): đầu to trọc xám nhạt không tai, bộ đồ bó đen; vai và hai tay đỏ cơ bắp cuồn cuộn, mảng đỏ chữ V quấn quanh bụng,
   // găng trắng dài loe cổ tay, bốt trắng mũi nhọn
   jiren: {

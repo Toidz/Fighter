@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly, Jiren) và chiêu mới của Sasuke, Itachi, Kakashi.
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Râu Trắng, Sukuna, Geto, Black Goku, Broly, Jiren, Goku SSJ4) và chiêu mới của Sasuke, Itachi, Kakashi.
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -381,6 +381,33 @@ ART.jiren = {
   Z(g) { disc(g, '#ff2a2a'); star(g, 64, 64, 30, 60, 12, '#c0101c');
     jirenHead(g, 64, 50, 0.8);
     fist(g, 38, 96, 0.9, '#eeeaf4', '#d01c28', -0.5); g.save(); g.translate(90, 96); g.scale(-1, 1); fist(g, 0, 0, 0.9, '#eeeaf4', '#d01c28', -0.5); g.restore(); },
+};
+// Goku SSJ4: cú đấm rồng · Kamehameha đỏ · hào quang đỏ Saiyan · rồng vàng khổng lồ
+function dragonIconHead(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.beginPath(); g.moveTo(-26, -10); g.quadraticCurveTo(-6, -30, 14, -16); g.lineTo(34, -8); g.lineTo(30, 2); g.lineTo(8, 4); g.lineTo(28, 14); g.lineTo(18, 22); g.quadraticCurveTo(-8, 26, -26, 10); g.closePath();
+  glow(g, '#ffc020', 12, () => fill(g, grad(g, -26, -20, 34, 22, [[0, '#f09a14'], [0.6, '#ffcc2a'], [1, '#fff2b0']]))); ink(g, 3);
+  for (const [a, b, c, d] of [[-14, -20, -34, -38], [-4, -23, -16, -44]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.lineWidth = 4; g.strokeStyle = '#fff2b0'; g.stroke(); }
+  g.beginPath(); g.arc(0, -10, 4, 0, TAU); glow(g, '#ff2a1a', 6, () => fill(g, '#ff2a1a'));
+  g.restore();
+}
+ART.gokussj4 = {
+  Q(g) { disc(g, '#ffb020'); g.beginPath(); g.moveTo(8, 100); g.bezierCurveTo(24, 40, 50, 112, 70, 58); g.lineWidth = 15; g.lineCap = 'round'; glow(g, '#ffc020', 12, () => { g.strokeStyle = '#ffcc2a'; g.stroke(); });
+    dragonIconHead(g, 84, 48, 1.05); fist(g, 38, 98, 0.85, '#f2c8a0', '#3a8ad8', -0.6); },
+  E(g) { disc(g, '#c01810');
+    g.beginPath(); g.moveTo(44, 56); g.lineTo(126, 24); g.lineTo(126, 104); g.lineTo(44, 74); g.closePath(); glow(g, '#ff2a1a', 18, () => fill(g, grad(g, 44, 64, 126, 64, [[0, '#ffe0d8'], [0.5, '#ff3020'], [1, '#7a0a08']])));
+    g.beginPath(); g.moveTo(48, 62); g.lineTo(126, 52); g.lineTo(126, 76); g.lineTo(48, 68); g.closePath(); fill(g, '#ffffffcc');
+    for (const [x, y] of [[34, 48], [34, 82]]) { g.beginPath(); g.ellipse(x, y, 16, 10, x < 0 ? 0 : (y < 64 ? 0.5 : -0.5), 0, TAU); fill(g, '#f2c8a0'); ink(g, 3); }
+    g.beginPath(); g.arc(44, 65, 18, 0, TAU); glow(g, '#ff2a1a', 16, () => fill(g, rgrad(g, 44, 65, 2, 18, [[0, '#ffffff'], [0.5, '#ff7a5a'], [1, '#c01020']]))); },
+  C(g) { disc(g, '#6a0a1a');
+    g.beginPath(); g.moveTo(64, 6); g.bezierCurveTo(92, 34, 118, 56, 104, 92); g.quadraticCurveTo(84, 122, 64, 118); g.quadraticCurveTo(44, 122, 24, 92); g.bezierCurveTo(10, 56, 36, 34, 64, 6); g.closePath();
+    glow(g, '#ff2a3a', 20, () => fill(g, grad(g, 64, 8, 64, 118, [[0, '#ff7a5a55'], [1, '#ff2a3acc']])));
+    g.beginPath(); for (let i = 0; i <= 10; i++) { const a = Math.PI * (0.9 + i / 10 * 1.2), r = i % 2 ? 26 : 42; g.lineTo(64 + Math.cos(a) * r, 70 + Math.sin(a) * r); } g.lineTo(84, 100); g.lineTo(44, 100); g.closePath(); fill(g, '#141218'); ink(g, 3);
+    g.beginPath(); g.ellipse(64, 76, 17, 21, 0, 0, TAU); fill(g, '#f2c8a0'); ink(g, 2.5);
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 + s * 3, 74); g.lineTo(64 + s * 15, 68); g.lineTo(64 + s * 13, 77); g.closePath(); fill(g, '#c4182e'); g.beginPath(); g.arc(64 + s * 8, 74, 2.2, 0, TAU); fill(g, '#ffd23a'); } },
+  Z(g) { disc(g, '#ffc020'); star(g, 64, 64, 34, 62, 12, '#c87a0a');
+    g.beginPath(); g.moveTo(10, 108); g.bezierCurveTo(8, 40, 74, 122, 84, 76); g.bezierCurveTo(92, 40, 40, 62, 46, 30); g.lineWidth = 18; g.lineCap = 'round'; glow(g, '#ffc020', 14, () => { g.strokeStyle = '#f0a81c'; g.stroke(); }); g.lineWidth = 7; g.strokeStyle = '#fff2b0'; g.stroke();
+    dragonIconHead(g, 72, 34, 1.25); },
 };
 /* ------------------------------------------------------------ tra cứu */
 let byK = null;

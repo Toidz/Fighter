@@ -8,7 +8,7 @@ import { sunCrow, sunOrb, featherBlade, sunSeal, crowFeather, moonWolf, moonShie
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'whitebeard', 'sukuna']);
+export const HERO_IDS = new Set(['gokussj4', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'whitebeard', 'sukuna']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -1466,6 +1466,7 @@ const DRG = {
   thunder: { w: '#ffd838', w2: '#f2a81c', g: '#fffbe0', eye: '#ffffff', pupil: '#2a5aff', halo: '#ffe27a', em: '#6a4400' },
   storm: { w: '#4f9dff', w2: '#2b5ce6', g: '#eafaff', eye: '#ffffff', pupil: '#3a1aff', halo: '#8ad8ff', em: '#123a9c' },
   white: { w: '#ffffff', w2: '#e4eaf6', g: '#9db4ea', eye: '#ffd23a', pupil: '#2a0a3a', halo: '#dfeaff', em: '#2c3040' },
+  gold: { w: '#ffcc2a', w2: '#f09a14', g: '#fff2b0', eye: '#ff2a1a', pupil: '#3a0000', halo: '#ffdf5a', em: '#8a5200' },
   curse: { w: '#1a0e2a', w2: '#0e0618', g: '#8a3af0', eye: '#f0d8ff', pupil: '#5a1ea8', halo: '#7a34e0', em: '#0c0416' },
 };
 // rồng sấm vàng: cuộn mình sau lưng Zenitsu lúc tụ lực, rồi vút theo đường lướt (thân rồng bám theo vệt đầu rồng)
@@ -2377,6 +2378,7 @@ function newSpecialFx(m, p, K) {
   if (o === 'whitebeard') { if (!m.r) quakePunchFx(m, p, K); else quakeSlamFx(m, p, K); return true; }
   if (o === 'sukuna') { if (!m.r) dismantleFx(m, p, K); else cleaveFx(m, p, K); return true; }
   if (o === 'gokublack') { if (!m.r) handBladeFx(m, p, K); else blackClonesFx(m, p, K); return true; }
+  if (o === 'gokussj4') { if (!m.r) dragonFistFx(m, p, K); else kame10Fx(m, p, K); return true; }
   if (o === 'jiren') { if (!m.r) powerImpactFx(m, p, K); else omegaFx(m, p, K); return true; }
   if (o === 'broly') { if (!m.r) brolyRushFx(m, p, K); else eraserFx(m, p, K); return true; }
   if (o === 'geto') { if (!m.r) curseDragonFx(m, p, K); else curseOrbFx(m, p, K); return true; }
@@ -2385,6 +2387,93 @@ function newSpecialFx(m, p, K) {
   if (o === 'jinwoo') { if (!m.r) shadowStepFx(m, p, K); else shadowBladesFx(m, p, K); return true; }
   if (o === 'deku' && !m.r) { dekuSmashDash(m, p, K); return true; }
   return false;
+}
+/* ------------------------------------------------------------ Goku SSJ4 */
+const G4 = { gold: '#ffc020', pale: '#fff0a0', red: '#ff2a3a', red2: '#ff7a5a' };
+// rồng vàng bay thẳng: đầu đi từ (x,y,z) theo yaw len m trong T giây (bắt đầu trước 'lead' m), thân uốn lượn theo sau, tới nơi bay vọt lên rồi tan
+// owner: người ra chiêu đang cưỡi trong rồng – trên máy của chính người đó, phần thân phía sau thu nhỏ để không che camera
+function goldDragon(x, y, z, yw, len, T, R, n, lead, up, amp, owner) {
+  const fx = Math.sin(yw), fz = Math.cos(yw), rx = Math.cos(yw), rz = -Math.sin(yw), { grp, head, jaw, segs, SPC, pose, size } = yjDragon(DRG.gold, n, R), fade = 0.45, life = T + fade, v = len / T;
+  A.addFx(grp, life, (u) => {
+    const t = u * life, mine = owner && isMe(owner), P = mine && posOf(owner), gd = mine ? (P.x - x) * fx + (P.z - z) * fz : 0;
+    const front = mine ? Math.max(lead + v * t, gd + 4.5) : lead + v * t; // của mình: đầu rồng luôn đi trước Goku
+    const at = (d) => { const over = Math.max(0, d - len - lead), w = Math.sin(d * 0.55 - t * 14) * amp * Math.min(1, Math.max(0, front - d) / 3); return [x + fx * d + rx * w, y + up + Math.sin(d * 0.35 + t * 8) * amp * 0.4 + over * over * 0.06, z + fz * d + rz * w]; };
+    const hp = at(front); head.position.set(hp[0], hp[1], hp[2]); const np = at(front + 0.6);
+    segs.forEach((s, i) => { const d = front - (i + 1) * SPC, q = at(d); s.position.set(q[0], q[1], q[2]); s.visible = d > -1; });
+    pose(np, t); size(Math.min(1, 0.3 + t * 6) * (t > T ? Math.max(0, 1 - (t - T) / fade) : 1)); jaw.rotation.x = 0.55 + Math.sin(t * 22) * 0.2;
+    if (mine) { head.scale.multiplyScalar(0.7); segs.forEach((s, i) => s.scale.multiplyScalar(front - (i + 1) * SPC < gd + 0.6 ? 0.25 : 0.7)); }
+    A.burst(hp[0], hp[1], hp[2], Math.random() < 0.5 ? G4.gold : G4.pale, R > 0.7 ? 5 : 2, R * 6, 0.45, R * 0.18, -1);
+  });
+}
+// Q Dragon Fist: mình tự lướt theo m.len; rồng vàng cuộn quanh nắm đấm rồi xuyên thẳng tới m.reach m
+function dragonFistFx(m, p, K) {
+  const yw = m.yaw, d = m.d, len = m.len, sx = Math.sin(yw), sz = Math.cos(yw), y = m.y || 0;
+  if (isMe(p)) { const L = g0().L; if (len > 0.1) { L.dashT = d; L.dvx = (sx * len) / d; L.dvz = (sz * len) / d; } L.yaw = p.yaw = yw; A.sendState(true); }
+  for (let i = 0; i < 3; i++) A.later((i * d) / 3, () => { const P = posOf(p); A.afterimage(p, P.x, P.y || 0, P.z, yw, G4.gold); });
+  bodyAura(p, d + 0.5, [G4.gold, G4.pale, '#ffffff'], 0.9);
+  goldDragon(m.x, y, m.z, yw, m.reach, d + 0.25, 0.42, 20, 0.5, 1.3, 0.55);
+  if (near(m.x, m.z, 60)) { A.sfx.dash(); A.sfx.roar(); A.tone(140, d + 0.2, 'sawtooth', 0.09, 240); }
+  A.later(d, () => {
+    const ex = m.x + sx * len, ez = m.z + sz * len;
+    impactStar(ex + sx * 1.2, y + 1.3, ez + sz * 1.2, yw, 1.2); shockWave(ex, y, ez, yw, Math.max(4, m.reach - len), 0.8, G4.gold, G4.pale, 0.4);
+    groundCrack(ex, y, ez, 2, G4.gold); if (near(ex, ez, 60)) A.sfx.smash();
+    shakeNear(ex, ez, 22, 0.55);
+  });
+}
+// E 10x Kamehameha: chùm do hiệu ứng chùm chung vẽ; ở đây là hai quả cầu đỏ tụ giữa hai tay và tiếng hô
+function kame10Fx(m, p, K) {
+  const yw = m.yaw, d = K.charge / 1000, at = () => { const P = posOf(p), y = yawOf(p); return [P.x + Math.sin(y) * 0.62, (P.y || 0) + 1.35, P.z + Math.cos(y) * 0.62]; };
+  const g = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff4f0' })), glow = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), basic('#ff2a1a', 0.62)), halo = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 10), basic(G4.red2, 0.22, ADD2));
+  g.add(core, glow, halo); g.position.set(...at());
+  A.addFx(g, d, (u) => { g.position.set(...at()); g.scale.setScalar((0.1 + 0.32 * u) * (1 + Math.sin(u * 70) * 0.07)); });
+  gatherTo(at, d, '#ff5a3a', 22); bodyAura(p, d + 0.4, [G4.red, G4.red2, '#ffffff'], 0.8);
+  if (near(m.x, m.z, 60)) { A.sayLine(m.x, (m.y || 0) + 3.4, m.z, 'Ka… me… ha… me…', K.c); A.tone(80, d, 'sine', 0.13, 340); }
+  A.later(d, () => { const h = at(); shockRing(h[0], h[1], h[2], yw, 0.9, G4.red, 0.3); A.burst(h[0], h[1], h[2], '#ffffff', 16, 8, 0.3, 0.11, 0); if (near(m.x, m.z, 60)) A.sayLine(posOf(p).x, (m.y || 0) + 3.4, posOf(p).z, 'HAAA!!!', K.c); shakeNear(m.x, m.z, K.len, 0.55); });
+}
+// C Saiyan Instinct: hào quang đỏ bùng lên như lửa quanh người trong m.d giây
+function instinctFx(m, p, K) {
+  const x = m.x, y = m.y || 0, z = m.z, d = m.d;
+  p.fighter.playAnim('scream', 0.5);
+  const prof = [[0.3, 0], [0.62, 0.25], [0.76, 0.8], [0.7, 1.45], [0.5, 2.1], [0.24, 2.6], [0.03, 3.0]].map(([a, b]) => new THREE.Vector2(a, b));
+  const geo = new THREE.LatheGeometry(prof, 20), aura = new THREE.Group(), m1 = basic(G4.red, 0.26, ADD2), m2 = basic(G4.red2, 0.16, ADD2);
+  aura.add(new THREE.Mesh(geo, m1), new THREE.Mesh(geo, m2)); aura.children[1].scale.set(1.2, 0.85, 1.2);
+  A.addFx(aura, d, (u) => { const P = posOf(p), t = u * d, f = u > 0.88 ? (1 - u) / 0.12 : 1; aura.visible = p.alive && p.fighter.group.visible; aura.position.set(P.x, (P.y || 0) - 0.05, P.z); aura.scale.set(1 + Math.sin(t * 17) * 0.05, 1 + Math.sin(t * 11) * 0.07, 1 + Math.sin(t * 17) * 0.05); aura.rotation.y = t * 3; m1.opacity = 0.26 * f; m2.opacity = 0.16 * f; });
+  bodyAura(p, d, [G4.red, G4.red2], 0.8);
+  A.groundRing(x, y, z, G4.red, 3.2, 0.5); A.burst(x, y + 1, z, G4.red, 30, 8, 0.5, 0.15, -2);
+  if (near(x, z, 60)) { A.spName(x, y + 3.2, z, K); A.sfx.roar(); A.noise(0.4, 0.2, 700); }
+  if (isMe(p)) banner('🔥 Saiyan Instinct: né ' + Math.round(K.dodge * 100) + '% đòn, giảm ' + Math.round(K.red * 100) + '% sát thương, miễn khống chế ' + d + ' giây', K.ui, 2.2);
+}
+// Z Limit Breaker Dragon Fist: gồng khí vàng, hoá rồng khổng lồ lao đi (server kéo Goku bay theo), rồi nổ dọc đường bay
+function limitChargeFx(m, p, K) {
+  const x = m.x, y = m.y || 0, z = m.z, d = m.d;
+  p.yaw = m.yaw; if (isMe(p)) g0().L.yaw = m.yaw;
+  p.fighter.playAnim('scream', d + 0.1); bodyAura(p, d + K.time / 1000 + 0.3, [G4.gold, G4.pale, '#ffffff'], 1);
+  const at = () => { const P = posOf(p); return [P.x, (P.y || 0) + 1.3, P.z]; };
+  gatherTo(at, d, G4.gold, 30);
+  for (let i = 0; i < 3; i++) A.later((i * d) / 3, () => A.groundRing(x, y, z, i % 2 ? '#ffffff' : G4.gold, 5 - i, 0.4));
+  groundCrack(x, y, z, 3, G4.gold);
+  if (near(x, z, 70)) { A.spName(x, y + 3.4, z, K); A.sfx.roar(); A.tone(60, d + 0.3, 'sawtooth', 0.16, 320); }
+  shakeNear(x, z, 30, 0.5);
+}
+function limitFlyFx(m, p, K) {
+  const y = m.y || 0, yw = m.yaw, d = m.d, fx = Math.sin(yw), fz = Math.cos(yw);
+  p.yaw = yw; if (isMe(p)) g0().L.yaw = yw;
+  p.fighter.playAnim('superpunch', d + 0.2);
+  goldDragon(m.x, y, m.z, yw, m.len, d, 1.05, 26, 2.2, 1.5, 0.9, p);
+  for (let i = 0; i < 8; i++) A.later((i * d) / 8, () => { const k = (m.len * (i + 0.5)) / 8, gx = m.x + fx * k, gz = m.z + fz * k; A.groundRing(gx, y, gz, i % 2 ? '#ffffff' : G4.gold, m.w * 0.8, 0.45); A.burst(gx, y + 0.3, gz, '#8a7a6a', 8, 8, 0.7, 0.18, 9); shakeNear(gx, gz, 16, 0.7); });
+  if (near(m.x, m.z, 80)) { A.sfx.roar(); A.sfx.boom(0.8); A.noise(d, 0.3, 400); }
+}
+function limitBoomFx(m, p, K) {
+  const y = m.y || 0, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), n = 5;
+  for (let i = 0; i < n; i++) A.later(i * 0.05, () => {
+    const k = (m.len * (i + 0.7)) / n, x = m.x + fx * k, z = m.z + fz * k;
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 14), basic(G4.gold, 0.5, { side: THREE.DoubleSide }));
+    A.addFx(dome, 0.55, (u) => { const s = 1 - Math.pow(1 - u, 3); dome.position.set(x, y + 0.4, z); dome.scale.setScalar(0.6 + m.w * 0.85 * s); dome.material.opacity = 0.5 * (1 - u); });
+    A.boom(x, y + 1, z, 2.4, G4.gold, i === n - 1 ? 1 : 0); groundCrack(x, y, z, m.w * 0.8, G4.gold);
+    A.burst(x, y + 0.8, z, G4.pale, 18, 10, 0.55, 0.18, 3);
+    if (near(x, z, 80)) { A.sfx.boom(0.7); if (i === 0) A.sfx.smash(); }
+    shakeNear(x, z, 24, 0.8);
+  });
 }
 /* ------------------------------------------------------------ Jiren */
 const JR = { rd: '#ff2a2a', rd2: '#ff7a5a', pale: '#ffd8d0', dk: '#5a0610' };
@@ -2614,6 +2703,7 @@ function newCFx(m, p, K) {
     case 'lapseblue': lapseBlueFx(m, p, K); return true;
     case 'hbroar': brolyRoarFx(m, p, K); return true;
     case 'jrki': jirenKiFx(m, p, K); return true;
+    case 'g4instinct': instinctFx(m, p, K); return true;
     case 'lapseboom': lapseBoomFx(m, K); return true;
     case 'hflurry': flameFlurry(m, p, K); return true;
     case 'hsunarc': sunArcFx(m, p, K); return true;
@@ -2650,6 +2740,9 @@ function newCFx(m, p, K) {
 }
 function newZFx(m, p, K) {
   switch (m.k) {
+    case 'g4charge': limitChargeFx(m, p, K); return true;
+    case 'g4fly': limitFlyFx(m, p, K); return true;
+    case 'g4boom': limitBoomFx(m, p, K); return true;
     case 'jrstart': rushStartFx(m, p, K); return true;
     case 'jrhit': rushHitFx(m, p, K); return true;
     case 'jrwind': rushWindFx(m, p, K); return true;

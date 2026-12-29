@@ -1781,9 +1781,9 @@ module.exports = function createHeroes(A) {
     return true;
   };
   // Jiren tự dịch chuyển: pullTo từ chối người đang bất tử / miễn khống chế nên tạm bỏ hai cờ đó quanh lệnh gọi
-  function jirenMove(room, p, x, z) {
+  function jirenMove(room, p, x, z, ms = 60) { // Goku SSJ4 cũng dùng để lướt trong rồng (ms dài hơn)
     const cc = p.ccImmUntil, god = p.godUntil; p.ccImmUntil = 0; p.godUntil = 0;
-    pullTo(room, p, x, z, 60);
+    pullTo(room, p, x, z, ms);
     p.ccImmUntil = cc; p.godUntil = god;
   }
   // Z Power Rush: K.n lần dịch chuyển quanh mục tiêu (mỗi K.every ms một đòn K.dmg), rồi gồng K.wind ms và tung cú đấm năng lượng nổ K.boomR m.
@@ -1823,6 +1823,53 @@ module.exports = function createHeroes(A) {
       for (const o of hits) knockUp(room, o, K.up, 10);
       if (hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
       bcast(room, { t: 'zsk', id: p.id, k: 'jrfin', x: r2(cx), y: r2(cy), z: r2(cz), yaw: r2(p.yaw), r: K.boomR });
+    });
+    return true;
+  };
+  /* ------------------------------------------------------------ Goku SSJ4 */
+  // Q Dragon Fist: lao tới (người chơi tự lướt, bot do server dời) tối đa K.dash m; sau K.time ms rồng năng lượng xuyên thẳng K.len m, rộng K.w m
+  sp.dragonfist = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), tg = aimFoe(room, p, yaw, K.dash + 3, 0.6, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    const x0 = p.x, y0 = p.y, z0 = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw);
+    const len = S.lineLen(map, x0, z0, yaw, tg ? Math.max(0, Math.min(K.dash, Math.hypot(tg.x - x0, tg.z - z0) - 1.3)) : K.dash);
+    setCd(p, second, K, t); busy(p, t, K.time + 300); freeCc(p, t, K.time + 100); p.yaw = yaw; if (p.veh) dismount(room, p);
+    if (p.bot) { p.x = x0 + sx * len; p.z = z0 + sz * len; S.resolveCircles(map, p, C.PLAYER_R); }
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), reach: K.len, d: K.time / 1000 });
+    later(room, K.time, () => { if (p.alive) beamHit(room, p, x0, y0, z0, yaw, K.len, K.w, K.dmg, K.knock, wk); });
+    return true;
+  };
+  // C Saiyan Instinct: K.dur giây né K.dodge đòn, giảm K.red sát thương, miễn khống chế
+  c.saiyaninstinct = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000;
+    freeCc(p, t, ms);
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🔥 BẢN NĂNG';
+    p.buff = { atk: 0, def: 0, spd: 0, dodgeCh: K.dodge, dur: K.dur }; p.buffUntil = t + ms;
+    bcast(room, { t: 'spc', id: p.id, k: 'g4instinct', ...pos(p), d: K.dur });
+    return true;
+  };
+  // Z Limit Breaker Dragon Fist: gồng K.charge ms, hoá rồng lao K.len m trong K.time ms (Goku bay theo tới cuối đường), trúng ai hất tung người đó (K.dmg);
+  // bay xong cả đường rồng phát nổ (K.dmg2). Bất tử từ lúc gồng tới khi bay xong
+  z.limitdragon = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.z'), P = aimPoint(room, p, yawOf(p, m), { range: K.len, fwd: K.len }, t), yaw = P.yaw, total = K.charge + K.time;
+    if (p.veh) dismount(room, p);
+    p.yaw = yaw; busy(p, t, total + 300); freeCc(p, t, total + 200); p.godUntil = Math.max(p.godUntil || 0, t + total + 200);
+    bcast(room, { t: 'zsk', id: p.id, k: 'g4charge', ...pos(p), yaw: r2(yaw), d: K.charge / 1000 });
+    later(room, K.charge, () => {
+      if (!p.alive) return;
+      const map = mapOf(room), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(map, x0, z0, yaw, K.len);
+      p.yaw = yaw;
+      bcast(room, { t: 'zsk', id: p.id, k: 'g4fly', ...pos(p), yaw: r2(yaw), len: r2(len), w: K.w, d: K.time / 1000 });
+      jirenMove(room, p, x0 + Math.sin(yaw) * len, z0 + Math.cos(yaw) * len, K.time);
+      travel(room, p, x0, y0, z0, yaw, len + 1.5, K.w, K.time, (o, sx, sz) => {
+        damage(room, p, o, K.dmg, sx, sz, K.knock * 0.3, wk);
+        if (o.alive && o.kind !== 'boss' && o.kind !== 'tower' && knockUp(room, o, K.up, 9)) bcast(room, { t: 'yaup', id: p.id, ids: [o.id] });
+      });
+      later(room, K.time + 250, () => {
+        if (!p.alive) return;
+        beamHit(room, p, x0, y0, z0, yaw, len + 1.5, K.w, K.dmg2, K.knock, wk);
+        bcast(room, { t: 'zsk', id: p.id, k: 'g4boom', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yaw), len: r2(len), w: K.w });
+      });
     });
     return true;
   };

@@ -219,6 +219,8 @@
                   desc: 'Thanh đại đao (bisento) cán dài của Râu Trắng, lưỡi cong lớn sống răng cưa. Mỗi nhát quét kèm chấn động.' },
     cursedhand: { name: 'Thủ ấn Vua Lời Nguyền', icon: '🤞', type: 'melee', anim: 'punchR', dmg: 30, range: 2.8, arc: 130, cd: 0.36, dur: 0.32, hit: 0.42, knock: 5, wt: 1.1, color: '#ff3a4a', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Bàn tay trần xăm hình của Sukuna – mỗi cú đánh xen lẫn nhát chém vô hình.' },
+    ssj4fist: { name: 'Long Quyền', icon: '🐲', type: 'melee', anim: 'punchR', dmg: 31, range: 2.7, arc: 120, cd: 0.34, dur: 0.3, hit: 0.4, knock: 6, wt: 1.1, color: '#ffb020', noLoot: 1, sig: 1, glove: 1,
+                  desc: 'Goku SSJ4 chiến đấu tay không, nắm đấm mang sức mạnh của Đại Trư.' },
     jirenfist: { name: 'Quyền Tối Thượng', icon: '🔴', type: 'melee', anim: 'punchR', dmg: 32, range: 2.7, arc: 120, cd: 0.35, dur: 0.3, hit: 0.4, knock: 7, wt: 1.12, color: '#ff3a3a', noLoot: 1, sig: 1, glove: 1,
                   desc: 'Jiren chiến đấu tay không, mỗi cú đấm nặng như cả một hành tinh.' },
     brolyfist: { name: 'Quyền Huyền Thoại', icon: '💚', type: 'melee', anim: 'punchR', dmg: 32, range: 2.7, arc: 120, cd: 0.36, dur: 0.3, hit: 0.4, knock: 7, wt: 1.1, color: '#5aff3a', noLoot: 1, sig: 1, glove: 1,
@@ -340,6 +342,7 @@
     { id: 'scout', series: 'aot', name: 'Eren Yeager', icon: '🪽', preset: { hair: 'short', hairColor: '#4a3426', accent: '#2f6a4a', eye: '#7cb4bc', gender: 'm' } },
     { id: 'bladecaptain', series: 'aot', name: 'Levi Ackerman', icon: '🌪️', preset: { hair: 'undercut', hairColor: '#1d1b22', accent: '#2f5a40', eye: '#4a4a5a', gender: 'm' } },
     { id: 'gokublack', series: 'dragon', name: 'Black Goku', icon: '🖤', preset: { hair: 'spiky', hairColor: '#141418', accent: '#ff4aa8', eye: '#2a2a32', gender: 'm' } },
+    { id: 'gokussj4', series: 'dragon', name: 'Goku SSJ4', icon: '🐲', preset: { hair: 'spiky', hairColor: '#141218', accent: '#c4184e', eye: '#e0a820', skin: '#f2c8a0', gender: 'm' } },
     { id: 'jiren', series: 'dragon', name: 'Jiren', icon: '🔴', preset: { hair: 'short', hairColor: '#d8d2dc', accent: '#e01c28', eye: '#8a8a94', skin: '#dcd6e0', gender: 'm' } },
     { id: 'broly', series: 'dragon', name: 'Broly', icon: '💚', preset: { hair: 'long', hairColor: '#121216', accent: '#3aa84a', eye: '#1e1a1a', skin: '#e2b088', gender: 'm' } },
     { id: 'orangegi', series: 'dragon', name: 'Son Goku', icon: '🥋', preset: { hair: 'spiky', hairColor: '#1d1b22', accent: '#2a4ab8', eye: '#2a2a2a', gender: 'm' } },
@@ -991,7 +994,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', whitebeard: 'murakumo', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', broly: 'brolyfist', jiren: 'jirenfist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', whitebeard: 'murakumo', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', broly: 'brolyfist', jiren: 'jirenfist', gokussj4: 'ssj4fist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
@@ -1038,6 +1041,15 @@
       desc: 'Giải phóng khí tức áp đảo: đẩy lùi mọi kẻ địch trong 5,5 m; lớp năng lượng bao bọc cơ thể trong 4 giây giảm 45% sát thương nhận vào và miễn khống chế.' },
     z: { name: 'Power Rush', icon: '💥', kind: 'powerrush', cd: 20, c: '#ff2a2a', c2: '#ffd8d0', ui: '#ff6a5a', range: 16, fwd: 5, n: 10, every: 140, rad: 2.4, dmg: 7, wind: 450, boomR: 5.5, fin: 105, knock: 34, up: 700,
       desc: 'Jiren bùng nổ toàn bộ sức mạnh: liên tục DỊCH CHUYỂN áp sát mục tiêu (16 m) từ mọi phía, tung 10 đòn cực nhanh, kết thúc bằng CÚ ĐẤM NĂNG LƯỢNG KHỔNG LỒ nổ rộng 5,5 m, sát thương cực lớn. Không thể bị đánh trúng trong lúc ra chiêu.' } };
+  // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z Limit Breaker Dragon Fist
+  SPECIALS.gokussj4 = { name: 'Dragon Fist', icon: '🐲', kind: 'dragonfist', cd: 8, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', dash: 7, len: 15, time: 300, w: 1.6, dmg: 90, knock: 24, pose: ['dashpunch', 0.6],
+    desc: 'Goku lao tới (tối đa 7 m) tung CÚ ĐẤM RỒNG: con rồng năng lượng vàng xuyên thẳng qua mọi kẻ địch trên đường dài 15 m, gây sát thương lớn và đánh văng.',
+    r: { name: '10x Kamehameha', icon: '🔴', kind: 'beam', cd: 10, c: '#ff3020', ui: '#ff6a4a', charge: 900, len: 34, w: 2.3, dmg: 94, knock: 20, ki: 1, pose: ['kame', 1.4],
+      desc: 'Tích tụ năng lượng đỏ trong hai tay rồi phóng luồng KAMEHAMEHA khổng lồ dài 34 m: sát thương lớn lên mọi kẻ địch trên đường bay.' },
+    kc: { name: 'Saiyan Instinct', icon: '🔥', kind: 'saiyaninstinct', cd: 10, c: '#ff2a3a', c2: '#ffb0a0', ui: '#ff6a5a', dur: 4, red: 0.3, dodge: 0.35,
+      desc: 'Tập trung bản năng chiến đấu, hào quang đỏ bao phủ cơ thể trong 4 giây: né 35% đòn đánh, giảm 30% sát thương nhận vào và miễn khống chế.' },
+    z: { name: 'Limit Breaker Dragon Fist', icon: '🐉', kind: 'limitdragon', cd: 20, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', charge: 600, len: 32, time: 900, w: 4.5, dmg: 100, dmg2: 76, knock: 26, up: 800,
+      desc: 'Bùng nổ toàn bộ sức mạnh SSJ4, hoá thành RỒNG NĂNG LƯỢNG VÀNG khổng lồ lao xuyên chiến trường 32 m, rộng 9 m: cuốn hất tung mọi kẻ địch rồi nổ dọc đường bay, sát thương cực lớn. Không thể bị đánh trúng khi đang lao.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Bạch Long Chú Linh · E Cầu Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Bạch Long Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 8, c: '#f0f4ff', c2: '#a9c2f0', ui: '#dfeaff', range: 20, len: 22, speed: 19, w: 2.3, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
     desc: 'Triệu hồi con RỒNG TRẮNG khổng lồ chui ra từ cổng chú lực, lao tới mục tiêu gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.',
@@ -1178,6 +1190,7 @@
     whitebeard:   { dr: 0.15, knockMul: 1.4, txt: 'Người mạnh nhất thế giới: giảm 15% mọi sát thương nhận, đòn đánh hất văng mạnh hơn 40%' },
     sukuna:       { crit: 0.2, txt: 'Vua Lời Nguyền: 20% mỗi đòn chí mạng (x1,8 sát thương)' },
     gokublack:    { crit: 0.15, spd: 0.06, txt: 'Thân xác Saiyan đánh cắp: 15% mỗi cú đấm chí mạng (x1,8 sát thương), +6% tốc chạy' },
+    gokussj4:     { dr: 0.08, crit: 0.1, spd: 0.04, txt: 'Sức mạnh Đại Trư: giảm 8% sát thương nhận vào, 10% đấm chí mạng, +4% tốc chạy' },
     jiren:        { dr: 0.12, spd: 0.04, txt: 'Chiến binh mạnh nhất Vũ trụ 11: giảm 12% mọi sát thương nhận vào, +4% tốc chạy' },
     broly:        { dr: 0.08, aspLow: 0.5, aspUp: 0.3, txt: 'Saiyan Huyền Thoại: giảm 8% mọi sát thương nhận vào; dưới 50% máu cơn cuồng nộ bùng lên: +30% tốc đánh' },
     geto:         { dr: 0.1, regen: 0.008, txt: 'Chú Linh Thao Thuật: chú linh hộ thân giảm 10% mọi sát thương nhận, hồi 0,8% máu mỗi giây' },

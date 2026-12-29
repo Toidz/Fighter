@@ -66,6 +66,7 @@ const FACE_STYLE = {
   gokublack: { px: 512 }, // vẽ riêng trong gokuFaceRef(evil)
   broly: { px: 512 }, // vẽ riêng trong brolyFace
   jiren: { px: 512 }, // vẽ riêng trong jirenFace
+  gokussj4: { px: 512 }, // vẽ riêng trong gokuFaceRef (thêm viền mắt đỏ)
   geto: { eye: 'narrow', brow: 'flat', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2020', iris: 0.9 },
   jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
@@ -84,6 +85,7 @@ function gokuFaceRef(g, p, evil = false) {
   const stroke = (c, w, ...pts) => { path(pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
   const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const lift = smile ? 4 : evil ? -7 : 0; // mặt dịu: mí và mày nâng lên, bớt chau · Black Goku: mí trên hạ xuống, mắt hẹp
+  if (p.outfit === 'gokussj4') for (const s of [-1, 1]) { const X = (d) => 128 + s * d; poly([[X(8), 150], [X(14), 124], [X(96), 104], [X(100), 132], [X(70), 170, X(8), 150]], 'rgba(196,30,60,0.78)'); } // SSJ4: viền đỏ quanh mắt
   if (evil) poly([[34, 118], [50, 168], [70, 210], [98, 238], [62, 230], [38, 192]], 'rgba(160,80,45,0.12)'); // bóng đổ một bên má
   for (const s of [-1, 1]) {
     const X = (d) => 128 + s * d;
@@ -267,6 +269,7 @@ function faceTexture(p) {
     if (p.outfit === 'gokublack') return gokuFaceRef(g, p, true);
     if (p.outfit === 'broly') return brolyFace(g, p);
     if (p.outfit === 'jiren') return jirenFace(g);
+    if (p.outfit === 'gokussj4') return gokuFaceRef(g, p);
     if (p.outfit === 'prince') return vegetaFace(g, p);
     const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const stroke = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
@@ -1270,7 +1273,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'jirenfist': case 'brolyfist': case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
+    case 'ssj4fist': case 'jirenfist': case 'brolyfist': case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
