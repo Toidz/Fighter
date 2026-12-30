@@ -1668,6 +1668,27 @@ module.exports = function createHeroes(A) {
     } else later(room, K.at, () => cut(K.dmg, K.knock, K.stun));
     return true;
   };
+  // Goku E Meteor Combination: hiện ra sau lưng mục tiêu, K.n đòn đấm đá liên tiếp (đòn đầu choáng K.stun ms), tới K.finAt ms cú đá năng lượng:
+  // mục tiêu chịu K.fin + văng K.knock, kẻ khác trong K.rad m quanh nó chịu K.fin2 + văng nhẹ hơn
+  sp.meteor = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), B = goBehind(room, p, K, yaw, m, t); if (!B) return false; // không có mục tiêu: không mất lượt
+    const { tg, ox, oy, oz, nx, nz } = B;
+    setCd(p, second, K, t); busy(p, t, K.finAt + 200); freeCc(p, t, K.finAt + 100);
+    bcast(room, { ...spMsg(p, second, p.yaw), x: r2(ox), y: r2(oy), z: r2(oz), x2: r2(nx), z2: r2(nz), tg: tg.id });
+    const hit = (dmg, knock, stun) => {
+      const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (!p.alive || !tg.alive || d > 6 + (tg.rad || 0)) return null;
+      damage(room, p, tg, dmg, dx / d, dz / d, knock, wk, stun ? { eff: { stun } } : undefined);
+      if (stun) stunMob(tg, stun, now());
+      return { x: dx / d, z: dz / d };
+    };
+    for (let i = 0; i < K.n; i++) later(room, K.at + i * K.every, () => hit(K.dmg, 0, i ? 0 : K.stun));
+    later(room, K.finAt, () => {
+      const cx = tg.x, cz = tg.z, near = foesAt(room, p, cx, cz, K.rad).filter((o) => o !== tg), dir = hit(K.fin, K.knock, 0);
+      if (dir) for (const o of near) damage(room, p, o, K.fin2, dir.x, dir.z, K.knock * 0.6, wk);
+    });
+    return true;
+  };
   // E Truy Kích Bóng Tối: K.n lưỡi kiếm lần lượt lao đi, mỗi lưỡi bám một kẻ địch phía trước (chia vòng); không có ai thì bay thẳng toả quạt
   sp.shadowblades = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : ''), fx = Math.sin(yaw), fz = Math.cos(yaw), cosA = Math.cos((K.arc / 2) * Math.PI / 180);

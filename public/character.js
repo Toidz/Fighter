@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
+import { moonSword } from './moonblade.js';
 import { customHair, FACE_PAINT, leafBand, strawHat, strawScar } from './heads.js';
 
 const S = window.SHARED;
@@ -29,8 +30,8 @@ const FACE_STYLE = {
   thunder: { eye: 'sharp', brow: 'none', mouth: 'frown', iris: 1.22, eyeColor: '#e8901a' }, // mắt hổ phách nghiêm nghị
   muzan: { eye: 'sharp', brow: 'flat', mouth: 'smirk', eyeColor: '#d8102a', browColor: '#141218', iris: 1.0 }, // đồng tử dọc vẽ trong FACE_PAINT
   muzandemon: { eye: 'sharp', brow: 'angry', mouth: 'smirk', eyeColor: '#ff1a2a', browColor: '#d8d8e2', iris: 1.0 }, // gân đỏ trên mặt vẽ trong FACE_PAINT
-  moonblade: { eye: 'sharp', brow: 'flat', mouth: 'neutral', eyeColor: '#1ac8b0', browColor: '#9aa6b8', iris: 1.05 },
-  moonbladex: { eye: 'sharp', brow: 'angry', mouth: 'frown', eyeColor: '#3affe0', browColor: '#c8d0e0', iris: 1.1 },
+  moonblade: { eye: 'none', brow: 'none', mouth: 'none', px: 768 }, // sáu mắt vẽ trong moonFace (moonblade.js)
+  moonbladex: { eye: 'none', brow: 'none', mouth: 'none', px: 768 },
   david: { eye: 'narrow', brow: 'thick', mouth: 'neutral', browColor: '#1c140e', eyeColor: '#6a5848', iris: 1.05, marks: ['bags'] }, // mắt mí nặng lờ đờ, quầng thâm, mặt nghiêm; mũi + đường nối cyberware vẽ trong FACE_PAINT
   davidskel: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#22180f', iris: 1.05, marks: ['bags'] },
   yuta: { eye: 'round', brow: 'flat', mouth: 'neutral', marks: ['bags'], iris: 0.78, eyeColor: '#1e1e24', browColor: '#16161c' }, // mắt tròn lờ đờ, con ngươi nhỏ, quầng thâm
@@ -1289,16 +1290,7 @@ export function buildWeapon(key) {
       }
       break;
     }
-    case 'moonblade': { EDGE_FWD(); // kiếm quỷ trăng: lưỡi đá đen cong dài, gai xương dọc sống, hàng mắt xanh ngọc phát sáng
-      wrap(-0.24, 0.12, 0.028, '#0e1c24', '#9fb4c0');
-      P(G.tor(0.085, 0.018, 14), '#d8dccf', 0, 0.14, 0, Math.PI / 2);
-      SH(shapeGeo('moonbl', [[0.04, 0], [0.1, 0.8], ['q', 0.14, 1.3, -0.05, 1.62], ['q', -0.02, 1.2, -0.035, 0.8], [-0.045, 0]], 0.016), '#14202a', 0, 0.17, 0, { ot: 1.05 });
-      glow(G.box(0.008, 1.0, 0.02), '#2ad8c0', 0.045, 0.7, 0);
-      for (let i = 0; i < 5; i++) { const y = 0.35 + i * 0.23, x = 0.012 + i * 0.006;
-        for (const s of [-1, 1]) { glow(G.sph(0.03, 8, 6), '#8affea', x, y, s * 0.012); P(G.box(0.01, 0.042, 0.004), '#04120f', x, y, s * 0.043, 0, 0, 0, { outline: false }); }
-        P(G.cone(0.022, 0.09, 4), '#d8dccf', -0.05, y + 0.08, 0, 0, 0, 2.2, { outline: false }); }
-      break;
-    }
+    case 'moonblade': { EDGE_FWD(); moonSword(g); break; } // kiếm thịt hồng tím đầy mắt, ba nhánh cong (moonblade.js)
     case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
       P(G.box(0.07, 0.24, 0.09), '#5a5e66', 0, -0.02); P(G.box(0.03, 0.12, 0.03), '#2a2c30', 0.045, -0.02, 0.0);
       P(G.box(0.08, 0.05, 0.1), '#8a8e96', 0, 0.12); P(G.cyl(0.012, 0.012, 0.16, 6), '#2a2c30', 0, -0.06, 0.07, Math.PI / 2);
@@ -1988,6 +1980,13 @@ export class Fighter {
     this.expr = key;
     this.face.material.map = faceTexture(key ? { ...this.hairP, outfit: key } : this.hairP);
     this.face.material.needsUpdate = true;
+  }
+  // Huyền Nguyệt (phím R): cởi áo / mặc lại áo – robe: các mảnh áo, bareG: thân trần
+  setBare(on) {
+    if (!this.robe) return;
+    this.bare = on;
+    for (const g of this.robe) g.visible = !on;
+    for (const g of this.bareG) g.visible = on;
   }
   // Levi thức tỉnh: mắt đổi đỏ và phát sáng
   setRage(on, col) {

@@ -251,12 +251,12 @@ function sawBar(g, x0, y0, x1, y1, w = 12) { // hộp máy (x0,y0) → mũi than
 }
 const sparks = (g, x, y, n, r) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = r * (0.4 + (i % 3) * 0.3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); glow(g, '#ffd27a', 6, () => { g.lineWidth = 2.5; g.strokeStyle = '#ffd27a'; g.stroke(); }); } };
 // Huyền Nguyệt
-const MNT = '#2ad8c0', crescent = (g, x, y, r, rot, w = 1) => { g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.arc(0, 0, r, -1.9, 1.9); g.quadraticCurveTo(r * (1 - 0.9 * w), 0, Math.cos(-1.9) * r, Math.sin(-1.9) * r); g.closePath(); glow(g, MNT, 12, () => fill(g, '#e8fffa')); ink(g, 2); g.restore(); };
+const MNT = '#e0142c', crescent = (g, x, y, r, rot, w = 1) => { g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.arc(0, 0, r, -1.9, 1.9); g.quadraticCurveTo(r * (1 - 0.9 * w), 0, Math.cos(-1.9) * r, Math.sin(-1.9) * r); g.closePath(); glow(g, MNT, 12, () => fill(g, '#17040a')); ink(g, 2); g.restore(); };
 ART.moonblade = {
-  Q(g) { disc(g, MNT); for (let i = 0; i < 5; i++) { const a = -Math.PI + i * Math.PI / 4; crescent(g, 64 + Math.cos(a) * 36, 84 + Math.sin(a) * 36, 18, a); } g.beginPath(); g.arc(64, 90, 9, 0, TAU); fill(g, '#0a2a34'); ink(g, 3); },
-  E(g) { disc(g, '#5af0da'); for (let i = 0; i < 5; i++) crescent(g, 26 + i * 18, 96 - i * 15 + (i % 2) * 8, 10 + i * 4, -0.65); g.beginPath(); g.arc(100, 32, 4, 0, TAU); fill(g, '#04201a'); },
-  C(g) { disc(g, '#0a6a5c'); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.6; crescent(g, 64 + Math.cos(a) * 38, 64 + Math.sin(a) * 38, 17, a); } g.beginPath(); g.arc(64, 50, 12, 0, TAU); fill(g, '#cfe8e2'); ink(g, 3); rrect(g, 48, 64, 32, 34, 10); fill(g, '#10262e'); ink(g, 3); },
-  Z(g) { disc(g, '#e8fffa'); crescent(g, 60, 62, 46, -0.5, 0.55); g.beginPath(); g.ellipse(72, 68, 22, 13, -0.3, 0, TAU); glow(g, MNT, 16, () => fill(g, '#f4fffc')); ink(g, 3); g.beginPath(); g.arc(72, 68, 9, 0, TAU); fill(g, MNT); g.beginPath(); g.ellipse(72, 68, 3, 9, 0, 0, TAU); fill(g, '#04201a'); },
+  Q(g) { disc(g, MNT); for (let i = 0; i < 5; i++) { const a = -Math.PI + i * Math.PI / 4; crescent(g, 64 + Math.cos(a) * 36, 84 + Math.sin(a) * 36, 18, a); } g.beginPath(); g.arc(64, 90, 9, 0, TAU); fill(g, '#14060a'); ink(g, 3); },
+  E(g) { disc(g, '#ff4a5c'); for (let i = 0; i < 5; i++) crescent(g, 26 + i * 18, 96 - i * 15 + (i % 2) * 8, 10 + i * 4, -0.65); g.beginPath(); g.arc(100, 32, 4, 0, TAU); fill(g, '#14060a'); },
+  C(g) { disc(g, '#7a0a1a'); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.6; crescent(g, 64 + Math.cos(a) * 38, 64 + Math.sin(a) * 38, 17, a); } g.beginPath(); g.arc(64, 50, 12, 0, TAU); fill(g, '#ecdad2'); ink(g, 3); rrect(g, 48, 64, 32, 34, 10); fill(g, '#5c1c94'); ink(g, 3); },
+  Z(g) { disc(g, '#ff7a6a'); crescent(g, 60, 62, 46, -0.5, 0.55); g.beginPath(); g.ellipse(72, 68, 22, 13, -0.3, 0, TAU); glow(g, MNT, 16, () => fill(g, '#ffe6b0')); ink(g, 3); g.beginPath(); g.arc(72, 68, 9, 0, TAU); fill(g, MNT); g.beginPath(); g.ellipse(72, 68, 3, 9, 0, 0, TAU); fill(g, '#14060a'); },
 };
 
 ART.chainsaw = {
@@ -418,7 +418,7 @@ ART.gokussj4 = {
     g.beginPath(); g.moveTo(10, 108); g.bezierCurveTo(8, 40, 74, 122, 84, 76); g.bezierCurveTo(92, 40, 40, 62, 46, 30); g.lineWidth = 18; g.lineCap = 'round'; glow(g, '#ffc020', 14, () => { g.strokeStyle = '#f0a81c'; g.stroke(); }); g.lineWidth = 7; g.strokeStyle = '#fff2b0'; g.stroke();
     dragonIconHead(g, 72, 34, 1.25); },
 };
-/* ---- Goku: đầu Goku (tóc theo màu dạng biến hình), chưởng xanh, Kaioken, Bản năng vô cực */
+/* ---- Goku: đầu Goku (tóc theo màu dạng biến hình), chưởng xanh, Meteor Combination, Bản năng vô cực */
 function gokuIconHead(g, x, y, s, hair = '#1d1b22', eye = '#1a1a22', long = false) {
   g.save(); g.translate(x, y); g.scale(s, s);
   if (long) { g.beginPath(); g.moveTo(-28, -16); g.lineTo(-44, 46); g.lineTo(-28, 30); g.lineTo(-20, 54); g.lineTo(-6, 32); g.lineTo(6, 56); g.lineTo(16, 32); g.lineTo(34, 48); g.lineTo(28, -16); g.closePath(); fill(g, hair); ink(g, 3); }
@@ -442,12 +442,14 @@ ART.orangegi = {
     g.beginPath(); g.moveTo(56, 58); g.lineTo(126, 50); g.lineTo(126, 78); g.lineTo(56, 70); g.closePath(); fill(g, '#ffffffcc');
     for (const [y, r] of [[40, 0.6], [88, -0.6]]) { g.beginPath(); g.ellipse(36, y, 22, 11, r, 0, TAU); fill(g, '#f2c8a0'); ink(g, 3); g.beginPath(); g.ellipse(20, y < 64 ? y - 9 : y + 9, 9, 8, r, 0, TAU); fill(g, '#2a4ab8'); ink(g, 3); }
     g.beginPath(); g.arc(50, 64, 21, 0, TAU); glow(g, '#5ad8ff', 18, () => fill(g, rgrad(g, 50, 64, 2, 21, [[0, '#ffffff'], [0.5, '#a8ecff'], [1, '#1a8ae8']]))); ink(g, 2.5); },
-  // Kaioken: Goku trong lửa đỏ
-  E(g) { disc(g, '#ff2a2a');
-    g.beginPath(); g.moveTo(64, 4); g.lineTo(82, 30); g.lineTo(100, 18); g.lineTo(100, 48); g.lineTo(122, 56); g.lineTo(104, 76); g.lineTo(114, 104); g.lineTo(84, 104); g.lineTo(64, 124); g.lineTo(44, 104); g.lineTo(14, 104); g.lineTo(24, 76); g.lineTo(6, 56); g.lineTo(28, 48); g.lineTo(28, 18); g.lineTo(46, 30); g.closePath();
-    glow(g, '#ff2a2a', 16, () => fill(g, rgrad(g, 64, 70, 10, 64, [[0, '#ffb0a0'], [0.55, '#ff3a2a'], [1, '#8a0a10']])));
-    gokuIconHead(g, 64, 68, 0.95, '#2a0a10', '#ff2a2a');
-    g.globalAlpha = 0.28; g.beginPath(); g.arc(64, 66, 46, 0, TAU); fill(g, '#ff2a2a'); g.globalAlpha = 1; },
+  // Meteor Combination: Goku lao tới giữa loạt vệt sao băng, nắm đấm trước mặt loé sao va chạm
+  E(g) { disc(g, '#ff8a2a');
+    for (const [x, y, l, w] of [[4, 28, 62, 7], [0, 58, 50, 9], [8, 98, 56, 7]]) { g.beginPath(); g.moveTo(x, y - w * 0.2); g.lineTo(x + l, y - w); g.lineTo(x + l, y + w); g.closePath(); glow(g, '#5ad8ff', 10, () => fill(g, grad(g, x, y, x + l, y, [[0, '#5ad8ff00'], [1, '#d8f6ff']]))); }
+    gokuIconHead(g, 52, 62, 0.92);
+    g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, r = i % 2 ? 15 : 32; g.lineTo(96 + Math.cos(a) * r, 82 + Math.sin(a) * r); } g.closePath(); glow(g, '#5ad8ff', 16, () => fill(g, rgrad(g, 96, 82, 3, 32, [[0, '#ffffff'], [0.5, '#a8ecff'], [1, '#2a9af0']]))); ink(g, 2.5);
+    g.beginPath(); g.ellipse(88, 84, 15, 13, 0, 0, TAU); fill(g, '#f2c8a0'); ink(g, 3);
+    for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(91, 77 + i * 6); g.lineTo(101, 77 + i * 6); g.lineWidth = 2; g.strokeStyle = '#140c1c'; g.stroke(); }
+    g.beginPath(); g.ellipse(72, 90, 8, 12, 0.2, 0, TAU); fill(g, '#2a4ab8'); ink(g, 3); },
   // Bản năng vô cực: Goku tóc bạc mắt bạc, hai dư ảnh mờ phía sau
   Z(g) { disc(g, '#9ac4ff');
     for (const [dx, a] of [[-30, 0.28], [-16, 0.5]]) { g.save(); g.globalAlpha = a; gokuIconHead(g, 68 + dx, 66, 1.0, '#8ab4ff', '#ffffff'); g.restore(); }

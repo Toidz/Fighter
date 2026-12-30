@@ -2,6 +2,8 @@
 // Toạ độ tóc: [az, th, r] – az: góc quanh đầu (0 = trước mặt, dương = bên trái nhân vật), th: góc từ đỉnh đầu xuống, r: khoảng cách tới tâm đầu.
 import * as THREE from 'three';
 import { M, put, canvasTex, toon, outlined } from './gfx.js';
+import { moonHair, moonFace } from './moonblade.js';
+import { gokuRefHair } from './gokuhair.js';
 
 const R = 0.292;
 const P = ([az, th, r = R]) => new THREE.Vector3(r * Math.sin(th) * Math.sin(az), r * Math.cos(th), r * Math.sin(th) * Math.cos(az));
@@ -134,80 +136,6 @@ function gokuBang(head, t, az0, th0, az1, th1, w, bow = 0.03, o = {}) {
   const A = SPH(az0, th0, 0.29), C = SPH(az1, th1, 0.305), Md = SPH((az0 + az1) / 2, (th0 + th1) / 2, 0.335 + bow);
   gspike(head, t.c, A, Md, C, w, { thick: 0.3, fwd: SPH((az0 + az1) / 2, (th0 + th1) / 2, 1), hi: o.hi === false ? null : t.hi, ot: 1.05 });
 }
-// Goku thường (ảnh 1): tóc đen ánh navy, gai bản rộng toả hình quạt, chỏm bên phải nhân vật dài và vút cao nhất, ngọn vểnh lên;
-// mái: lọn giữa rủ tới giữa hai lông mày, lọn lớn bên phải nhân vật phủ thái dương. thin: Super Saiyan God – gai mảnh hơn
-export function gokuBase(head, c, thin = 0) {
-  const t = gokuTones(c), k = thin ? 0.86 : 1;
-  skull(head, c, 1.02, 1.95, 0.297);
-  // lớp sau (tối hơn): nhìn từ sau là các gai toả hình sao quanh gáy, nhìn chính diện thấp thoáng giữa các gai trước tạo chiều sâu
-  for (const [ck, r, w] of [[0, 0.74, 0.34], [-32, 0.72, 0.33], [32, 0.72, 0.33], [-64, 0.7, 0.32], [64, 0.7, 0.32], [-96, 0.64, 0.3], [96, 0.64, 0.3], [-126, 0.54, 0.27], [126, 0.54, 0.27], [-154, 0.44, 0.24], [154, 0.44, 0.24], [180, 0.4, 0.24]])
-    backSpike(head, t, ck, r * k, w * k);
-  for (const ck of [40, 160, 280]) backSpike(head, t, ck, 0.42 * k, 0.26 * k, t.c, 0.02, 0.2); // lớp gai ngắn che kín giữa gáy
-  both((s) => { // hai bên đầu: gai bản quay ngang chĩa ra sau, nhìn nghiêng không bị thưa
-    gspike(head, t.back, SPH(s * 1.95, 0.55, 0.25), SPH(s * 2.05, 0.6, 0.48), SPH(s * 2.15, 0.78, 0.7 * k), 0.3 * k, { hi: t.hi, fwd: [s, 0.25, 0] });
-    gspike(head, t.c, SPH(s * 2.0, 0.95, 0.25), SPH(s * 2.1, 1.05, 0.44), SPH(s * 2.25, 1.28, 0.6 * k), 0.28 * k, { hi: t.hi, fwd: [s, 0.2, 0] });
-  });
-  // quạt gai chính, nhìn chính diện: gai trên cao nhất (gấp ~3 lần bán kính đầu), hai bên ngắn dần, ngọn vểnh lên; phải nhân vật (ck âm) dày hơn
-  for (const [ck, back, r, w, curl] of [[-124, 0.35, 0.48, 0.17, 0.02], [-100, 0.28, 0.66, 0.25, 0.08], [-76, 0.22, 0.76, 0.28, 0.12], [-52, 0.18, 0.86, 0.3, 0.14], [-28, 0.12, 0.92, 0.33, 0.14],
-    [4, 0.1, 0.93, 0.33, 0.05], [30, 0.16, 0.84, 0.3, 0.1], [56, 0.2, 0.78, 0.28, 0.12], [80, 0.25, 0.7, 0.26, 0.1], [104, 0.3, 0.56, 0.21, 0.05], [126, 0.38, 0.42, 0.15, 0.02]])
-    fanSpike(head, t, ck, back, r * k, w * k, curl);
-  // mái: lọn giữa nhọn dài rủ xuống giữa hai lông mày, lọn lớn bên phải nhân vật, các lọn bên trái nhỏ dần
-  gokuBang(head, t, 0.06, 0.42, -0.02, 1.36, 0.17);
-  gokuBang(head, t, -0.24, 0.42, -0.42, 1.42, 0.22, 0.04);
-  gokuBang(head, t, -0.62, 0.5, -0.92, 1.5, 0.22, 0.04);
-  gokuBang(head, t, 0.3, 0.42, 0.42, 1.24, 0.17);
-  gokuBang(head, t, 0.62, 0.52, 0.84, 1.36, 0.17);
-  gokuBang(head, t, 0.95, 0.65, 1.12, 1.45, 0.15);
-  both((s) => gspike(head, c, SPH(s * 1.3, 1.25, 0.29), SPH(s * 1.36, 1.5, 0.31), SPH(s * 1.32, 1.78, 0.3), 0.1, { thick: 0.3, fwd: [s, 0, 0.4] })); // tóc mai trước tai
-}
-// Super Saiyan / Super Saiyan Blue (ảnh 2, 5): toàn bộ gai dựng ngược lên trời thành khối lửa cao gấp đôi đầu, gai hai bên tai chĩa chéo lên;
-// mái: lọn lớn rủ chéo giữa trán và 2-3 lọn nhỏ
-export function gokuSSJ(head, c) {
-  const t = gokuTones(c);
-  skull(head, c, 1.02, 1.95, 0.297);
-  // lớp sau: gai dựng chéo lên phía sau
-  for (const [az, th, r, w] of [[Math.PI, 0.35, 0.92, 0.34], [Math.PI - 0.6, 0.45, 0.88, 0.32], [Math.PI + 0.6, 0.45, 0.88, 0.32], [Math.PI - 1.2, 0.6, 0.78, 0.3], [Math.PI + 1.2, 0.6, 0.78, 0.3], [Math.PI, 0.75, 0.74, 0.32], [Math.PI - 0.5, 0.95, 0.62, 0.28], [Math.PI + 0.5, 0.95, 0.62, 0.28]])
-    gspike(head, t.back, SPH(az, th + 0.55, 0.25), SPH(az, th + 0.25, 0.5), SPH(az, th, r), w, { fwd: [Math.sin(az), 0.4, Math.cos(az)] });
-  // quạt gai dựng đứng nhìn chính diện
-  for (const [ck, back, r, w, curl] of [[-68, 0.3, 0.74, 0.26, -0.04], [-46, 0.22, 0.92, 0.3, -0.02], [-26, 0.16, 1.02, 0.32, 0], [-8, 0.1, 1.08, 0.32, 0], [12, 0.12, 1.04, 0.32, 0],
-    [32, 0.16, 0.98, 0.31, 0], [52, 0.22, 0.88, 0.29, -0.02], [72, 0.3, 0.72, 0.25, -0.04]])
-    fanSpike(head, t, ck, back, r, w, curl);
-  both((s) => { // gai hai bên tai chĩa chéo lên
-    fanSpike(head, t, s * 92, 0.3, 0.66, 0.24, -0.12);
-    fanSpike(head, t, s * 112, 0.4, 0.5, 0.18, -0.16);
-  });
-  for (const [az, r] of [[Math.PI * 0.7, 0.98], [-Math.PI * 0.7, 0.98]]) gspike(head, t.c, SPH(az, 0.3, 0.25), SPH(az, 0.22, 0.55), SPH(az, 0.3, r), 0.32, { hi: t.hi, fwd: [0, 1, 0] });
-  // mái
-  gokuBang(head, t, 0.18, 0.4, -0.08, 1.38, 0.2, 0.05);
-  gokuBang(head, t, -0.3, 0.45, -0.5, 1.3, 0.18);
-  gokuBang(head, t, 0.4, 0.45, 0.42, 1.2, 0.15);
-  gokuBang(head, t, -0.66, 0.55, -0.9, 1.38, 0.18);
-  gokuBang(head, t, 0.75, 0.6, 0.92, 1.3, 0.15);
-  both((s) => gspike(head, c, SPH(s * 1.3, 1.25, 0.29), SPH(s * 1.36, 1.5, 0.31), SPH(s * 1.32, 1.78, 0.3), 0.1, { thick: 0.3, fwd: [s, 0, 0.4] }));
-}
-// Super Saiyan 3 (ảnh 3): bờm vàng rất dài xoè rộng phủ lưng xuống quá thắt lưng, vài gai dựng trên đỉnh, mái nhọn trước trán, không lông mày
-export function gokuSS3(head, c) {
-  const t = gokuTones(c);
-  skull(head, c, 1.05, 2.05, 0.3);
-  // bờm: các mũi tóc lớn từ đỉnh và gáy đổ ra sau rồi rủ xuống, xoè rộng dần
-  for (const [x0, x1, y1, z1, w, col] of [[0, 0, -1.5, -0.62, 0.5, 'c'], [-0.12, -0.38, -1.42, -0.6, 0.46, 'b'], [0.12, 0.38, -1.42, -0.6, 0.46, 'b'], [-0.2, -0.62, -1.2, -0.5, 0.42, 'c'], [0.2, 0.62, -1.2, -0.5, 0.42, 'c'],
-    [-0.24, -0.74, -0.86, -0.36, 0.36, 'b'], [0.24, 0.74, -0.86, -0.36, 0.36, 'b'], [-0.08, -0.2, -1.6, -0.66, 0.4, 'c'], [0.08, 0.2, -1.6, -0.66, 0.4, 'c']]) {
-    const A = [x0, 0.18, -0.2], B = [x0 * 1.6 + x1 * 0.3, -0.12, -0.72], C = [x1, y1, z1];
-    gspike(head, col === 'b' ? t.back : t.c, A, B, C, w, { hi: col === 'c' ? t.hi : null, fwd: [x1 * 0.6, 0.15, -1] });
-  }
-  both((s) => { // hai bên: lọn dài rủ sau vai
-    gspike(head, t.c, [s * 0.24, 0.12, -0.08], [s * 0.52, -0.08, -0.22], [s * 0.66, -0.72, -0.3], 0.3, { hi: t.hi, fwd: [s, 0.2, -0.3] });
-    gspike(head, t.back, [s * 0.26, -0.02, -0.05], [s * 0.44, -0.24, -0.14], [s * 0.5, -0.9, -0.2], 0.24, { fwd: [s, 0.1, -0.2] });
-  });
-  for (const [ck, back, r, w] of [[-40, 0.5, 0.62, 0.3], [-14, 0.4, 0.7, 0.32], [14, 0.4, 0.7, 0.32], [40, 0.5, 0.62, 0.3], [-70, 0.6, 0.55, 0.26], [70, 0.6, 0.55, 0.26]]) fanSpike(head, t, ck, back, r, w, -0.06);
-  // mái nhọn phủ trán, dài hơn
-  gokuBang(head, t, 0.1, 0.4, 0.0, 1.42, 0.2, 0.05);
-  gokuBang(head, t, -0.28, 0.42, -0.5, 1.42, 0.2, 0.04);
-  gokuBang(head, t, 0.38, 0.42, 0.5, 1.38, 0.18, 0.04);
-  gokuBang(head, t, -0.68, 0.5, -0.98, 1.55, 0.2);
-  gokuBang(head, t, 0.72, 0.5, 1.0, 1.55, 0.2);
-  both((s) => gspike(head, c, SPH(s * 1.3, 1.2, 0.29), SPH(s * 1.38, 1.55, 0.32), SPH(s * 1.34, 1.95, 0.31), 0.13, { thick: 0.3, fwd: [s, 0, 0.4] }));
-}
 /* ---------------------------------------------------------------- Broly (theo ảnh mẫu) */
 // dạng thường: tóc đen dài bù xù chấm bả vai – các lọn nhọn đổ ra sau rồi xuống lưng, hai bên chĩa xuống chạm vai, gai đỉnh dựng chéo ra sau, mái lởm chởm phủ trán
 export function brolyBase(head, c) {
@@ -278,23 +206,6 @@ function skull(head, color, top = 0.95, backTh = 1.85, r = R) {
 const both = (fn) => { fn(1); fn(-1); };
 
 /* ---------------------------------------------------------------- Kiểu tóc */
-function moonHair(head, c, horn) {
-  const sh = new THREE.Color(c).lerp(new THREE.Color('#7a8aa8'), 0.4).getStyle();
-  skull(head, c, 1.0, 1.95, 0.298);
-  for (let i = 0; i < 11; i++) { const d = (i - 5) * 0.27; lock2(head, c, sh, [Math.PI + d * 0.8, 0.7, 0.29], [Math.PI + d, 1.6, 0.41], [Math.PI + d * 1.15, 2.55 + (i % 2) * 0.1, 0.72 + (i % 3) * 0.05], 0.23, { th: 0.45 }, 0.6); }
-  both((s) => { lock2(head, c, sh, [s * 1.3, 0.6, 0.29], [s * 1.7, 1.4, 0.4], [s * 1.75, 2.3, 0.55], 0.2, { th: 0.45 }, 0.6); });
-  lock(head, c, [0.3, 0.3, 0.31], [-0.35, 0.8, 0.375], [-0.95, 1.5, 0.34], 0.2, { th: 0.45 });
-  lock(head, c, [0.2, 0.28, 0.31], [0.75, 0.75, 0.37], [1.15, 1.65, 0.35], 0.16, { th: 0.45 });
-  // trăng khuyết: cung xương dựng trên trán
-  const m = new THREE.Mesh(new THREE.TorusGeometry(0.15 * horn, 0.022 * horn, 6, 24, Math.PI * 1.25), new THREE.MeshToonMaterial({ color: '#e4e8dc' }));
-  m.position.set(0, 0.27 + 0.05 * horn, 0.24); m.rotation.z = Math.PI * 0.87; head.add(m);
-}
-function moonFace(g, open) {
-  g.fillStyle = '#e4e8dc'; g.beginPath(); g.moveTo(150, 96); g.quadraticCurveTo(232, 92, 228, 150); g.quadraticCurveTo(214, 214, 150, 236); g.quadraticCurveTo(190, 188, 150, 166); g.quadraticCurveTo(196, 150, 150, 96); g.closePath(); g.fill();
-  line(g, '#1a7a6e', 3, [166, 172], [190, 184, 184, 210]); line(g, '#1a7a6e', 2.5, [196, 108], [214, 124, 216, 146]);
-  if (open) { g.fillStyle = '#e8fffa'; g.beginPath(); g.ellipse(128, 62, 9, 20, 0, 0, 7); g.fill(); g.fillStyle = '#0aa890'; g.beginPath(); g.arc(128, 62, 7, 0, 7); g.fill(); g.fillStyle = '#04201a'; g.beginPath(); g.ellipse(128, 62, 2.5, 7, 0, 0, 7); g.fill(); line(g, '#1a7a6e', 3, [128, 34], [120, 22, 112, 18]); line(g, '#1a7a6e', 3, [128, 90], [124, 102, 126, 112]); }
-  else { g.strokeStyle = '#1aa890'; g.lineWidth = 4; g.beginPath(); g.arc(128, 66, 13, 0.4, Math.PI * 1.6); g.stroke(); }
-}
 const HAIRDO = {
   // Kakashi (theo ảnh mẫu): tóc bạc xám dày dựng ngược, cả mái hất chéo về bên trái nhân vật, vài lọn nhọn rủ qua mép băng trán, tóc mai ngắn trước tai
   copyninja(head, c) {
@@ -352,12 +263,12 @@ const HAIRDO = {
   },
   // Goku: chỏm lớn vút lên lệch phải nhân vật, gai dẹt xoè ngang hai bên, mái nhọn rủ xuống trán (lọn giữa tới giữa hai lông mày)
   // biến hình: SSJ2 và Blue dùng dáng dựng ngược (ảnh 2, 5), SSJ3 bờm dài (ảnh 3); God / Bản năng vô cực giữ dáng thường đổi màu
-  orangegi(head, c, hair) { if (hair === 'ss3') gokuSS3(head, c); else if (hair === 'ssj' || hair === 'ssj2') gokuSSJ(head, c); else gokuBase(head, c, hair === 'god'); },
+  orangegi(head, c, hair) { gokuRefHair(head, c, hair === 'ss3' ? 'ss3' : hair === 'ssj' || hair === 'ssj2' ? 'ssj' : 'base'); }, // gokuhair.js; God / Blue / Bản năng vô cực chỉ đổi màu
   // Broly: tóc đen dài bù xù; dạng Legendary Super Saiyan (Z) tóc xanh lục dựng ngược khổng lồ
   broly(head, c, hair) { if (hair === 'lssj') brolyLSSJ(head, c); else brolyBase(head, c); },
   gokussj4(head, c) { gokuSSJ4(head, c); },
   // Black Goku: cùng dáng tóc Goku, gai dựng hơi ngược lên, thêm mảng xám (đổ bóng cel) trên các lọn
-  gokublack(head, c, hair) { if (hair === 'ssj') gokuSSJ(head, c); else gokuStyle(head, c, '#55545c', 1); }, // dạng Z (tóc hồng): dáng dựng ngược như Goku SSJ
+  gokublack(head, c, hair) { if (hair === 'ssj') gokuRefHair(head, c, 'ssj'); else gokuStyle(head, c, '#55545c', 1); }, // dạng Z (tóc hồng): dáng dựng ngược như Goku SSJ
   // Vegeta (theo ảnh): các mũi tóc bản rộng dựng đứng như ngọn lửa, mũi giữa cao nhất, hai bên xoè dần ra, mép phải mỗi mũi ánh xám; chân tóc chữ M
   prince(head, c, hair) {
     const k = hair === 'flame2' ? 1.14 : 1, hi = '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), new THREE.Color(c).getHSL({}).l < 0.1 ? 0.07 : 0.3).getHexString();
@@ -737,9 +648,9 @@ const HAIRDO = {
       lock2(head, c, tip, [s * 1.2, 0.7, 0.29], [s * 1.6, 1.0, 0.45], [s * 2.0, 1.2, 0.66], 0.2, { th: 0.5 });
     });
   },
-  // Huyền Nguyệt: tóc bạc xõa thẳng quá vai, mái lệch che một bên; sừng xương cong hình trăng khuyết trên trán
-  moonblade(head, c) { moonHair(head, c, 1); },
-  moonbladex(head, c) { moonHair(head, c, 1.7); },
+  // Huyền Nguyệt: tóc đen viền đỏ, đuôi tóc buộc cao gắn trong dressMoon (moonblade.js)
+  moonblade(head) { moonHair(head); },
+  moonbladex(head) { moonHair(head); },
   // Muzan (dạng người, theo ảnh): tóc đen xoăn sóng bồng, dài chạm gáy, đuôi tóc cuộn hất ra ngoài; mái xoăn rủ lệch qua trán
   muzan(head, c) {
     skull(head, c, 1.02, 1.95, 0.302);
@@ -1064,9 +975,9 @@ export const FACE_PAINT = {
     blob(g, '#c8404a', ...fx([[160, 50], [176, 58], [184, 46], [186, 64], [196, 70], [182, 76], [176, 88], [168, 74], [156, 74], [162, 64]]));
     line(g, 'rgba(255,170,160,0.55)', 2, ...fx([[162, 56], [180, 66], [188, 78]]));
   },
-  // Huyền Nguyệt: nửa mặt nạ xương bên trái khuôn mặt, ấn trăng trên trán; dạng quỷ mở con mắt thứ ba
-  moonblade(g) { moonFace(g, false); },
-  moonbladex(g) { moonFace(g, true); },
+  // Huyền Nguyệt: sáu mắt vàng tròng đỏ, vệt lửa trên trán và cằm
+  moonblade(g) { moonFace(g); },
+  moonbladex(g) { moonFace(g); },
   // Muzan: đồng tử dọc như mắt mèo trong tròng đỏ
   muzan(g) { mirror((X) => { g.fillStyle = '#c8102a'; g.beginPath(); g.arc(X(51), 135, 7.5, 0, 7); g.fill(); g.fillStyle = '#12060a'; g.beginPath(); g.ellipse(X(51), 135, 2.2, 10, 0, 0, 7); g.fill(); }); },
   // Muzan dạng quỷ: đồng tử dọc, gân đỏ hằn trên trán, quanh mắt và hai má

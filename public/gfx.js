@@ -37,7 +37,7 @@ export function toon(color, o = {}) {
   return m;
 }
 
-const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1c1226, side: THREE.BackSide });
+export const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1c1226, side: THREE.BackSide });
 export function outlined(mesh, t = 1.07) {
   const o = new THREE.Mesh(mesh.geometry, outlineMat);
   o.scale.setScalar(t);
