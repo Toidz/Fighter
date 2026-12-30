@@ -3010,6 +3010,9 @@ function odmFlyFx(m, p) {
 // C: Dòng máu Ackerman
 function ackermanFx(p, K) {
   const g = game; p.powT = p.rageT = K.dur; p.rageCol = '#ff1414'; if (p === g.me) { g.L.powT = K.dur; g.L.powA = K.atk; }
+  // chạy nhanh để lại dư ảnh đúng dáng Levi (đen / đỏ xen nhau)
+  let gx = p.x, gz = p.z, n = 0;
+  addFx(new THREE.Group(), K.dur, () => { if (!p.alive || !(p.rageT > 0) || Math.hypot(p.x - gx, p.z - gz) < 0.6) return; gx = p.x; gz = p.z; ghostImage(p.fighter, n++ % 2 ? '#a0101c' : '#17151d', 0.4, 0.5); });
   p.fighter.playAnim('scream', 0.9); groundRing(p.x, p.y, p.z, '#0b0a0f', 4, 0.8); burst(p.x, p.y + 1.2, p.z, '#0b0a0f', 24, 6, 0.6, 0.06, -2);
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; zigzag3(p.x, p.y + 1.2, p.z, p.x + Math.sin(a) * 1.8, p.y + 0.3 + Math.random() * 2, p.z + Math.cos(a) * 1.8, '#050407', 0.22); }
   if (Math.hypot(p.x - g.L.x, p.z - g.L.z) < 45) { spName(p.x, p.y + 2.9, p.z, K); sfx.roar(); }

@@ -647,11 +647,11 @@
     t: { name: 'Cướp chiêu', icon: '🫳', cd: 20, c: '#c88aff', range: 22,
       desc: 'Giật chiêu E của người chơi đối diện trong 22 m, bấm Z lần nữa để tung chiêu đó (dùng 1 lần rồi hồi chiêu).' } };
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
-  SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1,
-    desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
-  // Levi Z: bay vòng quanh bằng bộ cơ động, K.n đợt chém mọi kẻ địch trong K.rad m, kết bằng cú chém xuyên mục tiêu chính
-  SPECIALS.bladecaptain.z = { name: 'Vũ Điệu Tử Thần', icon: '🌀', kind: 'odmstorm', cd: 25, c: '#0b0a0f', c2: '#e8f0ff', ui: '#c9c6d6', rad: 16, time: 2400, n: 12, dmg: 8, fin: 190, finAt: 200, past: 5, knock: 16, say: 'Đừng chớp mắt.',
-    desc: 'Dùng bộ cơ động 3D bay vòng quanh chiến trường với tốc độ cực đại trong 2,4 giây (không thể bị đánh trúng), tung 12 đợt chém liên hoàn vào TẤT CẢ kẻ địch trong 16 m, kết thúc bằng cú chém XUYÊN QUA mục tiêu chính (kẻ gần tâm ngắm nhất) gây sát thương cực lớn. Không có kẻ địch thì không mất lượt.' };
+  SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1, spd: 0.2,
+    desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, +20% tốc độ di chuyển, chạy để lại dư ảnh, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
+  // Levi Z: bay lên cao xoay tít K.time ms thành bão kiếm – K.n đợt chém mọi kẻ địch trong K.rad m, kết bằng cú lao xuống chém xuyên mục tiêu chính
+  SPECIALS.bladecaptain.z = { name: 'Thiên Nhận Trảm: Bão Kiếm', icon: '🌀', kind: 'odmstorm', cd: 20, c: '#0b0a0f', c2: '#e8f0ff', ui: '#c9c6d6', rad: 16, time: 6000, height: 5.5, n: 30, dmg: 4, fin: 96, finAt: 280, past: 5, knock: 16, say: 'Đừng chớp mắt.',
+    desc: 'Phóng móc bộ cơ động 3D bay lên không trung rồi xoay người cực nhanh suốt 6 giây (không thể bị đánh trúng), tạo cơn bão kiếm chém liên tục TẤT CẢ kẻ địch trong 16 m. Kết thúc bằng cú lao xuống chém XUYÊN QUA mục tiêu chính (kẻ gần tâm ngắm nhất) gây sát thương cực lớn. Không có kẻ địch thì không mất lượt.' };
   // ---- Ekko: Q thiết bị thời gian (đi rồi về) · E vùng hội tụ (chỉ Ekko thấy) · C lướt lên gõ · Z quay về chỗ cái bóng thời gian
   SPECIALS.ekko = { name: 'Dây năng lượng thời gian', icon: '⏳', kind: 'timewinder', cd: 7, c: '#3ee8c8', ui: '#7affe8', len: 13, w: 1.3, speed: 24, hold: 250, dmg: 48, knock: 3, eff: { slow: 1200 }, pose: ['throw', 0.5],
     desc: 'Phóng quả cầu năng lượng xanh nối dây về tay Ekko, bay thẳng 13 m rồi tự quay về: gây sát thương và làm chậm mọi kẻ trên đường – cả lượt đi lẫn lượt về.',
@@ -928,25 +928,24 @@
       desc: 'Dựng khiên đỡ đòn 2,5 giây: chặn 85% sát thương đánh tới từ phía trước (cung 140°), sát thương bị chặn tích thành lực phản công. Hết giờ, Đội trưởng tung cú đập khiên hình nón 6 m cực mạnh (càng chặn nhiều càng đau), kẻ trúng mất thăng bằng – choáng 1,2 giây.' },
     z: { name: 'Avengers – Khiên Vibranium', icon: '⭐', kind: 'capnova', cd: 30, c: '#7ab8ff', c2: '#ffffff', ui: '#ffd75a', jump: 7, range: 16, fwd: 10, throwAt: 700, hitAt: 980, rad: 10, dmg: 240, knock: 16, stun: 1000, say: 'Avengers... tập hợp!',
       desc: 'Triệu hồi tinh thần chiến đấu của Avengers: Đội trưởng bật lên không trung rồi ném chiếc khiên Vibranium phát sáng xuống kẻ địch gần tâm ngắm (trong 16 m; không có ai thì xuống trước mặt 10 m). Khiên tạo vụ nổ năng lượng diện rộng 10 m, sát thương cực lớn, đánh bật và choáng 1 giây. Bất tử khi đang trên không.' } };
-  // ---- Hulk: Q Cú đấm hủy diệt · E Dậm đất xung kích · C Túm & ném · Z Thịnh nộ tối thượng
-  SPECIALS.hulk = { name: 'Cú đấm hủy diệt', icon: '👊', kind: 'dash', cd: 8, c: '#6adc4a', ui: '#8aff6a', len: 9, stopAt: 1, w: 1.8, dmg: 40, knock: 8, endR: 3, endFwd: 0, endDmg: 110, endKnock: 26, endUp: 700, pose: ['superpunch', 0.5],
-    desc: 'Hulk lao tới 9 m (dừng ngay trước kẻ địch) rồi tung cú đấm cực mạnh: nổ chấn động 3 m tại nắm đấm, hất tung và đánh văng đối thủ ra thật xa.',
-    r: { name: 'Dậm đất xung kích', icon: '💥', kind: 'nova', cd: 9, c: '#6adc4a', ui: '#8aff6a', delay: 420, rad: 6.5, dmg: 95, knock: 10, up: 1000, slam: 1, pose: ['smash', 0.6],
-      desc: 'Dậm mạnh xuống mặt đất: sóng xung kích 6,5 m quanh mình, mặt đất nứt toác, kẻ địch xung quanh ngã nhào (hất tung 1 giây) và chịu sát thương lớn.' },
-    kc: { name: 'Túm & ném', icon: '🤾', kind: 'hulkthrow', cd: 11, c: '#6adc4a', ui: '#8aff6a', grab: 3.5, dist: 10, throwAt: 380, fly: 480, gdmg: 30, dmg: 120, stun: 1000, rad: 2.6, splash: 60, knock: 12, missCd: 2,
-      desc: 'Túm lấy kẻ địch gần nhất trước mặt (trong 3,5 m), nhấc bổng rồi ném văng 10 m về phía trước: rơi xuống chịu sát thương lớn và choáng 1 giây, kẻ đứng quanh chỗ rơi cũng bị văng. Boss quá nặng thì bị đập xuống tại chỗ. Trượt: hồi chiêu 2 giây.' },
-    z: { name: 'Thịnh nộ tối thượng', icon: '☢️', kind: 'hulkquake', cd: 32, c: '#7aff4a', ui: '#8aff6a', charge: 1100, wave: 900, rad: 18, dmg: 280, knock: 14, air: 1300, dur: 6, atk: 0.4, def: 0.25, spd: 0.15, asp: 1.3, say: 'HULK ĐẬP!',
-      desc: 'Giải phóng toàn bộ cơn thịnh nộ: cơ thể phát sáng xanh rực, mặt đất rung chuyển (miễn khống chế). Rồi Hulk đấm tối thượng xuống đất, làn sóng hủy diệt lan rộng 18 m, nghiền nát kẻ địch trên đường (sát thương cực lớn, hất tung). Sau đó cuồng nộ 6 giây: +40% sát thương, +30% tốc đánh, +25% phòng thủ.' } };
-  // ---- Người Nhện: Q Tơ trói & cú đá · E Đu tơ · C Giác quan nhện · Z Bão tơ nhện
-  SPECIALS.spiderman = { name: 'Tơ trói & cú đá', icon: '🕸️', kind: 'webkick', cd: 8, c: '#e8e8ee', c2: '#ffffff', ui: '#ff5a5a', range: 16, root: 3000, dmg: 30, kdmg: 110, knock: 8, zipAt: 320, kickAt: 640, missCd: 2, pose: ['shoot', 0.45],
-    desc: 'Bắn tơ tự ngắm kẻ địch gần hướng ngắm nhất (trong 16 m): TRÓI CHẶT đối thủ 3 giây, rồi Người Nhện lao tới tung cú đá cực mạnh. Trượt: hồi chiêu chỉ 2 giây.',
-    r: { name: 'Đu tơ', icon: '🕷️', kind: 'webswing', cd: 8, charges: 6, gap: 300, cap: 10, c: '#e8e8ee', ui: '#ff5a5a', len: 14, time: 550, vy: 11,
-      desc: 'Phóng tơ bám lên cao phía trước rồi đu người bay vút tới 14 m theo hướng nhìn (dùng được cả khi đang trên không). Đu liên tiếp được 6 lần, càng đu càng lên cao nhưng không quá 10 m so với mặt đất; dùng hết 6 lượt mới hồi chiêu 8 giây.' },
+  // ---- Hulk: Q Thunder Clap · E Gamma Smash · C Unstoppable Rage · Z World Breaker: Cataclysm
+  SPECIALS.hulk = { name: 'Thunder Clap', icon: '👏', kind: 'thunderclap', cd: 8, c: '#6adc4a', ui: '#8aff6a', delay: 280, len: 12, arc: 100, dmg: 116, knock: 30, pose: ['clap', 0.6],
+    desc: 'Đập mạnh hai tay vào nhau: sóng xung kích hình nón 12 m (góc 100°) phía trước, sát thương lớn và hất văng kẻ địch.',
+    r: { name: 'Gamma Smash', icon: '💥', kind: 'gammasmash', cd: 10, c: '#6adc4a', ui: '#8aff6a', range: 18, fwd: 12, delay: 700, dive: 430, vy: 13, diveV: 30, rad: 7, dmg: 122, knock: 8, up: 1100, pose: ['raise', 0.6],
+      desc: 'Nhảy vút lên rồi lao xuống chỗ đang ngắm (tự bám kẻ địch trong 18 m): tạo hố va chạm 7 m, sát thương diện rộng và hất tung kẻ địch.' },
+    kc: { name: 'Unstoppable Rage', icon: '😡', kind: 'gammarage', anyCc: 1, cd: 10, c: '#6adc4a', ui: '#8aff6a', dur: 5, red: 0.5,
+      desc: 'Gầm thét giải phóng năng lượng Gamma trong 5 giây: giảm 50% sát thương nhận vào và miễn nhiễm mọi hiệu ứng khống chế (dùng được cả khi đang bị choáng, gỡ sạch hiệu ứng đang dính).' },
+    z: { name: 'World Breaker: Cataclysm', icon: '☢️', kind: 'cataclysm', cd: 20, c: '#7aff4a', ui: '#8aff6a', charge: 700, n: 7, every: 380, rad: 15, dmg: 24, fin: 56, knock: 4, finKnock: 20, up: 1200, red: 0.5, say: 'HULK ĐẬP!',
+      desc: 'Toàn thân phát sáng Gamma xanh lục, đấm xuống đất liên tiếp 7 lần: mỗi cú tạo địa chấn 15 m quanh Hulk, cú cuối mạnh gấp đôi, hất tung và đánh văng. Suốt chiêu miễn khống chế, giảm 50% sát thương nhận (vẫn đi lại được).' } };
+  // ---- Người Nhện: Q Web Strike · E Web Bomb · C Giác quan nhện · Z Maximum Spider Assault
+  SPECIALS.spiderman = { name: 'Web Strike', icon: '🕸️', kind: 'webstrike', cd: 8, c: '#e8e8ee', c2: '#ffffff', ui: '#ff5a5a', range: 18, web: 6, dmg: 110, stun: 1200, knock: 8, zipAt: 120, hitAt: 420, missCd: 1, pose: ['shoot', 0.3],
+    desc: 'Bắn tơ vào kẻ địch gần hướng ngắm nhất (trong 18 m), kéo bản thân lao vút tới và tung cú đá trên không: sát thương lớn, choáng 1,2 giây. Không có mục tiêu: hồi chiêu chỉ 1 giây.',
+    r: { name: 'Web Bomb', icon: '💣', kind: 'webbomb', cd: 10, c: '#e8e8ee', c2: '#ffffff', ui: '#ff5a5a', range: 18, fwd: 11, fly: 450, rad: 6, dmg: 122, root: 2500, pose: ['throw', 0.45],
+      desc: 'Bắn một quả cầu tơ vào khu vực đang ngắm (tự bám kẻ địch trong 18 m): quả cầu phát nổ bán kính 6 m, gây sát thương lớn và giăng mạng nhện TRÓI CHÂN mọi kẻ địch 2,5 giây.' },
     kc: { name: 'Giác quan nhện', icon: '⚡', kind: 'spidersense', cd: 12, c: '#ff3a3a', ui: '#ff5a5a', dur: 3.5, n: 3, dash: 3.5,
       desc: 'Cảm nhận nguy hiểm trong 3,5 giây: tự động NÉ 3 đòn đánh tới (kể cả chiêu thức), mỗi lần né lướt ngang thần tốc 3,5 m ra khỏi đường đòn.' },
-    z: { name: 'Bão tơ nhện', icon: '🌪️', kind: 'webstorm', cd: 35, c: '#f4f4f8', c2: '#ff3a3a', ui: '#ff5a5a', jump: 9, stormAt: 900, diveAt: 1450, diveV: 45, landAt: 1750,
-      rad: 14, root: 2500, sdmg: 40, brad: 6, dmg: 260, knock: 10, stun: 1200, say: 'Bão tơ nhện!',
-      desc: 'Tích tụ toàn bộ năng lượng, phóng vút lên không trung 9 m (bất tử, miễn khống chế cho tới khi đáp) và bắn hàng trăm sợi tơ liên tục: bão tơ phủ kín vùng 14 m, TRÓI CHẶT mọi kẻ địch 2,5 giây. Đòn kết thúc: lao xuống từ trên cao tung cú đấm cực mạnh tạo vụ nổ tơ nhện 6 m – sát thương CỰC ĐẠI, kẻ trúng bị trói và choáng 1,2 giây.' } };
+    z: { name: 'Maximum Spider Assault', icon: '🕷️', kind: 'spiderassault', cd: 20, c: '#f4f4f8', c2: '#ff3a3a', ui: '#ff5a5a', rad: 14, max: 6, web: 4, gather: 700, n: 12, every: 130, dmg: 8, wind: 450, brad: 8, fin: 92, knock: 16, stun: 1200, say: 'Maximum Spider!',
+      desc: 'Phóng tơ lên mọi kẻ địch trong 14 m (tối đa 6), kéo chúng lại và hất bổng lên không trung, rồi tung chuỗi 12 đòn đấm đá tốc độ cao (bất tử suốt chiêu). Kết thúc bằng cú đập từ trên cao tạo vụ nổ tơ nhện 8 m: sát thương cực lớn, hất văng và choáng.' } };
   // ---- Kibutsuji Muzan: Q Huyết Tiên Loạn Vũ · E Huyết Hải Quỷ Vực · C Tái Tạo Tối Thượng · Z Quỷ Vương Giáng Thế (hoá dạng quỷ)
   SPECIALS.muzan = { name: 'Huyết Tiên Loạn Vũ', icon: '🩸', kind: 'bloodwhip', cd: 8, c: '#d81e3a', c2: '#1a0004', ui: '#ff4a5a', delay: 280, n: 3, every: 340, len: 11, arc: 150, dmg: 38.4, fin: 64, knock: 2, finKnock: 5, up: 1000, pose: ['raise', 0.5],
     desc: 'Biến hai cánh tay và lưng thành 8 XÚC TU MÁU đỏ đen, quét liên tục về phía trước 3 lần (11 m, hình quạt 150°, trúng nhiều mục tiêu): mỗi đòn 120% sát thương vật lý; đòn cuối 200% sát thương và hất tung kẻ địch 1 giây.',

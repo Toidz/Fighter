@@ -419,78 +419,83 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  // Hulk C: túm kẻ địch gần nhất trước mặt (trong K.grab m), nhấc bổng rồi ném văng K.dist m về phía trước:
-  // rơi xuống gây sát thương lớn + choáng, văng cả kẻ đứng quanh chỗ rơi. Boss / quái to: không nhấc nổi, chỉ đập xuống tại chỗ.
-  c.hulkthrow = function (room, p, K, m) {
-    const t = now(), yaw = yawOf(p, m), fx = Math.sin(yaw), fz = Math.cos(yaw), wk = wkOf(p, '.c');
-    let tg = null, bd = K.grab;
-    for (const o of foesNear(room, p, K.grab, t)) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if ((d < 1.4 || (dx * fx + dz * fz) / d > 0.4) && d < bd) { bd = d; tg = o; } }
-    p.yaw = yaw; busy(p, t, K.throwAt + 250); if (p.veh) dismount(room, p);
-    if (!tg) { p.cCd = t + K.missCd * 1000; bcast(room, { t: 'spc', id: p.id, k: 'hgrab', ...pos(p), yaw: r2(yaw), miss: 1 }); return true; }
-    const heavy = tg.kind === 'boss' || (tg.rad || 0) > 1.5, hold = K.throwAt + K.fly + K.stun;
-    const l = heavy ? 0 : S.lineLen(mapOf(room), p.x, p.z, yaw, K.dist), lx = heavy ? tg.x : p.x + fx * l, lz = heavy ? tg.z : p.z + fz * l;
-    damage(room, p, tg, K.gdmg, 0, 0, 0, wk, { eff: { stun: hold } }); stunMob(tg, hold, t);
-    if (!heavy) pullTo(room, tg, p.x + fx * 1.3, p.z + fz * 1.3, 150); // túm về sát trước mặt
-    bcast(room, { t: 'spc', id: p.id, k: 'hgrab', ...pos(p), yaw: r2(yaw), tg: tg.id, ta: K.throwAt / 1000, fl: K.fly / 1000 });
-    later(room, K.throwAt, () => { if (!p.alive || !tg.alive || heavy) return; knockUp(room, tg, K.fly, 9); pullTo(room, tg, lx, lz, K.fly); });
-    later(room, K.throwAt + K.fly, () => {
-      if (!p.alive) return; const x = heavy ? tg.x : lx, z = heavy ? tg.z : lz;
-      if (tg.alive) damage(room, p, tg, K.dmg, fx, fz, 4, wk, { eff: { stun: K.stun } });
-      areaHit(room, p, x, 0.8, z, K.rad, K.splash, K.knock, wk, { flat: 1, skip: new Set([tg.id]) });
-      bcast(room, { t: 'spc', id: p.id, k: 'hthrown', x: r2(x), y: 0, z: r2(z), r: K.rad });
+  // Hulk Q Thunder Clap: đập hai tay, sóng xung kích hình nón K.len m
+  sp.thunderclap = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.len, 0.75, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000 });
+    later(room, K.delay, () => { if (p.alive) coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, K.knock, wk); });
+    return true;
+  };
+  // Hulk E Gamma Smash: nhảy lên (client tự bay) rồi lao xuống điểm ngắm: K.rad m – K.dmg + hất tung
+  sp.gammasmash = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t);
+    const len = S.lineLen(mapOf(room), p.x, p.z, P.yaw, Math.hypot(P.x - p.x, P.z - p.z)), x = p.x + Math.sin(P.yaw) * len, z = p.z + Math.cos(P.yaw) * len;
+    setCd(p, second, K, t); busy(p, t, K.delay + 250); freeCc(p, t, K.delay); p.yaw = P.yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, P.yaw), tx: r2(x), tz: r2(z), d: K.delay / 1000, rad: K.rad });
+    later(room, K.delay, () => {
+      if (!p.alive) return;
+      if (p.bot) { p.x = x; p.z = z; }
+      const hs = areaHit(room, p, x, 0.9, z, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: 4 }).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
+      for (const o of hs) knockUp(room, o, K.up, 13);
+      if (hs.length) bcast(room, { t: 'yaup', id: p.id, ids: hs.map((o) => o.id) });
+      bcast(room, { t: 'spc', id: p.id, k: 'gsland', x: r2(x), y: 0, z: r2(z), r: K.rad });
     });
     return true;
   };
-  // Hulk Z: giải phóng toàn bộ cơn thịnh nộ – K.charge ms phát sáng xanh rực, mặt đất rung (miễn khống chế), rồi đấm tối thượng xuống đất:
-  // sóng hủy diệt lan dần ra K.rad m (mỗi kẻ dính 1 lần, hất tung), sau đó cuồng nộ K.dur giây (tăng sát thương, tốc đánh, phòng thủ, tốc chạy)
-  z.hulkquake = function (room, p, K) {
-    const t = now(), wk = wkOf(p, '.z'), x = p.x, y = p.y, zz = p.z, once = new Set(), N = 6;
-    busy(p, t, K.charge + 400);
-    p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + K.charge + K.dur * 1000); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0; p.slowUntil = 0;
-    bcast(room, { t: 'zsk', id: p.id, k: 'hquake', x: r2(x), y: r2(y), z: r2(zz), r: K.rad, c: K.charge / 1000, w: K.wave / 1000, d: K.dur });
-    for (let i = 1; i <= N; i++) later(room, K.charge + (i - 1) * K.wave / N, () => {
+  // Hulk C Unstoppable Rage: K.dur giây giảm K.red sát thương nhận vào, miễn khống chế (xoá hiệu ứng đang dính)
+  c.gammarage = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000;
+    freeCc(p, t, ms); p.slowUntil = 0;
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '☢️ CUỒNG NỘ';
+    bcast(room, { t: 'spc', id: p.id, k: 'grage', ...pos(p), d: K.dur });
+    return true;
+  };
+  // Hulk Z World Breaker: gồng K.charge ms rồi đấm đất K.n lần (mỗi K.every ms), mỗi cú địa chấn K.rad m quanh Hulk; cú cuối K.fin + hất tung
+  z.cataclysm = function (room, p, K) {
+    const t = now(), wk = wkOf(p, '.z'), total = K.charge + (K.n - 1) * K.every + 300;
+    busy(p, t, total); freeCc(p, t, total); p.slowUntil = 0; if (p.veh) dismount(room, p);
+    if (!(p.drUntil > t + total)) { p.dr = K.red; p.drUntil = t + total; p.drTxt = '☢️ CUỒNG NỘ'; }
+    bcast(room, { t: 'zsk', id: p.id, k: 'gcata', ...pos(p), c: K.charge / 1000, d: total / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, K.charge + i * K.every, () => {
       if (!p.alive) return;
-      for (const o of areaHit(room, p, x, y + 0.6, zz, K.rad * i / N, K.dmg, K.knock, wk, { flat: 1, maxY: y + 5, skip: once }) || []) { once.add(o.id); knockUp(room, o, K.air, 14); }
-    });
-    later(room, K.charge, () => {
-      if (!p.alive) return;
-      p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = now() + K.dur * 1000; setHaste(room, p, { asp: K.asp, dur: K.dur });
+      const last = i === K.n - 1;
+      const hs = areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, last ? K.fin : K.dmg, last ? K.finKnock : K.knock, wk, { flat: 1, maxY: p.y + 5 }).filter((o) => o.alive && o.kind !== 'boss' && o.kind !== 'tower');
+      if (last) { for (const o of hs) knockUp(room, o, K.up, 15); if (hs.length) bcast(room, { t: 'yaup', id: p.id, ids: hs.map((o) => o.id) }); }
+      bcast(room, { t: 'zsk', id: p.id, k: 'gquake', i, last: last ? 1 : 0, ...pos(p), r: K.rad });
     });
     return true;
   };
-  // Người Nhện Q: bắn tơ tự ngắm kẻ địch gần hướng ngắm nhất (trong K.range m), trói chặt K.root ms, rồi lao tới tung cú đá (client tự lướt tới msg.zx/zz)
-  sp.webkick = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), fx = Math.sin(yaw), fz = Math.cos(yaw), map = mapOf(room);
-    let tg = null, bd = Infinity;
-    for (const o of foesNear(room, p, K.range, t)) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / d > 0.75 && d < bd && !S.lineBlocked(map, p.x, p.z, o.x, o.z)) { bd = d; tg = o; } }
+  // Người Nhện Q Web Strike: bắn tơ vào kẻ địch gần hướng ngắm, kéo mình lao tới (client tự lướt tới msg.zx/zz) rồi đá trên không: K.dmg + choáng K.stun ms
+  sp.webstrike = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), aim = aimFoe(room, p, yaw, K.range, 0.72, t);
+    const tg = aim && !S.lineBlocked(map, p.x, p.z, aim.x, aim.z) ? aim : null;
     setCd(p, second, K, t); if (p.veh) dismount(room, p);
     if (!tg) { p.yaw = yaw; busy(p, t, 300); p[second ? 'rCd' : 'spCd'] = t + K.missCd * 1000; bcast(room, { ...spMsg(p, second, yaw), miss: 1 }); return true; }
-    const d = Math.hypot(tg.x - p.x, tg.z - p.z) || 1, stop = Math.max(0, d - (tg.rad || 0.6) - 1.1);
-    yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.yaw = yaw; busy(p, t, K.kickAt + 200);
+    const d = Math.hypot(tg.x - p.x, tg.z - p.z) || 1, stop = Math.max(0, d - (tg.rad || 0.6) - 1);
+    yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.yaw = yaw; busy(p, t, K.hitAt + 200); freeCc(p, t, K.hitAt);
     const msg = { ...spMsg(p, second, yaw), tg: tg.id, tx: r2(tg.x), tz: r2(tg.z), zip: 1, zat: K.zipAt / 1000, zx: r2(p.x + (tg.x - p.x) / d * stop), zz: r2(p.z + (tg.z - p.z) / d * stop) };
-    damage(room, p, tg, K.dmg, 0, 0, 0, wk, { eff: { root: K.root } }); stunMob(tg, K.root, t);
+    damage(room, p, tg, K.web, 0, 0, 0, wk, { eff: { root: K.hitAt + 100 } }); stunMob(tg, K.hitAt + 100, t); // tơ dính: không chạy kịp
     bcast(room, msg);
     if (p.bot) later(room, K.zipAt, () => { p.x = msg.zx; p.z = msg.zz; });
-    later(room, K.kickAt, () => { // cú đá khi đã lao tới sát mục tiêu đang bị trói
+    later(room, K.hitAt, () => {
       if (!p.alive || !tg.alive) return; const dx = tg.x - p.x, dz = tg.z - p.z, l = Math.hypot(dx, dz) || 1;
-      if (l > (tg.rad || 0) + 4) return;
-      damage(room, p, tg, K.kdmg, dx / l, dz / l, K.knock, wk);
+      if (Math.hypot(tg.x - msg.zx, tg.z - msg.zz) > 6) return; // đo từ điểm đáp: mạng trễ vị trí cũng không làm hụt đòn
+      damage(room, p, tg, K.dmg, dx / l, dz / l, K.knock, wk, { eff: { stun: K.stun } }); stunMob(tg, K.stun, now());
       bcast(room, { t: 'spc', id: p.id, k: 'hkick', ...pos(p), yaw: r2(Math.atan2(dx, dz)), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z) });
     });
     return true;
   };
-  // Người Nhện E: phóng tơ bám lên cao phía trước rồi đu người bay tới K.len m theo hướng nhìn (client tự bay)
-  // K.charges lượt đu liên tiếp (cách nhau tối thiểu K.gap ms), hết lượt mới hồi chiêu; msg.n: số lượt còn lại (client đồng bộ ô phím)
-  sp.webswing = function (room, p, K, yaw, second) {
-    const t = now(), ck = second ? 'rCh' : 'spCh', len = S.lineLen(mapOf(room), p.x, p.z, yaw, K.len);
-    if (t < (p.blinkGap || 0)) return false;
-    if (!(p[ck] > 0)) p[ck] = K.charges || 1; // đã hồi chiêu xong: nạp lại đủ lượt
-    p[ck]--; p.blinkGap = t + (K.gap || 0);
-    if (p[ck] <= 0) setCd(p, second, K, t);
-    p.yaw = yaw; p.lastAtkAt = t; if (p.veh) dismount(room, p);
-    const msg = { ...spMsg(p, second, yaw), len: r2(len), d: K.time / 1000, zx: r2(p.x + Math.sin(yaw) * len), zz: r2(p.z + Math.cos(yaw) * len), n: p[ck] };
-    if (p.bot) { p.x = msg.zx; p.z = msg.zz; }
-    bcast(room, msg);
+  // E Web Bomb: quả cầu tơ bay K.fly ms tới điểm ngắm rồi nổ K.rad m: K.dmg + trói chân K.root ms
+  sp.webbomb = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t), y0 = p.y, ty = P.tg ? P.tg.y || 0 : y0;
+    setCd(p, second, K, t); busy(p, t, 350); p.yaw = P.yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, P.yaw), tx: r2(P.x), ty: r2(ty), tz: r2(P.z), d: K.fly / 1000, rad: K.rad, root: K.root / 1000 });
+    later(room, K.fly, () => {
+      if (!p.alive) return;
+      for (const o of areaHit(room, p, P.x, ty + 0.9, P.z, K.rad, K.dmg, 0, wk, { flat: 1, maxY: ty + 4, fx: { eff: { root: K.root } } })) stunMob(o, K.root, now());
+    });
     return true;
   };
   // Akaza C: lướt tới K.len m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó – client tự lướt) rồi tung cú đá đánh văng;
@@ -521,19 +526,38 @@ module.exports = function createHeroes(A) {
     bcast(room, { t: 'spc', id: p.id, k: 'hsenseon', ...pos(p), d: K.dur });
     return true;
   };
-  // Người Nhện Z: phóng lên trời (client tự bay), bắn hàng trăm sợi tơ thành bão tơ K.rad m trói chặt mọi kẻ địch,
-  // rồi lao xuống đấm cực mạnh – nổ tơ K.brad m: sát thương cực đại, trói + choáng K.stun ms. Bất tử trong lúc trên không.
-  z.webstorm = function (room, p, K) {
-    const t = now(), x = p.x, y = p.y, zz = p.z, wk = wkOf(p, '.z');
-    busy(p, t, K.landAt + 300); if (p.veh) dismount(room, p);
-    p.godUntil = Math.max(p.godUntil || 0, t + K.landAt); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + K.landAt); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0;
-    bcast(room, { t: 'zsk', id: p.id, k: 'webstorm', x: r2(x), y: r2(y), z: r2(zz), r: K.rad, st: K.stormAt / 1000, d: K.landAt / 1000 });
-    later(room, K.stormAt, () => { if (!p.alive) return; const h = areaHit(room, p, x, y + 0.6, zz, K.rad, K.sdmg, 0, wk, { flat: 1, maxY: y + 8, fx: { eff: { root: K.root } } }) || []; for (const o of h) stunMob(o, K.root, now()); });
-    later(room, K.landAt, () => {
+  // Người Nhện Z Maximum Spider Assault: tơ kéo tối đa K.max kẻ địch trong K.rad m lại và hất bổng, đấm đá K.n đòn (bất tử),
+  // rồi đập từ trên cao: nổ tơ K.brad m – K.fin + hất văng + choáng
+  z.spiderassault = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.z'), map = mapOf(room), list = foesNear(room, p, K.rad, t).slice(0, K.max);
+    if (!list.length) { p.zCd = t + 1000; return false; }
+    const first = list[0], cx = first.x, cz = first.z, rush = K.gather + K.n * K.every, total = rush + K.wind;
+    if (p.veh) dismount(room, p);
+    p.yaw = Math.atan2(cx - p.x, cz - p.z); busy(p, t, total + 300); freeCc(p, t, total + 100); p.godUntil = Math.max(p.godUntil || 0, t + total + 100);
+    const alive = () => list.filter((o) => o.alive);
+    for (const o of list) { damage(room, p, o, K.web, 0, 0, 0, wk, { eff: { stun: total } }); stunMob(o, total, t); }
+    bcast(room, { t: 'zsk', id: p.id, k: 'sastart', ...pos(p), yaw: r2(p.yaw), ids: list.map((o) => o.id), tx: r2(cx), tz: r2(cz), d: K.gather / 1000, tot: total / 1000 });
+    later(room, K.gather * 0.35, () => { // kéo cả đám lại một chỗ rồi hất lên
+      alive().forEach((o, i) => { if (i) { const a = i * 2.4; pullTo(room, o, cx + Math.sin(a) * 1.3, cz + Math.cos(a) * 1.3, 180); } });
+    });
+    later(room, K.gather * 0.6, () => { const up = alive(); for (const o of up) knockUp(room, o, 900, 13); bcast(room, { t: 'yaup', id: p.id, ids: up.map((o) => o.id) }); });
+    let a = p.yaw + Math.PI;
+    for (let i = 0; i < K.n; i++) later(room, K.gather + i * K.every, () => {
       if (!p.alive) return;
-      const h = areaHit(room, p, p.x, p.y + 0.6, p.z, K.brad, K.dmg, K.knock, wk, { flat: 1, maxY: p.y + 5, fx: { eff: { root: K.stun, stun: K.stun } } }) || [];
-      for (const o of h) stunMob(o, K.stun, now());
-      bcast(room, { t: 'zsk', id: p.id, k: 'webstormland', ...pos(p), r: K.brad });
+      const up = alive(); if (!up.length) return;
+      const tg = up[i % up.length]; a += 2.3;
+      const at = { x: tg.x + Math.sin(a) * (1.2 + (tg.rad || 0)), z: tg.z + Math.cos(a) * (1.2 + (tg.rad || 0)), y: 0 }, from = pos(p);
+      S.resolveCircles(map, at, C.PLAYER_R); p.yaw = Math.atan2(tg.x - at.x, tg.z - at.z); jirenMove(room, p, at.x, at.z);
+      for (const o of up) { damage(room, p, o, K.dmg, 0, 0, 0, wk); knockUp(room, o, K.every + 200, 3.4); } // giữ lơ lửng
+      bcast(room, { t: 'zsk', id: p.id, k: 'sahit', i, x: from.x, y: from.y, z: from.z, x2: r2(at.x), z2: r2(at.z), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z), yaw: r2(p.yaw) });
+    });
+    const centre = () => { const up = alive(); return up.length ? { x: up.reduce((s, o) => s + o.x, 0) / up.length, z: up.reduce((s, o) => s + o.z, 0) / up.length, y: up[0].y || 0 } : { x: cx, z: cz, y: 0 }; };
+    later(room, rush, () => { if (!p.alive) return; const c0 = centre(); p.yaw = Math.atan2(c0.x - p.x, c0.z - p.z); bcast(room, { t: 'zsk', id: p.id, k: 'sawind', ...pos(p), yaw: r2(p.yaw), tx: r2(c0.x), tz: r2(c0.z), d: K.wind / 1000 }); });
+    later(room, total, () => {
+      if (!p.alive) return;
+      const c0 = centre(); jirenMove(room, p, c0.x - Math.sin(p.yaw) * 0.8, c0.z - Math.cos(p.yaw) * 0.8);
+      for (const o of areaHit(room, p, c0.x, c0.y + 0.9, c0.z, K.brad, K.fin, K.knock, wk, { flat: 1, fx: { eff: { stun: K.stun } } })) stunMob(o, K.stun, now());
+      bcast(room, { t: 'zsk', id: p.id, k: 'safin', x: r2(c0.x), y: 0, z: r2(c0.z), r: K.brad });
     });
     return true;
   };
