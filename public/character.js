@@ -15,7 +15,7 @@ const darker = (c, f = 0.7) => '#' + col(c).multiplyScalar(f).getHexString();
 const FACE_STYLE = {
   threeblade: { eye: 'sharp', brow: 'angry', mouth: 'frown', marks: ['scarL'], eyeColor: '#1e1a1a', iris: 0.78, browColor: '#24402c' },
   strawhat: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // mắt tròn, miệng cười và sẹo vẽ trong FACE_PAINT
-  cook: { eye: 'sharp', brow: 'curl', mouth: 'smirk' },
+  cook: { px: 512 }, // vẽ riêng trong sanjiFace
   scout: { eye: 'sharp', brow: 'angry', mouth: 'frown', iris: 1.16, browColor: '#2a1c14' },
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
   orangegi: { px: 512 }, // vẽ riêng trong gokuFaceRef (ảnh mặt nét gấp đôi)
@@ -174,6 +174,40 @@ function brolyFace(g, p) {
   }
 }
 // mặt Jiren theo ảnh: hai mắt đen to hình hạnh nhân xếch lên, đồng tử xám nhạt, gờ chân mày trũng (không lông mày), mũi chỉ hai khe nhỏ, miệng mím trễ
+// Sanji (theo ảnh mẫu): mắt trái sắc mí nặng, lông mày xoắn ốc; mắt phải khuất sau mái tóc; ria lún phún, chòm râu nhọn dưới cằm, râu chân lún phún quanh hàm
+function sanjiFace(g, p) {
+  const INK = '#1a120c', LN = 'rgba(120,70,40,0.7)', BEARD = '#3a2814';
+  const path = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); };
+  const poly = (pts, fill) => { path(pts); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const stroke = (c, w, ...pts) => { path(pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  for (const s of [-1, 1]) { // s = 1: nửa phải ảnh = mắt trái nhân vật (lộ ra); s = -1: mắt phải (sau mái tóc)
+    const X = (d) => 128 + s * d, eye = [[X(22), 141], [X(30), 129, X(52), 125], [X(70), 122, X(80), 131], [X(62), 146, X(24), 141]];
+    poly(eye, '#ffffff');
+    g.save(); path(eye); g.closePath(); g.clip();
+    g.fillStyle = '#3a6ab8'; g.beginPath(); g.arc(X(50), 134, 7.5, 0, 7); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(X(50), 134, 4, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(50) - 2, 131, 1.8, 0, 7); g.fill();
+    g.fillStyle = 'rgba(60,40,30,0.22)'; g.fillRect(X(0) - 90, 118, 180, 9); g.restore();
+    stroke(INK, 5.5, [X(19), 140], [X(30), 126, X(52), 122], [X(72), 119, X(83), 129]); // mí trên dày
+    stroke(INK, 2, [X(28), 143], [X(56), 146, X(76), 136]);                                 // mí dưới
+    // lông mày: từ đuôi mắt vắt vào trong, đầu mày cuộn thành vòng xoắn ốc hướng lên trán
+    path([[X(88), 113], [X(60), 101, X(34), 104]]); g.strokeStyle = INK; g.lineWidth = 3.4; g.stroke();
+    const cx = X(30), cy = 94; g.beginPath();
+    for (let i = 0; i <= 50; i++) { const a = Math.PI * 0.5 + s * (i / 50) * Math.PI * 3.3, r = 10 - (i / 50) * 8.5, x = cx + Math.cos(a) * r * s, y = cy + Math.sin(a) * r; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.lineWidth = 3; g.stroke();
+  }
+  stroke(LN, 2.2, [131, 146], [136, 168], [126, 172]);                       // sống mũi
+  stroke(LN, 1.8, [200, 176], [192, 192]); stroke(LN, 1.8, [56, 176], [64, 192]); // nếp má
+  stroke(INK, 3, [108, 204], [128, 201, 148, 205]);                           // miệng mím, hơi trễ
+  stroke(LN, 2, [120, 213], [128, 215, 136, 213]);                            // môi dưới
+  // râu chân lún phún quanh miệng và dọc hàm
+  g.fillStyle = 'rgba(70,45,25,0.35)';
+  for (let i = 0; i < 260; i++) { const a = Math.random() * Math.PI, r = 44 + Math.random() * 34, x = 128 + Math.cos(a) * r * 1.15, y = 196 + Math.sin(a) * r * 0.72; if (y > 196 && Math.abs(x - 128) > 10) g.fillRect(x, y, 1.6, 1.6); }
+  for (let i = 0; i < 40; i++) { const x = 104 + Math.random() * 48, y = 194 + Math.random() * 5; if (Math.abs(x - 128) > 4) g.fillRect(x, y, 1.6, 1.6); } // ria mép
+  // chòm râu: vạch mảnh dưới môi rồi bè ra thành mũi nhọn ở cằm
+  poly([[126, 217], [130, 217], [131, 228], [140, 234], [128, 252], [116, 234], [125, 228]], BEARD);
+  stroke('rgba(255,255,255,0.18)', 1.2, [128, 230], [128, 246]);
+}
 function jirenFace(g) {
   const INK = '#0e0a12', LN = 'rgba(80,66,100,0.8)';
   const path = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); };
@@ -269,6 +303,7 @@ function faceTexture(p) {
     if (p.outfit === 'gokublack') return gokuFaceRef(g, p, true);
     if (p.outfit === 'broly') return brolyFace(g, p);
     if (p.outfit === 'jiren') return jirenFace(g);
+    if (p.outfit === 'cook') return sanjiFace(g, p);
     if (p.outfit === 'gokussj4') return gokuFaceRef(g, p);
     if (p.outfit === 'prince') return vegetaFace(g, p);
     const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -1432,6 +1467,8 @@ const KEYS = {
   palmR: [[0, ...IDLE], [0.15, -0.2, 0.3, -1.6, -0.25, 0, 0, -0.5, 0.15, -1.0], [0.35, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [0.7, -1.6, -0.05, 0, 0.3, 0.16, 0.2, -0.6, 0.2, -1.0], [1, ...IDLE]],
   palmL: [[0, ...IDLE], [0.15, -0.5, 0.15, -1.0, 0.25, 0, 0, -0.2, 0.3, -1.6], [0.35, -0.6, 0.2, -1.0, -0.3, 0.16, -0.2, -1.6, -0.05, 0], [0.7, -0.6, 0.2, -1.0, -0.3, 0.16, -0.2, -1.6, -0.05, 0], [1, ...IDLE]],
   unblind: [[0, ...IDLE], [0.25, -2.5, -0.55, -2.3, -0.1, -0.1, 0, -0.1, 0.15, -0.3], [0.45, -2.5, -0.55, -2.3, -0.1, -0.1, 0, -0.1, 0.15, -0.3], [0.62, -1.4, 0.9, -0.2, 0.2, 0.1, 0, -1.1, -0.6, -0.4], [0.88, -1.4, 0.9, -0.2, 0.2, 0.1, 0, -1.1, -0.6, -0.4], [1, ...IDLE]],
+  rocketcharge: [[0, ...IDLE], [0.15, 1.1, 0.3, -0.1, 0.6, 0.1, 0, -1.2, 0.4, -1.2], [1, 1.1, 0.3, -0.1, 0.6, 0.1, 0, -1.2, 0.4, -1.2]], // Luffy: kéo tay phải ra sau
+  iaicharge: [[0, ...IDLE], [0.1, 0.5, 0.9, -1.4, -1.0, 0.3, -0.2, -0.4, 0.5, -0.8], [1, 0.5, 0.9, -1.4, -1.0, 0.3, -0.2, -0.4, 0.5, -0.8]], // Zoro: thế bạt kiếm, kiếm thu về sau hông trái
   quakecharge: [[0, ...IDLE], [0.07, -2.95, 0.16, -0.12, 0.12, -0.06, 0.12, 0.35, 0.45, -1.35], [0.97, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45], [1, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45]], // Râu Trắng: gồng người, giơ tay phải lên trời
   finalflash: [[0, ...IDLE], [0.14, -0.35, 1.4, -0.1, 0, -0.2, 0.15, -0.35, 1.4, -0.1], [0.66, -0.35, 1.5, -0.05, 0, -0.26, 0.2, -0.35, 1.5, -0.05], [0.75, -1.55, 0.2, -0.05, 0, 0.18, 0.4, -1.55, 0.2, -0.05], [0.95, -1.55, 0.2, -0.05, 0, 0.15, 0.35, -1.55, 0.2, -0.05], [1, ...IDLE]], // Vegeta: dang hai tay gồng rồi chắp lại đẩy ra
   groundpunch: [[0, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45], [0.22, -1.15, 0, -0.05, 0.35, 1.15, 0.75, 0.7, 0.55, -0.7], [0.75, -1.1, 0, -0.05, 0.35, 1.1, 0.7, 0.7, 0.55, -0.7], [1, ...IDLE]],

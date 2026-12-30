@@ -6192,7 +6192,7 @@ function updateGame(dt) {
       if (p.ghX === undefined) { p.ghX = p.x; p.ghZ = p.z; }
       else if (Math.hypot(p.x - p.ghX, p.z - p.ghZ) > 0.45) { ghostImage(f, '#9cc4ff', 0.42, 0.5); p.ghX = p.x; p.ghZ = p.z; }
     } else p.ghX = undefined;
-    if (f.setLook) f.setLook(!p.alive ? null : (on && bk.look) || (p.profile.outfit === 'strawhat' && p.form ? 'gear' + (p.form + 1) : p.profile.outfit === 'foxninja' && p.form ? 'fox' + p.form : null)); // Tam kiếm phái · Gear 2–5 · Naruto
+    if (f.setLook) f.setLook(!p.alive ? null : (on && bk.look) || (p.hLook ? p.hLook.id : null) || (p.profile.outfit === 'strawhat' && p.form ? 'gear' + (p.form + 1) : p.profile.outfit === 'foxninja' && p.form ? 'fox' + p.form : null)); // Tam kiếm phái · Gear 2–5 · Naruto
     const susOn = !!(on && bk.susanoo);
     if (susOn && !p.susan) { p.susan = buildSusanoo(); f.group.add(p.susan); p.susan.scale.setScalar(0.05); }
     if (p.susan) {
@@ -6604,8 +6604,9 @@ addEventListener('keydown', (e) => {
   if (L.kmT && ['Space', 'ShiftLeft', 'ShiftRight', 'Tab', 'Digit1', 'Digit2', 'KeyQ', 'KeyE', 'KeyC', 'KeyZ', 'KeyX', 'KeyR', 'KeyT', 'KeyF'].includes(e.code)) return; // đang đứng tấn tụ chưởng: không làm việc khác
   const V = L.veh && game.veh.get(L.veh) ? VEH[game.veh.get(L.veh).k] : null;
   if (e.code === 'Space' && locked() && game.me.alive && L.grounded && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && performance.now() >= game.cdEnd && (!V || V.jump) && !(L.wchair && !V)) { L.vy = V ? 10 : 8.3 * heroJumpMul(); L.grounded = false; L.airJ = 0; }
-  else if (e.code === 'Space' && !e.repeat && locked() && game.me.alive && !L.grounded && !V && !L.airJ && !L.rush && !L.hover && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && !L.wchair && performance.now() >= game.cdEnd) { // nhảy lần 2 trên không
-    L.airJ = 1; L.vy = 8.3 * heroJumpMul(); burst(L.x, L.y + 0.2, L.z, '#ffffff', 10, 4, 0.35, 0.1, 2); groundRing(L.x, L.y + 0.05, L.z, '#bfe6ff', 1.2, 0.3); if (!game.me.fighter.attacking) game.me.fighter.playAnim('flip', 0.45); sfx.jump();
+  else if (e.code === 'Space' && !e.repeat && locked() && game.me.alive && !L.grounded && !V && (!L.airJ || (L.skyUntil || 0) > performance.now()) && !L.rush && !L.hover && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && !L.wchair && performance.now() >= game.cdEnd) { // nhảy lần 2 trên không (Sanji Sky Walk: nhảy liên tiếp)
+    const sky = (L.skyUntil || 0) > performance.now();
+    L.airJ = 1; L.vy = (sky ? 9 : 8.3) * heroJumpMul(); burst(L.x, L.y + 0.2, L.z, sky ? '#4ab0ff' : '#ffffff', sky ? 18 : 10, 4, 0.35, 0.1, 2); groundRing(L.x, L.y + 0.05, L.z, sky ? '#4ab0ff' : '#bfe6ff', sky ? 1.6 : 1.2, 0.3); if (!game.me.fighter.attacking) game.me.fighter.playAnim('flip', 0.45); sfx.jump();
   }
   if (e.code === 'KeyP') cycleCamDist();
   if (e.code === 'KeyO') { view.fp = !view.fp; if (!view.fp) camElev = Math.max(-0.3, camElev); }
@@ -6764,7 +6765,7 @@ function frame(now) {
 /* ============================================================ Khởi động */
 // nút ⚙️: bấm để mở bảng chọn chất lượng đồ hoạ
 initZombie({ send, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, sfx, tone, noise });
-initHeroes({ game: () => game, canvas: () => renderer.domElement, camYaw: () => camYaw, isFoe: (o) => o.alive && o !== game.me && !isAlly(o) && !(o.mob && o.owner === net.id) && !(!o.mob && (o.flags & C.F_INVIS)),
+initHeroes({ game: () => game, canvas: () => renderer.domElement, camYaw: () => camYaw, setCamYaw: (y) => { camYaw = y; }, isFoe: (o) => o.alive && o !== game.me && !isAlly(o) && !(o.mob && o.owner === net.id) && !(!o.mob && (o.flags & C.F_INVIS)),
   send, sendState, updateHud, toast, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, crescent, spName, sayLine, afterimage, zigzag3, dmgText, sfx, tone, noise, bolt, glowArc, impactFx });
 buildGfxPanel(); applyGfx();
 $('gfxbtn').onclick = (e) => { e.stopPropagation(); $('gfxpanel').classList.toggle('open'); };

@@ -350,7 +350,7 @@
     { id: 'prince', series: 'dragon', name: 'Vegeta', icon: '👑', preset: { hair: 'flame', hairColor: '#1c1626', accent: '#1f3070', eye: '#1a1a1a', gender: 'm' } },
     { id: 'strawhat', series: 'pirate', name: 'Monkey D. Luffy', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', skin: '#f8cfa8', gender: 'm' } },
     { id: 'threeblade', series: 'pirate', name: 'Roronoa Zoro', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
-    { id: 'cook', series: 'pirate', name: 'Sanji', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f5d04c', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
+    { id: 'cook', series: 'pirate', name: 'Sanji', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f2dc7a', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
     { id: 'foxninja', series: 'ninja', name: 'Uzumaki Naruto', icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
     { id: 'avenger', series: 'ninja', name: 'Uchiha Sasuke', icon: '⚡', preset: { hair: 'wolf', hairColor: '#22243a', accent: '#7a4ac0', eye: '#c8202a', gender: 'm' } },
     { id: 'crowcloak', series: 'ninja', name: 'Uchiha Itachi', icon: '🐦', preset: { hair: 'pony', hairColor: '#1d1b22', accent: '#c81e28', eye: '#c8202a', gender: 'm' } },
@@ -603,8 +603,6 @@
       desc: 'Giơ cao búa triệu hồi sấm sét giáng xuống mọi kẻ địch trong 10 m quanh mình, làm choáng 0,8 giây.' } };
   for (const k in SKILL_ICON) { if (SPECIALS[k]) SPECIALS[k].icon = SKILL_ICON[k][0]; if (SPECIALS[k] && SPECIALS[k].r) SPECIALS[k].r.icon = SKILL_ICON[k][1]; }
   // ---- Zoro phím E: Tam kiếm phái – cởi áo, quấn khăn, ba thanh kiếm (một ngậm miệng), +50% tấn công, đòn đánh thành 3 đường kiếm khí
-  SPECIALS.threeblade.r = { name: 'Tam kiếm phái', icon: '⚔️', kind: 'buff', cd: 24, c: '#3affa0', dur: 15, atk: 0.5, def: 0.1, spd: 0.1, look: 'santoryu', triple: 1, aura: '#1f9a52', label: '⚔️ Tam kiếm phái', pose: ['scream', 0.9],
-    desc: 'Quấn khăn, cởi áo, rút đủ ba thanh kiếm (một thanh ngậm miệng) trong 15 giây: +50% tấn công; đòn đánh thường quét ba đường kiếm khí rộng hơn, Sư tử ca ca to hơn.' };
   // ---- Sanji: Q đá lửa hất mục tiêu lên trời · E cước xoáy, miễn khống chế 5 giây
   SPECIALS.cook = { name: 'Hoả cước thiên không', icon: '🦵', kind: 'rush', cd: 11, c: '#ff7a1a', range: 15, time: 300, mult: 3.6, min: 48, knock: 4, launch: 11, anim: 'risekick', fire: 1, mobStun: 1, eff: { stun: 1700, bleed: 3000 },
     desc: 'Lướt tới trong 15 m, tung cú đá rực lửa hất mục tiêu bay lên cao và choáng 1,7 giây.',
@@ -1130,11 +1128,40 @@
     desc: 'Nguyệt Lang – sói trăng khổng lồ – bọc kín toàn thân trong 4 giây: CHẶN HOÀN TOÀN mọi đòn đánh từ phía trước (góc 160°), đòn từ hướng khác giảm 50% sát thương. Vẫn di chuyển và ra đòn bình thường.' };
   SPECIALS.copyninja.z = { name: 'Nguyệt Thực Lôi Nha', icon: '🌘', kind: 'wolfdive', cd: 20, c: '#5a9cff', c2: '#e2ecff', ui: '#a8c8ff', range: 28, fwd: 12, jump: 9, diveAt: 1000, landAt: 1250, rad: 14, dmg: 60, pull: 450, crushAt: 650, dmg2: 190, knock: 14, up: 900, hold: 900, say: 'Nguyệt Lang, nuốt trăng!',
     desc: 'Nguyệt Lang cõng Kakashi bay vút lên không trung rồi lao xuống kẻ địch gần hướng nhìn nhất (28 m), cắm chiếc NANH SÉT khổng lồ: không gian vỡ thành nguyệt thực, HÚT mọi kẻ địch trong 14 m vào tâm (không kéo được boss) rồi NGHIỀN NÁT bằng vụ nổ cực lớn, hất tung. Bất tử trong lúc bay.' };
-  // ---- Zoro: C Quỷ Trảm · Z Cửu Kiếm Phái Asura
-  SPECIALS.threeblade.kc = { name: 'Quỷ Trảm (Oni Giri)', icon: '👹', kind: 'leapslash', cd: 18, c: '#3affa0', range: 12, def: 8, h: 2, r: 4.5, dmg: 110, knock: 10, eff: { bleed: 3000, stun: 600 },
-    desc: 'Bật nhảy cao 2 m rồi lao tới kẻ địch gần nhất phía trước (tối đa 12 m), ba thanh kiếm bổ thẳng xuống: mặt đất NỨT TOÁC, sát thương lớn trong 4,5 m quanh điểm đáp, choáng 0,6 giây và chảy máu 3 giây.' };
-  SPECIALS.threeblade.z = { name: 'Cửu Kiếm Phái: Asura', icon: '👺', kind: 'buff', cd: 20, c: '#8a1a2a', dur: 10, atk: 0.35, def: 0.15, spd: 0.1, cc: 1, triple: 1, asura: 2, look: 'asura', aura: '#5a0a1a', label: '👺 Asura', pose: ['scream', 1.0],
-    desc: 'Bùng nổ sức mạnh: hào quang quỷ bao phủ, ảo ảnh ba đầu sáu tay cầm chín thanh kiếm trong 10 giây. Mỗi đòn đánh thường chém 3 lần liên tiếp, tầm chém rộng hơn; +35% tấn công, giảm 15% sát thương nhận, miễn khống chế.' };
+  // ---- Sanji (bộ chiêu mới): Q Boeuf Burst · E Concassé · C Sky Walk · Z Hell Memories (heroes.js). Khai báo sau SP_DMG nên số là số thật
+  SPECIALS.cook = {
+    name: 'Boeuf Burst', icon: '🦵', kind: 'boeufburst', cd: 8, c: '#4ab0ff', c2: '#e8f6ff', ui: '#6ac0ff', range: 14, at: 170, god: 300, rad: 3, dmg: 116, knock: 10, up: 900, eff: { bleed: 2500 },
+    desc: 'Biến mất trong chớp mắt rồi xuất hiện NGAY TRƯỚC MẶT kẻ địch gần tâm ngắm (tối đa 14 m), tung cú đá xoay bao phủ LỬA XANH: sát thương lớn trong 3 m, HẤT TUNG mục tiêu và gây bỏng. Không có mục tiêu thì không mất lượt.',
+    r: { name: 'Concassé: Ifrit Jambe', icon: '☄️', kind: 'concasse', cd: 10, c: '#4ab0ff', c2: '#e8f6ff', ui: '#6ac0ff', range: 12, fwd: 7, delay: 650, dive: 380, vy: 12.5, diveV: 28, rad: 6, dmg: 118, knock: 16, eff: { bleed: 3000 },
+      desc: 'Bật nhảy LÊN CAO về phía kẻ địch gần tâm ngắm (tối đa 12 m), xoay người trên không rồi bổ cú ĐÁ TỪ TRÊN XUỐNG: chạm đất nổ LỬA XANH 6 m, sát thương diện rộng, đẩy lùi và gây bỏng 3 giây.' },
+    kc: { name: 'Sky Walk: Blue Flame', icon: '👣', kind: 'skywalk', cd: 12, c: '#4ab0ff', c2: '#e8f6ff', ui: '#6ac0ff', dur: 4, spd: 0.45, dodge: 0.3, red: 0.3, jump: 9,
+      desc: 'Dùng NGUYỆT BỘ đạp không khí bật vút lên, lửa xanh bao quanh hai chân trong 4 giây: nhảy được LIÊN TIẾP trên không (bấm nhảy giữa trời), +45% tốc chạy, 30% NÉ hoàn toàn đòn đánh và giảm 30% sát thương nhận vào.' },
+    z: { name: 'Ifrit Jambe: Hell Memories', icon: '💙', kind: 'hellmemories', cd: 20, c: '#7ad8ff', c2: '#ffffff', ui: '#8ae0ff', charge: 600, range: 16, fwd: 8, n: 12, every: 110, rad: 2.6, dmg: 6, wind: 380, boomR: 8, fin: 95, knock: 30, up: 1000,
+      field: 3000, fieldR: 7, fieldDmg: 5, fieldEvery: 600, say: 'Ifrit Jambe... Hell Memories!',
+      desc: 'Tuyệt kỹ: giải phóng toàn bộ IFRIT JAMBE, hai chân bùng LỬA XANH TRẮNG (gồng 0,6 giây, miễn khống chế, bất khả xâm phạm tới hết chuỗi đá), lao tới kẻ địch gần tâm ngắm (16 m) và liên tục tung 12 CÚ ĐÁ tốc độ cực cao từ mọi hướng, rồi vọt lên giáng CÚ ĐÁ KHỔNG LỒ: nổ lửa 8 m – sát thương cực lớn, hất tung – để lại BIỂN LỬA 7 m thiêu đốt chiến trường trong 3 giây.' },
+  };
+  // ---- Luffy (bộ chiêu mới; Gear vẫn ở phím C): Q Dawn Rocket · E Bajrang Gun · Z White Star Gun (heroes.js). Khai báo sau SP_DMG nên số là số thật
+  SPECIALS.strawhat = {
+    name: 'Gomu Gomu no Dawn Rocket', icon: '🚀', kind: 'dawnrocket', cd: 8, c: '#ff5a3a', c2: '#ffffff', ui: '#ff7a5a', charge: 450, len: 18, w: 1.6, ms: 300, dmg: 112, knock: 34, endFx: 1, pose: ['rocketcharge', 0.5],
+    desc: 'Kéo dài cánh tay cao su ra tít phía sau lưng (0,45 giây), rồi phóng vụt NẮM ĐẤM KHỔNG LỒ thẳng về phía trước 18 m: mọi kẻ địch trên đường chịu sát thương lớn và bị ĐẨY LÙI rất xa. Nắm đấm đổi màu, to hơn theo Gear.',
+    r: { name: 'Gomu Gomu no Bajrang Gun', icon: '👊', kind: 'bajrang', cd: 10, c: '#ff2a3a', c2: '#1a0a14', ui: '#ff5a5a', charge: 900, fall: 250, range: 16, fwd: 9, rad: 8, dmg: 110, knock: 20, up: 700, wave: 150, rad2: 14, dmg2: 25, knock2: 14, endFx: 1, pose: ['raise', 1.0],
+      desc: 'Vươn cánh tay lên trời, thổi phồng nắm đấm tới KÍCH THƯỚC KHỔNG LỒ và bao phủ HAKI BÁ VƯƠNG đen có sét đỏ (0,9 giây; vòng cảnh báo hiện ở chỗ rơi), rồi GIÁNG thẳng xuống chỗ kẻ địch gần tâm ngắm (tối đa 16 m): sát thương cực lớn và hất tung trong 8 m, sóng chấn động lan tiếp tới 14 m làm chậm kẻ địch.' },
+    z: { name: 'Gomu Gomu no White Star Gun', icon: '⭐', kind: 'whitestar', cd: 20, c: '#ffffff', c2: '#ff2a3a', ui: '#ffffff', charge: 1000, len: 22, w: 2.4, ms: 350, dmg: 50, knock: 10, rad: 9, fin: 110, finKnock: 26, up: 900, say: 'Gomu Gomu no... WHITE STAR GUN!',
+      desc: 'Tuyệt kỹ Gear 5: Luffy hoá trắng, XOAY NGƯỜI tích tụ sức mạnh trong 1 giây (miễn khống chế, gió xoáy và mây trắng cuộn quanh), rồi tung cú đấm Gear 5 phủ HAKI BÁ VƯƠNG: nắm đấm trắng khổng lồ bay 22 m XUYÊN PHÒNG THỦ (bỏ qua giáp, khiên và thế đỡ), tới kẻ địch gần tâm ngắm thì NỔ CHẤN ĐỘNG KHỔNG LỒ 9 m – sát thương cực lớn, hất văng, hất tung.' },
+  };
+  // ---- Zoro (bộ chiêu mới): Q Hổ Săn Mồi · E Nhất Kiếm Vô Song · C Hắc Kiếm Phòng Ngự · Z Diêm Vương Tam Kiếm (heroes.js). Khai báo sau SP_DMG nên số là số thật
+  SPECIALS.threeblade = {
+    name: 'Tam Đao Lưu: Hổ Săn Mồi', icon: '🐯', kind: 'tigerhunt', cd: 8, c: '#3affa0', c2: '#eafff2', ui: '#3affa0',
+    len: 9, time: 200, gap: 150, reach: 1.8, rad: 2.6, dmg: 22, wave: 16, waveW: 1.8, waveMs: 420, dmg2: 72, knock: 16, eff: { bleed: 3000 },
+    desc: 'Rút đủ ba thanh kiếm, LAO về phía trước tới kẻ địch gần tâm ngắm (tối đa 9 m) và tung BA NHÁT CHÉM liên tiếp: hai nhát đầu chém trước mặt (khựng), nhát cuối phóng SÓNG KIẾM KHÍ HÌNH ĐẦU HỔ dài 16 m xuyên qua mọi kẻ địch trên đường, đẩy lùi và gây chảy máu 3 giây.',
+    r: { name: 'Cửu Sơn Bát Hải: Nhất Kiếm Vô Song', icon: '🗡️', kind: 'enmaslash', cd: 10, c: '#a02aff', c2: '#ff2a3a', ui: '#c070ff', charge: 800, len: 24, w: 4.2, ms: 450, dmg: 128, knock: 32, up: 600, endFx: 1, pose: ['iaicharge', 0.85],
+      desc: 'Tra Enma vào thế bạt kiếm, dồn HAKI BÁ VƯƠNG vào lưỡi kiếm trong 0,8 giây (đứng yên, miễn khống chế; sét đen đỏ cuộn quanh người), rồi tung NHÁT CHÉM NGANG phóng ra một LƯỠI KIẾM KHÍ KHỔNG LỒ đen tím rộng hơn 8 m bay 24 m: sát thương cực lớn, hất văng và hất tung mọi kẻ địch trên đường.' },
+    kc: { name: 'Haki Bá Vương: Hắc Kiếm Phòng Ngự', icon: '🛡️', kind: 'hakiguard', cd: 10, c: '#a02aff', c2: '#ff2a3a', ui: '#c070ff', dur: 4, red: 0.5, reach: 10, cdmg: 30, every: 450, knock: 8,
+      desc: 'Bao phủ toàn thân bằng HAKI BÁ VƯƠNG đen tuyền có sét đỏ trong 4 giây: giảm 50% sát thương nhận vào; mỗi khi bị tấn công (kẻ đánh trong 10 m), Zoro lập tức CHÉM TRẢ một luồng kiếm khí vào kẻ đó (mỗi kẻ tối đa một lần mỗi 0,45 giây). Vẫn di chuyển và ra đòn bình thường.' },
+    z: { name: 'Tam Đao Lưu: Diêm Vương Tam Kiếm', icon: '👹', kind: 'enmastorm', cd: 20, c: '#a02aff', c2: '#ff2a3a', ui: '#c070ff', charge: 700, len: 20, time: 320, w: 2.4, dmg: 40, knock: 6,
+      n: 8, every: 130, sw: 3.4, sdmg: 12, fin: 54, finKnock: 22, up: 800, say: 'Diêm Vương... Tam Đao Lưu!',
+      desc: 'Tuyệt kỹ: giải phóng toàn bộ sức mạnh Enma, ba thanh kiếm phủ HAKI BÁ VƯƠNG đen tím (gồng 0,7 giây, miễn khống chế), rồi LAO XUYÊN CHIẾN TRƯỜNG 20 m (bất khả xâm phạm), chém mọi kẻ địch trên đường. Ngay sau lưng Zoro, cả đường lao bùng lên BÃO KIẾM KHÍ: 8 đợt chém liên hoàn (khựng), đợt cuối nổ thành nhát chém chữ thập khổng lồ – sát thương cực lớn, hất văng, hất tung và chảy máu.' },
+  };
   SPECIALS.zed.kc = { name: 'Đường kiếm bóng tối', icon: '🌀', kind: 'zedspin', cd: 6, c: '#ff3a3a', ui: '#ff3a3a', delay: 120, rad: 4, dmg: 66, knock: 4, eff: { slow: 1500 },
     desc: 'Xoay người chém một vòng quanh mình bán kính 4 m, làm chậm kẻ trúng 1,5 giây. Dư ảnh (nếu có) cũng xoay chém cùng lúc tại chỗ của nó.' };
   SPECIALS.zed.z = { name: 'Dấu ấn tử thần', icon: '💀', kind: 'zedmark', cd: 40, c: '#ff1a2a', range: 10, dmg: 60, knock: 2, delay: 4000, pct: 0.7, shDur: 6000, god: 450,
@@ -1146,7 +1173,7 @@
   // chiêu vượt 1,8 lần trung vị cùng loại phím bị hạ về mức đó, chiêu Q yếu dưới 0,55 lần trung vị được nâng lên.
   // Hệ số nhân vào mọi trường sát thương của chiêu (kind 'rush' tính theo mult / min).
   const BALANCE = { // số: hệ số sát thương · [hệ số, hồi chiêu giây]: đặt luôn hồi chiêu
-    strawhat: { Q: 0.78 }, foxninja: { Q: 2 }, soundpillar: { Q: 1.68 }, satoru: { Q: 0.47 }, superman: { Q: 0.58 },
+    foxninja: { Q: 2 }, soundpillar: { Q: 1.68 }, satoru: { Q: 0.47 }, superman: { Q: 0.58 },
     alistar: { Q: 1.23 }, honglien: { Q: 0.61, Z: [0.9, 20] }, quanvu: { Q: 1.13, Z: [0.26, 20] }, saitama: { Q: 0.76, Z: [0.469, 20] }, jotaro: { Q: 0.48, E: 0.59, Z: [1, 20] },
     bladecaptain: { E: 0.356 }, thunder: { E: 0.73 }, thor: { Z: 0.49 }, yangjian: { Z: [0.194, 20] }, phigiap: { Z: [0.266, 15] },
     lucius: { Z: [0.357, 20] }, zeus: { Z: [0.366, 20] }, deku: { Z: [0.487, 22] }, hades: { Z: [0.372, 20] }, leesin: { Z: [1, 20] }, yone: { Z: [1, 20] },
@@ -1164,7 +1191,7 @@
     soundpillar:  { stunCh: 0.12, stun: 400, txt: 'Nhịp âm: 12% mỗi đòn chém làm choáng 0,4 giây' },
     flamepillar:  { burn: 3000, txt: 'Mọi nhát chém đều gây bỏng 3 giây' },
     threeblade:   { low: 0.5, lowAtk: 0.2, txt: 'Enma hút khí: máu dưới 50% thì +20% sát thương' },
-    cook:         { spd: 0.1, burn: 2500, txt: '+10% tốc chạy, cước rực lửa gây bỏng 2,5 giây' },
+    cook:         { spd: 0.12, dr: 0.12, burn: 2500, burnCh: 0.35, txt: 'Huyết Thống Germa: cơ thể cường hoá – +12% tốc chạy, nhận ít hơn 12% sát thương; 35% đòn đánh thường gây bỏng 2,5 giây' },
     foxninja:     { regen: 0.02, regenLow: 0.3, txt: 'Cửu Vĩ: máu dưới 30% thì hồi 2% máu mỗi giây' },
     avenger:      { slow: 1500, txt: 'Kusanagi tẩm lôi: đòn đâm làm chậm 1,5 giây' },
     crowcloak:    { mark: 4000, txt: 'Kunai đánh dấu mục tiêu 4 giây: nhận thêm 15% sát thương từ mọi nguồn' },
