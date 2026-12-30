@@ -75,12 +75,12 @@ module.exports = function createHeroes(A) {
       if (p.veh) dismount(room, p);
       bcast(room, { ...spMsg(p, second, yaw), d: K.dur / 1000, every: K.every / 1000 });
       for (let i = 0; i < n; i++) later(room, 150 + i * K.every, () => { if (p.alive) coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.dmg, K.knock, wk); });
-      later(room, 150 + K.dur, () => { if (p.alive) coneHit(room, p, p.x, p.z, p.yaw, K.len + 0.4, K.arc + 10, K.fin, K.finKnock, wk); });
+      later(room, 150 + K.dur, () => { if (p.alive) coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc + 10, K.fin, K.finKnock, wk); });
       return true;
     },
-    // Jotaro E: Star Platinum phóng Jotaro lướt K.len m trong K.time ms (người chơi tự lướt ở client, tự bẻ hướng vào mục tiêu; bot do server dời).
-    // Tới nơi: đấm thẳng kẻ địch gần nhất trong K.hitR m phía trước, làm khựng K.stun ms
-    stardash(room, p, K, yaw, second) {
+    // Deku Q (St. Louis Smash): lướt K.len m trong K.time ms (người chơi tự lướt ở client, tự bẻ hướng vào mục tiêu; bot do server dời).
+    // Tới nơi: đá smash kẻ địch gần nhất trong K.hitR m phía trước – sát thương, hất văng, choáng K.stun ms
+    smashkick(room, p, K, yaw, second) {
       const t = now(), wk = wkOf(p, second ? '.r' : '');
       setCd(p, second, K, t); busy(p, t, K.time + 200); p.yaw = yaw;
       if (p.veh) dismount(room, p);
@@ -98,13 +98,27 @@ module.exports = function createHeroes(A) {
         const dx = tg.x - p.x, dz = tg.z - p.z, d = Math.hypot(dx, dz) || 1;
         damage(room, p, tg, K.dmg, dx / d, dz / d, K.knock, wk, { eff: { stun: K.stun } });
         if (tg.mob && !(tg.godUntil > t2)) tg.stunUntil = Math.max(tg.stunUntil || 0, t2 + K.stun * (tg.kind === 'boss' ? 0.5 : 1));
-        bcast(room, { t: 'spc', id: p.id, k: K.kind === 'smashkick' ? 'hsmash' : 'hstarhit', ...pos(p), yaw: r2(Math.atan2(dx, dz)), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z) });
+        bcast(room, { t: 'spc', id: p.id, k: 'hsmash', ...pos(p), yaw: r2(Math.atan2(dx, dz)), tx: r2(tg.x), ty: r2(tg.y || 0), tz: r2(tg.z) });
       });
       return true;
     },
   };
-  // Deku Q (St. Louis Smash): lao tới mục tiêu như Jotaro E rồi đá smash – sát thương, hất văng, choáng K.stun ms
-  sp.smashkick = sp.stardash;
+  // Jotaro E (Star Breaker): Star Platinum dồn lực K.charge ms rồi đấm, sóng xung kích hình sao đi K.len m trong K.time ms,
+  // mỗi kẻ địch trong K.w m quanh đường đi trúng một lần khi sóng tới chỗ nó và bị hất văng theo hướng đấm
+  sp.starbreaker = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len), hit = new Set(), N = 12, sx = Math.sin(yaw), sz = Math.cos(yaw);
+    setCd(p, second, K, t); busy(p, t, K.charge + 350); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), len: r2(len), d: K.charge / 1000, fly: K.time / 1000 });
+    for (let i = 1; i <= N; i++) later(room, K.charge + K.time * i / N, () => {
+      if (!p.alive) return;
+      const a = len * i / N, x = x0 + sx * a, z = z0 + sz * a;
+      for (const o of targets(room)) {
+        if (friendly(p, o) || hit.has(o.id) || Math.hypot(o.x - x, o.z - z) > K.w + (o.rad || C.PLAYER_R) || Math.abs((o.y || 0) - y0) > K.w + 1.2) continue;
+        hit.add(o.id); damage(room, p, o, K.dmg, sx, sz, K.knock, wk);
+      }
+    });
+    return true;
+  };
 
   // Viego E (Hắc Long Phá): tụ lực K.charge ms, lướt K.len m trong K.time ms (người chơi tự lướt ở client, bot do server dời),
   // tới nơi chém rồng khí hình nón trước mặt (K.strike m, cung K.arc°) gây choáng K.stun ms
@@ -175,20 +189,34 @@ module.exports = function createHeroes(A) {
       later(room, dur, () => { if (p.alive && p.bot) { p.x = ox; p.z = oz; } });
       return true;
     },
-    // Levi: bay vòng quanh K.time ms (client tự lái theo cùng công thức), K.n đợt chém mọi kẻ địch trong K.rad m quanh điểm bấm, rồi lao xuyên mục tiêu chính
+    // Levi: bay lên xoay K.time ms (người chơi tự lái bằng phím di chuyển, bot đuổi theo mục tiêu), +K.atk tấn công, K.n đợt chém mọi kẻ địch
+    // trong K.rad m quanh chỗ đang bay, rồi lao xuyên mục tiêu chính (tin 'odmfin'; đã chết hoặc ở xa thì kẻ gần nhất)
     odmstorm(room, p, K, m) {
       const t = now(), foes = foesNear(room, p, K.rad, t);
       if (!foes.length) { p.zCd = 0; return false; } // không có ai: không tính hồi chiêu
       if (p.veh) dismount(room, p);
-      const main = aimFoe(room, p, yawOf(p, m), K.rad, 0.5, t) || foes[0], x = p.x, y = p.y, z0 = p.z, wk = wkOf(p, '.z'), end = K.time + K.finAt;
+      const main = aimFoe(room, p, yawOf(p, m), K.rad, 0.5, t) || foes[0], y = p.y, wk = wkOf(p, '.z'), end = K.time + K.finAt;
       busy(p, t, end + 200); shield(p, t, end + 250);
-      bcast(room, { t: 'zsk', id: p.id, k: 'odmstorm', ...pos(p), yaw: r2(yawOf(p, m)), tg: main.id, ids: foes.slice(0, 14).map((o) => o.id) });
-      for (let i = 1; i <= K.n; i++) later(room, K.time * i / (K.n + 1), () => { if (p.alive) areaHit(room, p, x, y + 0.9, z0, K.rad, K.dmg, 0, wk, { flat: 1 }); });
-      later(room, end, () => {
-        const tg = main.alive ? main : foesAt(room, p, x, z0, K.rad)[0]; if (!p.alive || !tg) return; // mục tiêu chính đã gục: chém kẻ còn lại
-        const dx = tg.x - x, dz = tg.z - z0, d = Math.hypot(dx, dz) || 1;
-        damage(room, p, tg, K.fin, dx / d, dz / d, K.knock, wk);
-        if (p.bot) { p.x = tg.x + dx / d * 2; p.z = tg.z + dz / d * 2; S.resolveCircles(mapOf(room), p, C.PLAYER_R); }
+      const spd = p.buffUntil > t && p.buff ? p.buff.spd || 0 : 0;
+      p.buff = { atk: K.atk, def: 0, spd, dur: end / 1000 }; p.buffUntil = t + end + 150;
+      bcast(room, { t: 'zsk', id: p.id, k: 'odmstorm', ...pos(p), yaw: r2(yawOf(p, m)) });
+      const near1 = () => (main.alive && Math.hypot(main.x - p.x, main.z - p.z) < K.rad ? main : foesNear(room, p, K.rad, now())[0]);
+      for (let i = 1; i <= K.n; i++) later(room, K.time * i / (K.n + 1), () => {
+        if (!p.alive) return;
+        if (p.bot) { const o = near1(), d = o ? Math.hypot(o.x - p.x, o.z - p.z) : 0; if (d > 3) { p.x += (o.x - p.x) / d * 1.2; p.z += (o.z - p.z) / d * 1.2; S.resolveCircles(mapOf(room), p, C.PLAYER_R); } }
+        areaHit(room, p, p.x, y + 0.9, p.z, K.rad, K.dmg, 0, wk, { flat: 1 });
+      });
+      later(room, K.time, () => {
+        if (!p.alive) return;
+        const tg = near1(); bcast(room, { t: 'zsk', id: p.id, k: 'odmfin', ...pos(p), tg: tg ? tg.id : 0 });
+        if (!tg) return;
+        const x = p.x, z0 = p.z;
+        later(room, K.finAt, () => {
+          if (!p.alive || !tg.alive) return;
+          const dx = tg.x - x, dz = tg.z - z0, d = Math.hypot(dx, dz) || 1;
+          damage(room, p, tg, K.fin, dx / d, dz / d, K.knock, wk);
+          if (p.bot) { p.x = tg.x + dx / d * 2; p.z = tg.z + dz / d * 2; S.resolveCircles(mapOf(room), p, C.PLAYER_R); }
+        });
       });
       return true;
     },
@@ -221,10 +249,10 @@ module.exports = function createHeroes(A) {
       });
       return true;
     },
-    // Jotaro: ngừng thời gian – kẻ địch trong K.rad đứng im K.dur ms (boss một nửa); bỏ qua ai đang bất tử / miễn khống chế
+    // Jotaro: ngừng thời gian, +K.atk tấn công trong lúc đó – kẻ địch trong K.rad đứng im K.dur ms (boss một nửa); bỏ qua ai đang bất tử / miễn khống chế
     timestop(room, p, K) {
       const t = now(), ids = [];
-      busy(p, t, 300);
+      busy(p, t, 300); p.buff = { atk: K.atk, def: 0, spd: 0, dur: K.dur / 1000 }; p.buffUntil = t + K.dur;
       for (const o of targets(room)) {
         if (o === p || friendly(p, o) || !o.alive || o.kind === 'tower' || Math.hypot(o.x - p.x, o.z - p.z) > K.rad + (o.rad || 0)) continue;
         if (o.godUntil > t || o.ccImmUntil > t) continue;

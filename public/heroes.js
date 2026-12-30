@@ -125,7 +125,7 @@ function rideHorse(p, sec) {
 }
 /* ------------------------------------------------------------ Stand Star Platinum */
 // Mô hình người đầy đủ (bộ khung Fighter + trang phục 'starplat' trong costumes.js), dựng một lần cho mỗi Jotaro rồi dùng lại.
-// Một bộ điều khiển chạy theo chế độ: 'ora' lao lên trước đấm liên hoàn (Q) · 'push' đẩy sau lưng phóng Jotaro đi (E) ·
+// Một bộ điều khiển chạy theo chế độ: 'ora' lao lên trước đấm liên hoàn (Q) · 'breaker' dồn lực vào nắm đấm rồi vọt lên đấm (E) ·
 // 'guard' khoanh tay chắn trước mặt (C) · 'pose' hiện bên cạnh khi ngừng thời gian (Z). Gọi chế độ mới khi đang hiện thì chuyển luôn.
 const STAND_PROFILE = { name: 'Star Platinum', gender: 'm', outfit: 'office', bossLook: 'starplat', hair: 'long', hairColor: '#2e2458', skin: '#9a82e0', eye: '#8ae8ff', accent: '#b48aff', acc: 'none', weapons: ['fist', 'fist'] };
 const stands = new Map(); // người chơi → { f: Fighter, mats, aura, … }
@@ -147,7 +147,7 @@ function getStand(p) {
 function standFx(p, sec, mode, o = {}) {
   const g = g0(), s = getStand(p);
   Object.assign(s, { mode, sec, t: 0, o, n: 0, next: 0.05, fin: false });
-  if (mode === 'push') s.f.playAnim('dashpunch', 0.32);
+  if (mode === 'breaker') s.f.playAnim('superpunch', o.wind / 0.45); // cú đấm bung ra đúng lúc hết o.wind giây
   if (mode === 'pose') s.f.playAnim('kame', 1.2);
   if (s.live && s.g === g) return s;
   s.g = g; s.live = true; s.fade = 0; s.last = performance.now();
@@ -172,7 +172,7 @@ function standTick(p, s) {
   let fwd = 0, side = 0, up = 0.15;
   // đứng chếch sang phải để camera sau lưng Jotaro luôn nhìn rõ Stand
   if (m === 'ora') { const k = Math.min(1, s.t / 0.16); fwd = 0.2 + (s.o.lunge || 1.6) * (1 - (1 - k) * (1 - k)); side = 0.55; up = 0.25; } // lao vút lên trước
-  else if (m === 'push') { fwd = -0.9 + Math.min(1, s.t / 0.1) * 0.45; side = 0.6; }
+  else if (m === 'breaker') { const k = Math.max(0, Math.min(1, (s.t - s.o.wind * 0.8) / 0.12)); fwd = -0.2 + k * 1.7; side = 0.75 - k * 0.3; up = 0.3; }
   else if (m === 'guard') { fwd = 0.9; side = 0.4; up = 0.1; }
   else { fwd = 0.1; side = 0.85; up = 0.4; }
   up += Math.sin(tn / 1000 * 2.4) * 0.05; // lơ lửng bồng bềnh
@@ -247,29 +247,52 @@ function impactStar(x, y, z, yaw, size) {
   grp.position.set(x, y, z); grp.rotation.set(0, yaw, Math.random() * 6.28);
   A.addFx(grp, 0.14, (u) => { grp.scale.setScalar(size * (0.5 + u * 0.8)); a.opacity = 1 - u; b.opacity = 0.8 * (1 - u); });
 }
-// dư ảnh tím của Jotaro khi lướt: hình bóng giản lược (mũ, đầu, áo khoác dài, hai chân)
-const JG = {};
-function jotaroGhost(x, y, z, yaw, life = 0.3, o0 = 0.5) {
-  if (!JG.head) Object.assign(JG, { head: new THREE.SphereGeometry(0.21, 10, 8), cap: new THREE.CylinderGeometry(0.24, 0.23, 0.14, 12), body: new THREE.CylinderGeometry(0.24, 0.2, 0.62, 10), coat: new THREE.CylinderGeometry(0.21, 0.36, 0.8, 12, 1, true), leg: new THREE.CapsuleGeometry(0.075, 0.5, 3, 8) });
-  const mat = basic('#b48aff', o0, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), grp = new THREE.Group();
-  const add = (geo, py, px = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, 0); grp.add(o); };
-  add(JG.head, 1.72); add(JG.cap, 1.86); add(JG.body, 1.3); add(JG.coat, 0.66); add(JG.leg, 0.4, -0.1); add(JG.leg, 0.4, 0.1);
-  grp.position.set(x, y, z); grp.rotation.y = yaw;
-  A.addFx(grp, life, (u) => { mat.opacity = o0 * (1 - u); });
+// ngôi sao 5 cánh dựng đứng (mặt quay theo yaw): viền rỗng (hole > 0) hoặc đặc, bán kính 1
+const star5 = (hole) => { const pts = (k) => Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 0.45 : 1) * k; return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r); }), s = new THREE.Shape(pts(1)); if (hole) s.holes.push(new THREE.Path(pts(hole))); return new THREE.ShapeGeometry(s); };
+const SB = {};
+function starWave(big) { // sóng xung kích: viền sao vàng dày, viền trắng trong, quầng tím; userData.fade(k): độ đậm
+  if (!SB.rim) Object.assign(SB, { rim: star5(0.74), mid: star5(0.86), full: star5(0) });
+  const grp = new THREE.Group(), mats = [], mk = (geo, c, o, k, z, ex) => { const mt = basic(c, o, { side: THREE.DoubleSide, ...ex }), q = new THREE.Mesh(geo, mt); q.scale.setScalar(k); q.position.z = z; mats.push([mt, o]); grp.add(q); }, glow = { blending: THREE.AdditiveBlending };
+  mk(SB.rim, '#ffc21e', 0.95, 1, 0); mk(SB.mid, '#ffffff', 0.95, 0.8, 0.05);
+  if (big) { mk(SB.full, '#8a4aff', 0.3, 1.12, -0.05); mk(SB.rim, '#b48aff', 0.7, 1.3, -0.35, glow); mk(SB.rim, '#7a5aff', 0.45, 1.5, -0.8, glow); }
+  grp.userData.fade = (k) => mats.forEach(([m, o]) => { m.opacity = o * k; });
+  return grp;
 }
-// Jotaro E: Star Platinum đẩy sau lưng, Jotaro lướt vút đi để lại vệt dư ảnh tím và vệt gió
-function starDashFx(m, p, K) {
-  const g = g0(), d = m.d || 0.2;
-  standFx(p, 0.42, 'push');
-  let last = null;
-  A.addFx(new THREE.Group(), d + 0.08, () => {
-    const P = posOf(p), yw = yawOf(p);
-    if (!last || Math.hypot(P.x - last.x, P.z - last.z) > 0.35) { jotaroGhost(P.x, P.y, P.z, yw, 0.32, 0.5); last = { x: P.x, z: P.z }; }
-    for (let i = 0; i < 2; i++) { const sd = (Math.random() - 0.5) * 1.4, hy = 0.4 + Math.random() * 1.6; A.burst(P.x - Math.cos(yw) * sd, P.y + hy, P.z + Math.sin(yw) * sd, i ? '#ffffff' : K.c, 1, 2, 0.25, 0.07, 0); }
+function starStamp(x, y, z, yaw, r0, r1, life) { // một viền sao nở ra tại chỗ rồi tan
+  const q = starWave(false); q.position.set(x, y, z); q.rotation.y = yaw;
+  A.addFx(q, life, (u) => { q.scale.setScalar(r0 + (r1 - r0) * (1 - (1 - u) * (1 - u))); q.userData.fade((1 - u) * 0.8); });
+}
+// Jotaro E – Star Breaker: năng lượng tụ vào nắm đấm Star Platinum m.d giây, rồi cú đấm phóng sóng hình sao đi m.len m trong m.fly giây
+function starBreakerFx(m, p, K) {
+  const g = g0(), d = m.d, yw = m.yaw, sx = Math.sin(yw), sz = Math.cos(yw), rx = -sz, rz = sx, x = m.x, y = m.y, z = m.z, cy = y + 2.1;
+  standFx(p, d + 0.6, 'breaker', { wind: d });
+  A.spName(x, y + 3.6, z, K);
+  // tụ lực: các hạt sáng hút vào nắm đấm, ngôi sao nhỏ lớn dần
+  const fx = x - sx * 0.1 + rx * 1.35, fy = y + 1.9, fz = z - sz * 0.1 + rz * 1.35, core = starWave(false), dots = new THREE.Group(), dg = new THREE.SphereGeometry(0.07, 6, 5), seeds = Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, h = Math.sin(i * 1.7), q = new THREE.Mesh(dg, basic(i % 3 ? '#ffd24a' : '#ffffff', 0.95)); dots.add(q); return { q, x: Math.sin(a) * 2.4, y: h * 1.6, z: Math.cos(a) * 2.4, s: (i % 6) / 6 }; });
+  dots.position.set(fx, fy, fz);
+  A.addFx(dots, d, (u) => { for (const s of seeds) { const k = 1 - ((u * 2 + s.s) % 1); s.q.position.set(s.x * k, s.y * k, s.z * k); s.q.material.opacity = 1 - k * 0.7; } if (u >= 1) dg.dispose(); });
+  A.addFx(core, d, (u) => { core.position.set(fx, fy, fz); core.rotation.set(0, yw, u * 5); core.scale.setScalar(0.12 + u * u * 0.6); core.userData.fade(1); });
+  if (near(x, z)) A.tone(180, d, 'sawtooth', 0.06, 700);
+  A.later(d, () => {
+    if (!p.alive) return;
+    const L = m.len, F = m.fly, px = x + sx * 1.4, pz = z + sz * 1.4;
+    fistGhost(px, y + 1.6, pz, yw, 4, 0.4); impactStar(px, y + 1.6, pz, yw, 2.4); A.boom(px, y + 1.4, pz, 1.8, '#ffd24a', 0);
+    starStamp(px, cy, pz, yw, 0.6, 3.4, 0.45); A.groundRing(x, y, z, K.c, 3.5, 0.4);
+    if (near(x, z, 60)) { oraText(x, y + 3.4, z, 'ORAAA!'); A.sfx.smash(); A.noise(0.5, 0.4, 1100); }
+    if (p === g.me) g.shake = Math.max(g.shake, 0.6);
+    // sóng hình sao lao đi, để lại chuỗi viền sao và bụi đất hai bên
+    const wave = starWave(true), T = F + 0.22; let next = 2.5;
+    A.addFx(wave, T, (u) => {
+      const t = u * T, k = Math.min(1, t / F), a = 1.2 + (Math.max(1.5, L) - 1.2) * k, end = Math.max(0, (t - F) / 0.22);
+      wave.position.set(x + sx * a, cy, z + sz * a); wave.rotation.y = yw; wave.scale.setScalar((1.1 + (K.w - 1.1) * Math.min(1, k * 2.5)) * (1 + end * 0.6)); wave.userData.fade(1 - end);
+      while (next < a) { const qx = x + sx * next, qz = z + sz * next; starStamp(qx, cy, qz, yw, K.w * 0.7, K.w * 1.15, 0.5); for (const s of [-1, 1]) A.burst(qx + rx * s * 1.4, y + 0.2, qz + rz * s * 1.4, s > 0 ? '#d8c8a8' : '#c8a0ff', 6, 5, 0.5, 0.15, 4); next += 3; }
+    });
+    // vệt gió xé không khí
+    const wind = new THREE.Group(), wg = new THREE.CylinderGeometry(0.03, 0.03, 1, 5), wm = basic('#ffffff', 0.7);
+    for (let i = 0; i < 12; i++) { const a = i * 0.524, r = 1 + (i % 3) * 0.6, q = new THREE.Mesh(wg, wm); q.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); q.rotation.x = Math.PI / 2; wind.add(q); }
+    A.addFx(wind, F + 0.2, (u) => { const a = L * Math.min(1, u * 1.2), l = Math.max(0.5, a * 0.45); wind.position.set(x + sx * (a - l / 2), cy, z + sz * (a - l / 2)); wind.rotation.y = yw; wind.children.forEach((q) => { q.scale.y = l; }); wm.opacity = 0.7 * (1 - u); if (u >= 1) wg.dispose(); });
+    A.later(F, () => { const ex = x + sx * L, ez = z + sz * L; starStamp(ex, cy, ez, yw, K.w, K.w * 2, 0.5); A.burst(ex, cy, ez, '#ffd24a', 24, 9, 0.5, 0.16, 0); A.groundRing(ex, y, ez, K.c2, 4, 0.45); });
   });
-  A.groundRing(m.x, m.y, m.z, K.c, 2, 0.35); A.burst(m.x, m.y + 0.2, m.z, '#d8c8a8', 10, 4, 0.35, 0.12, 4);
-  if (near(m.x, m.z)) { A.noise(0.2, 0.28, 3800); A.tone(1100, 0.16, 'sawtooth', 0.05, -700); } // tiếng "vút" áp suất cao
-  if (p === g.me) g.shake = Math.max(g.shake, 0.12);
 }
 // nắm đấm khổng lồ của Saitama (mặt trước +Z): găng đỏ đặc – mu bàn tay, 4 khớp ngón nhô trên mép, 4 đốt ngón gập phía trước,
 // ngón cái vắt ngang, cổ găng loe đỏ thẫm, cẳng tay áo vàng. M = { fist, cuff, sleeve }; outline: thêm viền đen kiểu hoạt hình
@@ -455,7 +478,7 @@ export function heroSpecialFx(m, p, K) {
       const d = m.d || K.dur / 1000;
       standFx(p, d + 0.45, 'ora', { dur: d, every: m.every || K.every / 1000, lunge: K.lunge, len: K.len, arc: K.arc });
       if (near(x, z)) { oraText(x, y + 3.1, z, 'ORA ORA ORA!'); A.tone(160, 0.25, 'sawtooth', 0.06, 220); }
-    } else starDashFx(m, p, K);
+    } else starBreakerFx(m, p, K);
   } else if (o === 'captain') {
     if (!m.r) shieldThrow(m, p, K); else capRam(m, p, K);
   } else if (o === 'hulk') {
@@ -540,17 +563,6 @@ export function heroCFx(m, p, K) {
   if (m.k === 'grage') { if (isMe(p)) { const L = g0().L; L.stunT = L.freezeT = L.rootT = L.slowT = L.silT = 0; } rageOn(p, m.d, K); if (near(m.x, m.z)) A.spName(m.x, m.y + 3.6, m.z, K); return true; }
   if (m.k === 'hkick') { p.fighter.playAnim('kick', 0.35); const ty = (m.ty || 0) + 1.1; impactStar(m.tx, ty, m.tz, m.yaw, 0.8); A.burst(m.tx, ty, m.tz, '#ff3a3a', 12, 6, 0.3, 0.1, 0); if (near(m.tx, m.tz)) { A.sfx.swing(); A.noise(0.1, 0.3, 1600); } return true; }
   if (m.k === 'hdragon') { dragonStrike(m, p); return true; } // Viego E tới nơi
-  if (m.k === 'hstarhit') { // Jotaro E tới nơi: cú đấm thẳng ngắn làm địch khựng
-    const c = '#b48aff', yw = m.yaw, ty = (m.ty || 0) + 1.2;
-    p.fighter.playAnim('punchR', 0.28);
-    A.later(0.06, () => {
-      impactStar(m.tx - Math.sin(yw) * 0.3, ty, m.tz - Math.cos(yw) * 0.3, yw, 0.9); shockRing(m.tx, ty, m.tz, yw, 0.6, '#ffffff', 0.3);
-      A.burst(m.tx, ty, m.tz, '#ffffff', 14, 6, 0.3, 0.1, 0); A.burst(m.tx, ty, m.tz, c, 10, 5, 0.35, 0.1, 2);
-      if (near(m.tx, m.tz)) { oraText(m.tx, ty + 1.3, m.tz); A.noise(0.12, 0.3, 1500); A.sfx.swing(); }
-      if (p === g0().me) g0().shake = Math.max(g0().shake, 0.18);
-    });
-    return true;
-  }
   if (K.kind === 'lsshield' && p.profile.outfit === 'jotaro') { // kéo vành mũ (sau động tác chung của giáp), Star Platinum khoanh tay chắn trước mặt
     standFx(p, m.d || K.dur, 'guard');
     A.later(0.02, () => p.fighter.playAnim('captip', 0.9));
@@ -615,6 +627,7 @@ export function heroZFx(m, p, K) {
   if (m.k === 'viegoland') { p.fighter.playAnim('smash', 0.45); swordStab(x, y, z, K.c); groundCrack(x, y, z, m.r, K.c); if (p === g.me) g.shake = Math.max(g.shake, 0.45); if (near(x, z)) { A.sfx.smash(); A.noise(0.4, 0.3, 700); } return true; }
   if (m.k === 'timestop') {
     standFx(p, 1.4, 'pose'); A.spName(x, y + 2.9, z, K);
+    if (p === g.me) { g.L.buffT = m.d; g.L.buffK = { atk: K.atk, label: '⏸️ The World' }; A.updateHud(); }
     if (near(x, z, 80)) A.sayLine(x, y + 3.6, z, K.say, K.c);
     const sph = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), basic('#ffffff', 0.5, { side: THREE.BackSide, blending: THREE.AdditiveBlending }));
     A.addFx(sph, 0.7, (u) => { sph.position.set(x, y + 1, z); sph.scale.setScalar(0.5 + u * m.r); sph.material.opacity = 0.5 * (1 - u); });
@@ -3652,6 +3665,7 @@ function newZFx(m, p, K) {
     case 'gte': case 'gto': curseFlyFx(m); return true;
     case 'uzumaki': uzumakiFx(m, p, SPS.geto.z); return true;
     case 'odmstorm': odmStormFx(m, p, K); return true;
+    case 'odmfin': odmFinFx(m, p, K); return true;
     case 'moonstorm': moonStormFx(m, p, SPS.moonblade.z); return true;
     case 'moonwave': moonWaveFx(m, p, SPS.moonblade.z); return true;
     case 'csm': csmFx(m, p, SPS.chainsaw.z); return true;
@@ -3888,7 +3902,7 @@ function riftScytheFx(m, p, K) {
   A.groundRing(m.cx, m.y, m.cz, GB.pk, K.rad, 0.8);
   const zone = new THREE.Mesh(new THREE.RingGeometry(0.975, 1, 64), basic(GB.pk, 0.4, ADD2)); zone.rotation.x = -Math.PI / 2;
   A.addFx(zone, m.op + m.life, (u) => { zone.visible = live(); zone.position.set(m.cx, m.y + 0.07, m.cz); zone.scale.setScalar(K.rad); zone.material.opacity = 0.4 * Math.min(1, u * 12) * (u > 0.92 ? (1 - u) / 0.08 : 1); });
-  for (let i = 0; i < K.n; i++) A.later(T0 + i * 0.022, () => {
+  for (let i = 0; i < K.n; i++) A.later(T0 + i * 0.55 / K.n, () => {
     if (!live()) return;
     const lim = g0().map.half - 1.5, cl = (v) => Math.max(-lim, Math.min(lim, v)), a = yw + i * 2.39996, r = Math.max(3.5, K.rad * 0.95 * Math.sqrt((i + 0.5) / K.n)), h = 3 + r * 0.05 + Math.random() * 0.8, /* rải đều theo hình hoa hướng dương; càng xa càng cao cho dễ thấy */ x = cl(m.cx + Math.sin(a) * r), z = cl(m.cz + Math.cos(a) * r), y = m.y + 0.5 + h / 2, rf = riftMesh(h), tilt = (Math.random() - 0.5) * 0.9;
     rifts.push([x, y, z]); spaceCrack(x, y, z, 0.7);
@@ -4142,8 +4156,8 @@ function longCut(x, y, z, yaw, len, tilt, life, C = LV) {
   grp.position.set(x, y, z); grp.rotation.order = 'YXZ'; grp.rotation.set(0, yaw, tilt);
   A.addFx(grp, life, (u) => { const k = u < 0.15 ? u / 0.15 : 1; grp.scale.set(1, 1 - u * 0.7, k); ms.forEach((q) => { q.material.opacity = u > 0.5 ? (1 - u) * 2 : 1; }); if (u >= 1) ms.forEach((q) => q.geometry.dispose()); });
 }
-// bão kiếm: các lưỡi chém cong quay tít quanh tâm, rộng dần lên từ dưới thấp tới K.rad m, kèm nhát chém loé lên khắp vùng
-function bladeStorm(x, y, z, K, sec) {
+// bão kiếm bám theo người p: các lưỡi chém cong quay tít quanh tâm, rộng dần lên từ dưới thấp tới K.rad m, kèm nhát chém loé lên khắp vùng
+function bladeStorm(p, y, K, sec) {
   const grp = new THREE.Group(), N = 34, CORE = 7, arcs = []; // CORE lưỡi nhỏ quay sát người Levi trên cao
   for (let i = 0; i < N; i++) {
     const core = i < CORE, f = core ? 0 : (i - CORE) / (N - 1 - CORE), r = core ? 1 + i * 0.18 : 2.4 + f * (K.rad * 0.85 - 2.4), len = 0.9 + (i % 3) * 0.45;
@@ -4152,61 +4166,73 @@ function bladeStorm(x, y, z, K, sec) {
     q.rotation.order = 'YXZ'; q.rotation.x = -Math.PI / 2 + ((i % 5) - 2) * 0.07;
     arcs.push({ q, mat, a: i * 2.4, v: core ? 24 : 13 - f * 6, h: core ? K.height + 0.2 + i * 0.28 : 0.3 + ((i * 7) % 11) / 11 * (1.2 + (1 - f) * K.height) }); grp.add(q);
   }
-  grp.position.set(x, y, z);
+  const rim = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 72), basic(LV.edge, 0.8, { side: THREE.DoubleSide })); rim.rotation.x = -Math.PI / 2; rim.position.y = 0.07; grp.add(rim); // vòng tầm chém
   A.addFx(grp, sec, (u) => {
+    const P = posOf(p); grp.position.set(P.x, y, P.z); grp.visible = p.alive && !p.odmFin; rim.scale.setScalar(K.rad); rim.material.opacity = 0.8 * (1 - u * 0.5);
     const t = u * sec, k = Math.min(1, t / 0.7), fade = Math.min(1, (sec - t) / 0.3);
     for (const c of arcs) { c.q.rotation.y = c.a + t * c.v; c.q.position.y = c.h + Math.sin(t * 5 + c.a) * 0.25; c.q.scale.setScalar(0.25 + 0.75 * k); c.mat.opacity = 0.8 * k * fade; }
-    if (u >= 1) arcs.forEach((c) => c.q.geometry.dispose());
+    if (u >= 1) { arcs.forEach((c) => c.q.geometry.dispose()); rim.geometry.dispose(); }
   });
   for (let i = 1; i * 0.11 < sec; i++) A.later(i * 0.11, () => {
-    const a = Math.random() * 6.28, r = 2 + Math.random() * (K.rad - 3), px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
+    if (!p.alive || p.odmFin) return;
+    const { x, z } = posOf(p), a = Math.random() * 6.28, r = 2 + Math.random() * (K.rad - 3), px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
     longCut(px, y + 0.5 + Math.random() * 2.5, pz, Math.random() * 6.28, 3 + Math.random() * 3, (Math.random() - 0.5) * 2.4, 0.22);
     if (i % 3 === 0) { A.burst(px, y + 0.3, pz, '#b8a890', 5, 4, 0.45, 0.12, 5); if (near(x, z)) A.noise(0.06, 0.12, 3200); }
   });
-  A.groundRing(x, y, z, LV.edge, K.rad, sec);
 }
 function odmStormFx(m, p, K) {
-  const g = g0(), me = isMe(p), T = K.time / 1000, F = K.finAt / 1000, x = m.x, y = m.y, z = m.z, a0 = m.yaw + Math.PI, ent = (id) => g.players.get(id) || g.mobs.get(id), main = () => { const o = ent(m.tg); if (o && o.alive) return o; for (const id of m.ids) { const q = ent(id); if (q && q.alive) return q; } return o; };
-  // quỹ đạo bay: vọt lên cao K.height m rồi quần vòng nhỏ quanh điểm bấm, không xuyên nhà
-  const path = (u) => { const t = u * T, a = a0 + t * 5, r = Math.min(2.6 * Math.min(1, t / 0.5), S.lineLen(g.map, x, z, a, 3)), up = 1 - (1 - Math.min(1, t / 0.45)) ** 2; return [x + Math.sin(a) * r, y + up * (K.height + Math.sin(t * 7) * 0.5), z + Math.cos(a) * r]; };
-  let from = null, to = null, yw = m.yaw, pp = [x, y, z], hook = 0;
-  p.fighter.playAnim('odmspin', T); bladeStorm(x, y, z, K, T);
+  const g = g0(), me = isMe(p), T = K.time / 1000, F = K.finAt / 1000, x = m.x, y = m.y, z = m.z, a0 = m.yaw + Math.PI, ent = (id) => g.players.get(id) || g.mobs.get(id);
+  // người chơi tự lái bằng phím di chuyển (vòng lượn nhỏ cộng thêm vào vị trí), người khác thấy qua vị trí server gửi; K.height m trên chỗ bấm
+  const wob = (t) => { const a = a0 + t * 5, r = 0.9 * Math.min(1, t / 0.5); return [Math.sin(a) * r, Math.cos(a) * r]; }, high = (t) => y + (1 - (1 - Math.min(1, t / 0.45)) ** 2) * (K.height + Math.sin(t * 7) * 0.5);
+  let from = null, to = null, tF = 0, yw = m.yaw, pp = [x, y, z], hook = 0, w0 = [0, 0];
+  // xong chiêu: mở khoá ngay (kể cả khi máy chậm, đồng hồ hiệu ứng trễ hơn server), trả lại phần buff tốc chạy còn dư của chiêu C
+  const old = me && g.L.buffT > 0 && g.L.buffK ? { K: g.L.buffK, until: tNow() + g.L.buffT * 1000 } : null, free = () => { if (!me) return; const L = g.L; L.chargeT = 0; L.buffT = old ? Math.max(0, (old.until - tNow()) / 1000) : 0; if (old) L.buffK = old.K; };
+  p.odmFin = null; p.fighter.playAnim('odmspin', T + 0.1); bladeStorm(p, y, K, T);
   A.spName(x, y + 2.9, z, K); if (near(x, z, 60)) { A.sayLine(x, y + 3.6, z, K.say, K.c2); A.sfx.dash(); } A.groundRing(x, y, z, LV.ink, K.rad, 0.6);
-  if (me) { const L = g.L; L.godT = Math.max(L.godT || 0, T + F + 0.2); L.chargeT = T + F; L.dashT = 0; L.stunT = L.freezeT = L.rootT = L.slowT = 0; }
+  if (me) { const L = g.L; L.godT = Math.max(L.godT || 0, T + F + 0.2); L.chargeT = T + F; L.moveUntil = performance.now() + T * 1000; L.dashT = 0; L.stunT = L.freezeT = L.rootT = L.slowT = 0; L.buffK = { atk: K.atk, label: '🌀 Bão Kiếm', spd: L.buffT > 0 && L.buffK ? L.buffK.spd || 0 : 0 }; L.buffT = T + F; A.updateHud(); }
   // vệt bay: dải băng đen viền trắng nối các vị trí vừa đi qua
   const N = 26, hist = [], ribs = [[0.22, LV.edge, 0.5], [0.12, LV.ink, 0.85]].map(([w, c, o]) => { const geo = new THREE.BufferGeometry(), arr = new Float32Array((N - 1) * 18); geo.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const q = new THREE.Mesh(geo, basic(c, o, { side: THREE.DoubleSide })); q.frustumCulled = false; q.renderOrder = w < 0.4 ? 4 : 3; return { q, geo, arr, w, o }; }), rib = new THREE.Group(); ribs.forEach((r) => rib.add(r.q));
   const drawRib = (o) => ribs.forEach(({ q, geo, arr, w, o: oo }) => { arr.fill(0); for (let i = 0; i < hist.length - 1; i++) { const A1 = hist[i], B1 = hist[i + 1], h0 = w * i / N, h1 = w * (i + 1) / N; arr.set([A1[0], A1[1] + h0, A1[2], A1[0], A1[1] - h0, A1[2], B1[0], B1[1] + h1, B1[2], A1[0], A1[1] - h0, A1[2], B1[0], B1[1] - h1, B1[2], B1[0], B1[1] + h1, B1[2]], i * 18); } geo.attributes.position.needsUpdate = true; q.material.opacity = oo * o; });
-  const TT = T + F + 0.35; let landed = false;
+  const TT = T + F + 0.85; let landed = false; // dư 0,5 giây chờ tin 'odmfin'
   A.addFx(rib, TT, (u) => {
     const t = u * TT; if (u >= 1) ribs.forEach((r) => r.geo.dispose());
     if (!p.alive) { rib.visible = false; return; }
     let P = null;
-    if (t < T) { P = path(t / T); yw = m.yaw + t * 26; } // xoay người cực nhanh
-    else if (!landed) {
-      if (!from) { const o = main(), Q = o ? posOf(o) : { x: x + Math.sin(m.yaw) * 4, y, z: z + Math.cos(m.yaw) * 4 }; from = pp.slice(); const dx = Q.x - from[0], dz = Q.z - from[2]; yw = Math.atan2(dx, dz); const l = Math.hypot(dx, dz) + S.lineLen(g.map, Q.x, Q.z, yw, K.past); to = [from[0] + Math.sin(yw) * l, Q.y || 0, from[2] + Math.cos(yw) * l]; p.fighter.playAnim('dashslash', F + 0.35); if (near(x, z, 60)) A.sfx.dash(); }
-      const k = Math.min(1, (t - T) / F), e = k * k; P = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * Math.min(1, k * 1.6), from[2] + (to[2] - from[2]) * e]; if (k >= 1) landed = true;
+    const fin = p.odmFin;
+    if (!fin && t < T + 0.5) { // đang xoay
+      yw = m.yaw + t * 26; const w = wob(t);
+      if (me) { const L = g.L; P = [L.x + w[0] - w0[0], high(t), L.z + w[1] - w0[1]]; } else P = [p.x, p.bot ? high(t) : p.y, p.z];
+      w0 = w;
+    } else if (!landed) {
+      if (!from) { const o = fin && ent(fin.tg); if (!o) { landed = true; free(); if (p.bot) p.y = p.ty = y; return; } const Q = posOf(o); tF = t; from = pp.slice(); const dx = Q.x - from[0], dz = Q.z - from[2]; yw = Math.atan2(dx, dz); const l = Math.hypot(dx, dz) + S.lineLen(g.map, Q.x, Q.z, yw, K.past); to = [from[0] + Math.sin(yw) * l, Q.y || 0, from[2] + Math.cos(yw) * l]; p.fighter.playAnim('dashslash', F + 0.35); if (near(Q.x, Q.z, 60)) A.sfx.dash(); }
+      const k = Math.min(1, (t - tF) / F), e = k * k; P = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * Math.min(1, k * 1.6), from[2] + (to[2] - from[2]) * e]; if (k >= 1) landed = true;
     }
     if (P) {
       pp = P; hist.push([P[0], P[1] + 1.05, P[2]]); if (hist.length > N) hist.shift();
-      if (me) { const L = g.L; L.x = P[0]; L.y = P[1]; L.z = P[2]; L.vx = L.vz = L.vy = L.kx = L.kz = 0; L.dashT = 0; L.yaw = p.yaw = yw; L.aimT = 0.2; p.x = L.x; p.y = L.y; p.z = L.z; if (landed) A.sendState(true); }
+      if (me) { const L = g.L; L.x = P[0]; L.y = P[1]; L.z = P[2]; if (from) L.vx = L.vz = 0; L.vy = L.kx = L.kz = 0; L.dashT = 0; L.yaw = p.yaw = yw; L.aimT = 0.2; p.x = L.x; p.y = L.y; p.z = L.z; if (landed) { free(); A.sendState(true); } }
+      else if (!from && !p.bot) p.yaw = yw;
       else { p.x = p.tx = P[0]; p.y = p.ty = P[1]; p.z = p.tz = P[2]; p.yaw = yw; }
       A.burst(P[0], P[1] + 0.9, P[2], Math.random() < 0.6 ? '#c8c8d2' : LV.gray, 1, 1, 0.5, 0.12, -0.5); // hơi gas
-      if (t < T && t >= hook) { hook = t + 0.45; const a = Math.random() * 6.28, end = new THREE.Vector3(x + Math.sin(a) * 13, y + 5 + Math.random() * 3, z + Math.cos(a) * 13), v = new THREE.Vector3(), d = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), cb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), basic(LV.ink, 0.95)); // dây cáp móc
+      if (t < T && t >= hook) { hook = t + 0.45; const a = Math.random() * 6.28, end = new THREE.Vector3(P[0] + Math.sin(a) * 13, y + 5 + Math.random() * 3, P[2] + Math.cos(a) * 13), v = new THREE.Vector3(), d = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), cb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), basic(LV.ink, 0.95)); // dây cáp móc
         A.addFx(cb, 0.32, () => { const Q = posOf(p); v.set(Q.x, (Q.y || 0) + 0.85, Q.z); d.copy(end).sub(v); const l = d.length() || 1; cb.scale.y = l; cb.position.copy(v).addScaledVector(d, 0.5); cb.quaternion.setFromUnitVectors(up, d.divideScalar(l)); }); if (near(x, z)) A.noise(0.08, 0.12, 2200); }
     } else hist.shift();
-    drawRib(t > T + F ? Math.max(0, 1 - (t - T - F) / 0.35) : 1);
+    drawRib(landed ? Math.max(0, 1 - (t - (tF || T) - F) / 0.35) : 1);
   });
   // từng đợt chém trúng mọi kẻ địch trong vùng
   for (let i = 1; i <= K.n; i++) A.later(T * i / (K.n + 1), () => {
-    if (!p.alive) return; let n = 0;
-    for (const id of m.ids) { const o = ent(id); if (!o || !o.alive) continue; const P = posOf(o), oy = P.y || 0; if (Math.hypot(P.x - x, P.z - z) > K.rad + 1) continue; n++;
+    if (!p.alive || p.odmFin) return; let n = 0;
+    const C0 = posOf(p);
+    for (const o of [...g.players.values(), ...g.mobs.values()]) { if (n >= 14 || o === p || !o.alive || (me ? !A.isFoe(o) : o !== g.me && !o.mob)) continue; const P = posOf(o), oy = P.y || 0; if (Math.hypot(P.x - C0.x, P.z - C0.z) > K.rad + 1) continue; n++;
       const a = Math.random() * 6.28, tl = (i % 2 ? 1 : -1) * (0.3 + Math.random() * 0.8); longCut(P.x, oy + 1.1, P.z, a, 4.4, tl, 0.24); A.crescent(P.x - Math.sin(a) * 0.8, oy, P.z - Math.cos(a) * 0.8, a, LV.ink, 1.9, 170, tl, 0.22, 1.1);
       A.burst(P.x, oy + 1.1, P.z, i % 2 ? '#b0101c' : LV.edge, 6, 5, 0.35, 0.07, 3); }
-    if (n && near(x, z)) { A.sfx.swing(); A.noise(0.05, 0.16, 3600); }
+    if (n && near(C0.x, C0.z)) { A.sfx.swing(); A.noise(0.05, 0.16, 3600); }
   });
-  // cú chém xuyên mục tiêu chính
-  A.later(T + F, () => {
-    if (!p.alive) return; const o = main(), P = o ? posOf(o) : { x: pp[0], y: pp[1], z: pp[2] }, oy = P.y || 0;
+}
+// cú chém xuyên mục tiêu chính (server chọn lúc bão kiếm vừa dứt; tg = 0: không còn ai trong tầm)
+function odmFinFx(m, p, K) {
+  p.odmFin = m; const o = g0().players.get(m.tg) || g0().mobs.get(m.tg); if (!o) return;
+  A.later(K.finAt / 1000, () => {
+    if (!p.alive) return; const P = posOf(o), oy = P.y || 0, yw = Math.atan2(P.x - m.x, P.z - m.z);
     longCut(P.x, oy + 1.2, P.z, yw, 15, 0.5, 0.6); longCut(P.x, oy + 1.2, P.z, yw, 15, -0.5, 0.6); longCut(P.x, oy + 1.1, P.z, yw + Math.PI / 2, 7, 1.3, 0.45);
     impactStar(P.x, oy + 1.2, P.z, yw, 1.6); A.boom(P.x, oy + 1, P.z, 1.8, LV.edge, 0); groundCrack(P.x, oy, P.z, 2.4, LV.ink);
     A.burst(P.x, oy + 1.2, P.z, '#b0101c', 34, 9, 0.8, 0.13, 7); A.burst(P.x, oy + 1.2, P.z, LV.ink, 24, 7, 0.6, 0.12, 0);

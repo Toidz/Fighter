@@ -617,9 +617,9 @@
   // ---- Anh Độ Mixi: Q chày giáng · E ném khô gà / bã mía · C gọi điện làm choáng · Z gọi 5 anh em
   SPECIALS.bladecaptain.kc = { name: 'Dòng máu Ackerman', icon: '🩸', kind: 'ackerman', cd: 24, c: '#0b0a0f', ui: '#ff4040', dur: 10, atk: 1, spd: 0.2,
     desc: 'Thức tỉnh dòng máu Ackerman 10 giây: +100% tấn công, +20% tốc độ di chuyển, chạy để lại dư ảnh, tia sét đen quấn quanh người, đôi mắt đỏ rực.' };
-  // Levi Z: bay lên cao xoay tít K.time ms thành bão kiếm – K.n đợt chém mọi kẻ địch trong K.rad m, kết bằng cú lao xuống chém xuyên mục tiêu chính
-  SPECIALS.bladecaptain.z = { name: 'Thiên Nhận Trảm: Bão Kiếm', icon: '🌀', kind: 'odmstorm', cd: 20, c: '#0b0a0f', c2: '#e8f0ff', ui: '#c9c6d6', rad: 16, time: 6000, height: 5.5, n: 30, dmg: 4, fin: 96, finAt: 280, past: 5, knock: 16, say: 'Đừng chớp mắt.',
-    desc: 'Phóng móc bộ cơ động 3D bay lên không trung rồi xoay người cực nhanh suốt 6 giây (không thể bị đánh trúng), tạo cơn bão kiếm chém liên tục TẤT CẢ kẻ địch trong 16 m. Kết thúc bằng cú lao xuống chém XUYÊN QUA mục tiêu chính (kẻ gần tâm ngắm nhất) gây sát thương cực lớn. Không có kẻ địch thì không mất lượt.' };
+  // Levi Z: bay lên cao xoay tít K.time ms thành bão kiếm (tự lái được, +K.atk tấn công) – K.n đợt chém mọi kẻ địch trong K.rad m quanh người, kết bằng cú lao xuống chém xuyên mục tiêu chính
+  SPECIALS.bladecaptain.z = { name: 'Thiên Nhận Trảm: Bão Kiếm', icon: '🌀', kind: 'odmstorm', cd: 20, c: '#0b0a0f', c2: '#e8f0ff', ui: '#c9c6d6', rad: 20, atk: 1, time: 6000, height: 5.5, n: 30, dmg: 4, fin: 96, finAt: 280, past: 5, knock: 16, say: 'Đừng chớp mắt.',
+    desc: 'Phóng móc bộ cơ động 3D bay lên không trung rồi xoay người cực nhanh suốt 6 giây (không thể bị đánh trúng, +100% tấn công), VỪA XOAY VỪA DI CHUYỂN được: cơn bão kiếm bám theo người, chém liên tục TẤT CẢ kẻ địch trong 20 m. Kết thúc bằng cú lao xuống chém XUYÊN QUA mục tiêu chính (kẻ gần tâm ngắm nhất) gây sát thương cực lớn. Không có kẻ địch thì không mất lượt.' };
   // ---- Ekko: Q thiết bị thời gian (đi rồi về) · E vùng hội tụ (chỉ Ekko thấy) · C lướt lên gõ · Z quay về chỗ cái bóng thời gian
   SPECIALS.ekko = { name: 'Dây năng lượng thời gian', icon: '⏳', kind: 'timewinder', cd: 7, c: '#3ee8c8', ui: '#7affe8', len: 13, w: 1.3, speed: 24, hold: 250, dmg: 48, knock: 3, eff: { slow: 1200 }, pose: ['throw', 0.5],
     desc: 'Phóng quả cầu năng lượng xanh nối dây về tay Ekko, bay thẳng 13 m rồi tự quay về: gây sát thương và làm chậm mọi kẻ trên đường – cả lượt đi lẫn lượt về.',
@@ -848,15 +848,15 @@
       desc: 'Búng ngón tay (có găng hỗ trợ) bắn ra luồng sóng xung kích áp suất cao thẳng phía trước 24 m, xuyên qua mọi kẻ trên đường và hất văng.' },
     z: { name: 'Full Cowl 100%: Detroit Smash', icon: '⚡', kind: 'zbeam', cd: 40, c: '#7aff6a', c2: '#eaffd8', ui: '#9aff8a', charge: 900, len: 36, w: 4.2, dmg: 320, knock: 34, hpCost: 0.25, shape: 'wind', say: 'Detroit... SMASH!',
       desc: 'Kích hoạt Full Cowl ở mức tối đa: tia chớp xanh-trắng phủ kín người, mắt phát sáng; gồng 0,9 giây rồi dồn toàn lực vào một cú đấm thẳng cực đại: cơn lốc khí dài 36 m, rộng 8 m, sát thương cực lớn. Cơ thể quá tải: mất 25% máu tối đa.' } };
-  // ---- Kujo Jotaro: Q ORA ORA Rush · E Star Platinum phóng lướt · C Star Platinum hộ thân · Z The World (ngừng thời gian)
-  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'orarush', cd: 10, c: '#b48aff', c2: '#ffd24a', ui: '#c8a0ff', lunge: 1.6, len: 4.8, arc: 80, dur: 1700, every: 85, dmg: 16.4, knock: 0.8, fin: 78, finKnock: 34, pose: ['thrust', 0.3],
-    desc: 'Star Platinum lao lên trước Jotaro 1,6 m, tung 20 cú đấm liên hoàn trong 1,7 giây vào hình nón phía trước (4,8 m). Cú đấm cuối cùng cực mạnh hất văng kẻ địch ra xa.',
-    r: { name: 'Star Platinum: Phóng lướt', icon: '💨', kind: 'stardash', cd: 7, c: '#b48aff', c2: '#ffffff', ui: '#c8a0ff', len: 10, time: 200, pass: 1, hitR: 2.4, dmg: 156, knock: 5, stun: 450, pose: ['dashpunch', 0.3],
-      desc: 'Star Platinum đẩy mạnh, phóng Jotaro lướt thẳng 10 m với tốc độ cực cao, tự bẻ hướng vào kẻ địch gần tâm ngắm (lướt xuyên qua quái nhỏ). Chạm mục tiêu ở cuối cú lướt: Jotaro tung cú đấm thẳng ngắn làm địch khựng 0,45 giây để nối đòn.' },
+  // ---- Kujo Jotaro: Q ORA ORA Rush · E Star Breaker (sóng xung kích hình sao) · C Star Platinum hộ thân · Z The World (ngừng thời gian)
+  SPECIALS.jotaro = { name: 'ORA ORA ORA!', icon: '⭐', kind: 'orarush', cd: 10, c: '#b48aff', c2: '#ffd24a', ui: '#c8a0ff', lunge: 1.6, len: 4, arc: 80, dur: 1700, every: 85, dmg: 16.4, knock: 0.8, fin: 78, finKnock: 34, pose: ['thrust', 0.3],
+    desc: 'Star Platinum lao lên trước Jotaro 1,6 m, tung 20 cú đấm liên hoàn trong 1,7 giây vào hình nón phía trước (4 m). Cú đấm cuối cùng cực mạnh hất văng kẻ địch ra xa.',
+    r: { name: 'Star Breaker (Phá Không Quyền)', icon: '🌟', kind: 'starbreaker', cd: 10, c: '#b48aff', c2: '#ffd24a', ui: '#c8a0ff', charge: 450, len: 20, w: 2.6, time: 320, dmg: 220, knock: 40, pose: ['superpunch', 1],
+      desc: 'Star Platinum tập trung TOÀN BỘ sức mạnh vào nắm đấm (0,45 giây) rồi tung cú đấm xuyên phá không khí: SÓNG XUNG KÍCH HÌNH NGÔI SAO lao thẳng 20 m, rộng hơn 5 m, gây sát thương cực lớn và hất văng TẤT CẢ kẻ địch trên đường đánh.' },
     kc: { name: 'Star Platinum hộ thân', icon: '🛡️', kind: 'lsshield', cd: 16, c: '#b48aff', ui: '#c8a0ff', pct: 0.3, dur: 2.5,
       desc: 'Jotaro kéo vành mũ xuống, Star Platinum hiện ra khoanh tay chắn trước mặt 2,5 giây: hấp thụ sát thương bằng 30% máu tối đa.' },
-    z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 4000, rad: 40, say: 'Star Platinum: The World!',
-      desc: 'NGỪNG THỜI GIAN 4 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động.' } };
+    z: { name: 'Star Platinum: The World', icon: '⏸️', kind: 'timestop', cd: 48, c: '#7a5aff', ui: '#a08aff', dur: 4000, rad: 40, atk: 1, say: 'Star Platinum: The World!',
+      desc: 'NGỪNG THỜI GIAN 4 giây: mọi kẻ địch trong 40 m đứng im (người chơi bị đóng băng, quái và boss bị choáng; boss chỉ nửa thời gian). Chỉ Jotaro còn cử động và được +100% tấn công trong 4 giây đó.' } };
   // ---- Viego: Q đâm kiếm · E Hắc Long Phá (choáng 3 giây) · C Màn sương Suy Vong (tàng hình trong sương) · Z Giáng thế phá địa; nội tại cướp xác (heroes.js)
   SPECIALS.viego = { name: 'Kiếm Vương đâm xuyên', icon: '🗡️', kind: 'cone', cd: 6, c: '#3affc8', ui: '#6affd8', delay: 140, len: 5.2, arc: 28, dmg: 64, knock: 6, pose: ['thrust', 0.4],
     desc: 'Đâm thẳng thanh đại kiếm về phía trước 5,2 m, xuyên mọi kẻ trên đường. Kẻ trúng bị ĐÁNH DẤU 5 giây: đánh thường vào nó hồi máu bằng 5% sát thương gây ra.',
@@ -973,8 +973,8 @@
     desc: 'Dồn thần khí vào bàn tay phải, hoá thành LƯỠI DAO NĂNG LƯỢNG MÀU HỒNG: tăng 100% sát thương mọi đòn đánh và chiêu thức trong 10 giây, đòn thường chuyển thành chém.',
     r: { name: 'Phân Thân Thần Khí', icon: '👥', kind: 'blackclones', cd: 10, c: '#ff4aa8', c2: '#ffd0f0', ui: '#ff7ac0', range: 16, len: 7, n: 8, at: 550, every: 60, ring: 5, rad: 2.6, dmg: 13, fin: 46, knock: 12, steal: 0.5, pose: ['scream', 0.6],
       desc: 'Tạo ra 8 PHÂN THÂN NĂNG LƯỢNG MÀU HỒNG vây quanh kẻ địch gần tâm ngắm nhất (16 m), đồng loạt lao vào chém từ mọi hướng rồi nổ tung hất văng, gây sát thương lớn. Goku Black HỒI MÁU bằng 50% sát thương gây ra. Không có mục tiêu: phân thân tấn công điểm cách 7 m phía trước.' },
-    kc: { name: 'Lưỡi Hái Xé Không Gian', icon: '🌙', kind: 'riftscythe', cd: 15, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', at: 450, len: 9, arc: 170, dmg: 70, knock: 6, n: 25, ahead: 6, rad: 40, open: 900, every: 500, ticks: 8, rdmg: 20,
-      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG HỒNG khổng lồ chém rách không gian (170°, 9 m), để lại 25 VẾT NỨT KHÔNG GIAN rải khắp vùng 40 m. Trong 4 giây, các vết nứt liên tục phóng nhát chém vào mọi kẻ địch trong vùng 40 m (mỗi 0,5 giây), gây sát thương cực lớn.' },
+    kc: { name: 'Lưỡi Hái Xé Không Gian', icon: '🌙', kind: 'riftscythe', cd: 15, c: '#ff4aa8', c2: '#1a0a1a', ui: '#ff7ac0', at: 450, len: 9, arc: 170, dmg: 70, knock: 6, n: 40, ahead: 6, rad: 40, open: 900, every: 500, ticks: 8, rdmg: 20,
+      desc: 'Tạo LƯỠI HÁI NĂNG LƯỢNG HỒNG khổng lồ chém rách không gian (170°, 9 m), để lại 40 VẾT NỨT KHÔNG GIAN rải khắp vùng 40 m. Trong 4 giây, các vết nứt liên tục phóng nhát chém vào mọi kẻ địch trong vùng 40 m (mỗi 0,5 giây), gây sát thương cực lớn.' },
     z: { name: 'Super Saiyan Blue Tóc Hồng', icon: '🔥', kind: 'redblue', cd: 3, c: '#2aa8ff', c2: '#ff4aa8', ui: '#ff5a6a', charge: 700, say: 'Đây mới là sức mạnh của thần!',
       desc: 'Biến hình SUPER SAIYAN BLUE với mái tóc HỒNG và hào quang xanh: +100% sát thương, +50% phòng thủ, +20% máu và tốc chạy. KHÔNG giới hạn thời gian – bấm Z lần nữa để trở về dạng thường.' } };
   // ---- Broly (Saiyan Huyền Thoại): Q Cuồng Nộ Bạo Kích · E Eraser Cannon · C Legendary Defense · Z Gigantic Roar (Legendary Super Saiyan)
@@ -1002,8 +1002,8 @@
       desc: 'GIỮ phím để đứng tấn, tụ năng lượng đỏ bên hông phải (tối đa 3 giây), THẢ ra để đẩy hai tay phóng luồng 10x KAMEHAMEHA dài 34 m. Tụ càng lâu chưởng càng to, sát thương càng lớn (tới hơn 2 lần) và hất càng mạnh.' },
     kc: { name: 'Saiyan Instinct', icon: '🔥', kind: 'saiyaninstinct', cd: 10, c: '#ff2a3a', c2: '#ffb0a0', ui: '#ff6a5a', dur: 4, red: 0.3, dodge: 0.35,
       desc: 'Tập trung bản năng chiến đấu, hào quang đỏ bao phủ cơ thể trong 4 giây: né 35% đòn đánh, giảm 30% sát thương nhận vào và miễn khống chế.' },
-    z: { name: 'Khỉ Đột Khổng Lồ', icon: '🦍', kind: 'apeform', cd: 35, c: '#e0384a', c2: '#ffb060', ui: '#ff6a5a', dur: 15, hp: 0.3, atk: 0.1, charge: 900, rad: 7, dmg: 20, knock: 18, up: 500, hitR: 1.4, hitH: 5,
-      desc: 'Gầm lên hoá KHỈ ĐỘT KHỔNG LỒ lông đỏ trong 15 giây: +30% máu, +10% tấn công, đấm xa hơn. Q / E / C đổi thành chiêu mới: Q phóng chưởng từ miệng · E nhảy tới đấm sập mặt đất · C Cuồng Nộ Nguyên Thủy.' } };
+    z: { name: 'Khỉ Đột Khổng Lồ', icon: '🦍', kind: 'apeform', cd: 35, c: '#e0384a', c2: '#ffb060', ui: '#ff6a5a', dur: 15, hp: 0.3, atk: 1.4, charge: 900, rad: 7, dmg: 20, knock: 18, up: 500, hitR: 1.4, hitH: 5,
+      desc: 'Gầm lên hoá KHỈ ĐỘT KHỔNG LỒ lông đỏ trong 15 giây: +30% máu, +140% tấn công, đấm xa hơn. Q / E / C đổi thành chiêu mới: Q phóng chưởng từ miệng · E nhảy tới đấm sập mặt đất · C Cuồng Nộ Nguyên Thủy.' } };
   // Khỉ Đột Khổng Lồ: bộ chiêu trong lúc Goku SSJ4 biến hình (Z)
   SPECIALS.gokuape = { name: 'Chưởng Khẩu Đại Viên', icon: '🔴', kind: 'apebeam', cd: 5, c: '#ff3a2a', c2: '#ffd8a0', ui: '#ff6a4a', charge: 600, len: 36, w: 2.6, n: 6, every: 140, dmg: 30, knock: 3, fin: 40, finKnock: 24, pose: ['scream', 1.5],
     desc: 'Há miệng tụ năng lượng rồi phun LUỒNG CHƯỞNG ĐỎ khổng lồ dài 36 m theo hướng nhìn trong 0,8 giây: xuyên mọi kẻ địch, đợt cuối hất văng.',
@@ -1070,7 +1070,7 @@
       say: 'Hãy trỗi dậy!',
       desc: 'Giải phóng toàn bộ sức mạnh CHÚA TỂ BÓNG TỐI, triệu hồi đội quân trong 20 giây: IGRIS (Huyết Kiếm Trảm – lao tới chém kiếm khí đỏ sẫm · Thập Tự Kiếm – kiếm khí chữ X khổng lồ), BERU (Trùng Ảnh Truy Sát – dịch chuyển đấm liên hoàn quanh mục tiêu · Hắc Dực Long Kích – bay lên rồi lao xuống phát nổ) cùng 5 lính bóng tối tấn công dồn dập. Mỗi lính có MÁU BẰNG LƯỢNG MÁU HIỆN TẠI của Jin-Woo. Gai bóng tối liên tục đâm mọi kẻ địch trong 15 m quanh Jin-Woo.' } };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
-  const SIG_STATS = { hp: 17000, atk: 100 };
+  const SIG_STATS = { hp: 20000, atk: 100 };
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
   const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
   const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);
@@ -1171,7 +1171,7 @@
   // Hệ số nhân vào mọi trường sát thương của chiêu (kind 'rush' tính theo mult / min).
   const BALANCE = { // số: hệ số sát thương · [hệ số, hồi chiêu giây]: đặt luôn hồi chiêu
     foxninja: { Q: 2 }, crowcloak: { Q: 1.3 }, soundpillar: { Q: 1.68 }, satoru: { Q: 0.47 }, superman: { Q: 0.58 },
-    alistar: { Q: 1.23 }, honglien: { Q: 0.61, Z: [0.9, 20] }, quanvu: { Q: 1.13, Z: [0.26, 20] }, saitama: { Q: 0.76, Z: [0.469, 20] }, jotaro: { Q: 0.48, E: 0.59, Z: [1, 20] },
+    alistar: { Q: 1.23 }, honglien: { Q: 0.61, Z: [0.9, 20] }, quanvu: { Q: 1.13, Z: [0.26, 20] }, saitama: { Q: 0.76, Z: [0.469, 20] }, jotaro: { Q: 1.44, Z: [1, 20] },
     bladecaptain: { E: 0.356 }, thunder: { E: 0.73 }, thor: { Z: 0.49 }, yangjian: { Z: [0.194, 20] }, phigiap: { Z: [0.266, 15] },
     lucius: { Z: [0.357, 20] }, deku: { Z: [0.487, 22] }, leesin: { Z: [1, 20] }, yone: { Z: [1, 20] },
   };
@@ -1864,7 +1864,7 @@
     sideZ: (team, z) => (team === 0 ? -z : z),
   };
   const ANIME_POOL = OUTFITS.filter((o) => ANIME_SERIES.includes(o.series) && o.preset).map((o) => o.id);
-  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 17000 máu) có đủ chiêu Q, E, C
+  // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 20000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
   return { GIANTS, NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, formAdd, formAtkMul, formDefMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
