@@ -135,7 +135,9 @@ const BOSS = { power: 1.5, hpMul: 1.5, atkMul: 1.3, defMul: 1.5, hpPer: 320, dmg
 const ULT = { pct: 0.7, mobDmg: 60, cd: 24000, first: 15000 };
 const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
 const WEAK_MUL = 0.6;
-const Q_LIFESTEAL = 0.05; // nhân vật anime (có vũ khí đặc trưng): sát thương chiêu Q hút 5% thành máu
+// giảm tấn công ms mili giây: k = phần sát thương còn lại (mặc định WEAK_MUL); đang bị giảm nặng hơn thì giữ mức nặng hơn
+const setWeak = (o, t, ms, k = WEAK_MUL) => { o.weakK = o.weakUntil > t ? Math.min(o.weakK || WEAK_MUL, k) : k; o.weakUntil = Math.max(o.weakUntil || 0, t + ms); };
+const Q_LIFESTEAL = 0.05; // nhân vật anime (có vũ khí đặc trưng): sát thương chiêu Q (hoặc chiêu ghi ở SPECIALS.<id>.lsSlot, vd Zenitsu: E) hút 5% thành máu
 // skills: k = loại kỹ năng, cd = hồi chiêu (ms), min/max = khoảng cách tới mục tiêu để dùng, warn = thời gian cảnh báo (ms)
 const BOSS_TYPES = {
   demon: { hp: 600, rad: 1.15, h: 3.8, speed: 4.2, melee: { dmg: 28, range: 3.9, arc: 150, knock: 11, at: 600, cd: 1400, w: 'demonhammer' },
@@ -2969,7 +2971,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   if (!pure && PT && PT.dodge && Math.random() < PT.dodge) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: PT.dodgeTxt || '👁️ NÉ' }); return; } // Sharingan / Vô Hạ Hạn
   // chỉ số tấn công / boss mạnh theo số người / phòng thủ / giáp ô tô
   const BM = att.kind === 'boss' && BOSS_TYPES[att.bt] ? BOSS_TYPES[att.bt].atkMul || 1 : 1; // boss Gojo: giảm 20% mọi sát thương
-  if (pure) dmg = (fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg) * BM; // fx.cur: theo % máu hiện tại
+  if (pure) dmg = (fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg) * BM * (att.mob && att.weakUntil > now() ? att.weakK || WEAK_MUL : 1); // fx.cur: theo % máu hiện tại
   else {
     dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1) * BM;
     if (att.form) dmg *= S.formAtkMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng (dạng có F.atk riêng: theo F.atk)
@@ -2979,7 +2981,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (tg.alloutUntil > now()) dmg *= 1.2;
     if (tg.drUntil > now() && !nullify) { dmg *= 1 - (tg.dr || 0); if (tg.drTxt) ps.push(tg.drTxt); } // boss gồng · Thor giáp sấm sét
     if (att.yjPowUntil > now()) dmg *= 1 + 0.04 * (att.yjPow || 0);             // Dương Tiễn: Thần lực +4% sát thương mỗi lớp
-    if (att.weakUntil > now()) dmg *= WEAK_MUL;
+    if (att.weakUntil > now()) dmg *= att.weakK || WEAK_MUL;
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
     if (att.powUntil > now()) dmg *= 1 + att.pow;
     dmg *= H.dmgMul(att, tg, wk, ps); // David cường hoá · Sanji Ifrit (heroes.js)
@@ -3059,7 +3061,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     room.actions.push({ at: t + 230, fn: () => { if (att.alive && tg.alive) damage(room, att, tg, PAk.spin, dx, dz, 2, 'sp_honglien.p', { crit: 1 }); } });
   }
   if (att.qinZUntil > t && final > 0 && att.alive && tg !== att && !att.mob) { const h = Math.min(att.maxHp - att.hp, Math.round(final * SPECIALS.qinshi.z.ls * (tg.mob && tg.kind !== 'boss' ? 0.5 : 1))); if (h > 0) { att.hp += h; healed += h; } } // Tần Thủy Hoàng Z: hút máu
-  if (!att.mob && att.profile && S.SIG_WEAPON[att.profile.outfit] && wk === 'sp_' + att.profile.outfit && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * Q_LIFESTEAL)); if (h > 0) { att.hp += h; healed += h; } } // chiêu Q: hút máu
+  if (!att.mob && att.profile && S.SIG_WEAPON[att.profile.outfit] && wk === 'sp_' + att.profile.outfit + ((SPECIALS[att.profile.outfit] || {}).lsSlot || '') && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * Q_LIFESTEAL)); if (h > 0) { att.hp += h; healed += h; } } // chiêu Q: hút máu
   if (!att.mob && att.profile && att.profile.outfit === 'viego' && final > 0 && tg !== att) { // Viego: Q đánh dấu 5 giây · đánh thường vào mục tiêu có dấu hồi 5% sát thương gây ra
     if (wk === 'sp_viego') { tg.vgMark = { by: att.id, until: t + 5000 }; bcast(room, { t: 'vmark', id: tg.id, by: att.id, d: 5 }); }
     else if (wHit && tg.vgMark && tg.vgMark.by === att.id && tg.vgMark.until > t && att.alive) { const h = Math.min(att.maxHp - att.hp, Math.round(final * 0.05)); if (h > 0) { att.hp += h; healed += h; } }
@@ -3088,7 +3090,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (eff.mark) { eff.bleed = Math.max(eff.bleed || 0, eff.mark); tg.markUntil = t + eff.mark; } // sát kiếm: chảy máu nặng theo % máu
     if (eff.slow && tg.slowImmUntil > t) { delete eff.slow; delete eff.slowK; }
     if (eff.slow) { const k = eff.slowK || 0.5; tg.slowK = tg.slowUntil > t ? Math.min(tg.slowK || 0.5, k) : k; tg.slowUntil = t + eff.slow; }
-    if (eff.weak) tg.weakUntil = t + eff.weak;
+    if (eff.weak) setWeak(tg, t, eff.weak, eff.weakK);
     if (tg.ccImmUntil > t) { delete eff.stun; delete eff.freeze; delete eff.slow; delete eff.silence; delete eff.root; knock = 0; tg.stunUntil = 0; } // miễn khống chế (Sanji, Susanoo)
     if (eff.silence) tg.silenceUntil = Math.max(tg.silenceUntil || 0, t + eff.silence);
     if (eff.root) { tg.rootUntil = Math.max(tg.rootUntil || 0, t + eff.root); if (tg.veh) dismount(room, tg); }
@@ -4183,7 +4185,7 @@ function botThink(room, b, dt, map) {
 }
 
 // chiêu riêng của nhóm nhân vật mới + sự kiện map Phố Neon / Trạm Không Gian
-const H = require('./heroes.js')({ S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea });
+const H = require('./heroes.js')({ S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea, setWeak });
 const Z = require('./zombie.js')({
   S, C, now, mapOf, WEAPONS, RARE, rollWeapon, rand, bcast, send, damage, areaHit, targets, friendly, steer, moveMob, nearestFoe, knockUp, mobInfo, addDrop,
   maxHpOf, startAmmo, sendAmmo, endGame, recordBossKill, kdaKill, nextId: () => nextPid++,

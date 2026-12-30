@@ -2,7 +2,7 @@
 // server.js gọi: sp[kind](room, p, K, yaw, second, m) trong useSpecial, c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
 // Mọi sát thương đi qua damage / areaHit / beamHit của server.js.
 module.exports = function createHeroes(A) {
-  const { S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea } = A;
+  const { S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea, setWeak } = A;
   const r2 = (v) => Math.round(v * 100) / 100;
   const wkOf = (p, slot) => 'sp_' + p.profile.outfit + slot;
   const later = (room, ms, fn) => room.actions.push({ at: now() + ms, fn });
@@ -530,7 +530,7 @@ module.exports = function createHeroes(A) {
     bcast(room, msg);
     return true;
   };
-  // Akaza C: lướt tới K.len m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó – client tự lướt) rồi tung cú đá đánh văng;
+  // Akaza C: lấy đà K.wind ms (bị choáng / đóng băng lúc này thì hụt), rồi lướt tới K.len m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó – client tự lướt) rồi tung cú đá đánh văng;
   // K.charges lượt liên tiếp (cách nhau K.gap ms), hết lượt mới hồi chiêu. msg.n: số lượt còn lại
   c.dashkick = function (room, p, K, m) {
     const t = now();
@@ -538,17 +538,20 @@ module.exports = function createHeroes(A) {
     if (!(p.cCh > 0)) p.cCh = K.charges;
     p.cCh--; p.cGap = t + K.gap; p.invisUntil = 0; p.lastAtkAt = t;
     if (p.cCh <= 0) p.cCd = t + (room.demo ? 1200 : K.cd * 1000);
-    let yaw = yawOf(p, m), best = null, bd = K.len + 1.5; const fx = Math.sin(yaw), fz = Math.cos(yaw);
-    for (const o of foesNear(room, p, K.len + 1.5, t)) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / d > 0.62 && d < bd) { bd = d; best = o; } }
-    if (best) yaw = Math.atan2(best.x - p.x, best.z - p.z);
-    const x0 = p.x, y0 = p.y, z0 = p.z, wk = wkOf(p, '.c');
-    let len = S.lineLen(mapOf(room), x0, z0, yaw, K.len); if (best) len = Math.min(len, Math.max(0, bd - 1.1));
-    p.yaw = yaw; busy(p, t, K.time + 150); if (p.veh) dismount(room, p);
-    if (p.bot) { p.x += Math.sin(yaw) * len; p.z += Math.cos(yaw) * len; }
-    bcast(room, { t: 'spc', id: p.id, k: 'hdkick', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yaw), len: r2(len), d: K.time / 1000, n: p.cCh });
-    later(room, K.time, () => {
-      if (!p.alive) return;
-      for (const o of beamHit(room, p, x0, y0, z0, yaw, len + 1.6, K.w, K.dmg, K.knock, wk) || []) stunMob(o, K.stun || 0, now());
+    p.yaw = yawOf(p, m); busy(p, t, K.wind + K.time + 150); if (p.veh) dismount(room, p);
+    bcast(room, { t: 'spc', id: p.id, k: 'hdwind', ...pos(p), yaw: r2(p.yaw), d: K.wind / 1000, n: p.cCh });
+    later(room, K.wind, () => {
+      const t2 = now(); if (!p.alive || p.stunUntil > t2 || p.freezeUntil > t2 || p.rootUntil > t2) return;
+      let yaw = p.yaw, best = null, bd = K.len + 1.5; const fx = Math.sin(yaw), fz = Math.cos(yaw), x0 = p.x, y0 = p.y, z0 = p.z, wk = wkOf(p, '.c');
+      for (const o of foesNear(room, p, K.len + 1.5, t2)) { const dx = o.x - x0, dz = o.z - z0, d = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / d > 0.62 && d < bd) { bd = d; best = o; } }
+      if (best) yaw = Math.atan2(best.x - x0, best.z - z0);
+      let len = S.lineLen(mapOf(room), x0, z0, yaw, K.len); if (best) len = Math.min(len, Math.max(0, bd - 1.1));
+      p.yaw = yaw; if (p.bot) { p.x += Math.sin(yaw) * len; p.z += Math.cos(yaw) * len; }
+      bcast(room, { t: 'spc', id: p.id, k: 'hdkick', x: r2(x0), y: r2(y0), z: r2(z0), yaw: r2(yaw), len: r2(len), d: K.time / 1000 });
+      later(room, K.time, () => {
+        if (!p.alive) return;
+        for (const o of beamHit(room, p, x0, y0, z0, yaw, len + 1.6, K.w, K.dmg, K.knock, wk) || []) stunMob(o, K.stun || 0, now());
+      });
     });
     return true;
   };
@@ -1598,7 +1601,7 @@ module.exports = function createHeroes(A) {
     if ((fx && (fx.refl || fx.noEff)) || !att.alive || att.kind === 'tower' || Math.hypot(att.x - tg.x, att.z - tg.z) > K.reach || t - (G.last.get(att.id) || 0) < K.cgap) return; // đòn phản không bị phản lại
     G.last.set(att.id, t); later(room, 60, () => { if (tg.alive && att.alive) moonCut(room, tg, att, K.cdmg, K.cknock, wkOf(tg, '.c'), 0, true); });
   };
-  // Z: dạng quỷ K.form giây (đổi ngoại hình qua cơ chế nhập dạng) + bão trăng đi theo người: mỗi K.every ms chém mọi kẻ địch trong K.rad m, đợt cuối nổ mạnh
+  // Z: dạng quỷ K.form giây (đổi ngoại hình qua cơ chế nhập dạng) + bão trăng đi theo người: mỗi K.every ms chém mọi kẻ địch trong K.rad m (kẻ trúng chỉ còn K.weakK tấn công trong K.weak ms), đợt cuối nổ mạnh
   z.moonstorm = function (room, p, K) {
     const t = now(), wk = wkOf(p, '.z'), tok = {}, ms = K.form * 1000;
     if (p.veh) dismount(room, p);
@@ -1610,7 +1613,8 @@ module.exports = function createHeroes(A) {
     for (let at = K.every; at <= ms; at += K.every) later(room, at - 50, () => {
       if (!on()) return;
       const fin = at + K.every > ms;
-      areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, fin ? K.fin : K.dmg, fin ? K.finKnock : K.knock, wk, { flat: 1 });
+      const hs = areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, fin ? K.fin : K.dmg, fin ? K.finKnock : K.knock, wk, { flat: 1, fx: { eff: { weak: K.weak, weakK: K.weakK } } });
+      for (const o of hs) if (o.mob && !(o.godUntil > now())) setWeak(o, now(), K.weak, K.weakK); // quái, boss: damage() không áp hiệu ứng
       bcast(room, { t: 'zsk', id: p.id, k: 'moonwave', ...pos(p), r: K.rad, fin: fin ? 1 : 0 });
     });
     later(room, ms, () => { if (p.poss && p.poss.tok === tok) endPossess(room, p); });

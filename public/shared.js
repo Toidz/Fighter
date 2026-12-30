@@ -512,8 +512,10 @@
   };
   for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
   // ---- Diệt quỷ (phím C)
-  SPECIALS.thunder.kc = { name: 'Thần Tốc: Lôi Cước', icon: '⚡', kind: 'thunderlegs', cd: 16, c: '#ffe84a', c2: '#ffffff', ui: '#ffe84a', dur: 4, spd: 0.8, atk: 0.5, len: 5.5, arc: 130, dmg: 72, knock: 12, slowAfter: 2, slowK: 0.8,
-    desc: 'Dồn toàn bộ sức mạnh vào đôi chân: tăng 80% tốc độ di chuyển trong 4 giây, đòn đánh thường hoá thành nhát chém sấm sét +50% sát thương. Kết thúc bằng một nhát chém sấm sét 180% công kích; sau đó bị chậm 20% trong 2 giây.' };
+  SPECIALS.thunder.lsSlot = '.r'; // hút máu theo sát thương ở chiêu E thay vì Q (server.js: Q_LIFESTEAL)
+  SPECIALS.thunder.r.desc += ' Sát thương của chiêu hồi máu cho Zenitsu (hút 5%).';
+  SPECIALS.thunder.kc = { name: 'Thần Tốc: Lôi Cước', icon: '⚡', kind: 'thunderlegs', cd: 16, c: '#ffe84a', c2: '#ffffff', ui: '#ffe84a', dur: 4, spd: 0.8, atk: 0.95 /* (1 + 50%) × 1,3 */, len: 5.5, arc: 130, dmg: 72, knock: 12, slowAfter: 2, slowK: 0.8,
+    desc: 'Dồn toàn bộ sức mạnh vào đôi chân: tăng 80% tốc độ di chuyển trong 4 giây, đòn đánh thường hoá thành nhát chém sấm sét +95% sát thương. Kết thúc bằng một nhát chém sấm sét 234% công kích; sau đó bị chậm 20% trong 2 giây.' };
   SPECIALS.thunder.z = { name: 'Hỏa Lôi Thần', icon: '🐉', kind: 'flamethunder', cd: 20, c: '#ffc21a', c2: '#ff6a1a', ui: '#ffc21a', charge: 900, len: 36, time: 220, w: 2.0, dmg: 160, knock: 10, stun: 2000, boomW: 3.6, bdmg: 110, bknock: 12, boomAt: 450, say: 'Thất thức: Hỏa Lôi Thần!',
     desc: 'Chiêu cuối: Zenitsu cúi thấp người, ánh sáng vàng bao phủ thanh kiếm, một con RỒNG SẤM SÉT hiện ra phía sau. Lao cực nhanh xuyên chiến trường 36 m (bất khả xâm phạm), chém mọi kẻ địch trên đường – choáng 2 giây; ngay sau đó VỤ NỔ ĐIỆN dọc đường lao gây thêm sát thương trong phạm vi.' };
   SPECIALS.soundpillar.kc = { name: 'Ẩn Thân', icon: '👤', kind: 'stealth', cd: 16, c: '#b48ae0', ui: '#c8a0f0', dur: 5,
@@ -600,8 +602,8 @@
       desc: 'Tuyệt kỹ: trăm cú đấm bùng nổ thành pháo hoa xanh khắp 11 m quanh mình, đánh 9 đợt liên tiếp.' },
     z: { name: 'Thuật thức triển khai: La châm', icon: '❄️', kind: 'buff', cd: 26, c: '#9ae0ff', dur: 12, atk: 1, def: 1 / 3 /* +50% phòng ngự */, spd: 0.3, compass: 1, label: '❄️ La châm',
       desc: 'Trải la bàn tuyết dưới chân trong 12 giây: +100% sát thương, +50% phòng ngự (chỉ nhận 2/3 sát thương), +30% tốc chạy.' } };
-  SPECIALS.akaza.kc = { name: 'Phá hoại sát: Cước thức', icon: '🦶', kind: 'dashkick', cd: 12, charges: 3, gap: 350, c: '#7ac8ff', c2: '#ffffff', ui: '#7ac8ff', len: 8, time: 220, w: 1.6, dmg: 50, knock: 14, stun: 300,
-    desc: 'Lướt tới 8 m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó) rồi tung cú đá cực mạnh đánh văng mọi kẻ trên đường. Dùng liên tiếp 3 lần rồi mới hồi chiêu 12 giây.' };
+  SPECIALS.akaza.kc = { name: 'Phá hoại sát: Cước thức', icon: '🦶', kind: 'dashkick', cd: 12, charges: 3, gap: 800, c: '#7ac8ff', c2: '#ffffff', ui: '#7ac8ff', wind: 300, len: 12, time: 240, w: 1.8, dmg: 100, knock: 36, stun: 300,
+    desc: 'Hạ thấp người LẤY ĐÀ 0,3 giây rồi lướt vút tới 12 m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó), tung cú đá cực mạnh ĐÁ VĂNG mục tiêu và mọi kẻ trên đường, gây sát thương lớn. Dùng liên tiếp 3 lần rồi mới hồi chiêu 12 giây.' };
   // ---- Goku: phím Z chỉ mở khi đang ở dạng Bản năng vô cực
   SPECIALS.orangegi.z = { name: 'Bản năng vô cực', icon: '🌌', kind: 'buff', cd: 28, c: '#e4f0ff', dur: 8, atk: 0.2, def: 0, spd: 0.35, dodgeAll: 1, cc: 1, needForm: 'Bản năng vô cực', label: '🌌 Bản năng vô cực',
     desc: 'Chỉ dùng được ở dạng Bản năng vô cực (bấm C tới dạng cuối). 8 giây cơ thể tự né mọi đòn, miễn khống chế, di chuyển để lại dư ảnh phía sau.' };
@@ -1027,8 +1029,8 @@
       desc: 'Vung kiếm tạo ra một con RỒNG NGUYỆT NHA KHỔNG LỒ lao thẳng 30 m, rộng hơn 7 m, chém xuyên qua mọi mục tiêu: sát thương cực lớn, thân rồng cứa thêm 2 nhát vào mỗi kẻ trúng đòn.' },
     kc: { name: 'Nguyệt Ảnh Phân Thân', icon: '👥', kind: 'moonclones', charges: 3, gap: 600, cd: 12, c: '#e0142c', c2: '#ffc4bc', ui: '#ff4a5c', dur: 1.6, n: 3, rad: 9, at: 160, every: 110, dmg: 24, knock: 2, reach: 26, cgap: 450, cdmg: 46, cknock: 5,
       desc: 'Tạo 3 PHÂN THÂN bằng nguyệt ảnh lao ra chém kẻ địch trong 9 m. Trong 1,6 giây NÉ mọi đòn đánh; kẻ vừa ra đòn bị một phân thân hiện ra sau lưng CHÉM TRẢ bất ngờ. Dùng được 3 LẦN rồi mới hồi chiêu.' },
-    z: { name: 'Vô Khuyết Nguyệt Luân', icon: '🌕', kind: 'moonstorm', cd: 20, c: '#e0142c', c2: '#ffc4bc', ui: '#ff4a5c', form: 15, rad: 14, every: 1000, dmg: 13, fin: 45, knock: 2, finKnock: 16, reach: 1.6, say: 'Trăng không bao giờ khuyết.',
-      desc: 'Giải phóng sức mạnh quỷ trong 15 giây: cởi áo, cơ thể mọc thêm mắt, kiếm biến dạng khổng lồ (tầm chém +1,6 m) và cơn bão trăng khuyết bán kính 14 m đi theo người, mỗi giây chém mọi kẻ địch bên trong; đợt cuối nổ tung cực mạnh.' } };
+    z: { name: 'Vô Khuyết Nguyệt Luân', icon: '🌕', kind: 'moonstorm', cd: 20, c: '#e0142c', c2: '#ffc4bc', ui: '#ff4a5c', form: 15, rad: 14, every: 1000, dmg: 13, fin: 45, knock: 2, finKnock: 16, weak: 2000, weakK: 0.5, reach: 1.6, say: 'Trăng không bao giờ khuyết.',
+      desc: 'Giải phóng sức mạnh quỷ trong 15 giây: cởi áo, cơ thể mọc thêm mắt, kiếm biến dạng khổng lồ (tầm chém +1,6 m) và cơn bão trăng khuyết bán kính 14 m đi theo người, mỗi giây chém mọi kẻ địch bên trong và khiến chúng bị GIẢM 50% TẤN CÔNG (còn kéo dài 2 giây sau nhát chém cuối cùng trúng phải); đợt cuối nổ tung cực mạnh.' } };
   SPECIALS.moonbladex = { ...SPECIALS.moonblade }; // dạng quỷ (sau Z): giữ nguyên Q / E / C
 
   // ---- Chainsaw Man (Denji): Q Cưa Xé · E Cuồng Cưa · C Bản Năng Quỷ · Z Ác Quỷ Cưa Máy
@@ -1130,7 +1132,7 @@
     name: 'Collier Strike', icon: '🦵', kind: 'collier', cd: 8, c: '#4ab0ff', c2: '#e8f6ff', ui: '#6ac0ff', range: 14, at: 170, god: 300, dmg: 44, n: 4, gap: 190, every: 140, dmg2: 18, fin: 62, pose: ['highkick', 0.36], rad: 2.2, stun: 320, knock: 34, up: 650, eff: { bleed: 2500 },
     desc: 'Biến mất trong chớp mắt, xuất hiện NGAY TRƯỚC MẶT kẻ địch gần tâm ngắm (tối đa 14 m) và tung cú đá lửa xanh, rồi ĐÁ LIÊN HOÀN 4 PHÁT: mục tiêu bị khựng, phát cuối đá VĂNG XA, gây sát thương lớn và bỏng (kẻ địch đứng sát mục tiêu cũng dính đòn). Không có mục tiêu thì không mất lượt.',
     r: { name: 'Party Table Kick Course', icon: '🌀', kind: 'partytable', pose: ['tablekick', 1.9], cd: 10, c: '#4ab0ff', c2: '#e8f6ff', ui: '#6ac0ff', charge: 250, n: 8, every: 170, rad: 5, dmg: 12, slow: 600, slowK: 0.6, fin: 64, knock: 16, up: 1000, eff: { bleed: 3000 },
-      desc: 'Chống HAI TAY XUỐNG ĐẤT, lộn ngược người xoay liên tục tung 8 cú đá bằng cả hai chân vào mọi kẻ địch trong 5 m, tạo thành CƠN LỐC LỬA XANH (miễn khống chế, làm chậm kẻ địch), kết thúc bằng cú đá cuối nổ lửa HẤT TUNG tất cả: sát thương lớn và gây bỏng.' },
+      desc: 'Chống HAI TAY XUỐNG ĐẤT, lộn ngược người xoay liên tục tung 8 cú đá bằng cả hai chân vào mọi kẻ địch trong 5 m, tạo thành CƠN LỐC LỬA XANH (miễn khống chế, làm chậm kẻ địch, VẪN DI CHUYỂN ĐƯỢC trong lúc xoay), kết thúc bằng cú đá cuối nổ lửa HẤT TUNG tất cả: sát thương lớn và gây bỏng.' },
     kc: { name: 'Sky Walk: Blue Flame', icon: '👣', kind: 'skywalk', cd: 10, charges: 5, gap: 300, c: '#4ab0ff', c2: '#e8f6ff', ui: '#6ac0ff', dur: 4, spd: 0.5, dodge: 0.4, red: 0.35, jump: 11,
       desc: 'Dùng NGUYỆT BỘ đạp không khí bay vút lên không trung, LỬA XANH bao phủ cơ thể trong 4 giây: +50% tốc chạy, 40% NÉ hoàn toàn đòn đánh và giảm 35% sát thương nhận vào. Dùng được 5 LẦN liên tiếp (đạp tiếp giữa trời để lên cao hơn, mỗi lần làm mới thời gian lửa xanh) rồi mới hồi chiêu.' },
     z: { name: 'Ifrit Jambe: Hell Memories', icon: '💙', kind: 'hellmemories', cd: 20, c: '#7ad8ff', c2: '#ffffff', ui: '#8ae0ff', charge: 600, range: 16, fwd: 8, n: 12, every: 110, rad: 2.6, dmg: 6, wind: 380, boomR: 8, fin: 95, knock: 30, up: 1000,
@@ -1172,10 +1174,10 @@
   const BALANCE = { // số: hệ số sát thương · [hệ số, hồi chiêu giây]: đặt luôn hồi chiêu
     foxninja: { Q: 2 }, crowcloak: { Q: 1.3 }, soundpillar: { Q: 1.68 }, satoru: { Q: 0.47 }, superman: { Q: 0.58 },
     alistar: { Q: 1.23 }, honglien: { Q: 0.61, Z: [0.9, 20] }, quanvu: { Q: 1.13, Z: [0.26, 20] }, saitama: { Q: 0.76, Z: [0.469, 20] }, jotaro: { Q: 1.44, Z: [1, 20] },
-    bladecaptain: { E: 0.356 }, thunder: { E: 0.73 }, thor: { Z: 0.49 }, yangjian: { Z: [0.194, 20] }, phigiap: { Z: [0.266, 15] },
+    bladecaptain: { E: 0.356 }, thunder: { Q: 1.3, E: 0.949, C: 1.3, Z: 1.3 }, cook: { Q: 1.2, E: 1.2, Z: 1.2 }, thor: { Z: 0.49 }, yangjian: { Z: [0.194, 20] }, phigiap: { Z: [0.266, 15] },
     lucius: { Z: [0.357, 20] }, deku: { Z: [0.487, 22] }, leesin: { Z: [1, 20] }, yone: { Z: [1, 20] },
   };
-  const DMG_KEYS = ['dmg', 'fin', 'dmg2', 'endDmg', 'tdmg', 'dmgMin', 'dmgMax', 'rdmg', 'fdmg', 'cdmg', 'zoneDmg', 'pulseDmg', 'boom'];
+  const DMG_KEYS = ['dmg', 'fin', 'dmg2', 'endDmg', 'tdmg', 'dmgMin', 'dmgMax', 'rdmg', 'fdmg', 'cdmg', 'zoneDmg', 'pulseDmg', 'boom', 'bdmg', 'fieldDmg'];
   for (const [id, o] of Object.entries(BALANCE)) for (const [slot, v] of Object.entries(o)) {
     const [f, cd] = Array.isArray(v) ? v : [v];
     const B = SPECIALS[id], K = B && { Q: B, E: B.r, C: B.kc, Z: B.z }[slot]; if (!K) continue;

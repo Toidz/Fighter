@@ -2617,7 +2617,7 @@ function updateLocal(dt) {
   const wantBlock = can && !V && !L.kmT && mouse.r && !attacking && L.swapT <= 0 && !L.broken && me.sh > 1;
   if (wantBlock !== L.blocking) { L.blocking = wantBlock; sendState(true); }
   let speed = C.SPEED * S.spdMul(me) * (V ? V.speed : wpn.wt) * (L.blocking ? 0.5 : 1) * (attacking && !V ? 0.6 : 1) * (L.speedT > 0 ? 1.8 : 1) * (L.buffT > 0 && L.buffK ? 1 + (L.buffK.spd || 0) : 1) * (1 + (L.kaio || 0) * SPS.orangegi.g.spd) * (L.slowT > 0 ? L.slowK || 0.5 : 1) * (L.aiming ? (V ? 0.8 : 0.55) : 1) * (L.hover && !V ? 1 + ((cSkill() || {}).spd || 0) : 1) * (L.wchair && !V ? 1.15 : 1) * (L.horse && !V ? 1 + ((cSkill() || {}).spd || 0) : 1) * (L.orbT && (orbK() || {}).qin ? 0.45 : 1); // Tần Thủy Hoàng: vừa tụ chưởng vừa đi chậm · Superman, Iron Man: bay nhanh hơn · Yasuo xe lăn: lăn nhanh hơn
-  if (!me.alive || (L.chargeT > 0 && !(L.moveUntil > performance.now())) || L.kmT) speed = 0; // L.moveUntil: đang ra chiêu mà vẫn đi được (Levi Z)
+  if (!me.alive || (L.chargeT > 0 && !(L.moveUntil > g.t)) || L.kmT) speed = 0; // L.moveUntil (theo g.t): đang ra chiêu mà vẫn đi được (Levi Z, Sanji E)
   if (L.freezeT > 0 || L.rootT > 0) { speed = 0; L.vx = L.vz = 0; L.dashT = 0; } // đóng băng / đứng im
   const grounded = L.grounded, k = Math.min(1, dt * (V ? 3.5 : grounded ? 14 : 4));
   L.vx += (dx * speed - L.vx) * k; L.vz += (dz * speed - L.vz) * k;

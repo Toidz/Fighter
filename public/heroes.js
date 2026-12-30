@@ -504,18 +504,21 @@ export function heroTryC(K) {
     A.sendState(true); A.send({ t: 'spc', y: +A.camYaw().toFixed(3) }); A.updateHud();
     return true;
   }
-  if (K.kind === 'dashkick') { // Akaza C: lướt tới đá, K.charges lượt liên tiếp (client tự lướt, server tính trúng đòn)
+  if (K.kind === 'dashkick') { // Akaza C: lấy đà K.wind ms, lướt tới đá, K.charges lượt liên tiếp (client tự lướt, server tính trúng đòn)
     if (L.stunT > 0 || L.freezeT > 0 || L.rootT > 0 || L.chargeT > 0 || L.rush || (L.cGap || 0) > 0) return true;
-    let yaw = A.camYaw(), best = null, bd = K.len + 1.5; const fx = Math.sin(yaw), fz = Math.cos(yaw);
-    for (const o of [...g.players.values(), ...g.mobs.values()]) { if (!A.isFoe(o) || o.k === 'tower') continue; const dx = o.x - L.x, dz = o.z - L.z, d = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / d > 0.62 && d < bd) { bd = d; best = o; } }
-    if (best) yaw = Math.atan2(best.x - L.x, best.z - L.z);
-    let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); if (best) len = Math.min(len, Math.max(0, bd - 1.1));
     if (!(L.cCh > 0)) L.cCh = K.charges;
     L.cCh--; L.cGap = K.gap / 1000; if (L.cCh <= 0) L.cCd = g.demo ? 1.2 : K.cd;
     if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
-    const T = K.time / 1000; L.dashT = T; L.dvx = Math.sin(yaw) * len / T; L.dvz = Math.cos(yaw) * len / T;
-    L.yaw = me.yaw = yaw; L.aimT = 1; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
-    A.sendState(true); A.send({ t: 'spc', y: +yaw.toFixed(3) }); A.updateHud();
+    L.chargeT = K.wind / 1000 + 0.02; L.vx = L.vz = 0; L.dashT = 0; L.yaw = me.yaw = A.camYaw(); L.aimT = 1; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
+    A.sendState(true); A.send({ t: 'spc', y: +L.yaw.toFixed(3) }); A.updateHud();
+    A.later(K.wind / 1000, () => { // hết lấy đà: ngắm lại theo hướng nhìn rồi lướt
+      if (g !== g0() || !me.alive || L.stunT > 0 || L.freezeT > 0 || L.rootT > 0) return;
+      let yaw = A.camYaw(), best = null, bd = K.len + 1.5; const fx = Math.sin(yaw), fz = Math.cos(yaw);
+      for (const o of [...g.players.values(), ...g.mobs.values()]) { if (!A.isFoe(o) || o.k === 'tower') continue; const dx = o.x - L.x, dz = o.z - L.z, d = Math.hypot(dx, dz) || 1; if ((dx * fx + dz * fz) / d > 0.62 && d < bd) { bd = d; best = o; } }
+      if (best) yaw = Math.atan2(best.x - L.x, best.z - L.z);
+      let len = S.lineLen(g.map, L.x, L.z, yaw, K.len); if (best) len = Math.min(len, Math.max(0, bd - 1.1));
+      const T = K.time / 1000; L.dashT = T; L.dvx = Math.sin(yaw) * len / T; L.dvz = Math.cos(yaw) * len / T; L.yaw = me.yaw = yaw; L.aimT = 0.6;
+    });
     return true;
   }
   if (K.kind === 'spidersense' || K.kind === 'aegis' || K.kind === 'gammarage') { // Người Nhện giác quan · Đội trưởng Mỹ dựng khiên · Hulk cuồng nộ
@@ -558,7 +561,8 @@ export function heroCFx(m, p, K) {
   if (m.k === 'haegis') { aegisBash(m, p); return true; }
   if (m.k === 'hsenseon') { senseFx(p, m.d || K.dur, K); if (p === g0().me) banner('🕷️ Giác quan nhện: tự né ' + K.n + ' đòn trong ' + K.dur + ' giây', K.ui, 2); return true; }
   if (m.k === 'hsdodge') { senseDodge(m, p); return true; }
-  if (m.k === 'hdkick') { akazaKick(m, p, K); return true; } // Akaza C
+  if (m.k === 'hdwind') { akazaWind(m, p, K); return true; } // Akaza C: lấy đà
+  if (m.k === 'hdkick') { akazaKick(m, p, K); return true; } // … rồi lướt tới đá
   if (m.k === 'gsland') { gammaLandFx(m, p, K); return true; }
   if (m.k === 'grage') { if (isMe(p)) { const L = g0().L; L.stunT = L.freezeT = L.rootT = L.slowT = L.silT = 0; } rageOn(p, m.d, K); if (near(m.x, m.z)) A.spName(m.x, m.y + 3.6, m.z, K); return true; }
   if (m.k === 'hkick') { p.fighter.playAnim('kick', 0.35); const ty = (m.ty || 0) + 1.1; impactStar(m.tx, ty, m.tz, m.yaw, 0.8); A.burst(m.tx, ty, m.tz, '#ff3a3a', 12, 6, 0.3, 0.1, 0); if (near(m.tx, m.tz)) { A.sfx.swing(); A.noise(0.1, 0.3, 1600); } return true; }
@@ -1156,20 +1160,29 @@ function cataQuakeFx(m, p, K) {
   shakeNear(x, z, R + 20, m.last ? 1.2 : 0.55);
 }
 // C Akaza: lướt để lại dư ảnh xanh, tới nơi tung cú đá – vệt quyền áp xanh trắng, sao va chạm; m.n: lượt còn lại (đồng bộ ô phím)
+// lấy đà: hạ thấp người, khí xanh hút vào chân, vòng sáng co lại dưới đất
+function akazaWind(m, p, K) {
+  const g = g0(), d = m.d, ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 40), basic(K.c, 0.8, { side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2;
+  p.fighter.playAnim('qguard', d + 0.1);
+  A.addFx(ring, d, (u) => { const P = posOf(p); ring.position.set(P.x, (P.y || 0) + 0.06, P.z); ring.scale.setScalar(2.6 - u * 2); ring.material.opacity = 0.3 + u * 0.6; const a = Math.random() * 6.28; A.burst(P.x + Math.sin(a) * 0.8, (P.y || 0) + 0.2 + Math.random() * 0.6, P.z + Math.cos(a) * 0.8, Math.random() < 0.5 ? '#ffffff' : K.c, 1, 1, 0.25, 0.08, -2); if (u >= 1) ring.geometry.dispose(); });
+  if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.tone(160, d, 'sawtooth', 0.05, 520); }
+  if (p === g.me) { g.L.cCh = m.n; if (m.n <= 0 && !(g.L.cCd > 0)) g.L.cCd = K.cd; A.updateHud(); }
+}
 function akazaKick(m, p, K) {
   const g = g0(), d = m.d, sx = Math.sin(m.yaw), sz = Math.cos(m.yaw);
   p.fighter.playAnim('jumpkick', d + 0.15);
-  if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.noise(0.1, 0.15, 2600); }
+  A.groundRing(m.x, m.y, m.z, K.c, 2.6, 0.35); A.burst(m.x, m.y + 0.2, m.z, '#c8b89a', 14, 5, 0.45, 0.14, 5); // bật khỏi mặt đất
+  if (near(m.x, m.z)) A.noise(0.14, 0.28, 2600);
   for (let i = 0; i < 4; i++) A.later(i * d / 4, () => { const P = posOf(p); A.afterimage(p, P.x, P.y, P.z, m.yaw, K.c); A.burst(P.x, P.y + 0.4, P.z, '#dff4ff', 3, 2, 0.3, 0.08, 1); });
   A.later(d, () => {
     const P = posOf(p), ex = P.x + sx * 1.2, ey = P.y + 1.1, ez = P.z + sz * 1.2;
     p.fighter.playAnim('highkick', 0.35);
     A.crescent(P.x, P.y, P.z, m.yaw, K.c, 2.4, 150, 0.6, 0.28, 1.0); A.crescent(P.x, P.y, P.z, m.yaw, '#ffffff', 2.0, 120, 0.6, 0.22, 1.05);
-    impactStar(ex, ey, ez, m.yaw, 0.9); shockRing(ex, ey, ez, m.yaw, 0.8, '#ffffff', 0.3); A.burst(ex, ey, ez, K.c, 16, 6, 0.35, 0.1, 0);
-    if (near(P.x, P.z)) { A.sfx.swing(); A.noise(0.12, 0.3, 1600); }
-    if (p === g.me) g.shake = Math.max(g.shake, 0.15);
+    impactStar(ex, ey, ez, m.yaw, 1.7); shockRing(ex, ey, ez, m.yaw, 1.1, '#ffffff', 0.35); shockRing(ex + sx * 0.8, ey, ez + sz * 0.8, m.yaw, 0.8, K.c, 0.4); A.boom(ex, ey, ez, 1.3, K.c, 0); A.burst(ex, ey, ez, K.c, 26, 9, 0.4, 0.12, 0); A.burst(ex, ey, ez, '#ffffff', 14, 8, 0.3, 0.1, 0);
+    for (let i = 1; i <= 3; i++) A.later(i * 0.04, () => shockRing(ex + sx * i * 1.3, ey, ez + sz * i * 1.3, m.yaw, 0.5 + i * 0.2, i % 2 ? K.c : '#ffffff', 0.3)); // luồng khí theo hướng đá văng
+    if (near(P.x, P.z)) { A.sfx.smash(); A.noise(0.2, 0.36, 1300); }
+    if (p === g.me) g.shake = Math.max(g.shake, 0.4);
   });
-  if (p === g.me && m.n !== undefined) { g.L.cCh = m.n; if (m.n <= 0 && !(g.L.cCd > 0)) g.L.cCd = K.cd; A.updateHud(); }
 }
 
 /* ============================================================ Tanjiro · Zenitsu · Muzan · David · Sanji (Ifrit Jambe) · Deku Q */
@@ -4189,7 +4202,7 @@ function odmStormFx(m, p, K) {
   const old = me && g.L.buffT > 0 && g.L.buffK ? { K: g.L.buffK, until: tNow() + g.L.buffT * 1000 } : null, free = () => { if (!me) return; const L = g.L; L.chargeT = 0; L.buffT = old ? Math.max(0, (old.until - tNow()) / 1000) : 0; if (old) L.buffK = old.K; };
   p.odmFin = null; p.fighter.playAnim('odmspin', T + 0.1); bladeStorm(p, y, K, T);
   A.spName(x, y + 2.9, z, K); if (near(x, z, 60)) { A.sayLine(x, y + 3.6, z, K.say, K.c2); A.sfx.dash(); } A.groundRing(x, y, z, LV.ink, K.rad, 0.6);
-  if (me) { const L = g.L; L.godT = Math.max(L.godT || 0, T + F + 0.2); L.chargeT = T + F; L.moveUntil = performance.now() + T * 1000; L.dashT = 0; L.stunT = L.freezeT = L.rootT = L.slowT = 0; L.buffK = { atk: K.atk, label: '🌀 Bão Kiếm', spd: L.buffT > 0 && L.buffK ? L.buffK.spd || 0 : 0 }; L.buffT = T + F; A.updateHud(); }
+  if (me) { const L = g.L; L.godT = Math.max(L.godT || 0, T + F + 0.2); L.chargeT = T + F; L.moveUntil = g.t + T; L.dashT = 0; L.stunT = L.freezeT = L.rootT = L.slowT = 0; L.buffK = { atk: K.atk, label: '🌀 Bão Kiếm', spd: L.buffT > 0 && L.buffK ? L.buffK.spd || 0 : 0 }; L.buffT = T + F; A.updateHud(); }
   // vệt bay: dải băng đen viền trắng nối các vị trí vừa đi qua
   const N = 26, hist = [], ribs = [[0.22, LV.edge, 0.5], [0.12, LV.ink, 0.85]].map(([w, c, o]) => { const geo = new THREE.BufferGeometry(), arr = new Float32Array((N - 1) * 18); geo.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const q = new THREE.Mesh(geo, basic(c, o, { side: THREE.DoubleSide })); q.frustumCulled = false; q.renderOrder = w < 0.4 ? 4 : 3; return { q, geo, arr, w, o }; }), rib = new THREE.Group(); ribs.forEach((r) => rib.add(r.q));
   const drawRib = (o) => ribs.forEach(({ q, geo, arr, w, o: oo }) => { arr.fill(0); for (let i = 0; i < hist.length - 1; i++) { const A1 = hist[i], B1 = hist[i + 1], h0 = w * i / N, h1 = w * (i + 1) / N; arr.set([A1[0], A1[1] + h0, A1[2], A1[0], A1[1] - h0, A1[2], B1[0], B1[1] + h1, B1[2], A1[0], A1[1] - h0, A1[2], B1[0], B1[1] - h1, B1[2], B1[0], B1[1] + h1, B1[2]], i * 18); } geo.attributes.position.needsUpdate = true; q.material.opacity = oo * o; });
@@ -4562,7 +4575,7 @@ function shadowPuff(x, y, z, r = 1) {
 }
 // chiêu Q / E cần mục tiêu của client mình (Ichigo, Goku, David, Tanjiro, Sanji…): dịch chuyển trước, server chém
 export function heroTrySp(K, second) {
-  if (K && (K.kind === 'collier' || K.kind === 'partytable' || K.kind === 'suiwheel')) { // Tanjiro E: chạy vòng quanh mục tiêu (server dời) · Sanji Q: dịch chuyển ra trước mặt mục tiêu rồi đá liên hoàn · E: trồng chuối xoay đá tại chỗ
+  if (K && (K.kind === 'collier' || K.kind === 'partytable' || K.kind === 'suiwheel')) { // Tanjiro E: chạy vòng quanh mục tiêu (server dời) · Sanji Q: dịch chuyển ra trước mặt mục tiêu rồi đá liên hoàn · E: trồng chuối xoay đá, vẫn đi được
     const g = g0(), L = g.L, me = g.me, cdk = second ? 'rCd' : 'spCd';
     if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng – không dùng được chiêu!'); return true; }
     if (L[cdk] > 0) { A.toast('⏳ ' + K.name + ' hồi chiêu: ' + L[cdk].toFixed(1) + 's'); return true; }
@@ -4570,7 +4583,7 @@ export function heroTrySp(K, second) {
     if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
     L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
     if (K.kind === 'partytable') {
-      const yaw = A.camYaw(); L.yaw = me.yaw = yaw; L.dashT = 0; L.chargeT = (K.charge + K.n * K.every) / 1000 + 0.15; L.hover = false; if (!L.grounded) L.vy = Math.min(L.vy, -14); // đang trên không: hạ nhanh xuống đất
+      const yaw = A.camYaw(); L.yaw = me.yaw = yaw; L.dashT = 0; L.chargeT = (K.charge + K.n * K.every) / 1000 + 0.15; L.moveUntil = g.t + L.chargeT /* vừa xoay vừa đi được */; L.hover = false; if (!L.grounded) L.vy = Math.min(L.vy, -14); // đang trên không: hạ nhanh xuống đất
       L[cdk] = g.demo ? 1.2 : K.cd;
       A.sendState(true); A.send({ t: 'sp', ...(second ? { r: 1 } : {}), y: +yaw.toFixed(3) }); A.updateHud();
       return true;
