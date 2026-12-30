@@ -239,7 +239,6 @@ BOSS_TYPES.xeno = { hp: 640, rad: 1.0, h: 4.0, speed: 5.6, melee: { dmg: 28, ran
 const MARK = { pct: 0.1 }; // sát kiếm: mỗi giây mất 10% máu tối đa
 const DECOY = { hp: 60, rad: 0.45, h: 1.8, speed: 5.4, life: 6000, melee: { dmg: 0, range: 1.8, arc: 110, knock: 0 } }; // ảo ảnh quạ: không gây sát thương
 const CLONE = { hp: 120, rad: 0.5, h: 2.2, speed: 5.6, life: 20000, melee: { dmg: 14, range: 2.6, arc: 130, knock: 6 } };
-const BEAR = { hp: 260, rad: 0.85, h: 2.2, speed: 8.2, life: 12000, melee: { dmg: 30, range: 3.0, arc: 140, knock: 9 } }; // gấu xám của Kakashi
 const TITAN = { hp: 100, rad: 1.4, h: 6, speed: 7.2, life: 22000, stop: 3.0, melee: { dmg: 32, range: 4.2, arc: 140, knock: 12 } }; // khổng lồ triệu hồi của Eren (chỉ số từng loại: S.GIANTS)
 const BLACKDOG = { hp: 1, rad: 0.7, h: 1.2, speed: 13.5, life: 20000, melee: { dmg: 62, range: 2.2, arc: 120, knock: 3 } }; // thần khuyển đen của Dương Tiễn: 40% chỉ số chủ
 const FLESH = { hp: 1, rad: 0.45, h: 1.9, speed: 9.6, life: 6000, melee: { dmg: 12, range: 2.3, arc: 120, knock: 3 } }; // phân thân máu thịt của Muzan: 70% công kích của chủ
@@ -376,7 +375,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { bare: false, giant: null, giantUntil: 0, kaio: 0, gCd: 0, sunM: null, sunZ: null, kdGuard: null, kdScale: null, kdBusy: 0, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { bare: false, giant: null, giantUntil: 0, kaio: 0, gCd: 0, sunM: null, wsGuard: null, kdGuard: null, kdScale: null, kdBusy: 0, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -963,7 +962,7 @@ function aramRespawn(room, p) {
   p.form = 0; p.maxHp = maxHpOf(p);
   if (p.csm || p.bankai) { p.csm = p.bankai = null; p.buffUntil = 0; } // gục giữa lúc biến hình: hồi sinh ở dạng thường
   Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
-    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, muzanRegen: null, sunZ: null, sunM: null, hover: false, horse: false, poss: null, sense: null, aegis: null, wolfG: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, muzanRegen: null, sunM: null, wsGuard: null, hover: false, horse: false, poss: null, sense: null, aegis: null, wolfG: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
   bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
 }
 // lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
@@ -1566,21 +1565,6 @@ function raiLine(room, p, K, m) {
   } });
   return true;
 }
-// Kakashi E: nhẫn thuật triệu hồi gấu xám – hiện ra trước mặt, giáng xuống làm văng kẻ địch rồi tự đi cắn xé
-function summonBear(room, p, K, id, second, yaw) {
-  const t = now(), map = mapOf(room), wk = 'sp_copyninja.r';
-  p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.yaw = yaw; p.lastAtkAt = t; p.nextAtk = t + 500;
-  for (const o of room.mobs.values()) if (o.alive && o.kind === 'bear' && o.owner === p.id) { o.alive = false; o.deadAt = t; bcast(room, { t: 'mdead', id: o.id, by: 0, exp: 1 }); }
-  const d = S.lineLen(map, p.x, p.z, yaw, K.dist), x = p.x + Math.sin(yaw) * d, z = p.z + Math.cos(yaw) * d;
-  bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(yaw), bx: r2(x), bz: r2(z) });
-  room.actions.push({ at: t + K.delay, fn: () => {
-    if (!p.alive) return;
-    const b = spawnMinion(room, p, 'bear', x, z, yaw);
-    b.dmgMul = (S.baseAtk(p) / C.ATK) * 0.8; // gấu mạnh theo chỉ số tấn công của người triệu hồi
-    areaHit(room, p, x, 0.9, z, K.rad, K.dmg, K.knock, wk, { flat: 1 });
-  } });
-  return true;
-}
 // ---- Lee Sin
 // Q Sóng âm: trúng thì trong K.win ms bấm lại để lao tới đá (Vang âm)
 function lsCd(room, p, K) {
@@ -1891,7 +1875,6 @@ function useZ(room, p, m) {
   if (K.needForm && (S.formsOf(p.profile.outfit)[p.form || 0] || {}).name !== K.needForm) return false;
   p.zCd = t + (room.demo ? DEMO_CD : K.cd * 1000);
   if (H.z[K.kind]) return H.z[K.kind](room, p, K, m); // chiêu Z của nhóm nhân vật mới (heroes.js)
-  if (K.kind === 'kagebunshin') return useKageBunshin(room, p, K, m);
   if (K.kind === 'blindbomb') return useBlindBomb(room, p, K, m);
   if (K.kind === 'chronobreak') return useChronobreak(room, p, K, m);
   if (K.kind === 'ruyigiant') return useRuyiGiant(room, p, K);
@@ -2065,18 +2048,6 @@ const zYaw = (p, m) => (m && m.y !== undefined && Number.isFinite(+m.y) ? +m.y :
 function aimPoint(room, p, K, yaw) {
   const tg = aimFoe(room, p, yaw, K.range), d = tg ? 0 : S.lineLen(mapOf(room), p.x, p.z, yaw, K.ahead);
   return { tg, x: tg ? tg.x : p.x + Math.sin(yaw) * d, z: tg ? tg.z : p.z + Math.cos(yaw) * d };
-}
-// Naruto Z: K.n phân thân lao tới mục tiêu, lần lượt ném phi tiêu (mỗi phi tiêu trúng quanh K.rad m, bám theo mục tiêu)
-function useKageBunshin(room, p, K, m) {
-  const t = now(), yaw = zYaw(p, m), A = aimPoint(room, p, K, yaw);
-  p.yaw = yaw;
-  bcast(room, { t: 'zsk', id: p.id, tg: A.tg ? A.tg.id : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), tx: r2(A.x), tz: r2(A.z), yaw: r2(yaw) });
-  for (let i = 0; i < K.n; i++) room.actions.push({ at: t + K.dash + i * K.every, fn: () => {
-    if (!p.alive) return;
-    const on = A.tg && A.tg.alive, x = on ? A.tg.x : A.x, z = on ? A.tg.z : A.z, y = on ? A.tg.y || 0 : 0;
-    areaHit(room, p, x, y + 0.9, z, K.rad, K.dmg, K.knock, 'sp_foxninja.z', { flat: 1 });
-  } });
-  return true;
 }
 // Tengen Z: ném K.n viên đạn mù quanh mục tiêu; nổ gây sát thương và làm mù
 function useBlindBomb(room, p, K, m) {
@@ -2364,7 +2335,6 @@ function useSpecial(room, p, yaw, second, want, m) {
   if (K.kind === 'odmfly') return titanOn(p) ? false : useFly(room, p, id, K, second); // đang là Titan: không dùng bộ cơ động
   if (K.kind === 'buff' && K.titan && titanOn(p)) return endTitan(room, p); // bấm E lần nữa: Eren chui ra khỏi gáy Titan
   if (K.kind === 'sonic') return useSonic(room, p, K, yaw);
-  if (K.kind === 'beast') return summonBear(room, p, K, id, second, yaw);
   if (K.kind === 'stance') return useStance(room, p, K, id, second, yaw);
   if (K.kind === 'murad') return useMurad(room, p, K, id, second, yaw);
   if (K.kind === 'zedshadow') return useZedShadow(room, p, K, yaw);
@@ -2639,12 +2609,13 @@ function useSpecial(room, p, yaw, second, want, m) {
       if (K.side && p.bot) yaw += (Math.random() < 0.5 ? -1 : 1) * 0.9; // Zenitsu: lướt né chéo
       if (K.startR) explode(room, p, p.x, p.y + 0.8, p.z, K.startR, K.startDmg, K.knock, wk, K.c); // vùng sét tại điểm xuất phát
       if (K.haste) later(250, () => setHaste(room, p, K.haste));
-      let cdHit = !!K.cdHit;
+      const lk = K.lock ? aimFoe(room, p, yaw, K.lock) : null, max = lk ? K.lock + 3 : K.len; // K.lock (Naruto Q): khoá mục tiêu trong K.lock m, bám theo nó tới lúc lướt
       const go = () => {
-        const x = p.x, z = p.z, y = p.y; let len = S.lineLen(map, x, z, yaw, K.len);
+        if (lk && lk.alive) yaw = p.yaw = Math.atan2(lk.x - p.x, lk.z - p.z);
+        const x = p.x, z = p.z, y = p.y; let len = S.lineLen(map, x, z, yaw, max);
         if (K.frenzy || K.stopAt) { // Cuồng loạn / Châu Tinh Trì: dừng ngay trước kẻ địch gần hướng lướt nhất
           let best = Infinity;
-          for (const o of targets(room)) { if (friendly(p, o) || invis(o, now())) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < K.len + 2 && d < best && Math.abs(angDiff(Math.atan2(o.x - x, o.z - z), yaw)) < 0.6) best = d; }
+          for (const o of targets(room)) { if (friendly(p, o) || invis(o, now())) continue; const d = Math.hypot(o.x - x, o.z - z); if (d < max + 2 && d < best && Math.abs(angDiff(Math.atan2(o.x - x, o.z - z), yaw)) < 0.6) best = d; }
           if (best < Infinity) len = Math.min(len, Math.max(0, best - 1));
         }
         const ex = x + Math.sin(yaw) * len, ez = z + Math.cos(yaw) * len, hitLen = K.stopAt ? len + 1.6 : len; // dừng trước mục tiêu: vẫn với tới
@@ -2653,7 +2624,6 @@ function useSpecial(room, p, yaw, second, want, m) {
         else times(K.hits || 1, 90, 110, () => {
           const storm = K.stackQ && yaReady(p), h = beamHit(room, p, x, y, z, yaw, hitLen, K.w, K.dmg, storm ? 0 : K.knock, wk, storm ? { eff: { stun: SPECIALS.yasuo.air } } : undefined);
           afterHit(room, p, K, h);
-          if (cdHit && h.some((o) => !o.mob)) { cdHit = false; const ck = second ? 'rCd' : 'spCd'; p[ck] = Math.max(now(), p[ck] - K.cdHit * 1000); send(p, { t: 'cdr', s: second ? 1 : 0, v: K.cdHit }); } // Tanjiro Q: trúng tướng địch → hồi chiêu giảm
           if (storm) { for (const tg of h) if (!wallBlocks(room, p, tg)) knockUp(room, tg, SPECIALS.yasuo.air); if (h.length) bcast(room, { t: 'yaup', id: p.id, ids: h.map((o) => o.id) }); } // có lốc: E hất tung 1,5 giây
           else if (K.stackQ && h.length) yaStack(room, p);
         });
@@ -2762,7 +2732,7 @@ function useSpecial(room, p, yaw, second, want, m) {
 }
 
 /* ------------------------------------------------------------- Quái */
-const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : kind === 'blackdog' ? BLACKDOG : kind === 'bear' ? BEAR : kind === 'titan' ? TITAN : kind === 'flesh' ? FLESH : kind === 'shadow' ? SHADOW : ZOMBIE);
+const minionCfg = (kind) => (kind === 'clone' ? CLONE : kind === 'decoy' ? DECOY : kind === 'mixi' ? MIXI : kind === 'blackdog' ? BLACKDOG : kind === 'titan' ? TITAN : kind === 'flesh' ? FLESH : kind === 'shadow' ? SHADOW : ZOMBIE);
 function spawnMinion(room, owner, kind, x, z, yaw, sw, init) {
   const t = now(), Z = minionCfg(kind);
   const m = { id: nextPid++, mob: true, kind, sw, owner: owner.id, team: owner.team, x, y: 0, z, yaw, sp: 0, flags: 0, hp: Z.hp * C.DMGX, maxHp: Z.hp * C.DMGX,
@@ -3318,7 +3288,7 @@ function blinkSpot(map, m, tg) {
 /* --------------------------------------------------------------- AI quái */
 function zombieThink(room, m, dt, t) {
   if (m.kind === 'shadow') { const ow = room.players.get(m.owner); if (!ow || !ow.alive) m.until = 0; } // Jin-Woo gục: đội quân bóng tối tan biến
-  const Z = m.cfg || minionCfg(m.kind), mwk = m.wk ? m.wk : m.kind === 'shadow' ? 'sp_jinwoo.z' : m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'bear' ? 'sp_copyninja.r' : m.kind === 'titan' ? 'titanfist' : m.kind === 'blackdog' ? 'sp_yangjian.c' : m.kind === 'flesh' ? 'sp_muzan.c' : 'zombie';
+  const Z = m.cfg || minionCfg(m.kind), mwk = m.wk ? m.wk : m.kind === 'shadow' ? 'sp_jinwoo.z' : m.kind === 'clone' ? 'boss_wukong' : m.kind === 'mixi' ? 'mixi' : m.kind === 'titan' ? 'titanfist' : m.kind === 'blackdog' ? 'sp_yangjian.c' : m.kind === 'flesh' ? 'sp_muzan.c' : 'zombie';
   if (t >= m.until) {
     m.alive = false; m.deadAt = t; bcast(room, { t: 'mdead', id: m.id, by: 0, exp: 1 });
     return;
@@ -3332,12 +3302,12 @@ function zombieThink(room, m, dt, t) {
     const want = Math.atan2(tg.x - m.x, tg.z - m.z);
     m.yaw += clamp(angDiff(want, m.yaw), -8 * dt, 8 * dt);
     const map = mapOf(room), wall = S.lineBlocked(map, m.x, m.z, tg.x, tg.z);
-    if (bd > (Z.stop || (m.kind === 'bear' || m.kind === 'blackdog' ? 2.2 : 1.25)) || wall) [mx, mz] = steer(m, tg.x, tg.z, t, map);
+    if (bd > (Z.stop || (m.kind === 'blackdog' ? 2.2 : 1.25)) || wall) [mx, mz] = steer(m, tg.x, tg.z, t, map);
     if (!wall && bd < Z.melee.range + 0.3 && t >= m.nextAtk && Math.abs(angDiff(want, m.yaw)) < 0.7 && Math.abs(tg.y - m.y) < 1.7) {
       m.nextAtk = t + 1000; m.lastAtkAt = t;
-      if (m.atkMs) m.nextAtk = t + m.atkMs; else if (m.kind === 'blackdog') m.nextAtk = t + 750; else if (m.kind === 'flesh') m.nextAtk = t + 1200; else if (m.kind === 'bear') m.nextAtk = t + 1100; else if (m.kind === 'titan') m.nextAtk = t + 1500;
-      bcast(room, { t: 'matk', id: m.id, w: m.w ? m.w : m.kind === 'flesh' ? 'muzanclaw' : m.kind === 'clone' ? 'ruyi' : m.kind === 'bear' || m.kind === 'blackdog' ? 'claw' : m.kind === 'titan' ? 'titanfist' : 'fist' });
-      room.actions.push({ at: t + (m.hitMs ? m.hitMs : m.kind === 'flesh' ? 300 : m.kind === 'clone' ? 420 : m.kind === 'bear' || m.kind === 'blackdog' ? 380 : m.kind === 'titan' ? 520 : 180), fn: () => { if (!m.alive) return; const h = meleeHit(room, m, m.yaw, Z.melee, mwk); if (m.healPct && h && h.size) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * m.healPct); } });
+      if (m.atkMs) m.nextAtk = t + m.atkMs; else if (m.kind === 'blackdog') m.nextAtk = t + 750; else if (m.kind === 'flesh') m.nextAtk = t + 1200; else if (m.kind === 'titan') m.nextAtk = t + 1500;
+      bcast(room, { t: 'matk', id: m.id, w: m.w ? m.w : m.kind === 'flesh' ? 'muzanclaw' : m.kind === 'clone' ? 'ruyi' : m.kind === 'blackdog' ? 'claw' : m.kind === 'titan' ? 'titanfist' : 'fist' });
+      room.actions.push({ at: t + (m.hitMs ? m.hitMs : m.kind === 'flesh' ? 300 : m.kind === 'clone' ? 420 : m.kind === 'blackdog' ? 380 : m.kind === 'titan' ? 520 : 180), fn: () => { if (!m.alive) return; const h = meleeHit(room, m, m.yaw, Z.melee, mwk); if (m.healPct && h && h.size) m.hp = Math.min(m.maxHp, m.hp + m.maxHp * m.healPct); } });
     }
   } else {
     const o = room.players.get(m.owner) || room.mobs.get(m.owner);
@@ -3348,7 +3318,7 @@ function zombieThink(room, m, dt, t) {
     const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz), min = m.rad + o.rad + 0.1;
     if (d < min && d > 1e-3) { mx += (dx / d) * 1.2; mz += (dz / d) * 1.2; }
   }
-  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'blackdog' || m.kind === 'flesh' || m.kind === 'shadow' ? 1.3 : 0.75);
+  moveMob(m, mx, mz, Z.speed, dt, t, m.kind === 'mixi' || m.kind === 'titan' || m.kind === 'blackdog' || m.kind === 'flesh' || m.kind === 'shadow' ? 1.3 : 0.75);
 }
 // mục tiêu gần nhất không cùng phe (kẻ tàng hình chỉ bị phát hiện khi ở sát)
 function nearestFoe(room, m, t, maxD) {
@@ -3988,7 +3958,7 @@ function tickMobs(room, dt, t, map) {
     if (m.hop && m.airUntil) { const u = (t - m.hop.start) / (m.hop.end - m.hop.start); if (u >= 1) { m.y = 0; m.hop = null; } else m.y = Math.sin(Math.max(0, u) * Math.PI) * 3; }
     if (t < (m.stunUntil || 0)) m.sp = 0; // bị choáng: đứng yên
     else if (room.zm && (m.kind === 'zm' || m.kind === 'boss')) Z.think(room, m, dt, t, map);
-    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'bear' || m.kind === 'titan' || m.kind === 'blackdog' || m.kind === 'flesh' || m.kind === 'shadow') zombieThink(room, m, dt, t);
+    else if (m.kind === 'zombie' || m.kind === 'clone' || m.kind === 'decoy' || m.kind === 'mixi' || m.kind === 'titan' || m.kind === 'blackdog' || m.kind === 'flesh' || m.kind === 'shadow') zombieThink(room, m, dt, t);
     else if (m.kind === 'sec') secThink(room, m, dt, t, map);
     else if (m.kind === 'dancer') dancerThink(room, m, dt, t, map);
     else bossThink(room, m, dt, t, map);
@@ -4199,7 +4169,7 @@ function botThink(room, b, dt, map) {
   if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < S.formsOf(b.profile.outfit).length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
   const fly = (SPECIALS[b.profile.outfit] || {}).kind === 'odmfly', SP = fly ? SPECIALS[b.profile.outfit].r : SPECIALS[b.profile.outfit]; // bot không bay: dùng thẳng chiêu E
   if (SP && t >= (fly ? b.rCd : b.spCd) && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
-    const max = SP.kind === 'raimei' ? SP.len + 1 : SP.kind === 'beam' || SP.kind === 'omega' ? SP.len - 4 : SP.kind === 'powerimpact' ? SP.len - 2 : SP.kind === 'eranova' ? SP.range - 2 : SP.kind === 'webstrike' ? SP.range - 3 : SP.kind === 'thunderclap' || SP.kind === 'moonfan' ? SP.len - 2 : SP.kind === 'moondragon' ? SP.len - 6 : SP.kind === 'rampage' || SP.kind === 'tigerhunt' ? SP.len + 2 : SP.kind === 'dawnrocket' ? SP.len - 2 : SP.kind === 'collier' ? SP.range : SP.kind === 'bajrang' ? SP.range - 2 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' ? SP.len - 1 : SP.kind === 'bloodpool' ? SP.rad - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
+    const max = SP.kind === 'raimei' ? SP.len + 1 : SP.kind === 'raidragon' || SP.kind === 'suidragon' ? SP.len - 4 : SP.lock ? SP.lock - 1 : SP.kind === 'beam' || SP.kind === 'omega' ? SP.len - 4 : SP.kind === 'powerimpact' ? SP.len - 2 : SP.kind === 'eranova' ? SP.range - 2 : SP.kind === 'webstrike' ? SP.range - 3 : SP.kind === 'thunderclap' || SP.kind === 'moonfan' ? SP.len - 2 : SP.kind === 'moondragon' ? SP.len - 6 : SP.kind === 'rampage' || SP.kind === 'tigerhunt' ? SP.len + 2 : SP.kind === 'dawnrocket' ? SP.len - 2 : SP.kind === 'collier' ? SP.range : SP.kind === 'bajrang' ? SP.range - 2 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' ? SP.len - 1 : SP.kind === 'bloodpool' ? SP.rad - 1 : SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
     if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw, fly);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);

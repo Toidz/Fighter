@@ -589,62 +589,95 @@ module.exports = function createHeroes(A) {
     });
   }
 
-  /* ------------------------------------------------------------ Tanjiro */
-  // E: xoay người chém vòng tròn K.hits nhát; nhát cuối làm chậm (K.slowK) trong K.slow ms
-  sp.spinslash = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : '');
-    setCd(p, second, K, t); busy(p, t, K.delay + K.hits * K.every); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), n: K.hits, every: K.every / 1000, d: K.delay / 1000, rad: K.rad });
-    for (let i = 0; i < K.hits; i++) later(room, K.delay + i * K.every, () => {
-      if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, maxY: p.y + 3, fx: i === K.hits - 1 ? slowFx(K) : undefined });
-    });
-    return true;
-  };
-  // C: Hơi thở Mặt Trời – nhát chém vòng cung lửa trước mặt, để lại vệt lửa cháy K.trail ms (mỗi K.tick ms đốt K.tdmg)
-  c.sunarc = function (room, p, K, m) {
-    const t = now(), yaw = yawOf(p, m), wk = wkOf(p, '.c');
-    p.yaw = yaw; busy(p, t, K.delay + 250); if (p.veh) dismount(room, p);
-    bcast(room, { t: 'spc', id: p.id, k: 'hsunarc', ...pos(p), yaw: r2(yaw), d: K.delay / 1000, len: K.len, arc: K.arc, tr: K.trail / 1000 });
-    later(room, K.delay, () => {
-      if (!p.alive) return;
-      const x = p.x, z = p.z;
-      coneHit(room, p, x, z, yaw, K.len, K.arc, K.dmg, K.knock, wk);
-      for (let at = K.tick; at <= K.trail; at += K.tick) later(room, at, () => { if (p.alive) coneHit(room, p, x, z, yaw, K.len, K.arc, K.tdmg, 0, wk); });
-    });
-    return true;
-  };
-  // Z lần 1 – Thức tỉnh Mặt Trời: Ấn Diệt Quỷ, +K.atk sát thương (buff.atk, damage() nhân) và tốc đánh ×K.asp trong K.dur giây.
-  // Bấm Z lần nữa (sunDragon, qua zPre) một lần trong thời gian đó: lao xuyên đối thủ + rồng lửa
-  z.sunawaken = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000;
-    p.buff = { atk: K.atk, def: 0, spd: 0, dur: K.dur }; p.buffUntil = t + ms;
-    p.asp = K.asp; p.aspUntil = t + ms;
-    p.sunZ = { at: t, until: t + ms, used: false };
-    busy(p, t, 250);
-    bcast(room, { t: 'zsk', id: p.id, k: 'sunawaken', ...pos(p), d: K.dur });
-    return true;
-  };
-  // lần 2: lao thẳng K.len m với tốc độ cực cao (bất tử K.god ms) chém mọi kẻ trên đường, rồi rồng lửa bay dọc đường đó K.dLen m
-  // (người chơi tự dời ở client và gửi x2/z2, bot do server dời)
-  function sunDragon(room, p, K, m) {
-    const t = now(), map = mapOf(room), wk = wkOf(p, '.z');
-    if (t - p.sunZ.at < K.gap || p.stunUntil > t || p.freezeUntil > t || p.silenceUntil > t || p.rootUntil > t) return false;
+  /* ------------------------------------------------------------ Tanjiro (Nước hoá Mặt Trời) · Kakashi Q */
+  // rồng bay thẳng K.len m trong K.ms ms sau khi gồng K.charge ms, tự hướng về kẻ địch gần tâm ngắm; hit(o, ax, az) chạy một lần trên mỗi kẻ nó đi qua
+  const lineDragon = (room, p, K, yaw, second, hit) => {
+    const t = now(), tg = aimFoe(room, p, yaw, K.len, 0.6, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
     if (p.veh) dismount(room, p);
-    const yaw = yawOf(p, m), x0 = p.x, y0 = p.y || 0, z0 = p.z, len = S.lineLen(map, x0, z0, yaw, K.len);
-    let nx = x0 + Math.sin(yaw) * len, nz = z0 + Math.cos(yaw) * len;
-    if (p.bot) { p.x = nx; p.z = nz; }
-    else {
-      const cx = +(m && m.x2), cz = +(m && m.z2);
-      if (Number.isFinite(cx) && Number.isFinite(cz) && Math.hypot(cx - x0, cz - z0) <= len + 1.5) { nx = cx; nz = cz; } else { nx = x0; nz = z0; } // toạ độ lạ: giữ nguyên chỗ
-    }
-    p.sunZ.used = true; p.yaw = yaw; p.lastAtkAt = t;
-    p.godUntil = Math.max(p.godUntil || 0, t + K.god); busy(p, t, 300);
-    const dl = S.lineLen(map, x0, z0, yaw, K.dLen);
-    bcast(room, { t: 'zsk', id: p.id, k: 'sundragon', x: r2(x0), y: r2(y0), z: r2(z0), x2: r2(nx), z2: r2(nz), yaw: r2(yaw), dl: r2(dl), dd: K.dDelay / 1000 });
-    later(room, 60, () => beamHit(room, p, x0, y0, z0, yaw, Math.hypot(nx - x0, nz - z0) + 1, K.w, K.dmg, K.knock, wk));
-    later(room, K.dDelay + 250, () => beamHit(room, p, x0, y0, z0, yaw, dl + 1, K.dW, K.ddmg, K.dknock, wk));
+    const x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len);
+    setCd(p, second, K, t); busy(p, t, K.charge + 250); p.yaw = yaw;
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, len: r2(len), ms: K.ms / 1000 });
+    later(room, K.charge, () => { if (p.alive) travel(room, p, x0, y0, z0, yaw, len, K.w, K.ms, hit); });
     return true;
-  }
+  };
+  // Tanjiro Q: rồng nước hoá rồng lửa (đổi ở mét thứ K.turn, chỉ là hình ảnh)
+  sp.suidragon = (room, p, K, yaw, second) => { const wk = wkOf(p, second ? '.r' : ''); return lineDragon(room, p, K, yaw, second, (o, ax, az) => damage(room, p, o, K.dmg, ax, az, K.knock, wk)); };
+  // Kakashi Q: lôi long – choáng K.stun ms, điện giật thêm K.shocks lần cách nhau K.every ms
+  sp.raidragon = (room, p, K, yaw, second) => {
+    const wk = wkOf(p, second ? '.r' : '');
+    return lineDragon(room, p, K, yaw, second, (o, ax, az) => {
+      damage(room, p, o, K.dmg, ax, az, K.knock, wk, { eff: { stun: K.stun } }); if (!o.alive) return;
+      stunMob(o, K.stun, now()); bcast(room, { t: 'spc', id: p.id, k: 'raishock', tg: o.id, d: K.shocks * K.every / 1000 });
+      for (let i = 1; i <= K.shocks; i++) later(room, i * K.every, () => { if (o.alive) damage(room, p, o, K.sdmg, 0, 0, 0, wk); });
+    });
+  };
+  // Tanjiro E: chạy vòng quanh mục tiêu chém K.n nhát nước (mỗi K.every ms, xoay thêm K.turn rad, K.rad m quanh mục tiêu), sau K.wind ms chém lửa nổ K.finR m. Không có mục tiêu: không mất lượt
+  sp.suiwheel = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), end = K.n * K.every + K.wind;
+    let tg = m && m.tg ? targets(room).find((o) => o.id === +m.tg && o.alive && !friendly(p, o)) : null;
+    if (!tg) tg = aimFoe(room, p, yaw, K.range, 0.4, t) || (p.bot ? foesNear(room, p, K.range, t)[0] : null);
+    if (!tg || Math.hypot(tg.x - p.x, tg.z - p.z) > K.range + (tg.rad || 0) + 3) return false;
+    if (p.veh) dismount(room, p);
+    let cx = tg.x, cz = tg.z, cy = tg.y || 0, a = Math.atan2(p.x - tg.x, p.z - tg.z);
+    const track = () => { if (tg.alive) { cx = tg.x; cz = tg.z; cy = tg.y || 0; } };
+    const move = (dist, ms) => { const from = pos(p), at = { x: cx + Math.sin(a) * dist, z: cz + Math.cos(a) * dist, y: 0 }; S.resolveCircles(map, at, C.PLAYER_R); p.yaw = Math.atan2(cx - at.x, cz - at.z); jirenMove(room, p, at.x, at.z, ms); return { ...from, x2: r2(at.x), z2: r2(at.z), tx: r2(cx), ty: r2(cy), tz: r2(cz), yaw: r2(p.yaw) }; };
+    setCd(p, second, K, t); busy(p, t, end + 200); freeCc(p, t, end + 100); p.yaw = a + Math.PI;
+    bcast(room, { ...spMsg(p, second, p.yaw), tg: tg.id, d: end / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, i * K.every, () => {
+      if (!p.alive) return;
+      track(); if (i) a += K.turn;
+      bcast(room, { t: 'spc', id: p.id, k: 'swhit', i, ...move(K.orbit + (tg.rad || C.PLAYER_R), K.every) });
+      for (const o of areaHit(room, p, cx, cy + 0.9, cz, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { stun: K.every + 130, bleed: 0 } } })) stunMob(o, K.every + 130, now());
+    });
+    later(room, K.n * K.every, () => { if (!p.alive) return; track(); a += K.turn; bcast(room, { t: 'spc', id: p.id, k: 'swwind', d: K.wind / 1000, ...move(K.orbit + 0.4 + (tg.rad || C.PLAYER_R), K.wind * 0.6) }); for (const o of foesAt(room, p, cx, cz, K.rad)) stunMob(o, K.wind, now()); });
+    later(room, end, () => {
+      if (!p.alive) return;
+      track();
+      bcast(room, { t: 'spc', id: p.id, k: 'swfin', x: r2(cx), y: r2(cy), z: r2(cz), yaw: r2(p.yaw), r: K.finR });
+      kdUp(room, p, areaHit(room, p, cx, cy + 0.9, cz, K.finR, K.fin, K.knock, wk, { flat: 1 }), K.up, 11);
+    });
+    return true;
+  };
+  // Tanjiro C: xoáy nước K.water ms rồi bùng lửa (nổ K.rad m) – cả K.dur giây giảm K.red sát thương, bị đánh thì chém trả (postDamage: K.cwater lúc còn nước, K.cfire lúc đã cháy)
+  c.suiguard = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, G = p.wsGuard = { until: t + ms, fireAt: t + K.water, K, last: new Map() };
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🌊 HỘ THỂ';
+    bcast(room, { t: 'spc', id: p.id, k: 'suiguard', ...pos(p), d: K.dur, w: K.water / 1000 });
+    later(room, K.water, () => {
+      if (!p.alive || p.wsGuard !== G) return;
+      p.drTxt = '☀️ HỘ THỂ'; bcast(room, { t: 'spc', id: p.id, k: 'suiburst', ...pos(p), r: K.rad });
+      areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wkOf(p, '.c'), { flat: 1, maxY: p.y + 4, fx: { refl: 1 } });
+    });
+    return true;
+  };
+  // Tanjiro Z: gồng K.charge ms rồi mỗi K.every ms một thức (K.forms: xoay quanh mục tiêu a rad, đứng cách d m) – K.dmg + làm chậm trong K.rad m quanh mục tiêu;
+  // sau thức áp chót K.wind ms là thức cuối: K.fin trong K.finR m + hất tung. Bất tử suốt chiêu
+  z.sunforms = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.z'), map = mapOf(room), P = aimPoint(room, p, yawOf(p, m), K, t), F = K.forms, n = F.length - 1, total = K.charge + (n - 1) * K.every + K.wind;
+    if (p.veh) dismount(room, p);
+    p.yaw = P.yaw; busy(p, t, total + 300); freeCc(p, t, total + 150); p.godUntil = Math.max(p.godUntil || 0, t + total + 150);
+    let tg = P.tg, cx = P.x, cz = P.z, cy = tg ? tg.y || 0 : p.y, a = P.yaw + Math.PI;
+    const track = () => { if (tg && !tg.alive) tg = foesAt(room, p, cx, cz, K.rad)[0] || null; if (tg) { cx = tg.x; cz = tg.z; cy = tg.y || 0; } };
+    const step = (i, ms) => {
+      track(); a += F[i].a; const dist = F[i].d + (tg ? tg.rad || 0 : 0), from = pos(p), at = { x: cx + Math.sin(a) * dist, z: cz + Math.cos(a) * dist, y: 0 };
+      S.resolveCircles(map, at, C.PLAYER_R); p.yaw = Math.atan2(cx - at.x, cz - at.z); jirenMove(room, p, at.x, at.z, ms);
+      return { i, ...from, x2: r2(at.x), z2: r2(at.z), tx: r2(cx), ty: r2(cy), tz: r2(cz), yaw: r2(p.yaw) };
+    };
+    bcast(room, { t: 'zsk', id: p.id, k: 'sfstart', ...pos(p), yaw: r2(P.yaw), tx: r2(cx), ty: r2(cy), tz: r2(cz), d: K.charge / 1000, tot: total / 1000 });
+    for (let i = 0; i < n; i++) later(room, K.charge + i * K.every, () => {
+      if (!p.alive) return;
+      bcast(room, { t: 'zsk', id: p.id, k: 'sfform', ...step(i, 130) });
+      areaHit(room, p, cx, cy + 0.9, cz, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { slow: K.slow, slowK: K.slowK, bleed: 0 } } });
+    });
+    later(room, total - K.wind + 160, () => { if (p.alive) bcast(room, { t: 'zsk', id: p.id, k: 'sfwind', d: (K.wind - 160) / 1000, ...step(n, 160) }); });
+    later(room, total, () => {
+      if (!p.alive) return;
+      track(); bcast(room, { t: 'zsk', id: p.id, k: 'sffin', x: r2(cx), y: r2(cy), z: r2(cz), yaw: r2(p.yaw), r: K.finR });
+      kdUp(room, p, areaHit(room, p, cx, cy + 0.9, cz, K.finR, K.fin, K.knock, wk, { flat: 1 }), K.up, 12);
+    });
+    return true;
+  };
 
   /* ------------------------------------------------------------ Zenitsu */
   // C: Thần tốc – +K.spd tốc chạy K.dur giây, đòn đánh thường thành nhát chém sấm (+K.atk sát thương);
@@ -707,31 +740,6 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  // Itachi C: Kim Ô phóng K.n mặt trời lửa liên tiếp (cách nhau K.every ms); mỗi quả bay tới chỗ mục tiêu lúc phóng, chạm kẻ địch hoặc hết đường thì nổ K.rad m
-  c.sunorbs = function (room, p, K, m) {
-    const t = now(), wk = wkOf(p, '.c'), P0 = aimPoint(room, p, yawOf(p, m), K, t);
-    if (p.veh) dismount(room, p);
-    p.yaw = P0.yaw; busy(p, t, K.delay + (K.n - 1) * K.every);
-    bcast(room, { t: 'spc', id: p.id, k: 'sunorbs', ...pos(p), yaw: r2(P0.yaw), d: K.delay / 1000, n: K.n, ev: K.every / 1000 });
-    let tg = P0.tg;
-    for (let i = 0; i < K.n; i++) later(room, K.delay + i * K.every, () => {
-      if (!p.alive) return;
-      const Q = relock(room, p, tg, K, 4), off = (i - (K.n - 1) / 2) * K.gap; tg = Q.tg;
-      const x0 = p.x + Math.cos(Q.yaw) * off, y0 = p.y + K.up, z0 = p.z - Math.sin(Q.yaw) * off, D = Math.max(1, Math.hypot(Q.x - x0, Q.z - z0)), yw = Math.atan2(Q.x - x0, Q.z - z0);
-      const len = Math.max(1, S.lineLen(mapOf(room), x0, z0, yw, D)), sx = Math.sin(yw), sz = Math.cos(yw), y1 = (Q.tg ? Q.tg.y || 0 : S.groundAt(mapOf(room), x0 + sx * len, z0 + sz * len, p.y + 0.5)) + 0.9, T = len / K.speed, o = ++room.seq;
-      bcast(room, { t: 'spc', id: p.id, k: 'sunorbgo', i, o, x: r2(x0), y: r2(y0), z: r2(z0), x2: r2(x0 + sx * len), y2: r2(y1), z2: r2(z0 + sz * len), d: r2(T) });
-      const at = now(), last = i === K.n - 1;
-      const step = () => {
-        const u = Math.min(1, (now() - at) / 1000 / T), x = x0 + sx * len * u, y = y0 + (y1 - y0) * u, zz = z0 + sz * len * u;
-        const touch = u < 1 && foesAt(room, p, x, zz, K.hitR).some((f) => y > f.y - 0.6 && y < f.y + (f.kind === 'boss' ? 4.5 : 2.4));
-        if (u < 1 && !touch) { later(room, 45, step); return; }
-        areaHit(room, p, x, y, zz, K.rad, K.dmg, last ? K.knock : K.knock * 0.3, wk, { flat: 1 });
-        bcast(room, { t: 'spc', id: p.id, k: 'sunorbhit', o, x: r2(x), y: r2(y), z: r2(zz), r: K.rad, last: last ? 1 : 0 });
-      };
-      later(room, 45, step);
-    });
-    return true;
-  };
   // Itachi Z: Kim Ô hiện hình K.charge ms → lao tới mục tiêu trong K.time ms (client tự lao, bot do server dời) → đâm, nổ K.rad m và phong ấn (K.eff)
   z.crowpierce = function (room, p, K, m) {
     const t = now(), wk = wkOf(p, '.z'), safe = K.charge + K.time + K.stab + 200, P = aimPoint(room, p, yawOf(p, m), K, t);
@@ -764,6 +772,47 @@ module.exports = function createHeroes(A) {
   c.wolfguard = function (room, p, K) {
     const t = now(); p.wolfG = { until: t + K.dur * 1000, K, fx: 0 };
     bcast(room, { t: 'spc', id: p.id, k: 'wolfguard', ...pos(p), yaw: r2(p.yaw), d: K.dur });
+    return true;
+  };
+  // Naruto Z: K.n phân thân ập tới mục tiêu từ mọi phía, lần lượt đâm Rasengan (K.dmg + khựng trong K.rad m, từ K.dash ms, mỗi K.every ms); quả cuối K.fin + hất tung
+  z.kagebunshin = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.z'), P = aimPoint(room, p, yawOf(p, m), K, t), tg = P.tg;
+    p.yaw = P.yaw; busy(p, t, 500);
+    bcast(room, { t: 'zsk', id: p.id, k: 'nrclones', ...pos(p), tg: tg ? tg.id : 0, tx: r2(P.x), tz: r2(P.z), yaw: r2(P.yaw) });
+    for (let i = 0; i < K.n; i++) later(room, K.dash + i * K.every, () => {
+      if (!p.alive) return;
+      if (tg && tg.alive) { P.x = tg.x; P.z = tg.z; P.y = tg.y || 0; }
+      const y = P.y || 0, last = i === K.n - 1;
+      bcast(room, { t: 'zsk', id: p.id, k: 'nrhit', x: r2(P.x), y: r2(y), z: r2(P.z), last: last ? 1 : 0 });
+      const hs = areaHit(room, p, P.x, y + 0.9, P.z, K.rad * (last ? 1.4 : 1), last ? K.fin : K.dmg, last ? K.knock : 0, wk, { flat: 1, fx: { eff: last ? {} : { stun: K.stun } } });
+      if (last) kdUp(room, p, hs, K.up, 11); else for (const o of hs) stunMob(o, K.stun, now());
+    });
+    return true;
+  };
+  // Kakashi E Kamui: xoáy không gian mở sau K.charge ms tại chỗ mục tiêu, hút mọi kẻ trong K.rad m vào tâm trong K.pull ms; kẻ lọt vào K.core m biến mất K.hold ms (client ẩn theo 'kmgone'),
+  // bị nghiền K.ticks lần rồi ném trả về: nổ K.fin. Boss / kẻ miễn khống chế không bị hút nhưng vẫn ăn đủ sát thương nếu còn trong vùng
+  sp.kamui = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t), lock = K.pull + K.hold;
+    if (p.veh) dismount(room, p);
+    setCd(p, second, K, t); busy(p, t, K.charge + 250); p.yaw = P.yaw;
+    bcast(room, { ...spMsg(p, second, P.yaw), d: K.charge / 1000, tx: r2(P.x), tz: r2(P.z) });
+    later(room, K.charge, () => {
+      if (!p.alive) return;
+      const Q = P.tg ? relock(room, p, P.tg, K, 8) : P, x = Q.x, z0 = Q.z, y = Q.tg ? Q.tg.y || 0 : S.groundAt(mapOf(room), x, z0, p.y + 0.5);
+      bcast(room, { t: 'spc', id: p.id, k: 'kmopen', x: r2(x), y: r2(y), z: r2(z0), yaw: r2(Q.yaw), r: K.rad, d: K.pull / 1000, h: K.hold / 1000 });
+      const free = (o) => !(o.ccImmUntil > now()) && !(o.godUntil > now()) && o.kind !== 'boss' && o.kind !== 'tower';
+      const hs = areaHit(room, p, x, y + 0.9, z0, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { stun: lock } } }).filter((o) => o.alive);
+      hs.forEach((o, i) => { stunMob(o, lock, now()); const a = i * 2.4, q = i ? 0.8 : 0; if (free(o)) drag(room, o, x + Math.sin(a) * q, z0 + Math.cos(a) * q, K.pull * 0.8); });
+      later(room, K.pull, () => {
+        const ids = hs.filter((o) => o.alive && free(o) && Math.hypot(o.x - x, o.z - z0) < K.core).map((o) => o.id);
+        if (ids.length) bcast(room, { t: 'spc', id: p.id, k: 'kmgone', x: r2(x), y: r2(y), z: r2(z0), ids, d: K.hold / 1000 });
+      });
+      for (let i = 1; i <= K.ticks; i++) later(room, K.pull + i * K.hold / (K.ticks + 1), () => areaHit(room, p, x, y + 0.9, z0, K.rad, K.tdmg, 0, wk, { flat: 1 }));
+      later(room, lock, () => {
+        bcast(room, { t: 'spc', id: p.id, k: 'kmback', x: r2(x), y: r2(y), z: r2(z0), yaw: r2(Q.yaw), r: K.rad });
+        kdUp(room, p, areaHit(room, p, x, y + 0.9, z0, K.rad, K.fin, K.knock, wk, { flat: 1 }), K.up, 11);
+      });
+    });
     return true;
   };
   // Kakashi Z: bay lên K.diveAt ms → lao xuống mục tiêu, chạm đất lúc K.landAt: K.dmg và hút mọi kẻ trong K.rad m về tâm → K.crushAt ms sau nghiền nát K.dmg2
@@ -1060,7 +1109,6 @@ module.exports = function createHeroes(A) {
   function zPre(room, p, K, m) {
     const t = now();
     if (K && K.kind === 'tojiphantom' && p.tojiZ && !p.tojiZ.used && p.tojiZ.until > t) return tojiVanish(room, p, K, m); // Toji: bấm Z lần nữa
-    if (K && K.kind === 'sunawaken' && p.sunZ && !p.sunZ.used && p.sunZ.until > t) return sunDragon(room, p, K, m); // Tanjiro: bấm Z lần nữa
     if (p.poss && p.poss.fm === 'skel' && p.poss.until > t) { // David Cyberskeleton: Z là Last Stand (không tính hồi chiêu Z thật)
       if (p.silenceUntil > t || t < (p.skelZ || 0)) return false;
       p.skelZ = t + 60000;
@@ -1126,6 +1174,14 @@ module.exports = function createHeroes(A) {
         G.last.set(att.id, t);
         bcast(room, { t: 'spc', id: tg.id, k: 'zcounter', ...pos(tg), x2: r2(att.x), y2: r2(att.y || 0), z2: r2(att.z) });
         later(room, 90, () => { if (att.alive && tg.alive) damage(room, tg, att, K.cdmg, (att.x - tg.x) / (l || 1), (att.z - tg.z) / (l || 1), K.knock, wkOf(tg, '.c'), { refl: 1 }); });
+      }
+    }
+    if (tg.wsGuard && tg.wsGuard.until > t && att.alive && tg.alive && !(fx && (fx.tr || fx.pct || fx.refl)) && (final > 0 || absorbed > 0)) { // Tanjiro C: chém trả bằng nước, sau khi bùng cháy thì bằng lửa (đòn trả không bị phản lại)
+      const G = tg.wsGuard, K = G.K, l = Math.hypot(att.x - tg.x, att.z - tg.z), f = t >= G.fireAt;
+      if (l < K.reach && t - (G.last.get(att.id) || 0) >= K.every) {
+        G.last.set(att.id, t);
+        bcast(room, { t: 'spc', id: tg.id, k: 'suicounter', ...pos(tg), x2: r2(att.x), y2: r2(att.y || 0), z2: r2(att.z), f: f ? 1 : 0 });
+        later(room, 90, () => { if (att.alive && tg.alive) damage(room, tg, att, f ? K.cfire : K.cwater, (att.x - tg.x) / (l || 1), (att.z - tg.z) / (l || 1), K.cknock, wkOf(tg, '.c'), { refl: 1, ...(f ? {} : { eff: { bleed: 0 } }) }); });
       }
     }
     if (tg.kdGuard && tg.kdGuard.until > t && t >= tg.kdGuard.next && tg.alive && !(fx && (fx.tr || fx.pct || fx.refl)) && (final > 0 || absorbed > 0)) { // Kaido C: sấm sét phản kích (đòn phản không bị phản lại)

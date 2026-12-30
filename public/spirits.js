@@ -1,4 +1,4 @@
-// Hộ thần tự thiết kế cho chiêu C / Z (heroes.js): KIM Ô – quạ mặt trời ba chân (Itachi) · NGUYỆT LANG – sói trăng (Kakashi)
+// Hộ thần tự thiết kế cho chiêu C / Z (heroes.js): KIM Ô – quạ đen khổng lồ mắt Sharingan (Itachi) · NGUYỆT LANG – sói trăng (Kakashi)
 // Mỗi mô hình có bộ chất liệu riêng: fade(k) làm mờ / hiện cả con (k = 0..1). Hình học dùng chung, chỉ dựng một lần.
 import * as THREE from 'three';
 
@@ -59,63 +59,68 @@ const sunDisc = (n, r, ray) => geo('sun' + n + '|' + r + '|' + ray, () => {
   return merge(L);
 });
 
-/* ------------------------------------------------------------ KIM Ô: quạ mặt trời ba chân
-   Mặt nhìn +Z, sải cánh ~6 m. wings: cánh hai khớp · legs[i].foot: điểm giữa bộ vuốt (chỗ giữ mặt trời) · halo: vầng nhật sau đầu */
-export function sunCrow(op = 1) {
-  const K = kit(), dark = K.toon('#2c1828', '#2a0510', op), plum = K.toon('#5c2038', '#44101a', op), gold = K.toon('#ffb52e', '#8a3a00', op), red = K.toon('#e02a30', '#78060a', op);
-  const rim = K.glow('#ff7a1c', 0.95 * op), eye = K.glow('#fff4c0', 1), sun = K.glow('#ffc650', 0.95 * op);
-  const W = geo('crowWing', () => {
-    const A = { i: [], ir: [], ic: [], o: [], or: [], oc: [] };
-    const one = (a, r, c, b, d, w, l) => { a.push(leaf(feather(), b, d, w, l)); r.push(leaf(feather(), b.clone().add(V(0, -0.03, 0)), d, w * 1.24, l * 1.05)); c.push(leaf(feather(), b.clone().add(V(0, 0.07, 0.05)), d, w * 0.85, l * 0.5)); };
-    for (let i = 0; i < 8; i++) { const k = i / 7; one(A.i, A.ir, A.ic, V(0.02 + k * 1.22, 0.02 + k * 0.1, 0), V(0.08 + k * 0.36, -0.06, -1), 0.36, 1.2 + k * 0.4); }
-    for (let i = 0; i < 9; i++) { const k = i / 8, a = 0.42 + k * 1.14; one(A.o, A.or, A.oc, V(k * 0.8, k * 0.06, -0.02), V(Math.sin(a), 0.02 + k * 0.07, -Math.cos(a)), 0.34, 1.6 + Math.sin(k * 2.3) * 0.8); }
+/* ------------------------------------------------------------ KIM Ô: quạ đen khổng lồ
+   Mặt nhìn +Z, sải cánh ~6 m: thân thon đen ánh xanh, mỏ đen dày hơi cong, họng xù lông nhọn, đầu cánh xoè từng ngón, đuôi hình nêm, mắt Sharingan đỏ. wings: cánh hai khớp */
+// lông ép sát thân, xếp như vảy: gốc ở (góc q quanh trục Z, bán kính r), đuôi lông chỉ về sau
+const scaleFeathers = (rows) => { const a = []; for (const [z, y, r, n, w, l, arc] of rows) for (let i = 0; i < n; i++) { const q = (i / (n - 1) - 0.5) * arc, u = V(Math.sin(q), Math.cos(q), 0); a.push(leaf(feather(), V(u.x * r, y + u.y * r, z), V(u.x * 0.14, u.y * 0.14 - 0.05, -1), w, l, u)); } return a; };
+export function raven(op = 1) {
+  const K = kit(), black = K.toon('#12131c', '#05060c', op), coat = K.toon('#232638', '#0c0e1c', op), horn = K.toon('#1b1b22', '#08080c', op), rim = K.glow('#2a0a12', 0.85 * op), eye = K.glow('#ff2028', 1), pupil = K.glow('#140004', 1);
+  const W = geo('rvWing', () => {
+    const A = { i: [], ic: [], o: [], or: [], oc: [] };
+    for (let i = 0; i < 9; i++) { const k = i / 8, B = V(0.02 + k * 1.22, 0.02 + k * 0.1, 0), D = V(0.04 + k * 0.3, -0.06, -1); A.i.push(leaf(feather(), B, D, 0.32, 1.15 + k * 0.32)); A.ic.push(leaf(feather(), B.clone().add(V(0, 0.06, 0.06)), D, 0.27, 0.62), leaf(feather(), B.clone().add(V(0, 0.1, 0.1)), D, 0.22, 0.34)); }
+    for (let i = 0; i < 10; i++) { // 4 lông trong liền nhau, 6 lông ngoài tách thành từng ngón
+      const k = i / 9, a = 0.36 + k * 1.1, B = V(k * 0.86, k * 0.07, -0.02), D = V(Math.sin(a), 0.02 + k * 0.1, -Math.cos(a)), l = 1.5 + Math.sin(k * 2.5) * 0.85;
+      A.o.push(leaf(feather(), B, D, i < 4 ? 0.32 : 0.21, l)); A.or.push(leaf(feather(), B.clone().add(V(0, -0.03, 0)), D, i < 4 ? 0.36 : 0.26, l * 1.02)); A.oc.push(leaf(feather(), B.clone().add(V(0, 0.06, 0.04)), D, 0.24, l * 0.42));
+    }
     const r = {}; for (const k in A) r[k] = merge(A[k]);
-    r.b1 = merge([limb(V(-0.1, 0, 0), V(1.25, 0.12, 0.05), 0.17, 0.11)]); r.b2 = merge([limb(V(0, 0, 0), V(0.95, 0.09, 0), 0.11, 0.03)]);
+    r.b1 = merge([limb(V(-0.12, 0, 0), V(1.25, 0.12, 0.05), 0.15, 0.09)]); r.b2 = merge([limb(V(0, 0, 0), V(0.98, 0.09, 0), 0.09, 0.025)]);
     return r;
   });
   const grp = new THREE.Group();
-  add(grp, geo('crowBody', () => merge([blob(0, 0, 0.05, 0.52, 0.5, 0.95), blob(0, 0.14, 0.72, 0.4, 0.42, 0.42), limb(V(0, 0.1, 0.6), V(0, 0.44, 1.02), 0.38, 0.28)])), dark);
-  const tail = geo('crowTail', () => { const a = [], b = []; for (let i = 0; i < 7; i++) { const k = i - 3, B = V(k * 0.05, -0.02 + Math.abs(k) * 0.01, -0.72), D = V(k * 0.2, -0.1, -1), l = 1.9 - Math.abs(k) * 0.16; a.push(leaf(feather(), B, D, 0.38, l)); b.push(leaf(feather(), B.clone().add(V(0, -0.03, 0)), D, 0.47, l * 1.05)); } return [merge(a), merge(b)]; });
-  add(grp, tail[0], dark); add(grp, tail[1], rim);
-  add(grp, sunDisc(10, 0.2, 0.16), sun, 0, -0.18, 0.98, 0.35);                                    // ấn mặt trời trước ngực
-  // đầu
-  const head = new THREE.Group(), jaw = new THREE.Group(); head.position.set(0, 0.5, 1.08); grp.add(head); jaw.position.set(0, -0.1, 0.24); head.add(jaw);
-  add(head, geo('crowSkull', () => merge([blob(0, 0, 0, 0.32, 0.31, 0.37)])), dark);
-  const ruff = geo('crowRuff', () => { const a = [], b = []; for (let i = 0; i < 13; i++) { const q = (i / 12 - 0.5) * 5.2, B = V(Math.sin(q) * 0.27, Math.cos(q) * 0.27 - 0.06, -0.12), D = V(Math.sin(q) * 0.62, Math.cos(q) * 0.55, -1); (i % 2 ? a : b).push(leaf(feather(), B, D, 0.24, 0.62 + (i % 3) * 0.1, V(Math.sin(q), Math.cos(q), 0))); } return [merge(a), merge(b)]; });
-  add(head, ruff[0], plum); add(head, ruff[1], red);
-  add(head, geo('crowBeak', () => merge([limb(V(0, 0.04, 0.24), V(0, -0.04, 0.92), 0.17, 0.05, 6), limb(V(0, -0.02, 0.86), V(0, -0.24, 1.0), 0.06, 0.005, 6)])), gold);
-  add(jaw, geo('crowJaw', () => merge([limb(V(0, 0, 0), V(0, -0.07, 0.5), 0.1, 0.015, 6)])), gold);
-  for (const s of [-1, 1]) { add(head, ball(), eye, s * 0.255, 0.08, 0.2).scale.set(0.05, 0.07, 0.09); add(head, geo('crowBrow' + s, () => merge([limb(V(s * 0.16, 0.2, 0.36), V(s * 0.36, 0.2, 0.02), 0.05, 0.02, 5)])), gold); }
-  add(head, geo('crowCrest', () => merge([0, 1, 2, 3, 4].map((i) => leaf(feather(), V((i - 2) * 0.07, 0.26, 0.02), V((i - 2) * 0.22, 0.75 - Math.abs(i - 2) * 0.12, -1), 0.17, 0.95 - Math.abs(i - 2) * 0.14, V(1, 0, 0))))), red);
-  const halo = add(grp, sunDisc(16, 0.98, 0.42), sun, 0, 0.72, 0.42);                              // vầng nhật
+  add(grp, geo('rvBody', () => merge([blob(0, 0, 0.32, 0.4, 0.41, 0.62), blob(0, -0.02, -0.28, 0.33, 0.33, 0.78), limb(V(0, 0.06, 0.55), V(0, 0.4, 1.06), 0.36, 0.235)])), black);
+  add(grp, geo('rvCoat', () => merge(scaleFeathers([[0.72, 0.16, 0.3, 7, 0.2, 0.62, 3.6], [0.36, 0.04, 0.38, 9, 0.22, 0.66, 3.8], [0, 0, 0.38, 9, 0.22, 0.66, 3.6], [-0.36, -0.02, 0.32, 7, 0.22, 0.7, 3.4]]))), coat);
+  const tail = geo('rvTail', () => { const a = [], b = []; for (let i = 0; i < 9; i++) { const k = i - 4, B = V(k * 0.045, -0.02 + Math.abs(k) * 0.008, -0.8), D = V(k * 0.13, -0.08, -1), l = 1.5 - Math.abs(k) * 0.17; a.push(leaf(feather(), B, D, 0.27, l)); b.push(leaf(feather(), B.clone().add(V(0, -0.03, 0)), D, 0.31, l * 1.03)); } return [merge(a), merge(b)]; });
+  add(grp, tail[0], black); add(grp, tail[1], rim);
+  // đầu nhỏ thuôn liền vào mỏ
+  const head = new THREE.Group(), jaw = new THREE.Group(); head.position.set(0, 0.5, 1.14); grp.add(head); jaw.position.set(0, -0.07, 0.2); head.add(jaw);
+  add(head, geo('rvSkull', () => merge([blob(0, 0, 0, 0.25, 0.235, 0.31), blob(0, 0.015, 0.15, 0.175, 0.17, 0.22)])), black);
+  add(head, geo('rvBeak', () => merge([limb(V(0, 0.035, 0.22), V(0, 0.03, 0.6), 0.125, 0.092, 8), limb(V(0, 0.03, 0.58), V(0, -0.03, 0.82), 0.092, 0.05, 8), limb(V(0, -0.028, 0.81), V(0, -0.11, 0.95), 0.05, 0.004, 8)])), horn);
+  add(jaw, geo('rvJaw', () => merge([limb(V(0, 0, 0), V(0, -0.005, 0.42), 0.085, 0.055, 8), limb(V(0, -0.005, 0.41), V(0, 0.0, 0.64), 0.055, 0.004, 8)])), horn);
+  add(head, geo('rvHack', () => { const a = []; for (let i = 0; i < 5; i++) for (const s of [-1, 1]) a.push(leaf(fur(), V(s * 0.05, 0.1 - i * 0.02, 0.24), V(s * (0.12 + i * 0.05), 0.02 - i * 0.05, 1), 0.07, 0.26)); // lông tơ che gốc mỏ
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) { const q = (i / 6 - 0.5) * 2.3; a.push(leaf(fur(), V(Math.sin(q) * 0.2, -0.13 - r * 0.1 - Math.cos(q) * 0.05, 0.1 - r * 0.12), V(Math.sin(q) * 0.5, -1, -0.45), 0.13, 0.36, V(Math.sin(q), 0, Math.cos(q)))); } // họng xù
+    for (const f of scaleFeathers([[0.08, 0.02, 0.23, 7, 0.15, 0.46, 3], [-0.14, 0, 0.24, 7, 0.18, 0.55, 3.4]])) a.push(f); return merge(a); }), coat);
+  for (const s of [-1, 1]) { add(head, ball(), eye, s * 0.2, 0.065, 0.165).scale.set(0.035, 0.055, 0.058); add(head, ball(), pupil, s * 0.228, 0.065, 0.178).scale.set(0.014, 0.022, 0.022); }
   // cánh
   const wings = [-1, 1].map((s) => {
     const side = new THREE.Group(), root = new THREE.Group(), hand = new THREE.Group();
-    side.position.set(s * 0.34, 0.24, 0.42); side.scale.x = s; grp.add(side); root.rotation.order = hand.rotation.order = 'YXZ'; side.add(root); hand.position.set(1.25, 0.12, 0.05); root.add(hand);
-    add(root, W.i, dark); add(root, W.ir, rim); add(root, W.ic, plum); add(root, W.b1, plum); add(hand, W.o, dark); add(hand, W.or, rim); add(hand, W.oc, plum); add(hand, W.b2, plum);
+    side.position.set(s * 0.28, 0.2, 0.46); side.scale.x = s; grp.add(side); root.rotation.order = hand.rotation.order = 'YXZ'; side.add(root); hand.position.set(1.25, 0.12, 0.05); root.add(hand);
+    add(root, W.i, black); add(root, W.ic, coat); add(root, W.b1, coat); add(hand, W.o, black); add(hand, W.or, rim); add(hand, W.oc, coat); add(hand, W.b2, coat);
     return { root, hand };
   });
-  // ba chân vuốt vàng
-  const G1 = geo('crowThigh', () => merge([limb(V(0, 0.08, 0), V(0, -0.45, 0.04), 0.2, 0.07)]));
-  const G2 = geo('crowClaw', () => { const L = [limb(V(0, -0.4, 0.04), V(0, -0.84, 0.05), 0.06, 0.05, 6)]; for (const [x, z] of [[-0.24, 0.24], [0, 0.34], [0.24, 0.24], [0, -0.24]]) { const k = V(x, -0.86, 0.05 + z); L.push(limb(V(0, -0.82, 0.05), k, 0.05, 0.045, 6), limb(k, V(x * 1.25, -1.1, 0.05 + z * 1.15), 0.045, 0.004, 6)); } return merge(L); });
-  const legs = [[-0.42, 0.18], [0, -0.32], [0.42, 0.18]].map(([x, z], i) => { const L = new THREE.Group(), foot = new THREE.Object3D(); L.position.set(x, -0.3, z); L.rotation.z = (i - 1) * 0.32; grp.add(L); add(L, G1, dark); add(L, G2, gold); foot.position.set(0, -1.3, 0.06); L.add(foot); return { L, foot }; });
+  // hai chân đen co dưới bụng
+  const leg = geo('rvLeg', () => { const L = [limb(V(0, 0.08, 0), V(0, -0.3, 0.02), 0.15, 0.06), limb(V(0, -0.28, 0.02), V(0, -0.52, -0.16), 0.04, 0.034, 6)]; for (const [x, z] of [[-0.13, 0.12], [0, 0.17], [0.13, 0.12], [0, -0.12]]) { const k = V(x, -0.58, -0.16 + z); L.push(limb(V(0, -0.52, -0.16), k, 0.032, 0.026, 6), limb(k, V(x * 1.2, -0.7, -0.16 + z * 1.15), 0.026, 0.003, 6)); } return merge(L); });
+  for (const s of [-1, 1]) add(grp, leg, horn, s * 0.19, -0.3, 0, 0.3, 0, s * 0.12);
   return {
-    grp, head, jaw, wings, legs, halo, fade: K.fade,
+    grp, head, jaw, wings, fade: K.fade,
     // sp: nhịp đập, amp: biên độ, fold 0..1: xếp cánh ra sau khi lao
     flap(t, sp = 5, amp = 0.5, fold = 0) {
       const a = Math.sin(t * sp), b = Math.sin(t * sp - 0.9), f = 1 - fold * 0.85;
       for (const w of wings) { w.root.rotation.set(0, fold * 1.0, (0.2 + a * amp) * f); w.hand.rotation.set(0, fold * 0.42, (b * amp * 0.75 - 0.05) * f); }
-      halo.rotation.z = t * 0.7;
     },
   };
 }
-// mặt trời lửa bán kính 1 m: lõi trắng vàng, vỏ cam đỏ, hai vành lông vũ cháy xoáy ngược chiều
-export function sunOrb() {
-  const K = kit(), grp = new THREE.Group(), core = add(grp, ball(), K.glow('#fff6d2', 1)), mid = add(grp, ball(), K.glow('#ffa02c', 0.8)), out = add(grp, ball(), K.glow('#e0302a', 0.42));
-  core.scale.setScalar(0.62); mid.scale.setScalar(0.8); out.renderOrder = 1; mid.renderOrder = 2; core.renderOrder = 3; // vẽ lõi sau cùng để không bị vỏ che
-  const P = geo('orbPetal', () => { const a = [], b = []; for (let i = 0; i < 9; i++) { const q = i / 9 * TAU, r = V(Math.sin(q), 0, Math.cos(q)), t = V(Math.cos(q), 0, -Math.sin(q)), D = t.multiplyScalar(0.9).addScaledVector(r, 0.55); a.push(leaf(feather(), r.clone().multiplyScalar(0.84), D, 0.26, 0.86)); b.push(leaf(feather(), r.clone().multiplyScalar(0.82).add(V(0, -0.02, 0)), D, 0.36, 0.95)); } return [merge(a), merge(b)]; });
-  const dark = K.toon('#3a1420', '#4a0a10', 1), rim = K.glow('#ffb03a', 0.95), rings = [[0.5, 1], [-1.0, -1]].map(([tilt, dir]) => { const h = new THREE.Group(), s = new THREE.Group(); h.rotation.z = tilt; h.add(s); s.scale.set(1, 1, dir); add(s, P[0], dark); add(s, P[1], rim); grp.add(h); return { s, dir }; });
-  return { grp, fade: K.fade, spin(t) { rings.forEach((r, i) => { r.s.rotation.y = r.dir * t * (6 + i * 2); }); out.scale.setScalar(1 + Math.sin(t * 22) * 0.05); mid.scale.setScalar(0.78 + Math.sin(t * 31) * 0.03); } };
+// quạ con trong bầy (sải cánh ~1,3 m, mặt nhìn +Z): ba khối, chất liệu dùng chung cho cả bầy
+const SMALL = {};
+export function smallCrow() {
+  if (!SMALL.b) {
+    const tail = []; for (let i = -2; i <= 2; i++) tail.push(leaf(feather(), V(i * 0.012, 0, -0.17), V(i * 0.17, -0.04, -1), 0.075, 0.3 - Math.abs(i) * 0.03));
+    SMALL.b = merge([blob(0, 0, 0, 0.085, 0.085, 0.2), blob(0, 0.05, 0.21, 0.058, 0.056, 0.075), limb(V(0, 0.01, 0.1), V(0, 0.045, 0.2), 0.075, 0.055), limb(V(0, 0.05, 0.26), V(0, 0.025, 0.4), 0.032, 0.004, 6), ...tail]);
+    const w = [limb(V(0, 0, 0.03), V(0.36, 0.02, 0.05), 0.026, 0.014, 5)]; for (let i = 0; i < 5; i++) w.push(leaf(feather(), V(i * 0.075, 0, 0.03), V(0.05 + i * 0.05, 0, -1), 0.12, 0.25 + i * 0.012)); for (let i = 0; i < 6; i++) { const a = 0.3 + i * 0.22; w.push(leaf(feather(), V(0.34 + i * 0.008, 0.02, 0.04), V(Math.sin(a), 0.03, -Math.cos(a)), 0.08, 0.32 - Math.abs(i - 3) * 0.02)); }
+    SMALL.w = merge(w); SMALL.m = new THREE.MeshToonMaterial({ color: '#15161f', emissive: '#06070d', side: THREE.DoubleSide }); SMALL.e = new THREE.MeshBasicMaterial({ color: '#ff2028' });
+  }
+  const grp = new THREE.Group(); add(grp, SMALL.b, SMALL.m); for (const s of [-1, 1]) add(grp, ball(), SMALL.e, s * 0.05, 0.065, 0.24).scale.setScalar(0.013);
+  const wings = [-1, 1].map((s) => { const h = new THREE.Group(), r = new THREE.Group(); h.position.set(s * 0.05, 0.03, 0.06); h.scale.x = s; r.rotation.order = 'YXZ'; h.add(r); grp.add(h); add(r, SMALL.w, SMALL.m); return r; });
+  return { grp, flap(t, sp = 16, amp = 0.75) { const a = Math.sin(t * sp) * amp + 0.15; for (const r of wings) r.rotation.z = a; } };
 }
 // đại vũ kiếm: lưỡi kiếm hình lông quạ dài len m, dọc +Z, chuôi ở gốc
 export function featherBlade(len = 8) {

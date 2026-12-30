@@ -1,4 +1,4 @@
-// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Sukuna, Geto, Black Goku, Broly, Jiren, Goku SSJ4, Son Goku, Zoro, Luffy, Sanji) và chiêu mới của Sasuke, Itachi, Kakashi.
+// Icon chiêu vẽ riêng bằng canvas cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Sung Jin-Woo, Chainsaw Man, Sukuna, Geto, Black Goku, Broly, Jiren, Goku SSJ4, Son Goku, Zoro, Luffy, Sanji) và chiêu mới của Sasuke, Itachi, Kakashi, Tanjiro.
 // skillIcon(K) → ảnh dataURL (hoặc null: dùng emoji K.icon như cũ). skillIconHTML(K, cls) → <img> hoặc emoji.
 const S = window.SHARED, SIZE = 128;
 const TAU = Math.PI * 2;
@@ -87,10 +87,9 @@ const ART = {
       bolt(g, 26, 46, 22, 96, '#b8e8ff', 4); bolt(g, 104, 50, 100, 102, '#b8e8ff', 4); },
   },
   crowcloak: {
-    C(g) { disc(g, '#ff8a2a');
-      g.beginPath(); g.moveTo(64, 44); g.quadraticCurveTo(40, 14, 8, 30); g.quadraticCurveTo(30, 34, 34, 46); g.quadraticCurveTo(44, 44, 50, 56); g.lineTo(64, 66); g.lineTo(78, 56); g.quadraticCurveTo(84, 44, 94, 46); g.quadraticCurveTo(98, 34, 120, 30); g.quadraticCurveTo(88, 14, 64, 44); g.closePath(); fill(g, '#341a2c'); ink(g, 3); // quạ dang cánh
-      g.beginPath(); g.moveTo(58, 34); g.lineTo(64, 20); g.lineTo(70, 34); g.closePath(); fill(g, '#ffb52e'); ink(g, 2.5);
-      for (const [x, y, r] of [[30, 84, 15], [64, 94, 18], [98, 84, 15]]) { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; g.beginPath(); g.moveTo(x + Math.cos(a - 0.22) * r, y + Math.sin(a - 0.22) * r); g.lineTo(x + Math.cos(a + 0.25) * r * 1.42, y + Math.sin(a + 0.25) * r * 1.42); g.lineTo(x + Math.cos(a + 0.32) * r, y + Math.sin(a + 0.32) * r); g.closePath(); fill(g, '#e0302a'); } g.beginPath(); g.arc(x, y, r, 0, TAU); glow(g, '#ff8a1e', 12, () => fill(g, rgrad(g, x, y, 2, r, [[0, '#fffbe0'], [0.5, '#ffb03a'], [1, '#e0402a']]))); } },
+    E(g) { disc(g, '#8a1020'); for (const [x, y, s, a] of [[66, 70, 1.05, -0.15], [30, 34, 0.42, 0.3], [98, 30, 0.38, -0.4], [28, 100, 0.36, -0.1], [104, 98, 0.4, 0.35]]) crowFly(g, x, y, s, a); },
+    C(g) { disc(g, '#c81e2a'); crowFly(g, 64, 42, 1.05, 0);
+      g.beginPath(); g.arc(64, 84, 25, 0, TAU); glow(g, '#ff8a1e', 14, () => fill(g, rgrad(g, 58, 78, 3, 26, [[0, '#fffbe0'], [0.5, '#ffb03a'], [1, '#c0302a']]))); ink(g, 4); g.beginPath(); g.moveTo(50, 92); g.lineTo(66, 70); g.moveTo(60, 97); g.lineTo(76, 76); g.lineWidth = 4; g.strokeStyle = '#ffffffcc'; g.stroke(); }, // gương mặt trời
     Z(g) { disc(g, '#e0302a');
       g.lineWidth = 4; g.strokeStyle = '#ffc650'; g.beginPath(); g.arc(64, 64, 40, 0, TAU); g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.beginPath(); g.moveTo(64 + Math.cos(a) * 43, 64 + Math.sin(a) * 43); g.lineTo(64 + Math.cos(a) * 55, 64 + Math.sin(a) * 55); g.stroke(); }
       g.save(); g.translate(24, 104); g.rotate(-Math.PI / 4); g.beginPath(); g.moveTo(14, 0); g.quadraticCurveTo(50, -24, 96, -9); g.lineTo(116, 0); g.lineTo(96, 9); g.quadraticCurveTo(50, 24, 14, 0); g.closePath(); glow(g, '#ff7a1c', 16, () => fill(g, '#ff7a1c'));
@@ -98,6 +97,8 @@ const ART = {
       for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(30 + i * 15, 0); g.lineTo(42 + i * 15, s * 10); g.lineWidth = 2.5; g.strokeStyle = '#d8262e'; g.stroke(); } g.beginPath(); g.arc(14, 0, 8, 0, TAU); fill(g, '#ffbe3c'); ink(g, 2.5); g.restore(); },
   },
   copyninja: {
+    Q(g) { disc(g, '#4ab8ff'); swirlBody(g, '#12306a', '#5ab8ff', '#e8fbff'); dragonIconHead(g, 74, 52, 0.95, ['#5ab8ff', '#2a6ad8', '#8fd4ff', '#ffffff']); bolt(g, 20, 26, 44, 60, '#bfeaff', 4); bolt(g, 108, 78, 92, 112, '#bfeaff', 4); bolt(g, 16, 88, 40, 112, '#bfeaff', 3); },
+    E(g) { disc(g, '#6a5ae0'); kamuiIcon(g); },
     C(g) { disc(g, '#8ab4ff');
       for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 + s * 12, 40); g.lineTo(64 + s * 34, 14); g.lineTo(64 + s * 36, 50); g.closePath(); fill(g, '#5f86e0'); ink(g, 3); for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(64 + s * 28, 48 + i * 9); g.lineTo(64 + s * (56 - i * 5), 56 + i * 15); g.lineTo(64 + s * 24, 66 + i * 8); g.closePath(); fill(g, i % 2 ? '#8fb4ff' : '#e2ecff'); ink(g, 2); } }
       g.beginPath(); g.moveTo(34, 46); g.quadraticCurveTo(64, 28, 94, 46); g.lineTo(84, 76); g.lineTo(74, 104); g.lineTo(54, 104); g.lineTo(44, 76); g.closePath(); fill(g, '#7fa4ee'); ink(g, 3.5);
@@ -107,6 +108,14 @@ const ART = {
       for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, r = i % 2 ? 50 : 58; g.beginPath(); g.moveTo(64 + Math.cos(a - 0.1) * 36, 60 + Math.sin(a - 0.1) * 36); g.lineTo(64 + Math.cos(a) * r, 60 + Math.sin(a) * r); g.lineTo(64 + Math.cos(a + 0.1) * 36, 60 + Math.sin(a + 0.1) * 36); g.closePath(); fill(g, i % 2 ? '#6f9cff' : '#e2ecff'); }
       g.beginPath(); g.arc(64, 60, 33, 0, TAU); glow(g, '#e6efff', 18, () => fill(g, '#04050d')); g.lineWidth = 4; g.strokeStyle = '#e6efff'; g.stroke();
       g.beginPath(); g.moveTo(46, 26); g.quadraticCurveTo(84, 38, 66, 116); g.quadraticCurveTo(62, 60, 40, 44); g.closePath(); glow(g, '#5aa8ff', 14, () => fill(g, '#a8dcff')); ink(g, 2.5); g.beginPath(); g.moveTo(52, 34); g.quadraticCurveTo(72, 48, 66, 100); g.lineWidth = 3; g.strokeStyle = '#ffffff'; g.stroke(); },
+  },
+  waterblade: {
+    Q(g) { disc(g, '#3aa8f0'); swirlBody(g, '#1550b0', '#3a9ef0', '#e6f8ff', '#ff6a1a', '#ffd24a'); flameTip(g, 98, 44, 20); dragonIconHead(g, 74, 52, 0.95, ['#ff6a1a', '#d0301a', '#ff8a2a', '#ffe08a']); },
+    E(g) { disc(g, '#3aa8f0'); for (let i = 0; i < 3; i++) slash(g, 64, 64, 48, i * TAU / 3 - 0.5, i * TAU / 3 + 1.7, 34, i ? '#3aa8f0' : '#ff6a1a', i ? '#ffffff' : '#ffe08a'); katana(g, 40, 90, 92, 36, '#2a2a34', '#3a2a2a', '#d9b452', 7); },
+    C(g) { disc(g, '#2a7ad8'); for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(64, 34 + i * 20, 44 - Math.abs(i - 1.5) * 7, 11, -0.12, 0.25, TAU - 0.5); glow(g, i % 2 ? '#ff7a1c' : '#3aa8f0', 10, () => { g.lineWidth = 8; g.strokeStyle = i % 2 ? '#ff7a1c' : '#3aa8f0'; g.stroke(); }); g.lineWidth = 2.5; g.strokeStyle = i % 2 ? '#ffe89a' : '#ffffff'; g.stroke(); }
+      g.beginPath(); g.moveTo(64, 36); g.lineTo(86, 46); g.quadraticCurveTo(88, 78, 64, 96); g.quadraticCurveTo(40, 78, 42, 46); g.closePath(); fill(g, grad(g, 40, 40, 88, 92, [[0, '#8fdcff'], [0.5, '#2f7ce0'], [0.52, '#ff8a2a'], [1, '#d0301a']])); ink(g, 4); },
+    Z(g) { disc(g, '#ff5a1c'); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU - Math.PI / 2; g.beginPath(); g.moveTo(64 + Math.cos(a - 0.16) * 34, 64 + Math.sin(a - 0.16) * 34); g.quadraticCurveTo(64 + Math.cos(a + 0.1) * 48, 64 + Math.sin(a + 0.1) * 48, 64 + Math.cos(a + 0.34) * 57, 64 + Math.sin(a + 0.34) * 57); g.lineTo(64 + Math.cos(a + 0.2) * 34, 64 + Math.sin(a + 0.2) * 34); g.closePath(); fill(g, i % 2 ? '#3aa8f0' : '#ffb03a'); ink(g, 2); } // 12 thức
+      g.beginPath(); g.arc(64, 64, 33, 0, TAU); glow(g, '#ff7a1c', 16, () => fill(g, rgrad(g, 56, 54, 4, 34, [[0, '#fff6d0'], [0.45, '#ff9a2a'], [1, '#c8201a']]))); ink(g, 3.5); katana(g, 36, 94, 98, 30, '#2a2a34', '#3a2a2a', '#d9b452', 7); },
   },
   quanvu: {
     Q(g) { disc(g, '#2fbf7a'); slash(g, 64, 64, 44, -2.6, 1.2, 16, '#3ae0a0', '#eafff4'); katana(g, 26, 104, 104, 26, '#dfe8f0', '#7a1a10', '#d9b452', 9); g.beginPath(); g.moveTo(94, 30); g.quadraticCurveTo(112, 34, 104, 48); g.quadraticCurveTo(98, 38, 90, 40); g.closePath(); fill(g, '#e8eef8'); ink(g, 2.5); },
@@ -405,10 +414,10 @@ ART.jiren = {
     fist(g, 38, 96, 0.9, '#eeeaf4', '#d01c28', -0.5); g.save(); g.translate(90, 96); g.scale(-1, 1); fist(g, 0, 0, 0.9, '#eeeaf4', '#d01c28', -0.5); g.restore(); },
 };
 // Goku SSJ4: cú đấm rồng · Kamehameha đỏ · hào quang đỏ Saiyan · rồng vàng khổng lồ
-function dragonIconHead(g, x, y, s) {
+function dragonIconHead(g, x, y, s, c = ['#ffc020', '#f09a14', '#ffcc2a', '#fff2b0']) { // c: hào quang, đậm, chính, sáng
   g.save(); g.translate(x, y); g.scale(s, s);
   g.beginPath(); g.moveTo(-26, -10); g.quadraticCurveTo(-6, -30, 14, -16); g.lineTo(34, -8); g.lineTo(30, 2); g.lineTo(8, 4); g.lineTo(28, 14); g.lineTo(18, 22); g.quadraticCurveTo(-8, 26, -26, 10); g.closePath();
-  glow(g, '#ffc020', 12, () => fill(g, grad(g, -26, -20, 34, 22, [[0, '#f09a14'], [0.6, '#ffcc2a'], [1, '#fff2b0']]))); ink(g, 3);
+  glow(g, c[0], 12, () => fill(g, grad(g, -26, -20, 34, 22, [[0, c[1]], [0.6, c[2]], [1, c[3]]]))); ink(g, 3);
   for (const [a, b, c, d] of [[-14, -20, -34, -38], [-4, -23, -16, -44]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.lineWidth = 4; g.strokeStyle = '#fff2b0'; g.stroke(); }
   g.beginPath(); g.arc(0, -10, 4, 0, TAU); glow(g, '#ff2a1a', 6, () => fill(g, '#ff2a1a'));
   g.restore();
@@ -533,6 +542,24 @@ ART.strawhat = {
     fist(g, 62, 62, 1.45, '#ffffff', '#b79ae0'); bolt(g, 44, 34, 60, 50, '#ff2a3a', 3, 4, 4); bolt(g, 50, 92, 72, 80, '#2a0a1a', 3, 4, 4); },
 };
 // Sanji: chân đá xoay lửa xanh · trồng chuối xoay hai chân thành lốc lửa · bước chân trên không · chân lửa xanh trắng giữa chuỗi đá
+// quạ đen dang cánh bay, đầu nghiêng sang phải
+function crowFly(g, x, y, s, a) {
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 5, -12); g.quadraticCurveTo(k * 22, -30, k * 48, -18); for (let i = 0; i < 5; i++) { g.lineTo(k * (54 - i * 9), 4 + i * 4); g.lineTo(k * (44 - i * 8), -2 + i * 3); } g.lineTo(k * 6, 12); g.closePath(); fill(g, '#15161f'); g.lineWidth = 2.5; g.strokeStyle = '#5a2030'; g.stroke(); }
+  g.beginPath(); g.moveTo(-6, 14); g.lineTo(-11, 38); g.lineTo(0, 33); g.lineTo(11, 38); g.lineTo(6, 14); g.closePath(); fill(g, '#0e0f16'); // đuôi
+  g.beginPath(); g.ellipse(0, 2, 9, 19, 0, 0, TAU); fill(g, '#1c1e2a'); g.beginPath(); g.arc(0, -19, 8.5, 0, TAU); fill(g, '#1c1e2a'); g.beginPath(); g.moveTo(3, -26); g.quadraticCurveTo(16, -26, 25, -17); g.lineTo(5, -14); g.closePath(); fill(g, '#5a5e70'); // thân, đầu, mỏ
+  g.beginPath(); g.arc(2.5, -21, 2.6, 0, TAU); glow(g, '#ff2028', 6, () => fill(g, '#ff2028')); g.restore();
+}
+// thân rồng cuộn sau đầu: màu đậm, màu chính, màu sáng; có thêm hai màu cuối thì nửa sau hoá lửa
+function swirlBody(g, deep, c, hi, c2, hi2) {
+  const path = (a, b) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const t = a + (b - a) * i / 40, w = 0.6 + t * 4.6, r = 47 - t * 14; g[i ? 'lineTo' : 'moveTo'](60 + Math.cos(w) * r, 68 + Math.sin(w) * r); } };
+  for (const [w, k] of [[24, 0], [18, 1], [6, 2]]) { path(0, 1); g.lineCap = 'round'; g.lineWidth = w; g.strokeStyle = [deep, c, hi][k]; glow(g, c, k === 1 ? 10 : 0, () => g.stroke()); if (c2) { path(0.55, 1); g.lineWidth = w; g.strokeStyle = ['#8a1a10', c2, hi2][k]; g.stroke(); } }
+}
+function flameTip(g, x, y, r) { for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45; g.beginPath(); g.moveTo(x - 6, y - 8 + i * 4); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x - 6, y + i * 4); g.closePath(); fill(g, i % 2 ? '#ffd24a' : '#ff6a1a'); } }
+function kamuiIcon(g) {
+  for (let i = 0; i < 9; i++) { const a0 = i / 9 * TAU; g.beginPath(); for (const s of [0, 1]) for (let j = 0; j <= 20; j++) { const k = (s ? 20 - j : j) / 20, r = 8 + 48 * (1 - k), a = a0 + k * 4 + s * (1 - k) * 0.42; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); fill(g, ['#1a1238', '#6a5ae0', '#cdd4ff'][i % 3]); }
+  g.beginPath(); g.arc(64, 64, 17, 0, TAU); glow(g, '#ff2028', 14, () => fill(g, '#c8141e')); ink(g, 3); for (let i = 0; i < 3; i++) { const a = i * TAU / 3 - Math.PI / 2; g.beginPath(); g.moveTo(64 + Math.cos(a - 0.5) * 5, 64 + Math.sin(a - 0.5) * 5); g.quadraticCurveTo(64 + Math.cos(a) * 14, 64 + Math.sin(a) * 14, 64 + Math.cos(a + 0.9) * 16, 64 + Math.sin(a + 0.9) * 16); g.quadraticCurveTo(64 + Math.cos(a + 0.6) * 8, 64 + Math.sin(a + 0.6) * 8, 64 + Math.cos(a + 1) * 4, 64 + Math.sin(a + 1) * 4); g.closePath(); fill(g, '#0a0508'); } // Mangekyou
+}
 function sjLeg(g, x, y, s, rot, c = '#1b1b24') {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
   rrect(g, -8, -40, 16, 44, 6); fill(g, c); ink(g, 3);                               // ống quần
