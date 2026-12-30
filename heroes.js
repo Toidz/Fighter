@@ -1112,7 +1112,7 @@ module.exports = function createHeroes(A) {
         return true;
       }
     }
-    if (att.poss && att.poss.fm === 'moon' && att.poss.until > t) sp = { ...sp, range: sp.range + S.SPECIALS.moonblade.z.reach }; // Huyền Nguyệt Z: kiếm khổng lồ
+    if (att.poss && att.poss.fm === 'moon' && att.poss.until > t) sp = { ...sp, range: sp.range + S.SPECIALS.moonblade.z.reach }; // Kokushibou Z: kiếm khổng lồ
     if (att.zenUntil > t) sp = { ...sp, dmg: sp.dmg * (1 + (att.zenAtk || 0)), range: sp.range + 0.6 }; // Zenitsu: nhát chém sấm
     return sp;
   }
@@ -1513,7 +1513,7 @@ module.exports = function createHeroes(A) {
     return true;
   };
 
-  /* ------------------------------------------------------------ Huyền Nguyệt (kiếm quỷ trăng) */
+  /* ------------------------------------------------------------ Kokushibou (kiếm quỷ trăng) */
   // Q: K.n đợt lưỡi trăng quét hình quạt K.arc° dài K.len m, gây chảy máu
   sp.moonfan = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : '');

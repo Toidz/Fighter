@@ -1,4 +1,4 @@
-// Huyền Nguyệt – kiếm sĩ sáu mắt (dựng theo ảnh mẫu): tóc đen viền đỏ buộc cao, sáu mắt vàng tròng đỏ, vệt lửa trên mặt,
+// Kokushibou – kiếm sĩ sáu mắt (dựng theo ảnh mẫu): tóc đen viền đỏ buộc cao, sáu mắt vàng tròng đỏ, vệt lửa trên mặt,
 // kimono tím mảng đen + hakama đen + đai trắng, vỏ kiếm thịt đỏ bên hông; phím R / dạng quỷ: cởi áo để trần thân trên.
 // Kiếm: lưỡi thịt hồng tím đầy mắt vàng, sống đen, ba nhánh cong, chắn tay tím, chuôi đen nạm vàng.
 import * as THREE from 'three';

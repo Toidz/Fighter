@@ -377,7 +377,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { bare: false, sunM: null, sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, wbShield: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { bare: false, kaio: 0, gCd: 0, sunM: null, sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, wbShield: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -634,8 +634,11 @@ function handle(p, m) {
     case 'wchair': // Yasuo phím X: ngồi xe lăn (bật / tắt)
       if (r && r.state === 'playing' && p.alive && p.profile && p.profile.outfit === 'yasuo') { p.wchair = !p.wchair; bcast(r, { t: 'wch', id: p.id, on: p.wchair ? 1 : 0 }); }
       break;
-    case 'bare': // Huyền Nguyệt phím R: cởi / mặc lại áo (chỉ đổi ngoại hình)
+    case 'bare': // Kokushibou phím R: cởi / mặc lại áo (chỉ đổi ngoại hình)
       if (r && r.state === 'playing' && p.alive && p.profile && p.profile.outfit === 'moonblade' && !(p.poss && p.poss.until > now()) && now() >= (p.bareAt || 0)) { p.bareAt = now() + 600; p.bare = !p.bare; bcast(r, { t: 'bare', id: p.id, on: p.bare ? 1 : 0 }); }
+      break;
+    case 'kaio': // Goku phím G: Kaioken
+      if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= (p.gCd || 0) - 300 && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) kaioken(r, p);
       break;
     case 'syw': // Sylas phím C: Đồ vương
       if (r && r.state === 'playing' && p.alive && now() >= r.goAt && now() >= p.stunUntil - 100 && now() >= p.freezeUntil - 150) sylasKing(r, p, Number.isFinite(m.y) ? m.y : p.yaw);
@@ -2387,6 +2390,14 @@ function asPossessed(p, fn) {
   const own = p.profile.outfit; p.profile.outfit = p.poss.o; p.possIn = true;
   try { return fn(); } finally { p.profile.outfit = own; p.possIn = false; }
 }
+// Goku phím G – Kaioken: mỗi lần bấm +1 cấp (tối đa K.max), đốt máu; không hết hạn – mất khi bị hạ
+function kaioken(room, p) {
+  const K = (SPECIALS[p.profile.outfit] || {}).g;
+  if (!K || K.kind !== 'kaioken' || silenced(p)) return;
+  p.gCd = now() + (room.demo ? DEMO_CD : K.cd * 1000); p.invisUntil = 0;
+  p.kaio = Math.min(K.max, (p.kaio || 0) + 1); p.hp = Math.max(1, p.hp - p.maxHp * K.hpCost);
+  bcast(room, { t: 'kaio', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), lv: p.kaio, hp: Math.ceil(p.hp) });
+}
 function useSpecial(room, p, yaw, second, want, m) {
   { const r = asPossessed(p, () => useSpecial(room, p, yaw, second, want, m)); if (r !== null) return r; }
   const id = p.profile.outfit; let K = SPECIALS[id];
@@ -3093,6 +3104,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (att.buffUntil > now()) dmg *= 1 + att.buff.atk;
     if (att.powUntil > now()) dmg *= 1 + att.pow;
     dmg *= H.dmgMul(att, tg, wk, ps); // David cường hoá · Sanji Ifrit (heroes.js)
+    if (att.kaio) dmg *= 1 + att.kaio * SPECIALS.orangegi.g.atk; // Kaioken cộng dồn
     if (tg.buffUntil > now() && !pen) dmg *= 1 - tg.buff.def;
     if (tg.st && !pen) dmg *= 100 / (100 + C.DEF + (tg.st.def || 0));
     if (tg.minDef && !pen) dmg *= 100 / (100 + tg.minDef); // Titan của Eren: phòng thủ bằng 20% của Eren
@@ -3218,7 +3230,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   bcast(room, { t: 'hit', a: att.id, v: tg.id, d: final, b: blocked ? 1 : 0, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: r2(dx * knock), kz: r2(dz * knock), st: stun, w: wk, sl: (eff.slow || 0) / 1000, sk: eff.slow && eff.slowK ? eff.slowK : undefined, fr: (eff.freeze || 0) / 1000, wn: (eff.weak || 0) / 1000, bl: (eff.bleed || 0) / 1000, bh: healed, ah: healed ? Math.ceil(att.hp) : undefined, u: fx && fx.pct ? 1 : 0, es: (eff.stun || 0) / 1000, mk: (eff.mark || 0) / 1000, si: (eff.silence || 0) / 1000, rt: (eff.root || 0) / 1000, ps: ps.length ? ps.join(' ') : undefined, nf: nullify && (tg.godUntil > t || tg.drUntil > t || tg.armorUntil > t) ? 1 : 0 });
   if (final > 0 || absorbed > 0) H.postDamage(room, att, tg, final, wk, fx, wHit, absorbed); // hồi máu / phản đòn / điểm Cyberware (heroes.js)
   if (tg.hp <= 0) {
-    tg.alive = false;
+    tg.alive = false; tg.kaio = 0;
     if (tg.mob) {
       tg.deadAt = t;
       bcast(room, { t: 'mdead', id: tg.id, by, w: wk });
@@ -4262,7 +4274,7 @@ function botThink(room, b, dt, map) {
   if (tg) { mx += fz * ai.strafe * 0.45; mz -= fx * ai.strafe * 0.45; }
   const blocking = t < ai.blockUntil;
   const l = Math.hypot(mx, mz);
-  const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.slowUntil > t ? b.slowK || 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
+  const speed = 4.4 * S.spdMul(b) * (b.buffUntil > t ? 1 + b.buff.spd : 1) * (b.kaio ? 1 + b.kaio * SPECIALS.orangegi.g.spd : 1) * (b.slowUntil > t ? b.slowK || 0.5 : 1) * (blocking ? 0.5 : 1) * (b.speedUntil > t ? 1.8 : 1);
   if (l > 0.01 && !(b.rootUntil > t)) { b.x += (mx / l) * speed * dt; b.z += (mz / l) * speed * dt; }
   if (hangTick(b, dt)) { /* bị giữ trên không */ } else if (b.y > 0 || b.vy > 0) { b.vy -= 24 * gravOf(room) * dt; b.y += b.vy * dt; const gy = S.groundAt(map, b.x, b.z, b.y); if (b.y <= gy) { b.y = gy; b.vy = 0; } }
   S.resolveCircles(map, b, C.PLAYER_R);

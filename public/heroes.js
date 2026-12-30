@@ -1976,7 +1976,7 @@ function dekuSmashHit(m, p) {
 /* ---- dạng biến hình qua tin 'poss' / 'possend' (m.fm): Muzan dạng quỷ · David Cyberskeleton */
 function formOn(m, p) {
   const g = g0(), P = posOf(p), f = p.fighter, live = () => !!p.baseProfile && p.fighter === f;
-  if (m.fm === 'moon') { // Huyền Nguyệt: kiếm biến dạng khổng lồ, mắt phát sáng
+  if (m.fm === 'moon') { // Kokushibou: kiếm biến dạng khổng lồ, mắt phát sáng
     if (f.wobj) f.wobj.scale.multiplyScalar(1.7); f.heroEye = { c: '#ffb02a', until: g.t + m.d };
     A.burst(P.x, P.y + 1.2, P.z, '#e0142c', 34, 7, 0.8, 0.16, -2); A.burst(P.x, P.y + 1.2, P.z, '#12040a', 20, 5, 0.7, 0.2, -2);
     bodyAura(p, m.d, ['#e0142c', '#14060a', '#ffc4bc'], 0.12, live);
@@ -4041,7 +4041,7 @@ function formUntil(p, sec, end) {
   const w = new THREE.Group(); A.addFx(w, 1e6, () => { if (done) return; if (!p.alive) { dead = true; return; } if (dead || tNow() > t1) { done = true; end(); const e = g0().fxs.find((q) => q.obj === w); if (e) e.t = e.life; } });
 }
 
-/* ------------------------------------------------------------ Huyền Nguyệt (kiếm quỷ trăng) */
+/* ------------------------------------------------------------ Kokushibou (kiếm quỷ trăng) */
 const MOON_CUT = { edge: '#ff1e34', ink: '#12030a' };
 // phím R: cởi áo (áo rách tung thành mảnh vải tím – đen) hoặc mặc lại
 export function moonBare(m) {
@@ -4378,7 +4378,7 @@ function meteorFx(m, p, K) {
   if (!isMe(p)) { p.x = p.tx = x2; p.z = p.tz = z2; } p.yaw = m.yaw;
   beam(x2, y2, z2); A.groundRing(x2, y2, z2, c, 2, 0.3);
   if (near(x, z) || near(x2, z2)) { A.sfx.blink(); A.tone(900, 0.12, 'sine', 0.06, 700); }
-  const MOVES = ['punchR', 'punchL', 'kick', 'punchR', 'uppercut', 'punchL', 'highkick', 'punchR', 'punchL', 'spinkick'];
+  const MOVES = ['punchR', 'kick', 'punchL', 'highkick', 'uppercut', 'kick', 'punchR', 'spinkick', 'punchL', 'highkick'];
   for (let i = 0; i < K.n; i++) A.later(at + i * ev, () => {
     if (!p.alive) return;
     const [tx, ty, tz, r] = tgt(), P = posOf(p), yw = Math.atan2(tx - P.x, tz - P.z), mv = MOVES[i % MOVES.length], leg = /kick/.test(mv), s = i % 2 ? 1 : -1, h = ty + (leg ? 0.8 : 1.15) + Math.random() * 0.4;

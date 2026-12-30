@@ -49,31 +49,6 @@ function lock2(head, color, tip, a, b, c, w, o = {}, from = 0.55) {
   lock(head, color, a, b, c, w, o);
   lock(head, tip, a, b, c, w, { ...o, u0: from, grow: 1.12 });
 }
-function gokuStyle(head, c, hi, up = 0) {
-  skull(head, c, 1.0, 1.95, 0.296);
-  const sp = (az, th, taz, tth, tr, w, bow = 0.04) => { // gai dẹt: gốc trên da đầu → ngọn ở bán kính tr
-    const a = [az, th, 0.27], m = [(az + taz) / 2, (th + tth) / 2 - bow - up * 0.12, (0.27 + tr) / 2 + 0.05], b = [taz, Math.max(0.15, tth - up * 0.38), tr];
-    lock(head, c, a, m, b, w, { th: 0.42, ot: 1.05 });
-    if (hi) lock(head, hi, [a[0], a[1] + 0.04, a[2]], [m[0], m[1] + 0.03, m[2]], [b[0], b[1] + 0.06, b[2] - 0.04], w * 0.26, { th: 0.95, u0: 0.18, u1: 0.72, ot: 1 }); // mảng xám
-  };
-  sp(-0.15, 0.3, -1.45, 0.32, 0.9, 0.34, 0.1);          // chỏm lớn vút lên lệch phải nhân vật
-  sp(0.35, 0.32, 0.95, 0.42, 0.66, 0.26, 0.06);          // gai đỉnh bên trái nhân vật
-  sp(-0.9, 0.55, -1.6, 0.86, 0.8, 0.27);                 // bên phải nhân vật: 3 gai dài gần nằm ngang
-  sp(-1.25, 0.85, -1.62, 1.25, 0.78, 0.25);
-  sp(-1.5, 1.15, -1.75, 1.6, 0.6, 0.2);
-  sp(1.0, 0.6, 1.58, 1.0, 0.76, 0.27);                   // bên trái nhân vật: 3 gai xoè ngang, chĩa hơi xuống
-  sp(1.3, 0.9, 1.65, 1.38, 0.74, 0.24);
-  sp(1.55, 1.2, 1.8, 1.72, 0.56, 0.2);
-  for (const [az, th, tr] of [[Math.PI, 0.5, 0.62], [Math.PI - 0.8, 0.7, 0.6], [Math.PI + 0.8, 0.7, 0.6], [Math.PI - 0.5, 1.2, 0.5], [Math.PI + 0.5, 1.2, 0.5]]) sp(az, th, az, th + 0.15, tr, 0.24); // sau gáy
-  // mái: lọn giữa dài nhọn rủ tới giữa hai lông mày, lọn lớn bên phải nhân vật phủ thái dương, các lọn nhỏ bên trái
-  const bang = (a, b, e, w) => lock(head, c, a, b, e, w, { th: 0.5, ot: 1.05 });
-  bang([0.08, 0.35, 0.3], [0.02, 0.9, 0.345], [-0.03, 1.33, 0.305], 0.15);
-  bang([-0.3, 0.4, 0.3], [-0.5, 0.95, 0.35], [-0.62, 1.42, 0.31], 0.2);
-  bang([-0.7, 0.55, 0.3], [-0.95, 1.05, 0.34], [-1.05, 1.5, 0.31], 0.17);
-  bang([0.35, 0.42, 0.3], [0.42, 0.92, 0.345], [0.5, 1.25, 0.31], 0.15);
-  bang([0.7, 0.55, 0.3], [0.85, 1.0, 0.34], [0.98, 1.38, 0.31], 0.15);
-  bang([-0.12, 0.4, 0.3], [-0.2, 0.85, 0.34], [-0.3, 1.18, 0.31], 0.11);
-}
 /* ---------------------------------------------------------------- Goku (theo ảnh mẫu) */
 // mũi tóc dẹt bản rộng: thân cong A → B → C (toạ độ x, y, z quanh tâm đầu), gốc rộng w, phình nhẹ rồi vuốt nhọn; mặt phẳng tóc quay về hướng fwd
 // (mặc định quay ra trước để nhìn chính diện thấy bản rộng), hi: dải sáng chạy dọc mép trên của mũi tóc
@@ -135,42 +110,6 @@ function backSpike(head, t, ck, r, w, col, curl = 0.05, spread = 0.55) {
 function gokuBang(head, t, az0, th0, az1, th1, w, bow = 0.03, o = {}) {
   const A = SPH(az0, th0, 0.29), C = SPH(az1, th1, 0.305), Md = SPH((az0 + az1) / 2, (th0 + th1) / 2, 0.335 + bow);
   gspike(head, t.c, A, Md, C, w, { thick: 0.3, fwd: SPH((az0 + az1) / 2, (th0 + th1) / 2, 1), hi: o.hi === false ? null : t.hi, ot: 1.05 });
-}
-/* ---------------------------------------------------------------- Broly (theo ảnh mẫu) */
-// dạng thường: tóc đen dài bù xù chấm bả vai – các lọn nhọn đổ ra sau rồi xuống lưng, hai bên chĩa xuống chạm vai, gai đỉnh dựng chéo ra sau, mái lởm chởm phủ trán
-export function brolyBase(head, c) {
-  const t = gokuTones(c);
-  skull(head, c, 1.05, 2.0, 0.3);
-  for (const [x0, x1, y1, z1, w, col] of [[0, 0, -0.8, -0.44, 0.42, 'c'], [-0.14, -0.38, -0.72, -0.4, 0.38, 'b'], [0.14, 0.38, -0.72, -0.4, 0.38, 'b'], [-0.22, -0.54, -0.56, -0.3, 0.33, 'c'], [0.22, 0.54, -0.56, -0.3, 0.33, 'c'],
-    [-0.08, -0.2, -0.88, -0.48, 0.33, 'b'], [0.08, 0.2, -0.88, -0.48, 0.33, 'b']])
-    gspike(head, col === 'b' ? t.back : t.c, [x0, 0.2, -0.18], [x0 * 1.5 + x1 * 0.3, 0.02, -0.52], [x1, y1, z1], w, { hi: col === 'c' ? t.hi : null, fwd: [x1 * 0.6, 0.15, -1] });
-  for (const [ck, back, r, w] of [[-30, 0.7, 0.56, 0.27], [0, 0.62, 0.6, 0.29], [30, 0.7, 0.56, 0.27], [-62, 0.76, 0.52, 0.25], [62, 0.76, 0.52, 0.25]]) fanSpike(head, t, ck, back, r, w, -0.04);
-  both((s) => {
-    gspike(head, t.c, [s * 0.25, 0.1, -0.02], [s * 0.42, -0.08, -0.06], [s * 0.5, -0.42, -0.08], 0.25, { hi: t.hi, fwd: [s, 0.1, 0.2] });
-    gspike(head, t.back, [s * 0.24, 0.0, -0.12], [s * 0.4, -0.2, -0.18], [s * 0.46, -0.58, -0.22], 0.23, { fwd: [s, 0.1, -0.3] });
-    gspike(head, t.c, [s * 0.22, 0.17, 0.05], [s * 0.44, 0.13, 0.05], [s * 0.57, -0.1, 0.0], 0.2, { hi: t.hi, fwd: [s * 0.3, 0.2, 1] }); // lọn chĩa ngang trước tai
-  });
-  gokuBang(head, t, 0.05, 0.4, -0.04, 1.42, 0.18, 0.05);
-  gokuBang(head, t, -0.28, 0.42, -0.5, 1.46, 0.2, 0.05);
-  gokuBang(head, t, 0.32, 0.42, 0.52, 1.42, 0.19, 0.05);
-  gokuBang(head, t, -0.66, 0.5, -0.98, 1.56, 0.2);
-  gokuBang(head, t, 0.7, 0.5, 1.0, 1.56, 0.2);
-  both((s) => gspike(head, c, SPH(s * 1.3, 1.2, 0.29), SPH(s * 1.38, 1.55, 0.32), SPH(s * 1.34, 1.95, 0.31), 0.13, { thick: 0.3, fwd: [s, 0, 0.4] }));
-}
-// Legendary Super Saiyan: tóc xanh lục khổng lồ dựng ngược hất ra sau thành khối lửa, gai rất to bản; trán hở với vài lọn ngắn dựng ở chân tóc, gáy có lọn rủ
-export function brolyLSSJ(head, c) {
-  const t = gokuTones(c);
-  skull(head, c, 0.92, 1.95, 0.297);
-  for (const [ck, r, w] of [[0, 0.98, 0.42], [-34, 0.95, 0.4], [34, 0.95, 0.4], [-66, 0.88, 0.37], [66, 0.88, 0.37], [-98, 0.76, 0.33], [98, 0.76, 0.33], [-130, 0.62, 0.29], [130, 0.62, 0.29], [180, 0.56, 0.3]])
-    backSpike(head, t, ck, r, w, null, -0.04);
-  for (const [ck, back, r, w, curl] of [[-80, 0.45, 0.86, 0.33, -0.06], [-56, 0.38, 1.02, 0.37, -0.04], [-32, 0.32, 1.14, 0.39, -0.02], [-10, 0.3, 1.2, 0.41, 0], [12, 0.3, 1.18, 0.41, 0],
-    [34, 0.32, 1.12, 0.39, -0.02], [58, 0.38, 1.0, 0.37, -0.04], [82, 0.45, 0.84, 0.33, -0.06]])
-    fanSpike(head, t, ck, back, r, w, curl);
-  both((s) => { fanSpike(head, t, s * 104, 0.5, 0.7, 0.27, -0.12); fanSpike(head, t, s * 122, 0.6, 0.55, 0.21, -0.14); });
-  for (const x of [-0.14, 0, 0.14]) gspike(head, t.back, [x, 0.0, -0.24], [x * 1.3, -0.2, -0.42], [x * 1.6, -0.56, -0.44], 0.25, { fwd: [x, 0.1, -1] });
-  for (const az of [-0.52, -0.18, 0.18, 0.52]) gspike(head, t.c, SPH(az, 0.6, 0.28), SPH(az * 1.1, 0.46, 0.44), SPH(az * 1.2, 0.32, 0.62), 0.21, { hi: t.hi, fwd: SPH(az, 0.5, 1) });
-  gokuBang(head, t, 0.02, 0.5, -0.05, 1.12, 0.14, 0.04);
-  both((s) => gspike(head, c, SPH(s * 1.3, 1.25, 0.29), SPH(s * 1.36, 1.5, 0.31), SPH(s * 1.32, 1.78, 0.3), 0.1, { thick: 0.3, fwd: [s, 0, 0.4] }));
 }
 // Goku SSJ4 (theo ảnh): bờm đen dài rậm – gai lớn toả lên và sang hai bên, lọn dài đổ xuống lưng và trước vai, mái dày có lọn lớn hất chéo giữa trán
 export function gokuSSJ4(head, c) {
@@ -250,25 +189,16 @@ const HAIRDO = {
       lock(head, c, [az + 0.3, 0.4, 0.3], [az + 0.06, 1.1, 0.365], [az, th1, 0.335], w, { th: 0.42, ot: 1.05 });
     for (let i = 0; i < 11; i++) { const az = 1.75 + i * ((2 * Math.PI - 3.5) / 10); lock(head, i % 2 ? dk : c, [az, 0.5, 0.3], [az, 1.3, 0.37], [az + (i % 3 - 1) * 0.06, 2.22 + (i % 2) * 0.08, 0.33], 0.26, { th: 0.42, ot: 1.05 }); } // sau gáy
   },
-  // Zoro: đầu đinh xanh ngắn, dựng lởm chởm đều quanh đầu, chân tóc gọn trên trán, tóc mai ngắn
-  threeblade(head, c) {
-    skull(head, c, 1.12, 2.0, 0.297);
-    const sp = (az, th, len, w) => lock(head, c, [az, th, 0.29], [az, th - 0.08, 0.29 + len * 0.6], [az + 0.05, th - 0.16, 0.29 + len], w, { th: 0.55, ot: 1.04 });
-    for (let ring = 0; ring < 4; ring++) {
-      const th = 0.15 + ring * 0.3, n = [5, 10, 14, 16][ring];
-      for (let i = 0; i < n; i++) { const az = (i / n) * Math.PI * 2 + ring * 0.2; if (ring === 3 && Math.cos(az) > 0.35) continue; sp(az, th, 0.06 + (ring === 0 ? 0.03 : 0), 0.13); }
-    }
-    for (let i = -3; i <= 3; i++) sp(i * 0.22, 1.0 + Math.abs(i) * 0.03, 0.045, 0.12); // chân tóc trước trán
-    both((s) => lock(head, c, [s * 1.4, 1.1, 0.295], [s * 1.45, 1.38, 0.305], [s * 1.42, 1.62, 0.3], 0.09, { th: 0.4 })); // tóc mai
-  },
+  // Zoro: tóc xanh ngắn xếp lớp như vảy, vuốt ra sau (gokuhair.js)
+  threeblade(head, c) { gokuRefHair(head, c, 'zoro'); },
   // Goku: chỏm lớn vút lên lệch phải nhân vật, gai dẹt xoè ngang hai bên, mái nhọn rủ xuống trán (lọn giữa tới giữa hai lông mày)
   // biến hình: SSJ2 và Blue dùng dáng dựng ngược (ảnh 2, 5), SSJ3 bờm dài (ảnh 3); God / Bản năng vô cực giữ dáng thường đổi màu
   orangegi(head, c, hair) { gokuRefHair(head, c, hair === 'ss3' ? 'ss3' : hair === 'ssj' || hair === 'ssj2' ? 'ssj' : 'base'); }, // gokuhair.js; God / Blue / Bản năng vô cực chỉ đổi màu
   // Broly: tóc đen dài bù xù; dạng Legendary Super Saiyan (Z) tóc xanh lục dựng ngược khổng lồ
-  broly(head, c, hair) { if (hair === 'lssj') brolyLSSJ(head, c); else brolyBase(head, c); },
+  broly(head, c, hair) { gokuRefHair(head, c, hair === 'lssj' ? 'lssj' : 'broly'); }, // gokuhair.js
   gokussj4(head, c) { gokuSSJ4(head, c); },
   // Black Goku: cùng dáng tóc Goku, gai dựng hơi ngược lên, thêm mảng xám (đổ bóng cel) trên các lọn
-  gokublack(head, c, hair) { if (hair === 'ssj') gokuRefHair(head, c, 'ssj'); else gokuStyle(head, c, '#55545c', 1); }, // dạng Z (tóc hồng): dáng dựng ngược như Goku SSJ
+  gokublack(head, c, hair) { gokuRefHair(head, c, hair === 'ssj' ? 'ssj' : 'base'); }, // cùng dáng tóc với Goku: thường (đen) và dạng Z dựng ngược (hồng)
   // Vegeta (theo ảnh): các mũi tóc bản rộng dựng đứng như ngọn lửa, mũi giữa cao nhất, hai bên xoè dần ra, mép phải mỗi mũi ánh xám; chân tóc chữ M
   prince(head, c, hair) {
     const k = hair === 'flame2' ? 1.14 : 1, hi = '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), new THREE.Color(c).getHSL({}).l < 0.1 ? 0.07 : 0.3).getHexString();
@@ -586,19 +516,8 @@ const HAIRDO = {
     for (const a of [-0.35, 0.35]) lock(head, BK, [Math.PI + a, 1.1, 0.3], [Math.PI + a * 1.2, 1.7, 0.39], [Math.PI + a * 1.4, 2.35, 0.4], 0.22, { th: 0.5 }); // tua rách
     both((s) => { lock(head, BK, [s * 2.4, 1.0, 0.3], [s * 2.5, 1.6, 0.38], [s * 2.6, 2.1, 0.38], 0.2, { th: 0.5 }); lock(head, c, [s * 1.3, 1.0, 0.29], [s * 1.4, 1.45, 0.33], [s * 1.3, 1.85, 0.31], 0.12); });
   },
-  // Sung Jin-Woo: tóc đen rối bồng, mái nhọn lởm chởm rủ xuống giữa trán và hai bên mắt, tóc gáy vểnh nhọn
-  jinwoo(head, c) {
-    skull(head, c, 1.0, 2.2, 0.3);
-    for (const [az, end, bend, w] of [[0, 1.32, 0.05, 0.15], [0.3, 1.28, 0.16, 0.14], [-0.3, 1.3, -0.14, 0.14], [0.6, 1.36, 0.2, 0.14], [-0.6, 1.34, -0.22, 0.14], [0.14, 1.18, -0.1, 0.1], [-0.16, 1.2, 0.12, 0.1], [0.88, 1.4, 0.18, 0.13], [-0.88, 1.42, -0.18, 0.13]])
-      lock(head, c, [az * 0.3, 0.3, 0.32], [az + bend * 0.5, 0.82, 0.375], [az + bend, end, 0.322], w, { th: 0.45 });
-    both((s) => {
-      lock(head, c, [s * 1.15, 0.55, 0.3], [s * 1.4, 1.1, 0.37], [s * 1.38, 1.7, 0.335], 0.17, { th: 0.45 });
-      lock(head, c, [s * 1.6, 0.7, 0.29], [s * 1.85, 1.2, 0.37], [s * 1.95, 1.8, 0.34], 0.17, { th: 0.45 });
-      lock(head, c, [s * 2.2, 0.8, 0.29], [s * 2.35, 1.4, 0.37], [s * 2.55, 1.9, 0.36], 0.17, { th: 0.5 });
-    });
-    for (let i = 0; i < 7; i++) { const az = Math.PI + (i - 3) * 0.38; lock(head, c, [az, 0.85, 0.3], [az + (i - 3) * 0.04, 1.55, 0.37], [az + (i - 3) * 0.1, 2.15 + (i % 2) * 0.12, 0.37], 0.2, { th: 0.5 }); }
-    for (let i = 0; i < 8; i++) { const az = (i / 8) * 6.28 + 0.2; lock(head, c, [az, 0.2, 0.3], [az + 0.3, 0.32, 0.37], [az + 0.65, 0.62 + (i % 3) * 0.1, 0.38], 0.16, { th: 0.55 }); }
-  },
+  // Sung Jin-Woo: tóc đen nhiều lớp, mái dài rẽ lệch rủ giữa trán (gokuhair.js)
+  jinwoo(head, c) { gokuRefHair(head, c, 'jinwoo'); },
   // Sukuna: tóc hồng ngắn dựng ngược lởm chởm, mái thưa hở trán
   sukuna(head, c) {
     skull(head, c, 0.82, 1.4, 0.3);
@@ -648,7 +567,7 @@ const HAIRDO = {
       lock2(head, c, tip, [s * 1.2, 0.7, 0.29], [s * 1.6, 1.0, 0.45], [s * 2.0, 1.2, 0.66], 0.2, { th: 0.5 });
     });
   },
-  // Huyền Nguyệt: tóc đen viền đỏ, đuôi tóc buộc cao gắn trong dressMoon (moonblade.js)
+  // Kokushibou: tóc đen viền đỏ, đuôi tóc buộc cao gắn trong dressMoon (moonblade.js)
   moonblade(head) { moonHair(head); },
   moonbladex(head) { moonHair(head); },
   // Muzan (dạng người, theo ảnh): tóc đen xoăn sóng bồng, dài chạm gáy, đuôi tóc cuộn hất ra ngoài; mái xoăn rủ lệch qua trán
@@ -675,15 +594,10 @@ const HAIRDO = {
       lock(head, c, [s * 0.3, 0.45, 0.31], [s * 0.92, 1.1, 0.375], [s * 1.06, 1.92, 0.35], 0.15, { th: 0.45 });
     });
   },
-  // David Martinez: hai bên cạo sát, mái pompadour nâu sẫm dựng cao từng mũi nhọn hất ra sau
-  david(head, c) {
-    const side = new THREE.Color(c).lerp(new THREE.Color('#2a2420'), 0.5).getStyle();
-    skull(head, side, 1.15, 1.8, 0.293);
-    put(head, M(new THREE.SphereGeometry(0.299, 24, 10, 0, Math.PI * 2, 0, 0.72), c, { outline: true, ot: 1.03 }), 0, 0, 0);
-    for (const az of [-0.36, -0.12, 0.12, 0.36]) lock(head, c, [az, 0.66, 0.29], [az * 1.05, 0.32, 0.4], [az * 1.15, 0.2, 0.47], 0.16, { th: 0.6 }); // hàng trước vểnh lên
-    for (const az of [-0.48, -0.16, 0.16, 0.48]) lock(head, c, [az, 0.42, 0.29], [az, 0.12, 0.42], [Math.PI - az * 1.4, 0.28, 0.48], 0.15, { th: 0.6 }); // hàng giữa hất ngược
-    for (const az of [-0.7, -0.25, 0.25, 0.7]) lock(head, c, [Math.PI + az, 0.25, 0.29], [Math.PI + az, 0.42, 0.39], [Math.PI + az * 1.3, 0.7, 0.45], 0.15, { th: 0.6 }); // mũi nhọn sau gáy
-    both((s) => lock(head, c, [s * 0.72, 0.55, 0.29], [s * 0.8, 0.32, 0.38], [s * 1.25, 0.45, 0.45], 0.12, { th: 0.6 }));
+  // David: undercut – tóc nâu dài trên đỉnh vuốt dựng, hai bên và gáy cạo sát có ba đường khắc trên thái dương, khuyên đinh ở tai (gokuhair.js)
+  david(head, c, hair, p) {
+    gokuRefHair(head, c, 'david', { stub: '#4a3c36', cut: '#' + new THREE.Color(p.skin).lerp(new THREE.Color('#ffffff'), 0.12).getHexString() });
+    both((s) => put(head, M(new THREE.SphereGeometry(0.014, 10, 8), '#c8ccd6', { outline: true, ot: 1.12 }), s * 0.288, -0.09, 0.03));
   },
   // Yuta: tóc đen ngắn hơi rối, mái lệch chéo phủ trán (rẽ ngôi bên trái, hất sang phải), lọn che tai, gáy lởm chởm
   yuta(head, c) {
@@ -717,7 +631,7 @@ const HAIR_OF = { moonblade: ['long'], moonbladex: ['long'], cook: ['wolf'], cop
 export function customHair(p, head) {
   const fn = HAIRDO[p.outfit];
   if (!fn || !HAIR_OF[p.outfit].includes(p.hair)) return false;
-  fn(head, p.hairColor, p.hair);
+  fn(head, p.hairColor, p.hair, p);
   return true;
 }
 
@@ -815,16 +729,6 @@ const line = (g, c, w, ...pts) => { g.strokeStyle = c; g.lineWidth = w; path(g, 
 const blob = (g, c, ...pts) => { g.fillStyle = c; path(g, pts); g.closePath(); g.fill(); };
 const mirror = (fn) => { for (const s of [-1, 1]) fn((d) => 128 + s * d, s); };
 // đường nối cyberware của David: rãnh tối mảnh, viền sáng xanh lục rất nhẹ, nhiều nhánh ở thái dương trái (bên phải ảnh), vài vết ở má phải và cằm
-function cyberSeams(g) {
-  const seams = [
-    [[230, 26], [218, 70, 228, 112], [216, 158]], [[225, 96], [212, 100, 202, 110]], [[219, 140], [204, 146, 198, 166]], [[222, 58], [236, 66]], // thái dương + gò má trái
-    [[26, 52], [34, 78, 28, 104]], [[64, 158], [54, 178, 64, 198]], [[59, 180], [46, 186]], // thái dương + má phải
-    [[122, 236], [116, 252]], [[136, 234], [144, 254]], [[116, 246], [106, 250]], // cằm
-  ];
-  for (const s of seams) line(g, '#2a3634', 2.4, ...s);
-  for (const s of seams) line(g, 'rgba(110,255,210,0.45)', 0.9, ...s.map((q) => q.map((v, i) => v + (i % 2 ? 0 : 1.4))));
-}
-
 export const FACE_PAINT = {
   // Luffy (theo ảnh mẫu): mắt tròn trắng viền mảnh, con ngươi chấm đen chính giữa; mày ngắn mảnh hơi xếch; miệng cười khép kéo rộng; sẹo hai mũi khâu dưới mắt trái
   strawhat(g) {
@@ -864,38 +768,6 @@ export const FACE_PAINT = {
       line(g, '#e8501a', 3, [X(92), 68], [X(102), 64]);
     });
   },
-  // Saitama mặt chán đời: mắt tròn trắng viền mảnh, đồng tử chấm nhỏ, mày mảnh nhạt, miệng một nét
-  saitama(g) {
-    mirror((X) => {
-      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(X(47), 136, 17, 13, 0, 0, 7); g.fill();
-      g.strokeStyle = '#2a1a16'; g.lineWidth = 2.4; g.stroke();
-      line(g, '#1e1210', 3.8, [X(30), 132], [X(47), 119, X(64), 131]); // mí trên đậm
-      g.fillStyle = '#141010'; g.beginPath(); g.arc(X(46), 137, 3.2, 0, 7); g.fill();
-      line(g, 'rgba(120,70,55,0.75)', 2.6, [X(28), 104], [X(48), 98, X(68), 103]);
-    });
-    line(g, '#7a3a38', 3, [117, 209], [128, 210, 139, 209]);
-  },
-  // Saitama nghiêm túc: mày đậm chau xuống, mắt sắc có tròng, nếp nhăn giữa trán, nghiến răng
-  saitama_s(g) {
-    mirror((X) => {
-      blob(g, '#1a1210', [X(14), 120], [X(40), 104, X(72), 94], [X(74), 102], [X(42), 114, X(16), 130]);
-      path(g, [[X(18), 138], [X(40), 124, X(70), 130], [X(48), 147, X(18), 138]]); g.closePath(); g.fillStyle = '#ffffff'; g.fill();
-      g.save(); g.clip();
-      g.fillStyle = '#3a2618'; g.beginPath(); g.arc(X(42), 136, 9, 0, 7); g.fill();
-      g.fillStyle = '#0a0606'; g.beginPath(); g.arc(X(42), 136, 4.5, 0, 7); g.fill();
-      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(39), 133, 2, 0, 7); g.fill();
-      g.restore();
-      line(g, '#140c0a', 5, [X(16), 137], [X(40), 122, X(73), 129]); // mí trên dày
-      line(g, 'rgba(90,50,40,0.7)', 2, [X(22), 141], [X(46), 148, X(66), 134]);
-      line(g, 'rgba(150,90,70,0.55)', 2.2, [X(62), 160], [X(68), 170, X(66), 182]); // nếp má
-    });
-    for (const s of [-1, 1]) line(g, 'rgba(120,60,45,0.6)', 2.2, [128 + s * 6, 106], [128 + s * 7.5, 115, 128 + s * 5, 124]);
-    path(g, [[108, 203], [128, 200, 148, 203], [147, 214], [128, 217, 109, 214]]); g.closePath(); g.fillStyle = '#ffffff'; g.fill();
-    g.strokeStyle = '#4a1a1a'; g.lineWidth = 2.6; g.stroke();
-    line(g, 'rgba(74,26,26,0.8)', 1.6, [109, 208.5], [128, 210, 147, 208.5]);
-    for (const x of [116, 122, 128, 134, 140]) line(g, 'rgba(74,26,26,0.55)', 1.3, [x, 202], [x, 215]);
-    for (const s of [-1, 1]) line(g, '#4a1a1a', 2.4, [128 + s * 20, 208], [128 + s * 25, 213]);
-  },
   // Đội trưởng Mỹ: mặt nạ xanh của mũ trùm phủ quanh mắt (chừa hai lỗ mắt) xuống tới sống mũi
   captain(g) {
     g.beginPath(); g.moveTo(0, 60); g.lineTo(256, 60); g.lineTo(256, 160); g.quadraticCurveTo(200, 166, 168, 158); g.quadraticCurveTo(150, 152, 128, 176); g.quadraticCurveTo(106, 152, 88, 158); g.quadraticCurveTo(56, 166, 0, 160); g.closePath();
@@ -904,17 +776,6 @@ export const FACE_PAINT = {
     mirror((X) => { g.strokeStyle = '#0e1428'; g.lineWidth = 3; g.beginPath(); g.ellipse(X(51), 135, 31, 21, 0, 0, 7); g.stroke(); });
   },
 
-  // Sung Jin-Woo: mắt trái loé ánh xanh, vệt lửa xanh toé ngược ra đuôi mắt
-  jinwoo(g) {
-    const X = (d) => 128 + d, cx = X(51), cy = 135;
-    g.save(); g.globalCompositeOperation = 'lighter';
-    const rg = g.createRadialGradient(cx, cy, 2, cx, cy, 46); rg.addColorStop(0, 'rgba(190,235,255,0.95)'); rg.addColorStop(0.35, 'rgba(70,160,255,0.6)'); rg.addColorStop(1, 'rgba(40,90,255,0)');
-    g.fillStyle = rg; g.beginPath(); g.ellipse(cx, cy, 46, 30, 0, 0, 7); g.fill();
-    for (const [dy, len, w] of [[-14, 70, 9], [-2, 82, 7], [10, 60, 6]]) {
-      g.fillStyle = 'rgba(90,180,255,0.75)'; g.beginPath(); g.moveTo(cx + 18, cy + dy * 0.4 - w); g.quadraticCurveTo(cx + len * 0.6, cy + dy - 8, cx + len, cy + dy - 18); g.quadraticCurveTo(cx + len * 0.55, cy + dy + 2, cx + 18, cy + dy * 0.4 + w); g.closePath(); g.fill();
-    }
-    g.restore();
-  },
   // Hulk: miệng mím chặt trễ khoé, nếp nhăn giận dữ
   hulk(g) {
     line(g, '#1c2812', 4.4, [100, 214], [128, 200, 156, 214]); // miệng mím chặt, khoé trễ xuống (giận dữ)
@@ -975,7 +836,7 @@ export const FACE_PAINT = {
     blob(g, '#c8404a', ...fx([[160, 50], [176, 58], [184, 46], [186, 64], [196, 70], [182, 76], [176, 88], [168, 74], [156, 74], [162, 64]]));
     line(g, 'rgba(255,170,160,0.55)', 2, ...fx([[162, 56], [180, 66], [188, 78]]));
   },
-  // Huyền Nguyệt: sáu mắt vàng tròng đỏ, vệt lửa trên trán và cằm
+  // Kokushibou: sáu mắt vàng tròng đỏ, vệt lửa trên trán và cằm
   moonblade(g) { moonFace(g); },
   moonbladex(g) { moonFace(g); },
   // Muzan: đồng tử dọc như mắt mèo trong tròng đỏ
@@ -990,15 +851,6 @@ export const FACE_PAINT = {
     });
     line(g, '#b8101e', 3.5, [128, 40], [124, 64, 128, 84]);
   },
-  // David Martinez (theo ảnh mẫu): sống mũi rõ, cánh mũi, bóng môi dưới, nếp má; đường nối cyberware chạy dọc thái dương, má và cằm
-  david(g) {
-    line(g, 'rgba(120,62,50,0.5)', 2.6, [133, 146], [138, 166, 134, 178]); // bóng sống mũi một bên
-    line(g, 'rgba(110,55,45,0.6)', 2.2, [114, 178], [112, 184, 119, 186]); line(g, 'rgba(110,55,45,0.6)', 2.2, [142, 178], [144, 184, 137, 186]); // cánh mũi
-    line(g, 'rgba(130,70,60,0.45)', 2.6, [117, 221], [128, 225, 139, 221]); // bóng môi dưới
-    mirror((X) => line(g, 'rgba(140,80,70,0.3)', 2, [X(58), 168], [X(66), 190, X(60), 210])); // nếp má gầy
-    cyberSeams(g);
-  },
-  davidskel(g) { cyberSeams(g); },
   // Zenitsu: bóng tối ngang mắt, lông mày chữ bát ngắn
   thunder(g) { mirror((X) => { blob(g, '#c8781a', [X(18), 100], [X(34), 88], [X(46), 104]); line(g, 'rgba(150,60,30,0.35)', 3, [X(24), 162], [X(70), 158]); }); },
   // Kakashi (theo ảnh mẫu): hai mắt Sharingan sắc lạnh, mày bạc chau xuống, sẹo dọc qua mắt trái; bóng băng trán đổ xuống da

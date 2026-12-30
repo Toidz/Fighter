@@ -350,7 +350,7 @@
     { id: 'catgod', series: 'dragon', name: 'Beerus', icon: '🐈', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#8a5ac0', eye: '#ffd23a', gender: 'm' } },
     { id: 'prince', series: 'dragon', name: 'Vegeta', icon: '👑', preset: { hair: 'flame', hairColor: '#1c1626', accent: '#1f3070', eye: '#1a1a1a', gender: 'm' } },
     { id: 'strawhat', series: 'pirate', name: 'Monkey D. Luffy', icon: '👒', preset: { hair: 'short', hairColor: '#1d1b22', accent: '#d8302a', eye: '#2a2a2a', skin: '#f8cfa8', gender: 'm' } },
-    { id: 'threeblade', series: 'pirate', name: 'Roronoa Zoro', icon: '⚔️', preset: { hair: 'short', hairColor: '#5fd08d', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
+    { id: 'threeblade', series: 'pirate', name: 'Roronoa Zoro', icon: '⚔️', preset: { hair: 'short', hairColor: '#3f8a58', accent: '#2f7a4a', eye: '#2a2a2a', gender: 'm' } },
     { id: 'cook', series: 'pirate', name: 'Sanji', icon: '🔥', preset: { hair: 'wolf', hairColor: '#f2dc7a', accent: '#2c2c3a', eye: '#3aa0ff', gender: 'm' } },
     { id: 'foxninja', series: 'ninja', name: 'Uzumaki Naruto', icon: '🦊', preset: { hair: 'spiky', hairColor: '#f5d04c', accent: '#2a4a9a', eye: '#3aa0ff', gender: 'm' } },
     { id: 'avenger', series: 'ninja', name: 'Uchiha Sasuke', icon: '⚡', preset: { hair: 'wolf', hairColor: '#22243a', accent: '#7a4ac0', eye: '#c8202a', gender: 'm' } },
@@ -368,9 +368,9 @@
     { id: 'hulk', series: 'marvel', name: 'Hulk', icon: '💚', preset: { hair: 'short', hairColor: '#141416', accent: '#6adc4a', eye: '#3a8a2a', skin: '#6f9150', gender: 'm' } },
     { id: 'spiderman', series: 'marvel', name: 'Người Nhện', icon: '🕷️', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#d8202a', eye: '#3a2a20', skin: '#e8c0a0', gender: 'm' } },
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
-    { id: 'moonblade', series: 'moon', name: 'Huyền Nguyệt', icon: '🌙', preset: { hair: 'long', hairColor: '#17101a', accent: '#d42a48', eye: '#ffc83a', skin: '#e8d0c6', gender: 'm' } },
     { id: 'muzan', series: 'slayer', name: 'Kibutsuji Muzan', icon: '🩸', preset: { hair: 'curly', hairColor: '#141218', accent: '#c81e3a', eye: '#d8102a', skin: '#f3e6e0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#d64468', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
+    { id: 'moonblade', series: 'slayer', name: 'Kokushibou', icon: '🌙', preset: { hair: 'long', hairColor: '#17101a', accent: '#d42a48', eye: '#ffc83a', skin: '#e8d0c6', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
     { id: 'leesin', series: 'lol', name: 'Lee Sin', icon: '🐉', preset: { hair: 'short', hairColor: '#1a1612', accent: '#c8202a', eye: '#3a2a20', skin: '#e0a882', gender: 'm' } },
     { id: 'zed', series: 'lol', name: 'Zed', icon: '🥷', preset: { hair: 'short', hairColor: '#1a1a1e', accent: '#c81e28', eye: '#ff2a2a', skin: '#d8b49a', gender: 'm' } },
@@ -392,7 +392,7 @@
     { id: 'ichigo', series: 'bleach', name: 'Kurosaki Ichigo', icon: '🌙', preset: { hair: 'spiky', hairColor: '#ff8a2a', accent: '#17161d', eye: '#7a4a24', skin: '#efc6a4', gender: 'm' } },
     { id: 'saitama', series: 'opm', name: 'Saitama', icon: '👊', preset: { hair: 'short', hairColor: '#f0c8a0', accent: '#ffd23a', eye: '#2a2a2a', skin: '#f0c8a0', gender: 'm' } },
     { id: 'deku', series: 'mha', name: 'Midoriya Izuku', icon: '⚡', preset: { hair: 'curly', hairColor: '#17382c', accent: '#3a8a6a', eye: '#2a8a4a', skin: '#efc6a4', gender: 'm' } },
-    { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#2a1e18', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
+    { id: 'david', series: 'edgerun', name: 'David Martinez', icon: '⏱️', preset: { hair: 'short', hairColor: '#7a4a34', accent: '#f5d21e', eye: '#6a4a2a', skin: '#d6a07c', gender: 'm' } },
     { id: 'whitebeard', series: 'pirate', name: 'Râu Trắng', icon: '🌙', preset: { hair: 'short', hairColor: '#e8e8e8', accent: '#e8e0c8', eye: '#c8a030', skin: '#d8a078', gender: 'm' } },
     { id: 'sukuna', series: 'jujutsu', name: 'Ryomen Sukuna', icon: '👺', preset: { hair: 'spiky', hairColor: '#f2a0a8', accent: '#c81e2a', eye: '#d01828', skin: '#f0d0b8', gender: 'm' } },
     { id: 'chainsaw', series: 'csm', name: 'Chainsaw Man', icon: '🪚', preset: { hair: 'short', hairColor: '#d8a04a', accent: '#ff6a1a', eye: '#3a2a20', skin: '#efcfb4', gender: 'm' } },
@@ -427,7 +427,6 @@
     edgerun: '🌃 Cyberpunk: Edgerunners',
     solo:   '🗡️ Solo Leveling',
     csm:    '🪚 Chainsaw Man',
-    moon:   '🌒 Quỷ Nguyệt (nguyên bản)',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -576,7 +575,11 @@
   // Goku phím E: Meteor Combination – dịch chuyển ra sau lưng mục tiêu, K.n đòn đấm đá (từ K.at ms, mỗi K.every ms, K.dmg; đòn đầu choáng K.stun ms),
   // tới K.finAt ms: cú đá năng lượng K.fin + hất văng K.knock, sóng năng lượng K.rad m quanh mục tiêu trúng kẻ đứng gần K.fin2. Bất tử K.god ms lúc dịch chuyển, miễn khống chế cả chuỗi
   SPECIALS.orangegi.r = { name: 'Meteor Combination', icon: '☄️', kind: 'meteor', cd: 10, c: '#5ad8ff', c2: '#ffffff', ui: '#7ae0ff', range: 18, back: -0.15, at: 130, n: 10, every: 75, dmg: 9, finAt: 1050, fin: 70, fin2: 40, rad: 3.2, knock: 28, god: 400, stun: 1150, pose: ['dashpunch', 0.2],
-    desc: 'DỊCH CHUYỂN TỨC THỜI ra ngay sau lưng kẻ địch gần hướng nhìn trong 18 m, tung chuỗi 10 cú đấm đá tốc độ cực cao (choáng, Goku miễn khống chế trong lúc đánh) rồi kết thúc bằng CÚ ĐÁ NĂNG LƯỢNG hất văng mục tiêu, sóng năng lượng trúng cả kẻ đứng gần 3,2 m. Màu năng lượng theo dạng biến hình. Không có mục tiêu thì không mất lượt.' };
+    desc: 'DỊCH CHUYỂN TỨC THỜI ra ngay sau lưng kẻ địch gần hướng nhìn trong 18 m, tung chuỗi 10 cú ĐẤM ĐÁ ĐAN XEN tốc độ cực cao (choáng, Goku miễn khống chế trong lúc đánh) rồi kết thúc bằng CÚ ĐÁ NĂNG LƯỢNG hất văng mục tiêu, sóng năng lượng trúng cả kẻ đứng gần 3,2 m. Màu năng lượng theo dạng biến hình. Không có mục tiêu thì không mất lượt.' };
+  // Goku phím G: Kaioken – mỗi lần bấm cộng dồn 1 cấp (tối đa x5), mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy;
+  // không giới hạn thời gian: giữ tới khi bị hạ (server: p.kaio, client: L.kaio / p.kaio)
+  SPECIALS.orangegi.g = { name: 'Kaioken', icon: '🔴', kind: 'kaioken', cd: 6, c: '#ff2a2a', max: 5, atk: 0.2, spd: 0.1, hpCost: 0.1, aura: '#ff2a2a',
+    desc: 'Bùng hào quang đỏ, mỗi lần bấm cộng dồn thêm 1 cấp Kaioken (tối đa x5): mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy. Không giới hạn thời gian – giữ tới khi bị hạ.' };
   // Vegeta phím Q: Final Flash – dang tay gồng rồi chưởng cực to (màu, độ to, tầm theo dạng biến hình: xem 'beam' ở server.js)
   SPECIALS.prince = { r: SPECIALS.prince.r, name: 'Final Flash', icon: '💛', kind: 'beam', cd: 16, c: '#ffe04a', ui: '#ffe27a', charge: 1500, len: 50, w: 3.4, dmg: 130, knock: 34, ki: 2, pose: ['finalflash', 1.95],
     desc: 'Dang rộng hai tay gồng khí 1,5 giây rồi chắp tay phóng luồng chưởng FINAL FLASH cực to: dài 50 m, rộng gần 7 m, hất văng mọi kẻ địch. Mỗi dạng biến hình (C): chưởng to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.' };
@@ -1062,7 +1065,7 @@
       desc: 'Triệu hồi một CHÚ LINH ĐẶC CẤP bao quanh cơ thể trong 4 giây: lá chắn hấp thụ sát thương bằng 15% máu tối đa, cứ 0,5 giây đẩy lùi mọi kẻ địch áp sát trong 3,2 m.' },
     z: { name: 'Tối Cực Chú Thuật: Uzumaki', icon: '🌀', kind: 'uzumaki', cd: 20, c: '#9a6aff', c2: '#140a20', ui: '#b89aff', n: 20, charge: 1700, len: 28, w: 3, dmg: 210, knock: 20, say: 'Tối cực chú thuật… Uzumaki!',
       desc: 'Hấp thụ 20 CHÚ LINH trong 1,7 giây (miễn khống chế), hợp nhất thành một LUỒNG NĂNG LƯỢNG ĐEN khổng lồ có HẮC LONG dẫn đầu, bắn thẳng 28 m, rộng 6 m về phía trước: quét sạch kẻ địch trên đường đi, sát thương cực lớn, hất văng.' } };
-  // ---- Huyền Nguyệt (kiếm quỷ trăng): Q Nguyệt Hoa Loạn Vũ · E Nguyệt Long Luân Vĩ · C Nguyệt Ảnh Phân Thân · Z Vô Khuyết Nguyệt Luân
+  // ---- Kokushibou (kiếm quỷ trăng): Q Nguyệt Hoa Loạn Vũ · E Nguyệt Long Luân Vĩ · C Nguyệt Ảnh Phân Thân · Z Vô Khuyết Nguyệt Luân
   SPECIALS.moonblade = { name: 'Huyết Nguyệt: Nguyệt Hoa Loạn Vũ', icon: '🌙', kind: 'moonfan', cd: 8, c: '#e0142c', c2: '#14060a', ui: '#ff4a5c', len: 11, arc: 180, delay: 220, n: 3, every: 170, dmg: 30, knock: 5, bleed: 3000, pose: ['slash', 0.5],
     desc: 'Vung kiếm liên tiếp phóng ra hàng chục lưỡi trăng khuyết theo hình quạt 180°, xa 11 m: 3 đợt sát thương lớn, gây chảy máu 3 giây.',
     r: { name: 'Nguyệt Long Luân Vĩ', icon: '🐉', kind: 'moondragon', cd: 10, c: '#ff4a5c', c2: '#ffc4bc', ui: '#ff7a84', len: 24, w: 3, delay: 320, time: 650, dmg: 125, knock: 14,

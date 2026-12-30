@@ -3802,7 +3802,7 @@ export const COSTUMES = {
       k.belt(WHITE, 0.08, 0.05, 1.2); k.katana(RED, '#8a1a1a');
     },
   },
-  /* ---------- Huyền Nguyệt (mô hình ở moonblade.js) ---------- */
+  /* ---------- Kokushibou (mô hình ở moonblade.js) ---------- */
   // kimono tím mảng đen, hakama đen, đai trắng, vỏ kiếm thịt đỏ; phím R và dạng quỷ (moonbladex): cởi áo để trần thân trên
   moonblade: { spec: (p) => base(p.skin, '#231d2a', '#f1ece4', { skin: p.skin, scale: 1.08 }), dress(k) { dressMoon(k, false); } },
   moonbladex: { spec: (p) => base(p.skin, '#231d2a', '#f1ece4', { skin: p.skin, scale: 1.12 }), dress(k) { dressMoon(k, true); } },

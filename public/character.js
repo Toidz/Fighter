@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
 import { moonSword } from './moonblade.js';
+import { REF_FACE } from './faces.js';
 import { customHair, FACE_PAINT, leafBand, strawHat, strawScar } from './heads.js';
 
 const S = window.SHARED;
@@ -32,8 +33,7 @@ const FACE_STYLE = {
   muzandemon: { eye: 'sharp', brow: 'angry', mouth: 'smirk', eyeColor: '#ff1a2a', browColor: '#d8d8e2', iris: 1.0 }, // gân đỏ trên mặt vẽ trong FACE_PAINT
   moonblade: { eye: 'none', brow: 'none', mouth: 'none', px: 768 }, // sáu mắt vẽ trong moonFace (moonblade.js)
   moonbladex: { eye: 'none', brow: 'none', mouth: 'none', px: 768 },
-  david: { eye: 'narrow', brow: 'thick', mouth: 'neutral', browColor: '#1c140e', eyeColor: '#6a5848', iris: 1.05, marks: ['bags'] }, // mắt mí nặng lờ đờ, quầng thâm, mặt nghiêm; mũi + đường nối cyberware vẽ trong FACE_PAINT
-  davidskel: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#22180f', iris: 1.05, marks: ['bags'] },
+  david: { own: 1, px: 512 }, davidskel: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   yuta: { eye: 'round', brow: 'flat', mouth: 'neutral', marks: ['bags'], iris: 0.78, eyeColor: '#1e1e24', browColor: '#16161c' }, // mắt tròn lờ đờ, con ngươi nhỏ, quầng thâm
   soundpillar: { eye: 'sharp', brow: 'flat', mouth: 'smirk', iris: 1.1, eyeColor: '#b02a3a' },
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
@@ -57,8 +57,8 @@ const FACE_STYLE = {
   quanvu: { eye: 'narrow', brow: 'thick', mouth: 'none', browColor: '#141014' },
   ichigo: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
   ichigobankai: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#e0702a' },
-  saitama: { eye: 'none', brow: 'none', mouth: 'none' },   // mặt chán đời, vẽ trong FACE_PAINT
-  saitama_s: { eye: 'none', brow: 'none', mouth: 'none' }, // mặt nghiêm túc (Fighter.setExpr)
+  saitama: { own: 1, px: 512 }, // mặt nghiêm, vẽ trọn trong faces.js
+  saitama_s: { own: 1, px: 512 }, // mặt nghiêm túc khi tung chiêu (Fighter.setExpr)
   deku: { eye: 'round', brow: 'thick', mouth: 'neutral', browColor: '#163a2c', iris: 1.22 }, // tàn nhang vẽ trong FACE_PAINT
   jotaro: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#141218' },
   captain: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#8a6a30', iris: 1.0 }, // mặt nạ xanh vẽ trong FACE_PAINT
@@ -71,7 +71,7 @@ const FACE_STYLE = {
   jiren: { px: 512 }, // vẽ riêng trong jirenFace
   gokussj4: { px: 512 }, // vẽ riêng trong gokuFaceRef (thêm viền mắt đỏ)
   geto: { eye: 'narrow', brow: 'flat', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2020', iris: 0.9 },
-  jinwoo: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#101014', eyeColor: '#4aa8ff', iris: 0.95 }, // mắt trái loé xanh vẽ trong FACE_PAINT
+  jinwoo: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
 // thư ký của Anh Thuận: mắt đuôi mèo kẻ viền, phấn mắt, môi đỏ căng, nốt ruồi duyên
@@ -302,6 +302,7 @@ function faceTexture(p) {
     g.scale(px / 256, px / 256);
     g.clearRect(0, 0, 256, 256);
     g.lineCap = 'round'; g.lineJoin = 'round';
+    if (st.own) return REF_FACE[p.outfit](g, p);
     if (p.outfit === 'orangegi') return gokuFaceRef(g, p);
     if (p.outfit === 'gokublack') return gokuFaceRef(g, p, true);
     if (p.outfit === 'broly') return brolyFace(g, p);
@@ -1981,7 +1982,7 @@ export class Fighter {
     this.face.material.map = faceTexture(key ? { ...this.hairP, outfit: key } : this.hairP);
     this.face.material.needsUpdate = true;
   }
-  // Huyền Nguyệt (phím R): cởi áo / mặc lại áo – robe: các mảnh áo, bareG: thân trần
+  // Kokushibou (phím R): cởi áo / mặc lại áo – robe: các mảnh áo, bareG: thân trần
   setBare(on) {
     if (!this.robe) return;
     this.bare = on;
