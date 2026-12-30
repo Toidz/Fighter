@@ -337,6 +337,7 @@ module.exports = function createHeroes(A) {
       if (tg.bot) { tg.x += Math.sin(dyaw) * len; tg.z += Math.cos(dyaw) * len; }
       return false;
     }
+    if (!pure && att && att !== tg && tg.moonDg && tg.moonDg.until > t) { moonDodge(room, att, tg, wk, fx, t); return false; } // Kokushibou C: nguyệt ảnh né đòn, chém trả
     if (!pure && att && att !== tg && tg.aegis && tg.aegis.until > t) { // Đội trưởng Mỹ: khiên chặn đòn từ phía trước, tích động lực
       const fx2 = Math.sin(tg.yaw), fz2 = Math.cos(tg.yaw), ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, A = tg.aegis;
       if ((ax * fx2 + az * fz2) / l >= Math.cos((A.K.arc / 2) * Math.PI / 180)) { const cut = dmg * A.K.block; A.stored += cut; dmg -= cut; }
@@ -1512,38 +1513,62 @@ module.exports = function createHeroes(A) {
   };
 
   /* ------------------------------------------------------------ Kokushibou (kiếm quỷ trăng) */
-  // Q: K.n đợt lưỡi trăng quét hình quạt K.arc° dài K.len m, gây chảy máu
-  sp.moonfan = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : '');
-    setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000, len: K.len, n: K.n, ev: K.every / 1000 });
-    for (let i = 0; i < K.n; i++) later(room, K.delay + i * K.every, () => { if (p.alive) coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, i === K.n - 1 ? K.knock : 1, wk, { eff: { bleed: K.bleed } }); });
+  // Q Nguyệt Ảnh Bộ: hoá bóng trăng lướt xuyên kẻ địch gần tâm ngắm (người chơi tự lướt theo 'yank', bot do server dời) trong K.time ms, quay lại
+  // phóng K.n lưỡi nguyệt nha, mỗi K.every ms một lưỡi quét hình quạt K.arc° dài K.len m, gây chảy máu
+  sp.moonstep = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.range, 0.5, t), map = mapOf(room), total = K.time + 60 + K.n * K.every;
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    if (p.veh) dismount(room, p);
+    const x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(map, x0, z0, yaw, tg ? Math.hypot(tg.x - x0, tg.z - z0) + K.back + (tg.rad || 0) : K.fwd), x2 = x0 + Math.sin(yaw) * len, z2 = z0 + Math.cos(yaw) * len;
+    setCd(p, second, K, t); busy(p, t, total); p.yaw = yaw; p.godUntil = Math.max(p.godUntil || 0, t + K.time + 120);
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), x2: r2(x2), z2: r2(z2), d: K.time / 1000, tg: tg ? tg.id : 0 });
+    jirenMove(room, p, x2, z2, K.time);
+    const eff = { eff: { bleed: K.bleed } }, face = () => (tg && tg.alive ? Math.atan2(tg.x - p.x, tg.z - p.z) : p.yaw);
+    later(room, K.time, () => { if (p.alive) { p.yaw = face(); beamHit(room, p, x0, y0, z0, yaw, len, K.w, K.dmg, 1, wk, eff); } });
+    for (let i = 0; i < K.n; i++) later(room, K.time + 60 + i * K.every, () => { if (p.alive) { p.yaw = face(); coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.bdmg, i === K.n - 1 ? K.knock : 0, wk, eff); } });
     return true;
   };
-  // E: rồng trăng bay thẳng K.len m trong K.time ms, xuyên mọi mục tiêu (mỗi mục tiêu trúng 1 lần khi rồng tới nơi)
+  // E: rồng nguyệt nha bay thẳng K.len m trong K.time ms, xuyên mọi mục tiêu: trúng K.dmg khi đầu rồng tới nơi, thân rồng cứa thêm K.cuts nhát K.cdmg
   sp.moondragon = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len), hit = new Set(), N = 10;
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len), hit = new Set(), N = 14;
     setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
     bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.delay / 1000, fly: K.time / 1000 });
     for (let i = 1; i <= N; i++) later(room, K.delay + K.time * i / N, () => {
       if (!p.alive) return;
       const a = len * i / N;
-      for (const o of areaHit(room, p, x0 + Math.sin(yaw) * a, y0 + 0.9, z0 + Math.cos(yaw) * a, K.w, K.dmg, K.knock, wk, { flat: 1, skip: hit })) hit.add(o.id);
+      for (const o of areaHit(room, p, x0 + Math.sin(yaw) * a, y0 + 0.9, z0 + Math.cos(yaw) * a, K.w, K.dmg, K.knock, wk, { flat: 1, skip: hit })) {
+        hit.add(o.id);
+        for (let j = 1; j <= K.cuts; j++) later(room, j * 130, () => { if (p.alive && o.alive) damage(room, p, o, K.cdmg, 0, 0, 0, wk); });
+      }
     });
     return true;
   };
-  // C: K.dur giây né K.dodge đòn, giảm K.red sát thương; phân thân tự chém kẻ địch trong K.rad m mỗi K.every ms
+  // C Nguyệt Ảnh Phân Thân (K.charges lượt, cách nhau K.gap ms): K.n phân thân chém kẻ địch gần nhất trong K.rad m; trong K.dur giây né mọi đòn (moonDodge, gọi từ preDamage)
   c.moonclones = function (room, p, K) {
-    const t = now(), ms = K.dur * 1000, tok = p.moonTok = {}, wk = wkOf(p, '.c');
-    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🌙 NGUYỆT ẢNH';
-    p.buff = { atk: 0, def: 0, spd: 0, dodgeCh: K.dodge, dur: K.dur }; p.buffUntil = t + ms;
-    bcast(room, { t: 'spc', id: p.id, k: 'moonclones', ...pos(p), d: K.dur });
-    for (let at = K.every; at <= ms; at += K.every) later(room, at, () => {
-      if (!p.alive || p.moonTok !== tok) return;
-      const foes = areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 });
-      if (foes.length) bcast(room, { t: 'spc', id: p.id, k: 'mooncut', ...pos(p), pts: foes.slice(0, 6).map((o) => [r2(o.x), r2(o.y || 0), r2(o.z)]) });
+    const t = now(), wk = wkOf(p, '.c');
+    if (t < (p.cGap || 0) - 100 || p.stunUntil > t || p.freezeUntil > t) return false;
+    if (!(p.cCh > 0)) p.cCh = K.charges;
+    p.cCh--; p.cGap = t + K.gap; p.invisUntil = 0; p.lastAtkAt = t; if (p.veh) dismount(room, p);
+    if (p.cCh <= 0) p.cCd = t + (room.demo ? 1200 : K.cd * 1000);
+    p.moonDg = { until: t + K.dur * 1000, K, last: new Map() };
+    bcast(room, { t: 'spc', id: p.id, k: 'moonclones', ...pos(p), d: K.dur, n: p.cCh });
+    for (let i = 0; i < K.n; i++) later(room, K.at + i * K.every, () => {
+      if (!p.alive) return;
+      const T = foesAt(room, p, p.x, p.z, K.rad).filter((o) => !invis(o, now())).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); if (!T.length) return;
+      moonCut(room, p, T[i % Math.min(T.length, K.n)], K.dmg, K.knock, wk, i);
     });
     return true;
+  };
+  // một phân thân hiện ra cạnh / sau lưng mục tiêu rồi chém (i: vị trí quanh mục tiêu; 0: sau lưng)
+  const moonCut = (room, p, o, dmg, knock, wk, i, cnt) => {
+    const a = Math.atan2(o.x - p.x, o.z - p.z) + (i % 3) * 2.1, r = 1.7 + (o.rad || 0.4);
+    bcast(room, { t: 'spc', id: p.id, k: 'mooncut', x: r2(o.x + Math.sin(a) * r), y: r2(o.y || 0), z: r2(o.z + Math.cos(a) * r), yaw: r2(a + Math.PI), x2: r2(o.x), z2: r2(o.z), ...(cnt ? { cnt: 1 } : {}) });
+    later(room, 90, () => { if (p.alive && o.alive) damage(room, p, o, dmg, -Math.sin(a), -Math.cos(a), knock, wk, { refl: 1 }); });
+  };
+  const moonDodge = (room, att, tg, wk, fx, t) => {
+    const G = tg.moonDg, K = G.K; bcast(room, hitMsg(att, tg, wk, '🌙 NGUYỆT ẢNH'));
+    if ((fx && (fx.refl || fx.noEff)) || !att.alive || att.kind === 'tower' || Math.hypot(att.x - tg.x, att.z - tg.z) > K.reach || t - (G.last.get(att.id) || 0) < K.cgap) return; // đòn phản không bị phản lại
+    G.last.set(att.id, t); later(room, 60, () => { if (tg.alive && att.alive) moonCut(room, tg, att, K.cdmg, K.cknock, wkOf(tg, '.c'), 0, true); });
   };
   // Z: dạng quỷ K.form giây (đổi ngoại hình qua cơ chế nhập dạng) + bão trăng đi theo người: mỗi K.every ms chém mọi kẻ địch trong K.rad m, đợt cuối nổ mạnh
   z.moonstorm = function (room, p, K) {
@@ -2302,12 +2327,21 @@ module.exports = function createHeroes(A) {
     later(room, ms, end);
     return true;
   };
-  // Rồng Q Kaifu: K.n đợt lưỡi gió, mỗi đợt quét hình quạt K.arc° dài K.len m theo hướng đang nhìn
-  sp.kdblades = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), total = K.charge + K.n * K.every;
-    setCd(p, second, K, t); busy(p, t, total); p.kdBusy = t + total; p.yaw = yaw;
-    bcast(room, { ...spMsg(p, second, yaw), c: K.charge / 1000, n: K.n, ev: K.every / 1000 });
-    for (let i = 0; i < K.n; i++) later(room, K.charge + i * K.every, () => { if (p.alive && dragonOn(p)) coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.dmg, K.knock, wk); });
+  // Rồng Q Tatsumaki: xoay thân thành lốc K.rad m đi theo rồng trong K.dur ms; mỗi K.every ms gây K.dmg và hút kẻ địch xoáy vào tâm (còn cách tâm K.core m; boss, trụ
+  // và kẻ miễn khống chế không bị hút), hết giờ hất tung + K.fin
+  sp.kdtornado = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), total = K.charge + K.dur, n = Math.round(K.dur / K.every), all = { flat: 1, maxY: p.y + 9 };
+    setCd(p, second, K, t); busy(p, t, total); p.kdBusy = t + total + 100; p.yaw = yaw;
+    bcast(room, { ...spMsg(p, second, yaw), c: K.charge / 1000, d: K.dur / 1000 });
+    for (let i = 0; i < n; i++) later(room, K.charge + i * K.every, () => {
+      if (!p.alive || !dragonOn(p)) return;
+      for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, 0, wk, all)) {
+        if (!o.alive || o.kind === 'boss' || o.kind === 'tower') continue;
+        const dx = o.x - p.x, dz = o.z - p.z, l = Math.hypot(dx, dz) || 1, r = Math.max(Math.min(l, K.core), l * (1 - K.pull)), a = Math.atan2(dx, dz) + 0.55;
+        drag(room, o, p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, K.every);
+      }
+    });
+    later(room, total, () => { if (p.alive && dragonOn(p)) kdUp(room, p, areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.fin, K.knock, wk, all), K.up, 12); });
     return true;
   };
   // Rồng E Hakai: tụ K.charge ms, phóng luồng năng lượng xuyên mọi kẻ địch tới điểm chạm đất (sau mục tiêu gần tâm ngắm K.over m, tối đa K.len m), K.travel ms sau nổ K.rad m
