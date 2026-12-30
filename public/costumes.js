@@ -6,6 +6,7 @@ import { ninBand, whiteFedora, gemBand, ninMaskOn, lock as hairLock } from './he
 import { attackTitan, warmAttackTitan } from './attacktitan.js';
 import { dressMoon } from './moonblade.js';
 import { dressKaido } from './kaido.js';
+import { dressApe } from './ape.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -1065,40 +1066,6 @@ const mixiMate = (id, skin, o = {}) => ({
   spec: mixiSpec({ skin, noHair: true, noFace: true, head: 'mixi_' + id, scale: MATE[id].scale, ...o }),
   dress(k) { mixiShirt(k); mateHead(k, skin, id); },
 });
-
-// Beerus theo ảnh: da tím xám, đầu thon dần xuống cằm, tai cực to dựng chéo, mắt vàng xếch đồng tử dọc, mũi mèo nhỏ
-const BEERUS = '#8d74a6';
-const beerusFace = () => paintFace('beerus', ({ g, path, line, soft }) => {
-  soft(128, 70, 60, 30, '205,180,230', 0.35); soft(128, 150, 12, 44, '205,180,230', 0.4);
-  for (const s of [-1, 1]) {
-    const X = (d) => 128 + s * d;
-    soft(X(52), 120, 40, 22, '60,35,85', 0.45); soft(X(70), 196, 28, 42, '55,30,80', 0.3);
-    const eye = [[X(17), 138], [X(44), 112, X(86), 104], [X(72), 136, X(46), 142], [X(28), 146, X(17), 138]];
-    path(eye, '#f2d43a');
-    g.save(); g.beginPath(); g.moveTo(...eye[0]); for (const q of eye.slice(1)) g.quadraticCurveTo(...q); g.clip();
-    g.fillStyle = '#e8a818'; g.beginPath(); g.ellipse(X(46), 126, 14, 17, 0, 0, 7); g.fill();
-    g.fillStyle = '#140a10'; g.beginPath(); g.ellipse(X(46), 126, 3.2, 14, 0, 0, 7); g.fill();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(46) - 4, 120, 2.2, 0, 7); g.fill();
-    g.restore();
-    line('#1c0f26', 6.5, [X(14), 140], [X(42), 108, X(89), 102]); // mí trên + viền đuôi mắt
-    line('#1c0f26', 2.8, [X(86), 105], [X(70), 140, X(30), 143]);
-    line('rgba(45,22,66,0.75)', 4, [X(10), 122], [X(42), 94, X(84), 86]); // gờ mày
-    line('rgba(45,22,66,0.5)', 2.5, [X(12), 146], [X(17), 172, X(12), 186]); // sống mũi
-  }
-  path([[112, 187], [128, 182, 144, 187], [136, 197, 128, 200], [120, 197, 112, 187]], '#4a2c56');
-  line('#2a1436', 2.4, [128, 199], [128, 207, 128, 213]);
-  line('#2a1436', 3.4, [98, 220], [114, 212, 128, 214]); line('#2a1436', 3.4, [128, 214], [142, 212, 160, 218]);
-  line('rgba(45,22,66,0.45)', 2.4, [112, 232], [128, 236, 144, 232]);
-});
-function beerusHead(k) {
-  addFace(k, beerusFace());
-  for (const s of [-1, 1]) {
-    const ear = new THREE.Group(); put(k.hh, ear, s * 0.17, 0.14, -0.03, -0.05, 0, -s * 0.68);
-    k.cone(ear, 0.18, 0.68, BEERUS, 0, 0.32, 0, 0, 0, 0, 8); ear.children[0].scale.z = 0.38;
-    put(ear, M(G.cone(0.115, 0.5, 8), '#c98aa8', { outline: false }), 0, 0.28, 0.045).scale.z = 0.22;
-    k.tor(ear, 0.03, 0.007, '#e7b94b', s * 0.12, 0.1, 0.03);
-  }
-}
 
 // bộ cơ động lập thể: hộp kiếm hai bên hông, bình khí nén, cụm tời sau thắt lưng, đầu phóng móc, ống dẫn và đai đùi
 function odmGear(k) {
@@ -3162,6 +3129,8 @@ export const COSTUMES = {
      khuyên Potara xanh lục tai trái, Nhẫn Thời Gian xanh lục ngón trỏ tay phải ---------- */
   // ---- Goku SSJ4 (theo ảnh): ngực bụng trần săn chắc, lông đỏ hồng phủ vai – tay – sườn – lưng, đuôi dài; khăn đỏ rách quấn hông,
   // đai vải xanh buông hai đuôi, quần xám đen thùng thình, bao cổ tay và bốt xanh
+  // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
+  gokuape: { spec: () => base('#d8344a', '#a81e34', '#e2a878', { skin: '#e2a878', sleeve: '#d8344a', leg: '#d8344a', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
   gokussj4: {
     spec: () => base('#c4184e', '#2e2a30', '#2a6ab8', { sleeve: '#c4184e', leg: '#2e2a30', shin: '#2e2a30', skin: '#f2c8a0', scale: 1.08, head: 'goku' }),
     dress(k) {
@@ -3526,15 +3495,6 @@ export const COSTUMES = {
   erentitan: { spec: () => base('#e6ab82', '#cc8a64', '#e6ab82', { skin: '#e6ab82', noHair: true, noFace: true, noEars: true }), dress(k) { attackTitan(k); } },
 
   /* ---------- Võ sĩ khí công ---------- */
-  catgod: {
-    spec: () => base('#23233a', '#2a2a52', '#e7b94b', { skin: BEERUS, sleeve: BEERUS, noHair: true, noFace: true, noEars: true, head: 'beerus', shin: '#2a2a52', scale: 1.04 }),
-    dress(k) {
-      beerusHead(k);
-      k.tor(k.tp, 0.17, 0.045, GOLD, 0, 0.55, 0, Math.PI / 2 + 0.2); k.box(k.tp, 0.07, 0.28, 0.025, '#3a6ac8', 0, 0.34, 0.14); k.sph(k.tp, 0.035, '#5ae8ff', 0, 0.5, 0.165);
-      k.belt(GOLD, 0.08); k.box(k.body, 0.2, 0.46, 0.03, '#3a6ac8', 0, -0.24, 0.14, 0, 0, 0, true); k.box(k.body, 0.06, 0.44, 0.032, GOLD, 0, -0.24, 0.142);
-      k.wrist(GOLD, -0.21, 0.14); k.cyl(k.tp, 0.07, 0.07, 0.05, GOLD, 0, 0.65, 0);
-    },
-  },
   prince: { // Hoàng tử Saiyan (theo bản thiết kế mới): bộ bó xanh chàm, giáp trắng viền vàng, vai giáp lớn, áo choàng xanh viền vàng, vạt giáp giữa, giáp tay – gối – ống chân
     spec: () => base('#1f3070', '#1f3070', '#1f3070', { shin: '#1f3070', sleeve: '#1f3070', scale: 1.05, head: 'vegeta' }),
     dress(k) {

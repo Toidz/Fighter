@@ -23,7 +23,6 @@ const FACE_STYLE = {
   bladecaptain: { eye: 'narrow', brow: 'flat', mouth: 'frown', marks: ['bags'] },
   orangegi: { px: 512 }, // vẽ riêng trong gokuFaceRef (ảnh mặt nét gấp đôi)
   prince: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
-  catgod: { eye: 'narrow', brow: 'flat', mouth: 'smirk' },
   foxninja: { own: 1, px: 512 }, avenger: { own: 1, px: 512 }, crowcloak: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   waterblade: { own: 1, px: 512 }, thunder: { own: 1, px: 512 }, muzan: { own: 1, px: 512 }, soundpillar: { own: 1, px: 512 },
   copyninja: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ trong FACE_PAINT; miệng khuất sau khẩu trang
@@ -1442,7 +1441,8 @@ const KEYS = {
   kamecharge: [[0, ...IDLE], [0.008, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48], [1, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48]],
   kamefire: [[0, -0.34, -0.03, -0.7, -0.75, 0.2, 0, -0.6, -0.87, -0.48], [0.14, -1.55, 0.25, -0.05, 0, 0.18, 0.35, -1.55, 0.25, -0.05], [0.85, -1.55, 0.25, -0.05, 0, 0.18, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
   // Jiren Omegaheat Magnetron: giơ hai tay lên trời tụ khí rồi hạ xuống đẩy ra trước
-  omegacharge: [[0, ...IDLE], [0.22, -2.95, 0.22, -0.2, 0, -0.18, 0, -2.95, 0.22, -0.2], [1, -3.02, 0.18, -0.12, 0, -0.22, 0, -3.02, 0.18, -0.12]],
+  apebeam: [[0, ...IDLE], [0.12, 0.75, 0.55, -1.1, 0, 0.12, 0, 0.75, 0.55, -1.1], [0.36, 0.95, 0.75, -0.8, 0, -0.18, 0, 0.95, 0.75, -0.8], [0.44, 0.6, 0.95, -0.6, 0, 0.3, 0, 0.6, 0.95, -0.6], [0.94, 0.65, 0.95, -0.6, 0, 0.34, 0, 0.65, 0.95, -0.6], [1, ...IDLE]], // khỉ khổng lồ: lấy hơi rồi chồm tới phun chưởng từ miệng
+  omegahold: [[0, ...IDLE], [0.008, -2.95, 0.22, -0.2, 0, -0.18, 0, -2.95, 0.22, -0.2], [1, -3.02, 0.18, -0.12, 0, -0.22, 0, -3.02, 0.18, -0.12]], // giữ phím tích năng lượng
   omegafire: [[0, -3.02, 0.18, -0.12, 0, -0.22, 0, -3.02, 0.18, -0.12], [0.14, -1.55, 0.2, -0.05, 0, 0.22, 0.3, -1.55, 0.2, -0.05], [0.85, -1.55, 0.2, -0.05, 0, 0.22, 0.3, -1.55, 0.2, -0.05], [1, ...IDLE]],
   qcharge: [[0, ...IDLE], [0.06, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [1, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9]],
   palmpush: [[0, 0.3, -0.5, -1.9, -0.6, -0.1, 0.3, 0.3, -0.5, -1.9], [0.25, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [0.75, -1.55, 0.25, -0.05, 0, 0.2, 0.35, -1.55, 0.25, -0.05], [1, ...IDLE]],
@@ -2075,7 +2075,7 @@ export class Fighter {
         if (wind) { lrx = llx = -0.65; lrk = llk = 1.25; by -= 0.24; }
         else if (held) { lrx = 0.15; lrk = 0.05; llx = -0.35; llk = 0.2; by += 0.13; }
       }
-      if (A.kind === 'omegacharge' || A.kind === 'omegafire') { lrx = -0.35; lrk = 0.55; llx = 0.15; llk = 0.45; lrz = -0.3; llz = 0.3; by -= 0.08; }
+      if (A.kind === 'omegahold' || A.kind === 'apebeam' || A.kind === 'omegafire') { lrx = -0.35; lrk = 0.55; llx = 0.15; llk = 0.45; lrz = -0.3; llz = 0.3; by -= 0.08; }
       if (A.kind === 'kamecharge') { lrx = -0.5; lrk = 0.9; llx = -0.4; llk = 0.8; lrz = -0.36; llz = 0.36; by -= 0.13; } // thế tấn: dạng chân, khuỵu gối
       else if (A.kind === 'kamefire' && pr < 0.85) { lrx = -0.75; lrk = 0.95; llx = 0.5; llk = 0.2; lrz = -0.22; llz = 0.22; by -= 0.12; }
       if (A.kind === 'stomp') { // co chân khi bay, duỗi chân đạp xuống, rồi khuỵu gối tiếp đất

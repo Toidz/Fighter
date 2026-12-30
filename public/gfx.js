@@ -94,7 +94,6 @@ export const HEADS = {
   jiren: { w: 1.04, jaw: 0.44, sq: 0.55, chin: 0.11, cheek: 0.02 }, // đầu to tròn, cằm thon
   broly: { w: 0.97, jaw: 0.18, sq: 1.0, chin: 0.09, cheek: 0.03 }, // mặt bè, hàm vuông
   vegeta: { w: 0.93, jaw: -0.1, sq: 1.1, chin: 0.13, cheek: -0.01 }, // hàm vuông bạnh
-  beerus: { w: 0.96, jaw: 0.52, sq: 0.15, chin: 0.1, cheek: -0.015 },
   emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },
   kaido: { w: 1.0, jaw: 0.13, sq: 1.25, chin: 0.2, cheek: 0.015 }, // mặt to bè, hàm vuông
   thanos: { w: 1.03, jaw: 0.16, sq: 1.3, chin: 0.2, cheek: 0.02 },
