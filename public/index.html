@@ -150,6 +150,7 @@ body.ingame #gfxset{display:block}
 #gfxpanel small{font-size:11px;color:#8a92c0;line-height:1.35}
 #fpsbox{display:none;position:absolute;top:8px;right:42px;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#7dff9a;font:700 12px monospace;white-space:nowrap;pointer-events:none}
 #gfxpanel button.on{background:#4a5cff;border-color:#8a98ff}
+body.lowfx .panel{backdrop-filter:none} /* đồ hoạ thấp: bỏ làm mờ nền, menu đỡ giật */
 body.touch #gfxset{top:6px;right:calc(8px + env(safe-area-inset-right))}
 #pause,#result{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,5,20,.6)}
 #res-title{font-size:64px;font-weight:900;text-shadow:0 0 30px #ff6ac9}

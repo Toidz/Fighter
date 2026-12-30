@@ -1,6 +1,6 @@
 // Dựng 6 bản đồ: bãi biển, khu phố, nghĩa trang, công viên, quán trà đá, công ty.
 import * as THREE from 'three';
-import { toon, M, G, put, geo, canvasTex } from './gfx.js';
+import { toon, M, G, put, geo, canvasTex, mergeStatic } from './gfx.js';
 
 const S = window.SHARED;
 const m = (g, c, o = {}) => M(g, c, { outline: false, ...o });
@@ -1052,7 +1052,7 @@ export function buildMap(scene, id) {
     sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.0, half + 8 + 100); grp.add(sea);
     decal(500, 8, '#c9b07a', 0, half + 3, 0.015);
     const foam = decal(500, 0.6, '#ffffff', 0, half + 7, 0.03, 0, { opacity: 0.85 });
-    ups.push((t) => { foam.position.z = half + 6.6 + Math.sin(t * 0.9) * 0.9; sea.position.y = Math.sin(t * 1.3) * 0.06; });
+    for (const o of [sea, foam]) o.userData.dyn = true; ups.push((t) => { foam.position.z = half + 6.6 + Math.sin(t * 0.9) * 0.9; sea.position.y = Math.sin(t * 1.3) * 0.06; });
     ringPosts('#8a5d34', '#e8dcc0', 1.0, 6);
     for (let i = 0; i < 5; i++) { const bm = put(grp, m(G.cone(2.2, 2.2, 5), '#e8c48a', { cast: false }), -70 + i * 35, 1, -80); bm.scale.set(2.2, 0.7 + (i % 2) * 0.4, 1.2); }
   } else if (id === 'street') {
@@ -1085,7 +1085,7 @@ export function buildMap(scene, id) {
     // sương mù thấp
     const mist = [];
     for (let i = 0; i < 30; i++) { const mm = new THREE.Mesh(G.plane(24, 24), new THREE.MeshBasicMaterial({ color: '#8a8fb8', transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })); mm.rotation.x = -Math.PI / 2; mm.position.set((rnd() * 2 - 1) * half, 0.5 + rnd() * 0.5, (rnd() * 2 - 1) * half); mm.userData.p = rnd() * 6; grp.add(mm); mist.push(mm); }
-    ups.push((t) => { for (const mm of mist) { mm.position.x += Math.sin(t * 0.15 + mm.userData.p) * 0.004; mm.material.opacity = 0.08 + Math.sin(t * 0.5 + mm.userData.p) * 0.03; } });
+    for (const o of [...mist]) o.userData.dyn = true; ups.push((t) => { for (const mm of mist) { mm.position.x += Math.sin(t * 0.15 + mm.userData.p) * 0.004; mm.material.opacity = 0.08 + Math.sin(t * 0.5 + mm.userData.p) * 0.03; } });
   } else if (id === 'park') {
     decal(4.5, 500, '#dcd5c2', 0, 0, 0.015); decal(500, 4.5, '#dcd5c2', 0, 0, 0.016);
     const ring = new THREE.Mesh(new THREE.RingGeometry(7, 11, 40), toon('#dcd5c2')); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; ring.receiveShadow = true; grp.add(ring);
@@ -1097,7 +1097,7 @@ export function buildMap(scene, id) {
     // mây
     const clouds = [];
     for (let i = 0; i < 9; i++) { const c = new THREE.Group(); for (let j = 0; j < 4; j++) put(c, new THREE.Mesh(G.sph(6 + rnd() * 5, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })), j * 7, rnd() * 2, rnd() * 4); c.position.set(-150 + i * 40, 70 + rnd() * 20, -120 + rnd() * 240); c.scale.y = 0.5; grp.add(c); clouds.push(c); }
-    ups.push((t, dt) => { for (const c of clouds) { c.position.x += dt * 1.5; if (c.position.x > 200) c.position.x = -200; } });
+    for (const o of [...clouds]) o.userData.dyn = true; ups.push((t, dt) => { for (const c of clouds) { c.position.x += dt * 1.5; if (c.position.x > 200) c.position.x = -200; } });
   } else if (id === 'jujutsu') {
     // tường rào gỗ đỏ + mái ngói bao quanh, núi xa và mặt trời hoàng hôn
     const L = half + 1.2;
@@ -1117,7 +1117,7 @@ export function buildMap(scene, id) {
     const petals = [], pmat = ['#ffc8dc', '#ffffff'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
     for (let i = 0; i < 80; i++) { const pt = new THREE.Mesh(G.plane(0.15, 0.1), pmat[i % 2]); pt.position.set((rnd() * 2 - 1) * half, rnd() * 12, (rnd() * 2 - 1) * half); pt.userData.p = rnd() * 6.28; pt.userData.v = 0.5 + rnd() * 0.7; grp.add(pt); petals.push(pt); }
     const wisps = []; for (let i = 0; i < 30; i++) { const w = new THREE.Mesh(G.sph(0.09, 6, 5), new THREE.MeshBasicMaterial({ color: i % 3 ? '#9a7aff' : '#7ab8ff', transparent: true, opacity: 0.8 })); w.position.set((rnd() * 2 - 1) * half, 1 + rnd() * 4, (rnd() * 2 - 1) * half); w.userData.p = rnd() * 6.28; grp.add(w); wisps.push(w); }
-    ups.push((t, dt) => {
+    for (const o of [...petals, ...wisps]) o.userData.dyn = true; ups.push((t, dt) => {
       for (const pt of petals) { const u = pt.userData; pt.position.y -= dt * u.v; pt.position.x += Math.sin(t * 0.8 + u.p) * dt * 0.8 + dt * 0.4; pt.rotation.set(t * 2 + u.p, t * 1.3 + u.p, 0); if (pt.position.y < 0.05) { pt.position.y = 9 + rnd() * 4; pt.position.x = (rnd() * 2 - 1) * half; } if (pt.position.x > half) pt.position.x = -half; }
       for (const w of wisps) { const u = w.userData.p; w.position.y += Math.sin(t * 1.5 + u) * dt * 0.5; w.position.x += Math.cos(t * 0.7 + u) * dt * 0.4; w.material.opacity = 0.5 + Math.sin(t * 3 + u) * 0.3; }
     });
@@ -1144,7 +1144,7 @@ export function buildMap(scene, id) {
     const pl = new THREE.PointLight('#ff6ad8', 22 * Math.PI, 36, 2); pl.position.set(0, 8, 0); grp.add(pl); lights++;
     // toà nhà thành phố đêm phía xa
     buildingRing(half + 18, 5, 14, 40);
-    ups.push((t) => {
+    for (const o of [...tiles, ...beams]) o.userData.dyn = true; ups.push((t) => {
       for (const tl of tiles) tl.material.opacity = 0.18 + 0.32 * Math.max(0, Math.sin(t * 4 + tl.userData.p));
       for (const b of beams) { const a = t * 0.7 + b.userData.p; b.rotation.set(Math.sin(a) * 0.55, 0, Math.cos(a * 1.3) * 0.55); }
       pl.color.setHSL((t * 0.08) % 1, 0.8, 0.6);
@@ -1161,7 +1161,7 @@ export function buildMap(scene, id) {
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
     const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#9ab8ff', transparent: true, opacity: 0.35 })); rain.frustumCulled = false; grp.add(rain);
     for (const [c, x, z] of [['#ff3ac8', -14, 10], ['#3ae8ff', 14, -10]]) { const pl = new THREE.PointLight(c, 18 * Math.PI, 34, 2); pl.position.set(x, 7, z); grp.add(pl); lights++; }
-    ups.push((t, dt) => {
+    for (const o of signs) o.userData.dyn = true; ups.push((t, dt) => {
       const a = rg.attributes.position.array;
       for (let i = 0; i < N; i++) { let y = a[i * 6 + 1] - dt * 26; if (y < 0) y += 22; a[i * 6 + 1] = y; a[i * 6 + 4] = y - 0.7; }
       rg.attributes.position.needsUpdate = true;
@@ -1188,7 +1188,7 @@ export function buildMap(scene, id) {
     for (let i = 0; i < 160; i++) { const st = new THREE.Mesh(new THREE.SphereGeometry(0.6, 4, 3), new THREE.MeshBasicMaterial({ color: i % 4 ? '#ffffff' : '#bfe0ff', fog: false })); const a = rnd() * 6.28, e = 0.1 + rnd() * 1.2; st.position.set(Math.cos(a) * 300 * Math.cos(e), 20 + Math.sin(e) * 260, Math.sin(a) * 300 * Math.cos(e)); grp.add(st); }
     const rocks = []; for (let i = 0; i < 9; i++) { const rk = put(grp, m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#6a625a', { cast: false }), (rnd() - 0.5) * 300, 30 + rnd() * 60, -120 - rnd() * 120); rk.scale.setScalar(2 + rnd() * 5); rk.userData.v = 0.2 + rnd() * 0.5; rocks.push(rk); }
     const core = new THREE.PointLight('#7ae8ff', 20 * Math.PI, 30, 2); core.position.set(0, 4, 0); grp.add(core); lights++;
-    ups.push((t, dt) => { earth.rotation.y += dt * 0.01; for (const rk of rocks) { rk.rotation.x += dt * rk.userData.v; rk.rotation.y += dt * rk.userData.v * 0.7; rk.position.x += dt * rk.userData.v * 2; if (rk.position.x > 160) rk.position.x = -160; } core.intensity = (18 + Math.sin(t * 2.4) * 5) * Math.PI; });
+    for (const o of [earth, ...rocks]) o.userData.dyn = true; ups.push((t, dt) => { earth.rotation.y += dt * 0.01; for (const rk of rocks) { rk.rotation.x += dt * rk.userData.v; rk.rotation.y += dt * rk.userData.v * 0.7; rk.position.x += dt * rk.userData.v * 2; if (rk.position.x > 160) rk.position.x = -160; } core.intensity = (18 + Math.sin(t * 2.4) * 5) * Math.PI; });
   } else if (id === 'titan') {
     ringPosts('#2a2236', '#a06ad8', 1.0, 6);
     // trăng tím khổng lồ có vành đai + hành tinh cam xa + núi đá đen sắc nhọn + sao
@@ -1198,7 +1198,7 @@ export function buildMap(scene, id) {
     for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, d = half + 45 + rnd() * 40, s = 0.8 + rnd() * 1.2; const mt = put(grp, m(G.cone(16 * s, 38 * s, 5), i % 2 ? '#2c2238' : '#3a2e48', { cast: false }), Math.sin(a) * d, 19 * s - 2, Math.cos(a) * d, 0, rnd() * 3, 0); mt.material = toon(i % 2 ? '#2c2238' : '#3a2e48'); }
     const stars = []; for (let i = 0; i < 90; i++) { const st = new THREE.Mesh(new THREE.SphereGeometry(0.7, 4, 3), new THREE.MeshBasicMaterial({ color: i % 3 ? '#ffffff' : '#ffd0a0', fog: false })); const a = rnd() * 6.28, e = 0.25 + rnd() * 1.0; st.position.set(Math.cos(a) * 320 * Math.cos(e), 40 + Math.sin(e) * 260, Math.sin(a) * 320 * Math.cos(e)); grp.add(st); stars.push(st); }
     const debris = []; for (let i = 0; i < 10; i++) { const d = put(grp, m(geo('dod', () => new THREE.DodecahedronGeometry(1, 0)), '#4a3f58', { cast: false }), (rnd() - 0.5) * 2 * half, 14 + rnd() * 12, (rnd() - 0.5) * 2 * half); d.scale.set(1 + rnd() * 2, 0.8 + rnd(), 1 + rnd() * 2); d.userData.p = rnd() * 6.28; debris.push(d); }
-    ups.push((t) => { for (const d of debris) { d.position.y += Math.sin(t * 0.6 + d.userData.p) * 0.01; d.rotation.y += 0.002; } });
+    for (const o of [...debris]) o.userData.dyn = true; ups.push((t) => { for (const d of debris) { d.position.y += Math.sin(t * 0.6 + d.userData.p) * 0.01; d.rotation.y += 0.002; } });
   } else if (id === 'stadium') {
     // mặt cỏ kẻ sọc + vạch vôi
     for (let i = -9; i < 9; i++) decal(72, 6, i % 2 ? '#5ba646' : '#4c9438', 0, i * 6 + 3, 0.008);
@@ -1241,7 +1241,7 @@ export function buildMap(scene, id) {
     const sunD = new THREE.Mesh(new THREE.SphereGeometry(12, 20, 16), new THREE.MeshBasicMaterial({ color: '#fff6d0', fog: false })); sunD.position.set(120, 120, 60); grp.add(sunD);
     // gió cát
     const dust = []; for (let i = 0; i < 24; i++) { const mm = new THREE.Mesh(G.plane(16, 16), new THREE.MeshBasicMaterial({ color: '#f0d29a', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide })); mm.rotation.x = -Math.PI / 2; mm.position.set((rnd() * 2 - 1) * half, 0.4 + rnd() * 0.6, (rnd() * 2 - 1) * half); mm.userData.p = rnd() * 6; grp.add(mm); dust.push(mm); }
-    ups.push((t, dt) => { for (const mm of dust) { mm.position.x += dt * 2.2; if (mm.position.x > half) mm.position.x = -half; mm.material.opacity = 0.08 + Math.sin(t * 0.7 + mm.userData.p) * 0.04; } });
+    for (const o of [...dust]) o.userData.dyn = true; ups.push((t, dt) => { for (const mm of dust) { mm.position.x += dt * 2.2; if (mm.position.x > half) mm.position.x = -half; mm.material.opacity = 0.08 + Math.sin(t * 0.7 + mm.userData.p) * 0.04; } });
   } else if (id === 'forest') {
     ringPosts('#7a5232', '#9a6a40', 0.9, 5);
     // tường cây rậm rạp bao quanh (2 lớp) + đồi xa
@@ -1274,7 +1274,7 @@ export function buildMap(scene, id) {
     // cánh hoa bay lượn khắp rừng
     const petals = [], pmat = ['#ffb7d0', '#ffffff', '#d8c2ff'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
     for (let i = 0; i < 90; i++) { const pt = new THREE.Mesh(G.plane(0.16, 0.1), pmat[i % 3]); pt.position.set((rnd() * 2 - 1) * half, rnd() * 12, (rnd() * 2 - 1) * half); pt.userData.p = rnd() * 6.28; pt.userData.v = 0.6 + rnd() * 0.8; grp.add(pt); petals.push(pt); }
-    ups.push((t, dt) => {
+    for (const o of [...clouds, ...petals]) o.userData.dyn = true; ups.push((t, dt) => {
       for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 200) c.position.x = -200; }
       for (const pt of petals) { const u = pt.userData; pt.position.y -= dt * u.v; pt.position.x += Math.sin(t * 0.8 + u.p) * dt * 0.8 + dt * 0.5; pt.position.z += Math.cos(t * 0.6 + u.p) * dt * 0.5; pt.rotation.set(t * 2 + u.p, t * 1.3 + u.p, 0); if (pt.position.y < 0.05) { pt.position.y = 9 + rnd() * 4; pt.position.x = (rnd() * 2 - 1) * half; } if (pt.position.x > half) pt.position.x = -half; }
     });
@@ -1311,7 +1311,7 @@ export function buildMap(scene, id) {
       }
       put(grp, m(G.box(half * 2, 0.03, 0.03), '#333', { cast: false }), 0, 5.0, z);
     }
-    ups.push((t) => { lant.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.4 + i) * 0.1; }); });
+    for (const o of [...lant]) o.userData.dyn = true; ups.push((t) => { lant.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.4 + i) * 0.1; }); });
     ringPosts('#8c6a40', '#8c6a40', 0.6, 7);
   }
 
@@ -1442,7 +1442,7 @@ export function buildMap(scene, id) {
     // tro tàn bay
     const ash = [], am = new THREE.MeshBasicMaterial({ color: '#c8b8a8', side: THREE.DoubleSide, transparent: true, opacity: 0.6 });
     for (let i = 0; i < 160; i++) { const p = new THREE.Mesh(G.plane(0.1, 0.1), am); p.position.set((rnd() * 2 - 1) * half, rnd() * 10, (rnd() * 2 - 1) * half); p.userData.v = 0.3 + rnd() * 0.6; grp.add(p); ash.push(p); }
-    ups.push((t, dt) => { for (const p of ash) { p.position.y -= dt * p.userData.v; p.position.x += dt * 0.5; p.rotation.set(t + p.userData.v, t * 2, 0); if (p.position.y < 0) p.position.y = 10; if (p.position.x > half) p.position.x = -half; } });
+    for (const o of [...ash]) o.userData.dyn = true; ups.push((t, dt) => { for (const p of ash) { p.position.y -= dt * p.userData.v; p.position.x += dt * 0.5; p.rotation.set(t + p.userData.v, t * 2, 0); if (p.position.y < 0) p.position.y = 10; if (p.position.x > half) p.position.x = -half; } });
   }
 
   // vật thể
@@ -1450,15 +1450,18 @@ export function buildMap(scene, id) {
   for (const o of map.obstacles) {
     const fn = OBJ[o.k]; if (!fn) continue;
     const g = fn(o); g.position.set(o.x, 0, o.z); g.rotation.y = o.ry; grp.add(g);
-    if (o.k === 'zgate') gates[o.gate] = g;
-    if (o.k === 'house') houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, op: 1, ...g.userData });
+    if (o.k === 'zgate') { gates[o.gate] = g; g.userData.nomerge = true; } // cổng mở được: giữ riêng
+    if (o.k === 'house') { houses.push({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, op: 1, obj: g, ...g.userData }); g.userData.roof.userData.nomerge = true; g.userData.nomerge = true; }
     if ((o.k === 'lantern' || o.k === 'stonelantern') && lights < 3) { const pl = new THREE.PointLight('#ffa040', 9 * Math.PI, 18, 2); pl.position.set(o.x, 3, o.z); grp.add(pl); lights++; }
     if (o.k === 'lamp' && id === 'street' && lights < 4 && lights % 1 === 0) { const pl = new THREE.PointLight('#ffd68a', 14 * Math.PI, 24, 2); pl.position.set(o.x + 0.8 * Math.cos(o.ry), 4.8, o.z - 0.8 * Math.sin(o.ry)); grp.add(pl); lights++; }
     if (o.k === 'fountain') {
       const drops = []; for (let i = 0; i < 16; i++) { const d = put(grp, m(G.sph(0.09, 6, 5), '#bfe6ff', { emissive: '#6aa8d0', cast: false }), o.x, 2, o.z); d.userData.a = (i / 16) * Math.PI * 2; d.userData.p = rnd(); drops.push(d); }
-      ups.push((t) => { for (const d of drops) { const u = (t * 0.7 + d.userData.p) % 1; const r = u * 2.6; d.position.set(o.x + Math.cos(d.userData.a) * r, 2.2 + Math.sin(u * Math.PI) * 1.3 - u * 1.2, o.z + Math.sin(d.userData.a) * r); } });
+      for (const o of [...drops]) o.userData.dyn = true; ups.push((t) => { for (const d of drops) { const u = (t * 0.7 + d.userData.p) % 1; const r = u * 2.6; d.position.set(o.x + Math.cos(d.userData.a) * r, 2.2 + Math.sin(u * Math.PI) * 1.3 - u * 1.2, o.z + Math.sin(d.userData.a) * r); } });
     }
   }
+  // gộp khối tĩnh cho nhẹ máy: cả bản đồ, rồi từng nhà (tường mờ đi, mái ẩn riêng)
+  mergeStatic(grp);
+  for (const H of houses) { mergeStatic(H.obj, true); mergeStatic(H.roof, true); }
   const inside = (H, px, pz, pad) => { const dx = px - H.x, dz = pz - H.z, c = Math.cos(H.ry), sn = Math.sin(H.ry); const lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx) < H.w / 2 + pad && Math.abs(lz) < H.d / 2 + pad; };
   // làm trong suốt tường + ẩn mái khi người chơi/camera ở trong nhà
   const fadeHouses = (px, pz, cx, cz, dt, py = 0, cy = 0) => { // py, cy: độ cao người chơi / camera – đứng trên nóc thì không tính là trong nhà

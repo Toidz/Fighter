@@ -145,3 +145,75 @@ export function canvasTex(w, h, draw, repeat) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
   return t;
 }
+
+// bật / tắt toàn bộ viền đen (đồ hoạ thấp: bớt gần một nửa lệnh vẽ của mỗi nhân vật)
+export function setOutline(on) { outlineMat.visible = on; }
+
+/* Gộp các khối đứng yên thành vài khối lớn: hàng nghìn lệnh vẽ còn vài chục, hình giữ nguyên.
+   Khối nào chuyển động đặt userData.dyn, nhánh nào xử lý riêng đặt userData.nomerge.
+   fade: gộp cả vật trong suốt dùng chung vật liệu (tường nhà mờ đi cùng lúc). */
+const mergedMats = new Map(); // vật liệu chung dùng màu theo đỉnh: nhiều màu vẫn chỉ một lệnh vẽ
+function mergeKey(mesh, fade) {
+  const mt = mesh.material;
+  if (!mt.visible) return null;
+  if (mesh.userData.outline) return { key: 'outline', mat: mt };
+  if (mt.transparent && !fade) return null; // vật trong suốt cần được sắp xếp riêng
+  const plain = (mt.isMeshToonMaterial || mt.isMeshBasicMaterial) && !mt.map && !mt.transparent && mt.opacity === 1 && !mt.vertexColors && !mt.alphaTest && !mt.polygonOffset && !mt.wireframe && mt !== outlineMat;
+  if (!plain) return { key: mt.uuid, mat: mt };
+  const key = [mt.type, mt.side, mt.fog, mt.depthWrite, mt.gradientMap ? mt.gradientMap.uuid : '', mt.emissive ? mt.emissive.getHex() : ''].join('|');
+  let mat = mergedMats.get(key);
+  if (!mat) { mat = mt.clone(); mat.color.set('#ffffff'); mat.vertexColors = true; mergedMats.set(key, mat); }
+  return { key, mat, color: mt.color };
+}
+
+export function mergeStatic(root, fade = false) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), groups = new Map();
+  const walk = (o) => { // true: cả nhánh đã được gộp, có thể bỏ khỏi cảnh
+    let clean = true;
+    for (const c of [...o.children]) {
+      if (!c.userData.dyn && !c.userData.nomerge && c.visible && walk(c)) o.remove(c);
+      else clean = false;
+    }
+    if (o === root || !clean) return false;
+    if (o.type === 'Group') return true; // nhóm rỗng
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || o.renderOrder !== 0 || !o.frustumCulled) return false;
+    const k = mergeKey(o, fade); if (!k) return false;
+    const id = k.key + '|' + o.castShadow + '|' + o.receiveShadow;
+    let gr = groups.get(id);
+    if (!gr) groups.set(id, (gr = { mat: k.mat, colored: !!k.color, cast: o.castShadow, recv: o.receiveShadow, outline: k.key === 'outline', items: [] }));
+    gr.items.push({ geo: o.geometry, mx: inv.clone().multiply(o.matrixWorld), color: k.color });
+    return true;
+  };
+  walk(root);
+
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  for (const gr of groups.values()) {
+    let nv = 0, ni = 0;
+    for (const { geo: g } of gr.items) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = gr.colored ? null : new Float32Array(nv * 2), col = gr.colored ? new Float32Array(nv * 3) : null;
+    const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let v0 = 0, i0 = 0;
+    for (const { geo: g, mx, color } of gr.items) {
+      const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index, flip = mx.determinant() < 0;
+      nm.getNormalMatrix(mx);
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(mx).toArray(pos, (v0 + i) * 3);
+        if (N) v.fromBufferAttribute(N, i).applyNormalMatrix(nm).toArray(nor, (v0 + i) * 3);
+        if (uv && U) { uv[(v0 + i) * 2] = U.getX(i); uv[(v0 + i) * 2 + 1] = U.getY(i); }
+        if (col) color.toArray(col, (v0 + i) * 3);
+      }
+      const n = I ? I.count : P.count, at = (i) => v0 + (I ? I.getX(i) : i);
+      for (let i = 0; i < n; i += 3) { idx[i0 + i] = at(i); idx[i0 + i + 1] = at(flip ? i + 2 : i + 1); idx[i0 + i + 2] = at(flip ? i + 1 : i + 2); }
+      v0 += P.count; i0 += n;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    if (uv) out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+    const mesh = new THREE.Mesh(out, gr.mat);
+    mesh.castShadow = gr.cast; mesh.receiveShadow = gr.recv; mesh.userData.own = true; mesh.userData.outline = gr.outline; // own: huỷ hình khi rời trận
+    root.add(mesh);
+  }
+}

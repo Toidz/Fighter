@@ -336,7 +336,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / 🔴 Ka
 | V | Khoá mục tiêu gần nhất phía trước; bấm lại để đổi sang mục tiêu kế tiếp (Sylas: V vẫn là kỹ năng rương đỏ) |
 | B | Huỷ khoá mục tiêu |
 | Esc | Tạm dừng |
-| ⚙️ (góc trên bên phải) | Cài đặt đồ hoạ (lưu lại cho lần sau): chọn nhanh Cực thấp / Thấp / Trung bình / Cao, hoặc chỉnh riêng Độ phân giải, Bóng đổ, Hiệu ứng hạt, Tầm nhìn, Giới hạn FPS (30/60/không), Hiện FPS – để giảm lag trên máy yếu |
+| ⚙️ (góc trên bên phải) | Cài đặt đồ hoạ (lưu lại cho lần sau): chọn nhanh Cực thấp / Thấp / Trung bình / Cao, hoặc chỉnh riêng Độ phân giải, Tự giảm độ nét khi giật, Bóng đổ, Viền nhân vật, Đèn màu trong map, Hiệu ứng hạt, Tầm nhìn, Giới hạn FPS (30/60/không), Hiện FPS – để giảm lag. Máy yếu: chọn Cực thấp rồi tải lại trang (F5) để tắt thêm khử răng cưa |
 
 **Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.
 
