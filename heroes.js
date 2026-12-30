@@ -487,15 +487,17 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  // E Web Bomb: quả cầu tơ bay K.fly ms tới điểm ngắm rồi nổ K.rad m: K.dmg + trói chân K.root ms
-  sp.webbomb = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t), y0 = p.y, ty = P.tg ? P.tg.y || 0 : y0;
-    setCd(p, second, K, t); busy(p, t, 350); p.yaw = P.yaw; if (p.veh) dismount(room, p);
-    bcast(room, { ...spMsg(p, second, P.yaw), tx: r2(P.x), ty: r2(ty), tz: r2(P.z), d: K.fly / 1000, rad: K.rad, root: K.root / 1000 });
-    later(room, K.fly, () => {
-      if (!p.alive) return;
-      for (const o of areaHit(room, p, P.x, ty + 0.9, P.z, K.rad, K.dmg, 0, wk, { flat: 1, maxY: ty + 4, fx: { eff: { root: K.root } } })) stunMob(o, K.root, now());
-    });
+  // Người Nhện E: phóng tơ bám lên cao phía trước rồi đu người bay tới K.len m theo hướng nhìn (client tự bay)
+  sp.webswing = function (room, p, K, yaw, second) {
+    const t = now(), ck = second ? 'rCh' : 'spCh', len = S.lineLen(mapOf(room), p.x, p.z, yaw, K.len);
+    if (t < (p.blinkGap || 0)) return false;
+    if (!(p[ck] > 0)) p[ck] = K.charges || 1; // đã hồi chiêu xong: nạp lại đủ lượt
+    p[ck]--; p.blinkGap = t + (K.gap || 0);
+    if (p[ck] <= 0) setCd(p, second, K, t);
+    p.yaw = yaw; p.lastAtkAt = t; if (p.veh) dismount(room, p);
+    const msg = { ...spMsg(p, second, yaw), len: r2(len), d: K.time / 1000, zx: r2(p.x + Math.sin(yaw) * len), zz: r2(p.z + Math.cos(yaw) * len), n: p[ck] };
+    if (p.bot) { p.x = msg.zx; p.z = msg.zz; }
+    bcast(room, msg);
     return true;
   };
   // Akaza C: lướt tới K.len m (tự bám kẻ địch gần hướng nhìn, dừng ngay trước nó – client tự lướt) rồi tung cú đá đánh văng;

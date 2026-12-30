@@ -34,21 +34,19 @@ const FACE_STYLE = {
   moonblade: { eye: 'none', brow: 'none', mouth: 'none', px: 768 }, // sáu mắt vẽ trong moonFace (moonblade.js)
   moonbladex: { eye: 'none', brow: 'none', mouth: 'none', px: 768 },
   david: { own: 1, px: 512 }, davidskel: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
-  yuta: { eye: 'round', brow: 'flat', mouth: 'neutral', marks: ['bags'], iris: 0.78, eyeColor: '#1e1e24', browColor: '#16161c' }, // mắt tròn lờ đờ, con ngươi nhỏ, quầng thâm
+  yuta: { own: 1, px: 512 },
   soundpillar: { eye: 'sharp', brow: 'flat', mouth: 'smirk', iris: 1.1, eyeColor: '#b02a3a' },
   flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
-  toji: { eye: 'narrow', brow: 'flat', mouth: 'none', iris: 0.9, eyeColor: '#3a3430', marks: ['bags'] }, // mắt lờ đờ mí nặng, nhếch mép
-  satoru: { eye: 'sharp', brow: 'base', mouth: 'neutral', pupil: 'sixeyes', marks: ['lashes'], iris: 1.2 },
+  toji: { own: 1, px: 512 },
+  satoru: { own: 1, px: 512 },
   akaza: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ hết trong FACE_PAINT; px: cỡ ảnh mặt (nét hơn để đọc được chữ trong mắt)
   sylas: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#1e120c' },
   yasuo: { eye: 'sharp', brow: 'flat', mouth: 'frown', browColor: '#14111a', iris: 1.05 },
   honglien: { eye: 'sharp', brow: 'flat', mouth: 'none', browColor: '#121016', iris: 1.08, eyeColor: '#5a3424' },
   thachphong: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#2a140a', iris: 1.05 },
   yone: { eye: 'sharp', brow: 'angry', mouth: 'frown', browColor: '#17141c', iris: 1.05 },
-  yangjian: { eye: 'sharp', brow: 'angry', mouth: 'neutral', browColor: '#14121a', iris: 1.05 },
-  hades: { eye: 'narrow', brow: 'flat', mouth: 'frown', browColor: '#dfe6f4', iris: 1.0, eyeColor: '#7a6a98' },
+  yangjian: { own: 1, px: 512 },
   qinshi: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#2a1c44' },
-  zeus: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#c8c8d0', iris: 1.15, eyeColor: '#dff4ff' },
   lucius: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#9aa4b8', iris: 1.1, eyeColor: '#7f86a8' },
   ekko: { eye: 'sharp', brow: 'flat', mouth: 'grin', browColor: '#2a1a12', iris: 1.05 },
   chaukungfu: { eye: 'sharp', brow: 'flat', mouth: 'smirk', browColor: '#141216' },
@@ -65,12 +63,12 @@ const FACE_STYLE = {
   hulk: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#0e1a0c', eyeColor: '#2a8a1a', iris: 0.85 }, // miệng gầm vẽ trong FACE_PAINT
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
   whitebeard: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#e8e8e8', eyeColor: '#c8a030', iris: 0.9 }, // ria trăng lưỡi liềm dựng trong trang phục
-  sukuna: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#b86870', eyeColor: '#a8101e', iris: 0.85 }, // mắt thứ hai, vết xăm mặt và nụ cười vẽ trong FACE_PAINT
+  sukuna: { own: 1, px: 512 },
   gokublack: { px: 512 }, // vẽ riêng trong gokuFaceRef(evil)
   broly: { px: 512 }, // vẽ riêng trong brolyFace
   jiren: { px: 512 }, // vẽ riêng trong jirenFace
   gokussj4: { px: 512 }, // vẽ riêng trong gokuFaceRef (thêm viền mắt đỏ)
-  geto: { eye: 'narrow', brow: 'flat', mouth: 'smirk', browColor: '#141418', eyeColor: '#2a2020', iris: 0.9 },
+  geto: { own: 1, px: 512 },
   jinwoo: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
 };
@@ -1015,18 +1013,6 @@ export function buildWeapon(key) {
       grip = [Math.PI / 2 + 0.05, 0, 0];
       break;
     }
-    case 'hadessword': { EDGE_FWD(); // Ma kiếm Hắc Ám (Hades): cán đen quấn bạc, đầu lâu trắng làm núm, chắn đen, lưỡi tím đen toả hắc khí
-      wrap(-0.26, 0.1, 0.03, '#17171f', '#6a6a7e');
-      P(G.sph(0.075, 12, 9), '#ecebf2', 0, -0.34).scale.set(1, 0.92, 1.05);
-      for (const sd of [-1, 1]) P(G.sph(0.018, 6, 5), '#08080c', sd * 0.03, -0.335, 0.06, 0, 0, 0, { outline: false });
-      P(G.box(0.05, 0.03, 0.02), '#08080c', 0, -0.37, 0.06, 0, 0, 0, { outline: false });
-      P(G.box(0.34, 0.045, 0.1), '#22222e', 0, 0.14); for (const sd of [-1, 1]) P(G.cone(0.03, 0.12, 5), '#22222e', sd * 0.19, 0.14, 0, 0, 0, sd * -Math.PI / 2);
-      SH(shapeGeo('hadesblade', [[-0.05, 0], [-0.052, 1.08], [0.0, 1.36], [0.075, 1.02], [0.062, 0]], 0.022), '#2e2640', 0, 0.17, 0, { ot: 1.04, emissive: '#1a0c30' });
-      glow(G.box(0.012, 1.05, 0.034), '#9a6aff', 0.0, 0.7, 0);
-      P(G.box(0.1, 1.2, 0.07), '#8a5aff', 0, 0.78, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#7a3aff', transparent: true, opacity: 0.2, depthWrite: false });
-      for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.09, 5), '#b08aff', -0.045, 0.35 + i * 0.26, 0, 0, 0, 0.9);
-      break;
-    }
     case 'thietphien': { EDGE_FWD(); // liềm kama của Akali: cán gỗ đỏ sẫm quấn dây, lưỡi thép cong quặp xuống, gai ngược sau sống
       const ST = '#dfe4ee', WD = '#5a2a1a';
       P(G.cyl(0.022, 0.026, 0.56, 10), WD, 0, 0.1);
@@ -1313,7 +1299,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'ssj4fist': case 'jirenfist': case 'brolyfist': case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'zeusbolt': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
+    case 'ssj4fist': case 'jirenfist': case 'brolyfist': case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');

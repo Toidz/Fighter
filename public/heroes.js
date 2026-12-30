@@ -461,7 +461,7 @@ export function heroSpecialFx(m, p, K) {
   } else if (o === 'hulk') {
     if (!m.r) clapFx(m, p, K); else gammaLeapFx(m, p, K);
   } else if (o === 'spiderman') {
-    if (!m.r) webStrikeFx(m, p, K); else webBombFx(m, p, K);
+    if (!m.r) webStrikeFx(m, p, K); else webSwing(m, p, K);
   } else if (o === 'viego') {
     if (!m.r) A.later(K.delay / 1000, () => viegoStab(p, K));
     else viegoDragon(m, p, K);
@@ -940,22 +940,25 @@ function webStrikeFx(m, p, K) {
     if (isMe(p)) { const L = g0().L; L.vy = 7; L.grounded = false; }
   });
 }
-// E Web Bomb: quả cầu tơ bay vòng cung tới (tx, tz), nổ và giăng mạng
-function webBombFx(m, p, K) {
-  const ball = new THREE.Group(), mat = basic('#f4f4f8', 0.95);
-  ball.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), mat));
-  for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.02, 4, 18), mat); r.rotation.set(i * 1.1, i * 0.7, 0); ball.add(r); }
-  const from = new THREE.Vector3(m.x, m.y + 1.4, m.z), ty = m.ty || 0;
-  if (p.fighter.R) p.fighter.R.hand.getWorldPosition(from);
-  A.addFx(ball, m.d, (u) => { ball.position.set(from.x + (m.tx - from.x) * u, from.y + (ty + 0.3 - from.y) * u + Math.sin(u * Math.PI) * 2.2, from.z + (m.tz - from.z) * u); ball.rotation.x = u * 14; ball.rotation.y = u * 9; });
-  if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.noise(0.12, 0.15, 900); }
-  A.later(m.d, () => {
-    A.boom(m.tx, ty + 0.6, m.tz, m.rad * 0.55, '#ffffff', 0.8); A.groundRing(m.tx, ty, m.tz, '#ffffff', m.rad, 0.45);
-    webNet(m.tx, ty, m.tz, m.rad, m.root);
-    for (let i = 0; i < 3; i++) A.burst(m.tx, ty + 0.8, m.tz, i === 1 ? K.ui : '#ffffff', 18, 8, 0.55, 0.13, 1);
-    if (near(m.tx, m.tz, 60)) A.noise(0.45, 0.28, 2200);
-    shakeNear(m.tx, m.tz, 16, 0.4);
-  });
+// E Người Nhện: sợi tơ nối từ tay lên điểm treo phía trước trên cao trong lúc đu
+function swingFx(m, p, K) {
+  const ax = m.x + Math.sin(m.yaw) * m.len * 0.55, az = m.z + Math.cos(m.yaw) * m.len * 0.55, ay = m.y + 8, mat = new THREE.LineBasicMaterial({ color: '#f4f4f8', transparent: true });
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), line = new THREE.Line(geo, mat), hand = new THREE.Vector3();
+  p.fighter.playAnim('shoot', m.d + 0.1);
+  A.addFx(line, m.d + 0.1, (u) => { if (p.fighter.R) p.fighter.R.hand.getWorldPosition(hand); else { const P = posOf(p); hand.set(P.x, P.y + 1.5, P.z); } geo.setFromPoints([hand, new THREE.Vector3(ax, ay, az)]); mat.opacity = u > 0.8 ? (1 - u) / 0.2 : 1; const P = posOf(p); if (Math.random() < 0.5) A.burst(P.x, P.y + 1, P.z, '#ff3a3a', 1, 1, 0.3, 0.08, 0); });
+  if (near(m.x, m.z)) { A.spName(m.x, m.y + 2.9, m.z, K); A.noise(0.15, 0.2, 3000); }
+}
+// sợi tơ bám lên cao phía trước, mình bay vút theo đường đu
+function webSwing(m, p, K) {
+  swingFx(m, p, K); p.fighter.playAnim('jumpkick', m.d + 0.1);
+  let last = null;
+  A.addFx(new THREE.Group(), m.d, () => { const P = posOf(p); if (!last || Math.hypot(P.x - last.x, P.z - last.z) > 1.2) { A.burst(P.x, P.y + 1, P.z, '#ffffff', 2, 1.5, 0.35, 0.07, 1); last = { x: P.x, z: P.z }; } });
+  const g = g0(); if (p !== g.me) return;
+  const L = g.L, T = m.d, dx = m.zx - L.x, dz = m.zz - L.z, ck = m.r ? 'rCh' : 'spCh', cdk = m.r ? 'rCd' : 'spCd';
+  if (m.n !== undefined) { L[ck] = m.n; if (m.n <= 0 && !(L[cdk] > 0)) L[cdk] = K.cd; A.updateHud(); } // server đếm lượt
+  const gy = S.groundAt(g.map, L.x, L.z, L.y); if (L.grounded || !(L.odmCap > 0)) L.odmCap = gy + (K.cap || 10); // trần K.cap m tính từ mặt đất lúc bắt đầu đu (main.js giữ không vượt)
+  L.dashT = T; L.dvx = dx / T; L.dvz = dz / T; L.vy = Math.min(K.vy, Math.sqrt(48 * (g.grav || 1) * Math.max(0, L.odmCap - L.y))); L.grounded = false; L.climbT = 0; L.hover = false; L.yaw = p.yaw = m.yaw;
+  A.sendState(true);
 }
 // C Người Nhện: mỗi lần né – dư ảnh đỏ tại chỗ cũ, mình lướt ngang thần tốc
 function senseDodge(m, p) {
