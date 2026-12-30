@@ -1112,6 +1112,7 @@ module.exports = function createHeroes(A) {
         return true;
       }
     }
+    if (att.poss && att.poss.fm === 'moon' && att.poss.until > t) sp = { ...sp, range: sp.range + S.SPECIALS.moonblade.z.reach }; // Huyền Nguyệt Z: kiếm khổng lồ
     if (att.zenUntil > t) sp = { ...sp, dmg: sp.dmg * (1 + (att.zenAtk || 0)), range: sp.range + 0.6 }; // Zenitsu: nhát chém sấm
     return sp;
   }
@@ -1509,6 +1510,59 @@ module.exports = function createHeroes(A) {
       for (const o of foes) { const dx = o.x - cx, dz = o.z - cz, d = Math.hypot(dx, dz) || 1; damage(room, p, o, K.dmg, dx / d, dz / d, 0, wk); }
     });
     later(room, ms, () => { if (p.sukDom === tok) { p.sukDom = null; bcast(room, { t: 'zsk', id: p.id, k: 'sukend', x: r2(cx), z: r2(cz) }); } });
+    return true;
+  };
+
+  /* ------------------------------------------------------------ Huyền Nguyệt (kiếm quỷ trăng) */
+  // Q: K.n đợt lưỡi trăng quét hình quạt K.arc° dài K.len m, gây chảy máu
+  sp.moonfan = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : '');
+    setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.delay / 1000, len: K.len, n: K.n, ev: K.every / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, K.delay + i * K.every, () => { if (p.alive) coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, K.dmg, i === K.n - 1 ? K.knock : 1, wk, { eff: { bleed: K.bleed } }); });
+    return true;
+  };
+  // E: rồng trăng bay thẳng K.len m trong K.time ms, xuyên mọi mục tiêu (mỗi mục tiêu trúng 1 lần khi rồng tới nơi)
+  sp.moondragon = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len), hit = new Set(), N = 10;
+    setCd(p, second, K, t); busy(p, t, K.delay + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.delay / 1000, fly: K.time / 1000 });
+    for (let i = 1; i <= N; i++) later(room, K.delay + K.time * i / N, () => {
+      if (!p.alive) return;
+      const a = len * i / N;
+      for (const o of areaHit(room, p, x0 + Math.sin(yaw) * a, y0 + 0.9, z0 + Math.cos(yaw) * a, K.w, K.dmg, K.knock, wk, { flat: 1, skip: hit })) hit.add(o.id);
+    });
+    return true;
+  };
+  // C: K.dur giây né K.dodge đòn, giảm K.red sát thương; phân thân tự chém kẻ địch trong K.rad m mỗi K.every ms
+  c.moonclones = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000, tok = p.moonTok = {}, wk = wkOf(p, '.c');
+    p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🌙 NGUYỆT ẢNH';
+    p.buff = { atk: 0, def: 0, spd: 0, dodgeCh: K.dodge, dur: K.dur }; p.buffUntil = t + ms;
+    bcast(room, { t: 'spc', id: p.id, k: 'moonclones', ...pos(p), d: K.dur });
+    for (let at = K.every; at <= ms; at += K.every) later(room, at, () => {
+      if (!p.alive || p.moonTok !== tok) return;
+      const foes = areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 });
+      if (foes.length) bcast(room, { t: 'spc', id: p.id, k: 'mooncut', ...pos(p), pts: foes.slice(0, 6).map((o) => [r2(o.x), r2(o.y || 0), r2(o.z)]) });
+    });
+    return true;
+  };
+  // Z: dạng quỷ K.form giây (đổi ngoại hình qua cơ chế nhập dạng) + bão trăng đi theo người: mỗi K.every ms chém mọi kẻ địch trong K.rad m, đợt cuối nổ mạnh
+  z.moonstorm = function (room, p, K) {
+    const t = now(), wk = wkOf(p, '.z'), tok = {}, ms = K.form * 1000;
+    if (p.veh) dismount(room, p);
+    busy(p, t, 600); freeCc(p, t, 700);
+    p.poss = { o: null, until: t + ms, tok, fm: 'moon' };
+    bcast(room, { t: 'zsk', id: p.id, k: 'moonstorm', ...pos(p), r: K.rad, d: K.form });
+    bcast(room, { t: 'poss', id: p.id, o: 'moonbladex', prof: { ...p.profile, outfit: 'moonbladex' }, tg: 0, d: K.form, fm: 'moon' });
+    const on = () => p.alive && p.poss && p.poss.tok === tok;
+    for (let at = K.every; at <= ms; at += K.every) later(room, at - 50, () => {
+      if (!on()) return;
+      const fin = at + K.every > ms;
+      areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, fin ? K.fin : K.dmg, fin ? K.finKnock : K.knock, wk, { flat: 1 });
+      bcast(room, { t: 'zsk', id: p.id, k: 'moonwave', ...pos(p), r: K.rad, fin: fin ? 1 : 0 });
+    });
+    later(room, ms, () => { if (p.poss && p.poss.tok === tok) endPossess(room, p); });
     return true;
   };
 

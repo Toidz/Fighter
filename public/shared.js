@@ -155,6 +155,7 @@
     // tay không: vũ khí mặc định khi ô trống
     // vũ khí của boss – chỉ rơi ra khi hạ Quỷ Vương
     // ---- vũ khí đặc trưng của nhân vật cosplay: trang bị sẵn ở ô 1 khi vào trận (không có trong rương) – xem SIG_WEAPON
+    moonblade:   { name: 'Kiếm Quỷ Trăng',     icon: '🌙', type: 'melee', anim: 'slash',  dmg: 24, range: 3.9, arc: 140, cd: 0.36, dur: 0.34, hit: 0.44, knock: 5,  wt: 1.04, color: '#2ad8c0', noLoot: 1, sig: 1, desc: 'Lưỡi kiếm đá đen mọc nhiều con mắt quỷ xanh ngọc: tầm chém xa, vung rất nhanh.' },
     enma:        { name: 'Ma kiếm Enma',       icon: '🟣', type: 'melee', anim: 'slash',  dmg: 27, range: 3.2, arc: 130, cd: 0.5,  dur: 0.46, hit: 0.46, knock: 6,  wt: 1.0,  color: '#b04aff', noLoot: 1, sig: 1, desc: 'Ma kiếm tím hút khí lực người cầm: chém rộng, sát thương lớn.' },
     kusanagi:    { name: 'Kiếm Kusanagi',      icon: '⚡', type: 'melee', anim: 'thrust', dmg: 23, range: 3.1, arc: 70,  cd: 0.42, dur: 0.4,  hit: 0.46, knock: 5,  wt: 1.05, color: '#8ab8ff', noLoot: 1, sig: 1, desc: 'Thanh kiếm thẳng tẩm lôi độn: đâm nhanh và xa.' },
     nichirin:    { name: 'Nhật luân đao đen',  icon: '🌊', type: 'melee', anim: 'slash',  dmg: 23, range: 3.0, arc: 125, cd: 0.46, dur: 0.44, hit: 0.46, knock: 5,  wt: 1.0,  color: '#4ab8ff', noLoot: 1, sig: 1, desc: 'Nhật luân đao lưỡi đen, chắn kiếm ô vuông.' },
@@ -367,6 +368,7 @@
     { id: 'hulk', series: 'marvel', name: 'Hulk', icon: '💚', preset: { hair: 'short', hairColor: '#141416', accent: '#6adc4a', eye: '#3a8a2a', skin: '#6f9150', gender: 'm' } },
     { id: 'spiderman', series: 'marvel', name: 'Người Nhện', icon: '🕷️', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#d8202a', eye: '#3a2a20', skin: '#e8c0a0', gender: 'm' } },
     { id: 'superman', series: 'dc', name: 'Superman', icon: '🦸', preset: { hair: 'short', hairColor: '#131318', accent: '#c8141e', eye: '#2a6ad8', skin: '#efc2a0', gender: 'm' } },
+    { id: 'moonblade', series: 'moon', name: 'Huyền Nguyệt', icon: '🌙', preset: { hair: 'long', hairColor: '#dfe6f0', accent: '#2ad8c0', eye: '#2ad8c0', skin: '#e6dad4', gender: 'm' } },
     { id: 'muzan', series: 'slayer', name: 'Kibutsuji Muzan', icon: '🩸', preset: { hair: 'curly', hairColor: '#141218', accent: '#c81e3a', eye: '#d8102a', skin: '#f3e6e0', gender: 'm' } },
     { id: 'akaza', series: 'slayer', name: 'Akaza', icon: '❄️', preset: { hair: 'short', hairColor: '#d64468', accent: '#8a2a6a', eye: '#ffd21a', skin: '#dbd7e4', gender: 'm' } },
     { id: 'sylas', series: 'lol', name: 'Sylas', icon: '⛓️', preset: { hair: 'wolf', hairColor: '#2c1e18', accent: '#4ac8ff', eye: '#6ad8ff', skin: '#e0ac8c', gender: 'm' } },
@@ -425,6 +427,7 @@
     edgerun: '🌃 Cyberpunk: Edgerunners',
     solo:   '🗡️ Solo Leveling',
     csm:    '🪚 Chainsaw Man',
+    moon:   '🌒 Quỷ Nguyệt (nguyên bản)',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -994,7 +997,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', flamepillar: 'flameblade', soundpillar: 'soundcleaver',
-    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', whitebeard: 'murakumo', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', broly: 'brolyfist', jiren: 'jirenfist', gokussj4: 'ssj4fist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
+    toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', moonblade: 'moonblade', moonbladex: 'moonblade', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', whitebeard: 'murakumo', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', broly: 'brolyfist', jiren: 'jirenfist', gokussj4: 'ssj4fist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', zeus: 'zeusbolt', hades: 'hadessword', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // ---- Râu Trắng (Edward Newgate): Q Chấn Động Quyền · E Địa Chấn · C Rung Chấn Phòng Ngự · Z Thiên Băng Địa Liệt
   SPECIALS.whitebeard = { name: 'Chấn Động Quyền', icon: '👊', kind: 'quakepunch', cd: 8, c: '#e8f4ff', c2: '#8ac8ff', ui: '#cfe8ff', charge: 380, len: 12, w: 2.2, dmg: 88, knock: 16, pose: ['superpunch', 0.8],
@@ -1059,6 +1062,17 @@
       desc: 'Triệu hồi một CHÚ LINH ĐẶC CẤP bao quanh cơ thể trong 4 giây: lá chắn hấp thụ sát thương bằng 15% máu tối đa, cứ 0,5 giây đẩy lùi mọi kẻ địch áp sát trong 3,2 m.' },
     z: { name: 'Tối Cực Chú Thuật: Uzumaki', icon: '🌀', kind: 'uzumaki', cd: 20, c: '#9a6aff', c2: '#140a20', ui: '#b89aff', n: 20, charge: 1700, len: 28, w: 3, dmg: 210, knock: 20, say: 'Tối cực chú thuật… Uzumaki!',
       desc: 'Hấp thụ 20 CHÚ LINH trong 1,7 giây (miễn khống chế), hợp nhất thành một LUỒNG NĂNG LƯỢNG ĐEN khổng lồ có HẮC LONG dẫn đầu, bắn thẳng 28 m, rộng 6 m về phía trước: quét sạch kẻ địch trên đường đi, sát thương cực lớn, hất văng.' } };
+  // ---- Huyền Nguyệt (kiếm quỷ trăng): Q Nguyệt Hoa Loạn Vũ · E Nguyệt Long Luân Vĩ · C Nguyệt Ảnh Phân Thân · Z Vô Khuyết Nguyệt Luân
+  SPECIALS.moonblade = { name: 'Huyết Nguyệt: Nguyệt Hoa Loạn Vũ', icon: '🌙', kind: 'moonfan', cd: 8, c: '#2ad8c0', c2: '#0a2a34', ui: '#5af0da', len: 11, arc: 180, delay: 220, n: 3, every: 170, dmg: 30, knock: 5, bleed: 3000, pose: ['slash', 0.5],
+    desc: 'Vung kiếm liên tiếp phóng ra hàng chục lưỡi trăng khuyết theo hình quạt 180°, xa 11 m: 3 đợt sát thương lớn, gây chảy máu 3 giây.',
+    r: { name: 'Nguyệt Long Luân Vĩ', icon: '🐉', kind: 'moondragon', cd: 10, c: '#5af0da', c2: '#e8fffa', ui: '#8affea', len: 24, w: 3, delay: 320, time: 650, dmg: 125, knock: 14,
+      desc: 'Một nhát chém khổng lồ sinh ra rồng kiếm khí ghép từ trăng lưỡi liềm lao thẳng 24 m, xuyên qua mọi kẻ địch và gây sát thương cực lớn.' },
+    kc: { name: 'Nguyệt Ảnh Phân Thân', icon: '👥', kind: 'moonclones', cd: 10, c: '#2ad8c0', c2: '#e8fffa', ui: '#5af0da', dur: 5, dodge: 0.35, red: 0.35, rad: 4.5, every: 600, dmg: 9, knock: 2,
+      desc: 'Phân thân kiếm khí vây quanh trong 5 giây: né 35% đòn, giảm 35% sát thương nhận vào, các phân thân tự chém kẻ áp sát trong 4,5 m mỗi 0,6 giây.' },
+    z: { name: 'Vô Khuyết Nguyệt Luân', icon: '🌕', kind: 'moonstorm', cd: 20, c: '#2ad8c0', c2: '#e8fffa', ui: '#5af0da', form: 15, rad: 14, every: 1000, dmg: 13, fin: 45, knock: 2, finKnock: 16, reach: 1.6, say: 'Trăng không bao giờ khuyết.',
+      desc: 'Giải phóng sức mạnh quỷ trong 15 giây: cơ thể mọc thêm mắt, kiếm biến dạng khổng lồ (tầm chém +1,6 m) và cơn bão trăng khuyết bán kính 14 m đi theo người, mỗi giây chém mọi kẻ địch bên trong; đợt cuối nổ tung cực mạnh.' } };
+  SPECIALS.moonbladex = { ...SPECIALS.moonblade }; // dạng quỷ (sau Z): giữ nguyên Q / E / C
+
   // ---- Chainsaw Man (Denji): Q Cưa Xé · E Cuồng Cưa · C Bản Năng Quỷ · Z Ác Quỷ Cưa Máy
   SPECIALS.chainsaw = { name: 'Cưa Xé', icon: '🪚', kind: 'sawdash', cd: 8, c: '#ff6a1a', c2: '#d01020', ui: '#ff8a3a', len: 9, time: 260, w: 1.8, n: 3, every: 110, dmg: 30, knock: 7, bleed: 2500, pose: ['dashslash', 0.5],
     desc: 'Rồ máy lưỡi cưa rồi lao thẳng 9 m về phía trước, xé nát mọi kẻ địch trên đường: 3 nhát cưa liên tiếp, nhát cuối hất văng, gây chảy máu 2,5 giây.',
@@ -1199,6 +1213,8 @@
     bladecaptain: { dashCd: 0.6, crit: 0.15, txt: 'Lướt hồi nhanh hơn 40%, 15% chí mạng (x1,8 sát thương)' },
     catgod:       { hakaiCh: 0.1, hakai: 0.1, txt: '10% mỗi đòn hủy diệt: trừ thêm 10% máu hiện tại (boss 2%)' },
     muzan:        { regen: 0.015, txt: 'Thủy tổ loài quỷ: tái sinh cực nhanh, hồi 1,5% máu mỗi giây' },
+    moonblade:    { bleed: 2500, txt: 'Huyết Quỷ Kiếm: kiếm quỷ nhiều mắt – tầm chém xa hơn, vung nhanh hơn, mỗi nhát gây chảy máu 2,5 giây' },
+    moonbladex:   { bleed: 2500, txt: 'Huyết Quỷ Kiếm: kiếm quỷ nhiều mắt – tầm chém xa hơn, vung nhanh hơn, mỗi nhát gây chảy máu 2,5 giây' },
     david:        { cyber: 5, cyberMax: 100, cyberMul: 1.5, aspLow: 0.4, aspUp: 0.1, txt: 'Cơ thể cường hoá: mỗi đòn đánh trúng +5 điểm Cyberware (tối đa 100) – đủ 100 thì kỹ năng kế tiếp được cường hoá (+50% sát thương); máu dưới 40% tăng 10% tốc độ đánh; đang Sandevistan thì miễn nhiễm làm chậm' },
     yuta:         { dr: 0.1, txt: 'Rika bảo hộ: lời nguyền Rika luôn che chở, giảm 10% mọi sát thương nhận' },
     akaza:        { regen: 0.015, txt: 'Quỷ tái sinh: hồi 1,5% máu mỗi giây' },

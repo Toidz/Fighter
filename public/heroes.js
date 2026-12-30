@@ -8,7 +8,7 @@ import { sunCrow, sunOrb, featherBlade, sunSeal, crowFeather, moonWolf, moonShie
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['cook', 'strawhat', 'threeblade', 'gokussj4', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'whitebeard', 'sukuna']);
+export const HERO_IDS = new Set(['moonblade', 'moonbladex', 'cook', 'strawhat', 'threeblade', 'gokussj4', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'flamepillar', 'waterblade', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'whitebeard', 'sukuna']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -1976,6 +1976,13 @@ function dekuSmashHit(m, p) {
 /* ---- dạng biến hình qua tin 'poss' / 'possend' (m.fm): Muzan dạng quỷ · David Cyberskeleton */
 function formOn(m, p) {
   const g = g0(), P = posOf(p), f = p.fighter, live = () => !!p.baseProfile && p.fighter === f;
+  if (m.fm === 'moon') { // Huyền Nguyệt: kiếm biến dạng khổng lồ, mắt phát sáng
+    if (f.wobj) f.wobj.scale.multiplyScalar(1.7); f.heroEye = { c: '#3affe0', until: g.t + m.d };
+    A.burst(P.x, P.y + 1.2, P.z, '#2ad8c0', 34, 7, 0.8, 0.16, -2); A.burst(P.x, P.y + 1.2, P.z, '#06141c', 20, 5, 0.7, 0.2, -2);
+    bodyAura(p, m.d, ['#2ad8c0', '#0a2a34', '#e8fffa'], 0.12, live);
+    if (p === g.me) banner('🌕 Vô Khuyết Nguyệt Luân trong ' + m.d + ' giây', '#5af0da', 2.4);
+    return;
+  }
   if (m.fm === 'demon') {
     f.group.scale.multiplyScalar(1.08); f.heroEye = { c: '#ff2a3a', until: g.t + m.d };
     A.burst(P.x, P.y + 1.2, P.z, '#d81e3a', 30, 6, 0.8, 0.16, -2); A.burst(P.x, P.y + 1.2, P.z, '#eceaf2', 16, 5, 0.7, 0.12, -2);
@@ -2000,6 +2007,7 @@ function formOff(m, p) {
   if (p !== g.me) return;
   const L = g.L;
   if (m.fm === 'skel') { L.zCd = m.zc !== undefined ? m.zc : L.zSave || 0; L.skelZ = false; L.buffT = 0; L.chargeT = 0; banner('🦿 Cyberskeleton kết thúc', '#ff7a2a', 1.8); }
+  else if (m.fm === 'moon') banner('🌙 Trăng đã lặn', '#5af0da', 1.6);
   else banner('👹 Trở lại hình người', '#ff4a5a', 1.6);
   A.updateHud();
 }
@@ -2394,6 +2402,7 @@ function newSpecialFx(m, p, K) {
   const o = m.o;
   if (o === 'flamepillar') { if (!m.r) fireRingCast(m, p, K); else phoenixCast(m, p, K); return true; }
   if (o === 'waterblade') { if (!m.r) waterDash(m, p, K); else waterWheel(m, p, K); return true; }
+  if (o === 'moonblade' || o === 'moonbladex') { if (!m.r) moonFanFx(m, p, K); else moonDragonFx(m, p, K); return true; }
   if (o === 'muzan' || o === 'muzandemon') { if (!m.r) bloodWhip(m, p, K); else bloodPool(m, p, K); return true; }
   if (o === 'david') { if (!m.r) sandeFx(m, p, K); else cannonStepFx(m, p, K); return true; }
   if (o === 'davidskel') { if (!m.r) gravCrushFx(m, p, K); else titanPunchFx(m, p, K); return true; }
@@ -3320,6 +3329,8 @@ function newCFx(m, p, K) {
     case 'hgbrift': riftScytheFx(m, p, SPS.gokublack.kc); return true;
     case 'hgbcut': riftCutFx(m, p); return true;
     case 'hgward': curseWardFx(m, p, SPS.geto.kc); return true;
+    case 'moonclones': moonCloneFx(m, p, SPS.moonblade.kc); return true;
+    case 'mooncut': moonCutFx(m); return true;
     case 'hdevil': devilRegenFx(m, p, SPS.chainsaw.kc); return true;
     case 'hreiatsu': reiatsuFx(m, p, SPS.ichigo.kc); return true;
     case 'hsarmor': shadowArmorFx(m, p, SPS.jinwoo.kc); return true;
@@ -3399,6 +3410,8 @@ function newZFx(m, p, K) {
     case 'gte': case 'gto': curseFlyFx(m); return true;
     case 'uzumaki': uzumakiFx(m, p, SPS.geto.z); return true;
     case 'odmstorm': odmStormFx(m, p, K); return true;
+    case 'moonstorm': moonStormFx(m, p, SPS.moonblade.z); return true;
+    case 'moonwave': moonWaveFx(m, p, SPS.moonblade.z); return true;
     case 'csm': csmFx(m, p, SPS.chainsaw.z); return true;
     case 'bankai': bankaiFx(m, p, K); return true;
     case 'csmend': if (p.csmEnd) p.csmEnd(); return true;
@@ -4025,6 +4038,88 @@ function odmStormFx(m, p, K) {
 function formUntil(p, sec, end) {
   const t1 = tNow() + sec * 1000; let dead = false, done = false;
   const w = new THREE.Group(); A.addFx(w, 1e6, () => { if (done) return; if (!p.alive) { dead = true; return; } if (dead || tNow() > t1) { done = true; end(); const e = g0().fxs.find((q) => q.obj === w); if (e) e.t = e.life; } });
+}
+
+/* ------------------------------------------------------------ Huyền Nguyệt (kiếm quỷ trăng) */
+// một lưỡi trăng khuyết nằm gần ngang: quầng xanh ngọc + lõi trắng + viền tối; điểm giữa cung hướng theo +z của nhóm
+function crescentBlade(r, op = 1) {
+  const grp = new THREE.Group(), mats = [], mk = (ri, ro, c, o, dy) => { const L = Math.PI * 1.1, geo = new THREE.RingGeometry(ri, ro, 24, 1, -Math.PI / 2 - L / 2, L), mat = basic(c, o * op, { side: THREE.DoubleSide }), q = new THREE.Mesh(geo, mat); q.rotation.x = -Math.PI / 2; q.position.set(0, dy, -r * 0.6); mats.push([mat, o * op]); grp.add(q); };
+  mk(r * 0.55, r, '#2ad8c0', 0.75, 0); mk(r * 0.78, r * 0.95, '#f0fffc', 0.95, 0.01); mk(r, r * 1.09, '#06222a', 0.9, -0.01);
+  grp.userData.fade = (k) => mats.forEach(([m, o]) => { m.opacity = o * k; });
+  grp.userData.free = () => grp.children.forEach((q) => q.geometry.dispose());
+  return grp;
+}
+function flyCrescent(x, y, z, yaw, len, r, life, roll) {
+  const q = crescentBlade(r); q.rotation.order = 'YXZ'; q.rotation.set(0, yaw, roll);
+  A.addFx(q, life, (u) => { const d = 0.8 + u * (len - 0.8); q.position.set(x + Math.sin(yaw) * d, y, z + Math.cos(yaw) * d); q.scale.setScalar(0.6 + u * 0.6); q.userData.fade(u > 0.7 ? (1 - u) / 0.3 : 1); if (u >= 1) q.userData.free(); });
+}
+// Q: mỗi đợt một nhát vung + cả loạt lưỡi trăng toả hình quạt 180°
+function moonFanFx(m, p, K) {
+  const x = m.x, y = m.y, z = m.z, yaw = m.yaw;
+  p.fighter.playAnim('slash', 0.3); if (near(x, z)) A.spName(x, y + 2.9, z, K);
+  for (let i = 0; i < m.n; i++) A.later(m.d + i * m.ev, () => {
+    p.fighter.playAnim(i % 2 ? 'dashslash' : 'slash', m.ev + 0.1); A.crescent(x, y, z, yaw, '#f0fffc', 3.4, 200, (i - 1) * 0.35, 0.28, 1.1);
+    for (let j = 0; j < 9; j++) flyCrescent(x, y + 0.7 + (j % 3) * 0.45, z, yaw + (j - 4) * 0.37 + (i - 1) * 0.12, m.len, 0.75 + (j % 2) * 0.35, 0.42, (Math.random() - 0.5) * 1.3);
+    if (near(x, z)) { A.sfx.swing(); A.noise(0.1, 0.22, 2800); }
+  });
+}
+// E: rồng kiếm khí – đầu rồng có sừng trăng, thân là chuỗi trăng khuyết uốn lượn
+function moonDragonFx(m, p, K) {
+  const x = m.x, y = m.y, z = m.z, yaw = m.yaw, sx = Math.sin(yaw), sz = Math.cos(yaw), N = 14;
+  p.fighter.playAnim('raise', m.d); if (near(x, z)) A.spName(x, y + 3, z, K);
+  A.lineWarn(x, z, yaw, m.len, K.w * 2, K.c, m.d);
+  A.later(m.d, () => {
+    p.fighter.playAnim('dashslash', 0.4); A.crescent(x, y, z, yaw, '#f0fffc', 6, 220, -0.6, 0.45, 1.4);
+    const grp = new THREE.Group(), segs = [];
+    for (let i = 0; i < N; i++) { const s = crescentBlade(i ? 2.1 - i * 0.11 : 2.6, 1 - i * 0.04); s.rotation.order = 'YXZ'; segs.push(s); grp.add(s); }
+    for (const sd of [-1, 1]) { const horn = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.8, 6), basic('#f0fffc', 0.95)); horn.position.set(sd * 0.8, 0.7, -0.9); horn.rotation.set(-1.1, 0, -sd * 0.4); segs[0].add(horn);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), basic('#ffffff', 1)); eye.position.set(sd * 0.55, 0.3, 0.1); segs[0].add(eye); }
+    const T = m.fly, tail = 0.35;
+    A.addFx(grp, T + tail, (u) => {
+      const t = u * (T + tail), fade = t > T ? Math.max(0, 1 - (t - T) / tail) : 1;
+      segs.forEach((s, i) => { const d = Math.min(m.len, m.len * t / T) - i * 1.05, w = Math.sin(d * 0.55) * 1.1 * Math.min(1, i / 3); s.visible = d > 0; s.position.set(x + sx * d + sz * w, y + 1.3 + Math.sin(d * 0.4) * 0.45, z + sz * d - sx * w); s.rotation.set(0, yaw + Math.cos(d * 0.55) * 0.35, Math.sin(d * 0.5 + i) * 0.35); s.userData.fade(fade * (1 - i / N * 0.6)); });
+      const h = segs[0].position; if (t < T) A.burst(h.x, h.y, h.z, Math.random() < 0.5 ? '#2ad8c0' : '#e8fffa', 4, 5, 0.4, 0.14, 0);
+      if (u >= 1) segs.forEach((s) => s.userData.free());
+    });
+    if (near(x, z, 60)) { A.sfx.dash(); A.noise(0.5, 0.35, 900); A.tone(180, 0.5, 'sawtooth', 0.07, -120); }
+  });
+}
+// C: bốn phân thân kiếm khí đi vòng quanh người
+function moonCloneFx(m, p, K) {
+  const g = g0(), N = 4, grp = new THREE.Group(), arcs = [];
+  for (let i = 0; i < N; i++) { const q = crescentBlade(0.9, 0.9); q.rotation.order = 'YXZ'; arcs.push(q); grp.add(q); }
+  p.fighter.playAnim('spin3', 0.5); if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K);
+  A.groundRing(m.x, m.y, m.z, K.c, K.rad, 0.6);
+  let gt = 0;
+  A.addFx(grp, m.d, (u) => {
+    const P = posOf(p), t = u * m.d; grp.visible = !!p.alive;
+    arcs.forEach((q, i) => { const a = t * 3.2 + i * 6.28 / N; q.position.set(P.x + Math.sin(a) * 1.5, P.y + 1 + Math.sin(t * 4 + i) * 0.35, P.z + Math.cos(a) * 1.5); q.rotation.set(0, a, 0.5 * (i % 2 ? 1 : -1)); });
+    if (p.alive && t >= gt) { gt = t + 0.35; const a = t * 2.2; const G0 = A.ghostImage(p.fighter, '#2ad8c0', 0.4, 0.4); if (G0) { G0.position.x += Math.sin(a) * 1.3; G0.position.z += Math.cos(a) * 1.3; } }
+    if (u >= 1) arcs.forEach((q) => q.userData.free());
+  });
+}
+function moonCutFx(m) {
+  for (const [x, y, z] of m.pts) { longCut(x, y + 1.1, z, Math.random() * 6.28, 3.2, (Math.random() - 0.5) * 2, 0.22); A.burst(x, y + 1.1, z, '#2ad8c0', 8, 5, 0.3, 0.1, 0); }
+  if (near(m.x, m.z)) A.noise(0.06, 0.18, 3200);
+}
+// Z: bùng nổ lúc biến hình + vòng trăng khuyết quay quanh người suốt K.form giây (đi theo người)
+function moonStormFx(m, p, K) {
+  const g = g0(), grp = new THREE.Group(), arcs = [], N = 18;
+  p.fighter.playAnim('scream', 0.8); A.spName(m.x, m.y + 3.2, m.z, K); if (near(m.x, m.z, 60)) { A.sayLine(m.x, m.y + 3.9, m.z, K.say, K.c2); A.boom(m.x, m.y + 0.2, m.z, 4, K.c, 0); A.tone(120, 0.7, 'sawtooth', 0.08, 90); }
+  for (let i = 0; i < N; i++) { const f = i / (N - 1), q = crescentBlade(0.7 + f * 1.1, 0.8); q.rotation.order = 'YXZ'; arcs.push({ q, r: 2.2 + f * (m.r - 3), a: i * 2.4, v: 4.2 - f * 2.4, h: 0.5 + (i * 7 % 11) / 11 * 3 }); grp.add(q); }
+  A.addFx(grp, m.d, (u) => {
+    const t = u * m.d, P = posOf(p), on = p.alive && (t < 0.3 || !!p.baseProfile); grp.visible = on;
+    const k = Math.min(1, t / 0.6);
+    for (const c of arcs) { const a = c.a + t * c.v; c.q.position.set(P.x + Math.sin(a) * c.r * k, P.y + c.h + Math.sin(t * 3 + c.a) * 0.3, P.z + Math.cos(a) * c.r * k); c.q.rotation.set(0, a + Math.PI / 2, Math.sin(t * 2 + c.a) * 0.5); }
+    if (u >= 1) arcs.forEach((c) => c.q.userData.free());
+  });
+}
+function moonWaveFx(m, p, K) {
+  const P = posOf(p);
+  A.groundRing(P.x, P.y, P.z, K.c, m.r, m.fin ? 0.8 : 0.45);
+  for (let i = 0, n = m.fin ? 16 : 5; i < n; i++) { const a = Math.random() * 6.28, d = 2 + Math.random() * (m.r - 3), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; longCut(x, P.y + 0.6 + Math.random() * 2.2, z, Math.random() * 6.28, 3 + Math.random() * 3, (Math.random() - 0.5) * 2.4, 0.25); }
+  if (m.fin) { for (let j = 0; j < 14; j++) flyCrescent(P.x, P.y + 1.2, P.z, j * 6.28 / 14, m.r, 1.6, 0.5, (j % 2 ? 0.5 : -0.5)); if (near(P.x, P.z, 60)) A.boom(P.x, P.y + 1, P.z, 5, K.c, 0); }
+  if (near(P.x, P.z)) A.noise(0.12, m.fin ? 0.45 : 0.18, 2200);
 }
 
 /* ------------------------------------------------------------ Chainsaw Man (Denji) */

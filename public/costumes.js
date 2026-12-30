@@ -3801,6 +3801,22 @@ export const COSTUMES = {
       k.belt(WHITE, 0.08, 0.05, 1.2); k.katana(RED, '#8a1a1a');
     },
   },
+  /* ---------- Huyền Nguyệt (nhân vật nguyên bản) ---------- */
+  // áo chiến xanh đêm viền bạc, giáp vai trái hình trăng khuyết, đai bạc, vạt dài; dạng quỷ (moonbladex) thêm mắt khắp người và gai xương
+  moonblade: {
+    spec: (p) => base('#10262e', '#0b161c', '#05090c', { skin: p.skin }),
+    dress(k) { moonDress(k); },
+  },
+  moonbladex: {
+    spec: (p) => base('#0a1a22', '#060e12', '#030608', { skin: p.skin, scale: 1.08 }),
+    dress(k) {
+      moonDress(k);
+      const eye = (par, x, y, z, s) => { put(par, M(G.sph(0.03 * s, 8, 6), '#e8fffa', { outline: true, ot: 1.25 }), x, y, z).scale.set(1.5, 0.8, 0.6); put(par, M(G.sph(0.012 * s, 6, 5), '#04201a', { outline: false }), x, y, z + 0.02 * s); };
+      for (const [x, y, s] of [[-0.09, 0.45, 1], [0.1, 0.36, 1.2], [-0.05, 0.24, 0.9], [0.06, 0.52, 0.8]]) eye(k.tp, x, y, torsoZ(y) + 0.03, s);
+      for (const a of [k.L, k.R]) { eye(a.sh, 0, -0.1, 0.075, 0.9); eye(a.el, 0, -0.12, 0.06, 0.8); }
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) put(k.tp, M(G.cone(0.03, 0.26 - i * 0.05, 5), '#d8dccf', { outline: true }), s * (0.16 + i * 0.06), 0.66 - i * 0.02, -0.12, -0.5, 0, -s * (0.35 + i * 0.3));
+    },
+  },
   /* ---------- Muzan · David ---------- */
   // Kibutsuji Muzan (dạng người, theo bản thiết kế): vest trắng, gi-lê hoa văn paisley đỏ đô cúc vàng, sơ mi trắng cà vạt đen,
   // áo choàng đen cổ dựng cao lót đỏ thẫm, quần trắng, giày da nâu, móng tay sơn tím oải hương
@@ -4423,6 +4439,21 @@ function dsSandals(k) {
     for (const s of [-1, 1]) k.box(lg.knee, 0.075, 0.014, 0.02, '#3a2a22', s * 0.032, -0.402, 0.12, 0, s * 0.6, 0);
     k.box(lg.knee, 0.016, 0.014, 0.05, '#3a2a22', 0, -0.4, 0.15);
   }
+}
+function moonDress(k) {
+  const NV = '#10262e', NV2 = '#1c4450', SV = '#c8d8e0', TL = '#2ad8c0', tp = k.tp, body = k.body;
+  // cổ áo chéo viền bạc
+  for (const s of [-1, 1]) { k.box(tp, 0.06, 0.34, 0.02, NV2, s * 0.075, 0.42, torsoZ(0.42) + 0.008, 0, 0, s * 0.34, true); k.box(tp, 0.012, 0.34, 0.022, SV, s * 0.048, 0.42, torsoZ(0.42) + 0.014, 0, 0, s * 0.34); }
+  // giáp vai trái: ba lớp xếp + trăng khuyết
+  for (let i = 0; i < 3; i++) put(tp, M(G.sph(0.14 - i * 0.012, 14, 10), i % 2 ? NV2 : SV, { outline: true }), 0.26 + i * 0.025, 0.58 - i * 0.055, 0).scale.set(1.05, 0.42, 1.15);
+  put(tp, M(G.tor(0.06, 0.014, 16), TL, { outline: false }), 0.31, 0.62, 0.11, 0, 0, 0.8);
+  // đai bạc + vạt dài trước sau
+  k.belt(SV, 0.07, 0.05, 1.2);
+  for (const s of [-1, 1]) { k.box(body, 0.14, 0.46, 0.025, NV, s * 0.1, -0.2, 0.11, 0, 0, s * 0.08, true); k.box(body, 0.14, 0.012, 0.03, SV, s * 0.118, -0.42, 0.11, 0, 0, s * 0.08); }
+  k.box(body, 0.38, 0.66, 0.025, NV, 0, -0.3, -0.12, 0.08, 0, 0, true); k.box(body, 0.38, 0.014, 0.03, TL, 0, -0.62, -0.146, 0.08);
+  // bao cổ tay, ống chân
+  for (const a of [k.L, k.R]) put(a.el, M(G.cyl(0.062, 0.054, 0.16, 10), NV2, { outline: true }), 0, -0.16, 0);
+  for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.082, 0.07, 0.2, 10), NV2, { outline: true }), 0, -0.28, 0);
 }
 // Muzan: vải gi-lê paisley đỏ đô – vàng; thân dạng quỷ: da tái hằn gân thịt đỏ thẫm (vẽ theo màu da)
 let mzP = null; const mzF = {};

@@ -278,6 +278,23 @@ function skull(head, color, top = 0.95, backTh = 1.85, r = R) {
 const both = (fn) => { fn(1); fn(-1); };
 
 /* ---------------------------------------------------------------- Kiểu tóc */
+function moonHair(head, c, horn) {
+  const sh = new THREE.Color(c).lerp(new THREE.Color('#7a8aa8'), 0.4).getStyle();
+  skull(head, c, 1.0, 1.95, 0.298);
+  for (let i = 0; i < 11; i++) { const d = (i - 5) * 0.27; lock2(head, c, sh, [Math.PI + d * 0.8, 0.7, 0.29], [Math.PI + d, 1.6, 0.41], [Math.PI + d * 1.15, 2.55 + (i % 2) * 0.1, 0.72 + (i % 3) * 0.05], 0.23, { th: 0.45 }, 0.6); }
+  both((s) => { lock2(head, c, sh, [s * 1.3, 0.6, 0.29], [s * 1.7, 1.4, 0.4], [s * 1.75, 2.3, 0.55], 0.2, { th: 0.45 }, 0.6); });
+  lock(head, c, [0.3, 0.3, 0.31], [-0.35, 0.8, 0.375], [-0.95, 1.5, 0.34], 0.2, { th: 0.45 });
+  lock(head, c, [0.2, 0.28, 0.31], [0.75, 0.75, 0.37], [1.15, 1.65, 0.35], 0.16, { th: 0.45 });
+  // trăng khuyết: cung xương dựng trên trán
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.15 * horn, 0.022 * horn, 6, 24, Math.PI * 1.25), new THREE.MeshToonMaterial({ color: '#e4e8dc' }));
+  m.position.set(0, 0.27 + 0.05 * horn, 0.24); m.rotation.z = Math.PI * 0.87; head.add(m);
+}
+function moonFace(g, open) {
+  g.fillStyle = '#e4e8dc'; g.beginPath(); g.moveTo(150, 96); g.quadraticCurveTo(232, 92, 228, 150); g.quadraticCurveTo(214, 214, 150, 236); g.quadraticCurveTo(190, 188, 150, 166); g.quadraticCurveTo(196, 150, 150, 96); g.closePath(); g.fill();
+  line(g, '#1a7a6e', 3, [166, 172], [190, 184, 184, 210]); line(g, '#1a7a6e', 2.5, [196, 108], [214, 124, 216, 146]);
+  if (open) { g.fillStyle = '#e8fffa'; g.beginPath(); g.ellipse(128, 62, 9, 20, 0, 0, 7); g.fill(); g.fillStyle = '#0aa890'; g.beginPath(); g.arc(128, 62, 7, 0, 7); g.fill(); g.fillStyle = '#04201a'; g.beginPath(); g.ellipse(128, 62, 2.5, 7, 0, 0, 7); g.fill(); line(g, '#1a7a6e', 3, [128, 34], [120, 22, 112, 18]); line(g, '#1a7a6e', 3, [128, 90], [124, 102, 126, 112]); }
+  else { g.strokeStyle = '#1aa890'; g.lineWidth = 4; g.beginPath(); g.arc(128, 66, 13, 0.4, Math.PI * 1.6); g.stroke(); }
+}
 const HAIRDO = {
   // Kakashi (theo ảnh mẫu): tóc bạc xám dày dựng ngược, cả mái hất chéo về bên trái nhân vật, vài lọn nhọn rủ qua mép băng trán, tóc mai ngắn trước tai
   copyninja(head, c) {
@@ -720,6 +737,9 @@ const HAIRDO = {
       lock2(head, c, tip, [s * 1.2, 0.7, 0.29], [s * 1.6, 1.0, 0.45], [s * 2.0, 1.2, 0.66], 0.2, { th: 0.5 });
     });
   },
+  // Huyền Nguyệt: tóc bạc xõa thẳng quá vai, mái lệch che một bên; sừng xương cong hình trăng khuyết trên trán
+  moonblade(head, c) { moonHair(head, c, 1); },
+  moonbladex(head, c) { moonHair(head, c, 1.7); },
   // Muzan (dạng người, theo ảnh): tóc đen xoăn sóng bồng, dài chạm gáy, đuôi tóc cuộn hất ra ngoài; mái xoăn rủ lệch qua trán
   muzan(head, c) {
     skull(head, c, 1.02, 1.95, 0.302);
@@ -780,7 +800,7 @@ const HAIRDO = {
 };
 HAIRDO.davidskel = HAIRDO.david; // Cyberskeleton giữ nguyên đầu David
 HAIRDO.ichigobankai = HAIRDO.ichigo; // Bankai: vẫn mái tóc cam của Ichigo
-const HAIR_OF = { cook: ['wolf'], copyninja: ['spiky'], strawhat: ['short'], threeblade: ['short'], orangegi: ['spiky', 'ssj', 'ssj2', 'ss3', 'god'], gokublack: ['spiky', 'ssj'], broly: ['long', 'lssj'], gokussj4: ['spiky'], ichigobankai: ['spiky'], geto: ['long'], sukuna: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { moonblade: ['long'], moonbladex: ['long'], cook: ['wolf'], copyninja: ['spiky'], strawhat: ['short'], threeblade: ['short'], orangegi: ['spiky', 'ssj', 'ssj2', 'ss3', 'god'], gokublack: ['spiky', 'ssj'], broly: ['long', 'lssj'], gokussj4: ['spiky'], ichigobankai: ['spiky'], geto: ['long'], sukuna: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], flamepillar: ['long'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], zeus: ['long'], hades: ['long'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {
@@ -1044,6 +1064,9 @@ export const FACE_PAINT = {
     blob(g, '#c8404a', ...fx([[160, 50], [176, 58], [184, 46], [186, 64], [196, 70], [182, 76], [176, 88], [168, 74], [156, 74], [162, 64]]));
     line(g, 'rgba(255,170,160,0.55)', 2, ...fx([[162, 56], [180, 66], [188, 78]]));
   },
+  // Huyền Nguyệt: nửa mặt nạ xương bên trái khuôn mặt, ấn trăng trên trán; dạng quỷ mở con mắt thứ ba
+  moonblade(g) { moonFace(g, false); },
+  moonbladex(g) { moonFace(g, true); },
   // Muzan: đồng tử dọc như mắt mèo trong tròng đỏ
   muzan(g) { mirror((X) => { g.fillStyle = '#c8102a'; g.beginPath(); g.arc(X(51), 135, 7.5, 0, 7); g.fill(); g.fillStyle = '#12060a'; g.beginPath(); g.ellipse(X(51), 135, 2.2, 10, 0, 0, 7); g.fill(); }); },
   // Muzan dạng quỷ: đồng tử dọc, gân đỏ hằn trên trán, quanh mắt và hai má

@@ -250,6 +250,15 @@ function sawBar(g, x0, y0, x1, y1, w = 12) { // hộp máy (x0,y0) → mũi than
   g.restore();
 }
 const sparks = (g, x, y, n, r) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = r * (0.4 + (i % 3) * 0.3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); glow(g, '#ffd27a', 6, () => { g.lineWidth = 2.5; g.strokeStyle = '#ffd27a'; g.stroke(); }); } };
+// Huyền Nguyệt
+const MNT = '#2ad8c0', crescent = (g, x, y, r, rot, w = 1) => { g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.arc(0, 0, r, -1.9, 1.9); g.quadraticCurveTo(r * (1 - 0.9 * w), 0, Math.cos(-1.9) * r, Math.sin(-1.9) * r); g.closePath(); glow(g, MNT, 12, () => fill(g, '#e8fffa')); ink(g, 2); g.restore(); };
+ART.moonblade = {
+  Q(g) { disc(g, MNT); for (let i = 0; i < 5; i++) { const a = -Math.PI + i * Math.PI / 4; crescent(g, 64 + Math.cos(a) * 36, 84 + Math.sin(a) * 36, 18, a); } g.beginPath(); g.arc(64, 90, 9, 0, TAU); fill(g, '#0a2a34'); ink(g, 3); },
+  E(g) { disc(g, '#5af0da'); for (let i = 0; i < 5; i++) crescent(g, 26 + i * 18, 96 - i * 15 + (i % 2) * 8, 10 + i * 4, -0.65); g.beginPath(); g.arc(100, 32, 4, 0, TAU); fill(g, '#04201a'); },
+  C(g) { disc(g, '#0a6a5c'); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.6; crescent(g, 64 + Math.cos(a) * 38, 64 + Math.sin(a) * 38, 17, a); } g.beginPath(); g.arc(64, 50, 12, 0, TAU); fill(g, '#cfe8e2'); ink(g, 3); rrect(g, 48, 64, 32, 34, 10); fill(g, '#10262e'); ink(g, 3); },
+  Z(g) { disc(g, '#e8fffa'); crescent(g, 60, 62, 46, -0.5, 0.55); g.beginPath(); g.ellipse(72, 68, 22, 13, -0.3, 0, TAU); glow(g, MNT, 16, () => fill(g, '#f4fffc')); ink(g, 3); g.beginPath(); g.arc(72, 68, 9, 0, TAU); fill(g, MNT); g.beginPath(); g.ellipse(72, 68, 3, 9, 0, 0, TAU); fill(g, '#04201a'); },
+};
+
 ART.chainsaw = {
   Q(g) { disc(g, CSO); speedLines(g, 40, 70, 30, 5, '#ffd0a0aa', 8, 2.5); sawBar(g, 20, 96, 110, 34, 12); sparks(g, 104, 38, 7, 18); },
   E(g) { disc(g, '#ffa04a');

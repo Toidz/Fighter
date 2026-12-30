@@ -1210,7 +1210,7 @@ const SIG_LOOK = {
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],
   waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], flamepillar: ['#ff5a10', '#ffc02a', 'fire'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
   quanvu: ['#3ae0a0', '#ff4a2a', 'wind'], ichigo: ['#5ad0ff', '#ff2a3a', 'dark'], saitama: ['#ffe27a', '#ffffff', 'wind'], deku: ['#7aff6a', '#eaffd8', 'bolt'], jotaro: ['#b48aff', '#ffd24a', 'wind'],
-  satoru: ['#7ab8ff', '#b05aff', 'void'], muzan: ['#d81e3a', '#f0e6d0', 'dark'], muzandemon: ['#d81e3a', '#f0e6d0', 'dark'], david: ['#5affb0', '#ff4ad8', 'bolt'], davidskel: ['#ff7a2a', '#ffb02a', 'fire'], yuta: ['#b04aff', '#5ac8ff', 'void'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], zeus: ['#ffe27a', '#7ad8ff', 'bolt'], hades: ['#8a5aff', '#14001e', 'dark'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
+  satoru: ['#7ab8ff', '#b05aff', 'void'], muzan: ['#d81e3a', '#f0e6d0', 'dark'], muzandemon: ['#d81e3a', '#f0e6d0', 'dark'], moonblade: ['#2ad8c0', '#0a2a34', 'dark'], moonbladex: ['#5af0da', '#0a2a34', 'dark'], david: ['#5affb0', '#ff4ad8', 'bolt'], davidskel: ['#ff7a2a', '#ffb02a', 'fire'], yuta: ['#b04aff', '#5ac8ff', 'void'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], zeus: ['#ffe27a', '#7ad8ff', 'bolt'], hades: ['#8a5aff', '#14001e', 'dark'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
 };
 function sigExtra(kind, x, y, z, c, c2, fx, fz, R) {
   const tx = x + fx * R * 0.8, tz = z + fz * R * 0.8;
@@ -3099,6 +3099,7 @@ function ghostImage(f, color, life, opacity) {
   };
   walk(f.group);
   addFx(grp, life, (u) => { mat.opacity = opacity * (1 - u); });
+  return grp;
 }
 /* ---------- Biến hình Saiyan (phím T, ẩn) ---------- */
 const SY = S.SAIYAN;
@@ -6805,7 +6806,7 @@ function frame(now) {
 // nút ⚙️: bấm để mở bảng chọn chất lượng đồ hoạ
 initZombie({ send, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, sfx, tone, noise });
 initHeroes({ game: () => game, canvas: () => renderer.domElement, camYaw: () => camYaw, setCamYaw: (y) => { camYaw = y; }, isFoe: (o) => o.alive && o !== game.me && !isAlly(o) && !(o.mob && o.owner === net.id) && !(!o.mob && (o.flags & C.F_INVIS)),
-  send, sendState, updateHud, toast, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, crescent, spName, sayLine, afterimage, zigzag3, dmgText, sfx, tone, noise, bolt, glowArc, impactFx });
+  send, sendState, updateHud, toast, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, crescent, spName, sayLine, afterimage, ghostImage, zigzag3, dmgText, sfx, tone, noise, bolt, glowArc, impactFx });
 buildGfxPanel(); applyGfx();
 $('gfxbtn').onclick = (e) => { e.stopPropagation(); $('gfxpanel').classList.toggle('open'); };
 addEventListener('mousedown', (e) => { if (!e.target.closest || !e.target.closest('#gfxset')) $('gfxpanel').classList.remove('open'); });
