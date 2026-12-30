@@ -280,7 +280,7 @@ ART.chainsaw = {
 };
 
 // Sukuna
-// Kaido: chùy Hassaikai sấm sét · rồng xanh cuộn lốc · chùy chắn trước khiên Haki · rồng lửa bổ nhào
+// Kaido: chùy Hassaikai sấm sét · chùy xoay trong lốc gió · chùy chắn trước khiên Haki · rồng xanh cuộn lốc
 function kanabo(g, x, y, s, rot) {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
   g.beginPath(); g.moveTo(-6, 46); g.lineTo(-6, 12); g.quadraticCurveTo(-20, -10, -18, -38); g.quadraticCurveTo(-14, -54, 0, -54); g.quadraticCurveTo(14, -54, 18, -38); g.quadraticCurveTo(20, -10, 6, 12); g.lineTo(6, 46); g.closePath(); fill(g, grad(g, -20, 0, 20, 0, [[0, '#4a4c5c'], [0.45, '#2a2b36'], [1, '#121218']])); ink(g, 3.5);
@@ -290,12 +290,18 @@ function kanabo(g, x, y, s, rot) {
 }
 ART.kaido = {
   Q(g) { disc(g, '#8a4aff'); for (const [x0, y0, x1, y1, c] of [[18, 16, 46, 70, '#b48aff'], [110, 14, 92, 60, '#ff2a4a'], [70, 84, 112, 112, '#b48aff'], [40, 90, 14, 112, '#ff2a4a']]) bolt(g, x0, y0, x1, y1, c, 5, 6, 8); glow(g, '#8a4aff', 22, () => kanabo(g, 66, 62, 0.95, 0.75)); star(g, 34, 92, 7, 20, 7, '#ffffff'); },
-  E(g) { disc(g, '#3d8fe0'); for (let i = 0; i < 5; i++) { const y = 106 - i * 17, r = 14 + i * 8.5; g.beginPath(); g.ellipse(64, y, r, 7 + i, -0.12, 0.25, TAU - 0.5); g.lineWidth = 13; g.strokeStyle = '#123a78'; g.stroke(); g.lineWidth = 9; g.strokeStyle = i % 2 ? '#3d8fe0' : '#6ab4f4'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#efe0b0'; g.stroke(); }
-    g.save(); g.translate(94, 38); g.rotate(0.35); g.beginPath(); g.moveTo(-18, -10); g.lineTo(6, -12); g.lineTo(26, -2); g.lineTo(8, 4); g.lineTo(24, 10); g.lineTo(0, 14); g.lineTo(-18, 10); g.closePath(); fill(g, '#4a9cec'); ink(g, 3.5); for (const y of [-12, -6]) { g.beginPath(); g.moveTo(-10, y); g.lineTo(-30, y - 12); g.lineWidth = 4; g.strokeStyle = '#efe0b0'; g.stroke(); } g.beginPath(); g.arc(2, -5, 3.2, 0, TAU); fill(g, '#ffe14a'); g.restore(); },
+  E(g) { disc(g, '#8a6ae8'); for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(72, 106 - i * 22, 17 + i * 10, 6 + i * 2.5, -0.1, 0.5 + i * 0.5, i * 0.5 + 5.6); glow(g, '#b7a0ff', 10, () => { g.lineWidth = 7; g.strokeStyle = i % 2 ? '#e6dcff' : '#8a6ae8'; g.stroke(); }); }
+    kanabo(g, 58, 64, 0.8, -0.95); star(g, 104, 98, 6, 17, 8, '#ffffff'); },
   C(g) { disc(g, '#8a4aff'); g.beginPath(); g.arc(64, 64, 46, 0, TAU); glow(g, '#8a4aff', 18, () => fill(g, rgrad(g, 64, 64, 10, 46, [[0, '#8a4aff33'], [0.8, '#3a1a6acc'], [1, '#b48aff']]))); kanabo(g, 64, 64, 0.88, 0); for (const [x0, y0, x1, y1, c] of [[24, 30, 34, 98, '#ff2a4a'], [104, 30, 94, 98, '#b48aff']]) bolt(g, x0, y0, x1, y1, c, 4, 7, 6); },
-  Z(g) { disc(g, '#ff4a1a'); g.beginPath(); for (let i = 0; i < 20; i++) { const a = Math.PI + i * Math.PI / 19, r = i % 2 ? 26 : 50; g.lineTo(64 + Math.cos(a) * r, 112 + Math.sin(a) * r * 0.8); } g.closePath(); glow(g, '#ff5a1a', 18, () => fill(g, rgrad(g, 64, 108, 4, 50, [[0, '#ffffff'], [0.4, '#ffd23a'], [1, '#ff3a0a']])));
-    g.beginPath(); g.moveTo(104, 12); g.bezierCurveTo(116, 40, 70, 26, 74, 48); g.bezierCurveTo(78, 62, 66, 62, 64, 72); g.lineWidth = 19; g.strokeStyle = '#6a0e04'; g.stroke(); g.lineWidth = 13; g.strokeStyle = '#ff4a1a'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#ffd23a'; g.stroke();
-    g.beginPath(); g.moveTo(48, 66); g.lineTo(80, 66); g.lineTo(76, 84); g.lineTo(68, 80); g.lineTo(64, 98); g.lineTo(60, 80); g.lineTo(52, 84); g.closePath(); fill(g, '#ff6a2a'); ink(g, 3.5); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 + s * 12, 66); g.lineTo(64 + s * 28, 44); g.lineWidth = 5; g.strokeStyle = '#ffd23a'; g.stroke(); g.beginPath(); g.arc(64 + s * 7, 74, 2.8, 0, TAU); fill(g, '#ffffff'); } },
+  Z(g) { disc(g, '#3d8fe0'); for (let i = 0; i < 5; i++) { const y = 106 - i * 17, r = 14 + i * 8.5; g.beginPath(); g.ellipse(64, y, r, 7 + i, -0.12, 0.25, TAU - 0.5); g.lineWidth = 13; g.strokeStyle = '#123a78'; g.stroke(); g.lineWidth = 9; g.strokeStyle = i % 2 ? '#3d8fe0' : '#6ab4f4'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#efe0b0'; g.stroke(); }
+    g.save(); g.translate(94, 38); g.rotate(0.35); g.beginPath(); g.moveTo(-18, -10); g.lineTo(6, -12); g.lineTo(26, -2); g.lineTo(8, 4); g.lineTo(24, 10); g.lineTo(0, 14); g.lineTo(-18, 10); g.closePath(); fill(g, '#4a9cec'); ink(g, 3.5); for (const y of [-12, -6]) { g.beginPath(); g.moveTo(-10, y); g.lineTo(-30, y - 12); g.lineWidth = 4; g.strokeStyle = '#efe0b0'; g.stroke(); } g.beginPath(); g.arc(2, -5, 3.2, 0, TAU); fill(g, '#ffe14a'); g.restore(); },
+};
+// Kaido dạng rồng: loạt lưỡi gió · đầu rồng phóng luồng hủy diệt · vảy rồng phát sáng
+ART.kaidodragon = {
+  Q(g) { disc(g, '#3d8fe0'); for (let i = 0; i < 5; i++) { g.save(); g.translate(34 + i * 14, 92 - i * 14 + (i % 2) * 10); g.rotate(-0.75 + (i % 2) * 0.3); g.beginPath(); g.arc(0, 0, 18 + i * 4, -1.25, 1.25); g.quadraticCurveTo(6, 0, Math.cos(-1.25) * (18 + i * 4), Math.sin(-1.25) * (18 + i * 4)); g.closePath(); glow(g, '#7ac0ff', 12, () => fill(g, i % 2 ? '#ffffff' : '#a8dcff')); g.restore(); } },
+  E(g) { disc(g, '#ff5a1a'); g.beginPath(); g.moveTo(72, 62); g.lineTo(116, 92); g.lineTo(94, 114); g.lineTo(60, 76); g.closePath(); glow(g, '#ff7a2a', 18, () => fill(g, grad(g, 60, 64, 112, 108, [[0, '#ffffff'], [0.5, '#ffd23a'], [1, '#ff4a1a']])));
+    g.save(); g.translate(46, 50); g.rotate(0.75); g.scale(1.2, 1.2); g.beginPath(); g.moveTo(-20, -10); g.lineTo(6, -13); g.lineTo(25, -8); g.lineTo(8, 0); g.lineTo(22, 12); g.lineTo(0, 15); g.lineTo(-20, 11); g.closePath(); fill(g, '#4a9cec'); ink(g, 3); for (const y of [-12, -6]) { g.beginPath(); g.moveTo(-10, y); g.lineTo(-24, y - 8); g.lineWidth = 4; g.strokeStyle = '#efe0b0'; g.stroke(); } g.beginPath(); g.arc(2, -6, 3, 0, TAU); fill(g, '#ffe14a'); g.restore(); },
+  C(g) { disc(g, '#3d8fe0'); for (let r = 0; r < 5; r++) for (let i = 0; i < 5 - (r % 2); i++) { const x = 26 + i * 19 + (r % 2) * 9.5, y = 28 + r * 17; if (Math.hypot(x - 64, y - 62) > 46) continue; g.beginPath(); g.moveTo(x - 11, y - 8); g.quadraticCurveTo(x - 11, y + 9, x, y + 14); g.quadraticCurveTo(x + 11, y + 9, x + 11, y - 8); g.closePath(); glow(g, '#9ae0ff', 8, () => fill(g, grad(g, x, y - 8, x, y + 14, [[0, '#2560b8'], [1, '#bfeaff']]))); ink(g, 2.5); } },
 };
 ART.sukuna = {
   Q(g) { disc(g, '#ff2a3a'); for (const [x0, y0, x1, y1] of [[20, 100, 108, 24], [30, 110, 112, 40]]) cut(g, x0, y0, x1, y1, 5, '#ffffff'); g.save(); g.globalAlpha = 0.6; cut(g, 16, 86, 100, 16, 3, '#ff2a3a'); g.restore(); },

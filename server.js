@@ -376,7 +376,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { bare: false, giant: null, giantUntil: 0, kaio: 0, gCd: 0, sunM: null, sunZ: null, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { bare: false, giant: null, giantUntil: 0, kaio: 0, gCd: 0, sunM: null, sunZ: null, kdGuard: null, kdScale: null, kdBusy: 0, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -2813,6 +2813,7 @@ function doAttack(room, att, slot, yaw, pitch, mv) {
   if (att.veh) { const v = room.veh.get(att.veh); if (v && !VEHICLES[v.k].canAtk) return; }
   let wk = att.profile.weapons[slot], empty = 0;
   if (titanOn(att)) wk = 'titanfist'; // Eren Titan: đòn đánh thường là cú đấm khổng lồ
+  else if (H.dragonOn(att)) { wk = 'kdbreath'; mv = undefined; } // Kaido dạng rồng: khạc cầu lửa
   if (WEAPONS[wk].type === 'ranged') {
     if (att.ammo[slot] > 0) { att.ammo[slot]--; sendAmmo(att, slot); }
     else { wk = 'fist'; empty = 1; sendAmmo(att, slot); }
@@ -2839,6 +2840,7 @@ function executeAction(room, a) {
     const Kz = SPECIALS.qinshi.z, P = Kz.proj;
     fireWeapon(room, att, a.yaw, P, w.dmg * Kz.mult * (a.mv === 'air' ? 1.2 : 1), Math.max(w.knock || 0, Kz.knock), a.wk, P.speed * P.life, a.pitch); return; // chưởng trắng đẩy lùi mục tiêu
   }
+  if (a.wk === 'kdbreath') { if (H.dragonOn(att)) fireWeapon(room, att, a.yaw, w.proj, w.dmg, w.knock, a.wk, w.range); return; } // tự ngắm kẻ địch gần hướng nhìn, không thì rơi xuống đất phía trước
   if (w.type === 'melee') {
     if (a.pb) { areaHit(room, att, att.x, att.y + 0.9, att.z, 4.5, w.dmg * 1.7, 11, a.wk, { maxY: att.y + 2.5 }); return; } // quật xích một vòng
     // nhảy đánh: +30% sát thương, hất mạnh · lướt đánh: +20% sát thương, xa hơn · Tam kiếm phái: quét rộng hơn
@@ -2904,10 +2906,10 @@ function meleeAim3d(room, att, yaw, pitch, spec, wk, fx, map) {
 // pitch: có giá trị khi người chơi đang ngắm (bắn chính xác theo tâm, không hỗ trợ ngắm)
 function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   const t = now();
-  const mx = att.x + Math.sin(yaw) * 0.7, my = att.y + (att.veh ? 2.0 : att.kind === 'boss' ? 2.4 : 1.35), mz = att.z + Math.cos(yaw) * 0.7;
+  let mx = att.x + Math.sin(yaw) * 0.7, mz = att.z + Math.cos(yaw) * 0.7; const my = att.y + (P.my || (att.veh ? 2.0 : att.kind === 'boss' ? 2.4 : 1.35));
   let best = null;
   // đang ở trên cao (bay, nhảy lên rồi mới ra đòn): nón hỗ trợ ngắm rộng hơn, không có mục tiêu thì đạn chúc xuống ngang người dưới đất
-  const gy0 = att.mob ? 0 : S.groundAt(mapOf(room), att.x, att.z, att.y || 0), high = !att.mob && (att.y || 0) - gy0 > 0.6;
+  const gy0 = att.mob ? 0 : S.groundAt(mapOf(room), att.x, att.z, att.y || 0), high = !att.mob && (P.my || (att.y || 0) - gy0 > 0.6);
   if (pitch === undefined) { // hỗ trợ ngắm: nếu có mục tiêu trong nón ~12° thì bắn hướng về mục tiêu
     let bestA = high ? 0.6 : 0.21;
     for (const tg of targets(room)) {
@@ -2917,6 +2919,10 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
       const da = Math.abs(angDiff(Math.atan2(dx, dz), yaw));
       if (da < bestA) { bestA = da; best = { dx, dz, dy: tg.y + (tg.kind === 'boss' ? 2 : 1.1) - my, d }; }
     }
+  }
+  if (P.mf) { // bắn từ miệng rồng ở phía trước: không vượt quá mục tiêu, không xuyên tường
+    const a = best ? Math.atan2(best.dx, best.dz) : yaw, f = Math.min(best ? Math.max(0.3, best.d - 1.2) : P.mf, P.mf, S.lineLen(mapOf(room), att.x, att.z, a, P.mf));
+    mx = att.x + Math.sin(a) * f; mz = att.z + Math.cos(a) * f; if (best) best.d = Math.max(0.6, best.d - f);
   }
   for (let i = 0; i < P.count; i++) {
     const jit = (Math.random() - 0.5) * (P.jit || 0) * (pitch !== undefined ? 0.4 : 1);
@@ -4053,7 +4059,7 @@ function tickRoom(room, dt) {
   H.mapTick(room, t); // Phố Neon: mất điện · Trạm Không Gian: thủng vách
 
   for (const p of room.players.values()) {
-    if (p.rad && !(p.alive && titanOn(p))) { p.rad = 0; p.h = 0; } // hết dạng Titan: trả hitbox về người thường
+    if (p.rad && !(p.alive && (titanOn(p) || H.dragonOn(p)))) { p.rad = 0; p.h = 0; } // hết dạng Titan / rồng: trả hitbox về người thường
     if (!p.alive) continue;
     if (room.state === 'playing' && p.bleedNext && t >= p.bleedNext) {
       if (p.bleedNext <= p.bleedUntil) {
@@ -4193,7 +4199,7 @@ function botThink(room, b, dt, map) {
   if (SAIYAN.outfits[b.profile.outfit] && (b.form || 0) < S.formsOf(b.profile.outfit).length - 1 && t >= (b.tfCd || 0) && bd < 30 && Math.random() < dt * 0.6) { transform(room, b); return; }
   const fly = (SPECIALS[b.profile.outfit] || {}).kind === 'odmfly', SP = fly ? SPECIALS[b.profile.outfit].r : SPECIALS[b.profile.outfit]; // bot không bay: dùng thẳng chiêu E
   if (SP && t >= (fly ? b.rCd : b.spCd) && t >= b.stunUntil && Math.random() < dt * 1.5 && !S.lineBlocked(map, b.x, b.z, tg.x, tg.z)) {
-    const max = SP.kind === 'raimei' ? SP.len + 1 : SP.kind === 'kaifu' ? SP.rad - 2 : SP.kind === 'beam' || SP.kind === 'omega' ? SP.len - 4 : SP.kind === 'powerimpact' ? SP.len - 2 : SP.kind === 'eranova' ? SP.range - 2 : SP.kind === 'webstrike' ? SP.range - 3 : SP.kind === 'thunderclap' || SP.kind === 'moonfan' ? SP.len - 2 : SP.kind === 'moondragon' ? SP.len - 6 : SP.kind === 'rampage' || SP.kind === 'tigerhunt' ? SP.len + 2 : SP.kind === 'dawnrocket' ? SP.len - 2 : SP.kind === 'collier' ? SP.range : SP.kind === 'bajrang' ? SP.range - 2 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' ? SP.len - 1 : SP.kind === 'bloodpool' ? SP.rad - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
+    const max = SP.kind === 'raimei' ? SP.len + 1 : SP.kind === 'beam' || SP.kind === 'omega' ? SP.len - 4 : SP.kind === 'powerimpact' ? SP.len - 2 : SP.kind === 'eranova' ? SP.range - 2 : SP.kind === 'webstrike' ? SP.range - 3 : SP.kind === 'thunderclap' || SP.kind === 'moonfan' ? SP.len - 2 : SP.kind === 'moondragon' ? SP.len - 6 : SP.kind === 'rampage' || SP.kind === 'tigerhunt' ? SP.len + 2 : SP.kind === 'dawnrocket' ? SP.len - 2 : SP.kind === 'collier' ? SP.range : SP.kind === 'bajrang' ? SP.range - 2 : SP.kind === 'steel' ? SP.len - 1 : SP.kind === 'dash' ? SP.len : SP.kind === 'cone' || SP.kind === 'orarush' || SP.kind === 'stardash' || SP.kind === 'smashkick' || SP.kind === 'yutadash' ? SP.len : SP.kind === 'rikapunch' ? SP.range - 1 : SP.kind === 'bloodwhip' ? SP.len - 1 : SP.kind === 'bloodpool' ? SP.rad - 1 : SP.kind === 'spinslash' || SP.kind === 'windspin' ? SP.rad - 0.6 : SP.kind === 'sandevistan' ? SP.range : SP.kind === 'gravcrush' ? SP.range - 2 : SP.kind === 'nova' ? SP.rad - 0.8 : SP.kind === 'orb' ? Math.min(18, SP.speed * SP.life) : SP.kind === 'strikes' ? SP.range - 2 : 14;
     if (bd - tr < max && (SP.kind === 'nova' || SP.kind === 'buff' || SP.kind === 'strikes' || Math.abs(df) < 0.2)) useSpecial(room, b, b.yaw, fly);
   }
   const reach = w.type === 'melee' ? w.range + 0.2 + tr : Math.min(30, w.range);

@@ -10,7 +10,7 @@ import { weaponIcon } from './icons.js';
 import { skillIconHTML, formIconHTML } from './skillicons.js';
 import { badmintonRacket } from './costumes.js';
 import { initZombie, isZombieMob, zombieModel, zombieStart, zombieExit, zombieKey, zombieClamp, zombieMsg, zombieUpdate, zombieMini } from './zombie.js';
-import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroEvent, heroTryF, heroPreZ, heroAspMul, heroJumpMul, heroAttack, heroAttackFx, heroTrySp, shadowMob, heroMobAtk, moonBare } from './heroes.js';
+import { initHeroes, HERO_IDS, heroStart, heroExit, heroSpecialFx, heroTryC, heroCFx, heroTryZ, heroZFx, heroMapEv, heroEvent, heroTryF, heroPreZ, heroAspMul, heroJumpMul, heroAttack, heroAttackFx, heroTrySp, kdSpit, shadowMob, heroMobAtk, moonBare } from './heroes.js';
 
 const S = window.SHARED, C = S.C, W = S.WEAPONS, SPS = S.SPECIALS, SK = S.SKILLS, VEH = S.VEHICLES, ST = S.STATS, TEAMS = S.TEAMS;
 // biểu tượng/màu cho các nguồn sát thương không phải vũ khí
@@ -1150,7 +1150,7 @@ function chainWhirl(p, delay) {
   });
 }
 function attackFx(p, wk, sc = 1, mv) {
-  if (!game) return;
+  if (!game || wk === 'kdbreath') return;
   heroAttackFx(p, wk, mv); // chém sấm Zenitsu · cú đá lửa xanh Sanji · tốc độ Sandevistan (heroes.js)
   if (p.fighter && p.fighter.atk && p.fighter.atk.kind === 'chainspin') return; // quật xích: đã có hiệu ứng riêng
   if (p.fighter && p.fighter.look !== undefined) lookAttackFx(p, mv);
@@ -2394,6 +2394,7 @@ function gameMsg(m) {
       let d;
       if (m.na) { p.fighter.playAnim('thrust', W.fist.dur); d = W.fist.dur * W.fist.hit; } // hết đạn: đập bằng báng
       else if (m.pb) { p.fighter.playAnim('chainspin', 0.55); d = 0.22; chainWhirl(p, d); }
+      else if (m.w === 'kdbreath') { kdSpit(p); break; }
       else d = p.fighter.playAttack(m.w, m.mv);
       later(d, () => attackFx(p, m.w, 1, m.mv)); break;
     }
@@ -2679,7 +2680,8 @@ function tryAttack() {
   const g = game, L = g.L, me = g.me;
   if (!me.alive || L.rush || L.kmT || L.stunT > 0 || L.freezeT > 0 || L.swapT > 0 || L.blocking || L.cd > 0 || L.chargeT > 0 || performance.now() < g.cdEnd || me.fighter.attacking || ruyiGiantOn()) return;
   if (L.veh) { const v = g.veh.get(L.veh); if (v && !VEH[v.k].canAtk) return; }
-  let wk = titanNow(me) ? 'titanfist' : me.profile.weapons[L.slot], w = W[wk];
+  const drg = me.profile.outfit === 'kaidodragon'; // Kaido dạng rồng: khạc cầu lửa, hướng do server tự ngắm
+  let wk = titanNow(me) ? 'titanfist' : drg ? 'kdbreath' : me.profile.weapons[L.slot], w = W[wk];
   const empty = w.type === 'ranged' && g.ammo[L.slot] <= 0;
   if (empty) { // hết đạn: đập bằng báng súng (sát thương như tay không)
     wk = 'fist'; w = W.fist;
@@ -2688,10 +2690,11 @@ function tryAttack() {
   let yaw = camYaw, pitch;
   if ((w.type === 'ranged' && (L.aiming || view.fp)) || (L.hover && !L.veh)) [yaw, pitch] = aimShot(); // đang bay: đánh / bắn theo tâm màn hình (chúc xuống được)
   L.cd = w.cd / ((L.aspT > 0 ? L.asp || 1 : 1) * heroAspMul()); L.yaw = yaw; L.aimT = 0.6; if (!(L.cloakT > 0)) L.invisT = 0; // tấn công làm lộ diện
-  const mv = w.type !== 'melee' || L.veh ? undefined : !L.grounded ? 'air' : g.t - (L.dashAt || -9) < 0.5 ? 'dash' : undefined;
+  const mv = w.type !== 'melee' || L.veh || drg ? undefined : !L.grounded ? 'air' : g.t - (L.dashAt || -9) < 0.5 ? 'dash' : undefined;
   if (mv === 'dash') { L.dashT = Math.max(L.dashT, 0.12); L.dvx = Math.sin(yaw) * 13; L.dvz = Math.cos(yaw) * 13; }
   let d;
   if (empty) { me.fighter.playAnim('thrust', w.dur); d = w.dur * w.hit; }
+  else if (drg) d = kdSpit(me);
   else if (wk === 'shackles' && g.pburst > 0) { g.pburst--; me.fighter.playAnim('chainspin', 0.55); d = 0.55 * 0.4; chainWhirl(me, d); }
   else { d = me.fighter.playAttack(wk, mv); if (w.type === 'ranged') { g.ammo[L.slot]--; updateHud(); } }
   const msg = { t: 'atk', s: L.slot, y: +yaw.toFixed(3) };
@@ -3666,7 +3669,7 @@ function ruyiSlamFx(m, p, K) {
   });
 }
 // Z: hoá khổng lồ (phóng to nhờ buffK.scale), quét gậy tạo địa chấn (m.k 'quake'), kết thúc bằng cú nện trời giáng (m.k 'slam')
-const ruyiGiantOn = () => !!(game && game.L.buffT > 0 && game.L.buffK && (game.L.buffK.kind === 'ruyigiant' || game.L.buffK.kind === 'kaifu')); // khổng lồ (Ngộ Không) · đang là rồng (Kaido E): khoá đánh thường và chiêu khác
+const ruyiGiantOn = () => !!(game && game.L.buffT > 0 && game.L.buffK && game.L.buffK.kind === 'ruyigiant'); // khổng lồ (Ngộ Không): khoá đánh thường và chiêu khác
 function ruyiGiantFx(m, p, K) {
   const g = game, f = p.fighter, dist = Math.hypot(m.x - g.L.x, m.z - g.L.z), near = dist < 80;
   if (m.k === 'quake') { ruyiQuake(m, K); return; }
@@ -6211,7 +6214,7 @@ function updateCamera(dt) {
   const tv = target.veh ? g.veh.get(target.veh) : null, seatUp = tv ? VEH[tv.k].seat - 0.84 : 0;
   const BG = target.fighter.big; g.bigK = (g.bigK || 0) + ((BG ? 1 : 0) - (g.bigK || 0)) * Math.min(1, dt * 6); if (BG) g.bigV = BG; // thân máy khổng lồ (Cyberskeleton): camera nâng lên, lùi ra
   const drg = target.alive && target.hideUntil > performance.now(); g.drgK = (g.drgK || 0) + ((drg ? 1 : 0) - (g.drgK || 0)) * Math.min(1, dt * 5); // Kaido đang hoá rồng: camera lùi ra ngoài thân rồng
-  const bigUp = (g.bigV ? g.bigV.up * g.bigK : 0) + 3 * g.drgK, bigBack = (g.bigV ? g.bigV.back * g.bigK : 0) + 11 * g.drgK;
+  const bigUp = (g.bigV ? g.bigV.up * g.bigK : 0) + 5.5 * g.drgK, bigBack = (g.bigV ? g.bigV.back * g.bigK : 0) + 9 * g.drgK;
   const px = target.x, py = target.y + 1.55 * (target.fighter.buffS || 1) + seatUp + bigUp, pz = target.z;
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
   g.shake = Math.max(0, g.shake - dt * 1.6);
@@ -6252,7 +6255,7 @@ function updateTags() {
     const h = g.me.alive ? buffHtml(g.me) : ''; setBuff($('pbuffs'), h);
     if (!g.myTag || !g.myTag.isConnected) { g.myTag = document.createElement('div'); g.myTag.className = 'ptag mine'; g.myTag.innerHTML = '<div class="pb"></div>'; $('tags').appendChild(g.myTag); }
     setBuff(g.myTag.firstChild, h);
-    if (h) { tmpV.set(g.me.x, g.me.y + 2.45 * (g.me.fighter.buffS || 1) * (g.me.fighter.big ? g.me.fighter.big.tag : 1), g.me.z).project(g.cam); g.myTag.style.display = tmpV.z > 1 ? 'none' : 'block'; g.myTag.style.transform = `translate(-50%,0) translate(${((tmpV.x * 0.5 + 0.5) * innerWidth).toFixed(0)}px,${((-tmpV.y * 0.5 + 0.5) * innerHeight).toFixed(0)}px)`; }
+    if (h) { tmpV.set(g.me.x, g.me.y + (g.me.hideUntil > performance.now() ? 4.4 : 0) + 2.45 * (g.me.fighter.buffS || 1) * (g.me.fighter.big ? g.me.fighter.big.tag : 1), g.me.z).project(g.cam); g.myTag.style.display = tmpV.z > 1 ? 'none' : 'block'; g.myTag.style.transform = `translate(-50%,0) translate(${((tmpV.x * 0.5 + 0.5) * innerWidth).toFixed(0)}px,${((-tmpV.y * 0.5 + 0.5) * innerHeight).toFixed(0)}px)`; }
     else g.myTag.style.display = 'none';
   }
   const place = (p, h, maxD, pct) => {
@@ -6267,7 +6270,7 @@ function updateTags() {
     const ally = isAlly(p);
     if ((p.flags & C.F_INVIS) && !ally) { p.tag.style.display = 'none'; continue; }
     const pv = p.veh ? g.veh.get(p.veh) : null;
-    place(p, 2.3 * (p.fighter.buffS || 1) * (p.fighter.big ? p.fighter.big.tag : 1) + (pv ? VEH[pv.k].seat - 0.84 : 0), ally ? 140 : 70, (p.hp / (p.mh || C.HP)) * 100);
+    place(p, (p.hideUntil > performance.now() ? 4.4 : 0) + 2.3 * (p.fighter.buffS || 1) * (p.fighter.big ? p.fighter.big.tag : 1) + (pv ? VEH[pv.k].seat - 0.84 : 0), ally ? 140 : 70, (p.hp / (p.mh || C.HP)) * 100);
     p.tag.classList.toggle('ally', ally);
     setBuff(p.tag.lastChild, buffHtml(p));
   }

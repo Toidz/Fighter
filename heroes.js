@@ -269,7 +269,7 @@ module.exports = function createHeroes(A) {
   // hạ gục một nhân vật: xác để lại linh hồn 6 giây, chỉ Viego đã hạ mới nhặt được · Viego chết thì thoát xác ngay
   function onPlayerDeath(room, att, tg) {
     if (tg.poss) endPossess(room, tg);
-    tg.kaifu = tg.kdGuard = null;
+    tg.kdGuard = tg.kdScale = null;
     if (!att || att === tg || att.mob || !att.profile || att.profile.outfit !== 'viego' || !tg.profile) return;
     room.souls = room.souls || new Map();
     const s = { id: tg.id, by: att.id, x: tg.x, z: tg.z, o: tg.profile.outfit, prof: tg.profile, until: now() + 6000 };
@@ -1113,11 +1113,11 @@ module.exports = function createHeroes(A) {
   function postDamage(room, att, tg, final, wk, fx, wHit, absorbed) {
     if (!att || att === tg) return;
     const t = now();
-    if (tg.sunM && tg.sunM.until > t && att.alive && !(fx && (fx.tr || fx.pct || fx.refl)) && (final > 0 || absorbed > 0)) { // Itachi C: gương phản đòn (đòn phản không bị phản lại)
-      const M = tg.sunM, back = ((final || 0) + (absorbed || 0)) / Math.max(0.05, 1 - M.K.red) * M.K.refl;
+    for (const M of [tg.sunM, tg.kdScale]) if (M && M.until > t && att.alive && !(fx && (fx.tr || fx.pct || fx.refl)) && (final > 0 || absorbed > 0)) { // Itachi C: gương phản đòn · Kaido dạng rồng C: vảy rồng (đòn phản không bị phản lại)
+      const back = ((final || 0) + (absorbed || 0)) / Math.max(0.05, 1 - M.K.red) * M.K.refl;
       if (back > 0 && Math.hypot(att.x - tg.x, att.z - tg.z) < M.K.reach) {
-        later(room, 0, () => { if (att.alive && tg.alive) damage(room, tg, att, back, 0, 0, 0, wkOf(tg, '.c'), { tr: 1, noEff: 1, refl: 1 }); });
-        if (t - M.fx > 120) { M.fx = t; bcast(room, { t: 'spc', id: tg.id, k: 'smrefl', ...pos(tg), x2: r2(att.x), y2: r2((att.y || 0) + 1.2), z2: r2(att.z) }); }
+        later(room, 0, () => { if (att.alive && tg.alive) damage(room, tg, att, back, 0, 0, 0, M.wk || wkOf(tg, '.c'), { tr: 1, noEff: 1, refl: 1 }); });
+        if (t - M.fx > 120) { M.fx = t; bcast(room, { t: 'spc', id: tg.id, k: M.k || 'smrefl', ...pos(tg), x2: r2(att.x), y2: r2((att.y || 0) + 1.2), z2: r2(att.z) }); }
       }
     }
     if (tg.zGuard && tg.zGuard.until > t && att.alive && tg.alive && !(fx && (fx.tr || fx.pct || fx.refl)) && (final > 0 || absorbed > 0)) { // Zoro C: chém trả kiếm khí (đòn chém trả không bị phản lại)
@@ -2131,24 +2131,28 @@ module.exports = function createHeroes(A) {
     later(room, hitAt, () => { if (p.alive) kdUp(room, p, areaHit(room, p, x0 + sx * (len + K.reach), y0 + 0.9, z0 + sz * (len + K.reach), K.rad, K.dmg, K.knock, wk, { flat: 1 }), K.up, 11); });
     return true;
   };
-  // E Tatsumaki Kaifu: hoá rồng K.charge ms, rồi K.dur giây cơn lốc K.rad m bám theo Kaido – mỗi K.every ms: K.dmg, làm chậm, kéo K.pull m về tâm (vẫn chạy thoát được);
-  // hết giờ K.fin + hất tung. Trong lúc đó giảm K.red sát thương, miễn khống chế; không đánh thường, không dùng chiêu khác (giantUntil)
-  sp.kaifu = function (room, p, K, yaw, second) {
-    const t = now(), wk = wkOf(p, second ? '.r' : ''), total = K.charge + K.dur * 1000, tok = p.kaifu = {}, live = () => p.alive && p.kaifu === tok;
-    setCd(p, second, K, t); busy(p, t, total); freeCc(p, t, total); p.yaw = yaw; if (p.veh) dismount(room, p);
-    p.giantUntil = t + total; p.dr = K.red; p.drUntil = t + total; p.drTxt = '🐉 VẢY RỒNG';
-    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, dur: K.dur });
-    for (let at = K.charge; at < total; at += K.every) later(room, at, () => {
-      if (!live()) return;
-      for (const o of areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, 0, wk, { flat: 1, maxY: p.y + 9, fx: slowFx(K) })) {
-        const l = Math.hypot(o.x - p.x, o.z - p.z), k = Math.min(K.pull, l - 1.5) / (l || 1);
-        if (!o.alive || o.kind === 'boss' || o.kind === 'tower' || k <= 0) continue;
-        const dx = (p.x - o.x) * k, dz = (p.z - o.z) * k;
-        if (!o.mob && o.conn) pullTo(room, o, o.x + dx, o.z + dz, 260);
-        else for (let j = 0; j < 5; j++) later(room, j * 60, () => { if (o.alive && live()) pullTo(room, o, o.x + dx / 5, o.z + dz / 5, 60); }); // quái, bot: trượt dần vào
-      }
+  // dời mục tiêu tới (x, z) trong ms: người chơi trượt ở client, bot và quái được server dời dần
+  const drag = (room, o, x, z, ms) => {
+    if (!o.mob && o.conn) { pullTo(room, o, x, z, ms); return; }
+    const n = Math.max(1, Math.round(ms / 60)), dx = (x - o.x) / n, dz = (z - o.z) / n;
+    for (let j = 0; j < n; j++) later(room, j * 60, () => { if (o.alive) pullTo(room, o, o.x + dx, o.z + dz, 60); });
+  };
+  // E Toàn Phong Chùy: xoay chùy K.charge ms (trúng K.spinR m quanh người), phóng lốc rộng K.rad m bay K.len m trong K.travel ms:
+  // mỗi K.every ms gây K.dmg và cuốn kẻ địch theo (boss không bị cuốn), tới nơi nổ K.boom m: K.fin + hất tung
+  sp.kdwhirl = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), tg = aimFoe(room, p, yaw, K.len, 0.6, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    const x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(map, x0, z0, yaw, K.len), n = Math.round(K.travel / K.every);
+    const at = (k) => [x0 + Math.sin(yaw) * len * k, z0 + Math.cos(yaw) * len * k];
+    setCd(p, second, K, t); busy(p, t, K.charge + 250); freeCc(p, t, K.charge); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), c: K.charge / 1000, len: r2(len), tr: K.travel / 1000 });
+    later(room, K.charge * 0.5, () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.spinR, K.spin, 3, wk, { flat: 1 }); });
+    for (let i = 0; i < n; i++) later(room, K.charge + i * K.every, () => {
+      if (!p.alive) return;
+      const [x, z0i] = at(i / n), [nx, nz] = at((i + 1) / n);
+      for (const o of areaHit(room, p, x, y0 + 0.9, z0i, K.rad, K.dmg, 0, wk, { flat: 1, maxY: y0 + 6 })) if (o.alive && o.kind !== 'boss' && o.kind !== 'tower') drag(room, o, nx + (o.x - x) * 0.5, nz + (o.z - z0i) * 0.5, K.every);
     });
-    later(room, total, () => { if (!live()) return; p.kaifu = null; kdUp(room, p, areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.fin, K.knock, wk, { flat: 1, maxY: p.y + 9 }), K.up, 12); });
+    later(room, K.charge + K.travel, () => { if (!p.alive) return; const [x, z1] = at(1); kdUp(room, p, areaHit(room, p, x, y0 + 0.9, z1, K.boom, K.fin, K.knock, wk, { flat: 1 }), K.up, 12); });
     return true;
   };
   // C Thunder Bagua Guard: K.dur giây giảm K.red sát thương, miễn khống chế; bị đánh thì luồng sấm sét K.rad m phản kích (postDamage, cách nhau K.gap ms), hết giờ nổ thêm một lần K.fin
@@ -2165,24 +2169,55 @@ module.exports = function createHeroes(A) {
     later(room, ms, () => { if (p.alive && p.kdGuard === G) { p.kdGuard = null; kdBurst(room, p, K, K.fin, true); } });
     return true;
   };
-  // Z Shoryu: Kaen Hakke: hoá rồng lửa bay lên K.jump m (client), lúc K.diveAt lao xuống mục tiêu, chạm đất lúc K.landAt: nổ dung nham K.rad m, rồi vùng K.fieldR m cháy K.field ms
-  z.kaenhakke = function (room, p, K, m) {
-    const t = now(), wk = wkOf(p, '.z'), P = aimPoint(room, p, yawOf(p, m), K, t), dv = K.landAt - K.diveAt;
+  // Z: hoá rồng xanh K.dur giây (p.poss.o = 'kaidodragon' nên Q / E / C là chiêu của rồng, đòn thường là 'kdbreath' – xem doAttack ở server.js), +K.def phòng thủ, +K.spd tốc chạy, thân to hơn (K.hitR, K.hitH);
+  // sau K.charge ms sóng chấn động K.rad m. Hết giờ mà đang tung dở chiêu của rồng thì đợi xong mới trở lại hình người (p.kdBusy)
+  const dragonOn = (p) => !!(p.poss && p.poss.fm === 'kdragon' && p.poss.until > now());
+  z.kdform = function (room, p, K) {
+    if (dragonOn(p)) return false;
+    const t = now(), wk = wkOf(p, '.z'), tok = {}, ms = K.dur * 1000;
     if (p.veh) dismount(room, p);
-    p.yaw = P.yaw; busy(p, t, K.landAt + 250); freeCc(p, t, K.landAt + 250); p.godUntil = Math.max(p.godUntil || 0, t + K.landAt + 250);
-    bcast(room, { t: 'zsk', id: p.id, k: 'kdrise', ...pos(p), yaw: r2(P.yaw), d: K.diveAt / 1000 });
-    later(room, K.diveAt, () => {
-      if (!p.alive) return;
-      const Q = P.tg ? relock(room, p, P.tg, K, 8) : P, x = Q.x, z0 = Q.z, y = Q.tg && Q.tg.mob ? 0 : S.groundAt(mapOf(room), x, z0, (Q.tg ? Q.tg.y : 0) + 0.5);
-      bcast(room, { t: 'zsk', id: p.id, k: 'kddive', x: r2(x), y: r2(y), z: r2(z0), d: dv / 1000 });
-      later(room, dv, () => {
-        if (!p.alive) return;
-        if (p.bot) { p.x = x; p.z = z0; S.resolveCircles(mapOf(room), p, C.PLAYER_R); }
-        bcast(room, { t: 'zsk', id: p.id, k: 'kdboom', x: r2(x), y: r2(y), z: r2(z0), r: K.rad });
-        kdUp(room, p, areaHit(room, p, x, y + 0.9, z0, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: { bleed: 3000 } } }), K.up, 12);
-        for (let at = K.fieldEvery; at <= K.field; at += K.fieldEvery) later(room, at, () => { if (p.alive) areaHit(room, p, x, y + 0.9, z0, K.fieldR, K.fieldDmg, 0, wk, { flat: 1, maxY: y + 3 }); });
-      });
+    busy(p, t, K.charge); freeCc(p, t, K.charge + 100); p.slowUntil = 0; p.godUntil = Math.max(p.godUntil || 0, t + K.charge + 100);
+    p.poss = { o: 'kaidodragon', until: t + ms + 4000, tok, fm: 'kdragon' }; p.kdBusy = 0; p.kdGuard = null;
+    p.spCd = p.rCd = p.cCd = 0; p.rad = K.hitR; p.h = K.hitH;
+    p.buff = { atk: 0, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
+    bcast(room, { t: 'zsk', id: p.id, k: 'kdform', ...pos(p), d: K.charge / 1000, r: K.rad });
+    bcast(room, { t: 'poss', id: p.id, o: 'kaidodragon', prof: { ...p.profile, outfit: 'kaidodragon' }, tg: 0, d: K.dur, fm: 'kdragon', spd: K.spd });
+    later(room, K.charge, () => { if (p.alive) kdUp(room, p, areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }), K.up, 11); });
+    const end = () => { if (!p.poss || p.poss.tok !== tok) return; const w = (p.kdBusy || 0) - now(); if (w > 0) { later(room, w + 30, end); return; } p.kdScale = null; endPossess(room, p); };
+    later(room, ms, end);
+    return true;
+  };
+  // Rồng Q Kaifu: K.n đợt lưỡi gió, mỗi đợt quét hình quạt K.arc° dài K.len m theo hướng đang nhìn
+  sp.kdblades = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), total = K.charge + K.n * K.every;
+    setCd(p, second, K, t); busy(p, t, total); p.kdBusy = t + total; p.yaw = yaw;
+    bcast(room, { ...spMsg(p, second, yaw), c: K.charge / 1000, n: K.n, ev: K.every / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, K.charge + i * K.every, () => { if (p.alive && dragonOn(p)) coneHit(room, p, p.x, p.z, p.yaw, K.len, K.arc, K.dmg, K.knock, wk); });
+    return true;
+  };
+  // Rồng E Hakai: tụ K.charge ms, phóng luồng năng lượng xuyên mọi kẻ địch tới điểm chạm đất (sau mục tiêu gần tâm ngắm K.over m, tối đa K.len m), K.travel ms sau nổ K.rad m
+  sp.kdhakai = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.len, 0.6, t);
+    setCd(p, second, K, t); busy(p, t, K.charge + 500); freeCc(p, t, K.charge); p.kdBusy = t + K.charge + 700;
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z); p.yaw = yaw;
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000 });
+    later(room, K.charge, () => {
+      if (!p.alive || !dragonOn(p)) return;
+      const T = tg && tg.alive && Math.hypot(tg.x - p.x, tg.z - p.z) < K.len ? tg : null, yw = T ? Math.atan2(T.x - p.x, T.z - p.z) : yaw, x0 = p.x, y0 = p.y, z0 = p.z;
+      const want = T ? Math.min(K.len, Math.max(K.min, Math.hypot(T.x - x0, T.z - z0) + K.over)) : K.len * 0.75, len = S.lineLen(mapOf(room), x0, z0, yw, want), x = x0 + Math.sin(yw) * len, z1 = z0 + Math.cos(yw) * len, y = S.groundAt(mapOf(room), x, z1, y0 + 0.5);
+      p.yaw = yw;
+      bcast(room, { t: 'spc', id: p.id, k: 'kdhakai', x: r2(x), y: r2(y), z: r2(z1), yaw: r2(yw), tr: K.travel / 1000, r: K.rad, w: K.w });
+      beamHit(room, p, x0, y0, z0, yw, len, K.w, K.dmg, K.knock, wk);
+      later(room, K.travel, () => { if (p.alive) kdUp(room, p, areaHit(room, p, x, y + 0.9, z1, K.rad, K.fin, K.finKnock, wk, { flat: 1, fx: { eff: { bleed: 3000 } } }), K.up, 12); });
     });
+    return true;
+  };
+  // Rồng C Dragon Scales: K.dur giây giảm K.red sát thương, phản K.refl phần đòn về kẻ đánh (postDamage)
+  c.kdscales = function (room, p, K) {
+    const t = now(), ms = K.dur * 1000;
+    p.invisUntil = 0; p.dr = K.red; p.drUntil = t + ms; p.drTxt = '🐉 VẢY RỒNG';
+    p.kdScale = { K, until: t + ms, fx: 0, wk: wkOf(p, '.c'), k: 'kdrefl' };
+    bcast(room, { t: 'spc', id: p.id, k: 'kdscales', ...pos(p), d: K.dur });
     return true;
   };
   /* ------------------------------------------------------------ Zoro */
@@ -2247,5 +2282,5 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  return { sp, c, z, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
+  return { sp, c, z, dragonOn, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };
