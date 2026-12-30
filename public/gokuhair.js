@@ -1,7 +1,8 @@
 // Tóc dựng theo ảnh mẫu. Goku: 'base' (thường, God, Bản năng vô cực), 'ssj' (Siêu Saiyan 2, Blue), 'ss3' (Siêu Saiyan 3);
 // Broly: 'broly' (thường), 'lssj' (Legendary Super Saiyan); Zoro: 'zoro'; Sung Jin-Woo: 'jinwoo';
-// Dương Tiễn: 'yangjian'; Gojo: 'gojo'; Toji: 'toji'; Sukuna: 'sukuna'; Geto: 'geto'; Yuta: 'yuta'; David: 'david'.
-// Khối phụ tuỳ kiểu: chân tóc cạo sát 'stub' (David, Gojo, Sukuna) và đường khắc 'cut' (David).
+// Dương Tiễn: 'yangjian'; Gojo: 'gojo'; Toji: 'toji'; Sukuna: 'sukuna'; Geto: 'geto'; Yuta: 'yuta'; David: 'david';
+// Kaido: 'kaido' (kèm ria mép và râu cằm); Tanjiro: 'tanjiro'; Zenitsu: 'zenitsu'; Muzan: 'muzan'; Tengen: 'tengen'; Itachi: 'itachi'; Naruto: 'naruto'; Sasuke: 'sasuke'.
+// Khối phụ tuỳ kiểu: chân tóc cạo sát 'stub' (David, Gojo, Sukuna), đường khắc 'cut' (David; Itachi: dây buộc), gốc sẫm 'root' (Tanjiro), ngọn khác màu 'tip' (Zenitsu).
 // Mỗi kiểu gồm chỏm tóc phồng + các mũi tóc dày, cong, vuốt nhọn; gộp thành 3 khối (màu chính, mảng tối, viền đen) và dựng một lần rồi dùng lại.
 // Toạ độ quanh tâm đầu: +x = bên trái nhân vật (bên phải người xem), +y lên, +z ra trước.
 import * as THREE from 'three';
@@ -13,25 +14,30 @@ function build(pos, idx) { const g = new THREE.BufferGeometry(); g.setAttribute(
 // tách các mặt của một khối thành phần sáng / phần tối mà vẫn dùng chung pháp tuyến (không lộ đường nối)
 const sub = (g, idx) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); q.setIndex(idx); return q; };
 
-// mũi tóc cong A → B → C, gốc rộng w, dày th; mặt rộng quay về hướng f (mặc định: hướng toả ra từ tâm đầu, ưu tiên phía trước). Cạnh dưới là mảng tối
-function spike(o, A, B, C, w, { th = 0.62, f = null, dark = 0.3, SEG = SEG0, K = K0 } = {}) { // SEG, K: số đốt dọc / ngang (mũi nhỏ dùng ít hơn cho nhẹ)
+// mũi tóc cong A → B → C, gốc rộng w, dày th; mặt rộng quay về hướng f (mặc định: hướng toả ra từ tâm đầu, ưu tiên phía trước). Cạnh dưới là mảng tối.
+// blunt: ngọn cắt ngang (bản rộng đều); seg = [u, khối gốc, khối ngọn]: từ gốc tới u thuộc khối gốc, phần còn lại thuộc khối ngọn (null: màu thường), ranh giới răng cưa
+function spike(o, A, B, C, w, { th = 0.62, f = null, dark = 0.3, SEG = SEG0, K = K0, blunt = 0, seg = null } = {}) { // SEG, K: số đốt dọc / ngang (mũi nhỏ dùng ít hơn cho nhẹ)
   const cv = new THREE.QuadraticBezierCurve3(V(A), V(B), V(C)), mid = cv.getPoint(0.4);
   const f0 = f ? V(f).normalize() : new THREE.Vector3(mid.x * 0.35, 0.05, mid.z >= -0.12 ? 1 : -1).normalize();
-  const pos = [], fr = [];
-  for (let i = 0; i <= SEG; i++) {
-    const u = i / SEG, q = cv.getPoint(u), t = cv.getTangent(u), nor = f0.clone().addScaledVector(t, -f0.dot(t)); if (nor.lengthSq() < 1e-5) nor.set(0, 1, 0).addScaledVector(t, -t.y); nor.normalize();
-    const side = new THREE.Vector3().crossVectors(t, nor).normalize(), h = (w / 2) * Math.max(0.006, (1 - Math.pow(u, 1.75)) * (0.9 + 0.22 * Math.sin(Math.PI * Math.min(1, u * 1.7))));
-    fr.push({ q, side });
-    for (let k = 0; k < K; k++) { const a = (k / K) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), v = q.clone().addScaledVector(side, c * h).addScaledVector(nor, Math.sign(s) * Math.pow(Math.abs(s), 1.25) * h * th); pos.push(v.x, v.y, v.z); }
+  const pos = [], fr = [], L = SEG + (blunt ? 1 : 0), sb = seg ? Math.round(seg[0] * SEG) : -1;
+  const at = (i, u) => {
+    const q = cv.getPoint(u), t = cv.getTangent(u), nor = f0.clone().addScaledVector(t, -f0.dot(t)); if (nor.lengthSq() < 1e-5) nor.set(0, 1, 0).addScaledVector(t, -t.y); nor.normalize();
+    const side = new THREE.Vector3().crossVectors(t, nor).normalize(), h = blunt ? (i > SEG ? 0.002 : (w / 2) * (0.6 + 0.4 * Math.min(1, u * 1.5))) : (w / 2) * Math.max(0.006, (1 - Math.pow(u, 1.75)) * (0.9 + 0.22 * Math.sin(Math.PI * Math.min(1, u * 1.7))));
+    return { q, side, nor, h };
+  };
+  for (let i = 0; i <= L; i++) {
+    const u = Math.min(1, i / SEG), F = at(i, u), F2 = i === sb && i < SEG ? [at(i, u - 0.6 / SEG), at(i, u + 0.6 / SEG)] : null; fr.push(F); // F2: vòng đỉnh so le ở ranh giới 2 màu
+    for (let k = 0; k < K; k++) { const { q, side, nor, h } = F2 ? F2[k & 1] : F; const a = (k / K) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), v = q.clone().addScaledVector(side, c * h).addScaledVector(nor, Math.sign(s) * Math.pow(Math.abs(s), 1.25) * h * th); pos.push(v.x, v.y, v.z); }
   }
   // cạnh bụng (phía lõm của đường cong, hoặc cạnh thấp hơn) tô tối
-  const bend = V(A).add(V(C)).multiplyScalar(0.5).sub(V(B)), sg = (fr[(SEG * 3) >> 3].side.dot(bend) + fr[(SEG * 3) >> 3].side.y * -0.12) > 0 ? 1 : -1, lit = [], shd = [], M = SEG >> 1;
+  const bend = V(A).add(V(C)).multiplyScalar(0.5).sub(V(B)), sg = (fr[(SEG * 3) >> 3].side.dot(bend) + fr[(SEG * 3) >> 3].side.y * -0.12) > 0 ? 1 : -1, lit = [], shd = [], lo = [], hi = [], M = SEG >> 1;
   const vol = new THREE.Vector3().crossVectors(V(pos.slice(M * K * 3, M * K * 3 + 3)).sub(fr[M].q), V(pos.slice((M * K + (K >> 2)) * 3, (M * K + (K >> 2)) * 3 + 3)).sub(fr[M].q)).dot(cv.getTangent(0.5)) > 0;
-  for (let i = 0; i < SEG; i++) for (let k = 0; k < K; k++) {
-    const x = i * K + k, y = i * K + (k + 1) % K, c = Math.cos(((k + 0.5) / K) * Math.PI * 2) * sg, to = c > 1 - 2 * dark ? shd : lit;
+  for (let i = 0; i < L; i++) for (let k = 0; k < K; k++) {
+    const x = i * K + k, y = i * K + (k + 1) % K, c = Math.cos(((k + 0.5) / K) * Math.PI * 2) * sg, low = seg && i < sb, part = seg && (low ? seg[1] && lo : seg[2] && hi), to = part || (c > 1 - 2 * dark ? shd : lit);
     vol ? to.push(x, y, x + K, y, y + K, x + K) : to.push(x, x + K, y, y, x + K, y + K);
   }
-  const g = build(pos, [...lit, ...shd]); o.all.push(g); o.lit.push(sub(g, lit)); o.shd.push(sub(g, shd));
+  const g = build(pos, [...lit, ...shd, ...lo, ...hi]); o.all.push(g);
+  for (const [idx, part] of [[lit, o.lit], [shd, o.shd], [lo, seg && seg[1]], [hi, seg && seg[2]]]) if (idx.length) part.push(sub(g, idx));
 }
 // chỏm tóc ôm sọ, phồng thêm bump ở đỉnh; line: mép chân tóc theo góc quanh đầu [az, y]
 function dome(o, bump, line, part = o.lit) {
@@ -363,6 +369,38 @@ const STYLE = {
     for (const [x, x1, y1, w] of [[-0.19, -0.3, 0.34, 0.14], [-0.13, -0.2, 0.39, 0.14], [-0.065, -0.1, 0.4, 0.13], [0.0, 0.02, 0.41, 0.13], [0.065, 0.12, 0.4, 0.13], [0.13, 0.21, 0.385, 0.14], [0.19, 0.3, 0.33, 0.14]]) { const z = Math.sqrt(0.29 * 0.29 - x * x - 0.2 * 0.2 * 0.97); spike(o, [x, 0.195, z - 0.02], [x * 1.25, 0.27, z + 0.13], [x1, y1, z + 0.05], w, { th: 0.5, f: [x, 0.3, 1], dark: 0.24, SEG: 12, K: 10 }); }
     for (const [x, x1, y1] of [[-0.03, -0.012, 0.165], [0.05, 0.035, 0.175], [-0.11, -0.095, 0.17], [0.125, 0.11, 0.17]]) spike(o, [x, 0.25, 0.17], [x, 0.24, 0.29], [x1, y1, Math.sqrt(0.093 - x1 * x1 - y1 * y1)], 0.075, { th: 0.5, f: [x, 0.3, 1], SEG: 8, K: 8 }); // mũi nhỏ rủ xuống trán
   },
+  // Kaido: chân tóc cao răng cưa, vuốt ngược ra sau; vài chỏm quăn trên đỉnh; hai bên xoè sóng qua vai, sau lưng dài thành nhiều ngọn; ria mảnh dài tới bụng, râu cằm nhọn
+  kaido(o) {
+    dome(o, 0.07, [[0, 0.222], [0.55, 0.2], [0.85, 0.12], [1.05, 0.03], [1.25, -0.03], [1.6, -0.02], [1.95, -0.13], [2.5, -0.21], [Math.PI, -0.22]]);
+    layers(o, [
+      [1.95, -1.14, 0.4, 0.22, [0, 0.36, 0.72]],
+      [1.75, -0.98, 0.5, 0.24, [0.18, 0.56, 0.95]],
+      [1.5, -0.76, 0.56, 0.25, [0, 0.38, 0.78, 1.16]],
+      [1.25, -0.52, 0.62, 0.25, [0.2, 0.62, 1.02, 1.38]],
+      [1.0, -0.26, 0.62, 0.25, [0, 0.42, 0.86, 1.26]],
+      [0.72, 0.0, 0.55, 0.25, [0.24, 0.72, 1.18]],
+      [0.42, 0.16, 0.46, 0.24, [0, 0.55, 1.1, 1.55]],
+    ], 0.1);
+    both((s) => {
+      const q = s > 0 ? 0 : 0.03, sd = (A, B, C, w) => spike(o, [s * A[0], A[1], A[2]], [s * B[0], B[1], B[2]], [s * C[0], C[1] + q, C[2]], w, { th: 0.45, f: [s * 0.4, 0.2, 1], dark: 0.24, SEG: 12, K: 10 });
+      sd([0.2, 0.08, -0.03], [0.5, 0.06, 0.05], [0.7, -0.14, 0.02], 0.2); sd([0.22, 0.0, -0.05], [0.46, -0.1, 0.06], [0.76, -0.3, 0.03], 0.2);
+      sd([0.23, -0.06, -0.06], [0.38, -0.3, 0.1], [0.68, -0.52, 0.05], 0.2); sd([0.24, -0.1, -0.07], [0.27, -0.42, 0.08], [0.5, -0.74, 0.07], 0.19);
+      sd([0.23, 0.05, 0.0], [0.33, -0.12, 0.08], [0.3, -0.46, 0.1], 0.12);
+      // chân tóc hai thái dương vuốt ngược
+      spike(o, [s * 0.2, 0.17, 0.12], [s * 0.36, 0.26, 0.08], [s * 0.42, 0.2, -0.14], 0.17, { dark: 0.24 });
+      // ria: từ dưới mũi vòng ra khoé miệng rồi rủ dài trước ngực tới bụng, hơi lượn sóng
+      const m = taper([[s * 0.012, -0.118, 0.272], [s * 0.08, -0.122, 0.284], [s * 0.16, -0.17, 0.262], [s * 0.225, -0.29, 0.236], [s * 0.25, -0.46, 0.29], [s * 0.235, -0.66, 0.335], [s * 0.27, -0.86, 0.335], [s * 0.33, -1.08, 0.31]], (t) => 0.0175 * Math.min(1, 0.55 + t * 5) * (1 - Math.pow(t, 5) * 0.75), 40, 7); o.all.push(m); o.lit.push(m);
+      // râu cằm
+      spike(o, [s * 0.06, -0.265, 0.2], [s * 0.085, -0.31, 0.24], [s * 0.1, -0.37, 0.21], 0.075, { SEG: 8, K: 8 }); spike(o, [s * 0.028, -0.262, 0.22], [s * 0.04, -0.34, 0.27], [s * 0.05, -0.42, 0.235], 0.085, { SEG: 8, K: 8 });
+    });
+    spike(o, [0, -0.25, 0.225], [0, -0.36, 0.28], [0.005, -0.46, 0.245], 0.095, { SEG: 8, K: 8 });
+    // hàng trước vuốt ngược từ trán, ngọn vểnh
+    for (const [x, x1, y1, w] of [[-0.15, -0.3, 0.37, 0.15], [-0.075, -0.17, 0.42, 0.15], [0, 0.03, 0.43, 0.15], [0.075, 0.19, 0.42, 0.15], [0.15, 0.31, 0.36, 0.15]]) { const z = Math.sqrt(0.0841 - x * x - 0.044); spike(o, [x, 0.21, z - 0.01], [x * 1.25, 0.37, z + 0.02], [x1, y1, -0.12], w, { th: 0.5, f: [x, 0.7, 0.8], dark: 0.24 }); }
+    for (const [x, y] of [[-0.12, 0.15], [-0.06, 0.18], [0.0, 0.165], [0.065, 0.185], [0.125, 0.15]]) spike(o, [x, 0.245, 0.16], [x, 0.235, 0.25], [x * 1.02, y, Math.sqrt(0.081 - x * x - y * y)], 0.07, { th: 0.5, f: [x, 0.3, 1], SEG: 8, K: 8 });
+    // chỏm quăn trên đỉnh
+    const cr = (A, B, C, w) => spike(o, A, B, C, w, { dark: 0.24, SEG: 12, K: 10 });
+    cr([-0.05, 0.32, 0.02], [0.0, 0.5, 0.06], [-0.13, 0.54, 0.05], 0.1); cr([0.05, 0.32, 0.02], [0.03, 0.47, 0.07], [0.17, 0.5, 0.05], 0.1); cr([-0.13, 0.29, 0.02], [-0.18, 0.45, 0.06], [-0.33, 0.42, 0.04], 0.11); cr([0.14, 0.29, 0.02], [0.21, 0.42, 0.05], [0.36, 0.38, 0.03], 0.11); cr([0.0, 0.31, -0.08], [0.02, 0.43, -0.12], [-0.05, 0.46, -0.24], 0.12);
+  },
   // Geto: tóc đen chải ngược từng lọn về búi tròn sau đỉnh, vài ngọn xổ dưới búi; nửa dưới xoã quá vai, hai bên hất ra; một lọn mái dài rủ bên trái nhân vật
   geto(o) {
     const line = [[0, 0.212], [0.45, 0.212], [0.72, 0.185], [0.9, 0.1], [1.04, 0.0], [1.2, -0.06], [1.36, -0.03], [1.5, 0.03], [1.7, 0.0], [1.95, -0.06], [2.5, -0.1], [Math.PI, -0.1]];
@@ -407,12 +445,148 @@ const STYLE = {
     for (const [x0, x1, y1, w] of [[-0.17, -0.29, -0.07, 0.12], [-0.14, -0.24, 0.02, 0.12], [-0.1, -0.175, 0.055, 0.115], [-0.05, -0.105, 0.07, 0.1], [-0.02, -0.04, 0.035, 0.1], [0.02, 0.025, 0.075, 0.095], [0.06, 0.085, 0.045, 0.1], [0.1, 0.155, 0.065, 0.11], [0.14, 0.23, 0.02, 0.12], [0.17, 0.29, -0.07, 0.12]]) fringe(o, x0, x1, y1, w + 0.015, 0, 0.13);
     for (const [x0, x1] of [[-0.12, -0.15], [-0.04, -0.06], [0.04, 0.05], [0.12, 0.145]]) fringe(o, x0, x1, 0.14, 0.17, 0.02, 0.1);
   },
+  // Tanjiro: tóc vuốt ngược hở trán, gốc nâu đen, ngọn đỏ rượu; hai mũi cong như sừng trên đỉnh, hai bên chĩa ngang vểnh ngọn, gáy lởm chởm
+  tanjiro(o) {
+    o.root = []; const R = (u) => [u, o.root], sp = (A, B, C, w, u = 0.42, q = {}) => spike(o, A, B, C, w, { dark: 0.2, SEG: 14, K: 10, seg: R(u), ...q });
+    dome(o, 0.1, [[0, 0.232], [0.5, 0.222], [0.85, 0.15], [1.08, 0.02], [1.24, -0.09], [1.4, -0.05], [1.6, 0.0], [1.8, -0.11], [2.1, -0.2], [Math.PI, -0.22]], o.root);
+    // hàng trước: từ chân tóc hất ngược lên
+    for (const [x, x1, y1, z1, w] of [[-0.2, -0.33, 0.33, 0.06, 0.14], [-0.15, -0.23, 0.39, 0.08, 0.14], [-0.09, -0.15, 0.42, 0.1, 0.13], [-0.03, -0.06, 0.44, 0.1, 0.13], [0.03, 0.05, 0.44, 0.1, 0.13], [0.09, 0.15, 0.43, 0.09, 0.14], [0.15, 0.24, 0.39, 0.08, 0.14], [0.2, 0.33, 0.32, 0.06, 0.14]]) {
+      const y = 0.236 - x * x * 1.9, z = Math.sqrt(0.084 - x * x - y * y); sp([x, y, z - 0.01], [(x + x1) / 2, (y + y1) / 2 + 0.07, z + 0.05], [x1, y1, z1], w, 0.62, { th: 0.45, f: [x, 0.7, 1] });
+    }
+    // hai mũi sừng trên đỉnh + các mũi lớn quanh đầu
+    sp([-0.03, 0.31, 0.06], [-0.05, 0.5, 0.1], [-0.15, 0.58, 0.05], 0.19); sp([0.07, 0.31, 0.05], [0.18, 0.46, 0.09], [0.13, 0.6, 0.03], 0.19);
+    sp([-0.12, 0.29, 0.03], [-0.17, 0.44, 0.05], [-0.29, 0.47, 0.02], 0.19); sp([0.14, 0.27, 0.02], [0.31, 0.36, 0.04], [0.34, 0.5, 0.0], 0.2);
+    sp([-0.17, 0.22, 0.03], [-0.29, 0.31, 0.05], [-0.4, 0.33, 0.02], 0.18); sp([0.19, 0.2, 0.02], [0.35, 0.22, 0.05], [0.42, 0.3, 0.02], 0.18);
+    sp([-0.2, 0.13, 0.03], [-0.33, 0.17, 0.05], [-0.46, 0.13, 0.03], 0.17); sp([0.2, 0.11, 0.03], [0.34, 0.12, 0.05], [0.47, 0.13, 0.02], 0.17);
+    both((s) => {
+      sp([s * 0.21, 0.05, 0.02], [s * 0.35, 0.07, 0.04], [s * 0.42, 0.0 + s * 0.01, 0.03], 0.15); sp([s * 0.22, 0.0, -0.02], [s * 0.32, -0.02, 0.0], [s * 0.38, -0.09, 0.0], 0.12);
+      sp([s * 0.225, 0.13, 0.1], [s * 0.305, 0.06, 0.12], [s * 0.275, -0.06, 0.1], 0.12, 0.72, { f: [s, 0.2, 0.7] }); // lọn thái dương
+      sp([s * 0.24, 0.02, 0.07], [s * 0.285, -0.08, 0.09], [s * 0.215, -0.19 - s * 0.03, 0.115], 0.085, 1.1, { f: [s, 0, 0.7] });  // tóc mai
+      sp([s * 0.1, 0.3, -0.08], [s * 0.2, 0.44, -0.14], [s * 0.26, 0.47, -0.22], 0.2); sp([s * 0.16, 0.2, -0.11], [s * 0.33, 0.27, -0.17], [s * 0.4, 0.3, -0.23], 0.2);
+    });
+    sp([0.08, 0.27, 0.15], [0.2, 0.33, 0.27], [0.255, 0.1, 0.19], 0.1, 0.75, { f: [0.5, 0.3, 1] }); // lọn rủ cạnh sẹo
+    sp([0.0, 0.32, -0.08], [0.0, 0.46, -0.15], [-0.05, 0.47, -0.28], 0.22);
+    // sau đầu: các hàng mũi nhọn xếp lớp rủ xuống
+    for (const [th, y, r, w, up, u, as] of [[1.95, -0.25, 0.27, 0.13, 0, 1.1, [0, 0.24, 0.5, 0.76, 1.0]], [1.55, -0.12, 0.35, 0.17, 0.02, 0.5, [0.14, 0.42, 0.72, 1.02]], [1.12, 0.03, 0.41, 0.2, 0.04, 0.42, [0, 0.36, 0.74, 1.12]], [0.72, 0.19, 0.42, 0.21, 0.06, 0.4, [0.2, 0.62, 1.05]]])
+      for (const a0 of as) for (const s of a0 ? [1, -1] : [1]) { const az = Math.PI - s * a0 + 0.05, A = S(az, th, 0.255), sw = 0.05 * Math.sin(a0 * 9 + th * 7 + s); sp(A, [Math.sin(az) * (r * 0.9 + 0.03), (A[1] + y) / 2 + 0.07 + up, Math.cos(az) * (r * 0.9 + 0.03)], [Math.sin(az + sw) * r * 1.03, y + sw * 0.4, Math.cos(az + sw) * r * 1.03], w, u, { th: 0.45, f: [Math.sin(az), 0.3, Math.cos(az)], SEG: 10 }); }
+  },
+  // Zenitsu: tóc nấm vàng, từng dải bản dẹt cắt ngang ngọn, nửa dưới ngả cam; hai tầng quanh đầu, mái so le ngang lông mày
+  zenitsu(o) {
+    o.tip = []; const slab = (A, B, C, w, u, f, th = 0.26) => spike(o, A, B, C, w, { th, f, dark: 0.14, SEG: 11, K: 10, blunt: 1, seg: [u, null, o.tip] });
+    dome(o, 0.13, [[0, 0.17], [0.8, 0.12], [1.2, 0.07], [1.5, 0.07], [1.8, -0.08], [Math.PI, -0.18]]);
+    // tầng dưới: ôm gáy và sau tai, gần như toàn màu cam
+    for (const a0 of [0, 0.26, 0.52, 0.78, 1.04, 1.3]) for (const s of a0 ? [1, -1] : [1]) { const az = Math.PI - s * a0, r = 0.3 + 0.02 * Math.sin(a0 * 9 + s), y = -0.25 + 0.03 * Math.cos(a0 * 12 + s) + a0 * 0.035; slab(S(az, 1.35, 0.27), [Math.sin(az) * 0.35, -0.03, Math.cos(az) * 0.35], [Math.sin(az) * r * 1.04, y, Math.cos(az) * r * 1.04], 0.125, 0.3, [Math.sin(az), 0.1, Math.cos(az)], 0.32); }
+    // tầng trên: dải lớn từ đỉnh toả ra, ngọn hất ngoài
+    for (const [a0, y, r, w] of [[0, 0.0, 0.385, 0.17], [0.3, -0.05, 0.4, 0.17], [0.6, -0.02, 0.41, 0.17], [0.9, -0.05, 0.42, 0.17], [1.18, 0.0, 0.43, 0.16], [1.46, 0.04, 0.44, 0.15], [1.72, 0.01, 0.42, 0.13], [1.95, -0.03, 0.385, 0.115]]) for (const s of a0 ? [1, -1] : [1]) {
+      const az = Math.PI - s * a0, y1 = y + 0.015 * s; slab(S(az, 0.3, 0.33), [Math.sin(az) * 0.36, 0.35, Math.cos(az) * 0.36], [Math.sin(az) * r, y1, Math.cos(az) * r], w * 1.18, 0.9, [Math.sin(az), 0.35, Math.cos(az)]);
+    }
+    for (const [a0, y, r] of [[0.15, 0.09, 0.4], [0.47, 0.07, 0.41], [0.8, 0.1, 0.42], [1.12, 0.11, 0.43]]) both((s) => { const az = Math.PI - s * a0; slab(S(az, 0.25, 0.34), [Math.sin(az) * 0.35, 0.39, Math.cos(az) * 0.35], [Math.sin(az) * r, y, Math.cos(az) * r], 0.15, 0.95, [Math.sin(az), 0.4, Math.cos(az)]); });
+    // mái: các dải mảnh dài ngắn xen kẽ, xoè từ ngôi giữa
+    const fr = (x0, x1, y, w, lift = 0, u = 0.82) => { const y1 = y + 0.04 * Math.max(0, 1 - Math.abs(x1) * 4.5), R = 0.325 + lift, z = Math.sqrt(Math.max(0.01, R * R - x1 * x1 - y1 * y1)); slab([x0 * 0.7, 0.385, 0.05], [x0 + (x1 - x0) * 0.85, 0.34, z + 0.05 - Math.abs(x1) * 0.12], [x1, y1, z], w, u, [x1 * 1.6, 0.3, 1]); };
+    for (const [x0, x1, y1, w] of [[-0.2, -0.29, -0.06, 0.085], [-0.17, -0.235, -0.02, 0.085], [-0.12, -0.175, 0.055, 0.08], [-0.08, -0.115, 0.075, 0.07], [-0.04, -0.055, 0.05, 0.075], [0.0, 0.0, 0.03, 0.062], [0.04, 0.05, 0.08, 0.07], [0.08, 0.11, 0.05, 0.075], [0.12, 0.17, 0.08, 0.08], [0.17, 0.232, -0.01, 0.085], [0.2, 0.29, -0.05, 0.085]]) fr(x0, x1, y1, w);
+    for (const [x0, x1, y1] of [[-0.13, -0.2, 0.13], [-0.05, -0.085, 0.14], [0.03, 0.03, 0.15], [0.09, 0.135, 0.14], [0.15, 0.21, 0.13]]) fr(x0, x1, y1, 0.125, 0.022, 0.9);
+  },
+  // Muzan: tóc đen dưới mũ phớt – hai lọn xoăn dài rủ trước tai, bên tai bồng sóng, gáy ngắn lởm chởm
+  muzan(o) {
+    dome(o, 0, [[0, 0.17], [0.7, 0.15], [0.98, 0.08], [1.15, 0.0], [1.3, -0.07], [1.46, 0.0], [1.65, -0.02], [1.85, -0.14], [2.1, -0.21], [Math.PI, -0.23]]);
+    const curl = (pts, r, part = o.lit) => { const g = taper(pts, (t) => r * (0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, t * 1.3))) * Math.pow(Math.max(0, 1 - Math.pow(t, 3)), 0.8) + 0.002, 26, 9); o.all.push(g); part.push(g); };
+    both((s) => {
+      curl([[s * 0.215, 0.115, 0.205], [s * 0.262, 0.07, 0.2], [s * 0.235, 0.0, 0.205], [s * 0.285, -0.075, 0.18], [s * 0.245, -0.15, 0.18], [s * 0.275, -0.215, 0.17], [s * 0.245, -0.27, 0.185]], 0.03);
+      curl([[s * 0.25, 0.1, 0.15], [s * 0.3, 0.05, 0.14], [s * 0.285, -0.015, 0.135], [s * 0.335, -0.08, 0.12], [s * 0.3, -0.15, 0.125], [s * 0.345, -0.2, 0.12]], 0.034);
+      curl([[s * 0.26, 0.085, 0.07], [s * 0.325, 0.045, 0.05], [s * 0.32, -0.01, 0.03], [s * 0.365, -0.04, 0.02], [s * 0.35, -0.09, 0.05]], 0.045);
+      curl([[s * 0.255, 0.08, -0.05], [s * 0.325, 0.02, -0.07], [s * 0.31, -0.08, -0.08], [s * 0.35, -0.15, -0.06], [s * 0.325, -0.2, -0.03]], 0.05);
+      curl([[s * 0.12, 0.13, 0.255], [s * 0.17, 0.115, 0.258], [s * 0.185, 0.085, 0.247], [s * 0.225, 0.045, 0.227]], 0.026); // sợi rủ trên thái dương
+    });
+    layers(o, [[2.0, -0.31, 0.24, 0.13, [0, 0.21, 0.42, 0.64, 0.86, 1.06]], [1.65, -0.2, 0.3, 0.16, [0.1, 0.36, 0.64, 0.94, 1.2]], [1.25, -0.06, 0.34, 0.2, [0, 0.3, 0.62, 0.94, 1.24]]], 0.05, 0.2);
+  },
+  // Tengen: tóc trắng bạc chải ngược bóng mượt, các dải vắt chéo trên đỉnh, buộc nửa đầu sau gáy bằng dải lụa, phần dưới xoã nhọn chấm vai
+  tengen(o) {
+    const line = [[0, 0.2], [0.6, 0.19], [0.95, 0.08], [1.15, 0.0], [1.3, -0.02], [1.5, 0.02], [1.7, -0.06], [2.0, -0.16], [2.4, -0.2], [Math.PI, -0.2]];
+    dome(o, 0.105, line);
+    const K = [0, 0.05, -0.37], st = (A, B, C, w, f) => spike(o, A, B, C, w, { th: 0.3, f, dark: 0.24, SEG: 16, K: 8 });
+    // dải chải ngược: gốc ở nút buộc, vòng qua đỉnh / hai bên, ngọn giấu dưới băng trán
+    for (const [x, w] of [[-0.2, 0.13], [-0.13, 0.13], [-0.06, 0.13], [0.02, 0.13], [0.09, 0.13], [0.16, 0.13], [0.22, 0.12]]) st([x * 0.4, 0.13, -0.33], [x * 1.25, 0.78 - Math.abs(x) * 0.9, -0.05], [x * 1.1 + 0.03, 0.2, 0.245 - Math.abs(x) * 0.3], w, [x, 1, 0.1]);
+    st([-0.24, 0.17, 0.1], [-0.06, 0.63, 0.1], [0.24, 0.23, 0.02], 0.15, [0, 1, 0.4]); st([-0.2, 0.2, 0.13], [0.02, 0.56, 0.19], [0.25, 0.17, 0.09], 0.1, [0.2, 1, 0.6]); // hai dải vắt chéo trên trán
+    both((s) => { for (const [y, z, w, k] of [[0.17, 0.1, 0.12, 0.42], [0.1, 0.08, 0.12, 0.43], [0.03, 0.03, 0.1, 0.42]]) st([s * 0.03, K[1] + y * 0.35, -0.35], [s * k, y + 0.06, -0.24], [s * 0.255, y, z], w, [s, 0.2, -0.3]); });
+    // tóc xoã: hai lớp, dài dần vào giữa
+    const fall = (a, th, r, y, w, r2) => both((s) => { if (s < 0 && !a) return; const az = Math.PI - s * a; spike(o, S(az, th, 0.255), [Math.sin(az) * r, -0.2, Math.cos(az) * r], [Math.sin(az) * r2 * (1 + 0.08 * Math.sin(a * 13 + s)), y + 0.025 * s, Math.cos(az) * r2 - 0.02], w, { th: 0.45, f: [Math.sin(az), 0.1, Math.cos(az)], dark: 0.28, SEG: 12, K: 8 }); });
+    for (const [a, y] of [[0, -0.6], [0.28, -0.55], [0.56, -0.48], [0.84, -0.4], [1.1, -0.33]]) fall(a, 1.6, 0.33, y, 0.15, 0.36);
+    for (const [a, y] of [[0.14, -0.48], [0.42, -0.42], [0.7, -0.34], [0.98, -0.27]]) fall(a, 1.35, 0.35, y, 0.12, 0.4);
+    both((s) => { spike(o, [s * 0.235, -0.05, -0.1], [s * 0.27, -0.24, -0.09], [s * 0.4, -0.34 - s * 0.03, -0.05], 0.09, { th: 0.45, f: [s * 0.4, 0, 1], SEG: 12, K: 8 }); spike(o, [s * 0.22, -0.08, -0.12], [s * 0.25, -0.3, -0.1], [s * 0.34, -0.47, -0.02], 0.09, { th: 0.45, f: [s * 0.4, 0, 1], SEG: 12, K: 8 }); });
+    // dải lụa buộc: nút, hai nơ nhỏ, hai đuôi dài
+    const kn = new THREE.SphereGeometry(0.045, 12, 10); kn.deleteAttribute('uv'); kn.scale(0.8, 1.2, 0.8); kn.translate(0, K[1] + 0.02, K[2] - 0.035); o.all.push(kn); o.lit.push(kn);
+    both((s) => spike(o, [s * 0.01, K[1], K[2] - 0.04], [s * 0.04, -0.09, -0.47], [s * 0.1, -0.29 + s * 0.015, -0.43], 0.085, { th: 0.2, f: [0, 0.2, -1], dark: 0.3, SEG: 12, K: 8, blunt: 1 }));
+  },
+  // Itachi: tóc đen thẳng mượt rẽ ngôi giữa, hai mái dài rủ qua băng trán ôm mặt tới cằm, gáy buộc thấp dây đỏ, đuôi dài sau lưng
+  itachi(o) {
+    o.cut = [];
+    dome(o, 0.115, [[0, 0.225], [0.5, 0.215], [0.8, 0.2], [1.6, 0.2], [Math.PI, 0.21]]);
+    dome(o, 0, [[0, 0.2], [0.8, 0.12], [1.1, 0.0], [1.3, -0.06], [1.46, -0.01], [1.65, -0.02], [1.9, -0.14], [2.5, -0.22], [Math.PI, -0.24]]);
+    const cu = (A, B, C, w, q = {}) => spike(o, A, B, C, w, { th: 0.34, dark: 0.16, SEG: 16, K: 10, ...q });
+    both((s) => {
+      // mái: từ ngôi giữa toả ra hai bên thành hình chữ M, trong ngắn ngoài dài
+      cu([s * 0.01, 0.38, 0.12], [s * 0.07, 0.36, 0.345], [s * 0.115, 0.18, 0.312], 0.105, { f: [s * 0.3, 0.4, 1] });
+      cu([s * 0.02, 0.39, 0.1], [s * 0.17, 0.36, 0.31], [s * 0.215, 0.02, 0.268], 0.13, { f: [s * 0.6, 0.3, 1] });
+      cu([s * 0.04, 0.39, 0.07], [s * 0.315, 0.34, 0.26], [s * 0.24, -0.3, 0.225], 0.15, { f: [s, 0.2, 0.9], SEG: 20 });
+      cu([s * 0.05, 0.39, 0.03], [s * 0.42, 0.33, 0.14], [s * 0.285, -0.38 - s * 0.02, 0.15], 0.17, { f: [s, 0.2, 0.5], SEG: 20 });
+      cu([s * 0.06, 0.38, -0.02], [s * 0.45, 0.3, 0.03], [s * 0.325, -0.2 + s * 0.02, 0.07], 0.17, { f: [s, 0.2, 0.2] });
+      // tóc sau chải về dây buộc
+      for (const [a, y] of [[1.35, 0.03], [1.0, 0.02], [0.66, 0.0], [0.32, 0.0]]) { const az = Math.PI - s * a; cu(S(az, 1.5 - y, 0.27), [Math.sin(az) * 0.32, -0.12, Math.cos(az) * 0.32], [s * 0.012, -0.25, -0.29], 0.13, { f: [Math.sin(az), 0, Math.cos(az)], SEG: 10 }); }
+    });
+    cu([0, 0.05, -0.27], [0, -0.1, -0.34], [0, -0.26, -0.29], 0.15, { f: [0, 0, -1], SEG: 10 });
+    const tie = new THREE.CylinderGeometry(0.05, 0.047, 0.07, 14); tie.rotateX(0.25); tie.translate(0, -0.235, -0.3); tie.deleteAttribute('uv'); o.all.push(tie); o.cut.push(tie); // dây buộc đỏ
+    for (const [x, x1, y1, w] of [[0, 0, -0.98, 0.15], [-0.02, -0.06, -0.9, 0.12], [0.02, 0.055, -0.86, 0.12]]) spike(o, [x * 0.6, -0.24, -0.3], [x * 2, -0.5, -0.43], [x1, y1, -0.4], w, { th: 0.6, f: [0, 0.1, -1], SEG: 16, K: 10, dark: 0.26 });
+  },
+  // Naruto: tóc vàng dựng thành ngôi sao nhiều mũi tam giác bè gốc trên băng trán, dưới băng là tóc mai và gáy ngắn nhọn
+  naruto(o) {
+    dome(o, 0.11, [[0, 0.235], [0.8, 0.225], [1.6, 0.2], [Math.PI, 0.2]]);
+    dome(o, 0, [[0, 0.2], [0.85, 0.12], [1.08, 0.02], [1.24, -0.08], [1.4, -0.03], [1.6, 0.0], [1.8, -0.1], [2.1, -0.2], [Math.PI, -0.21]]);
+    const sp = (A, B, C, w, q = {}) => spike(o, A, B, C, w, { th: 0.5, dark: 0.2, SEG: 12, K: 10, ...q });
+    both((s) => {
+      sp([s * 0.05, 0.3, 0.05], [s * 0.1, 0.46, 0.08], [s * 0.125, 0.62, 0.03], 0.25); sp([s * 0.14, 0.27, 0.04], [s * 0.24, 0.4, 0.06], [s * 0.3, 0.53, 0.01], 0.24);
+      sp([s * 0.18, 0.24, 0.04], [s * 0.31, 0.32, 0.06], [s * 0.42, 0.38, 0.02], 0.22); sp([s * 0.2, 0.22, 0.05], [s * 0.34, 0.24, 0.08], [s * 0.42, 0.18, 0.05], 0.19);
+      sp([s * 0.2, 0.25, 0.1], [s * 0.31, 0.26, 0.17], [s * 0.325, 0.11, 0.14], 0.15, { f: [s, 0.3, 0.8] });
+      // sau đầu
+      sp([s * 0.1, 0.3, -0.06], [s * 0.18, 0.44, -0.14], [s * 0.22, 0.54, -0.22], 0.25); sp([s * 0.17, 0.25, -0.08], [s * 0.31, 0.33, -0.18], [s * 0.4, 0.38, -0.25], 0.23);
+      sp([s * 0.13, 0.23, -0.15], [s * 0.26, 0.26, -0.3], [s * 0.33, 0.21, -0.38], 0.22, { f: [s * 0.4, 0.5, -1] }); sp([s * 0.08, 0.27, -0.14], [s * 0.15, 0.37, -0.32], [s * 0.18, 0.4, -0.46], 0.24, { f: [s * 0.3, 0.5, -1] });
+      sp([s * 0.2, 0.22, -0.06], [s * 0.34, 0.23, -0.12], [s * 0.43, 0.17, -0.14], 0.19); sp([s * 0.07, 0.23, -0.2], [s * 0.13, 0.25, -0.38], [s * 0.15, 0.16, -0.45], 0.19, { f: [s * 0.2, 0.5, -1] });
+      // tóc mai dưới băng
+      sp([s * 0.245, 0.08, 0.07], [s * 0.285, -0.04, 0.1], [s * 0.225, -0.2, 0.115], 0.085, { f: [s, 0, 0.6] }); sp([s * 0.25, 0.06, 0.03], [s * 0.295, -0.03, 0.05], [s * 0.275, -0.13, 0.06], 0.08, { f: [s, 0, 0.4] });
+    });
+    sp([0, 0.31, -0.02], [0.0, 0.46, -0.05], [0.02, 0.56, -0.12], 0.26); sp([0, 0.25, -0.18], [0.0, 0.32, -0.36], [0.0, 0.29, -0.52], 0.23, { f: [0, 0.6, -1] });
+    // mái: mũi nhỏ rủ trên mép băng
+    for (const [x0, x1, y1, w] of [[-0.18, -0.262, 0.075, 0.13], [-0.13, -0.195, 0.15, 0.14], [-0.06, -0.1, 0.195, 0.14], [0.01, 0.0, 0.225, 0.13], [0.07, 0.105, 0.2, 0.14], [0.13, 0.2, 0.145, 0.14], [0.18, 0.265, 0.07, 0.13]]) { const z = Math.sqrt(Math.max(0.01, 0.33 * 0.33 - x1 * x1 - y1 * y1)); sp([x0 * 0.8, 0.37, 0.09], [x0 + (x1 - x0) * 0.8, 0.335, z + 0.02 - Math.abs(x1) * 0.1], [x1, y1, z], w, { th: 0.36, f: [x1 * 1.4, 0.5, 1] }); }
+    layers(o, [[1.95, -0.29, 0.25, 0.12, [0, 0.21, 0.42, 0.64, 0.86, 1.06]], [1.6, -0.17, 0.285, 0.14, [0.1, 0.34, 0.6, 0.86, 1.12]]], 0.03, 0.2);
+  },
+  // Sasuke: mái rẽ giữa ôm mặt dài tới cằm, đỉnh mượt; sau đầu các mũi lớn dựng ngược ra sau, lệch sang trái nhân vật; gáy ngắn ôm sát
+  sasuke(o) {
+    dome(o, 0.115, [[0, 0.258], [0.3, 0.248], [0.62, 0.19], [0.9, 0.08], [1.15, 0.0], [1.3, -0.06], [1.45, 0.0], [1.65, 0.0], [1.85, -0.12], [2.1, -0.2], [Math.PI, -0.22]]);
+    const sp = (A, B, C, w, q = {}) => spike(o, A, B, C, w, { th: 0.42, dark: 0.2, SEG: 13, K: 10, ...q });
+    both((s) => {
+      sp([s * 0.01, 0.38, 0.12], [s * 0.05, 0.37, 0.35], [s * 0.095, 0.115, 0.31], 0.1, { f: [s * 0.3, 0.4, 1], th: 0.34 });
+      sp([s * 0.02, 0.39, 0.1], [s * 0.16, 0.37, 0.31], [s * 0.185, 0.045, 0.27], 0.125, { f: [s * 0.6, 0.3, 1], th: 0.34 });
+      sp([s * 0.03, 0.39, 0.08], [s * 0.27, 0.36, 0.25], [s * 0.225, -0.13, 0.235], 0.14, { f: [s, 0.2, 0.9], th: 0.34, SEG: 18 });
+      sp([s * 0.05, 0.39, 0.04], [s * 0.36, 0.33, 0.16], [s * 0.25, -0.34 + (s > 0 ? 0.05 : 0), 0.19], 0.155, { f: [s, 0.2, 0.6], th: 0.34, SEG: 20 });
+      sp([s * 0.06, 0.38, 0.0], [s * 0.39, 0.29, 0.07], [s * 0.3, -0.24, 0.11], 0.15, { f: [s, 0.2, 0.3], th: 0.34, SEG: 18 });
+    });
+    // các mũi dựng ngược: bên trái nhân vật (+x) nhiều và cao hơn nên nhìn thẳng thấy lệch
+    for (const [A, B, C, w] of [
+      [[0.0, 0.34, -0.02], [0.03, 0.48, -0.03], [0.02, 0.63, -0.14], 0.24], [[0.08, 0.32, -0.03], [0.17, 0.46, -0.04], [0.21, 0.61, -0.13], 0.24], [[0.14, 0.28, -0.04], [0.29, 0.39, -0.06], [0.37, 0.5, -0.14], 0.24],
+      [[0.18, 0.22, -0.06], [0.34, 0.29, -0.09], [0.45, 0.34, -0.17], 0.22], [[0.2, 0.14, -0.08], [0.35, 0.17, -0.12], [0.44, 0.15, -0.2], 0.2], [[0.21, 0.05, -0.1], [0.33, 0.05, -0.15], [0.4, -0.01, -0.21], 0.16],
+      [[-0.1, 0.32, -0.08], [-0.16, 0.42, -0.2], [-0.13, 0.48, -0.36], 0.24], [[-0.16, 0.25, -0.1], [-0.27, 0.33, -0.22], [-0.27, 0.4, -0.38], 0.23], [[-0.18, 0.15, -0.13], [-0.29, 0.19, -0.25], [-0.32, 0.2, -0.4], 0.21], [[-0.19, 0.05, -0.14], [-0.28, 0.05, -0.25], [-0.31, 0.01, -0.35], 0.17],
+      [[0.02, 0.32, -0.12], [0.04, 0.46, -0.24], [0.06, 0.55, -0.4], 0.26], [[0.12, 0.28, -0.13], [0.21, 0.38, -0.27], [0.26, 0.43, -0.42], 0.25], [[-0.04, 0.24, -0.2], [-0.08, 0.31, -0.38], [-0.1, 0.33, -0.56], 0.25], [[0.09, 0.2, -0.2], [0.15, 0.25, -0.38], [0.18, 0.24, -0.54], 0.24],
+      [[-0.1, 0.11, -0.22], [-0.17, 0.11, -0.36], [-0.21, 0.08, -0.48], 0.2], [[0.02, 0.1, -0.24], [0.03, 0.09, -0.4], [0.04, 0.04, -0.52], 0.21], [[0.14, 0.08, -0.2], [0.22, 0.07, -0.33], [0.27, 0.01, -0.42], 0.19],
+    ]) sp(A, B, C, w, { th: 0.5 });
+    layers(o, [[2.0, -0.29, 0.235, 0.12, [0, 0.21, 0.42, 0.64, 0.86, 1.04]], [1.65, -0.15, 0.29, 0.16, [0.1, 0.38, 0.68, 0.98]]], 0.03, 0.14);
+    both((s) => sp([s * 0.24, 0.0, -0.1], [s * 0.285, -0.1, -0.1], [s * 0.3, -0.22, -0.06], 0.1, { f: [s, 0, 0.2] }));
+  },
 };
+const EXTRA = ['stub', 'cut', 'root', 'tip'];
 const cache = {};
-export function gokuRefHair(head, color, kind, extra = {}) { // extra: màu các khối riêng { stub, cut }, sh: màu mảng tối (mặc định suy từ màu tóc)
-  const g = cache[kind] || (cache[kind] = (() => { const o = { lit: [], shd: [], all: [] }; STYLE[kind](o); return { lit: merge(o.lit), shd: merge(o.shd), line: merge(o.all, 0.0075), ...(o.stub && { stub: merge(o.stub) }), ...(o.cut && { cut: merge(o.cut) }) }; })());
+export function gokuRefHair(head, color, kind, extra = {}) { // extra: màu các khối riêng { stub, cut, root, tip }, sh: màu mảng tối (mặc định suy từ màu tóc)
+  const g = cache[kind] || (cache[kind] = (() => { const o = { lit: [], shd: [], all: [] }; STYLE[kind](o); return { lit: merge(o.lit), shd: merge(o.shd), line: merge(o.all, 0.0075), ...Object.fromEntries(EXTRA.filter((k) => o[k]).map((k) => [k, merge(o[k])])) }; })());
   const c = new THREE.Color(color), l = c.getHSL({}).l, dark = l < 0.2;
   const main = dark ? c.clone().lerp(new THREE.Color('#5a5a6c'), 0.16) : c, sh = extra.sh ? new THREE.Color(extra.sh) : dark ? c.clone().multiplyScalar(0.42) : l > 0.85 ? c.clone().lerp(new THREE.Color('#5a6c9a'), 0.42) : c.clone().multiply(new THREE.Color().setRGB(0.72, 0.5, 0.42)).lerp(c, c.b > c.r ? 0.45 : 0.12);
   const hex = (q) => '#' + q.getHexString();
-  for (const [geo, mat, out] of [[g.lit, toon(hex(main))], [g.shd, toon(hex(sh))], [g.line, outlineMat, 1], ...(g.stub ? [[g.stub, toon(extra.stub)]] : []), ...(g.cut ? [[g.cut, toon(extra.cut)]] : [])]) { const m = new THREE.Mesh(geo, mat); m.castShadow = !out; if (out) m.userData.outline = true; head.add(m); }
+  for (const [geo, mat, out] of [[g.lit, toon(hex(main))], [g.shd, toon(hex(sh))], [g.line, outlineMat, 1], ...EXTRA.filter((k) => g[k]).map((k) => [g[k], toon(extra[k])])]) { const m = new THREE.Mesh(geo, mat); m.castShadow = !out; if (out) m.userData.outline = true; head.add(m); }
 }

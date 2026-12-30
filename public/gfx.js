@@ -72,7 +72,7 @@ export const G = {
 };
 
 // Khuôn đầu: nặn khối cầu thành đầu người (hàm thon, có cằm, mặt phẳng hơn).
-// w: bề ngang; jaw: độ thon hàm; sq: hàm vuông (thon muộn); chin: cằm dài; cheek: má phính
+// w: bề ngang; jaw: độ thon hàm; sq: hàm vuông (thon muộn); chin: cằm dài; cheek: má phính; top: kéo cao sọ
 export const HEADS = {
   f:     { w: 0.93, jaw: 0.36, sq: 0.1, chin: 0.07, cheek: 0 },
   m:     { w: 0.945, jaw: 0.22, sq: 0.85, chin: 0.10, cheek: 0 },
@@ -89,11 +89,14 @@ export const HEADS = {
   mixi_khoi:  { w: 1.02, jaw: 0.15, sq: 0.65, chin: 0.06, cheek: 0.04 },
   mixi_kho:   { w: 0.945, jaw: 0.23, sq: 1.0, chin: 0.11, cheek: 0.006 },
   goku:  { w: 0.93, jaw: 0.34, sq: 0.9, chin: 0.13, cheek: 0 },
+  slim:  { w: 0.93, jaw: 0.29, sq: 1.1, chin: 0.2, cheek: 0 },   // mặt thon dài kiểu anime (Tanjiro, Zenitsu, Muzan, Tengen, Naruto, Sasuke, Itachi)
+  saitama: { w: 0.9, jaw: 0.27, sq: 1.35, chin: 0.22, cheek: 0, top: 0.17 }, // đầu hình trứng, sọ cao
   jiren: { w: 1.04, jaw: 0.44, sq: 0.55, chin: 0.11, cheek: 0.02 }, // đầu to tròn, cằm thon
   broly: { w: 0.97, jaw: 0.18, sq: 1.0, chin: 0.09, cheek: 0.03 }, // mặt bè, hàm vuông
   vegeta: { w: 0.93, jaw: -0.1, sq: 1.1, chin: 0.13, cheek: -0.01 }, // hàm vuông bạnh
   beerus: { w: 0.96, jaw: 0.52, sq: 0.15, chin: 0.1, cheek: -0.015 },
   emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },
+  kaido: { w: 1.0, jaw: 0.13, sq: 1.25, chin: 0.2, cheek: 0.015 }, // mặt to bè, hàm vuông
   thanos: { w: 1.03, jaw: 0.16, sq: 1.3, chin: 0.2, cheek: 0.02 },
   tusena: { w: 0.91, jaw: 0.33, sq: 0.55, chin: 0.15, cheek: -0.01 },
   ksante: { w: 0.99, jaw: 0.13, sq: 1.25, chin: 0.1, cheek: 0.022 },
@@ -109,6 +112,7 @@ export function headGeo(shape, r, ws = 36, hs = 28, ps = 0, pl = Math.PI * 2, ts
       const ny = y;
       x *= H.w;
       if (z > -0.3) x *= 1 + H.cheek * Math.exp(-((ny + 0.38) ** 2) / 0.045);
+      if (ny > 0 && H.top) { const b = 1 + 0.6 * ny * (1 - ny); x *= b; z *= b; y *= 1 + H.top * ny; } // sọ cao, đỉnh tròn bè
       if (ny < 0) {
         const t = -ny;
         x *= 1 - H.jaw * Math.pow(t, 1.6 + H.sq);

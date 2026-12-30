@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
 import { moonSword } from './moonblade.js';
+import { kaidoClub } from './kaido.js';
 import { REF_FACE } from './faces.js';
-import { customHair, FACE_PAINT, leafBand, strawHat, strawScar } from './heads.js';
+import { customHair, FACE_PAINT, ninBand, strawHat, strawScar } from './heads.js';
 
 const S = window.SHARED;
 const col = (c) => new THREE.Color(c);
@@ -23,20 +24,14 @@ const FACE_STYLE = {
   orangegi: { px: 512 }, // vẽ riêng trong gokuFaceRef (ảnh mặt nét gấp đôi)
   prince: { eye: 'sharp', brow: 'angry', mouth: 'frown' },
   catgod: { eye: 'narrow', brow: 'flat', mouth: 'smirk' },
-  foxninja: { eye: 'round', brow: 'thick', mouth: 'smirk' },
-  avenger: { eye: 'sharp', brow: 'angry', mouth: 'frown', eyeColor: '#22202c' },
-  crowcloak: { eye: 'sharp', brow: 'flat', mouth: 'neutral', pupil: 'sharingan', iris: 1.2, browColor: '#1a1418' },
+  foxninja: { own: 1, px: 512 }, avenger: { own: 1, px: 512 }, crowcloak: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
+  waterblade: { own: 1, px: 512 }, thunder: { own: 1, px: 512 }, muzan: { own: 1, px: 512 }, soundpillar: { own: 1, px: 512 },
   copyninja: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ trong FACE_PAINT; miệng khuất sau khẩu trang
-  waterblade: { eye: 'wide', brow: 'flat', mouth: 'neutral', iris: 1.38, eyeColor: '#9a2232', browColor: '#3a1416' }, // mắt to màu đỏ rượu, sẹo trán vẽ trong FACE_PAINT
-  thunder: { eye: 'sharp', brow: 'none', mouth: 'frown', iris: 1.22, eyeColor: '#e8901a' }, // mắt hổ phách nghiêm nghị
-  muzan: { eye: 'sharp', brow: 'flat', mouth: 'smirk', eyeColor: '#d8102a', browColor: '#141218', iris: 1.0 }, // đồng tử dọc vẽ trong FACE_PAINT
   muzandemon: { eye: 'sharp', brow: 'angry', mouth: 'smirk', eyeColor: '#ff1a2a', browColor: '#d8d8e2', iris: 1.0 }, // gân đỏ trên mặt vẽ trong FACE_PAINT
   moonblade: { eye: 'none', brow: 'none', mouth: 'none', px: 768 }, // sáu mắt vẽ trong moonFace (moonblade.js)
   moonbladex: { eye: 'none', brow: 'none', mouth: 'none', px: 768 },
   david: { own: 1, px: 512 }, davidskel: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   yuta: { own: 1, px: 512 },
-  soundpillar: { eye: 'sharp', brow: 'flat', mouth: 'smirk', iris: 1.1, eyeColor: '#b02a3a' },
-  flamepillar: { eye: 'wide', brow: 'none', mouth: 'frown', pupil: 'dot', iris: 1.2 },
   toji: { own: 1, px: 512 },
   satoru: { own: 1, px: 512 },
   akaza: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ hết trong FACE_PAINT; px: cỡ ảnh mặt (nét hơn để đọc được chữ trong mắt)
@@ -62,8 +57,8 @@ const FACE_STYLE = {
   captain: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#8a6a30', iris: 1.0 }, // mặt nạ xanh vẽ trong FACE_PAINT
   hulk: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#0e1a0c', eyeColor: '#2a8a1a', iris: 0.85 }, // miệng gầm vẽ trong FACE_PAINT
   viego: { eye: 'sharp', brow: 'flat', mouth: 'neutral', browColor: '#c8d2d6', eyeColor: '#3affc8', iris: 1.0 },
-  whitebeard: { eye: 'sharp', brow: 'thick', mouth: 'none', browColor: '#e8e8e8', eyeColor: '#c8a030', iris: 0.9 }, // ria trăng lưỡi liềm dựng trong trang phục
   sukuna: { own: 1, px: 512 },
+  kaido: { own: 1, px: 512 },
   gokublack: { px: 512 }, // vẽ riêng trong gokuFaceRef(evil)
   broly: { px: 512 }, // vẽ riêng trong brolyFace
   jiren: { px: 512 }, // vẽ riêng trong jirenFace
@@ -775,13 +770,6 @@ export function buildWeapon(key) {
       for (let i = 0; i < 5; i++) P(G.tor(0.018, 0.005, 8), '#c8ccd6', 0, -0.23 - i * 0.04, 0, i % 2 ? 0 : Math.PI / 2, 0, 0, { outline: false }); // xích
       break;
     }
-    case 'murakumo': { grip = [Math.PI / 2 + 0.1, 0, 0]; // đại đao Murakumogiri: cán dài quấn sọc đen nâu, chuôi đồng, lưỡi cong lớn sống răng cưa
-      P(G.cyl(0.032, 0.036, 2.2, 10), '#5a3a26', 0, 0.3, 0); for (let y = -0.7; y < 1.35; y += 0.09) P(G.tor(0.036, 0.01, 8), '#1a1412', 0, y, 0, Math.PI / 2, 0, 0.5, { outline: false });
-      P(G.cyl(0.05, 0.04, 0.1, 10), '#c8a050', 0, -0.82, 0); P(G.box(0.1, 0.16, 0.08), '#c8a050', 0, 1.42, 0); P(G.box(0.12, 0.03, 0.09), '#8a6a2a', 0, 1.35, 0, 0, 0, 0, { outline: false });
-      SH(shapeGeo('mkblade', [[-0.05, 0], [-0.07, 0.3], ['q', -0.06, 0.62, 0.08, 0.78], ['q', 0.16, 0.5, 0.14, 0.2], [0.06, 0]], 0.02), '#e8eef6', 0.02, 1.5, 0, { ot: 1.04 });
-      for (let i = 0; i < 7; i++) P(G.cone(0.02, 0.05, 3), '#3a3a44', -0.075 + (i > 4 ? (i - 4) * 0.02 : 0), 1.56 + i * 0.08, 0, 0, 0, Math.PI / 2, { outline: false }); // sống răng cưa
-      break;
-    }
     case 'chainsawarm': { grip = [0, 0, 0]; // lưỡi cưa mọc dọc cẳng tay (+y hướng về khuỷu), xé thịt chĩa ra quá nắm tay
       P(G.sph(0.05, 8, 6), '#8a1010', 0, 0.12, 0, 0, 0, 0, { outline: false }).scale.set(1.1, 1.6, 1.1); // thịt rách nơi lưỡi cưa trồi ra
       P(G.box(0.05, 0.16, 0.12), '#e8641a', 0, 0.1, 0); // chân lưỡi cưa cam
@@ -1241,14 +1229,13 @@ export function buildWeapon(key) {
       P(G.box(0.03, 0.5, 0.006), '#f2efe6', -0.04, -0.55, 0, 0, 0, 0.2, { outline: false });
       break;
     }
-    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'flameblade': case 'yasuosword': case 'yonesword': case 'yutakatana': case 'tensazangetsu': { EDGE_FWD();
+    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'yasuosword': case 'yonesword': case 'yutakatana': case 'tensazangetsu': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
         kusanagi:     ['#1a1a1c', '#7a4ac0', '#d8d8e0', '#e8eef8', '#8ab8ff', 'none', 0.0],
         nichirin:     ['#141418', '#3a3a44', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
         thunderblade: ['#f5d040', '#ffffff', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
-        flameblade:   ['#8a1a10', '#1a1a1a', '#ff7a1a', '#c8201a', '#ffb02a', 'flame', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
         yonesword:    ['#1a1418', '#c8202e', '#2a2230', '#e8eef6', '#cfe0ff', 'square', 0.02],
         tensazangetsu: ['#141016', '#b01424', '#0c0a10', '#0e0c12', '#ff1a2e', 'manji', 0.03], // Ichigo Bankai: kiếm đen tuyền mảnh, chắn kiếm hình chữ vạn, xích đứt ở chuôi
@@ -1267,7 +1254,6 @@ export function buildWeapon(key) {
       glow(G.box(0.008, 0.95, 0.016), K[4], 0.02, 0.66, 0);
       if (key === 'enma') { P(G.box(0.07, 1.0, 0.05), '#b04aff', 0, 0.68, 0, 0, 0, 0, { outline: false, cast: false }).material = new THREE.MeshBasicMaterial({ color: '#b04aff', transparent: true, opacity: 0.22, depthWrite: false }); for (let i = 0; i < 5; i++) glow(G.sph(0.02, 6, 5), '#d08aff', 0.01, 0.35 + i * 0.2, 0.012); P(G.tor(0.04, 0.008, 8), '#b04aff', 0, -0.32, 0, 0, 0, 0, { outline: false, emissive: '#6a1aa0' }); }
       if (key === 'thunderblade') for (let i = 0; i < 4; i++) glow(G.box(0.05, 0.012, 0.018), '#ffe84a', 0.0, 0.4 + i * 0.22, 0.004, 0, 0, i % 2 ? 0.7 : -0.7);
-      if (key === 'flameblade') for (let i = 0; i < 4; i++) glow(G.cone(0.02, 0.07, 5), '#ffb02a', -0.03, 0.35 + i * 0.22, 0, 0, 0, 0.8);
       if (key === 'nichirin') P(G.box(0.02, 0.9, 0.02), '#2a6aa8', -0.018, 0.62, 0, 0, 0, 0, { outline: false });
       if (key === 'yutakatana') { // Yuta: hoạ tiết thoi đỏ trên cán, dây tua đỏ ở chuôi, chú lực tím phủ lưỡi kiếm
         for (let y = -0.21; y < 0.1; y += 0.06) for (const sx of [-1, 1]) P(G.box(0.022, 0.022, 0.004), '#c8203a', 0, y, sx * 0.025, 0, Math.PI / 2, Math.PI / 4, { outline: false });
@@ -1277,6 +1263,7 @@ export function buildWeapon(key) {
       }
       break;
     }
+    case 'hassaikai': kaidoClub(g); grip = [Math.PI / 2 + 0.05, 0, 0]; break; // chùy sắt đen đầy gai của Kaido (kaido.js)
     case 'moonblade': { EDGE_FWD(); moonSword(g); break; } // kiếm thịt hồng tím đầy mắt, ba nhánh cong (moonblade.js)
     case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
       P(G.box(0.07, 0.24, 0.09), '#5a5e66', 0, -0.02); P(G.box(0.03, 0.12, 0.03), '#2a2c30', 0.045, -0.02, 0.0);
@@ -1382,7 +1369,7 @@ function outfitSpec(p) {
     case 'threeblade':
       o.top = o.sleeve = '#eeece4'; o.sleeveShort = true; o.pants = o.leg = '#1e2a24'; o.shoe = '#141414'; break;
     case 'foxninja':
-      o.top = o.sleeve = '#f58220'; o.pants = o.leg = o.shin = '#f58220'; o.shoe = a; break;
+      o.top = o.sleeve = '#f58220'; o.pants = o.leg = o.shin = '#f58220'; o.shoe = a; o.head = 'slim'; break;
     case 'scout':
       o.top = '#e8e0cc'; o.sleeve = '#a8743e'; o.pants = o.leg = '#eceae2'; o.shin = '#4a2e1c'; o.shoe = '#3a2214'; break;
     default: // street
@@ -1426,6 +1413,10 @@ const KEYS = {
   highkick: [[0, ...IDLE], [0.28, -0.9, 0.5, -1.6, 0.45, 0.15, 0, -1.0, 0.4, -1.7], [0.46, 0.55, 0.75, -0.5, -0.35, -0.55, 0, -1.3, 0.35, -0.9], [0.72, 0.5, 0.7, -0.5, -0.3, -0.5, 0, -1.25, 0.35, -0.9], [1, ...IDLE]],
   // đòn tay không: đấm trái, đá xoay (chỉ dùng cho chiêu), nhảy đạp, lướt đấm; đòn kiếm: nhảy bổ, lướt đâm
   punchL: [[0, ...IDLE], [0.3, -1.3, 0.1, -1.5, 0.9, -0.05, 0, 0.75, 0.5, -2.3], [0.46, -0.35, 0.45, -2.2, -0.95, 0.34, 0.7, -1.65, -0.08, 0], [0.72, -0.35, 0.45, -2.2, -0.9, 0.31, 0.65, -1.62, -0.08, -0.03], [1, ...IDLE]],
+  // Sanji E: chống hai tay xuống đất, lộn ngược người xoay tròn (hai tay duỗi thẳng quá đầu)
+  tablekick: [[0, ...IDLE], [0.1, -2.95, 0.3, -0.08, 0, 0, 0, -2.95, 0.3, -0.08], [0.9, -2.95, 0.3, -0.08, 0, 0, 0, -2.95, 0.3, -0.08], [1, ...IDLE]],
+  // Kaido C: dựng chùy chắn trước mặt bằng hai tay
+  kdguard: [[0, ...IDLE], [0.08, -1.15, -0.4, -0.75, -0.1, 0.1, 0.05, -1.3, -0.35, -0.75], [0.93, -1.15, -0.4, -0.75, -0.1, 0.12, 0.05, -1.3, -0.35, -0.75], [1, ...IDLE]],
   spinkick: [[0, ...IDLE], [0.2, -0.4, 0.9, -0.8, 0, -0.1, 0, -0.4, 0.9, -0.8], [0.5, -0.3, 1.2, -0.4, 0, -0.25, 0, -0.3, 1.2, -0.4], [0.85, -0.3, 1.0, -0.5, 0, -0.2, 0, -0.3, 1.0, -0.5], [1, ...IDLE]],
   risekick: [[0, ...IDLE], [0.3, 0.3, 0.7, -0.9, -0.2, 0.25, 0, 0.3, 0.7, -0.9], [0.5, 0.6, 0.9, -0.3, 0.2, -0.55, 0, 0.6, 0.9, -0.3], [0.8, 0.5, 0.8, -0.4, 0.1, -0.4, 0, 0.5, 0.8, -0.4], [1, ...IDLE]],
   jumpkick: [[0, ...IDLE], [0.25, -1.2, 0.8, -1.2, 0.2, -0.15, 0, -1.2, 0.8, -1.2], [0.5, 0.4, 1.0, -0.4, -0.2, -0.35, 0, -1.4, 0.4, -0.3], [0.85, 0.3, 0.9, -0.5, -0.15, -0.25, 0, -1.2, 0.4, -0.5], [1, ...IDLE]],
@@ -1461,9 +1452,7 @@ const KEYS = {
   rocketcharge: [[0, ...IDLE], [0.15, 1.1, 0.3, -0.1, 0.6, 0.1, 0, -1.2, 0.4, -1.2], [1, 1.1, 0.3, -0.1, 0.6, 0.1, 0, -1.2, 0.4, -1.2]], // Luffy: kéo tay phải ra sau
   clap: [[0, ...IDLE], [0.32, -1.45, 1.4, -0.25, 0, -0.22, 0, -1.45, 1.4, -0.25], [0.47, -1.55, -0.42, -0.2, 0, 0.3, 0.4, -1.55, -0.42, -0.2], [0.8, -1.5, -0.4, -0.25, 0, 0.26, 0.35, -1.5, -0.4, -0.25], [1, ...IDLE]], // Hulk: dang hai tay rồi vỗ mạnh
   iaicharge: [[0, ...IDLE], [0.1, 0.5, 0.9, -1.4, -1.0, 0.3, -0.2, -0.4, 0.5, -0.8], [1, 0.5, 0.9, -1.4, -1.0, 0.3, -0.2, -0.4, 0.5, -0.8]], // Zoro: thế bạt kiếm, kiếm thu về sau hông trái
-  quakecharge: [[0, ...IDLE], [0.07, -2.95, 0.16, -0.12, 0.12, -0.06, 0.12, 0.35, 0.45, -1.35], [0.97, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45], [1, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45]], // Râu Trắng: gồng người, giơ tay phải lên trời
   finalflash: [[0, ...IDLE], [0.14, -0.35, 1.4, -0.1, 0, -0.2, 0.15, -0.35, 1.4, -0.1], [0.66, -0.35, 1.5, -0.05, 0, -0.26, 0.2, -0.35, 1.5, -0.05], [0.75, -1.55, 0.2, -0.05, 0, 0.18, 0.4, -1.55, 0.2, -0.05], [0.95, -1.55, 0.2, -0.05, 0, 0.15, 0.35, -1.55, 0.2, -0.05], [1, ...IDLE]], // Vegeta: dang hai tay gồng rồi chắp lại đẩy ra
-  groundpunch: [[0, -3.08, 0.1, -0.05, 0.16, -0.1, 0.12, 0.4, 0.5, -1.45], [0.22, -1.15, 0, -0.05, 0.35, 1.15, 0.75, 0.7, 0.55, -0.7], [0.75, -1.1, 0, -0.05, 0.35, 1.1, 0.7, 0.7, 0.55, -0.7], [1, ...IDLE]],
   raise: [[0, ...IDLE], [0.15, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.8, -3.05, 0.2, -0.1, -0.3, -0.12, 0, -0.35, 0.35, -0.5], [0.9, -1.2, -0.25, -0.2, 0.7, 0.28, 0.3, -0.2, 0.2, -0.4], [1, ...IDLE]],
 };
 function kf(keys, p) {
@@ -1481,6 +1470,7 @@ function kf(keys, p) {
 const COMBO = { slash: ['slash', 'backslash', 'chop'], sweep: ['sweep', 'backslash', 'chop'], chop: ['chop', 'sweep', 'chop'], thrust: ['thrust', 'slash', 'thrust'], dualslash: ['slash', 'slashL', 'dualslash'], smash: ['smash', 'sweep', 'smash'] };
 const IDLE_BY = { soundcleaver: [-0.7, 0.35, -0.9, 0, 0, 0, -0.7, 0.35, -0.9], gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
+IDLE_BY.hassaikai = [-0.55, 0.12, -2.12, 0, 0, 0, -0.1, 0.28, -0.35]; // Kaido vác chùy trên vai phải
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
 IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = IDLE_BY.infinityfist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
 for (const k in S.WEAPONS) if (S.WEAPONS[k].glove) IDLE_BY[k] = IDLE_BY.goldgauntlet; // găng: thủ thế đấm
@@ -1740,7 +1730,7 @@ export class Fighter {
         put(tp, M(G.tor(0.092, 0.035, 14), '#f4f4f8', { outline: true }), 0, 0.62, 0, Math.PI / 2);
         put(tp, M(G.tor(0.08, 0.016, 18, Math.PI * 1.7), '#d8302a', { outline: false }), 0, 0.37, -0.15);
         put(body, M(G.cyl(br * 1.13, br * 1.13, 0.08, 14), a, { outline: false }), 0, 0.03, 0).scale.z = 0.72;
-        leafBand(hh, '#34323e');
+        ninBand(hh, '#2c2830', { plate: 'leaf', tails: 0.62 });
         break;
       case 'scout': {
         for (const sd of [-1, 1]) { B(0.12, 0.34, 0.03, '#a8743e', sd * 0.12, 0.43, 0.126); B(0.022, 0.56, 0.026, '#4a2e1c', sd * 0.075, 0.3, 0.145); }
@@ -2059,6 +2049,7 @@ export class Fighter {
       if (sp < 0.05 && !c.ride) { lrx = -0.35 * Math.min(1, lz * 2 + 0.2); llx = 0.3; lrk = 0.2; llk = 0.2; }
       by -= 0.03;
       if (A.kind === 'spinkick') { lrx = -1.35; lrk = 0.05; llx = 0.1; llk = 0.25; }
+      else if (A.kind === 'tablekick') { if (pr > 0.07 && pr < 0.93) { lrx = -1.4; llx = 1.35; lrk = 0.05; llk = 0.1; } else { lrx = llx = -0.7; lrk = llk = 1.2; } }
       else if (A.kind === 'odmspin') { lrx = -0.7; lrk = 1.3; llx = 0.2; llk = 1.0; }
       else if (A.kind === 'chainspin' || A.kind === 'spin3') { lrx = -0.5; lrk = 0.8; llx = 0.45; llk = 0.7; by -= 0.14; }
       else if (A.kind === 'risekick') { if (pr < 0.3) { lrx = 0.5; lrk = 1.4; } else { lrx = -2.35; lrk = 0.05; llx = 0.25; llk = 0.2; by += 0.1; } }
@@ -2106,10 +2097,13 @@ export class Fighter {
     { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;
       let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
       this.lean.position.z = z; }
-    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : this.atk.kind === 'spin3' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 6 : 0; // xoay trọn vòng (Levi: 10 vòng)
+    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'tablekick' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 12 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : this.atk.kind === 'spin3' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 6 : 0; // xoay trọn vòng (Levi: 10 vòng)
     if (this.atk && this.atk.kind === 'flip' && !this.dead) { // lộn ngược người trên không: xoay trọn một vòng quanh hông
       const u = Math.min(1, this.atk.t / this.atk.dur), e = u < 0.15 ? 0 : u > 0.85 ? 1 : (u - 0.15) / 0.7, ang = -e * Math.PI * 2;
       this.lean.rotation.x = ang; this.lean.position.y = 1.0 - Math.cos(ang) * 1.0 + Math.sin(Math.PI * e) * 0.5; this.flipOn = true;
+    } else if (this.atk && this.atk.kind === 'tablekick' && !this.dead) { // trồng chuối: lật ngược, hai tay chạm đất
+      const u = Math.min(1, this.atk.t / this.atk.dur), e = Math.min(1, u / 0.1, (1 - u) / 0.1), ang = -Math.PI * e * e * (3 - 2 * e);
+      this.lean.rotation.x = ang; this.lean.position.y = (1 - Math.cos(ang)) * 1.1; this.flipOn = true;
     } else if (this.flipOn) { this.flipOn = false; this.lean.rotation.x = 0; this.lean.position.y = 0; }
     Object.assign(T, { arx, arz, are, ty, tx, lz, alx, alz, ale, lrx, lrk, llx, llk, hx, by, lrz, llz });
     const k = Math.min(1, dt * (this.atk ? 48 : 15)); // ra đòn: bám khung hình sát hơn cho dứt khoát

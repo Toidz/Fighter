@@ -1205,9 +1205,9 @@ const SIG_LOOK = {
   scout: ['#cfe4ff', '#5a8aff', 'wind'], bladecaptain: ['#e8f4ff', '#3a6aff', 'wind'],
   orangegi: ['#5ad8ff', '#ffe96a', 'ki'], catgod: ['#b04aff', '#ffd0ff', 'void'], 
   prince: ['#ffe96a', '#b45aff', 'ki'], 
-  strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'],
+  strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'], kaido: ['#8a4aff', '#ff2a4a', 'haki'],
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],
-  waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], flamepillar: ['#ff5a10', '#ffc02a', 'fire'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
+  waterblade: ['#4ab8ff', '#ff8a2a', 'water'], thunder: ['#ffe84a', '#ffffff', 'bolt'], soundpillar: ['#d84aff', '#ffd27a', 'wind'],
   quanvu: ['#3ae0a0', '#ff4a2a', 'wind'], ichigo: ['#5ad0ff', '#ff2a3a', 'dark'], saitama: ['#ffe27a', '#ffffff', 'wind'], deku: ['#7aff6a', '#eaffd8', 'bolt'], jotaro: ['#b48aff', '#ffd24a', 'wind'],
   satoru: ['#7ab8ff', '#b05aff', 'void'], muzan: ['#d81e3a', '#f0e6d0', 'dark'], muzandemon: ['#d81e3a', '#f0e6d0', 'dark'], moonblade: ['#e0142c', '#14060a', 'dark'], moonbladex: ['#ff4a5c', '#14060a', 'dark'], david: ['#5affb0', '#ff4ad8', 'bolt'], davidskel: ['#ff7a2a', '#ffb02a', 'fire'], yuta: ['#b04aff', '#5ac8ff', 'void'], ekko: ['#3ee8c8', '#ffffff', 'wind'], monkeyking: ['#ffcc33', '#fff4c0', 'wind'], chaukungfu: ['#ffe6a0', '#ffffff', 'wind'], lucius: ['#7ad8ff', '#ffffff', 'wind'], qinshi: ['#ffcc55', '#ff4a5a', 'wind'], yangjian: ['#dfe8ff', '#ffd24a', 'wind'],
 };
@@ -3666,7 +3666,7 @@ function ruyiSlamFx(m, p, K) {
   });
 }
 // Z: hoá khổng lồ (phóng to nhờ buffK.scale), quét gậy tạo địa chấn (m.k 'quake'), kết thúc bằng cú nện trời giáng (m.k 'slam')
-const ruyiGiantOn = () => !!(game && game.L.buffT > 0 && game.L.buffK && game.L.buffK.kind === 'ruyigiant');
+const ruyiGiantOn = () => !!(game && game.L.buffT > 0 && game.L.buffK && (game.L.buffK.kind === 'ruyigiant' || game.L.buffK.kind === 'kaifu')); // khổng lồ (Ngộ Không) · đang là rồng (Kaido E): khoá đánh thường và chiêu khác
 function ruyiGiantFx(m, p, K) {
   const g = game, f = p.fighter, dist = Math.hypot(m.x - g.L.x, m.z - g.L.z), near = dist < 80;
   if (m.k === 'quake') { ruyiQuake(m, K); return; }
@@ -5742,7 +5742,6 @@ function onSpecialHit(m) {
     if (/avenger|copyninja|thunder/.test(m.o)) zigzag(m.x, m.y + 1.2, m.z, m.x + fx * len, m.z + fz * len, K.c);
     if (m.o === 'thunder') for (let i = 0; i < len; i += 2) later(i / len * 0.15, () => { if (game) { zigzag3(m.x + fx * i, 0.1, m.z + fz * i, m.x + fx * i + (Math.random() - 0.5) * 3, 1 + Math.random() * 2, m.z + fz * i + (Math.random() - 0.5) * 3, '#ffffff', 0.7); groundRing(m.x + fx * i, m.y, m.z + fz * i, K.c, 1.3, 0.35); } }); // Điện Phích Xung / Lôi Cầu Giới: vệt sét
     if (m.o === 'soundpillar') { for (let i = 1; i <= len; i += 2) later(i / len * 0.2, () => { if (!game) return; for (const t of [0.7, -0.7]) crescent(m.x + fx * i, m.y, m.z + fz * i, m.yaw, i % 4 > 1 ? '#ffffff' : K.c, 2.2, 200, t, 0.3, 1.1); }); later(0.2, () => { if (game) { groundRing(m.x + fx * len, m.y, m.z + fz * len, K.c, 3, 0.45); dmgText(m.x + fx * len, m.y + 2.4, m.z + fz * len, '🎵', 'ammo'); } }); if (near) tone(150, 0.3, 'sawtooth', 0.1, -60); } // Tengen: lướt chém sóng âm
-    if (m.o === 'flamepillar') for (let i = 0; i <= len; i += 1) later(i / len * 0.2, () => { if (game) { burst(m.x + fx * i, m.y + 0.9, m.z + fz * i, i % 2 ? '#ff5a10' : '#ffc02a', 6, 4, 0.7, 0.3, -2); if (i % 3 === 0) groundRing(m.x + fx * i, m.y, m.z + fz * i, '#ff5a10', 1.8, 0.45); } }); // Bất Tri Hỏa: đuôi lửa
     if (K.endR) later(0.26, () => { if (game) groundRing(m.x + fx * len, m.y, m.z + fz * len, K.c, K.endR, 0.6); });
     if (K.frenzy) { // Toji Cuồng loạn: tới nơi là chém loạn xạ liên hoàn, mỗi nhát một góc khác nhau
       const ex = m.x + fx * len, ez = m.z + fz * len;
@@ -6033,6 +6032,7 @@ function updateGame(dt) {
       const inv = (p.flags & C.F_INVIS) > 0 && !isAlly(p); f.group.visible = !inv;
       if (inv && p.sp > 0.3 && Math.random() < 0.04) burst(p.x, p.y + 1, p.z, '#b08aff', 1, 1, 0.4, 0.08, 0);
     }
+    if (p.alive && p.hideUntil > performance.now()) f.group.visible = false; // Kaido đang hoá rồng: ẩn thân người
     if (p === g.me && fpOn) f.group.visible = false; // góc nhìn thứ nhất: ẩn thân mình
     const god = p.alive && (p === g.me ? g.L.godT > 0 : (p.flags & C.F_GOD) > 0);
     if (god && !f.bubble) {
@@ -6057,7 +6057,7 @@ function updateGame(dt) {
     if (f.kaio) { f.kaio.visible = !!aura; if (aura) { f.kaio.rotation.y += dt * 5; const k = 1 + Math.sin(g.t * 22) * 0.06; f.kaio.scale.set(k, 1 + Math.sin(g.t * 17) * 0.08, k); f.kaio.scale.multiplyScalar(1 + (p.kaio || 0) * 0.07); f.kaio.children.forEach((c, i) => { c.material.color.set(auraC); c.material.opacity = (i ? 0.34 : 0.22) + Math.sin(g.t * 30 + i) * 0.08; }); } }
     if (aura && Math.random() < dt * 30) burst(p.x + (Math.random() - 0.5) * 0.8, p.y + 0.2 + Math.random() * 2, p.z + (Math.random() - 0.5) * 0.8, Math.random() < 0.3 ? ((on && bk.auraHi) || (p.divT > 0 ? '#f0d8ff' : '#ffd0c0')) : auraC, 1, 1.4, 0.45, 0.12, -6);
     // Quái vật số 8: thay mô hình khi biến thân · Giải phóng sức mạnh: lửa cam bốc quanh người
-    if (f.wobj) f.wobj.visible = !(on && bk.titan) && !(f.bareUntil > performance.now()); // bareUntil: tạm cất vũ khí để đánh tay không (Râu Trắng E)
+    if (f.wobj) f.wobj.visible = !(on && bk.titan);
     const morph = (on && bk.morph) || null; if ((f.morphId || null) !== morph && f.setMorph) f.setMorph(morph);
     // Bản năng vô cực: bạc lấp lánh, di chuyển để lại dư ảnh phía sau (mỗi ~0,45 m một bóng)
     if (on && bk.dodgeAll && p.alive) {
@@ -6210,12 +6210,13 @@ function updateCamera(dt) {
   if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   const tv = target.veh ? g.veh.get(target.veh) : null, seatUp = tv ? VEH[tv.k].seat - 0.84 : 0;
   const BG = target.fighter.big; g.bigK = (g.bigK || 0) + ((BG ? 1 : 0) - (g.bigK || 0)) * Math.min(1, dt * 6); if (BG) g.bigV = BG; // thân máy khổng lồ (Cyberskeleton): camera nâng lên, lùi ra
-  const bigUp = g.bigV ? g.bigV.up * g.bigK : 0, bigBack = g.bigV ? g.bigV.back * g.bigK : 0;
+  const drg = target.alive && target.hideUntil > performance.now(); g.drgK = (g.drgK || 0) + ((drg ? 1 : 0) - (g.drgK || 0)) * Math.min(1, dt * 5); // Kaido đang hoá rồng: camera lùi ra ngoài thân rồng
+  const bigUp = (g.bigV ? g.bigV.up * g.bigK : 0) + 3 * g.drgK, bigBack = (g.bigV ? g.bigV.back * g.bigK : 0) + 11 * g.drgK;
   const px = target.x, py = target.y + 1.55 * (target.fighter.buffS || 1) + seatUp + bigUp, pz = target.z;
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
   g.shake = Math.max(0, g.shake - dt * 1.6);
   const sh = g.shake * 0.25;
-  if (view.fp && mine) { // GÓC NHÌN THỨ NHẤT
+  if (view.fp && mine && !drg) { // GÓC NHÌN THỨ NHẤT
     const pitch = -camElev, cpp = Math.cos(pitch), ey = py + 0.12;
     cam.position.set(px + fx * 0.28 + (Math.random() - 0.5) * sh, ey + (Math.random() - 0.5) * sh, pz + fz * 0.28 + (Math.random() - 0.5) * sh);
     cam.lookAt(cam.position.x + fx * cpp * 10, ey + Math.sin(pitch) * 10, cam.position.z + fz * cpp * 10);
@@ -6481,9 +6482,8 @@ addEventListener('keydown', (e) => {
   if (L.kmT && ['Space', 'ShiftLeft', 'ShiftRight', 'Tab', 'Digit1', 'Digit2', 'KeyQ', 'KeyE', 'KeyC', 'KeyZ', 'KeyX', 'KeyR', 'KeyT', 'KeyF', 'KeyG'].includes(e.code)) return; // đang đứng tấn tụ chưởng: không làm việc khác
   const V = L.veh && game.veh.get(L.veh) ? VEH[game.veh.get(L.veh).k] : null;
   if (e.code === 'Space' && locked() && game.me.alive && L.grounded && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && performance.now() >= game.cdEnd && (!V || V.jump) && !(L.wchair && !V)) { L.vy = V ? 10 : 8.3 * heroJumpMul(); L.grounded = false; L.airJ = 0; }
-  else if (e.code === 'Space' && !e.repeat && locked() && game.me.alive && !L.grounded && !V && (!L.airJ || (L.skyUntil || 0) > performance.now()) && !L.rush && !L.hover && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && !L.wchair && performance.now() >= game.cdEnd) { // nhảy lần 2 trên không (Sanji Sky Walk: nhảy liên tiếp)
-    const sky = (L.skyUntil || 0) > performance.now();
-    L.airJ = 1; L.vy = (sky ? 9 : 8.3) * heroJumpMul(); burst(L.x, L.y + 0.2, L.z, sky ? '#4ab0ff' : '#ffffff', sky ? 18 : 10, 4, 0.35, 0.1, 2); groundRing(L.x, L.y + 0.05, L.z, sky ? '#4ab0ff' : '#bfe6ff', sky ? 1.6 : 1.2, 0.3); if (!game.me.fighter.attacking) game.me.fighter.playAnim('flip', 0.45); sfx.jump();
+  else if (e.code === 'Space' && !e.repeat && locked() && game.me.alive && !L.grounded && !V && !L.airJ && !L.rush && !L.hover && L.stunT <= 0 && !(L.freezeT > 0) && !(L.rootT > 0) && !L.wchair && performance.now() >= game.cdEnd) { // nhảy lần 2 trên không
+    L.airJ = 1; L.vy = 8.3 * heroJumpMul(); burst(L.x, L.y + 0.2, L.z, '#ffffff', 10, 4, 0.35, 0.1, 2); groundRing(L.x, L.y + 0.05, L.z, '#bfe6ff', 1.2, 0.3); if (!game.me.fighter.attacking) game.me.fighter.playAnim('flip', 0.45); sfx.jump();
   }
   if (e.code === 'KeyP') cycleCamDist();
   if (e.code === 'KeyO') { view.fp = !view.fp; if (!view.fp) camElev = Math.max(-0.3, camElev); }
