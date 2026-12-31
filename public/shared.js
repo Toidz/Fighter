@@ -250,10 +250,10 @@
                     desc: 'Vũ khí của Anh Thuận: đập laptop cực nhanh, hất văng mạnh.' },
     ruyi:         { name: 'Gậy Như Ý',       icon: '🐒', type: 'melee', anim: 'sweep', dmg: 30, range: 5.0, arc: 220, cd: 1.0, dur: 0.85, hit: 0.52, knock: 12, wt: 1.0, color: '#ffcc33', noLoot: 1, legend: 1,
                     desc: 'Gậy thần của Tôn Ngộ Không: tầm quét 5 m gần như vòng tròn.' },
-    starcleaver:  { name: 'Đại Đao Thiên Thạch', icon: '☄️', type: 'melee', anim: 'slash', dmg: 44, range: 4.2, arc: 150, cd: 0.76, dur: 0.62, hit: 0.5, knock: 11, wt: 0.96, color: '#38f0d6', noLoot: 1, sig: 1,
-                    desc: 'Đại đao rèn từ lõi thiên thạch của Thanos: mỗi nhát lướt áp sát kẻ địch rồi chém rộng, hất rất mạnh. Được trang bị sẵn khi vào trận.' },
-    corefist:     { name: 'Quyền Lõi Sao',  icon: '👊', type: 'melee', anim: 'punchR', dmg: 40, range: 3.4, arc: 130, cd: 0.52, dur: 0.42, hit: 0.44, knock: 9, wt: 1.0, color: '#ffa62a', noLoot: 1, sig: 1, glove: 1,
-                    desc: 'Nắm đấm đá rực lửa sao của Thanos khi thức tỉnh Lõi Sao (chiêu Z).' },
+    starcleaver:  { name: 'Đại Đao Titan', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 44, range: 4.2, arc: 150, cd: 0.76, dur: 0.62, hit: 0.5, knock: 11, wt: 0.96, color: '#38f0d6', noLoot: 1, sig: 1,
+                    desc: 'Đại đao hai lưỡi của Thanos: mỗi nhát lướt áp sát kẻ địch rồi chém rộng, hất rất mạnh. Được trang bị sẵn khi vào trận.' },
+    corefist:     { name: 'Găng Tay Vô Cực', icon: '🧤', type: 'melee', anim: 'punchR', dmg: 40, range: 3.4, arc: 130, cd: 0.52, dur: 0.42, hit: 0.44, knock: 9, wt: 1.0, color: '#ffa62a', noLoot: 1, sig: 1, glove: 1,
+                    desc: 'Cú đấm mang sức mạnh sáu Viên Đá Vô Cực (chiêu Z).' },
     hassaikai:    { name: 'Chùy Hassaikai', icon: '👹', type: 'melee', anim: 'sweep', dmg: 40, range: 4.2, arc: 170, cd: 0.72, dur: 0.64, hit: 0.48, knock: 12, wt: 0.98, color: '#9a5aff', noLoot: 1, sig: 1,
                     desc: 'Chùy sắt đen khổng lồ đầy gai của Bách Thú Kaido: quét vòng rộng, mỗi cú hất văng rất mạnh. Được trang bị sẵn khi vào trận.' },
     ruyistaff:    { name: 'Như Ý Kim Cô Bổng', icon: '🐒', type: 'melee', anim: 'sweep', dmg: 32, range: 4.2, arc: 200, cd: 0.7, dur: 0.6, hit: 0.4, knock: 8, wt: 1.04, color: '#ffcc33', noLoot: 1, sig: 1,
@@ -1003,23 +1003,23 @@
       desc: 'Giải phóng khí tức FULL POWER bao phủ toàn thân: đẩy lùi mọi kẻ địch trong 6 m; trong 5 giây có lớp giáp năng lượng (12% máu tối đa), giảm 60% sát thương nhận vào và miễn mọi hiệu ứng khống chế.' },
     z: { name: 'Power Rush: Limit Breaker', icon: '💥', kind: 'powerrush', cd: 20, c: '#ff2a2a', c2: '#ffd8d0', ui: '#ff6a5a', range: 18, fwd: 5, n: 15, every: 130, rad: 2.4, dmg: 7.8, wind: 500, boomR: 9, fin: 169, knock: 40, up: 900,
       desc: 'Jiren vượt giới hạn: lao đi cực nhanh áp sát mục tiêu (18 m), liên tục tung 15 cú ĐẤM, ĐÁ đan xen từ mọi phía rồi kết thúc bằng CÚ ĐẤM NĂNG LƯỢNG KHỔNG LỒ, vụ nổ đỏ 9 m bao trùm chiến trường: sát thương cực lớn. Không thể bị đánh trúng trong lúc ra chiêu.' } };
-  // ---- Obrakhan (nguyên bản) – Dạng 1 Chiến Binh Titan: Q sóng chém · E áp sát chém liên hoàn + bổ đao · C dựng đao đỡ rồi phản công · Z ném đao, thức tỉnh Lõi Sao (đổi bộ chiêu: SPECIALS.obrakhancore)
-  SPECIALS.obrakhan = { name: 'Thiên Thạch Trảm', icon: '🌙', kind: 'obwave', cd: 7, c: '#38f0d6', c2: '#c8fff4', ui: '#5af5de', charge: 380, len: 30, w: 3.4, ms: 620, dmg: 140, knock: 20,
-    desc: 'Vung đại đao chém ngang cực mạnh, phóng một SÓNG KIẾM NĂNG LƯỢNG rộng gần 7 m bay thẳng 30 m về phía trước, xuyên và hất văng mọi kẻ địch trên đường.',
-    r: { name: 'Hành Quyết Bằng Đao', icon: '⚔️', kind: 'obexec', cd: 10, c: '#38f0d6', c2: '#c8fff4', ui: '#5af5de', len: 14, time: 260, reach: 1.9, rad: 4, n: 5, every: 140, dmg: 26, wind: 320, fin: 120, finRad: 5, knock: 20, up: 650, stun: 500,
+  // ---- Thanos (id obrakhan) – Dạng 1: Q sóng chém · E áp sát chém liên hoàn + bổ đao · C dựng đao đỡ rồi phản công · Z ném đao, đeo Găng Tay Vô Cực (đổi bộ chiêu: SPECIALS.obrakhancore)
+  SPECIALS.obrakhan = { name: 'Titan Cleave', icon: '🌙', kind: 'obwave', cd: 7, c: '#b06aff', c2: '#e8d4ff', ui: '#c08aff', charge: 380, len: 30, w: 3.4, ms: 620, dmg: 140, knock: 20,
+    desc: 'Vung đại đao chém ngang cực mạnh, phóng một SÓNG CHÉM NĂNG LƯỢNG rộng gần 7 m bay thẳng 30 m về phía trước, xuyên và hất văng mọi kẻ địch trên đường.',
+    r: { name: 'Blade Execution', icon: '⚔️', kind: 'obexec', cd: 10, c: '#b06aff', c2: '#e8d4ff', ui: '#c08aff', len: 14, time: 260, reach: 1.9, rad: 4, n: 5, every: 140, dmg: 26, wind: 320, fin: 120, finRad: 5, knock: 20, up: 650, stun: 500,
       desc: 'Lao tới áp sát mục tiêu (tối đa 14 m), tung 5 nhát chém liên hoàn khiến kẻ địch khựng lại, rồi nâng đao BỔ XUỐNG cực mạnh: nứt đất 5 m, choáng và hất tung.' },
-    kc: { name: 'Thế Thủ Titan', icon: '🛡️', kind: 'obguard', cd: 11, c: '#38f0d6', c2: '#c8fff4', ui: '#5af5de', win: 1200, wind: 220, len: 6.5, arc: 160, dmg: 90, fin: 150, knock: 32, up: 700,
+    kc: { name: "Titan's Defense", icon: '🛡️', kind: 'obguard', cd: 11, c: '#b06aff', c2: '#e8d4ff', ui: '#c08aff', win: 1200, wind: 220, len: 6.5, arc: 160, dmg: 90, fin: 150, knock: 32, up: 700,
       desc: 'Dựng đại đao trước người trong 1,2 giây: chặn hoàn toàn mọi đòn đánh. Ngay khi đỡ được đòn (hoặc hết thế thủ), PHẢN CÔNG bằng một nhát chém rộng 6,5 m hất văng kẻ địch; đỡ trúng đòn thì nhát phản công mạnh hơn.' },
-    z: { name: 'Thức Tỉnh Lõi Sao', icon: '☄️', kind: 'obcore', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1300, throwAt: 260, len: 26, w: 1.6, ms: 520, tdmg: 80, knock: 22, dur: 3600, atk: 1, def: 0.3, rad: 7, dmg: 40, up: 500, say: 'Lõi sao… thức tỉnh!',
-      desc: 'Ném đại đao xuyên thẳng 26 m về phía trước rồi phá vỡ giáp ngực, thức tỉnh LÕI SAO: +100% tấn công, +30% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn: Q Nắm Đấm Lõi Sao · E Hố Không Gian · C Sóng Tận Diệt. Bấm Z lần nữa để trở về dạng thường (lúc đó Z mới hồi chiêu).' } };
-  // Obrakhan dạng Lõi Sao: bộ chiêu sau khi bấm Z
-  SPECIALS.obrakhancore = { name: 'Nắm Đấm Lõi Sao', icon: '👊', kind: 'obquake', cd: 8, c: '#ff3a24', c2: '#ffc08a', ui: '#ff6a4a', charge: 600, rad: 12, dmg: 120, knock: 22, up: 750, stun: 500,
-    desc: 'Dồn sức mạnh đỏ rực vào nắm đấm (0,6 giây) rồi ĐẤM XUỐNG MẶT ĐẤT: vụ nổ phạm vi 12 m quanh người, choáng 0,5 giây và hất tung mọi kẻ địch.',
-    r: { name: 'Hố Không Gian', icon: '🌀', kind: 'obrift', cd: 14, c: '#2a7aff', c2: '#a8d8ff', ui: '#5a9aff', range: 20, fwd: 11, rad: 15, delay: 1500, n: 4, every: 300, tick: 8, fin: 150, finRad: 5.5, knock: 14, up: 600,
-      desc: 'Mở CỔNG KHÔNG GIAN xanh tại chỗ kẻ địch gần tâm ngắm: hút TẤT CẢ kẻ địch trong 15 m vào một điểm suốt 1,5 giây rồi nghiền ép, gây sát thương cực lớn.' },
-    kc: { name: 'Sóng Tận Diệt', icon: '💥', kind: 'obdoom', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1100, rad: 70, ms: 1300, dmg: 260, knock: 30, up: 700, say: 'Tất cả… trở về với cát bụi!',
-      desc: 'Đập hai nắm đấm vào lõi sao trước ngực (1,1 giây, không thể bị ngắt), giải phóng LÀN SÓNG HỦY DIỆT lan khắp chiến trường 70 m: mọi kẻ địch bị quét trúng chịu sát thương cực lớn và bị thổi bay.' },
-    z: { name: 'Trở Về Dạng Thường', icon: '🗿', kind: 'obrevert', cd: 1, c: '#38f0d6', c2: '#c8fff4', ui: '#5af5de', desc: 'Khép lõi sao lại, cầm đại đao và trở về dạng Chiến Binh Titan.' } };
+    z: { name: 'Infinity Gauntlet Awakening', icon: '🟣', kind: 'obcore', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1300, throwAt: 260, len: 26, w: 1.6, ms: 520, tdmg: 80, knock: 22, dur: 3600, atk: 1, def: 0.3, rad: 7, dmg: 40, up: 500, say: 'Găng Tay Vô Cực… đến đây!',
+      desc: 'Ném đại đao xuyên thẳng 26 m về phía trước rồi triệu hồi GĂNG TAY VÔ CỰC đeo vào tay, chuyển sang Dạng 2: +100% tấn công, +30% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn: Q Power Stone · E Space Stone · C Infinity Snap. Bấm Z lần nữa để trở về dạng thường (lúc đó Z mới hồi chiêu).' } };
+  // Thanos dạng Găng Tay Vô Cực: bộ chiêu sau khi bấm Z
+  SPECIALS.obrakhancore = { name: 'Power Stone: Cosmic Impact', icon: '👊', kind: 'obquake', cd: 8, c: '#a22cff', c2: '#e6c0ff', ui: '#b85aff', charge: 600, rad: 12, dmg: 120, knock: 22, up: 750, stun: 500,
+    desc: 'Dồn sức mạnh Đá Sức Mạnh vào nắm đấm (0,6 giây) rồi ĐẤM XUỐNG MẶT ĐẤT: vụ nổ phạm vi 12 m quanh người, choáng 0,5 giây và hất tung mọi kẻ địch.',
+    r: { name: 'Space Stone: Dimensional Collapse', icon: '🌀', kind: 'obrift', cd: 14, c: '#2a7aff', c2: '#a8d8ff', ui: '#5a9aff', range: 20, fwd: 11, rad: 15, delay: 1500, n: 4, every: 300, tick: 8, fin: 150, finRad: 5.5, knock: 14, up: 600,
+      desc: 'Dùng Đá Không Gian mở CỔNG KHÔNG GIAN tại chỗ kẻ địch gần tâm ngắm: hút TẤT CẢ kẻ địch trong 15 m vào một điểm suốt 1,5 giây rồi nghiền ép, gây sát thương cực lớn.' },
+    kc: { name: 'Infinity Snap', icon: '💥', kind: 'obdoom', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1100, rad: 70, ms: 1300, dmg: 260, knock: 30, up: 700, say: 'Ta là… tất yếu.',
+      desc: 'Giơ Găng Tay đủ 6 Viên Đá rồi BÚNG TAY (1,1 giây, không thể bị ngắt), giải phóng LÀN SÓNG HỦY DIỆT lan khắp chiến trường 70 m: mọi kẻ địch bị quét trúng chịu sát thương cực lớn và bị thổi bay.' },
+    z: { name: 'Trở Về Dạng Thường', icon: '🗿', kind: 'obrevert', cd: 1, c: '#b06aff', c2: '#e8d4ff', ui: '#c08aff', desc: 'Cất Găng Tay Vô Cực, cầm đại đao và trở về dạng thường.' } };
   // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z hoá Khỉ Đột Khổng Lồ (đổi bộ chiêu: SPECIALS.gokuape)
   SPECIALS.gokussj4 = { name: 'Dragon Fist', icon: '🐲', kind: 'dragonfist', cd: 8, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', dash: 7, len: 15, time: 300, w: 1.6, dmg: 90, knock: 24, pose: ['dashpunch', 0.6],
     desc: 'Goku lao tới (tối đa 7 m) tung CÚ ĐẤM RỒNG: con rồng năng lượng vàng xuyên thẳng qua mọi kẻ địch trên đường dài 15 m, gây sát thương lớn và đánh văng.',
@@ -1208,7 +1208,7 @@
     if (cd) K.cd = cd;
   }
   const PASSIVE = {
-    obrakhan:     { dr: 0.1, lunge: 5, txt: 'Sức Mạnh Titan: mỗi đòn đánh thường LƯỚT tới kẻ địch trong 5 m trước mặt rồi chém cực mạnh; thân thể titan giảm 10% sát thương nhận vào' },
+    obrakhan:     { dr: 0.1, lunge: 5, pierce: 1, txt: 'Titan Strength: đòn đao xuyên qua thế đỡ (phá phòng thủ); mỗi đòn đánh thường LƯỚT tới kẻ địch trong 5 m trước mặt rồi chém cực mạnh; thân thể titan giảm 10% sát thương nhận vào' },
     waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
     thunder:      { stunCh: 0.2, stun: 500, txt: '20% mỗi đòn chém gây choáng 0,5 giây' },
     soundpillar:  { stunCh: 0.12, stun: 400, txt: 'Chấn âm: 12% mỗi đòn chém làm choáng 0,4 giây' },

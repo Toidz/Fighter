@@ -483,46 +483,59 @@ const ksanteFace = () => paintFace('ksante', ({ g, path, line, soft, brow, eye, 
   path([[104, 252], [116, 256, 128, 255], [140, 256, 152, 252], [154, 282, 128, 298], [102, 282, 104, 252]], 'rgba(12,8,6,0.88)');
   dots(120, 96, 248, 64, 52, '10,6,4', 0.6);
 });
-// Thanos (theo ảnh): đầu trọc nhăn, lông mày dày chau xuống, mắt vàng hổ phách sâu, mũi to, môi mỏng mím, cằm to bạnh đầy nếp ngang
-const thanosFace = () => paintFace('thanos', ({ g, path, line, soft, brow, eye, dots }) => {
-  soft(128, 62, 66, 32, '200,150,205', 0.3); soft(128, 152, 13, 46, '205,150,205', 0.3);
-  for (let i = 0; i < 5; i++) line('rgba(60,24,70,0.5)', 2.2, [78, 56 + i * 8], [128, 50 + i * 8 + (i % 2) * 4, 178, 56 + i * 8]); // nếp nhăn trán
-  line('rgba(60,24,70,0.55)', 3, [122, 92], [123, 101, 124, 110]); line('rgba(60,24,70,0.55)', 3, [134, 92], [133, 101, 132, 110]); // rãnh giữa hai chân mày
+// Thanos (theo ảnh): đầu trọc nhăn, gờ mày nặng, mắt nhỏ sâu màu xám lục, mũi bè, miệng rộng trễ xuống, hàm bạnh và cằm to xẻ rãnh DỌC
+const thanosFace = () => paintFace('thanos', ({ g, path, line, soft, brow, eye }) => {
+  soft(128, 58, 70, 34, '205,150,205', 0.3); soft(128, 150, 13, 42, '205,150,205', 0.3);
+  for (let i = 0; i < 3; i++) line('rgba(60,24,70,0.55)', 2.8, [70 + i * 6, 56 + i * 13], [128, 46 + i * 13, 186 - i * 6, 56 + i * 13]); // nếp ngang trán
   for (const s of [-1, 1]) {
-    soft(128 + s * 58, 152, 30, 14, '210,158,212', 0.35); // gò má
-    soft(128 + s * 66, 200, 24, 42, '50,16,60', 0.38);    // hõm má
-    soft(128 + s * 47, 114, 32, 16, '30,8,40', 0.7);      // hốc mắt rất sâu
-    brow(s, [12, 99], [46, 88, 86, 108], 18, 8, '38,16,44', 1); // lông mày dày chau nặng
-    eye(s, 49, 124, 22, 7.5, 5.5, 3.6, '#d6a020');          // mắt vàng hổ phách
-    soft(128 + s * 49, 124, 12, 6, '230,190,60', 0.25);
-    line('rgba(40,14,50,0.7)', 2.2, [128 + s * 29, 116], [128 + s * 50, 105, 128 + s * 72, 113]); // mí trên nặng
-    line('rgba(50,20,60,0.55)', 2.6, [128 + s * 30, 138], [128 + s * 50, 147, 128 + s * 70, 138]); // bọng mắt
-    line('rgba(50,20,60,0.45)', 2, [128 + s * 33, 146], [128 + s * 52, 154, 128 + s * 68, 146]);
-    line('rgba(50,20,60,0.5)', 4.5, [128 + s * 14, 120], [128 + s * 11, 152, 128 + s * 18, 176]);   // sống mũi
-    line('rgba(40,14,50,0.7)', 3.2, [128 + s * 30, 176], [128 + s * 45, 190, 128 + s * 28, 197]);   // cánh mũi to
-    line('rgba(50,20,60,0.55)', 3.2, [128 + s * 38, 190], [128 + s * 52, 212, 128 + s * 50, 240]);  // nếp mũi – má sâu
-    line('rgba(50,20,60,0.4)', 2.4, [128 + s * 56, 160], [128 + s * 66, 190, 128 + s * 62, 220]);
+    line('rgba(60,24,70,0.6)', 3, [128 + s * 8, 88], [128 + s * 5, 99, 128 + s * 7, 112]);          // rãnh giữa hai chân mày
+    line('rgba(60,24,70,0.4)', 2.2, [128 + s * 30, 34], [128 + s * 62, 52, 128 + s * 86, 90]);      // nếp chéo trên thái dương
+    soft(128 + s * 60, 150, 32, 16, '212,160,212', 0.4);   // gò má cao
+    soft(128 + s * 68, 204, 24, 40, '50,16,60', 0.34);     // hõm má
+    soft(128 + s * 46, 118, 34, 18, '30,8,40', 0.72);      // hốc mắt sâu
+    brow(s, [10, 108], [44, 94, 88, 102], 15, 9, '58,24,62', 0.9); // mày nhíu, ép sát mắt
+    eye(s, 47, 123, 20, 6.5, 5, 2.6, '#5d8a86');           // mắt xám lục
+    line('rgba(40,14,50,0.75)', 2.6, [128 + s * 26, 117], [128 + s * 47, 108, 128 + s * 70, 115]);  // mí trên nặng
+    line('rgba(50,20,60,0.55)', 2.6, [128 + s * 28, 136], [128 + s * 47, 144, 128 + s * 68, 135]);  // bọng mắt
+    line('rgba(50,20,60,0.45)', 2.2, [128 + s * 34, 145], [128 + s * 54, 154, 128 + s * 74, 142]);
+    line('rgba(50,20,60,0.45)', 4, [128 + s * 14, 122], [128 + s * 12, 152, 128 + s * 20, 176]);    // sống mũi
+    line('rgba(40,14,50,0.7)', 3.4, [128 + s * 32, 174], [128 + s * 50, 188, 128 + s * 32, 198]);   // cánh mũi bè
+    line('rgba(50,20,60,0.62)', 3.4, [128 + s * 40, 186], [128 + s * 62, 208, 128 + s * 60, 242]);  // nếp mũi – má
+    line('rgba(50,20,60,0.42)', 2.4, [128 + s * 42, 150], [128 + s * 78, 180, 128 + s * 88, 226]);  // nếp chéo trên má
+    line('rgba(50,20,60,0.3)', 2, [128 + s * 56, 158], [128 + s * 84, 196, 128 + s * 84, 244]);
   }
-  soft(128, 200, 26, 8, '40,12,50', 0.45);
-  line('rgba(40,14,50,0.5)', 2.2, [123, 204], [123, 211, 119, 218]); line('rgba(40,14,50,0.5)', 2.2, [133, 204], [133, 211, 137, 218]);
-  path([[98, 234], [114, 227, 128, 229], [142, 227, 158, 234], [142, 238, 128, 239], [114, 238, 98, 234]], '#6a3a7a'); // môi mỏng mím chặt
-  line('#1c0a28', 3, [96, 235], [128, 240, 160, 235]);
-  soft(128, 262, 56, 34, '90,50,100', 0.3);
-  for (let i = 0; i < 9; i++) { // cằm to nhăn: nhiều nếp cong ngang chồng lên nhau
-    const y = 250 + i * 8;
-    line('rgba(50,18,60,0.62)', 2.6, [92 + i * 2, y], [128, y + 7 + (i % 2) * 2, 164 - i * 2, y]);
-    line('rgba(215,160,215,0.25)', 1.4, [94 + i * 2, y + 3], [128, y + 10, 162 - i * 2, y + 3]);
-  }
+  soft(128, 201, 26, 8, '40,12,50', 0.45);
+  line('rgba(40,14,50,0.45)', 2.2, [123, 204], [123, 210, 120, 216]); line('rgba(40,14,50,0.45)', 2.2, [133, 204], [133, 210, 136, 216]);
+  path([[86, 232], [104, 219, 128, 222], [152, 219, 170, 232], [152, 231, 128, 232], [104, 231, 86, 232]], '#7a3f7c');          // môi trên
+  path([[92, 234], [128, 232, 164, 234], [150, 246, 128, 247], [106, 246, 92, 234]], '#8a4a8a');                               // môi dưới dày
+  line('#1c0a28', 3.6, [83, 238], [128, 224, 173, 238]);                                                                       // khoé miệng trễ
+  soft(128, 256, 44, 9, '40,12,50', 0.55);
 });
+// cằm Thanos: một khối hàm bạnh liền mặt, khắc các rãnh DỌC (lõm vào và sẫm màu)
+function thanosChin(k, skin) {
+  const shape = geo('thanosChin' + skin, () => {
+    const g = new THREE.SphereGeometry(0.1, 160, 48), p = g.attributes.position, col = [], v = new THREE.Vector3(), c = new THREE.Color(), base = new THREE.Color(skin), dark = new THREE.Color('#5c2e66');
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const x = v.x * 1.7, fade = Math.min(1, Math.max(0, (0.062 - v.y) / 0.04)) * Math.min(1, Math.max(0, v.z / 0.03)); // không khắc lên môi và phía sau
+      const cut = Math.pow(Math.abs(Math.sin((x / 0.036) * Math.PI)), 10) * fade * (Math.abs(x) < 0.14 ? 1 : 0);
+      v.multiplyScalar(1 - 0.085 * cut); p.setXYZ(i, v.x, v.y, v.z);
+      c.copy(base).lerp(dark, cut * 0.75); col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  });
+  const chin = put(k.hh, M(shape, '#ffffff', { outline: false }), 0, -0.236, 0.142);
+  chin.material = chin.material.clone(); chin.material.vertexColors = true; chin.scale.set(1.7, 0.95, 1.1);
+}
 function thanosHead(k, skin) {
   const hh = k.hh;
   addFace(k, thanosFace());
-  nose3d(k, skin, -0.095, 0.056, 0.046, 0.268);
-  ears(k, skin, '#6a3a7a', 0.27, 1.0, 0.05);
+  nose3d(k, skin, -0.082, 0.062, 0.047, 0.262);
+  ears(k, skin, '#6a3a7a', 0.272, 0.95, 0.05);
   for (const s of [-1, 1]) {
-    put(hh, M(G.sph(0.062, 12, 9), skin, { outline: false }), s * 0.098, 0.075, 0.226).scale.set(1.55, 0.55, 0.8); // gờ mày dày
+    put(hh, M(G.sph(0.05, 14, 10), skin, { outline: false, soft: true }), s * 0.082, 0.064, 0.232, 0, s * 0.33, s * 0.16).scale.set(1.75, 0.46, 0.7); // gờ mày
   }
-  for (let i = 0; i < 4; i++) put(hh, M(G.sph(0.08 - i * 0.008, 14, 10), i % 2 ? '#8e5c98' : skin, { outline: false }), 0, -0.2 - i * 0.027, 0.15 - i * 0.012).scale.set(1.5 - i * 0.1, 0.42, 0.82); // cằm to bạnh, nhiều nếp ngang chồng nhau
+  thanosChin(k, skin);
 }
 function ksanteHead(k, skin) {
   const hh = k.hh, HAIR = '#0e0a0c', GO = '#d9a63a', TE = '#3ae0c0';
@@ -1174,8 +1187,8 @@ function scUniform(k, o = {}) {
 }
 // cỡ và hào quang lấy đúng theo decorateBoss('thanos') trong main.js
 const giantThanosSpec = () => ({ ...COSTUMES.thanos.spec(), scale: 2.05 / 0.88 });
-function giantThanos(k) {
-  COSTUMES.thanos.dress(k);
+function giantThanos(k, noGauntlet) {
+  COSTUMES.thanos.dress({ ...k, noGauntlet });
   const f = k.fighter, aura = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 2.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#a06ad8', transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false }));
   aura.position.y = 1.1; aura.userData.fx = 1; f.group.add(aura); f.heroAura = aura;
   f.tall = 2.12 / 2.05;                        // boss cao hơn bề ngang một chút
@@ -2950,6 +2963,7 @@ export const COSTUMES = {
       for (const a of [k.L, k.R]) { put(a.sh, M(G.tor(0.095, 0.016, 16), GO), 0, -0.2, 0, Math.PI / 2); }
       for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.08, 0.07, 0.2, 12), GO, { outline: true }), 0, -0.34, 0); put(lg.knee, M(G.sph(0.08, 10, 8), GO, { outline: true }), 0, -0.04, 0.04).scale.set(1, 0.9, 0.8); }
       k.wrist(GO, -0.21, 0.14);
+      if (k.noGauntlet) return; // Thanos người chơi dạng thường: chưa đeo găng
       // Găng tay Vô Cực (tay trái): bao tay vàng, mu bàn tay lục giác, 6 viên đá phát sáng
       const hand = k.L.hand, stones = [], SC = ['#ffd23a', '#b04aff', '#3a8aff', '#ff2a3a', '#ff8a1a', '#3aff6a']; // Mind, Power, Space, Reality, Soul, Time
       put(hand, M(G.sph(0.115, 14, 10), GO, { outline: true, ot: 1.05 }), 0, -0.01, 0).scale.set(1.15, 1.05, 1.15);
@@ -3161,8 +3175,8 @@ export const COSTUMES = {
   // đai vải xanh buông hai đuôi, quần xám đen thùng thình, bao cổ tay và bốt xanh
   // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
   gokuape: { spec: () => base('#eabb22', '#c49016', '#e2a878', { skin: '#e2a878', sleeve: '#eabb22', leg: '#eabb22', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
-  // Thanos người chơi (id obrakhan, cả dạng Lõi Sao): y hệt boss Thanos – cùng trang phục, cỡ 2.05 × 2.12, hào quang tím
-  obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k); } },
+  // Thanos người chơi (id obrakhan): như boss Thanos, cỡ 2.05 × 2.12, hào quang tím · obrakhancore (chiêu Z): đeo thêm Găng Tay Vô Cực
+  obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k, true); } },
   obrakhancore: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k); } },
   gokussj4: {
     spec: () => base('#c4184e', '#2e2a30', '#2a6ab8', { sleeve: '#c4184e', leg: '#2e2a30', shin: '#2e2a30', skin: '#f2c8a0', scale: 1.08, head: 'goku' }),
