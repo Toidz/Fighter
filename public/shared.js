@@ -94,7 +94,7 @@
     thuan: { desc: 'Sếp cao ráo mặc vest. Đánh trúng ai là hồi máu. Giảm 50% sát thương từ vũ khí tầm xa.', tip: 'Thấy vùng đỏ thì chạy sang bên; khi sếp hét hãy đỡ khiên hoặc ra xa. Hạ thư ký sớm kẻo được sếp hồi máu.', melee: 'Quật laptop',
       skills: { ult: ['', 'Nhìn thẳng một vùng hình nón, khiên không đỡ được.'], blink: ['Dịch chuyển áp sát', 'Cứ 10 giây lại hiện ra ngay sau lưng người chơi rồi quật laptop.'], secretaries: ['Gọi thư ký', 'Gọi 4 cô thư ký (bút, sách, bình nước): máu, sức đánh, tốc chạy, phòng thủ bằng 1/4 sếp. Thư ký có mặt từ 20 giây trở lên được hồi máu mỗi khi sếp ra chiêu.'], laptop: ['Ném màn hình laptop', 'Ném laptop bay vòng cung, nổ lan.'], scream: ['Hét lớn', 'Làm bất động mọi người ở gần.'] } },
   };
-  const BOSS_BY_MAP = { beach: 'firedragon', street: 'warrior', cemetery: 'demon', park: 'icedragon', tea: 'wukong', office: 'thuan', desert: 'ksante', forest: 'emiu', jujutsu: 'gojo', stadium: 'bay', titan: 'thanos', stream: 'tusena', neon: 'aiboss', space: 'xeno' };
+  const BOSS_BY_MAP = { office: 'thuan', desert: 'ksante', jujutsu: 'gojo', stadium: 'bay', titan: 'thanos', stream: 'tusena' };
 
   // Chế độ chơi + đội
   const MODES = {
@@ -1366,13 +1366,7 @@
 
   const MAPS = {
     zombie:   { name: 'Vùng Đất Chết', icon: '🧟', desc: 'Chiến dịch hợp tác sống sót: 6 khu liên kết (dân cư, trung tâm, quân sự, tàu điện ngầm, phòng thí nghiệm, vùng đất chết), 8 loại zombie, 6 boss, nhiệm vụ, wave, nhiễm virus, chế tạo, ngày/đêm. Chơi 1 mình hoặc cùng bạn bè.', half: 90, seed: 2026, noBoss: 1, zm: 1 },
-    beach:    { name: 'Bãi biển',    icon: '🏖️', desc: 'Bãi cát rộng, dừa, thuyền mắc cạn, 6 nhà gỗ. Boss: 🐉 Rồng Lửa.', half: 75, seed: 11 },
-    street:   { name: 'Khu phố',     icon: '🏙️', desc: 'Ngã tư đêm, xe đỗ, 10 cửa hàng. Boss: ⚡ Chiến Thần Kim Quang.', half: 72, seed: 22 },
-    cemetery: { name: 'Nghĩa trang', icon: '⚰️', desc: 'Sương mù, bia mộ, nhà nguyện và hầm mộ cổ. Boss: 👹 Quỷ Vương.', half: 70, seed: 33 },
-    park:     { name: 'Công viên',   icon: '⛲', desc: 'Đài phun nước, quán cà phê, 7 nhà nghỉ chân. Boss: 🧊 Rồng Băng.', half: 75, seed: 44 },
-    tea:      { name: 'Quán trà đá', icon: '🍵', desc: 'Vỉa hè Sài Gòn, ghế nhựa, 8 căn nhà phố. Boss: 🐒 Tôn Ngộ Không.', half: 64, seed: 55 },
     desert:   { name: 'Sa mạc',      icon: '🏜️', desc: "Cồn cát nóng bỏng, xương rồng, tàn tích đá cổ, 6 nhà đất. Boss: 🛡️ K'Sante.", half: 70, seed: 77 },
-    forest:   { name: 'Rừng hoa',    icon: '🌺', desc: 'Khu rừng rậm rạp, cây cổ thụ, anh đào, phượng tím và thảm hoa rực rỡ, 6 nhà gỗ. Boss: 🌸 Kẻ Hủy Diệt Giấc Mơ.', half: 70, seed: 88 },
     stadium:  { name: 'Sân World Cup', icon: '🏟️', desc: 'Sân vận động World Cup: mặt cỏ kẻ sọc, khung thành, bảng quảng cáo, khán đài kín người. Boss: ⚽ Anh Bảy.', half: 70, seed: 99 },
     titan:    { name: 'Hành tinh Titan', icon: '🟣', desc: 'Hành tinh Titan hoang tàn dưới bầu trời tím cam: tàn tích đá đen, tinh thể phát sáng, đá tảng sắc nhọn và mặt trăng khổng lồ. Boss: 🟣 Thanos.', half: 70, seed: 111 },
     stream:   { name: 'Phòng Stream', icon: '🎧', desc: 'Studio livestream về đêm: sàn LED nhấp nháy, dàn loa thùng, cột đèn neon, bàn ghế gaming, màn hình lớn chiếu trận Liên Minh, 6 phòng stream. Boss: 🎧 Tú Sena.', half: 66, seed: 135 },
@@ -1380,8 +1374,6 @@
     italy:    { name: 'Phố Ý (Italy)', icon: '🇮🇹', desc: 'Thị trấn Ý kiểu cs_italy (Half-Life): quảng trường lát đá, tháp chuông, cổng vòm, chợ rau quả, hầm rượu vang, 9 căn nhà. Không có boss – người sống sót cuối cùng thắng.', half: 66, seed: 123, noBoss: 1 },
     tenkaichi: { name: 'Võ đài Thiên hạ đệ nhất', icon: '🐉', desc: 'Võ đài Dragon Ball: mỗi người được bốc ngẫu nhiên 3 nhân vật nguyên tác (có đủ chiêu Q, E, C, 7000 máu), chọn 1 rồi bấm Sẵn sàng, đủ người sẵn sàng là đấu. Không có boss.', half: 44, seed: 7, noBoss: 1, randomAnime: 1, pick3: 1 },
     aram:     { name: 'Cầu Băng (ARAM)', icon: '❄️', desc: 'ARAM 5 đấu 5 trên một cây cầu băng hẹp, RANDOM nhân vật anime (thiếu người thì bot vào thay). Mỗi đội 3 trụ (2 trụ phụ 10.000 máu, 1 trụ chính 50.000 máu), phá trụ chính đối phương là thắng. Gục thì 15 giây sau hồi sinh ở tế đàn. Không có cục máu hay rương vũ khí – chỉ có rương lõi: nhặt đủ 3 rương được chọn 1 trong 3 lõi.', half: 64, halfX: 11, seed: 5, noBoss: 1, randomAnime: 1, aram: 1 },
-    neon:     { name: 'Phố Neon', icon: '🌃', desc: 'Thành phố tương lai về đêm dưới mưa: biển hiệu neon, xe bay đỗ ven đường, máy bán hàng, tháp hologram, 8 cửa hiệu. Thỉnh thoảng cả khu MẤT ĐIỆN tối om vài giây. Boss: 🤖 Chủ Nhiệm AI.', half: 68, seed: 147, blackout: 1 },
-    space:    { name: 'Trạm Không Gian', icon: '🛰️', desc: 'Trạm vũ trụ quỹ đạo: TRỌNG LỰC THẤP (nhảy cao, bị hất văng xa), lò phản ứng giữa trạm, khoang thuỷ canh, cửa sổ nhìn ra Trái Đất. Định kỳ một vách bị thủng, HÚT người về phía lỗ thủng. Boss: 👽 Dị Chủng X.', half: 64, seed: 159, grav: 0.5, breach: 1 },
     office:   { name: 'Công ty',    icon: '🏢', desc: 'Văn phòng rộng: dãy bàn làm việc, phòng họp, phòng máy chủ. Boss: 👔 Anh Thuận.', half: 56, seed: 66 },
   };
 
@@ -1396,7 +1388,7 @@
   }
 
   const mapCache = {};
-  const FLAT_ROOF = new Set(['streamroom', 'titanruin', 'adobe', 'meeting', 'shop', 'neonshop', 'spacepod']); // kiểu nhà mái bằng (khớp maps.js)
+  const FLAT_ROOF = new Set(['streamroom', 'titanruin', 'adobe', 'meeting', 'shop']); // kiểu nhà mái bằng (khớp maps.js)
   function houseCols(o) {
     const cols = [], c = Math.cos(o.ry), sn = Math.sin(o.ry);
     const add = (lx, lz) => cols.push({ x: o.x + lx * c + lz * sn, z: o.z - lx * sn + lz * c, r: 0.62, h: o.h });
@@ -1525,7 +1517,7 @@
   function genMap(id) {
     if (mapCache[id]) return mapCache[id];
     if (id === 'zombie' || id.startsWith('zombie@')) return (mapCache[id] = genZombie(id, MAPS.zombie, +id.split('@')[1] || 0)); // zombie@n: n cổng đã mở
-    const meta = MAPS[id] || MAPS.beach;
+    const meta = MAPS[id] || MAPS.desert;
     if (meta.aram) return (mapCache[id] = genAram(id, meta));
     const R = rng(meta.seed);
     const half = meta.half;
@@ -1585,66 +1577,7 @@
     }
     const car = (o) => two(o, 0.95, 1.0);
 
-    if (id === 'beach') {
-      fixed('hut', -38, -34, 3, 3.2, 0.3);
-      fixed('hut', 48, -42, 3, 3.2, 1.2);
-      fixed('boat', 34, 30, 2.6, 1.5, 0.6, (o) => two(o, 1.3, 1.3));
-      fixed('boat', -50, 52, 2.6, 1.5, 2.2, (o) => two(o, 1.3, 1.3));
-      houses('cabin', 6, 9, 7, 3.4, 14);
-      scatter('palm', 55, 0.4, 0.4, 7, 9);
-      scatter('rock', 28, 1.0, 1.8, 1.2, 2.2);
-      scatter('umbrella', 20, 0.3, 0.3, 2.4, 2.4);
-      scatter('lounger', 20, 0.8, 0.8, 0.5, 0.5);
-      scatter('sandcastle', 10, 0.9, 0.9, 1, 1);
-    } else if (id === 'street') {
-      houses('shop', 10, 12, 9, 4.2, 14);
-      scatter('car', 30, 2.0, 2.0, 1.5, 1.5, { snap: true, cols: car });
-      scatter('dumpster', 8, 1.3, 1.3, 1.5, 1.5, { snap: true, cols: (o) => two(o, 0.5, 0.9) });
-      scatter('lamp', 28, 0.25, 0.25, 5, 5);
-      scatter('crate', 26, 0.75, 0.75, 1.2, 1.2);
-      scatter('planter', 20, 0.8, 0.8, 1.1, 1.1);
-      scatter('bin', 20, 0.4, 0.4, 1, 1);
-      scatter('cone', 26, 0.25, 0.25, 0.7, 0.7);
-    } else if (id === 'cemetery') {
-      fixed('crypt', -30, -28, 3.2, 4.5, 0.5, (o) => two(o, 1.3, 1.9));
-      fixed('crypt', 34, 30, 3.2, 4.5, 2.4, (o) => two(o, 1.3, 1.9));
-      fixed('crypt', -46, 40, 3.2, 4.5, 1.4, (o) => two(o, 1.3, 1.9));
-      fixed('crypt', 50, -44, 3.2, 4.5, 3.6, (o) => two(o, 1.3, 1.9));
-      houses('chapel', 2, 9, 13, 5, 16);
-      houses('cabin', 4, 8, 7, 3.4, 14);
-      scatter('deadtree', 28, 0.5, 0.5, 6, 7);
-      scatter('angel', 14, 0.6, 0.6, 2.6, 2.6);
-      scatter('grave', 150, 0.45, 0.45, 1.1, 1.5, { ring: 8 });
-      scatter('lantern', 16, 0.2, 0.2, 2.8, 2.8);
-    } else if (id === 'park') {
-      fixed('fountain', 0, 0, 3.6, 1.3, 0);
-      houses('pavilion', 4, 10, 8, 3.6, 14);
-      houses('townhouse', 3, 11, 9, 4, 18);
-      scatter('tree', 55, 0.5, 0.5, 7, 9);
-      scatter('bench', 28, 0.9, 0.9, 0.6, 0.6);
-      scatter('flowerbed', 20, 1.4, 1.4, 0.5, 0.5);
-      scatter('lamp', 28, 0.25, 0.25, 5, 5);
-      scatter('kiosk', 4, 2.0, 2.0, 3, 3, { ring: 12 });
-      scatter('statue', 6, 0.8, 0.8, 3.6, 3.6, { ring: 9 });
-      scatter('bin', 16, 0.4, 0.4, 1, 1);
-    } else if (id === 'tea') {
-      fixed('banyan', -32, -30, 1.5, 10, 0);
-      fixed('banyan', 40, 36, 1.5, 10, 0);
-      const clusters = [[-12, -10], [12, -12], [-14, 12], [11, 11], [0, 0], [-30, 2], [30, -4], [2, -30], [-4, 30]];
-      clusters.forEach(([cx, cz], i) => {
-        fixed('teatable', cx, cz, 0.65, 0.75, i);
-        for (let j = 0; j < 4; j++) {
-          const a = j * Math.PI / 2 + 0.7 + i;
-          fixed('stool', cx + Math.sin(a) * 1.25, cz + Math.cos(a) * 1.25, 0.3, 0.42, a);
-          obs[obs.length - 1].s = j;
-        }
-      });
-      houses('townhouse', 8, 10, 8, 4, 16);
-      scatter('parasol', 14, 0.2, 0.2, 3.1, 3.1);
-      scatter('bike', 22, 1.1, 1.1, 1.1, 1.1, { cols: (o) => two(o, 0.55, 0.5) });
-      scatter('cooler', 10, 0.6, 0.6, 0.8, 0.8);
-      scatter('crate', 14, 0.6, 0.6, 0.7, 0.7);
-    } else if (id === 'office') {
+    if (id === 'office') {
       for (const px of [-15, 15]) for (const pz of [-15, 15]) fixed('pillar', px, pz, 0.8, 9, 0);
       houses('meeting', 5, 10, 8, 3.4, 18);
       scatter('desk', 38, 1.5, 1.5, 0.95, 0.95, { snap: true, ring: 8, cols: (o) => [{ x: o.x + Math.cos(o.ry) * 0.6, z: o.z - Math.sin(o.ry) * 0.6, r: 0.62, h: o.h }, { x: o.x - Math.cos(o.ry) * 0.6, z: o.z + Math.sin(o.ry) * 0.6, r: 0.62, h: o.h }] });
@@ -1655,18 +1588,6 @@
       scatter('watercooler', 8, 0.4, 0.4, 1.5, 1.5);
       scatter('printer', 8, 0.7, 0.7, 1.05, 1.05, { snap: true });
       scatter('officechair', 20, 0.4, 0.4, 0.55, 0.55);
-    } else if (id === 'forest') {
-      for (const [x, z, ry] of [[-26, -22, 0.4], [27, -25, 2.1], [-24, 27, 4.0], [25, 24, 5.3]]) fixed('ancient', x, z, 1.4, 12, ry);
-      fixed('flowerarch', 0, -15, 0, 3.4, 0, (o) => two({ ...o, ry: Math.PI / 2 }, 1.7, 0.3));
-      fixed('flowerarch', 0, 15, 0, 3.4, Math.PI, (o) => two({ ...o, ry: Math.PI / 2 }, 1.7, 0.3));
-      houses('cabin', 6, 9, 7, 3.4, 16);
-      scatter('tree', 46, 0.5, 0.5, 7, 10);
-      scatter('bloomtree', 40, 0.45, 0.45, 5.5, 8.5);
-      scatter('flowerbush', 34, 0.8, 1.1, 0.9, 1.2);
-      scatter('flowerbed', 10, 1.4, 1.4, 0.5, 0.5, { ring: 8 });
-      scatter('log', 12, 0.6, 0.6, 0.6, 0.6, { cols: (o) => two(o, 0.7, 0.45) });
-      scatter('mushroom', 14, 0.3, 0.3, 0.8, 1.3);
-      scatter('flowerpatch', 160, 0, 0, 1.2, 2.6);
     } else if (id === 'jujutsu') {
       const gate = (o) => two({ ...o, ry: o.ry + Math.PI / 2 }, 2.3, 0.4);
       fixed('torii', 0, -20, 0, 6, 0, gate); fixed('torii', 0, 20, 0, 6, Math.PI, gate); fixed('torii', -20, 0, 0, 6, Math.PI / 2, gate); fixed('torii', 20, 0, 0, 6, -Math.PI / 2, gate);
@@ -1734,27 +1655,6 @@
       scatter('lamp', 16, 0.25, 0.25, 5, 5, { ring: 11 });
       scatter('bench', 10, 0.9, 0.9, 0.6, 0.6, { ring: 9 });
       scatter('car', 5, 2.0, 2.0, 1.5, 1.5, { snap: true, ring: 22, cols: car });
-    } else if (id === 'neon') {
-      // phố neon: 4 tháp hologram quanh quảng trường giữa, cửa hiệu, xe bay đỗ, máy bán hàng, biển hiệu
-      for (const [x, z] of [[-17, -17], [17, -17], [-17, 17], [17, 17]]) fixed('holo', x, z, 1.1, 8, 0);
-      houses('neonshop', 8, 11, 9, 4.6, 18);
-      scatter('car', 16, 2.0, 2.0, 1.5, 1.5, { snap: true, ring: 12, cols: car });
-      scatter('neonpillar', 12, 0.6, 0.6, 4, 6.5, { ring: 14 });
-      scatter('vending', 14, 0.7, 0.7, 2.1, 2.1, { snap: true, ring: 10 });
-      scatter('neonsign', 10, 0.45, 0.45, 5.5, 7.5, { ring: 16 });
-      scatter('crate', 14, 0.75, 0.75, 1.2, 1.2, { ring: 10 });
-      scatter('ledcube', 10, 0.7, 0.7, 1.4, 1.4, { ring: 10 });
-      scatter('bin', 12, 0.4, 0.4, 1, 1, { ring: 9 });
-    } else if (id === 'space') {
-      // trạm không gian: lò phản ứng giữa trạm, khoang tròn, thùng hàng, bảng điều khiển, bồn nhiên liệu, ăng-ten
-      fixed('reactor', 0, 0, 2.6, 5, 0);
-      for (const [x, z] of [[-20, 0], [20, 0], [0, -20], [0, 20]]) fixed('spacepillar', x, z, 0.9, 7, 0);
-      houses('spacepod', 6, 10, 9, 4, 20);
-      scatter('spacecrate', 26, 0.8, 0.8, 1.3, 1.3, { snap: true, ring: 8 });
-      scatter('console', 14, 0.8, 0.8, 1.3, 1.3, { snap: true, ring: 9 });
-      scatter('fueltank', 10, 1.1, 1.1, 3.2, 3.2, { ring: 14 });
-      scatter('antenna', 6, 0.6, 0.6, 5, 5, { ring: 18 });
-      scatter('spacepillar', 10, 0.9, 0.9, 7, 7, { ring: 14 });
     } else if (id === 'desert') {
       for (const [x, z] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) fixed('obelisk', x, z, 1.1, 8, 0);
       houses('adobe', 6, 9, 8, 3.6, 16);
@@ -1803,7 +1703,7 @@
       else if (o.r > 0) cols.push({ x: o.x, z: o.z, r: o.r, h: o.h });
     }
     // nóc nhà đứng được: mái bằng (cao h + 0,35) hoặc mái chóp (cao dần tới h + rh ở giữa)
-    const roofs = obs.filter((o) => o.k === 'house').map((o) => ({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, flat: FLAT_ROOF.has(o.style), rh: o.style === 'chapel' ? 3.0 : o.h * 0.6 }));
+    const roofs = obs.filter((o) => o.k === 'house').map((o) => ({ x: o.x, z: o.z, ry: o.ry, w: o.w, d: o.d, h: o.h, flat: FLAT_ROOF.has(o.style), rh: o.h * 0.6 }));
     const m = { id, name: meta.name, half, obstacles: obs, cols, roofs, spawns, pickups, boss, vspots };
     mapCache[id] = m;
     return m;

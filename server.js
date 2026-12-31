@@ -472,7 +472,7 @@ function handle(p, m) {
       const id = String(1000 + Math.floor(Math.random() * 9000));
       const room = {
         id, name: String(m.name || 'Phòng của ' + S.cleanProfile(m.profile).name).replace(/[<>&"']/g, '').slice(0, 24),
-        map: S.MAPS[m.map] ? m.map : 'beach', mode: MODES[m.mode] ? m.mode : 'solo', max: clamp(parseInt(m.max, 10) || 6, 2, 12),
+        map: S.MAPS[m.map] ? m.map : 'desert', mode: MODES[m.mode] ? m.mode : 'solo', max: clamp(parseInt(m.max, 10) || 6, 2, 12),
         host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
         mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000,
       };
@@ -491,7 +491,7 @@ function handle(p, m) {
       if (r) leaveRoom(p);
       p.profile = playerProfile(m.profile);
       const id = 'demo' + nextPid++;
-      const room = { id, demo: true, name: 'Demo', map: 'beach', mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
+      const room = { id, demo: true, name: 'Demo', map: 'desert', mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
         mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000 };
       rooms.set(id, room);
       p.room = room; p.team = -1; room.players.set(p.id, p);
@@ -502,7 +502,7 @@ function handle(p, m) {
       const bt = String(m.bt || ''); if (!BOSS_TYPES[bt]) break;
       if (r) leaveRoom(p);
       p.profile = playerProfile(m.profile);
-      const id = 'bdemo' + nextPid++, mapId = Object.keys(S.BOSS_BY_MAP).find((k) => S.BOSS_BY_MAP[k] === bt) || 'beach';
+      const id = 'bdemo' + nextPid++, mapId = Object.keys(S.BOSS_BY_MAP).find((k) => S.BOSS_BY_MAP[k] === bt) || 'desert';
       const room = { id, demo: true, bossDemo: bt, name: 'Demo boss', map: mapId, mode: 'solo', max: 3, host: p.id, state: 'lobby', players: new Map(), projs: [], actions: [], seq: 0, goAt: 0, resetAt: 0,
         mobs: new Map(), drops: new Map(), veh: new Map(), dseq: 0, pkseq: 10000 };
       rooms.set(id, room);
@@ -4015,7 +4015,6 @@ function tickRoom(room, dt) {
   if (room.state === 'playing') tickMobs(room, dt, t, map);
   if (room.state === 'playing' && room.aram && t >= room.goAt) aramTick(room, t);
   if (room.state === 'playing' && room.zm) Z.tick(room, dt, t);
-  H.mapTick(room, t); // Phố Neon: mất điện · Trạm Không Gian: thủng vách
 
   for (const p of room.players.values()) {
     if (p.rad && !(p.alive && (titanOn(p) || H.dragonOn(p) || H.apeOn(p) || H.gunOn(p)))) { p.rad = 0; p.h = 0; } // hết dạng Titan / rồng / khỉ khổng lồ / Quỷ Súng: trả hitbox về người thường
@@ -4073,7 +4072,7 @@ function tickRoom(room, dt) {
 }
 
 /* ------------------------------------------------------------------ Bot */
-const gravOf = (room) => (S.MAPS[room.map] || {}).grav || 1; // Trạm Không Gian: trọng lực thấp
+const gravOf = (room) => (S.MAPS[room.map] || {}).grav || 1; // MAPS.<id>.grav: trọng lực riêng của map
 function botThink(room, b, dt, map) {
   const t = now();
   const ai = b.ai;
@@ -4168,7 +4167,7 @@ function botThink(room, b, dt, map) {
   }
 }
 
-// chiêu riêng của nhóm nhân vật mới + sự kiện map Phố Neon / Trạm Không Gian
+// chiêu riêng của nhóm nhân vật mới
 const H = require('./heroes.js')({ S, C, now, bcast, send, damage, areaHit, beamHit, coneHit, targets, friendly, invis, setHaste, pullTo, knockUp, mapOf, dismount, spawnMinion, maxHpOf, blindArea, setWeak });
 const Z = require('./zombie.js')({
   S, C, now, mapOf, WEAPONS, RARE, rollWeapon, rand, bcast, send, damage, areaHit, targets, friendly, steer, moveMob, nearestFoe, knockUp, mobInfo, addDrop,

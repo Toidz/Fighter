@@ -1,4 +1,4 @@
-// Chiêu riêng của nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro) và sự kiện của map Phố Neon / Trạm Không Gian.
+// Chiêu riêng của nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro).
 // server.js gọi: sp[kind](room, p, K, yaw, second, m) trong useSpecial, c[kind](room, p, K, m) trong useC, z[kind](room, p, K, m) trong useZ (cả hai đã tính hồi chiêu trước khi gọi), mapTick(room, t) mỗi nhịp.
 // Mọi sát thương đi qua damage / areaHit / beamHit của server.js.
 module.exports = function createHeroes(A) {
@@ -264,34 +264,6 @@ module.exports = function createHeroes(A) {
       return true;
     },
   };
-
-  /* ------------------------------------------------------------ Sự kiện map */
-  // Phố Neon: mất điện định kỳ (client làm tối màn hình) · Trạm Không Gian: thủng vách, hút người về phía lỗ thủng
-  function mapTick(room, t) {
-    const meta = S.MAPS[room.map] || {};
-    if (!(meta.blackout || meta.breach) || room.state !== 'playing' || t < room.goAt || room.demo) return;
-    if (!room.mapEv || room.mapEv.go !== room.goAt) room.mapEv = { go: room.goAt, next: room.goAt + 25000, b: null };
-    const ev = room.mapEv;
-    if (meta.blackout && t >= ev.next) { ev.next = t + 30000 + Math.random() * 15000; bcast(room, { t: 'mapev', k: 'blackout', d: 6 }); }
-    if (!meta.breach) return;
-    if (!ev.b && t >= ev.next) {
-      const h = mapOf(room).half - 2, pts = [[h, 0], [-h, 0], [0, h], [0, -h]], [x, zz] = pts[Math.floor(Math.random() * pts.length)];
-      ev.b = { x, z: zz, from: t + 2500, until: t + 6500, tick: 0 };
-      bcast(room, { t: 'mapev', k: 'breach', x, z: zz, warn: 2.5, d: 4 });
-    }
-    const b = ev.b;
-    if (!b || t < b.from || t < b.tick) return;
-    b.tick = t + 400;
-    for (const p of room.players.values()) {
-      if (!p.alive) continue;
-      const dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz);
-      if (d > 30 || d < 0.6) continue;
-      const step = Math.min(d - 0.6, 0.6 + 2.2 * (1 - d / 34));
-      pullTo(room, p, p.x + (dx / d) * step, p.z + (dz / d) * step, 380);
-      if (d < 4 && !(p.godUntil > t)) damage(room, p, p, p.maxHp * 0.03, 0, 0, 0, 'bleed', { tr: 1, noEff: 1 });
-    }
-    if (t >= b.until) { ev.b = null; ev.next = t + 26000 + Math.random() * 10000; }
-  }
 
   /* ------------------------------------------------------------ Viego: cướp xác */
   // hạ gục một nhân vật: xác để lại linh hồn 6 giây, chỉ Viego đã hạ mới nhặt được · Viego chết thì thoát xác ngay
@@ -2724,5 +2696,5 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  return { sp, c, z, dragonOn, apeOn, coreOn, gunOn, hpMul, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
+  return { sp, c, z, dragonOn, apeOn, coreOn, gunOn, hpMul, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };

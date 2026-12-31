@@ -1,5 +1,5 @@
-// Client cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Đội trưởng Mỹ, Hulk, Người Nhện, Tanjiro, Zenitsu, Muzan, David, Yuta, Sanji Z) và sự kiện map Phố Neon / Trạm Không Gian.
-// main.js gọi: initHeroes(api) · heroStart(game) / heroExit() · heroSpecialFx (Q/E) · heroTryC / heroCFx (C) · heroTryZ / heroZFx (Z) · heroMapEv (tin 'mapev').
+// Client cho nhóm nhân vật mới (Quan Vũ, Ichigo, Saitama, Deku, Jotaro, Viego, Đội trưởng Mỹ, Hulk, Người Nhện, Tanjiro, Zenitsu, Muzan, David, Yuta, Sanji Z).
+// main.js gọi: initHeroes(api) · heroStart(game) / heroExit() · heroSpecialFx (Q/E) · heroTryC / heroCFx (C) · heroTryZ / heroZFx (Z).
 import * as THREE from 'three';
 import { Fighter, buildWeapon } from './character.js';
 import { yjDragon } from './dragon.js';
@@ -22,10 +22,10 @@ const basic = (c, o = 0.6, extra = {}) => new THREE.MeshBasicMaterial({ color: c
 export function initHeroes(api) {
   A = api;
   const st = document.createElement('style');
-  st.textContent = '#hxsky{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s}#hxdark{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .12s;background:radial-gradient(circle at 50% 56%,rgba(0,0,0,0) 0,rgba(0,0,0,.25) 12%,rgba(2,2,10,.96) 34%)}'
+  st.textContent = '#hxsky{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s}'
     + '#hxbanner{position:fixed;top:132px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;font:800 22px system-ui;letter-spacing:1px;color:#fff;text-shadow:0 0 12px var(--c,#f00),0 2px 3px #000;opacity:0;transition:opacity .3s}';
   document.head.appendChild(st);
-  for (const id of ['hxsky', 'hxdark', 'hxbanner']) { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); }
+  for (const id of ['hxsky', 'hxbanner']) { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); }
 }
 function banner(text, color, sec) {
   const el = $('hxbanner'); el.textContent = text; el.style.setProperty('--c', color); el.style.opacity = '1';
@@ -33,7 +33,7 @@ function banner(text, color, sec) {
 }
 export function heroStart(g) { g.grav = (S.MAPS[g.mapId] || {}).grav || 1; resetScreen(); }
 export function heroExit() { resetScreen(); }
-function resetScreen() { for (const h of rtList) clearTimeout(h); rtList.length = 0; mounts.clear(); souls.clear(); marks.clear(); curses.clear(); const c = A.canvas(); if (c) c.style.filter = ''; $('hxsky').style.opacity = '0'; $('hxdark').style.opacity = '0'; $('hxbanner').style.opacity = '0'; }
+function resetScreen() { for (const h of rtList) clearTimeout(h); rtList.length = 0; mounts.clear(); souls.clear(); marks.clear(); curses.clear(); const c = A.canvas(); if (c) c.style.filter = ''; $('hxsky').style.opacity = '0'; $('hxbanner').style.opacity = '0'; }
 // hẹn giờ theo thời gian thực (hiệu ứng toàn màn hình phải khớp với server dù máy chậm); thoát trận thì huỷ hết
 const rtList = [];
 const rt = (sec, fn) => { const h = setTimeout(() => { rtList.splice(rtList.indexOf(h), 1); if (g0()) fn(); }, sec * 1000); rtList.push(h); };
@@ -658,31 +658,6 @@ export function heroZFx(m, p, K) {
     return true;
   }
   return false;
-}
-
-/* ------------------------------------------------------------ Sự kiện map */
-export function heroMapEv(m) {
-  const g = g0(); if (!g) return;
-  if (m.k === 'blackout') { // mất điện: tối om, chỉ còn quầng sáng quanh mình
-    const el = $('hxdark'), d = m.d, set = (v) => { el.style.opacity = v; };
-    banner('⚡ MẤT ĐIỆN!', '#3ae8ff', 2.2); A.noise(0.4, 0.2, 400); A.tone(140, 0.4, 'sawtooth', 0.08, -90);
-    [[0, 1], [0.08, 0.2], [0.16, 1], [0.28, 0.35], [0.4, 1], [d - 0.5, 0.4], [d - 0.38, 1], [d - 0.25, 0], [d - 0.15, 0.7], [d, 0]].forEach(([t, v]) => rt(t, () => set(String(v))));
-    return;
-  }
-  if (m.k === 'breach') { // thủng vách trạm: báo động, rồi gió hút về lỗ thủng
-    const { x, z, warn, d } = m;
-    banner('🚨 THỦNG VÁCH TRẠM – BÁM CHẶT!', '#ff3a3a', warn + d);
-    A.warnDisk(x, z, 4, warn, '#ff3a3a');
-    for (let i = 0; i < 4; i++) A.later(i * 0.6, () => A.tone(620, 0.3, 'square', 0.07, 240));
-    A.later(warn, () => {
-      A.boom(x, 1.5, z, 3, '#ffb060', 0); A.burst(x, 1.5, z, '#ffffff', 30, 8, 0.6, 0.16, 0);
-      if (Math.hypot(g.L.x - x, g.L.z - z) < 35) g.shake = Math.max(g.shake, 0.5);
-      const grp = new THREE.Group(), bits = [];
-      for (let i = 0; i < 60; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.3), basic(i % 3 ? '#dfe8ff' : '#9aa4b8', 0.8)); grp.add(b); bits.push({ b, a: Math.random() * 6.28, r: 4 + Math.random() * 26, h: 0.3 + Math.random() * 3, s: 0.4 + Math.random() * 0.8 }); }
-      A.addFx(grp, d, (u) => { for (const q of bits) { q.r -= q.s * 0.6; if (q.r < 0.8) { q.r = 26; q.a = Math.random() * 6.28; } q.b.position.set(x + Math.sin(q.a) * q.r, q.h, z + Math.cos(q.a) * q.r); q.b.lookAt(x, q.h, z); } if (Math.random() < 0.4) A.burst(x, 1.2 + Math.random() * 2, z, '#ffcf8a', 3, 4, 0.3, 0.1, 0); });
-      A.noise(d, 0.16, 600);
-    });
-  }
 }
 
 /* ------------------------------------------------------------ Viego */

@@ -15,11 +15,10 @@
 | `public/bosses.js`, `vehicles.js`, `icons.js` | nhỏ | Mô hình rồng, xe, icon |
 | `public/index.html` | 640 | Giao diện menu, HUD |
 
-## Nhóm nhân vật mới và sự kiện map (`heroes.js`, `public/heroes.js`)
+## Nhóm nhân vật mới (`heroes.js`, `public/heroes.js`)
 
 - Quan Vũ, Ichigo, Saitama, Deku, Jotaro: Q/E dùng kind có sẵn (`nova`, `dash`, `cone`, `orb`, `rush`, `skyslam`, `airpunch`, `beam`, `buff`); Q/E kind mới `arckick`, `blackwhip` (Deku), `smashkick` (Deku), `orarush`, `starbreaker` (Jotaro) xử lý ở `H.sp[kind]` (useSpecial gọi thay phần chung, tự tính hồi chiêu); C/Z kind mới (`horse`, `dodge`, `flickwave`, `fiveslash`, `hollowmask`, `zbeam`, `timestop`) xử lý trong `heroes.js`. `useC` / `useZ` gọi `H.c[kind]` / `H.z[kind]` sau khi đã tính hồi chiêu. Stand Star Platinum của Jotaro là một `Fighter` riêng (`bossLook: 'starplat'`, trang phục trong costumes.js), dựng một lần cho mỗi Jotaro và điều khiển theo chế độ trong `public/heroes.js` (`standFx`).
-- `H.mapTick`: Phố Neon (`MAPS.neon.blackout`) gửi tin `mapev` k `blackout`; Trạm Không Gian (`MAPS.space.breach`) gửi k `breach` rồi hút người bằng `pullTo`. Trọng lực thấp: `MAPS.space.grav` (client `g.grav`, bot `gravOf(room)`).
-- Hiệu ứng toàn màn hình (xám khi ngừng thời gian, tối khi mất điện) hẹn giờ bằng thời gian thực (`rt` trong `public/heroes.js`), không dùng `later` của game.
+- Hiệu ứng toàn màn hình (xám khi ngừng thời gian) hẹn giờ bằng thời gian thực (`rt` trong `public/heroes.js`), không dùng `later` của game.
 
 ## Map Zombie (chiến dịch hợp tác)
 
@@ -36,6 +35,12 @@
 - So sánh khi nghi ngờ hình sai: gõ `__brawl.game.noBatch = true` trong console để tắt gộp.
 - `gfx.js` đặt `forceSinglePass` cho `MeshBasicMaterial` có `depthWrite: false`: hiệu ứng hai mặt chỉ vẽ một lần. Hiệu ứng mới nên luôn có `depthWrite: false`.
 - Vật liệu toon mới phải có `gradientMap`: Three.js 0.160 dùng lẫn shader giữa loại có và không có bảng bậc sáng.
+
+## Hiệu năng HUD
+
+- `updateHud()` chỉ đánh dấu cần vẽ; `drawHud()` chạy cuối `updateGame`, tối đa một lần mỗi khung hình, bình thường 15 lần mỗi giây.
+- Ghi chữ bằng `setT(el, v)`, thanh máu / hồi chiêu bằng `barX` / `barY` (transform). Không gán thẳng `textContent`, `style.width`, `style.height` mỗi khung hình: gán lại đúng giá trị cũ vẫn làm trình duyệt tính lại bố cục.
+- Hoạt ảnh CSS trong trận chỉ dùng `transform` / `translate` / `scale` / `opacity`. Cụm HUD hay đổi đặt `will-change` để nằm ở lớp vẽ riêng (cuối phần CSS của `index.html`).
 
 ## Mô hình mạng
 
