@@ -166,6 +166,8 @@ function rebuildPreview(roll = '') {
   const o = roll && S.OUTFITS.find((x) => x.id === roll); pvRoll = o ? roll : '';
   pFighter = new Fighter(o ? { ...profile, skin: '#ffdcc2', acc: 'none', ...o.preset, outfit: roll, weapons: [S.SIG_WEAPON[roll] || 'fist', 'fist'] } : profile); pivot.add(pFighter.group);
   pFighter.group.traverse((o) => { if (o.isMesh && !o.userData.outline) o.castShadow = true; });
+  if (pFighter.heroAura) pFighter.heroAura.castShadow = false;
+  if (pFighter.tall) pFighter.group.scale.setScalar(1.1); // nhân vật khổng lồ: thu lại cho vừa khung chọn
 }
 
 function onResize() {
@@ -450,6 +452,7 @@ function shootThumb(id) {
   const o = S.OUTFITS.find((x) => x.id === id), { r, scene, cam } = thumbR;
   const f = new Fighter(S.cleanProfile({ gender: 'm', hair: 'short', ...o.preset, outfit: id, weapons: ['fist', 'fist'] }));
   f.group.traverse((x) => { if (x.isMesh && x.geometry.type === 'TorusGeometry' && x.getWorldPosition(new THREE.Vector3()).y < 0.2) x.visible = false; }); // ẩn vòng dưới chân
+  if (f.tall) f.group.scale.setScalar(1.1); // nhân vật khổng lồ: thu lại cho vừa ảnh
   scene.add(f.group); r.render(scene, cam); thumbs.set(id, r.domElement.toDataURL('image/png')); scene.remove(f.group);
 }
 function fillThumbs() {
@@ -6092,7 +6095,7 @@ function updateGame(dt) {
     // to + vạm vỡ: chiêu cường hoá (bulk) và dạng biến hình (Gear 4, Ultra Ego…)
     const FM = p.form ? S.formsOf(p.profile.outfit)[p.form] || {} : {}, bulkT = ((on && bk.bulk) || 1) * (FM.bulk || 1);
     f.bulkS = (f.bulkS || 1) + (bulkT - (f.bulkS || 1)) * Math.min(1, dt * 7); f.formS = (f.formS || 1) + ((FM.scale || 1) - (f.formS || 1)) * Math.min(1, dt * 7);
-    { const s = f.baseScale * f.buffS * f.formS; f.group.scale.set(s * f.bulkS, s, s * f.bulkS); }
+    { const s = f.baseScale * f.buffS * f.formS; f.group.scale.set(s * f.bulkS, s * (f.tall || 1), s * f.bulkS); }
     if (big > 1 && Math.random() < dt * 9) burst(p.x, p.y + Math.random() * 3, p.z, bk.c, 1, 1, 0.7, 0.16, -2);
     const iced = p.alive && fxs.freezeT > 0;
     if (iced && !f.ice) { f.ice = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 2.3, 7), new THREE.MeshBasicMaterial({ color: '#a8ecff', transparent: true, opacity: 0.42, depthWrite: false })); f.ice.position.y = 1.15; if (f.big) { f.ice.scale.setScalar(f.big.tag); f.ice.position.y *= f.big.tag; } f.group.add(f.ice); }

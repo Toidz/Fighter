@@ -21,6 +21,7 @@ Phải sửa đủ các chỗ sau (tìm theo tên một nhân vật có sẵn, v
    - Bộ công cụ `k`: `k.box`, `k.sph`, `k.cone`, `k.cyl`, `k.tor`, `k.belt`, `k.wrist`, `k.sleeve`; khớp: `k.tp` (thân trên), `k.body` (hông), `k.hh` (tâm đầu), `k.L/k.R` (`sh`, `el`, `hand`), `k.LL/k.LR` (`hip`, `knee`).
    - Mặt trước là +Z. `G.tor(r, t, seg, arc)` – chú ý thứ tự tham số.
    - Tiện ích dáng nữ: `curvy(k, legK)` (eo thon, chân dài).
+   - Tiện ích cơ bắp: `brawn(k, '<id>', mức)` (`public/brawn.js`), gọi ở **cuối** `dress(k)`; mức 1 = lực sĩ, 0,7 = săn chắc. Nặn cả thân lẫn chi tiết gắn trên người nên hoạ tiết và giáp vẫn bám sát.
 7. `README.md`: thêm dòng mô tả nhân vật.
 
 ## Boss

@@ -251,9 +251,9 @@
     ruyi:         { name: 'Gậy Như Ý',       icon: '🐒', type: 'melee', anim: 'sweep', dmg: 30, range: 5.0, arc: 220, cd: 1.0, dur: 0.85, hit: 0.52, knock: 12, wt: 1.0, color: '#ffcc33', noLoot: 1, legend: 1,
                     desc: 'Gậy thần của Tôn Ngộ Không: tầm quét 5 m gần như vòng tròn.' },
     starcleaver:  { name: 'Đại Đao Thiên Thạch', icon: '☄️', type: 'melee', anim: 'slash', dmg: 44, range: 4.2, arc: 150, cd: 0.76, dur: 0.62, hit: 0.5, knock: 11, wt: 0.96, color: '#38f0d6', noLoot: 1, sig: 1,
-                    desc: 'Đại đao rèn từ lõi thiên thạch của Obrakhan: mỗi nhát lướt áp sát kẻ địch rồi chém rộng, hất rất mạnh. Được trang bị sẵn khi vào trận.' },
+                    desc: 'Đại đao rèn từ lõi thiên thạch của Thanos: mỗi nhát lướt áp sát kẻ địch rồi chém rộng, hất rất mạnh. Được trang bị sẵn khi vào trận.' },
     corefist:     { name: 'Quyền Lõi Sao',  icon: '👊', type: 'melee', anim: 'punchR', dmg: 40, range: 3.4, arc: 130, cd: 0.52, dur: 0.42, hit: 0.44, knock: 9, wt: 1.0, color: '#ffa62a', noLoot: 1, sig: 1, glove: 1,
-                    desc: 'Nắm đấm đá rực lửa sao của Obrakhan khi thức tỉnh Lõi Sao (chiêu Z).' },
+                    desc: 'Nắm đấm đá rực lửa sao của Thanos khi thức tỉnh Lõi Sao (chiêu Z).' },
     hassaikai:    { name: 'Chùy Hassaikai', icon: '👹', type: 'melee', anim: 'sweep', dmg: 40, range: 4.2, arc: 170, cd: 0.72, dur: 0.64, hit: 0.48, knock: 12, wt: 0.98, color: '#9a5aff', noLoot: 1, sig: 1,
                     desc: 'Chùy sắt đen khổng lồ đầy gai của Bách Thú Kaido: quét vòng rộng, mỗi cú hất văng rất mạnh. Được trang bị sẵn khi vào trận.' },
     ruyistaff:    { name: 'Như Ý Kim Cô Bổng', icon: '🐒', type: 'melee', anim: 'sweep', dmg: 32, range: 4.2, arc: 200, cd: 0.7, dur: 0.6, hit: 0.4, knock: 8, wt: 1.04, color: '#ffcc33', noLoot: 1, sig: 1,
@@ -397,7 +397,7 @@
     { id: 'geto', series: 'jujutsu', name: 'Geto Suguru', icon: '🐉', preset: { hair: 'long', hairColor: '#171d24', accent: '#5a3a8a', eye: '#2a2020', skin: '#f0d6c0', gender: 'm' } },
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#1a1f28', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
-    { id: 'obrakhan', series: 'origin', name: 'Obrakhan', icon: '☄️', preset: { hair: 'short', hairColor: '#343945', accent: '#38f0d6', eye: '#38f0d6', skin: '#4a505e', gender: 'm' } },
+    { id: 'obrakhan', series: 'marvel', name: 'Thanos', icon: '☄️', preset: { hair: 'short', hairColor: '#120a1a', accent: '#a06ad8', eye: '#3a2a50', skin: '#8a5ca8', gender: 'm' } },
   ];
   // trang phục thường (không có chiêu Q/E): đã bỏ khỏi danh sách chọn nhân vật
   const NPC_LOOKS = new Set(['office', 'sailor', 'school', 'ninja', 'samurai', 'aodai', 'street', 'maid', 'knight', 'mage', 'pirate', 'cyber', 'kimono', 'chef', 'doctor', 'racer', 'idol']);
@@ -425,7 +425,6 @@
     edgerun: '🌃 Cyberpunk: Edgerunners',
     solo:   '🗡️ Solo Leveling',
     csm:    '🪚 Chainsaw Man',
-    origin: '☄️ Nhân vật nguyên bản',
   };
   // Chiêu đặc biệt của trang phục cosplay (phím E). cd: giây. eff (ms): slow, freeze, stun, weak, bleed
   // kind: beam (gồng rồi phóng luồng) · dash (lướt chém) · nova (nổ quanh người) · cone (quét phía trước)
@@ -1012,7 +1011,7 @@
     kc: { name: 'Thế Thủ Titan', icon: '🛡️', kind: 'obguard', cd: 11, c: '#38f0d6', c2: '#c8fff4', ui: '#5af5de', win: 1200, wind: 220, len: 6.5, arc: 160, dmg: 90, fin: 150, knock: 32, up: 700,
       desc: 'Dựng đại đao trước người trong 1,2 giây: chặn hoàn toàn mọi đòn đánh. Ngay khi đỡ được đòn (hoặc hết thế thủ), PHẢN CÔNG bằng một nhát chém rộng 6,5 m hất văng kẻ địch; đỡ trúng đòn thì nhát phản công mạnh hơn.' },
     z: { name: 'Thức Tỉnh Lõi Sao', icon: '☄️', kind: 'obcore', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1300, throwAt: 260, len: 26, w: 1.6, ms: 520, tdmg: 80, knock: 22, dur: 3600, atk: 1, def: 0.3, rad: 7, dmg: 40, up: 500, say: 'Lõi sao… thức tỉnh!',
-      desc: 'Ném đại đao xuyên thẳng 26 m về phía trước rồi xé toác lồng ngực đá, thức tỉnh LÕI SAO: +100% tấn công, +30% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn: Q Nắm Đấm Lõi Sao · E Hố Không Gian · C Sóng Tận Diệt. Bấm Z lần nữa để trở về dạng thường (lúc đó Z mới hồi chiêu).' } };
+      desc: 'Ném đại đao xuyên thẳng 26 m về phía trước rồi phá vỡ giáp ngực, thức tỉnh LÕI SAO: +100% tấn công, +30% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn: Q Nắm Đấm Lõi Sao · E Hố Không Gian · C Sóng Tận Diệt. Bấm Z lần nữa để trở về dạng thường (lúc đó Z mới hồi chiêu).' } };
   // Obrakhan dạng Lõi Sao: bộ chiêu sau khi bấm Z
   SPECIALS.obrakhancore = { name: 'Nắm Đấm Lõi Sao', icon: '👊', kind: 'obquake', cd: 8, c: '#ff3a24', c2: '#ffc08a', ui: '#ff6a4a', charge: 600, rad: 12, dmg: 120, knock: 22, up: 750, stun: 500,
     desc: 'Dồn sức mạnh đỏ rực vào nắm đấm (0,6 giây) rồi ĐẤM XUỐNG MẶT ĐẤT: vụ nổ phạm vi 12 m quanh người, choáng 0,5 giây và hất tung mọi kẻ địch.',
@@ -1209,7 +1208,7 @@
     if (cd) K.cd = cd;
   }
   const PASSIVE = {
-    obrakhan:     { dr: 0.1, lunge: 5, txt: 'Sức Mạnh Titan: mỗi đòn đánh thường LƯỚT tới kẻ địch trong 5 m trước mặt rồi chém cực mạnh; thân đá bazan giảm 10% sát thương nhận vào' },
+    obrakhan:     { dr: 0.1, lunge: 5, txt: 'Sức Mạnh Titan: mỗi đòn đánh thường LƯỚT tới kẻ địch trong 5 m trước mặt rồi chém cực mạnh; thân thể titan giảm 10% sát thương nhận vào' },
     waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
     thunder:      { stunCh: 0.2, stun: 500, txt: '20% mỗi đòn chém gây choáng 0,5 giây' },
     soundpillar:  { stunCh: 0.12, stun: 400, txt: 'Chấn âm: 12% mỗi đòn chém làm choáng 0,4 giây' },

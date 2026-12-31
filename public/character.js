@@ -4,7 +4,6 @@ import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
 import { moonSword } from './moonblade.js';
 import { kaidoClub } from './kaido.js';
-import { starCleaver } from './obrakhan.js';
 import { REF_FACE } from './faces.js';
 import { customHair, FACE_PAINT, ninBand, strawHat, strawScar } from './heads.js';
 
@@ -1201,6 +1200,7 @@ export function buildWeapon(key) {
       for (const y of [0.35, 0.7]) P(G.sph(0.022, 8, 6), GO, -0.01, y, 0, 0, 0, 0, { outline: false });
       break;
     }
+    case 'starcleaver':
     case 'thanosblade': { // Đại đao hai lưỡi của Thanos: cán dài quấn vàng, hai lưỡi thép bản rộng, gờ tím phát sáng, quả cầu vàng ở hai đầu cán
       grip = [Math.PI / 2 + 0.35, -Math.PI / 2, 0];
       wrap(-0.28, 0.28, 0.034, '#3a2a18', GOLD);
@@ -1345,7 +1345,6 @@ export function buildWeapon(key) {
       break;
     }
     case 'hassaikai': kaidoClub(g); grip = [Math.PI / 2 + 0.05, 0, 0]; break; // chùy sắt đen đầy gai của Kaido (kaido.js)
-    case 'starcleaver': EDGE_FWD(); starCleaver(g); break; // đại đao thiên thạch của Obrakhan (obrakhan.js)
     case 'moonblade': { EDGE_FWD(); moonSword(g); break; } // kiếm thịt hồng tím đầy mắt, ba nhánh cong (moonblade.js)
     case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
       P(G.box(0.07, 0.24, 0.09), '#5a5e66', 0, -0.02); P(G.box(0.03, 0.12, 0.03), '#2a2c30', 0.045, -0.02, 0.0);
@@ -1384,7 +1383,7 @@ export function buildWeapon(key) {
     case 'shackles': break; // đấm bằng gông tay (gông và xích dựng trong trang phục)
     case 'fist': break; // tay không
   }
-  if (key === 'thanosblade') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
+  if (key === 'thanosblade' || key === 'starcleaver') g.scale.setScalar(1.45); // đại đao Thanos: to bản, dài hơn hẳn vũ khí thường
   const w = new THREE.Group();
   g.rotation.set(...grip);
   if (key === 'lucspear' || key === 'yjspear' || key === 'guandao') g.position.set(0, -0.95 * Math.cos(grip[0]), -0.95 * Math.sin(grip[0])); // cầm ở giữa cán
@@ -1554,7 +1553,6 @@ const COMBO = { slash: ['slash', 'backslash', 'chop'], sweep: ['sweep', 'backsla
 const IDLE_BY = { soundcleaver: [-0.7, 0.35, -0.9, 0, 0, 0, -0.7, 0.35, -0.9], gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
 IDLE_BY.hassaikai = [-0.55, 0.12, -2.12, 0, 0, 0, -0.1, 0.28, -0.35]; // Kaido vác chùy trên vai phải
-IDLE_BY.starcleaver = [-0.35, 0.3, -1.0, 0, 0.05, 0, -0.1, 0.36, -0.4]; // Obrakhan: đao chếch bên hông, tay trái buông nặng
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
 IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = IDLE_BY.infinityfist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
 for (const k in S.WEAPONS) if (S.WEAPONS[k].glove) IDLE_BY[k] = IDLE_BY.goldgauntlet; // găng: thủ thế đấm
@@ -2225,6 +2223,7 @@ export class Fighter {
     this.stars.visible = this.stunT > 0; if (this.stars.visible) this.stars.rotation.y += dt * 4;
     this.ring.visible = !this.dead;
 
+    if (this.heroAura) { this.heroAura.visible = !this.dead; this.heroAura.rotation.y += dt; this.heroAura.scale.setScalar(1 + Math.sin(this.time * 4) * 0.06); }
     if (this.aura && this.aura.visible) { // hào quang bốc lên
       this.aura.visible = !this.dead;
       this.aura.children.forEach((m, i) => { const u = this.time * (6 + i * 2.3), [sx, sy] = m.userData.s; m.scale.set(sx * (1 + Math.sin(u) * 0.07), sy * (1 + Math.sin(u * 1.7 + i) * 0.12), sx * (1 + Math.cos(u) * 0.07)); m.rotation.y += dt * (i % 2 ? -3 : 3); m.material.opacity = [0.13, 0.11, 0.08][i] * (0.7 + Math.sin(u * 2.3) * 0.3) * (this.slim ? 0.65 : 1); });

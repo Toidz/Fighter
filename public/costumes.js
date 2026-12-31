@@ -8,7 +8,7 @@ import { attackTitan, warmAttackTitan } from './attacktitan.js';
 import { dressMoon } from './moonblade.js';
 import { dressKaido } from './kaido.js';
 import { dressApe } from './ape.js';
-import { dressObrakhan } from './obrakhan.js';
+import { brawn } from './brawn.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -1172,6 +1172,17 @@ function scUniform(k, o = {}) {
   // huy hiệu trên tay áo trái
   put(k.L.sh, M(G.box(0.012, 0.08, 0.08), WHITE, { outline: false }), 0.1, -0.1, 0); put(k.L.sh, M(G.box(0.014, 0.05, 0.05), '#3a5ab0', { outline: false }), 0.104, -0.1, 0);
 }
+// cỡ và hào quang lấy đúng theo decorateBoss('thanos') trong main.js
+const giantThanosSpec = () => ({ ...COSTUMES.thanos.spec(), scale: 2.05 / 0.88 });
+function giantThanos(k) {
+  COSTUMES.thanos.dress(k);
+  const f = k.fighter, aura = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 2.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#a06ad8', transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false }));
+  aura.position.y = 1.1; aura.userData.fx = 1; f.group.add(aura); f.heroAura = aura;
+  f.tall = 2.12 / 2.05;                        // boss cao hơn bề ngang một chút
+  f.group.scale.y = f.group.scale.x * f.tall;
+  f.big = { tag: 2.1, up: 1.8, back: 4 };      // camera và bảng tên nâng theo cỡ người
+}
+
 export const COSTUMES = {
   // ---- Quan Vũ: chiến bào xanh lục, giáp ngực vàng, áo choàng đỏ, râu dài đen tới ngực
   quanvu: {
@@ -1820,6 +1831,8 @@ export const COSTUMES = {
         put(hh, M(G.cyl(0.045, 0.045, 0.025, 14), SIL, { outline: true }), s * 0.292, -0.03, 0.0, 0, 0, Math.PI / 2);
       }
       put(tp, M(G.cyl(0.08, 0.09, 0.1, 14), NV2, { outline: true }), 0, 0.66, 0); // cổ áo
+      for (const s of [-1, 1]) put(tp, M(G.sph(0.075, 14, 10), NV, { outline: true, ot: 1.05 }), s * 0.1, 0.595, -0.015).scale.set(1.5, 0.72, 1.0); // cầu vai
+      brawn(k, 'captain', 1.1);
     },
   },
   // ---- Hulk (theo ảnh): da xanh rêu, cơ bắp khổng lồ (cầu vai, ngực, bụng sáu múi), đầu nhỏ so với thân, tóc đen ngắn rối,
@@ -1900,6 +1913,8 @@ export const COSTUMES = {
         put(eg, M(shp(1.3), BK, { outline: false }), 0, 0, 0);
         put(eg, M(shp(1.0), WH, { outline: false }), 0, 0, 0.003);
       }
+      for (const s of [-1, 1]) put(tp, wm(G.sph(0.066, 14, 10), 1.05), s * 0.1, 0.595, -0.01).scale.set(1.5, 0.7, 1.0); // cầu vai
+      brawn(k, 'spiderman', 0.85);
     },
   },
   // ---- boss Chủ Nhiệm AI: robot trắng bạc, đầu hộp có màn hình mặt xanh, lõi năng lượng ngực, 4 drone sau lưng
@@ -2031,6 +2046,8 @@ export const COSTUMES = {
         k.box(lg.knee, 0.15, 0.04, 0.2, DEEP, 0, -0.43, 0.04, 0, 0, 0, true);
         lit(lg.knee, G.cyl(0.044, 0.044, 0.016, 16), 0, -0.47, -0.02);
       }
+      for (const s of [-1, 1]) put(tp, M(G.sph(0.07, 14, 10), RED, { outline: true, ot: 1.05 }), s * 0.11, 0.6, -0.01).scale.set(1.5, 0.66, 1.05); // giáp cầu vai
+      brawn(k, 'phigiap', 1);
     },
   },
   // Anh Độ Mixi và 5 anh em: đều mặc áo MixiGaming, mỗi người một vẻ
@@ -2850,6 +2867,9 @@ export const COSTUMES = {
       }
       // râu quai nón + ria + bím dưới cằm (gokuhair.js)
       gokuRefHair(k.hh, BEARD, 'thorbeard', { sh: '#6a4a26' });
+      // tay trần: bắp tay và cẳng tay nổi khối
+      for (const a of [k.L, k.R]) { put(a.sh, M(G.sph(0.068, 14, 10), '#f0c4a0', { outline: true, ot: 1.05 }), 0, -0.16, 0.014).scale.set(1, 1.35, 1); put(a.sh, M(G.sph(0.055, 12, 9), '#f0c4a0', { outline: false }), 0, -0.13, -0.022).scale.set(1.05, 1.5, 0.95); }
+      brawn(k, 'thor', 1.2);
     },
   },
   // K'Sante: cởi trần 6 múi cơ cuồn cuộn, giáp vai vàng nhiều lớp, đai chéo ngực, thắt lưng ngọc lam, khố trắng, quấn tay vàng
@@ -3141,9 +3161,9 @@ export const COSTUMES = {
   // đai vải xanh buông hai đuôi, quần xám đen thùng thình, bao cổ tay và bốt xanh
   // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
   gokuape: { spec: () => base('#eabb22', '#c49016', '#e2a878', { skin: '#e2a878', sleeve: '#eabb22', leg: '#eabb22', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
-  // Obrakhan (nhân vật nguyên bản): titan đá bazan khe nứt xanh ngọc · obrakhancore: dạng Lõi Sao (chiêu Z)
-  obrakhan: { spec: () => base('#343945', '#2c2a2e', '#343945', { skin: '#4a505e', leg: '#343945', noHair: true, noFace: true, noEars: true, scale: 1.3 }), dress(k) { dressObrakhan(k, false); } },
-  obrakhancore: { spec: () => base('#343945', '#2c2a2e', '#343945', { skin: '#4a505e', leg: '#343945', noHair: true, noFace: true, noEars: true, scale: 1.5 }), dress(k) { dressObrakhan(k, true); } },
+  // Thanos người chơi (id obrakhan, cả dạng Lõi Sao): y hệt boss Thanos – cùng trang phục, cỡ 2.05 × 2.12, hào quang tím
+  obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k); } },
+  obrakhancore: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k); } },
   gokussj4: {
     spec: () => base('#c4184e', '#2e2a30', '#2a6ab8', { sleeve: '#c4184e', leg: '#2e2a30', shin: '#2e2a30', skin: '#f2c8a0', scale: 1.08, head: 'goku' }),
     dress(k) {
