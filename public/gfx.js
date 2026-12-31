@@ -91,7 +91,8 @@ export const HEADS = {
   goku:  { w: 0.93, jaw: 0.34, sq: 0.9, chin: 0.13, cheek: 0 },
   slim:  { w: 0.93, jaw: 0.29, sq: 1.1, chin: 0.2, cheek: 0 },   // mặt thon dài kiểu anime (Tanjiro, Zenitsu, Muzan, Tengen, Naruto, Sasuke, Itachi)
   saitama: { w: 0.9, jaw: 0.27, sq: 1.35, chin: 0.22, cheek: 0, top: 0.17 }, // đầu hình trứng, sọ cao
-  jiren: { w: 1.04, jaw: 0.44, sq: 0.55, chin: 0.11, cheek: 0.02 }, // đầu to tròn, cằm thon
+  sup: { w: 0.965, jaw: 0.12, sq: 1.35, chin: 0.12, cheek: 0.012 }, // Superman: hàm vuông, cằm bạnh
+  jiren: { w: 0.99, jaw: 0.46, sq: 0.55, chin: 0.13, cheek: 0.012 }, // sọ cao, cằm thon
   broly: { w: 0.97, jaw: 0.18, sq: 1.0, chin: 0.09, cheek: 0.03 }, // mặt bè, hàm vuông
   vegeta: { w: 0.93, jaw: -0.1, sq: 1.1, chin: 0.13, cheek: -0.01 }, // hàm vuông bạnh
   emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },

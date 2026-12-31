@@ -1,6 +1,7 @@
 // Trang phục cosplay: màu cơ bản (spec) và chi tiết gắn thêm (dress).
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
+import { gokuRefHair } from './gokuhair.js';
 import { M, G, geo, put, headGeo, canvasTex, toon, outlined } from './gfx.js';
 import { ninBand, whiteFedora, gemBand, ninMaskOn, lock as hairLock } from './heads.js';
 import { attackTitan, warmAttackTitan } from './attacktitan.js';
@@ -221,6 +222,21 @@ function nose3d(k, skin, y, w, r, z = 0.262) {
   for (const s of [-1, 1]) {
     S(r * 0.7, s * w, y, z - 0.01).scale.set(1, 0.82, 0.9);
     k.sph(hh, r * 0.3, '#5a2c22', s * w * 0.62, y - r * 0.6, z + 0.003, false).scale.set(1.35, 0.5, 0.8);
+  }
+}
+// tai nhọn của Jiren: hình lá dẹt, chóp vểnh lên – ra sau – ra ngoài
+function jirenEars(k, skin, inner) {
+  const leaf = geo('jirenEar', () => {
+    const sh = new THREE.Shape(); // x: ra sau, y: lên
+    sh.moveTo(0.012, -0.092); sh.quadraticCurveTo(-0.042, -0.07, -0.042, 0.0); sh.quadraticCurveTo(-0.038, 0.055, 0.015, 0.058);
+    sh.lineTo(0.118, 0.135); sh.quadraticCurveTo(0.085, 0.045, 0.068, -0.005); sh.quadraticCurveTo(0.052, -0.08, 0.012, -0.092);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.007, bevelSegments: 2, curveSegments: 10 });
+    g.translate(0, 0, -0.007); g.rotateY(Math.PI / 2); return g;
+  });
+  for (const s of [-1, 1]) {
+    const e = new THREE.Group(); put(k.hh, e, s * 0.258, -0.004, -0.004, 0, -s * 0.62, -s * 0.12);
+    put(e, M(leaf, skin, { outline: true, ot: 1.05, soft: true }), 0, 0, 0);
+    put(e, M(leaf, inner, { cast: false, soft: true }), s * 0.013, -0.002, -0.002).scale.set(0.5, 0.62, 0.62); // lòng tai
   }
 }
 // tai người: vành và lõm tai
@@ -1089,25 +1105,22 @@ function odmGear(k) {
   k.box(body, 0.24, 0.15, 0.1, DK, 0, 0, -0.19, 0, 0, 0, true); // cụm tời trung tâm
   for (const s of [-1, 1]) { k.cyl(body, 0.058, 0.058, 0.05, STEEL2, s * 0.062, 0, -0.255, Math.PI / 2); k.cyl(body, 0.018, 0.018, 0.06, '#2a2c34', s * 0.062, 0, -0.265, Math.PI / 2); }
 }
-// Superman: mặt vuông cương nghị, lông mày rậm, mắt xanh, nụ cười nhếch tự tin
+// Superman (theo ảnh): mặt vuông cương nghị, lông mày rậm chau nhẹ, mắt xanh xám, môi mím nghiêm, cằm chẻ
 const supFace = () => paintFace('sup', ({ path, line, soft, brow, eye }) => {
   soft(128, 64, 62, 30, '255,220,196', 0.3); soft(128, 154, 13, 40, '255,218,194', 0.3); soft(128, 276, 26, 12, '255,214,190', 0.28);
   for (const s of [-1, 1]) {
-    soft(128 + s * 82, 212, 22, 56, '130,68,50', 0.22);
-    brow(s, [14, 104], [46, 90, 84, s > 0 ? 95 : 100], 11.5, 5, '20,18,22', 0.98);
+    soft(128 + s * 82, 212, 22, 56, '130,68,50', 0.14);
+    brow(s, [13, 113], [44, 93, 85, 99], 13, 5, '20,18,22', 0.98);
+    line('rgba(130,72,56,0.55)', 2.4, [128 + s * 8, 112], [128 + s * 7, 102, 128 + s * 10, 92]); // nếp chau
     soft(128 + s * 48, 115, 28, 11, '150,85,66', 0.22);
-    eye(s, 49, 126, 22, 8, 5, 3, '#2a6ad8');
+    eye(s, 49, 126, 24, 10, 6, 3, '#5a86c8');
     line('rgba(130,72,56,0.4)', 1.6, [128 + s * 29, 117], [128 + s * 50, 107, 128 + s * 73, 116]);
     line('rgba(135,72,58,0.3)', 3.5, [128 + s * 13, 122], [128 + s * 10, 150, 128 + s * 16, 172]);
-    line('rgba(125,62,50,0.62)', 2.8, [128 + s * 29, 172], [128 + s * 39, 187, 128 + s * 26, 193]);
-    line('rgba(130,66,52,0.35)', 2.2, [128 + s * 44, 196], [128 + s * 54, 212, 128 + s * 52, 228]);
   }
   soft(128, 198, 22, 7, '120,55,42', 0.3);
-  path([[90, 224], [106, 221, 128, 222], [150, 221, 172, 214], [160, 236, 128, 238], [100, 237, 90, 224]], '#6a2a28'); // cười nhếch
-  path([[98, 224], [128, 226, 164, 218], [154, 230, 128, 231], [106, 231, 98, 224]], '#f6f1ea');
-  path([[88, 223], [104, 218, 116, 216, 128, 219], [142, 215, 156, 216, 175, 211], [150, 223, 128, 223], [102, 224, 88, 223]], '#a85a52');
-  path([[96, 234], [128, 240, 162, 230], [150, 248, 128, 249], [106, 248, 96, 234]], '#b86a64');
-  line('rgba(120,55,45,0.55)', 2.4, [172, 213], [180, 208, 183, 201]);
+  path([[100, 224], [114, 217, 128, 220], [142, 217, 156, 224], [128, 226, 100, 224]], '#a4584e'); // môi trên
+  path([[106, 227], [128, 230, 150, 227], [142, 239, 128, 239], [114, 239, 106, 227]], '#b87066');
+  line('#5a2622', 3, [97, 225], [128, 224, 159, 225]); // môi mím
   line('rgba(150,85,68,0.45)', 2.2, [128, 266], [128, 274, 128, 282]); // chẻ cằm
 });
 // logo ngực: khiên vàng viền đỏ chữ S
@@ -1924,15 +1937,13 @@ export const COSTUMES = {
     },
   },
   superman: {
-    spec: () => base('#1f4fb8', '#1f4fb8', '#c8141e', { skin: '#efc2a0', shin: '#c8141e', noHair: true, noFace: true, head: 'bay', scale: 1.09 }),
+    spec: () => base('#1f4fb8', '#1f4fb8', '#c8141e', { skin: '#efc2a0', shin: '#c8141e', noHair: true, noFace: true, head: 'sup', scale: 1.09 }),
     dress(k) {
       const skin = '#efc2a0', BLUE = '#1f4fb8', RED = '#c8141e', GOLD = '#ffd21a', HAIR = '#131318', tp = k.tp, hh = k.hh;
       addFace(k, supFace()); nose3d(k, skin, -0.093, 0.035, 0.029, 0.262); ears(k, skin, '#b8745c', 0.258, 1.0, 0.08);
-      // tóc đen chải ngược, một lọn xoăn rủ trước trán
-      const cap = (r, ps, pl, th, rx = 0) => put(hh, M(headGeo(k.shape, r, 32, 16, ps, pl, 0, th), HAIR, { outline: true, ot: 1.03 }), 0, 0, 0, rx);
-      cap(0.281, Math.PI - 0.3, Math.PI + 0.6, 1.5); cap(0.287, 0, Math.PI * 2, 0.92, -0.14);
-      k.sph(hh, 0.19, HAIR, 0.02, 0.2, 0.02).scale.set(1.15, 0.72, 1.16); k.sph(hh, 0.1, HAIR, 0.07, 0.25, 0.13).scale.set(1.3, 0.7, 1);
-      k.tor(hh, 0.032, 0.011, HAIR, -0.015, 0.19, 0.252, 0, 0, 2.4, Math.PI * 1.5);
+      // tóc đen chải ngược rẽ ngôi, lọn xoăn chữ S trước trán (gokuhair.js)
+      gokuRefHair(hh, HAIR, 'superman');
+      put(tp, M(G.cyl(0.07, 0.1, 0.14, 14), skin, { outline: true, ot: 1.04 }), 0, 0.64, -0.005); // cổ to khoẻ
       // thân cơ bắp + logo
       for (const s of [-1, 1]) { k.sph(tp, 0.1, BLUE, s * 0.09, 0.46, 0.072, false).scale.set(1.15, 0.78, 0.6); k.sph(tp, 0.12, BLUE, s * k.sx, 0.56, 0); for (let i = 0; i < 3; i++) k.sph(tp, 0.036, BLUE, s * 0.038, 0.28 - i * 0.068, 0.103, false).scale.set(1, 0.8, 0.45); }
       for (const a of [k.L, k.R]) put(a.sh, M(G.sph(0.08, 12, 9), BLUE, { outline: true }), 0, -0.14, 0).scale.set(1, 1.5, 1);
@@ -3212,8 +3223,9 @@ export const COSTUMES = {
       // chân dài hơn, hai vai và hai hông dang rộng
       F.bodyY = 1.04; k.L.sh.position.x = 0.375; k.R.sh.position.x = -0.375; k.LL.hip.position.x = 0.135; k.LR.hip.position.x = -0.135; k.LL.hip.scale.y = k.LR.hip.scale.y = 1.1;
       k.hh.parent.scale.setScalar(0.72); // đầu nhỏ lại so với thân
+      jirenEars(k, SK, '#b9aec2');
       F.stillPose = { R: [-1.37, 0.43, 0.67, -0.69, 0.44], L: [-1.15, -0.43, -0.56, -0.59, -0.47] }; // đứng yên khoanh tay trước ngực: [vai x, y, z, khuỷu x, z]
-      put(k.hh, M(G.sph(0.278, 22, 16), SK, { outline: true, ot: 1.03, soft: true }), 0, 0.075, -0.03); // chỏm sọ to
+      put(k.hh, M(G.sph(0.268, 28, 20), SK, { outline: true, ot: 1.03, soft: true }), 0, 0.09, -0.035).scale.set(0.99, 1.1, 1.02); // chỏm sọ cao
       P(tp, G.cyl(0.095, 0.15, 0.15, 16), SK, 0, 0.66, -0.005); // cổ bạnh
       // thân chữ V đồ sộ
       P(tp, G.cyl(0.315, 0.165, 0.56, 22), BK, 0, 0.34, 0, 0, 0, 0, { outline: true, ot: 1.035 }).scale.z = 0.66;

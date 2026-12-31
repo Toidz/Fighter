@@ -61,7 +61,7 @@ const FACE_STYLE = {
   gokublack: { px: 512 }, // vẽ riêng trong gokuFaceRef(evil)
   broly: { px: 512 }, // vẽ riêng trong brolyFace
   jiren: { px: 512 }, // vẽ riêng trong jirenFace
-  gokussj4: { px: 512 }, // vẽ riêng trong gokuFaceRef (thêm viền mắt đỏ)
+  gokussj4: { px: 512 }, // vẽ riêng trong ssj4Face
   geto: { own: 1, px: 512 },
   jinwoo: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   starplat: { eye: 'sharp', brow: 'angry', mouth: 'none', browColor: '#241c48', eyeColor: '#8ae8ff', iris: 0.85 }, // Stand của Jotaro: miệng gào vẽ trong FACE_PAINT
@@ -72,6 +72,39 @@ for (const k of ['sec_pen', 'sec_book', 'sec_bottle']) FACE_STYLE[k] = { eye: 's
 // đồng tử đen nhỏ (dạng biến hình: tròng màu + đồng tử đen), nếp chau giữa trán, mũi nhọn nét gãy, miệng nghiêm mím ngắn.
 // Không lông mày (SSJ3): gờ chân mày nổi. mood 'smile' (Blue): nét mặt dịu lại, mỉm cười.
 // evil (Black Goku, theo ảnh): mắt hẹp sắc lẹm, đồng tử nhỏ sát mí, mày chau gắt sát mắt, cười nhếch một bên ngạo nghễ, má đổ bóng
+// mặt Goku SSJ4 (theo ảnh): mắt hẹp dài viền đỏ, tròng vàng nhỏ, lông mày đen rậm ép sát mắt, sống mũi thẳng, miệng mím nghiêm
+function ssj4Face(g, p) {
+  const INK = '#120c12', LN = 'rgba(112,56,38,0.78)', RED = '#b01c30';
+  const path = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); };
+  const poly = (pts, fill) => { path(pts); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const stroke = (c, w, ...pts) => { path(pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const s of [-1, 1]) {
+    const X = (d) => 128 + s * d;
+    poly([[X(10), 128], [X(92), 108], [X(96), 140], [X(72), 166, X(14), 160]], 'rgba(150,62,48,0.2)'); // hốc mắt sâu
+    poly([[X(13), 154], [X(17), 140], [X(80), 122], [X(92), 126], [X(78), 154], [X(46), 165, X(13), 154]], RED); // viền đỏ quanh mắt
+    const eye = [[X(20), 151], [X(24), 142], [X(78), 130], [X(68), 150], [X(44), 158, X(20), 151]];
+    poly(eye, '#f6f1ec');
+    g.save(); path(eye); g.closePath(); g.clip();
+    const ex = X(46), ey = 145;
+    g.fillStyle = darker(p.eye, 0.45); g.beginPath(); g.arc(ex, ey, 10.5, 0, 7); g.fill();
+    g.fillStyle = p.eye; g.beginPath(); g.arc(ex, ey, 8.6, 0, 7); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(ex, ey, 4.2, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ex - s * 2 - 1, ey - 4, 2, 0, 7); g.fill();
+    g.restore();
+    stroke(INK, 6.5, [X(17), 141], [X(46), 135], [X(82), 123]); // mí trên
+    stroke(RED, 3.2, [X(13), 154], [X(46), 165, X(78), 154], [X(92), 127]); // mép đỏ dưới hất lên đuôi mắt
+    stroke(INK, 2, [X(68), 150], [X(44), 158, X(22), 152]);
+    poly([[X(8), 140], [X(5), 119], [X(34), 116], [X(82), 92], [X(101), 101], [X(94), 110], [X(56), 122], [X(18), 143]], INK); // lông mày
+    stroke(LN, 2.2, [X(84), 168], [X(74), 196, X(62), 208]); // gò má
+  }
+  stroke(LN, 2.6, [120, 133], [117, 116]); stroke(LN, 2.6, [136, 133], [139, 116]); stroke(LN, 2, [112, 106], [128, 114, 144, 106]); // nếp chau mày
+  stroke(LN, 2.4, [136, 146], [138, 172], [143, 182]); poly([[136, 148], [143, 180], [134, 184]], 'rgba(150,70,48,0.22)'); // sống mũi
+  stroke(LN, 3, [116, 184], [122, 190, 128, 187]); stroke(LN, 3, [128, 187], [134, 190, 141, 183]); // chóp và cánh mũi
+  stroke('#5a2622', 4, [106, 213], [117, 208], [128, 210]); stroke('#5a2622', 4, [128, 210], [139, 208], [150, 213]); // miệng mím
+  poly([[114, 219], [128, 216, 142, 219], [128, 228, 114, 219]], 'rgba(160,70,55,0.3)'); // môi dưới
+  stroke(LN, 2, [120, 236], [128, 239, 136, 236]);
+}
 function gokuFaceRef(g, p, evil = false) {
   const INK = '#150e16', LN = 'rgba(120,62,40,0.78)', smile = p.mood === 'smile', dark = new THREE.Color(p.eye).getHSL({}).l < 0.2;
   const brow = dark ? '#141018' : darker(p.hairColor, 0.62);
@@ -80,7 +113,6 @@ function gokuFaceRef(g, p, evil = false) {
   const stroke = (c, w, ...pts) => { path(pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
   const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const lift = smile ? 4 : evil ? -7 : 0; // mặt dịu: mí và mày nâng lên, bớt chau · Black Goku: mí trên hạ xuống, mắt hẹp
-  if (p.outfit === 'gokussj4') for (const s of [-1, 1]) { const X = (d) => 128 + s * d; poly([[X(8), 150], [X(14), 124], [X(96), 104], [X(100), 132], [X(70), 170, X(8), 150]], 'rgba(196,30,60,0.78)'); } // SSJ4: viền đỏ quanh mắt
   if (evil) poly([[34, 118], [50, 168], [70, 210], [98, 238], [62, 230], [38, 192]], 'rgba(160,80,45,0.12)'); // bóng đổ một bên má
   for (const s of [-1, 1]) {
     const X = (d) => 128 + s * d;
@@ -204,26 +236,31 @@ function sanjiFace(g, p) {
   stroke('rgba(255,255,255,0.18)', 1.2, [128, 230], [128, 246]);
 }
 function jirenFace(g) {
-  const INK = '#0e0a12', LN = 'rgba(80,66,100,0.8)';
+  const INK = '#0e0a12', LN = 'rgba(92,76,112,0.85)';
   const path = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); };
   const poly = (pts, fill) => { path(pts); g.closePath(); g.fillStyle = fill; g.fill(); };
   const stroke = (c, w, ...pts) => { path(pts); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
   for (const s of [-1, 1]) {
     const X = (d) => 128 + s * d;
-    poly([[X(8), 140], [X(30), 110, X(100), 100], [X(96), 146], [X(62), 176, X(8), 140]], 'rgba(110,90,140,0.18)'); // hốc mắt
-    const eye = [[X(14), 147], [X(26), 122, X(92), 108], [X(86), 160, X(50), 166], [X(26), 166, X(14), 147]];
-    poly(eye, '#16111c');
-    g.fillStyle = '#8a8496'; g.beginPath(); g.ellipse(X(44), 143, 10, 12, 0, 0, 7); g.fill();
-    g.fillStyle = INK; g.beginPath(); g.ellipse(X(44), 143, 4.6, 7, 0, 0, 7); g.fill();
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(44) - s * 3 - 2, 137, 3, 0, 7); g.fill();
-    stroke(INK, 7, [X(11), 148], [X(24), 120, X(95), 105]); // mí trên
-    stroke(INK, 2.6, [X(14), 147], [X(26), 167, X(50), 167], [X(88), 160, X(93), 108]);
-    stroke(LN, 3.4, [X(8), 118], [X(36), 92, X(104), 88]); // gờ chân mày
-    stroke(LN, 2, [X(30), 180], [X(52), 184, X(78), 172]);
+    poly([[X(6), 140], [X(12), 124], [X(96), 92], [X(104), 130], [X(78), 170], [X(30), 172, X(6), 140]], 'rgba(105,86,135,0.2)'); // hốc mắt
+    const eye = [[X(15), 152], [X(30), 126, X(92), 113], [X(90), 156, X(52), 167], [X(24), 170, X(15), 152]];
+    poly(eye, '#6c6676');
+    g.save(); path(eye); g.closePath(); g.clip();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(X(47), 147, 16, 19, 0, 0, 7); g.fill(); // tròng đen lớn
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X(47) - s * 4 - 3, 143, 3, 0, 7); g.fill();
+    g.restore();
+    stroke(INK, 8, [X(13), 152], [X(30), 126, X(95), 110]); // mí trên
+    stroke(INK, 3, [X(15), 153], [X(26), 171, X(52), 168], [X(90), 157, X(94), 112]);
+    poly([[X(5), 138], [X(3), 122], [X(36), 112], [X(98), 86], [X(108), 96], [X(52), 122], [X(16), 144]], 'rgba(120,100,150,0.55)'); // gờ chân mày chau gắt
+    stroke(LN, 3.6, [X(5), 139], [X(30), 122, X(108), 97]);
+    stroke(LN, 2.2, [X(34), 180], [X(58), 182, X(84), 168]); // nếp dưới mắt
+    stroke(LN, 2, [X(80), 186], [X(72), 208, X(54), 224]); // gò má
   }
-  stroke(LN, 2.4, [121, 126], [124, 106]); stroke(LN, 2.4, [135, 126], [132, 106]); // nếp chau
-  stroke(LN, 3, [123, 180], [125, 188]); stroke(LN, 3, [133, 180], [131, 188]); // hai khe mũi
-  stroke(INK, 3.6, [110, 214], [128, 205, 146, 214]); stroke(LN, 2, [118, 226], [128, 229, 138, 226]);
+  stroke(LN, 3, [118, 130], [113, 112], [116, 96]); stroke(LN, 3, [138, 130], [143, 112], [140, 96]); stroke(LN, 2, [128, 124], [128, 108]); // nếp chau
+  stroke(LN, 2.2, [122, 140], [120, 168, 118, 184]); stroke(LN, 2.2, [134, 140], [136, 168, 138, 184]); // sống mũi
+  stroke(LN, 3, [118, 188], [123, 191, 126, 188]); stroke(LN, 3, [130, 188], [133, 191, 138, 188]); // lỗ mũi
+  stroke(INK, 3.6, [109, 213], [128, 205, 147, 213]); stroke(LN, 2.4, [118, 225], [128, 229, 138, 225]);
 }
 // mặt Vegeta theo ảnh: lông mày đen dày chau xếch sát mắt, mắt xếch hẹp lòng trắng to đồng tử nhỏ, nếp nhăn giữa trán, gò má sắc, nhếch mép ngạo nghễ
 function vegetaFace(g, p) {
@@ -300,7 +337,7 @@ function faceTexture(p) {
     if (p.outfit === 'broly') return brolyFace(g, p);
     if (p.outfit === 'jiren') return jirenFace(g);
     if (p.outfit === 'cook') return sanjiFace(g, p);
-    if (p.outfit === 'gokussj4') return gokuFaceRef(g, p);
+    if (p.outfit === 'gokussj4') return ssj4Face(g, p);
     if (p.outfit === 'prince') return vegetaFace(g, p);
     const soft = (x, y, r, rgb, a) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const stroke = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) q.length === 4 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); };
