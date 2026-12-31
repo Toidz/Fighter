@@ -255,7 +255,7 @@
     akisword:     { name: 'Kiếm Quỷ Săn', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 40, range: 3.6, arc: 140, cd: 0.55, dur: 0.45, hit: 0.45, knock: 9, wt: 1.0, color: '#c8d0e0', noLoot: 1, sig: 1,
                     desc: 'Thanh katana chuôi đen của Aki, dùng để chém quỷ. Được trang bị sẵn khi vào trận.' },
     gunfiend:     { name: 'Súng Quỷ', icon: '🔫', type: 'ranged', inf: 1, anim: 'gunshot', dmg: 26, cd: 0.22, dur: 0.2, hit: 0.1, knock: 2, wt: 1.0, color: '#ff9a4a', range: 28, noLoot: 1, sig: 1, // inf: không tốn đạn
-                    proj: { k: 'gunslug', speed: 80, life: 1.6, grav: 0, r: 0.4, count: 1, spread: 0, my: 6.4, mf: 4.4, side: 1.6 }, // my / mf / side: họng súng cao, ra trước, lệch sang tay (hai tay luân phiên)
+                    proj: { k: 'gunslug', speed: 80, life: 1.6, grav: 0, r: 0.4, count: 1, spread: 0, my: 6.4, mf: 4.4, side: 1.6, cone: 0.2 }, // my / mf / side: họng súng cao, ra trước, lệch sang tay (hai tay luân phiên)
                     desc: 'Súng trên hai tay Quỷ Súng: giữ chuột trái để hai tay luân phiên xả đạn, không bao giờ hết đạn trong lúc biến hình.' },
     corefist:     { name: 'Găng Tay Vô Cực', icon: '🧤', type: 'melee', anim: 'punchR', dmg: 40, range: 3.4, arc: 130, cd: 0.52, dur: 0.42, hit: 0.44, knock: 9, wt: 1.0, color: '#ffa62a', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Cú đấm mang sức mạnh sáu Viên Đá Vô Cực (chiêu Z).' },

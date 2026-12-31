@@ -2714,7 +2714,7 @@ function updateLocal(dt) {
   const moving = dl > 0 && !L.blocking;
   const aiming = attacking || L.blocking || L.aimT > 0 || L.aiming || L.chargeT > 0 || (view.fp && !V);
   if (me.alive) {
-    if (aiming) L.yaw = lerpAngle(L.yaw, camYaw, dt * 22);
+    if (aiming) L.yaw = lerpAngle(L.yaw, aimYaw(), dt * 22);
     else if (moving) L.yaw = lerpAngle(L.yaw, Math.atan2(dx, dz), dt * (V ? 6 : 13));
     // tự động đánh khi giữ chuột
     if (can && mouse.l) tryAttack();
@@ -2750,7 +2750,7 @@ function tryAttack() {
     wk = 'fist'; w = W.fist;
     if (g.t > g.emptyT) { g.emptyT = g.t + 5; toast('🔸 Hết đạn! Tìm hộp đạn màu cam (đang đánh bằng báng).'); tone(180, 0.08, 'square', 0.07); }
   }
-  let yaw = camYaw, pitch;
+  let yaw = aimYaw(), pitch;
   if ((w.type === 'ranged' && (L.aiming || view.fp)) || (L.hover && !L.veh)) [yaw, pitch] = aimShot(); // đang bay: đánh / bắn theo tâm màn hình (chúc xuống được)
   L.cd = w.cd / ((L.aspT > 0 ? L.asp || 1 : 1) * heroAspMul()); L.yaw = yaw; L.aimT = 0.6; if (!(L.cloakT > 0)) L.invisT = 0; // tấn công làm lộ diện
   const mv = w.type !== 'melee' || L.veh || drg ? undefined : !L.grounded ? 'air' : g.t - (L.dashAt || -9) < 0.5 ? 'dash' : undefined;
@@ -2769,7 +2769,7 @@ function tryAttack() {
 }
 // hướng bắn chính xác theo tâm ngắm: tia từ camera, dừng ở kẻ địch đầu tiên nằm trên tia (tối đa 90 m)
 const aimDir = new THREE.Vector3();
-function aimShot() {
+function aimPoint() {
   const g = game, L = g.L, cp = g.cam.position;
   g.cam.getWorldDirection(aimDir);
   let D = 300;
@@ -2782,8 +2782,16 @@ function aimShot() {
     if (Math.hypot(ex, ey * 0.6, ez) < (big ? 1.6 : 0.75)) D = t;
   }
   if (aimDir.y < -0.02) { const gy = S.groundAt(g.map, L.x, L.z, 0) + 0.9; if (cp.y > gy) D = Math.max(1, Math.min(D, (gy - cp.y) / aimDir.y)); } // tâm ngắm chúc xuống đất: nhắm vào điểm chạm đất
-  const ax = cp.x + aimDir.x * D, ay = cp.y + aimDir.y * D, az = cp.z + aimDir.z * D;
-  const y0 = Math.atan2(ax - L.x, az - L.z);
+  return [cp.x + aimDir.x * D, cp.y + aimDir.y * D, cp.z + aimDir.z * D];
+}
+// hướng đánh / tung chiêu theo tâm trắng. Camera thẳng sau lưng thì chính là hướng nhìn; camera qua vai (Quỷ Súng) thì là hướng từ nhân vật tới điểm tâm trắng chỉ vào
+function aimYaw() {
+  const g = game, L = g.L, B = g.bigV; if (!B || !B.side || g.bigK < 0.05 || view.fp || g.lockId) return camYaw;
+  const [ax, , az] = aimPoint(), fx = Math.sin(camYaw), fz = Math.cos(camYaw), f = Math.max(6, (ax - L.x) * fx + (az - L.z) * fz), s = (ax - L.x) * fz - (az - L.z) * fx;
+  return camYaw + Math.atan2(s, f);
+}
+function aimShot() {
+  const L = game.L, [ax, ay, az] = aimPoint(), y0 = Math.atan2(ax - L.x, az - L.z);
   const mx = L.x + Math.sin(y0) * 0.7, my = L.y + (L.veh ? 2.0 : 1.35), mz = L.z + Math.cos(y0) * 0.7;
   return [Math.atan2(ax - mx, az - mz), Math.atan2(ay - my, Math.hypot(ax - mx, az - mz))];
 }
@@ -5352,10 +5360,10 @@ function trySpecial(second) {
     if (!fz) fz = small;
     if (fz) camYaw = Math.atan2(fz.x - L.x, fz.z - L.z);
   }
-  let castYaw = camYaw; if (K.side) { L.zSide = L.zSide === 1 ? -1 : 1; castYaw = camYaw + 0.9 * L.zSide; } // Zenitsu: lướt né chéo, đổi bên mỗi lần
+  let castYaw = aimYaw(); const faceYaw = castYaw; if (K.side) { L.zSide = L.zSide === 1 ? -1 : 1; castYaw = camYaw + 0.9 * L.zSide; } // Zenitsu: lướt né chéo, đổi bên mỗi lần
   if (K.charges) { const ck = second ? 'rCh' : 'spCh'; if (!(L[ck] > 0)) L[ck] = K.charges; L[ck]--; L.blinkGap = (K.gap || 0) / 1000; if (L[ck] <= 0) { if (second) L.rCd = K.cd; else L.spCd = K.cd; } } // K.charges lượt liên tiếp rồi mới hồi chiêu
   else if (second) L.rCd = K.cd; else L.spCd = K.cd;
-  L.yaw = me.yaw = camYaw; L.aimT = 1; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
+  L.yaw = me.yaw = faceYaw; L.aimT = 1; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK;
   if (L.veh && (K.kind === 'dash' || K.kind === 'buff')) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }
   sendState(true);
   send(second ? { t: 'sp', r: 1, y: +castYaw.toFixed(3) } : { t: 'sp', y: +castYaw.toFixed(3), ...(K.kind === 'hammer' ? { pw: +(hammerPw == null ? 0.6 : hammerPw).toFixed(2) } : {}) });
@@ -6233,9 +6241,11 @@ function updateCamera(dt) {
   } else {
     view.dk += (CAM_DIST[view.dl].k - view.dk) * Math.min(1, dt * 6); // P: Gần / Xa / Xa hơn, đổi mượt
     const dist = ((tv ? (tv.k === 'car' ? 7.5 : 6.2) : 5.4) + (target.fighter.buffS > 1 ? (target.fighter.buffS - 1) * 3.5 : 0) + bigBack) * view.dk - 2.8 * view.aim, cp = Math.cos(camElev), sp = Math.sin(camElev);
-    const off = (target === g.me ? 0.8 + 0.2 * view.aim : 0.0) + (g.bigV && g.bigV.side ? g.bigV.side * g.bigK : 0); // big.side: thân quá to thì nhìn qua vai cho khỏi che kẻ địch
-    cam.position.set(px - fx * dist * cp + rx * off + (Math.random() - 0.5) * sh, Math.max(0.35, py + dist * sp) + (Math.random() - 0.5) * sh, pz - fz * dist * cp + rz * off + (Math.random() - 0.5) * sh);
-    cam.lookAt(px + rx * off, py + 0.1, pz + rz * off);
+    // camera thẳng sau lưng: tâm trắng nằm đúng trên đường đánh ở mọi khoảng cách (lệch ngang là đòn đánh lệch khỏi tâm); điểm nhìn nâng lên trên đầu để thân không che tâm.
+    // big.side: thân quá to thì nhìn qua vai, hướng đánh do aimYaw tính lại theo điểm tâm trắng chỉ vào
+    const off = g.bigV && g.bigV.side ? g.bigV.side * g.bigK : 0, lift = 0.75 * (target.fighter.buffS || 1) + (g.bigV && !g.bigV.side ? g.bigK : 0), ly = py + lift;
+    cam.position.set(px - fx * dist * cp + rx * off + (Math.random() - 0.5) * sh, Math.max(0.35, ly + dist * sp) + (Math.random() - 0.5) * sh, pz - fz * dist * cp + rz * off + (Math.random() - 0.5) * sh);
+    cam.lookAt(px + rx * off, ly + 0.1, pz + rz * off);
   }
   $('scope').style.opacity = W[wk] && W[wk].scope && view.aim > 0.6 ? 1 : 0;
   $('scopez').textContent = 'x' + view.zoom;

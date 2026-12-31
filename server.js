@@ -2869,7 +2869,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   // đang ở trên cao (bay, nhảy lên rồi mới ra đòn): nón hỗ trợ ngắm rộng hơn, không có mục tiêu thì đạn chúc xuống ngang người dưới đất
   const gy0 = att.mob ? 0 : S.groundAt(mapOf(room), att.x, att.z, att.y || 0), high = !att.mob && (P.my || (att.y || 0) - gy0 > 0.6);
   if (pitch === undefined) { // hỗ trợ ngắm: nếu có mục tiêu trong nón ~12° thì bắn hướng về mục tiêu
-    let bestA = high ? 0.6 : 0.21;
+    let bestA = P.cone || (high ? 0.6 : 0.21);
     for (const tg of targets(room)) {
       if (friendly(att, tg) || invis(tg, t)) continue;
       const dx = tg.x - att.x, dz = tg.z - att.z;
