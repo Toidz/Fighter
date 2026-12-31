@@ -262,5 +262,13 @@ export const REF_FACE = {
     });
     nose(g, 180); line(g, '#5a2e2c', 2.8, [108, 208], [118, 206.5, 128, 207], [138, 206.5, 148, 208]); line(g, LN, 1.8, [121, 217.5], [128, 219, 135, 217.5]); soft(g, 128, 218, 13, 5, SH, 0.28);
   },
+  // Aki: mắt xanh dương điềm tĩnh mí hơi sụp, mày đen mảnh ngang, mũi nhỏ thẳng, miệng mím phẳng
+  aki(g) {
+    both((X, s) => {
+      eye(g, X, s, { in: [22, 141], top: [50, 122], out: [84, 132], bot: [54, 154], x: 51, y: 138, rx: 14, ry: 15, iris: ['#0e1c4a', '#1c3a8c', '#5aa8f0'], pupil: 5.5, lid: 6 });
+      fill(g, '#14141c', [X(18), 112], [X(20), 107.5], [X(52), 101, X(86), 108], [X(52), 106, X(18), 112]);
+    });
+    nose(g, 180); line(g, '#6a3432', 2.8, [110, 209], [128, 207, 146, 209]); line(g, LN, 1.6, [120, 220], [128, 222, 136, 220]);
+  },
 };
 REF_FACE.davidskel = REF_FACE.david;

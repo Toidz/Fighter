@@ -31,6 +31,7 @@ const FACE_STYLE = {
   moonbladex: { eye: 'none', brow: 'none', mouth: 'none', px: 768 },
   david: { own: 1, px: 512 }, davidskel: { own: 1, px: 512 }, // vẽ trọn mặt trong faces.js
   yuta: { own: 1, px: 512 },
+  aki: { own: 1, px: 512 },
   toji: { own: 1, px: 512 },
   satoru: { own: 1, px: 512 },
   akaza: { eye: 'none', brow: 'none', mouth: 'none', px: 512 }, // vẽ hết trong FACE_PAINT; px: cỡ ảnh mặt (nét hơn để đọc được chữ trong mắt)

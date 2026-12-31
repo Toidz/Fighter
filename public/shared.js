@@ -1029,10 +1029,10 @@
   // ---- Aki Hayakawa (id aki) – Dạng 1 Thợ Săn Quỷ: Q Kon (Quỷ Cáo) · E Curse Nail · C Future Sight · Z Gun Fiend (đổi bộ chiêu: SPECIALS.akigun)
   SPECIALS.aki = { name: 'Kon (Quỷ Cáo)', icon: '🦊', kind: 'cone', cd: 9, c: '#ff5a3a', c2: '#ffe0c8', ui: '#ff7a5a', delay: 300, len: 8, arc: 80, dmg: 130, knock: 24, eff: { stun: 700 },
     desc: 'Triệu hồi đầu Quỷ Cáo khổng lồ cắn nuốt kẻ địch phía trước 8 m: sát thương lớn, choáng 0,7 giây và hất văng.',
-    r: { name: 'Curse Nail (Đinh Nguyền Rủa)', icon: '🩸', kind: 'nova', cd: 10, c: '#ff3a4a', delay: 120, r: 3.2, dmg: 16, knock: 4, hits: 7, every: 110, eff: { bleed: 5000 },
-      desc: 'Lao kiếm đâm liên tiếp 7 nhát vào quanh mục tiêu trong 3,2 m: mỗi nhát gây chảy máu 5 giây.' },
-    kc: { name: 'Future Sight (Tầm Nhìn Tương Lai)', icon: '👁️', kind: 'spidersense', cd: 14, c: '#7aa8ff', ui: '#9ac0ff', dur: 5, n: 99, dash: 3.5,
-      desc: 'Dùng Quỷ Tương Lai nhìn trước chuyển động đối thủ: trong 5 giây né mọi đòn đánh (mỗi lần né lướt ngang 3,5 m).' },
+    r: { name: 'Curse Nail (Đinh Nguyền Rủa)', icon: '🩸', kind: 'nova', cd: 10, c: '#ff3a4a', delay: 120, rad: 3.2, dmg: 16, curse: 4, knock: 4, hits: 7, every: 110, eff: { bleed: 5000 },
+      desc: 'Đâm kiếm đinh liên tiếp 7 nhát vào kẻ địch trong 3,2 m: lời nguyền tích dần, nhát sau đau hơn nhát trước (16 → 40) và gây chảy máu 5 giây.' },
+    kc: { name: 'Future Sight (Tầm Nhìn Tương Lai)', icon: '👁️', kind: 'spidersense', cd: 14, c: '#7aa8ff', ui: '#9ac0ff', dur: 5, n: 99, dash: 3.5, counter: 0.5, txt: '👁️ NHÌN THẤY TRƯỚC', say: '👁️ Tầm Nhìn Tương Lai: né mọi đòn, né xong +50% sát thương',
+      desc: 'Dùng Quỷ Tương Lai nhìn trước chuyển động đối thủ: trong 5 giây né mọi đòn đánh (mỗi lần né lướt ngang 3,5 m); né được đòn thì phản công mạnh hơn: +50% sát thương trong 2,5 giây.' },
     z: { name: 'Gun Fiend Transformation', icon: '🔫', kind: 'akigun', cd: 40, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', charge: 900, dur: 3600, atk: 1, def: 0.2, rad: 6, dmg: 30, knock: 14, up: 400,
       say: 'Quỷ Súng… ta chiếm lấy!',
       desc: 'Bị Quỷ Súng chiếm lấy cơ thể, Aki biến thành quỷ súng khổng lồ với đầu súng: +100% tấn công, +20% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn sang chiêu súng. Bấm Z lần nữa để trở về (lúc đó Z mới hồi chiêu 40 giây).' } };
@@ -1041,7 +1041,7 @@
     desc: 'Khai hỏa liên tục: bắn hàng loạt viên đạn với tốc độ cực cao vào khu vực phía trước 16 m.',
     r: { name: 'Piercing Shot (Đạn Xuyên Phá)', icon: '🎯', kind: 'beam', cd: 10, c: '#ffe070', charge: 350, len: 34, w: 1.1, dmg: 140, knock: 12,
       desc: 'Tập trung hỏa lực vào một phát bắn xuyên thẳng 34 m qua nhiều kẻ địch: sát thương cực lớn.' },
-    kc: { name: 'Gunfire Barrage (Mưa Đạn)', icon: '🌪️', kind: 'nova', cd: 16, c: '#ff8a3a', delay: 300, r: 7, dmg: 20, knock: 30, hits: 3, every: 180,
+    kc: { name: 'Gunfire Barrage (Mưa Đạn)', icon: '🌪️', kind: 'gunbarrage', cd: 16, c: '#ff8a3a', delay: 300, rad: 7, dmg: 20, knock: 30, hits: 3, every: 180,
       desc: 'Xoay người khai hỏa liên tục quanh mình: vùng đạn bao phủ 7 m và đẩy lùi kẻ địch 30 m.' },
     z: { name: 'Trở Về Dạng Người', icon: '🧍', kind: 'akirevert', cd: 1, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', desc: 'Thoát khỏi Quỷ Súng, cầm lại kiếm và trở về dạng người.' } };
   // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z hoá Khỉ Đột Khổng Lồ (đổi bộ chiêu: SPECIALS.gokuape)

@@ -363,6 +363,36 @@ const HAIRDO = {
   },
   // Yuta: tóc đen ngắn hơi rối, mái lệch chéo phủ trán (rẽ ngôi bên trái, hất sang phải), lọn che tai, gáy lởm chởm
   yuta(head, c) { gokuRefHair(head, c, 'yuta'); },
+  // Aki (theo ảnh mẫu): tóc đen ngắn, mái nhọn rẽ lọn phủ trán, hai bên mai rủ trước tai, chỏm tóc buộc dựng trên đỉnh đầu, khuyên tai đen
+  aki(head, c) {
+    skull(head, c, 0.98, 1.4, 0.297);
+    put(head, M(new THREE.SphereGeometry(0.2935, 24, 16, Math.PI * 1.5 - 1.05, 2.1, 0, 1.85), c, { outline: true, ot: 1.03 }), 0, 0, 0); // phủ kín gáy
+    // mái: [gốc az, ngọn az, ngọn th, rộng] – lọn giữa rủ xuống giữa hai mắt, lọn trên mắt ngắn hơn để lộ mắt
+    for (const [a, b, th, w] of [[0.12, -0.02, 1.62, 0.085], [0.2, 0.17, 1.4, 0.11], [0.42, 0.42, 1.34, 0.12], [0.62, 0.7, 1.42, 0.13], [0.0, -0.2, 1.42, 0.11], [-0.2, -0.45, 1.33, 0.12], [-0.45, -0.72, 1.45, 0.13]])
+      lock(head, c, [a, 0.28, 0.296], [(a + b) / 2, 0.85, 0.335], [b, th, 0.292], w, { th: 0.3 });
+    both((s) => {
+      lock(head, c, [s * 0.6, 0.5, 0.29], [s * 0.95, 1.05, 0.33], [s * 1.02, 1.8, 0.292], 0.11, { th: 0.34 }); // tóc mai dài trước tai
+      lock(head, c, [s * 1.0, 0.6, 0.29], [s * 1.45, 1.0, 0.325], [s * 1.9, 1.5, 0.3], 0.17, { th: 0.4 });
+      lock(head, c, [s * 1.2, 0.75, 0.295], [s * 1.36, 1.15, 0.315], [s * 1.3, 1.55, 0.293], 0.11, { th: 0.3 }); // che mép tóc trước tai
+      for (const [az, end] of [[1.75, 1.95], [2.1, 2.1], [2.5, 2.15]]) lock(head, c, [s * az, 1.0, 0.29], [s * az, 1.55, 0.322], [s * (az - 0.12), end, 0.29], 0.13, { th: 0.34 }); // đuôi tóc lởm chởm sau tai
+      put(head, M(new THREE.SphereGeometry(0.017, 10, 8), '#0c0c10', { outline: true, ot: 1.12 }), s * 0.29, -0.068, 0.012); // khuyên tai
+    });
+    for (let i = 0; i < 6; i++) { const az = Math.PI + (i - 2.5) * 0.42; lock(head, c, [az, 0.9, 0.29], [az, 1.45, 0.33], [az, 1.95, 0.295], 0.15); } // gáy
+    // lọn chải ngược từ chân tóc và thái dương gom về chỗ buộc, ánh xanh đen để thấy nếp tóc
+    const hi = '#' + new THREE.Color(c).lerp(new THREE.Color('#5a6480'), 0.45).getHexString();
+    for (const az of [-1.9, -1.5, -1.1, -0.7, -0.35, 0, 0.35, 0.7, 1.1, 1.5, 1.9, 2.4, -2.4, Math.PI])
+      lock(head, hi, [az, Math.abs(az) > 2 ? 1.6 : 1.05, 0.299], [az * 0.9 + Math.sign(az) * 0.15, 0.75, 0.312], [Math.PI, 0.55, 0.3], 0.022, { th: 0.25, ot: 1.02 });
+    // chỏm tóc buộc ở đỉnh sau, ngả ra sau: nút, dây buộc và chùm nhọn xoè
+    const knot = put(head, new THREE.Group(), 0, 0.245, -0.17, -0.72);
+    put(knot, M(new THREE.CylinderGeometry(0.058, 0.082, 0.13, 14), c, { outline: true, ot: 1.06 }), 0, 0.07, 0);
+    put(knot, M(new THREE.TorusGeometry(0.064, 0.017, 8, 20), '#2c3040', { outline: true, ot: 1.08 }), 0, 0.125, 0, Math.PI / 2);
+    for (const [x, z, h, r] of [[0, 0, 0.22, 0.046], [-0.04, 0.012, 0.19, 0.038], [0.04, 0.012, 0.19, 0.038], [-0.018, -0.035, 0.18, 0.038], [0.022, 0.035, 0.17, 0.036], [-0.07, -0.005, 0.14, 0.028], [0.07, -0.005, 0.14, 0.028]]) {
+      const v = new THREE.Vector3(x * 4.5, 1, z * 4.5).normalize(), m = put(knot, M(new THREE.ConeGeometry(r, h, 6), c, { outline: true, ot: 1.07 }), x * 0.6 + v.x * h / 2, 0.13 + v.y * h / 2, z * 0.6 + v.z * h / 2);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+    }
+    // gáy cắt ngắn mép răng cưa
+    for (let i = 0; i < 11; i++) { const az = Math.PI + (i - 5) * 0.17; lock(head, c, [az, 1.6, 0.29], [az, 1.85, 0.3], [az, 2.12, 0.284], 0.065, { th: 0.25 }); }
+  },
   // Quan Vũ: tóc vấn búi cao trên đỉnh, khăn xanh quấn búi, dải khăn bay sau đầu (râu dài dựng trong trang phục)
   quanvu(head, c) {
     skull(head, c, 0.95, 1.9, 0.297);
@@ -374,7 +404,7 @@ const HAIRDO = {
 };
 HAIRDO.davidskel = HAIRDO.david; // Cyberskeleton giữ nguyên đầu David
 HAIRDO.ichigobankai = HAIRDO.ichigo; // Bankai: vẫn mái tóc cam của Ichigo
-const HAIR_OF = { kaido: ['long'], moonblade: ['long'], moonbladex: ['long'], cook: ['wolf'], copyninja: ['spiky'], strawhat: ['short'], threeblade: ['short'], orangegi: ['spiky', 'ssj', 'ssj2', 'ss3', 'god'], gokublack: ['spiky', 'ssj'], broly: ['long', 'lssj'], gokussj4: ['spiky'], ichigobankai: ['spiky'], geto: ['long'], sukuna: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
+const HAIR_OF = { kaido: ['long'], moonblade: ['long'], moonbladex: ['long'], cook: ['wolf'], copyninja: ['spiky'], strawhat: ['short'], threeblade: ['short'], orangegi: ['spiky', 'ssj', 'ssj2', 'ss3', 'god'], gokublack: ['spiky', 'ssj'], broly: ['long', 'lssj'], gokussj4: ['spiky'], ichigobankai: ['spiky'], geto: ['long'], sukuna: ['spiky'], jinwoo: ['spiky'], hulk: ['short'], viego: ['long'], ichigo: ['spiky'], deku: ['curly'], jotaro: ['short'], starplat: ['long'], quanvu: ['topknot'], prince: ['flame', 'flame2'], waterblade: ['wolf'], thunder: ['bob'], muzan: ['curly'], muzandemon: ['long'], david: ['short'], davidskel: ['short'], yuta: ['short'], aki: ['short'], soundpillar: ['long'], akaza: ['short'], sylas: ['wolf'], yasuo: ['pony'], yone: ['pony'], honglien: ['pony'], lucius: ['short'], yangjian: ['short'], qinshi: ['short'], ekko: ['short'], monkeyking: ['short'], chaukungfu: ['short'], scout: ['short'], thor: ['long'], leesin: ['short'], toji: ['toji'], satoru: ['gojo'], foxninja: ['spiky'], crowcloak: ['pony'], avenger: ['wolf'] };
 
 // dựng tóc riêng nếu người chơi vẫn dùng đúng kiểu tóc gốc của nhân vật
 export function customHair(p, head) {

@@ -1,6 +1,7 @@
 // Trang phục cosplay: màu cơ bản (spec) và chi tiết gắn thêm (dress).
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
+import { dressGunFiend } from './aki.js';
 import { gokuRefHair } from './gokuhair.js';
 import { M, G, geo, put, headGeo, canvasTex, toon, outlined } from './gfx.js';
 import { ninBand, whiteFedora, gemBand, ninMaskOn, lock as hairLock } from './heads.js';
@@ -3184,15 +3185,8 @@ export const COSTUMES = {
     },
   },
   akigun: {
-    spec: () => base('#2a2a30', '#23232a', '#15151a', { skin: '#5a4a48', sleeve: '#2a2a30', leg: '#23232a', shin: '#15151a', scale: 1.16 }),
-    dress(k) {
-      const tp = k.tp, GUN = '#4a4a52', GUN2 = '#24242a', EYE = '#ffb040';
-      k.box(tp, 0.42, 0.34, 0.3, GUN2, 0, 0.44, 0, 0, 0, 0, true);            // thân súng ở ngực (quỷ súng)
-      k.box(tp, 0.2, 0.2, 0.22, GUN, 0, 0.44, 0.24, 0, 0, 0, true);           // khoang nòng
-      k.box(tp, 0.1, 0.1, 0.5, GUN, 0, 0.44, 0.5, 0, 0, 0, true);             // nòng súng dài
-      k.sph(tp, 0.05, EYE, -0.1, 0.5, 0.17, false);                          // mắt phát sáng
-      k.sph(tp, 0.05, EYE, 0.1, 0.5, 0.17, false);
-    },
+    spec: () => base('#4a3a50', '#3a2c40', '#202127', { skin: '#4a3a50', sleeve: '#4a3a50', leg: '#3a2c40', shin: '#3a2c40', noFace: true, noHair: true, noEars: true, scale: 1.4 }),
+    dress(k) { dressGunFiend(k); },
   },
   obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k, true); } },
   obrakhancore: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k); } },

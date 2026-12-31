@@ -357,8 +357,9 @@ module.exports = function createHeroes(A) {
   function preDamage(room, att, tg, dmg, dx, dz, wk, fx, pure) {
     const t = now();
     if (!pure && att && att !== tg && tg.sense && tg.sense.until > t && tg.sense.n > 0) { // Người Nhện: Giác quan nhện né đòn thần tốc
-      tg.sense.n--; bcast(room, hitMsg(att, tg, wk, '🕷️ NÉ ĐÒN'));
-      const K = tg.sense.K, ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, side = Math.random() < 0.5 ? 1 : -1;
+      tg.sense.n--; const K = tg.sense.K; bcast(room, hitMsg(att, tg, wk, K.txt || '🕷️ NÉ ĐÒN'));
+      if (K.counter) { tg.pow = K.counter; tg.powUntil = t + 2500; } // Aki: nhìn trước nên phản công mạnh hơn
+      const ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, side = Math.random() < 0.5 ? 1 : -1;
       const dyaw = Math.atan2(az / l * side, -ax / l * side), len = S.lineLen(mapOf(room), tg.x, tg.z, dyaw, K.dash); // lướt ngang, vuông góc với hướng đòn tới
       tg.godUntil = Math.max(tg.godUntil || 0, t + 300);
       bcast(room, { t: 'spc', id: tg.id, k: 'hsdodge', ...pos(tg), yaw: r2(dyaw), len: r2(len), d: 0.16 });
@@ -2330,6 +2331,14 @@ module.exports = function createHeroes(A) {
   function gunEnd(room, p, msg) { // p.poss đã xoá
     p.buffUntil = 0; p.spCd = p.rCd = p.cCd = 0; msg.zc = room.demo ? 1.2 : S.SPECIALS.aki.z.cd; p.zCd = now() + msg.zc * 1000;
   }
+  // C Gunfire Barrage: xoay người xả đạn K.hits đợt quanh mình (K.rad m), mỗi đợt đẩy lùi
+  c.gunbarrage = function (room, p, K) {
+    const t = now(), wk = wkOf(p, '.c'), total = K.delay + (K.hits - 1) * K.every;
+    busy(p, t, total + 100);
+    bcast(room, { t: 'spc', id: p.id, k: 'gunbarrage', ...pos(p), d: total / 1000 });
+    for (let i = 0; i < K.hits; i++) later(room, K.delay + i * K.every, () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
+    return true;
+  };
   /* ------------------------------------------------------------ Sanji (bộ chiêu mới) */
   // Q Collier Strike: biến mất, hiện ra ngay trước mặt kẻ địch (người chơi tự dịch chuyển ở client và gửi x2/z2, bot do server dời); sau K.at ms đá phát đầu,
   // rồi K.n phát liên hoàn (phát đầu cách K.gap ms, sau đó mỗi K.every ms; K.dmg2 + khựng), phát cuối K.fin + đá văng xa + hất tung. Trúng cả kẻ địch trong K.rad m quanh mục tiêu

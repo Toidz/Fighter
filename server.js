@@ -2681,7 +2681,7 @@ function useSpecial(room, p, yaw, second, want, m) {
       heal();
       for (let i = 0; i < (K.hits || 1); i++) later(K.delay + i * (K.every || 0), () => {
         bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.rad, c: K.c, g: 1 });
-        const last = i === (K.hits || 1) - 1, dm = K.beat && last ? K.dmg * (1 + 0.2 * (p.beat || 0)) : K.dmg;
+        const last = i === (K.hits || 1) - 1, dm = K.beat && last ? K.dmg * (1 + 0.2 * (p.beat || 0)) : K.dmg + (K.curse || 0) * i; // curse: lời nguyền của Aki tích dần theo từng nhát
         const h = areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, dm, K.knock, wk);
         afterHit(room, p, K, h);
         if (K.beat && h.length) { // Tengen: mỗi nhát trúng cộng dồn tốc độ đánh (âm thầm, không báo)
