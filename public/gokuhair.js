@@ -16,13 +16,14 @@ const sub = (g, idx) => { const q = new THREE.BufferGeometry(); q.setAttribute('
 
 // mũi tóc cong A → B → C, gốc rộng w, dày th; mặt rộng quay về hướng f (mặc định: hướng toả ra từ tâm đầu, ưu tiên phía trước). Cạnh dưới là mảng tối.
 // blunt: ngọn cắt ngang (bản rộng đều); seg = [u, khối gốc, khối ngọn]: từ gốc tới u thuộc khối gốc, phần còn lại thuộc khối ngọn (null: màu thường), ranh giới răng cưa
-function spike(o, A, B, C, w, { th = 0.62, f = null, dark = 0.3, SEG = SEG0, K = K0, blunt = 0, seg = null } = {}) { // SEG, K: số đốt dọc / ngang (mũi nhỏ dùng ít hơn cho nhẹ)
+function spike(o, A, B, C, w, { th = 0.62, f = null, dark = 0.3, SEG = SEG0, K = K0, blunt = 0, seg = null, wave = 0, freq = 2, ph = 0 } = {}) { // wave: biên độ gợn sóng ngang (tóc dài uốn) // SEG, K: số đốt dọc / ngang (mũi nhỏ dùng ít hơn cho nhẹ)
   const cv = new THREE.QuadraticBezierCurve3(V(A), V(B), V(C)), mid = cv.getPoint(0.4);
   const f0 = f ? V(f).normalize() : new THREE.Vector3(mid.x * 0.35, 0.05, mid.z >= -0.12 ? 1 : -1).normalize();
   const pos = [], fr = [], L = SEG + (blunt ? 1 : 0), sb = seg ? Math.round(seg[0] * SEG) : -1;
   const at = (i, u) => {
     const q = cv.getPoint(u), t = cv.getTangent(u), nor = f0.clone().addScaledVector(t, -f0.dot(t)); if (nor.lengthSq() < 1e-5) nor.set(0, 1, 0).addScaledVector(t, -t.y); nor.normalize();
     const side = new THREE.Vector3().crossVectors(t, nor).normalize(), h = blunt ? (i > SEG ? 0.002 : (w / 2) * (0.6 + 0.4 * Math.min(1, u * 1.5))) : (w / 2) * Math.max(0.006, (1 - Math.pow(u, 1.75)) * (0.9 + 0.22 * Math.sin(Math.PI * Math.min(1, u * 1.7))));
+    if (wave) q.addScaledVector(side, wave * Math.min(1, u * 2.5) * Math.sin(u * freq * Math.PI * 2 + ph));
     return { q, side, nor, h };
   };
   for (let i = 0; i <= L; i++) {
@@ -207,6 +208,49 @@ const STYLE = {
     layers(o, [[1.95, -0.19, 0.245, 0.09, [0, 0.18, 0.36, 0.54, 0.72, 0.9]], [1.45, -0.08, 0.28, 0.12, [0.1, 0.34, 0.6, 0.88]], [0.85, 0.07, 0.3, 0.16, [0, 0.35, 0.7, 1.05]]], 0.02, 0.2);
     // lọn xoăn chữ S
     const curl = taper([[0.02, 0.26, 0.21], [-0.045, 0.245, 0.285], [-0.052, 0.19, 0.295], [-0.012, 0.155, 0.29], [0.016, 0.122, 0.288], [-0.004, 0.1, 0.288], [-0.03, 0.11, 0.288], [-0.028, 0.13, 0.29]], (t) => 0.022 * Math.pow(Math.max(0.03, 1 - t), 0.6), 36, 9); o.all.push(curl); o.lit.push(curl);
+  },
+  // Thor (theo ảnh 4 góc): trán cao, tóc vuốt ngược, nửa trên túm sau đầu, phần còn lại dài gợn sóng phủ vai và lưng; lẫn vài lọn sáng màu
+  thor(o) {
+    o.hi = [];
+    dome(o, 0.05, [[0, 0.215], [0.4, 0.225], [0.75, 0.185], [1.05, 0.11], [1.3, 0.09], [1.6, 0.11], [1.9, -0.08], [2.4, -0.17], [Math.PI, -0.18]]);
+    const lk = (A, B, C, w, f, q = {}) => spike(o, A, B, C, w, { th: 0.34, f, dark: 0.16, SEG: 16, K: 8, ...q }), HI = { seg: [1, o.hi, null] };
+    // vuốt ngược từ chân tóc trên trán qua đỉnh đầu ra sau
+    [-0.82, -0.57, -0.33, -0.1, 0.13, 0.36, 0.6, 0.84].forEach((a, i) => {
+      const A = S(a, Math.acos(Math.min(0.77, 0.78 - a * a * 0.12)), 0.288), x = Math.sin(a) * 0.32;
+      lk(A, [x * 1.1, 0.49 - Math.abs(a) * 0.08, 0.02], [x * 0.7, 0.12 - Math.abs(a) * 0.04, -0.31], 0.15, [x * 2, 1, 0.1], i % 3 === 1 ? HI : {});
+    });
+    both((s) => {
+      // hai bên: chải qua trên tai ra sau
+      lk(S(s * 0.9, 1.0, 0.29), [s * 0.37, 0.22, -0.04], [s * 0.1, 0.05, -0.31], 0.14, [s, 0.4, 0]);
+      lk(S(s * 0.92, 1.12, 0.29), [s * 0.36, 0.17, -0.08], [s * 0.08, 0.0, -0.32], 0.1, [s, 0.2, 0], HI);
+      lk(S(s * 0.75, 0.85, 0.29), [s * 0.34, 0.36, -0.12], [s * 0.05, 0.09, -0.33], 0.15, [s * 0.6, 1, -0.4]);
+      // lọn gợn sóng sau tai, vắt ra trước vai
+      const W = { wave: 0.024, freq: 2.2 };
+      lk([s * 0.24, 0.02, -0.17], [s * 0.38, -0.34, -0.14], [s * 0.27, -0.66, 0.25], 0.13, [s, 0, 0.7], { ...W, ph: s });
+      lk([s * 0.25, 0.02, -0.14], [s * 0.44, -0.3, -0.1], [s * 0.38, -0.72, 0.16], 0.15, [s, 0, 0.5], { ...W, ph: 2 + s, ...HI });
+      lk([s * 0.23, 0.04, -0.18], [s * 0.47, -0.28, -0.2], [s * 0.46, -0.66, 0.02], 0.17, [s, 0, 0.2], { ...W, ph: 4 });
+      lk([s * 0.2, 0.06, -0.22], [s * 0.4, -0.3, -0.34], [s * 0.42, -0.72, -0.16], 0.18, [s * 0.8, 0, -0.5], { ...W, ph: 1 + s });
+    });
+    // lưng: hai lớp lọn dài gợn sóng
+    [-0.2, 0, 0.2].forEach((x, i) => lk([x * 0.5, 0.1, -0.25], [x * 1.3, -0.2, -0.4], [x * 1.4, -0.66, -0.27], 0.3, [x, 0.1, -1], { th: 0.22, wave: 0.014, ph: i * 2 })); // lớp lót
+    [-0.3, -0.18, -0.06, 0.06, 0.18, 0.3].forEach((x, i) => lk([x * 0.6, 0.12, -0.28], [x * 1.15, -0.22, -0.47], [x * 1.15, -0.74 - (i % 2) * 0.08, -0.3], 0.18, [x, 0.1, -1], { wave: 0.022, freq: 2.3, ph: i * 1.9, ...(i % 3 === 0 ? HI : {}) }));
+    [-0.22, -0.1, 0.02, 0.14, 0.25].forEach((x, i) => lk([x * 0.5, -0.02, -0.28], [x, -0.3, -0.42], [x * 1.3, -0.66 - (i % 2) * 0.06, -0.33], 0.16, [x, 0.1, -1], { wave: 0.02, freq: 2, ph: i * 2.4 + 1, ...(i % 2 ? HI : {}) }));
+    const tie = new THREE.SphereGeometry(0.05, 12, 10); tie.deleteAttribute('uv'); tie.scale(1.3, 0.8, 0.9); tie.translate(0, 0.05, -0.325); o.all.push(tie); o.shd.push(tie);
+  },
+  // râu Thor: râu quai nón ôm hàm, ria mép, dưới cằm tết một bím nhỏ (màu riêng, gọi kèm tóc)
+  thorbeard(o) {
+    const lk = (A, B, C, w, f, q = {}) => spike(o, A, B, C, w, { th: 0.45, f, dark: 0.2, SEG: 8, K: 8, ...q });
+    both((s) => {
+      // tóc mai nối xuống hàm
+      for (const [a, th, a1, th1, w] of [[1.42, 1.72, 1.3, 2.05, 0.07], [1.22, 1.95, 1.0, 2.3, 0.09], [1.02, 2.14, 0.72, 2.45, 0.1], [0.74, 2.3, 0.46, 2.6, 0.11], [0.46, 2.36, 0.24, 2.68, 0.11]]) lk(S(s * a, th, 0.268), S((s * (a + a1)) / 2, (th + th1) / 2, 0.31), S(s * a1, th1 + 0.08, 0.288), w, S((s * (a + a1)) / 2, (th + th1) / 2, 1));
+      lk([s * 0.008, -0.108, 0.268], [s * 0.055, -0.106, 0.295], [s * 0.092, -0.147, 0.255], 0.034, [s * 0.3, 0.2, 1]); // ria mép
+    });
+    for (const [x, w] of [[-0.07, 0.1], [0, 0.11], [0.07, 0.1]]) lk([x, -0.19, 0.205], [x * 1.1, -0.27, 0.27], [x * 0.55, -0.34, 0.215], w, [x, 0, 1]); // chòm cằm
+    // bím râu: các múi so le, buộc ở đuôi
+    const bead = (x, y, z, rx, ry, rz, part) => { const g = new THREE.SphereGeometry(1, 10, 8); g.deleteAttribute('uv'); g.scale(rx, ry, rx * 0.85); g.rotateZ(rz); g.translate(x, y, z); o.all.push(g); part.push(g); };
+    for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, k = 1 - i * 0.07; bead(s * 0.012, -0.335 - i * 0.036, 0.245 + i * 0.022, 0.027 * k, 0.037 * k, s * 0.55, i % 2 ? o.shd : o.lit); }
+    bead(0, -0.552, 0.37, 0.02, 0.013, 0, o.shd);
+    lk([0, -0.555, 0.372], [0.004, -0.59, 0.385], [0, -0.635, 0.378], 0.05, [0, 0, 1]);
   },
   // Broly thường: tóc rối ngắn tới gáy, nhiều lớp lọn bản to như lá toả từ xoáy đỉnh đầu ra ngoài rồi rủ xuống; mái rẽ giữa phủ hai thái dương
   broly(o) {
@@ -639,7 +683,7 @@ const STYLE = {
     both((s) => sp([s * 0.24, 0.0, -0.1], [s * 0.285, -0.1, -0.1], [s * 0.3, -0.22, -0.06], 0.1, { f: [s, 0, 0.2] }));
   },
 };
-const EXTRA = ['stub', 'cut', 'root', 'tip'];
+const EXTRA = ['stub', 'cut', 'root', 'tip', 'hi'];
 const cache = {};
 export function gokuRefHair(head, color, kind, extra = {}) { // extra: màu các khối riêng { stub, cut, root, tip }, sh: màu mảng tối (mặc định suy từ màu tóc)
   const g = cache[kind] || (cache[kind] = (() => { const o = { lit: [], shd: [], all: [] }; STYLE[kind](o); return { lit: merge(o.lit), shd: merge(o.shd), line: merge(o.all, 0.0075), ...Object.fromEntries(EXTRA.filter((k) => o[k]).map((k) => [k, merge(o[k])])) }; })());

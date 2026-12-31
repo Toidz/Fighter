@@ -251,13 +251,8 @@ const HAIRDO = {
       lock(head, c, [s * 1.5, 0.9, 0.3], [s * 1.7, 1.2, 0.34], [s * 2.0, 1.5, 0.34], 0.12);   // tóc trên tai vuốt ra sau
     });
   },
-  // Thor: tóc đỏ đồng vuốt ngược buộc sau gáy, hai bím tóc rủ hai bên má
-  thor(head, c) {
-    skull(head, c, 0.98, 1.95, 0.297);
-    for (const az of [-0.8, -0.4, 0, 0.4, 0.8]) lock(head, c, [az * 0.6, 0.95, 0.3], [az * 0.5, 0.7, 0.32], [az * 0.25, 0.4, 0.31], 0.14);
-    lock(head, c, [Math.PI, 1.3, 0.29], [Math.PI, 1.9, 0.4], [Math.PI, 2.4, 0.46], 0.22, { th: 0.9 });
-    both((s) => { lock(head, c, [s * 1.45, 0.9, 0.3], [s * 1.55, 1.5, 0.36], [s * 1.6, 2.2, 0.38], 0.12); lock(head, c, [s * 0.9, 1.1, 0.3], [s * 1.0, 1.8, 0.37], [s * 1.05, 2.4, 0.36], 0.07); });
-  },
+  // Thor: tóc vàng dài gợn sóng vuốt ngược (gokuhair.js), lọn sáng màu; râu dựng ở costumes.js
+  thor(head, c) { gokuRefHair(head, c, 'thor', { sh: mix(c, '#4a3018', 0.42), hi: mix(c, '#fff0c8', 0.34) }); },
   // Lee Sin: tóc đen cắt sát đầu
   leesin(head, c) {
     skull(head, c, 0.88, 1.8, 0.293);

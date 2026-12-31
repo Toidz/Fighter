@@ -359,7 +359,7 @@
     { id: 'toji', series: 'jujutsu', name: 'Fushiguro Toji', icon: '🐍', preset: { hair: 'toji', hairColor: '#191b24', accent: '#16151c', eye: '#3f6e58', skin: '#e9bf9e', gender: 'm' } },
     { id: 'satoru', series: 'jujutsu', name: 'Gojo Satoru', icon: '♾️', preset: { hair: 'gojo', hairColor: '#f4f6fb', accent: '#7ab8ff', eye: '#6fe6ff', skin: '#f6dccb', gender: 'm' } },
     { id: 'phigiap', series: 'marvel', name: 'Iron Man', icon: '🦾', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#b81820', eye: '#9ae8ff', gender: 'm' } },
-    { id: 'thor', series: 'marvel', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#b8702a', accent: '#c81e28', eye: '#4aa8ff', skin: '#f0c4a0', gender: 'm' } },
+    { id: 'thor', series: 'marvel', name: 'Thor', icon: '🔨', preset: { hair: 'long', hairColor: '#b8955a', accent: '#c81e28', eye: '#5a94c8', skin: '#f0c4a0', gender: 'm' } },
     { id: 'captain', series: 'marvel', name: 'Đội trưởng Mỹ', icon: '🛡️', preset: { hair: 'short', hairColor: '#c8a050', accent: '#2a5aa8', eye: '#3a6ab8', skin: '#eac2a0', gender: 'm' } },
     { id: 'hulk', series: 'marvel', name: 'Hulk', icon: '💚', preset: { hair: 'short', hairColor: '#141416', accent: '#6adc4a', eye: '#3a8a2a', skin: '#6f9150', gender: 'm' } },
     { id: 'spiderman', series: 'marvel', name: 'Người Nhện', icon: '🕷️', preset: { hair: 'short', hairColor: '#2a1c14', accent: '#d8202a', eye: '#3a2a20', skin: '#e8c0a0', gender: 'm' } },

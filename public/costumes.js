@@ -2802,11 +2802,11 @@ export const COSTUMES = {
       k.fighter.tsOutfit = { shirt, fairy, wings };
     },
   },
-  // Thor – thần sấm: giáp sẫm khắc hoa văn, vai giáp bạc, áo choàng đỏ, tay trần cơ bắp, râu vàng
+  // Thor – thần sấm: giáp sẫm khắc hoa văn, vai giáp bạc, áo choàng đỏ, tay trần cơ bắp, tóc vàng dài, râu tết bím
   thor: { // Thor Bắc Âu (theo bản thiết kế): áo giáp vảy thép, áo choàng lông, giáp vai chim quạ, đai da chéo, thắt lưng vàng, tay giáp rune, bốt da, áo choàng đỏ rách
     spec: () => base('#3a3d46', '#2a2b30', '#3a2616', { skin: '#f0c4a0', sleeve: '#f0c4a0', sleeveShort: true, leg: '#2a2b30', shin: '#4a3220', scale: 1.12 }),
     dress(k) {
-      const tp = k.tp, body = k.body, br = k.br, ST = '#8a929e', ST2 = '#5f6672', FUR = '#7a6850', FUR2 = '#9a8868', LE = '#4a2e1c', LE2 = '#6a4426', GO = '#d9ae4a', BEARD = '#a85f26', GLOW = '#8ad8ff';
+      const tp = k.tp, body = k.body, br = k.br, ST = '#8a929e', ST2 = '#5f6672', FUR = '#7a6850', FUR2 = '#9a8868', LE = '#4a2e1c', LE2 = '#6a4426', GO = '#d9ae4a', BEARD = '#96703c', GLOW = '#8ad8ff';
       // áo choàng đỏ rách (nhiều mảnh so le dưới gấu)
       k.cape('#7a1620', 0.54, 1.0, 0.1); k.cape('#5e1018', 0.44, 1.1, 0.04);
       for (let i = 0; i < 5; i++) k.box(tp, 0.09, 0.2 + (i % 3) * 0.08, 0.02, i % 2 ? '#7a1620' : '#5e1018', -0.21 + i * 0.105, -0.5 - (i % 3) * 0.04, -0.215, 0.1, 0, (i - 2) * 0.1);
@@ -2847,10 +2847,8 @@ export const COSTUMES = {
         put(lg.knee, M(G.cyl(0.125, 0.115, 0.07, 14), LE2, { outline: true }), 0, 0.0, 0);
         k.box(lg.knee, 0.13, 0.08, 0.1, ST, 0, -0.44, 0.1, 0, 0, 0, true);
       }
-      // râu đỏ đồng bện hai bím, ria mép
-      k.sph(k.hh, 0.17, BEARD, 0, -0.17, 0.09).scale.set(1.12, 0.95, 0.8); k.sph(k.hh, 0.075, BEARD, 0, -0.07, 0.235).scale.set(1.7, 0.35, 0.55);
-      for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) k.sph(k.hh, 0.036, i % 2 ? '#c27a34' : BEARD, s * (0.06 + i * 0.012), -0.3 - i * 0.07, 0.17); put(k.hh, M(G.sph(0.03, 8, 6), GO, { outline: false }), s * 0.1, -0.56, 0.17); }
-      put(k.hh, M(G.tor(0.285, 0.02, 14), LE, { outline: false }), 0, 0.12, 0, Math.PI / 2).scale.set(0.96, 1, 1);   // dây buộc trán
+      // râu quai nón + ria + bím dưới cằm (gokuhair.js)
+      gokuRefHair(k.hh, BEARD, 'thorbeard', { sh: '#6a4a26' });
     },
   },
   // K'Sante: cởi trần 6 múi cơ cuồn cuộn, giáp vai vàng nhiều lớp, đai chéo ngực, thắt lưng ngọc lam, khố trắng, quấn tay vàng
