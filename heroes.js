@@ -2311,7 +2311,7 @@ module.exports = function createHeroes(A) {
 
   /* ------------------------------------------------------------ Aki Hayakawa – Thợ Săn Quỷ · Quỷ Súng */
   const gunOn = (p) => !!(p.poss && p.poss.fm === 'gun' && p.poss.until > now());
-  // Z Gun Fiend: gồng K.charge ms rồi bị Quỷ Súng chiếm lấy (p.poss.o = 'akigun'): +K.atk tấn công, +K.def phòng thủ, đổi bộ chiêu; nổ K.rad m lúc biến hình.
+  // Z Gun Fiend: gồng K.charge ms rồi bị Quỷ Súng chiếm lấy (p.poss.o = 'akigun'): +K.atk tấn công, +K.def phòng thủ, đổi bộ chiêu, thân to hơn (K.hitR, K.hitH); nổ K.rad m lúc biến hình.
   // Không giới hạn thời gian (K.dur chỉ là mức trần kỹ thuật); bấm Z lần nữa (zPre) thì trở về, lúc đó Z mới tính hồi chiêu
   z.akigun = function (room, p, K, m) {
     if (gunOn(p)) return false;
@@ -2321,7 +2321,7 @@ module.exports = function createHeroes(A) {
     later(room, K.charge, () => {
       if (!p.alive || p.poss) return;
       const T = now(), ms = K.dur * 1000;
-      p.poss = { o: 'akigun', until: T + ms, tok: {}, fm: 'gun', from: T + 500 }; p.kdBusy = 0; p.spCd = p.rCd = p.cCd = 0;
+      p.poss = { o: 'akigun', until: T + ms, tok: {}, fm: 'gun', from: T + 500 }; p.kdBusy = 0; p.spCd = p.rCd = p.cCd = 0; p.rad = K.hitR; p.h = K.hitH;
       p.buff = { atk: K.atk, def: K.def, spd: 0, dur: K.dur }; p.buffUntil = T + ms;
       bcast(room, { t: 'poss', id: p.id, o: 'akigun', prof: { ...p.profile, outfit: 'akigun' }, tg: 0, d: K.dur, fm: 'gun', atk: K.atk });
       kdUp(room, p, areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }), K.up, 9);
@@ -2331,12 +2331,58 @@ module.exports = function createHeroes(A) {
   function gunEnd(room, p, msg) { // p.poss đã xoá
     p.buffUntil = 0; p.spCd = p.rCd = p.cCd = 0; msg.zc = room.demo ? 1.2 : S.SPECIALS.aki.z.cd; p.zCd = now() + msg.zc * 1000;
   }
-  // C Gunfire Barrage: xoay người xả đạn K.hits đợt quanh mình (K.rad m), mỗi đợt đẩy lùi
+  // Aki E Curse Nail: tra kiếm lướt tới mục tiêu trong K.dash ms (server dời cả người chơi lẫn bot, dừng cách K.reach m, không xuyên tường), rút kiếm K.draw ms
+  // rồi đâm K.n nhát mỗi K.every ms (K.dmg + khựng K.stun ms, trúng cả kẻ địch trong K.rad m quanh mục tiêu); nhát cuối K.fin + đẩy lùi + chảy máu
+  sp.akirush = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : '');
+    let tg = m && m.tg ? targets(room).find((o) => o.id === +m.tg && o.alive && !friendly(p, o)) : null;
+    if (!tg) tg = aimFoe(room, p, yaw, K.range, 0.4, t) || (p.bot ? foesNear(room, p, K.range, t)[0] : null);
+    if (!tg || Math.hypot(tg.x - p.x, tg.z - p.z) > K.range + (tg.rad || 0) + 3) return false; // không có mục tiêu: không mất lượt
+    if (p.veh) dismount(room, p);
+    const from = pos(p), a = Math.atan2(tg.x - p.x, tg.z - p.z), far = Math.max(0, Math.hypot(tg.x - p.x, tg.z - p.z) - K.reach - (tg.rad || C.PLAYER_R)), go = S.lineLen(mapOf(room), p.x, p.z, a, far);
+    const x2 = p.x + Math.sin(a) * go, z2 = p.z + Math.cos(a) * go, at = K.dash + K.draw, end = at + (K.n - 1) * K.every;
+    setCd(p, second, K, t); busy(p, t, end + 250); freeCc(p, t, end + 100); p.yaw = a;
+    jirenMove(room, p, x2, z2, K.dash);
+    bcast(room, { ...spMsg(p, second, a), ...from, x2: r2(x2), z2: r2(z2), tg: tg.id });
+    for (let i = 0; i < K.n; i++) later(room, at + i * K.every, () => {
+      if (!p.alive) return;
+      const last = i === K.n - 1, close = tg.alive && Math.hypot(tg.x - p.x, tg.z - p.z) < K.reach + 2.5 + (tg.rad || 0); if (close) p.yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+      const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw), cx = close ? tg.x : p.x + sx * K.reach, cz = close ? tg.z : p.z + sz * K.reach;
+      for (const o of foesAt(room, p, cx, cz, K.rad)) {
+        if (Math.abs((o.y || 0) - p.y) > 3.5) continue;
+        damage(room, p, o, last ? K.fin : K.dmg, sx, sz, last ? K.knock : 0, wk, { eff: last ? K.eff : { stun: K.stun } });
+        if (!last) stunMob(o, K.stun, now());
+      }
+    });
+    return true;
+  };
+  // Quỷ Súng E: gọi tên lửa trên vai, tích tụ hoả lực K.charge ms (đứng yên, miễn khống chế) rồi phóng vào kẻ địch gần tâm ngắm (không có thì cách K.fwd m phía trước).
+  // Tên lửa bay vòng cầu theo mục tiêu, hết K.lock quãng bay thì chốt chỗ rơi (tin 'gmlock', né được); nổ K.rad m, hất tung
+  sp.gunmissile = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t);
+    if (p.veh) dismount(room, p);
+    setCd(p, second, K, t); busy(p, t, K.charge + 250); freeCc(p, t, K.charge + 200); p.kdBusy = t + K.charge + 100; p.yaw = P.yaw;
+    bcast(room, { ...spMsg(p, second, P.yaw), tg: P.tg ? P.tg.id : 0, tx: r2(P.x), tz: r2(P.z) });
+    later(room, K.charge, () => {
+      if (!p.alive || !gunOn(p)) { bcast(room, { t: 'spc', id: p.id, k: 'gmoff' }); return; }
+      let x = P.x, z = P.z, y = 0; const track = () => { if (P.tg && P.tg.alive) { x = P.tg.x; z = P.tg.z; y = P.tg.y || 0; } else y = S.groundAt(mapOf(room), x, z, p.y + 2); };
+      track();
+      const fly = Math.max(K.flyMin, Math.min(K.flyMax, Math.hypot(x - p.x, z - p.z) / K.speed * 1000));
+      bcast(room, { t: 'spc', id: p.id, k: 'gmfire', tg: P.tg ? P.tg.id : 0, tx: r2(x), ty: r2(y), tz: r2(z), d: r2(fly / 1000) });
+      later(room, fly * K.lock, () => { track(); bcast(room, { t: 'spc', id: p.id, k: 'gmlock', tx: r2(x), ty: r2(y), tz: r2(z) }); });
+      later(room, fly, () => {
+        bcast(room, { t: 'spc', id: p.id, k: 'gmboom', tx: r2(x), ty: r2(y), tz: r2(z) });
+        kdUp(room, p, areaHit(room, p, x, y + 0.9, z, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: K.eff } }), K.up, 10);
+      });
+    });
+    return true;
+  };
+  // Quỷ Súng C Gunfire Barrage: sau K.delay ms xoay người xả đạn K.dur giây, mỗi K.every ms trúng mọi kẻ địch trong K.rad m quanh mình (vùng đạn đi theo người, miễn khống chế, vẫn di chuyển được)
   c.gunbarrage = function (room, p, K) {
-    const t = now(), wk = wkOf(p, '.c'), total = K.delay + (K.hits - 1) * K.every;
-    busy(p, t, total + 100);
-    bcast(room, { t: 'spc', id: p.id, k: 'gunbarrage', ...pos(p), d: total / 1000 });
-    for (let i = 0; i < K.hits; i++) later(room, K.delay + i * K.every, () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
+    const t = now(), wk = wkOf(p, '.c'), total = K.delay + K.dur * 1000, n = Math.round(K.dur * 1000 / K.every), tok = p.poss;
+    busy(p, t, total + 100); freeCc(p, t, total); p.kdBusy = t + total + 100;
+    bcast(room, { t: 'spc', id: p.id, k: 'gunbarrage', ...pos(p), w: K.delay / 1000, d: K.dur });
+    for (let i = 0; i < n; i++) later(room, K.delay + i * K.every, () => { if (p.alive && p.poss === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
     return true;
   };
   /* ------------------------------------------------------------ Sanji (bộ chiêu mới) */

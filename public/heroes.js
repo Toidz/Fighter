@@ -464,8 +464,8 @@ function whipFx(m, p, K) {
 export function heroSpecialFx(m, p, K) {
   if (newSpecialFx(m, p, K)) return; // Tanjiro · Muzan · David · Deku Q
   const o = m.o, x = m.x, y = m.y, z = m.z, yaw = m.yaw;
-  if (o === 'aki') { if (m.r) curseNailFx(m, p, K); else konFx(m, p, K); return; }
-  if (o === 'akigun') { if (m.r) piercingFx(m, p, K); else bulletStormFx(m, p, K); return; }
+  if (o === 'aki') { if (m.r) akiRushFx(m, p, K); else konFx(m, p, K); return; }
+  if (o === 'akigun') { if (m.r) gunMissileFx(m, p, K); else bulletStormFx(m, p, K); return; }
   if (o === 'quanvu') {
     if (!m.r) { // Thanh Long hoành tảo: rồng xanh cuộn quanh lưỡi đao
       const d = K.delay / 1000;
@@ -562,7 +562,8 @@ export function heroCFx(m, p, K) {
   if (m.k === 'hmist') { mistLine(m, p, K); return true; } // Viego C
   if (m.k === 'haegisup') { aegisFx(m, p, K); if (near(m.x, m.z)) A.spName(m.x, m.y + 2.9, m.z, K); return true; }
   if (m.k === 'haegis') { aegisBash(m, p); return true; }
-  if (m.k === 'gunbarrage') { barrageFx(m, p, K); return true; }
+  if (m.k === 'gunbarrage') { barrageFx(m, p, SPS.akigun.kc); return true; }
+  if (m.k === 'gmfire' || m.k === 'gmlock' || m.k === 'gmboom' || m.k === 'gmoff') { missileMsg(m, p); return true; }
   if (m.k === 'hsenseon') { (K.say ? futureSightFx : senseFx)(p, m.d || K.dur, K); if (p === g0().me) banner(K.say || '🕷️ Giác quan nhện: tự né ' + K.n + ' đòn trong ' + K.dur + ' giây', K.ui, 2); return true; }
   if (m.k === 'hsdodge') { senseDodge(m, p); return true; }
   if (m.k === 'hdwind') { akazaWind(m, p, K); return true; } // Akaza C: lấy đà
@@ -953,48 +954,73 @@ function senseFx(p, sec, K) {
   if (near(posOf(p).x, posOf(p).z)) { A.spName(posOf(p).x, posOf(p).y + 2.9, posOf(p).z, K); A.tone(1400, 0.2, 'sine', 0.05, 400); }
 }
 /* ------------------------------------------------------------ Aki Hayakawa */
-// Q Kon: đầu Quỷ Cáo khổng lồ lao NGANG từ bên hông vào chỗ kẻ địch (thấy rõ mặt), há miệng rồi đớp sập
-function konFx(m, p, K) {
-  const d = K.delay / 1000, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), sx = -fz, sz = fx, { group, jaw } = foxHead(), life = d + 0.75, reach = K.len * 0.65;
-  group.rotation.y = Math.atan2(-sx, -sz) - 0.3; p.fighter.playAnim('thrust', d + 0.3); // sx, sz: bên phải Aki
-  A.addFx(group, life, (u) => {
-    const T = u * life, a = Math.min(1, T / d), e = a * a * (3 - 2 * a), back = T > d + 0.4 ? (T - d - 0.4) / 0.35 : 0;
-    const side = 7 * (1 - e) + 0.6, s = (0.8 + e * 1.1) * (1 - back * back);
-    group.position.set(m.x + fx * reach + sx * side, m.y + 1.6 - back * 1.2, m.z + fz * reach + sz * side); group.scale.setScalar(Math.max(0.01, s));
-    jaw.rotation.x = T < d * 0.8 ? Math.min(1, T / (d * 0.5)) * 0.85 : Math.max(0, 0.85 * (1 - (T - d * 0.8) / (d * 0.25)));
-  });
-  A.burst(m.x - fx, m.y + 1.6, m.z - fz, '#c8c8d0', 24, 4, 0.6, 0.18, 0);
-  A.later(d, () => {
-    const hx = m.x + fx * K.len * 0.6, hz = m.z + fz * K.len * 0.6;
-    A.burst(hx, m.y + 1.2, hz, '#ff8a2a', 34, 9, 0.5, 0.16, 6); A.burst(hx, m.y + 1.2, hz, '#ffffff', 16, 6, 0.35, 0.12, 0); A.groundRing(hx, m.y, hz, K.c, 4, 0.45);
-    if (near(hx, hz)) { A.sfx.roar(); A.sfx.smash(); }
-  });
-  if (near(m.x, m.z)) A.sayLine(m.x, m.y + 3.1, m.z, 'KON!', K.c);
+// hai hàm răng sáng (rộng W) khép sập vào nhau tại (x, y, z), mặt quay theo yaw: loé lên lúc cắn trúng rồi vỡ tan
+const fangGeo = () => { const g = new THREE.ConeGeometry(0.5, 1, 5); g.translate(0, 0.5, 0); return g; };
+function fangBite(x, y, z, yaw, W, c, life = 0.55) {
+  const grp = new THREE.Group(), up = new THREE.Group(), lo = new THREE.Group(), m1 = basic('#fffaf0', 0.95, { depthTest: false }), m2 = basic(c, 0.55, { depthTest: false, blending: THREE.AdditiveBlending }), g = fangGeo(), N = 9;
+  for (const [par, s] of [[up, -1], [lo, 1]]) for (let i = 0; i < N; i++) {
+    const u = i / (N - 1) * 2 - 1, h = W * (Math.abs(u) > 0.4 && Math.abs(u) < 0.6 ? 0.42 : 0.24) * (1 - u * u * 0.35), px = u * W / 2, py = -s * u * u * W * 0.16;
+    for (const [mat, k] of [[m2, 1.45], [m1, 1]]) { const q = new THREE.Mesh(g, mat); q.renderOrder = k > 1 ? 7 : 8; q.position.set(px, py, -u * u * W * 0.45 /* cong như hàm răng */); q.scale.set(W * 0.1 * k, h * k * s, W * 0.1 * k); par.add(q); }
+  }
+  grp.add(up, lo); grp.position.set(x, y, z); grp.rotation.y = yaw;
+  A.addFx(grp, life, (u) => { const T = u * life, k = Math.min(1, T / 0.09), e = k * k, gap = W * 0.42 * (1 - e) + W * 0.02 * Math.sin(T * 70) * (1 - u); up.position.y = gap + W * 0.12; lo.position.y = -gap - W * 0.12; const f = u < 0.55 ? 1 : (1 - u) / 0.45; m1.opacity = 0.95 * f; m2.opacity = 0.55 * f; });
 }
-// E Curse Nail: đinh kiếm đỏ thẫm đâm tới tấp từ mọi phía, cọc nguyền dưới đất lớn dần, nhát cuối đóng một chiếc đinh khổng lồ
+// Q Kon: đầu Quỷ Cáo khổng lồ (dài ~17 m) lao NGANG từ bên hông vào chỗ kẻ địch (thấy rõ mặt), ngửa cổ há miệng, đớp sập rồi nhai thêm hai nhát
+function konFx(m, p, K) {
+  const d = K.delay / 1000, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), sx = -fz, sz = fx, { group, jaw } = foxHead(), life = d + 1.25, reach = K.len * 0.6, SC = 5.7, y0 = m.y || 0; // sx, sz: bên phải Aki
+  const bx = m.x + fx * reach, bz = m.z + fz * reach, face = Math.atan2(-sx, -sz) - 0.25; group.rotation.order = 'YXZ';
+  p.fighter.playAnim('raise', d + 0.3);
+  const bites = [[d, 1], [d + 0.32, 0.5], [d + 0.58, 0.38]]; // [lúc ngậm, độ há trước đó]
+  A.addFx(group, life, (u) => {
+    const T = u * life, a = Math.min(1, T / d), e = 1 - Math.pow(1 - a, 3), back = T > d + 0.85 ? (T - d - 0.85) / 0.4 : 0;
+    let open = 0; for (const [t, k] of bites) { const q = t - T; if (q > 0 && q < (k === 1 ? d : 0.24)) open = Math.max(open, k * Math.min(1, q / 0.07) * (k === 1 ? Math.min(1, T / (d * 0.45)) : Math.min(1, (0.24 - q) / 0.12))); }
+    const side = 5 + 15 * (1 - e) + back * 5, s = SC * (0.45 + 0.55 * e) * (1 - back * back);
+    group.position.set(bx + sx * side, y0 + 2.7 + open * 2.6 - back * 3, bz + sz * side); group.scale.setScalar(Math.max(0.01, s)); group.rotation.y = face; group.rotation.x = -open * 0.42 + (T > d && T < d + 0.12 ? 0.1 : 0);
+    jaw.rotation.x = open * 1.05;
+  });
+  for (let i = 0; i < 5; i++) A.later((i * d) / 5, () => { const q = 18 - i * 3; A.burst(bx + sx * q, y0 + 1.5 + Math.random() * 3, bz + sz * q, i % 2 ? '#c8c8d0' : '#ff8a4a', 14, 5, 0.7, 0.3, -1); });
+  A.groundRing(bx, y0, bz, K.c, K.len * 0.45, d); // vùng sắp bị cắn
+  bites.forEach(([t, k], i) => A.later(t, () => {
+    const hx = bx, hy = y0 + 2.1, hz = bz; fangBite(hx, hy, hz, m.yaw + Math.PI, i ? 5.5 : 9, K.c, i ? 0.35 : 0.6);
+    A.burst(hx, hy, hz, '#d81e2a', i ? 16 : 40, i ? 7 : 12, 0.6, 0.2, 7); A.burst(hx, hy, hz, '#ffffff', i ? 8 : 20, 8, 0.35, 0.14, 0);
+    if (!i) { impactStar(hx, hy, hz, m.yaw, 4.5); A.groundRing(hx, y0, hz, K.c, 7, 0.5); groundCrack(hx, y0, hz, 5, K.c); A.burst(hx, y0 + 0.3, hz, '#8a7a6a', 26, 9, 0.8, 0.28, 6); }
+    if (near(hx, hz, 60)) { A.sfx.smash(); A.noise(0.09, 0.3, 3200); if (!i) A.sfx.roar(); } shakeNear(hx, hz, 40, i ? 0.3 : 0.8);
+  }));
+  if (near(m.x, m.z)) A.sayLine(m.x, y0 + 3.1, m.z, 'KON!', K.c);
+}
+// E Curse Nail: tra kiếm vào vỏ lướt tới, loé sáng rút kiếm, đâm 6 nhát (mỗi nhát một vệt kiếm đỏ xuyên người địch), nhát cuối đóng chiếc đinh nguyền
+const stabGeo = () => { const g = new THREE.ConeGeometry(0.5, 1, 6); g.rotateX(Math.PI / 2); g.translate(0, 0, 0.5); return g; }; // mũi hướng +z, gốc ở chuôi
+function akiRushFx(m, p, K) {
+  const f = p.fighter, D = K.dash / 1000, at = D + K.draw / 1000, y = m.y || 0, w = f.wobj, live = () => p.alive && p.fighter === f, col = K.c;
+  if (!isMe(p)) { const x0 = m.x, z0 = m.z; A.addFx(new THREE.Group(), D, (u) => { if (!live()) return; p.x = p.tx = x0 + (m.x2 - x0) * u; p.z = p.tz = z0 + (m.z2 - z0) * u; }); }
+  // kiếm nằm trong vỏ lúc lướt
+  if (w) { const s0 = w.userData.s0 || (w.userData.s0 = w.scale.clone()); w.scale.setScalar(0.001); A.later(D + 0.06, () => w.scale.copy(s0)); }
+  f.playAnim('dashslash', D + 0.1);
+  for (let i = 0; i < 5; i++) A.later((i * D) / 5, () => { const u = i / 5; A.afterimage(p, m.x + (m.x2 - m.x) * u, y, m.z + (m.z2 - m.z) * u, m.yaw, i % 2 ? col : '#1d2540'); });
+  A.burst(m.x, y + 0.3, m.z, '#c8c8d0', 16, 5, 0.4, 0.16, 2); if (near(m.x, m.z)) A.sfx.dash();
+  A.later(D, () => { // rút kiếm
+    if (!live()) return; f.playAnim('iaicharge', K.draw / 1000); const P = posOf(p), yw = m.yaw;
+    A.later(K.draw / 2400, () => { if (!live()) return; A.crescent(P.x, P.y || 0, P.z, yw, '#ffffff', 2.4, 150, 0.35, 0.26, 1.05); A.crescent(P.x, P.y || 0, P.z, yw, col, 2.9, 130, 0.35, 0.3, 1.0); impactStar(P.x + Math.sin(yw) * 0.7, (P.y || 0) + 1.1, P.z + Math.cos(yw) * 0.7, yw, 0.9); if (near(P.x, P.z)) { A.sfx.swing(); A.tone(2200, 0.22, 'sine', 0.09, 900); } });
+  });
+  const tgt = () => { const o = g0().players.get(m.tg) || g0().mobs.get(m.tg), P = posOf(p), Q = o && posOf(o); return Q && Math.hypot(Q.x - P.x, Q.z - P.z) < 6 ? [Q.x, (Q.y || 0), Q.z] : [P.x + Math.sin(yawOf(p)) * 1.8, P.y || 0, P.z + Math.cos(yawOf(p)) * 1.8]; };
+  for (let i = 0; i < K.n; i++) A.later(at + (i * K.every) / 1000, () => {
+    if (!live()) return; const last = i === K.n - 1, P = posOf(p), [tx, ty, tz] = tgt(), yw = Math.atan2(tx - P.x, tz - P.z), off = last ? 0 : (i % 2 ? 0.3 : -0.3), h = last ? 1.15 : 0.75 + ((i * 5) % 4) * 0.2, L = last ? 6 : 4.2;
+    f.playAnim('thrust', last ? 0.42 : K.every / 1000 + 0.03); if (f.atk) f.atk.t = f.atk.dur * 0.32; // vào thẳng nhịp đâm
+    const sx = P.x + Math.cos(yw) * off, sz = P.z - Math.sin(yw) * off, yy = Math.atan2(tx - sx, tz - sz), g = stabGeo(), grp = new THREE.Group();
+    const ms = [[0.5, col, 0.55, ADD2], [0.22, '#ffffff', 0.95, {}]].map(([r, c, o, e]) => { const q = new THREE.Mesh(g, basic(c, o, e)); q.scale.set(r * (last ? 1.8 : 1), r * (last ? 1.8 : 1), 1); grp.add(q); return [q, o]; });
+    grp.position.set(sx + Math.sin(yy) * 0.5, (P.y || 0) + h, sz + Math.cos(yy) * 0.5); grp.rotation.y = yy;
+    A.addFx(grp, last ? 0.34 : 0.17, (u) => { grp.scale.z = L * Math.min(1, u * 4); for (const [q, o] of ms) { q.material.opacity = o * (1 - u * u); } });
+    A.burst(tx, ty + h, tz, '#d81e2a', last ? 36 : 12, last ? 9 : 5, 0.45, 0.14, 7); A.burst(tx, ty + h, tz, '#ffffff', 6, 5, 0.2, 0.1, 0); impactStar(tx, ty + h, tz, yw, last ? 1.8 : 0.7);
+    if (near(tx, tz)) { A.sfx.swing(); A.noise(0.05, 0.16, 3600); A.tone(320 + i * 60, 0.07, 'square', 0.05, -120); }
+    if (!last) return;
+    const nail = nailMesh(3.4, basic('#3a0410', 0.9)); nail.rotation.x = Math.PI; A.addFx(nail, 0.6, (u) => nail.position.set(tx, ty + 1.5 + Math.max(0, 1 - u * 4) * 3, tz));
+    A.groundRing(tx, ty, tz, col, 3.2, 0.5); groundCrack(tx, ty, tz, 2, col); shockRing(tx, ty + 1.15, tz, yw, 0.9, col, 0.4); if (near(tx, tz)) A.sfx.smash(); shakeNear(tx, tz, 25, 0.45);
+  });
+}
 function nailMesh(len, mat) {
   const g = new THREE.Group(), add = (geo, y) => { const q = new THREE.Mesh(geo, mat); q.position.y = y; g.add(q); };
   add(new THREE.ConeGeometry(len * 0.055, len * 0.75, 6), 0); add(new THREE.CylinderGeometry(len * 0.13, len * 0.13, len * 0.07, 8), -len * 0.4);
   return g;
-}
-function curseNailFx(m, p, K) {
-  const mat = basic('#c8102a', 0.95), glow = basic('#2a0008', 0.8), up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < K.hits; i++) A.later((K.delay + i * K.every) / 1000, () => {
-    const P = posOf(p); p.fighter.playAnim(i % 2 ? 'thrust' : 'slash', K.every / 1000);
-    for (let n = 0; n < 2; n++) {
-      const a = i * 2.4 + n * Math.PI, from = new THREE.Vector3(P.x + Math.sin(a) * K.rad, P.y + 2.4, P.z + Math.cos(a) * K.rad), to = new THREE.Vector3(P.x + Math.sin(a) * 1.2, P.y + 0.6, P.z + Math.cos(a) * 1.2);
-      const nail = nailMesh(1.1 + i * 0.1, mat); nail.quaternion.setFromUnitVectors(up, to.clone().sub(from).normalize());
-      A.addFx(nail, 0.35, (u) => nail.position.lerpVectors(from, to, Math.min(1, u * 3)));
-      A.burst(to.x, to.y, to.z, '#ff3a4a', 8, 4, 0.3, 0.1, 6);
-    }
-    A.groundRing(P.x, P.y, P.z, '#8a0a20', 1 + i * 0.35, 0.3);
-    if (near(P.x, P.z)) A.tone(180 + i * 40, 0.1, 'square', 0.07, -60);
-  });
-  A.later((K.delay + K.hits * K.every) / 1000, () => {
-    const P = posOf(p), x = P.x, y = P.y, z = P.z, nail = nailMesh(3.4, glow); nail.rotation.x = Math.PI;
-    A.addFx(nail, 0.6, (u) => nail.position.set(x, y + 1.5 + Math.max(0, 1 - u * 4) * 3, z));
-    A.boom(x, y + 0.6, z, K.rad, K.c, 1); if (near(x, z)) A.sfx.smash();
-  });
 }
 // C Future Sight: con mắt của Quỷ Tương Lai mở trên đầu, vòng đồng hồ quay quanh người
 function futureSightFx(p, sec, K) {
@@ -1011,46 +1037,96 @@ function futureSightFx(p, sec, K) {
   });
   const P = posOf(p); if (near(P.x, P.z)) { A.spName(P.x, P.y + 3.4, P.z, K); A.tone(700, 0.5, 'sine', 0.07, 600); }
 }
-// một viên đạn vạch sáng bay từ (x,y,z) theo hướng yaw dài len
-function tracer(x, y, z, yaw, len, color, size = 1) {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.07 * size, 0.07 * size, 1.3 * size), basic(color, 0.95)), fx = Math.sin(yaw), fz = Math.cos(yaw);
-  b.rotation.y = yaw;
-  A.addFx(b, len / 80, (u) => b.position.set(x + fx * u * len, y, z + fz * u * len));
+// đạn vạch sáng bay từ điểm a tới điểm b (dùng chung hình và vật liệu: bắn hàng trăm viên không nặng máy)
+const bulletGeo = new THREE.BoxGeometry(0.09, 0.09, 1.7), bulletMats = {};
+function shot3(ax, ay, az, bx, by, bz, color, size = 1, speed = 75) {
+  const b = new THREE.Mesh(bulletGeo, bulletMats[color] || (bulletMats[color] = basic(color, 0.95))), len = Math.hypot(bx - ax, by - ay, bz - az) || 1; b.scale.setScalar(size); b.position.set(ax, ay, az); b.lookAt(bx, by, bz);
+  A.addFx(b, len / speed, (u) => b.position.set(ax + (bx - ax) * u, ay + (by - ay) * u, az + (bz - az) * u));
 }
-const muzzle = (p, yaw, up = 1.5) => { const P = posOf(p); return [P.x + Math.sin(yaw) * 0.9, P.y + up, P.z + Math.cos(yaw) * 0.9]; };
-// Q Bullet Storm: mọi nòng súng khai hỏa liên thanh về phía trước
+// họng súng ở hai bàn tay Quỷ Súng (nòng dài quá bàn tay ~1 m)
+const _gv = new THREE.Vector3(), _ge = new THREE.Vector3();
+function gunHand(p, i) {
+  const f = p.fighter, a = i % 2 ? f.L : f.R; if (!f.gunBack) { const P = posOf(p); return [P.x, (P.y || 0) + 1.5, P.z]; }
+  a.hand.getWorldPosition(_gv); a.el.getWorldPosition(_ge); _ge.subVectors(_gv, _ge).normalize(); _gv.addScaledVector(_ge, 0.9); return [_gv.x, _gv.y, _gv.z];
+}
+// Q Bullet Storm: súng trên hai tay trút đạn xuống khắp vùng K.len m trước mặt, đất nổ bụi
 function bulletStormFx(m, p, K) {
-  const half = (K.arc / 2) * Math.PI / 180;
-  p.fighter.playAnim('shoot', (K.hits * K.every) / 1000);
-  for (let i = 0; i < K.hits * 4; i++) A.later((i * K.every) / 4000, () => {
-    const yaw = m.yaw + (Math.random() - 0.5) * half * 2, [x, y, z] = muzzle(p, m.yaw, 1 + Math.random() * 1.3), side = (Math.random() - 0.5) * 1.8, sx = x + Math.cos(m.yaw) * side, sz = z - Math.sin(m.yaw) * side;
-    tracer(sx, y, sz, yaw, K.len, i % 3 ? K.c : K.c2);
-    if (i % 3 === 0) { A.burst(sx, y, sz, '#ffe07a', 5, 3, 0.12, 0.14, 0); if (near(x, z)) A.noise(0.05, 0.12, 2600); }
+  const half = (K.arc / 2) * Math.PI / 180, y = m.y || 0, T = (K.hits * K.every) / 1000, zone = new THREE.Mesh(new THREE.CircleGeometry(K.len, 40, Math.PI / 2 - half, half * 2), basic(K.c, 0.2, { side: THREE.DoubleSide })), zg = new THREE.Group();
+  zone.rotation.x = Math.PI / 2; zone.scale.y = 1; zg.add(zone); zg.rotation.y = m.yaw; A.addFx(zg, T + 0.2, (u) => { const P = posOf(p); zg.position.set(P.x, y + 0.07, P.z); zone.material.opacity = 0.24 * (1 - u) + 0.05 * Math.sin(u * 60); });
+  p.fighter.playAnim('gunfire', T + 0.2);
+  for (let i = 0; i < K.hits * 5; i++) A.later((i * K.every) / 5000, () => {
+    if (!p.alive) return; const P = posOf(p), [x, yy, z] = gunHand(p, i), a = m.yaw + (Math.random() * 2 - 1) * half, r = K.len * (0.35 + 0.65 * Math.sqrt(Math.random())), bx = P.x + Math.sin(a) * r, bz = P.z + Math.cos(a) * r;
+    shot3(x, yy, z, bx, y + 0.1, bz, i % 3 ? K.c : K.c2, 1.1);
+    if (i % 2) A.burst(x, yy, z, '#ffe07a', 5, 4, 0.12, 0.3, 0); if (i % 3 === 0) { A.burst(bx, y + 0.15, bz, i % 2 ? '#ffb040' : '#a89a88', 6, 5, 0.35, 0.18, 5); if (near(x, z)) A.noise(0.05, 0.16, 2400); }
   });
+  A.later(0.05, () => { if (near(m.x, m.z)) A.sfx.boom(0.35); }); shakeNear(m.x, m.z, 18, 0.25);
 }
-// E Piercing Shot: dồn hỏa lực vào đầu súng rồi bắn một phát xuyên thẳng
-function piercingFx(m, p, K) {
-  const d = K.charge / 1000, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
-  A.later(d, () => {
-    const [x, y, z] = muzzle(p, m.yaw, 1.9), len = S.lineLen(g0().map, m.x, m.z, m.yaw, K.len);
-    const mat = basic('#fff6c8', 0.9, { blending: THREE.AdditiveBlending }), beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, len, 12, 1, true), mat);
-    beam.rotation.x = Math.PI / 2; const g = new THREE.Group(); g.add(beam); g.position.set(x + fx * len / 2, y, z + fz * len / 2); g.rotation.y = m.yaw;
-    A.addFx(g, 0.35, (u) => { beam.scale.set(1 - u, 1, 1 - u); mat.opacity = 0.9 * (1 - u); });
-    tracer(x, y, z, m.yaw, len, '#ffffff', 3.5);
-    for (let i = 3; i < len; i += 5) A.groundRing(m.x + fx * i, m.y, m.z + fz * i, K.c, 1.2, 0.35);
-    A.burst(x, y, z, '#ffb040', 30, 8, 0.3, 0.18, 0); if (near(x, z)) { A.sfx.boom(1); A.noise(0.25, 0.25, 900); }
+// tên lửa khổng lồ: thân xám thép sọc đỏ, đầu nhọn, bốn cánh; mũi hướng +z, dài ~3,4 m
+function missileMesh() {
+  const g = new THREE.Group(), P = (geo, c, z, o) => { const q = M(geo, c, o || { outline: true, ot: 1.05 }); q.rotation.x = Math.PI / 2; q.position.z = z; g.add(q); return q; };
+  P(new THREE.CylinderGeometry(0.34, 0.34, 2, 18), '#8b8e95', 0); P(new THREE.ConeGeometry(0.34, 0.85, 18), '#c22a24', 1.42); P(new THREE.CylinderGeometry(0.35, 0.35, 0.12, 18), '#f0e6d0', 0.88, {}); P(new THREE.CylinderGeometry(0.35, 0.35, 0.16, 18), '#c22a24', -0.35, {}); P(new THREE.CylinderGeometry(0.22, 0.32, 0.35, 16), '#33353c', -1.15);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, q = M(new THREE.BoxGeometry(0.5, 0.05, 0.62), '#4b4e56', { outline: true, ot: 1.08 }); q.position.set(Math.cos(a) * 0.5, Math.sin(a) * 0.5, -0.8); q.rotation.z = a; g.add(q); }
+  for (const s of [-1, 1]) for (const [y, r] of [[0.1, 0.06]]) { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), basic('#fff0c8', 1)); e.position.set(s * 0.31, y, 0.62); g.add(e); }
+  return g;
+}
+// E: tên lửa hiện ra trên vai, hoả lực tụ vào đuôi, vòng ngắm đỏ bám dưới chân mục tiêu; tin 'gmfire' phóng đi, 'gmlock' chốt chỗ rơi, 'gmboom' nổ
+function gunMissileFx(m, p, K) {
+  const g = g0(), f = p.fighter, T = K.charge / 1000, ms = missileMesh(), G = p.gunMs = { st: 0, tg: m.tg, x: m.tx, z: m.tz, y: m.y || 0 }, back = new THREE.Vector3(), glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), basic(K.c, 0.7, ADD2)), core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), basic('#fff8e0', 0.95));
+  ms.add(glow, core); glow.position.z = core.position.z = -1.5;
+  const base = () => { if (f.gunBack && p.fighter === f) f.gunBack.getWorldPosition(back); else { const P = posOf(p); back.set(P.x, (P.y || 0) + 4.6, P.z); } return back; };
+  const goal = () => { if (G.lock) return; const o = G.tg && (g.players.get(G.tg) || g.mobs.get(G.tg)), Q = o && o.alive && posOf(o); if (Q) { G.x = Q.x; G.y = Q.y || 0; G.z = Q.z; } };
+  // vòng ngắm dưới đất
+  const ret = new THREE.Group(), rm = basic('#ff3020', 0.85, { side: THREE.DoubleSide }), flat = (geo) => { const q = new THREE.Mesh(geo, rm); q.rotation.x = -Math.PI / 2; ret.add(q); return q; };
+  flat(new THREE.RingGeometry(K.rad * 0.94, K.rad, 48)); flat(new THREE.RingGeometry(K.rad * 0.4, K.rad * 0.45, 36)); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, q = flat(new THREE.PlaneGeometry(0.22, K.rad * 0.5)); q.position.set(Math.sin(a) * K.rad * 0.72, 0, Math.cos(a) * K.rad * 0.72); q.rotation.z = a; }
+  const MAX = T + 3; let v0 = null, done = false; const dir = new THREE.Vector3(), prev = new THREE.Vector3(), cur = new THREE.Vector3();
+  A.addFx(ret, MAX, (u) => { goal(); const t = u * MAX; ret.visible = G.st < 2 && t > 0.15; ret.position.set(G.x, G.y + 0.09, G.z); ret.rotation.y = t * 1.2; ret.scale.setScalar(1 + 0.5 * Math.max(0, 1 - t / T)); rm.opacity = G.lock ? (Math.sin(t * 45) > 0 ? 1 : 0.35) : 0.75; });
+  A.addFx(ms, MAX, (u) => {
+    const t = u * MAX; if (G.st >= 2 || done) { ms.visible = false; done = true; return; }
+    if (!G.st) { // đang tụ hoả lực
+      const b = base(), k = Math.min(1, t / (T * 0.45)), e = 1 - Math.pow(1 - k, 3), yw = yawOf(p); ms.position.set(b.x, b.y + 0.4 + 0.5 * e, b.z); ms.scale.setScalar(0.15 + 1.15 * e); ms.rotation.set(0, 0, 0); ms.rotation.order = 'YXZ'; ms.rotation.y = yw; ms.rotation.x = -0.45; ms.rotation.z = 0;
+      ms.position.x += (Math.random() - 0.5) * 0.08 * k; const c = Math.min(1, t / T); glow.scale.setScalar(0.3 + c * 0.75 + Math.sin(t * 50) * 0.08); core.scale.setScalar(0.3 + c * 0.6); return;
+    }
+    if (!v0) { v0 = ms.position.clone(); prev.copy(v0); G.t0 = t; }
+    goal(); const k = Math.min(1, (t - G.t0) / G.d), e = k * k * (1.6 - 0.6 * k), q = 1 - e, d = Math.hypot(G.x - v0.x, G.z - v0.z), top = Math.max(v0.y, G.y) + 2 + d * 0.16; // bay vọt lên rồi bổ xuống
+    cur.set(v0.x * q * q + 2 * q * e * (v0.x * 0.55 + G.x * 0.45) + G.x * e * e, v0.y * q * q + 2 * q * e * top + (G.y + 0.6) * e * e, v0.z * q * q + 2 * q * e * (v0.z * 0.55 + G.z * 0.45) + G.z * e * e);
+    dir.subVectors(cur, prev); if (dir.lengthSq() > 1e-5) { ms.position.copy(cur); ms.lookAt(cur.x + dir.x, cur.y + dir.y, cur.z + dir.z); } prev.copy(cur); glow.scale.set(1, 1, 2.6); core.scale.set(0.9, 0.9, 2.2);
+    A.burst(cur.x, cur.y, cur.z, '#ffb040', 3, 2, 0.3, 0.42, 0); A.burst(cur.x, cur.y, cur.z, '#8a8078', 2, 1.2, 0.8, 0.5, -1);
   });
+  gatherTo(() => [ms.position.x, ms.position.y, ms.position.z], T, K.c, 34); gatherTo(() => [ms.position.x, ms.position.y, ms.position.z], T, '#fff0c8', 16);
+  for (let i = 0; i < 4; i++) A.later((i * T) / 4, () => { const P = posOf(p), b = base(); A.groundRing(P.x, P.y || 0, P.z, i % 2 ? K.c2 : K.c, 2.6 + i * 0.6, 0.4); shockRing(b.x, b.y + 0.9, b.z, yawOf(p), 1.4 - i * 0.2, K.c, 0.3); });
+  if (near(m.x, m.z, 70)) { A.spName(m.x, (m.y || 0) + 6.2, m.z, K); A.tone(70, T, 'sawtooth', 0.14, 420); A.noise(T, 0.1, 500); }
 }
-// C Gunfire Barrage: xoay tít, đạn bắn toả tròn
+function missileMsg(m, p) {
+  const G = p.gunMs, K = SPS.akigun.r; if (m.k === 'gmoff') { if (G) G.st = 2; return; }
+  const x = m.tx, y = m.ty, z = m.tz;
+  if (m.k === 'gmfire') {
+    if (G) { G.st = 1; G.d = Math.max(0.1, m.d); G.x = x; G.y = y; G.z = z; } const P = posOf(p); p.fighter.playAnim('chop', 0.5);
+    const b = new THREE.Vector3(); if (p.fighter.gunBack) p.fighter.gunBack.getWorldPosition(b); else b.set(P.x, (P.y || 0) + 4.5, P.z);
+    A.burst(b.x, b.y, b.z, '#ffb040', 40, 9, 0.5, 0.4, 0); A.burst(b.x, b.y, b.z, '#8a8078', 26, 6, 1, 0.5, -1); A.groundRing(P.x, P.y || 0, P.z, '#c8b8a0', 5, 0.5); if (near(P.x, P.z, 80)) { A.sfx.launch(); A.noise(0.5, 0.3, 700); } shakeNear(P.x, P.z, 25, 0.4); return;
+  }
+  if (m.k === 'gmlock') { if (G) { G.lock = 1; G.x = x; G.y = y; G.z = z; } if (near(x, z, 60)) A.tone(1400, 0.14, 'square', 0.06, 0); return; }
+  if (G) G.st = 2;
+  redBlast(x, y, z, K.rad * 0.95, true, K.c); blastDome(x, y, z, K.rad, [['#ffd27a', 0.4, 0.75], [K.c, 0.32, 1]], 0.8); waveRing(x, y, z, K.rad * 1.35, '#fff0c8', 0.55); groundCrack(x, y, z, K.rad * 0.7, K.c); obDebris(x, y, z, K.rad * 0.6, 16, K.c, 9);
+  for (let i = 0; i < 7; i++) A.later(i * 0.05, () => A.burst(x + (Math.random() - 0.5) * 5, y + 0.8 + i * 0.55, z + (Math.random() - 0.5) * 5, ['#ffd24a', '#ff6a1a', '#3a302a'][i % 3], 18, 7, 0.9, 0.55, -1)); // cột lửa khói
+  if (near(x, z, 90)) { A.sfx.boom(1.2); A.sfx.smash(); A.noise(0.9, 0.35, 420); } shakeNear(x, z, 45, 1);
+}
+// C Gunfire Barrage: dang tay xoay tít, đạn xả ra mọi hướng suốt m.d giây; vòng sáng trên đất đánh dấu vùng K.rad m đi theo người
 function barrageFx(m, p, K) {
-  const f = p.fighter, dur = (m.d || 0.7) + 0.15, y0 = f.group.rotation.y;
-  A.addFx(new THREE.Group(), dur, (u) => { if (p.fighter === f) f.group.rotation.y = y0 + u * Math.PI * 6; });
-  A.groundRing(m.x, m.y, m.z, K.c, K.rad, dur);
-  for (let i = 0; i < 90; i++) A.later((i / 90) * dur, () => {
-    const P = posOf(p), a = i * 0.55, h = P.y + 0.8 + (i % 4) * 0.35;
-    for (const off of [0, Math.PI]) tracer(P.x + Math.sin(a + off) * 0.8, h, P.z + Math.cos(a + off) * 0.8, a + off, K.rad, i % 3 ? K.c : '#fff0c8');
-    if (i % 6 === 0) { A.burst(P.x, h, P.z, '#ffe07a', 6, 5, 0.15, 0.13, 0); if (near(P.x, P.z)) A.noise(0.06, 0.14, 2400); }
+  const f = p.fighter, W = m.w || 0.3, T = W + m.d, y = m.y || 0, zone = new THREE.Group(), r1 = basic(K.c, 0.8, { side: THREE.DoubleSide }), r2_ = basic('#ff5a20', 0.06, { side: THREE.DoubleSide }), ln = basic('#ffd27a', 0.28, { side: THREE.DoubleSide }), live = () => p.alive && p.fighter === f;
+  const flat = (geo, mat, h) => { const q = new THREE.Mesh(geo, mat); q.rotation.x = -Math.PI / 2; q.position.y = h; zone.add(q); return q; };
+  flat(new THREE.RingGeometry(K.rad - 0.35, K.rad, 96), r1, 0.1); flat(new THREE.CircleGeometry(K.rad, 64), r2_, 0.06); const rays = new THREE.Group(); zone.add(rays);
+  for (let i = 0; i < 8; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.16, K.rad - 2), ln), h = new THREE.Group(); q.rotation.x = -Math.PI / 2; q.position.set(0, 0.08, K.rad / 2 + 1); h.rotation.y = i * Math.PI / 4; h.add(q); rays.add(h); }
+  A.addFx(zone, T + 0.25, (u) => { const t = u * (T + 0.25), P = posOf(p), e = Math.min(1, t / W); zone.visible = live(); zone.position.set(P.x, (P.y || 0), P.z); zone.scale.set(e, 1, e); rays.rotation.y = t * 5; const o = t > T ? 1 - (t - T) / 0.25 : 1; r1.opacity = (0.65 + 0.2 * Math.sin(t * 20)) * o; r2_.opacity = 0.06 * o; ln.opacity = 0.28 * o; });
+  f.playAnim('gunspin', T + 0.1); A.addFx(new THREE.Group(), T - 0.05, (u) => { if (live() && (!f.atk || f.atk.kind !== 'gunspin')) f.playAnim('gunspin', (1 - u) * T + 0.1); }); // bị đánh làm đổi động tác: xoay tiếp
+  const N = Math.round(m.d / 0.045);
+  for (let i = 0; i < N; i++) A.later(W + (i / N) * m.d, () => {
+    if (!live()) return; const P = posOf(p), y0 = P.y || 0;
+    for (const s of [0, 1]) { const [hx, hy, hz] = gunHand(p, s), a = Math.atan2(hx - P.x, hz - P.z) + (Math.random() - 0.5) * 0.25; shot3(hx, hy, hz, P.x + Math.sin(a) * K.rad, y0 + 0.3 + Math.random() * 1.2, P.z + Math.cos(a) * K.rad, i % 3 ? K.c : K.c2, 1.5, 80); if (i % 2 === s) A.burst(hx, hy, hz, '#ffe07a', 4, 5, 0.12, 0.42, 0); }
+    const a2 = Math.random() * 6.283, h2 = y0 + 0.8 + Math.random() * 3; shot3(P.x + Math.sin(a2) * 1.6, h2, P.z + Math.cos(a2) * 1.6, P.x + Math.sin(a2) * K.rad, y0 + 0.4 + Math.random(), P.z + Math.cos(a2) * K.rad, i % 2 ? '#ffd27a' : K.c, 1.1, 80); // súng dưới váy và sau lưng
+    if (i % 3 === 0) { const q = Math.random() * 6.283, r = 3 + Math.sqrt(Math.random()) * (K.rad - 3); A.burst(P.x + Math.sin(q) * r, y0 + 0.15, P.z + Math.cos(q) * r, i % 2 ? '#ffb040' : '#a89a88', 5, 5, 0.35, 0.2, 5); A.burst(P.x, y0 + 3, P.z, '#c89a3a', 3, 5, 0.6, 0.12, 9); }
+    if (near(P.x, P.z, 60)) { A.noise(0.045, 0.13, 2000 + (i % 3) * 500); if (i % 6 === 0) A.tone(90, 0.06, 'square', 0.05, -20); } if (i % 10 === 0) { waveRing(P.x, y0, P.z, K.rad, K.c, 0.6, 0.012); shakeNear(P.x, P.z, 26, 0.16); }
   });
+  if (near(m.x, m.z, 70)) { A.spName(m.x, y + 6.2, m.z, K); A.tone(60, W + 0.2, 'sawtooth', 0.12, 260); }
 }
 // E Người Nhện: sợi tơ nối từ tay lên điểm treo phía trước trên cao trong lúc đu
 // lưới nhện phủ trên đất bán kính r trong sec giây
@@ -2063,7 +2139,7 @@ function formOn(m, p) {
 }
 function formOff(m, p) {
   const g = g0(), P = posOf(p);
-  if (m.fm === 'gun') { const sl = (p === g.me ? g.L.slot : p.slot) || 0; p.fighter.equip(p.profile.weapons[sl]); A.burst(P.x, P.y + 1.4, P.z, '#ffb040', 24, 6, 0.6, 0.15, 0); }
+  if (m.fm === 'gun') { const sl = (p === g.me ? g.L.slot : p.slot) || 0; p.fighter.equip(p.profile.weapons[sl]); if (p.gunMs) p.gunMs.st = 2; A.burst(P.x, P.y + 2.4, P.z, '#8a8078', 40, 8, 0.8, 0.3, 2); A.burst(P.x, P.y + 1.8, P.z, '#ffb040', 30, 8, 0.6, 0.18, 0); }
   if (m.fm === 'ape') { A.burst(P.x, P.y + 2.2, P.z, '#8a7a6a', 40, 8, 0.8, 0.3, 2); A.burst(P.x, P.y + 2, P.z, AP.gd, 34, 9, 0.6, 0.18, 0); }
   A.burst(P.x, P.y + 1.2, P.z, m.fm === 'skel' ? '#ff7a2a' : m.fm === 'core' ? OB.a : m.fm === 'ape' ? AP.gd2 : '#d81e3a', 20, 5, 0.6, 0.12, -1);
   if (m.fm === 'core') { const sl = (p === g.me ? g.L.slot : p.slot) || 0; p.fighter.equip(p.profile.weapons[sl]); A.burst(P.x, P.y + 1.4, P.z, OB.t, 26, 7, 0.6, 0.15, 0); A.groundRing(P.x, P.y, P.z, OB.t, 3.5, 0.5); obDebris(P.x, P.y, P.z, 1.6, 8, OB.t, 5); } // cầm lại đại đao
@@ -2581,7 +2657,8 @@ function obThrowFx(m, p, K) {
 function gunOnFx(m, p, f) { // tin 'poss': Aki hoá Quỷ Súng, đánh thường bằng súng
   const g = g0(), P = posOf(p), ws = p.profile.weapons.map((w) => (w ? 'gunfiend' : w));
   p.profile = { ...p.profile, weapons: ws }; f.profile = p.profile; f.equip('gunfiend');
-  f.heroEye = { c: '#ffb040', until: g.t + m.d };
+  const s1 = f.group.scale.x; A.addFx(new THREE.Group(), 0.6, (u) => { const e = 1 - Math.pow(1 - u, 3); f.group.scale.setScalar(s1 * (0.36 + 0.64 * e + Math.sin(u * 40) * 0.02 * (1 - e))); if (u >= 1) f.group.scale.setScalar(s1); });
+  waveRing(P.x, P.y, P.z, 6, '#ff8a3a', 0.5); A.burst(P.x, P.y + 2.6, P.z, '#ffb040', 34, 9, 0.7, 0.24, 0); shakeNear(P.x, P.z, 35, 0.7);
   A.burst(P.x, P.y + 1.3, P.z, '#ff8a3a', 28, 7, 0.6, 0.15, 0); A.burst(P.x, P.y + 1.3, P.z, '#2a2420', 16, 5, 0.7, 0.2, -2); A.groundRing(P.x, P.y, P.z, '#ff8a3a', 3, 0.5);
   if (p === g.me) banner('🔫 Quỷ Súng trong ' + m.d + ' giây: Q / E / C là chiêu súng', '#ff8a3a', 2.8);
 }
@@ -4024,6 +4101,12 @@ function newZFx(m, p, K) {
 // heroTryC: undefined = không phải chiêu của nhóm này
 function newTryC(K) {
   const g = g0(), L = g.L, me = g.me;
+  if (K.kind === 'gunbarrage') { // Quỷ Súng C: vừa xoay bắn vừa đi được suốt K.dur giây
+    if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return true;
+    if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng ' + L.silT.toFixed(1) + 's – không dùng được chiêu!'); return true; }
+    L.cCd = g.demo ? Math.max(1.2, K.dur + 1) : K.cd; L.invisT = 0; L.blocking = false; me.flags &= ~C.F_BLOCK; L.dashT = 0; L.chargeT = K.delay / 1000 + K.dur; L.moveUntil = g.t + L.chargeT;
+    A.sendState(true); A.send({ t: 'spc', y: +A.camYaw().toFixed(3) }); A.updateHud(); return true;
+  }
   if (K.kind === 'moonclones') { // Kokushibou C: K.charges lượt liên tiếp rồi mới hồi chiêu
     if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush || (L.cGap || 0) > 0) return true;
     if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng ' + L.silT.toFixed(1) + 's – không dùng được chiêu!'); return true; }
@@ -4904,7 +4987,7 @@ function shadowPuff(x, y, z, r = 1) {
 }
 // chiêu Q / E cần mục tiêu của client mình (Ichigo, Goku, David, Tanjiro, Sanji…): dịch chuyển trước, server chém
 export function heroTrySp(K, second) {
-  if (K && (K.kind === 'collier' || K.kind === 'partytable' || K.kind === 'suiwheel')) { // Tanjiro E: chạy vòng quanh mục tiêu (server dời) · Sanji Q: dịch chuyển ra trước mặt mục tiêu rồi đá liên hoàn · E: trồng chuối xoay đá, vẫn đi được
+  if (K && (K.kind === 'collier' || K.kind === 'partytable' || K.kind === 'suiwheel' || K.kind === 'akirush')) { // Tanjiro E: chạy vòng quanh mục tiêu (server dời) · Aki E: lướt tới đâm 6 nhát (server dời) · Sanji Q: dịch chuyển ra trước mặt mục tiêu rồi đá liên hoàn · E: trồng chuối xoay đá, vẫn đi được
     const g = g0(), L = g.L, me = g.me, cdk = second ? 'rCd' : 'spCd';
     if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng – không dùng được chiêu!'); return true; }
     if (L[cdk] > 0) { A.toast('⏳ ' + K.name + ' hồi chiêu: ' + L[cdk].toFixed(1) + 's'); return true; }
@@ -4919,8 +5002,8 @@ export function heroTrySp(K, second) {
     }
     const o = tojiPick(K.range);
     if (!o) { A.toast(K.icon + ' Không có kẻ địch trong ' + K.range + ' m'); return true; } // không mất lượt
-    if (K.kind === 'suiwheel') {
-      L.yaw = me.yaw = Math.atan2(o.x - L.x, o.z - L.z); L.vx = L.vz = L.kx = L.kz = 0; L.dashT = 0; L.chargeT = (K.n * K.every + K.wind) / 1000 + 0.15; L.aimT = L.chargeT; L[cdk] = g.demo ? 1.2 : K.cd;
+    if (K.kind === 'suiwheel' || K.kind === 'akirush') {
+      L.yaw = me.yaw = Math.atan2(o.x - L.x, o.z - L.z); L.vx = L.vz = L.kx = L.kz = 0; L.dashT = 0; L.chargeT = (K.kind === 'akirush' ? K.dash + K.draw + (K.n - 1) * K.every : K.n * K.every + K.wind) / 1000 + 0.15; L.aimT = L.chargeT; L[cdk] = g.demo ? 1.2 : K.cd;
       A.sendState(true); A.send({ t: 'sp', ...(second ? { r: 1 } : {}), y: +L.yaw.toFixed(3), tg: o.id }); A.updateHud(); return true;
     }
     const d0 = Math.hypot(o.x - L.x, o.z - L.z) || 1, fd = 1.2 + (o.k === 'boss' ? 1.6 : C.PLAYER_R), h = g.map.half - 1;

@@ -2111,7 +2111,7 @@ function useLanceDash(room, p, K, m) {
 function useQinAura(room, p, K) {
   const t = now();
   p.qinZUntil = t + K.dur * 1000;
-  p.buff = { atk: K.atk, def: K.def, spd: 0, dur: K.dur }; p.buffUntil = t + K.dur * 1000; // +100% tấn công, +30% phòng thủ
+  p.buff = { atk: K.atk, def: K.def, spd: 0, dur: K.dur }; p.buffUntil = t + K.dur * 1000; // +50% tấn công, +20% phòng thủ
   if (K.cdAfter && !room.demo) p.zCd = t + (K.dur + K.cd) * 1000; // hết thời gian hiệu lực mới bắt đầu hồi chiêu
   p.godUntil = Math.max(p.godUntil || 0, t + K.ifr); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + K.ifr); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0; p.slowUntil = 0;
   bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), d: K.dur });
@@ -2681,7 +2681,7 @@ function useSpecial(room, p, yaw, second, want, m) {
       heal();
       for (let i = 0; i < (K.hits || 1); i++) later(K.delay + i * (K.every || 0), () => {
         bcast(room, { t: 'boom', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: K.rad, c: K.c, g: 1 });
-        const last = i === (K.hits || 1) - 1, dm = K.beat && last ? K.dmg * (1 + 0.2 * (p.beat || 0)) : K.dmg + (K.curse || 0) * i; // curse: lời nguyền của Aki tích dần theo từng nhát
+        const last = i === (K.hits || 1) - 1, dm = K.beat && last ? K.dmg * (1 + 0.2 * (p.beat || 0)) : K.dmg;
         const h = areaHit(room, p, p.x, p.y + 0.6, p.z, K.rad, dm, K.knock, wk);
         afterHit(room, p, K, h);
         if (K.beat && h.length) { // Tengen: mỗi nhát trúng cộng dồn tốc độ đánh (âm thầm, không báo)
@@ -4017,7 +4017,7 @@ function tickRoom(room, dt) {
   H.mapTick(room, t); // Phố Neon: mất điện · Trạm Không Gian: thủng vách
 
   for (const p of room.players.values()) {
-    if (p.rad && !(p.alive && (titanOn(p) || H.dragonOn(p) || H.apeOn(p)))) { p.rad = 0; p.h = 0; } // hết dạng Titan / rồng / khỉ khổng lồ: trả hitbox về người thường
+    if (p.rad && !(p.alive && (titanOn(p) || H.dragonOn(p) || H.apeOn(p) || H.gunOn(p)))) { p.rad = 0; p.h = 0; } // hết dạng Titan / rồng / khỉ khổng lồ / Quỷ Súng: trả hitbox về người thường
     if (!p.alive) continue;
     if (room.state === 'playing' && p.bleedNext && t >= p.bleedNext) {
       if (p.bleedNext <= p.bleedUntil) {

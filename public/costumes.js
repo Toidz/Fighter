@@ -1,7 +1,9 @@
 // Trang phục cosplay: màu cơ bản (spec) và chi tiết gắn thêm (dress).
 // spec.skin: ép màu da; spec.noHair: không dựng tóc; spec.noFace: không vẽ mặt; spec.scale: cỡ người.
 import * as THREE from 'three';
-import { dressGunFiend } from './aki.js';
+import { dressAki } from './aki.js';
+import { dressGunFiend } from './gunfiend.js';
+import { dressThanos } from './thanos.js';
 import { gokuRefHair } from './gokuhair.js';
 import { M, G, geo, put, headGeo, canvasTex, toon, outlined } from './gfx.js';
 import { ninBand, whiteFedora, gemBand, ninMaskOn, lock as hairLock } from './heads.js';
@@ -484,60 +486,6 @@ const ksanteFace = () => paintFace('ksante', ({ g, path, line, soft, brow, eye, 
   path([[104, 252], [116, 256, 128, 255], [140, 256, 152, 252], [154, 282, 128, 298], [102, 282, 104, 252]], 'rgba(12,8,6,0.88)');
   dots(120, 96, 248, 64, 52, '10,6,4', 0.6);
 });
-// Thanos (theo ảnh): đầu trọc nhăn, gờ mày nặng, mắt nhỏ sâu màu xám lục, mũi bè, miệng rộng trễ xuống, hàm bạnh và cằm to xẻ rãnh DỌC
-const thanosFace = () => paintFace('thanos', ({ g, path, line, soft, brow, eye }) => {
-  soft(128, 58, 70, 34, '205,150,205', 0.3); soft(128, 150, 13, 42, '205,150,205', 0.3);
-  for (let i = 0; i < 3; i++) line('rgba(60,24,70,0.55)', 2.8, [70 + i * 6, 56 + i * 13], [128, 46 + i * 13, 186 - i * 6, 56 + i * 13]); // nếp ngang trán
-  for (const s of [-1, 1]) {
-    line('rgba(60,24,70,0.6)', 3, [128 + s * 8, 88], [128 + s * 5, 99, 128 + s * 7, 112]);          // rãnh giữa hai chân mày
-    line('rgba(60,24,70,0.4)', 2.2, [128 + s * 30, 34], [128 + s * 62, 52, 128 + s * 86, 90]);      // nếp chéo trên thái dương
-    soft(128 + s * 60, 150, 32, 16, '212,160,212', 0.4);   // gò má cao
-    soft(128 + s * 68, 204, 24, 40, '50,16,60', 0.34);     // hõm má
-    soft(128 + s * 46, 118, 34, 18, '30,8,40', 0.72);      // hốc mắt sâu
-    brow(s, [10, 108], [44, 94, 88, 102], 15, 9, '58,24,62', 0.9); // mày nhíu, ép sát mắt
-    eye(s, 47, 123, 20, 6.5, 5, 2.6, '#5d8a86');           // mắt xám lục
-    line('rgba(40,14,50,0.75)', 2.6, [128 + s * 26, 117], [128 + s * 47, 108, 128 + s * 70, 115]);  // mí trên nặng
-    line('rgba(50,20,60,0.55)', 2.6, [128 + s * 28, 136], [128 + s * 47, 144, 128 + s * 68, 135]);  // bọng mắt
-    line('rgba(50,20,60,0.45)', 2.2, [128 + s * 34, 145], [128 + s * 54, 154, 128 + s * 74, 142]);
-    line('rgba(50,20,60,0.45)', 4, [128 + s * 14, 122], [128 + s * 12, 152, 128 + s * 20, 176]);    // sống mũi
-    line('rgba(40,14,50,0.7)', 3.4, [128 + s * 32, 174], [128 + s * 50, 188, 128 + s * 32, 198]);   // cánh mũi bè
-    line('rgba(50,20,60,0.62)', 3.4, [128 + s * 40, 186], [128 + s * 62, 208, 128 + s * 60, 242]);  // nếp mũi – má
-    line('rgba(50,20,60,0.42)', 2.4, [128 + s * 42, 150], [128 + s * 78, 180, 128 + s * 88, 226]);  // nếp chéo trên má
-    line('rgba(50,20,60,0.3)', 2, [128 + s * 56, 158], [128 + s * 84, 196, 128 + s * 84, 244]);
-  }
-  soft(128, 201, 26, 8, '40,12,50', 0.45);
-  line('rgba(40,14,50,0.45)', 2.2, [123, 204], [123, 210, 120, 216]); line('rgba(40,14,50,0.45)', 2.2, [133, 204], [133, 210, 136, 216]);
-  path([[86, 232], [104, 219, 128, 222], [152, 219, 170, 232], [152, 231, 128, 232], [104, 231, 86, 232]], '#7a3f7c');          // môi trên
-  path([[92, 234], [128, 232, 164, 234], [150, 246, 128, 247], [106, 246, 92, 234]], '#8a4a8a');                               // môi dưới dày
-  line('#1c0a28', 3.6, [83, 238], [128, 224, 173, 238]);                                                                       // khoé miệng trễ
-  soft(128, 256, 44, 9, '40,12,50', 0.55);
-});
-// cằm Thanos: một khối hàm bạnh liền mặt, khắc các rãnh DỌC (lõm vào và sẫm màu)
-function thanosChin(k, skin) {
-  const shape = geo('thanosChin' + skin, () => {
-    const g = new THREE.SphereGeometry(0.1, 160, 48), p = g.attributes.position, col = [], v = new THREE.Vector3(), c = new THREE.Color(), base = new THREE.Color(skin), dark = new THREE.Color('#5c2e66');
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      const x = v.x * 1.7, fade = Math.min(1, Math.max(0, (0.062 - v.y) / 0.04)) * Math.min(1, Math.max(0, v.z / 0.03)); // không khắc lên môi và phía sau
-      const cut = Math.pow(Math.abs(Math.sin((x / 0.036) * Math.PI)), 10) * fade * (Math.abs(x) < 0.14 ? 1 : 0);
-      v.multiplyScalar(1 - 0.085 * cut); p.setXYZ(i, v.x, v.y, v.z);
-      c.copy(base).lerp(dark, cut * 0.75); col.push(c.r, c.g, c.b);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
-  });
-  const chin = put(k.hh, M(shape, '#ffffff', { outline: false }), 0, -0.236, 0.142);
-  chin.material = chin.material.clone(); chin.material.vertexColors = true; chin.scale.set(1.7, 0.95, 1.1);
-}
-function thanosHead(k, skin) {
-  const hh = k.hh;
-  addFace(k, thanosFace());
-  nose3d(k, skin, -0.082, 0.062, 0.047, 0.262);
-  ears(k, skin, '#6a3a7a', 0.272, 0.95, 0.05);
-  for (const s of [-1, 1]) {
-    put(hh, M(G.sph(0.05, 14, 10), skin, { outline: false, soft: true }), s * 0.082, 0.064, 0.232, 0, s * 0.33, s * 0.16).scale.set(1.75, 0.46, 0.7); // gờ mày
-  }
-  thanosChin(k, skin);
-}
 function ksanteHead(k, skin) {
   const hh = k.hh, HAIR = '#0e0a0c', GO = '#d9a63a', TE = '#3ae0c0';
   addFace(k, ksanteFace());
@@ -1195,6 +1143,7 @@ function giantThanos(k, noGauntlet) {
   f.tall = 2.12 / 2.05;                        // boss cao hơn bề ngang một chút
   f.group.scale.y = f.group.scale.x * f.tall;
   f.big = { tag: 2.1, up: 1.8, back: 4 };      // camera và bảng tên nâng theo cỡ người
+  if (!noGauntlet) f.idleOv = [0.06, 0.26, -0.42, 0, 0, 0, 0.1, 0.34, -0.5]; // đeo găng, tay không: đứng thẳng, hai tay buông dang như ảnh mẫu
 }
 
 export const COSTUMES = {
@@ -2916,65 +2865,10 @@ export const COSTUMES = {
       for (const lg of [k.LL, k.LR]) put(lg.knee, M(G.cyl(0.07, 0.065, 0.14, 12), GO, { outline: true }), 0, -0.36, 0); // bảo vệ cổ chân
     },
   },
-  // Thanos: Titan tím cơ bắp cuồn cuộn, giáp ngực xanh – vàng, vai nhọn vàng, thắt lưng vàng, tấm che hông xanh, Găng tay Vô Cực phát sáng 6 viên đá
+  // Thanos: dựng riêng trong thanos.js – áo giáp xanh than, yếm cổ vàng chữ Y, đai và giáp gối vàng, Găng tay Vô Cực 6 viên đá (noGauntlet: tay trần)
   thanos: {
-    spec: () => base('#2a3a8a', '#262c66', '#b8902a', { skin: '#9a6aa4', sleeve: '#9a6aa4', sleeveShort: true, noHair: true, noFace: true, head: 'thanos', leg: '#262c66', shin: '#b8902a', scale: 1.06 }),
-    dress(k) {
-      const skin = '#9a6aa4', GO = '#d9a63a', GO2 = '#a87a1e', BL = '#2a3a8a', BL2 = '#1c2670', tp = k.tp;
-      thanosHead(k, skin);
-      muscles(k, skin, { bulk: 1.6, line: '50,18,70', hi: '205,155,215', noShorts: true });
-      for (const a of [k.L, k.R]) { // tay to cuồn cuộn: cơ tam đầu, bắp tay, cẳng tay phình
-        put(a.sh, M(G.sph(0.115, 14, 10), skin, { outline: true, ot: 1.05 }), 0, -0.1, 0).scale.set(1.15, 1.5, 1.1);
-        put(a.sh, M(G.sph(0.105, 14, 10), skin, { outline: true, ot: 1.05 }), 0, -0.17, 0.045).scale.set(1.05, 1.15, 1.0); // cơ nhị đầu nổi
-        put(a.el, M(G.sph(0.1, 14, 10), skin, { outline: true, ot: 1.05 }), 0, -0.09, 0).scale.set(1.1, 1.5, 1.1);
-        put(a.el, M(G.sph(0.08, 12, 9), skin, { outline: false }), 0.0, -0.03, 0.04).scale.set(1.0, 1.2, 0.9);
-      }
-      put(tp, M(G.sph(0.15, 16, 12), skin, { outline: false }), 0, 0.56, 0).scale.set(2.0, 0.55, 1.0);   // cơ cầu vai – cổ dày
-      for (const s of [-1, 1]) { put(tp, M(G.sph(0.11, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.17, 0.4, -0.01).scale.set(0.9, 1.9, 1.0); put(tp, M(G.sph(0.13, 14, 10), skin, { outline: false }), s * 0.1, 0.5, 0.06).scale.set(1.2, 0.8, 0.6); }
-      for (const s of [-1, 1]) {
-        put(tp, M(G.sph(0.1, 14, 10), skin, { outline: true, ot: 1.05 }), s * 0.12, 0.64, -0.02).scale.set(1.6, 0.8, 1.15);   // cơ thang
-        put((s < 0 ? k.LR : k.LL).knee, M(G.sph(0.09, 12, 9), skin, { outline: true }), 0, -0.13, -0.02).scale.set(1, 1.6, 1); // bắp chân
-      }
-      // giáp ngực: yếm xanh có viền vàng, hai mảng ngực nổi, mặt thoi vàng giữa ngực
-      put(tp, M(G.cyl(0.222, 0.175, 0.34, 18), BL, { outline: true, ot: 1.04 }), 0, 0.43, 0).scale.z = 0.7;
-      for (const s of [-1, 1]) put(tp, M(G.sph(0.105, 14, 10), BL2, { outline: true, ot: 1.05 }), s * 0.085, 0.47, 0.085).scale.set(1.0, 0.7, 0.55);
-      put(tp, M(G.tor(0.205, 0.016, 24), GO, { outline: true }), 0, 0.6, 0, Math.PI / 2).scale.y = 0.72; // viền cổ vàng
-      put(tp, M(G.tor(0.18, 0.014, 24), GO, { outline: true }), 0, 0.27, 0, Math.PI / 2).scale.y = 0.72; // viền gấu giáp
-      k.box(tp, 0.07, 0.12, 0.03, GO, 0, 0.44, 0.158, 0, 0, Math.PI / 4, true); k.sph(tp, 0.022, '#c8a0ff', 0, 0.44, 0.178, false);
-      for (const s of [-1, 1]) { // dây đeo vàng qua vai
-        k.box(tp, 0.04, 0.3, 0.02, GO, s * 0.13, 0.5, 0.15, 0, 0, -s * 0.25, true);
-        // giáp vai vàng – xanh có gai
-        const sh = (s < 0 ? k.R : k.L).sh;
-        put(sh, M(G.sph(0.2, 14, 10), GO, { outline: true }), 0, 0.07, 0).scale.set(1.2, 0.66, 1.15);
-        put(sh, M(G.sph(0.17, 14, 10), BL, { outline: true }), 0, 0.02, 0).scale.set(1.2, 0.6, 1.1);
-        put(sh, M(G.cone(0.05, 0.2, 6), GO, { outline: true }), s * 0.04, 0.17, 0, 0, 0, -s * 0.5);
-        put(sh, M(G.cone(0.04, 0.15, 6), GO2, { outline: true }), s * -0.05, 0.14, 0.08, 0.5, 0, -s * 0.2);
-      }
-      // thắt lưng vàng + mặt đai + tấm che hông xanh viền vàng
-      k.belt(GO, 0.1, 0.055, 1.22); k.belt(GO2, 0.02, 0.1, 1.24);
-      k.box(k.body, 0.16, 0.12, 0.035, GO, 0, 0.05, 0.155, 0, 0, 0, true); k.sph(k.body, 0.03, '#c8a0ff', 0, 0.05, 0.178, false);
-      k.box(k.body, 0.2, 0.4, 0.025, BL, 0, -0.22, 0.18, -0.05, 0, 0, true); k.box(k.body, 0.2, 0.035, 0.03, GO, 0, -0.41, 0.19, -0.05, 0, 0, false);
-      for (const s of [-1, 1]) { k.box(k.body, 0.12, 0.34, 0.025, BL2, s * 0.17, -0.2, 0.12, -0.05, 0, s * 0.12, true); k.box(k.body, 0.12, 0.03, 0.03, GO, s * 0.18, -0.38, 0.125, -0.05, 0, s * 0.12, false); }
-      // vòng vàng bắp tay + bảo vệ cẳng chân vàng
-      for (const a of [k.L, k.R]) { put(a.sh, M(G.tor(0.095, 0.016, 16), GO), 0, -0.2, 0, Math.PI / 2); }
-      for (const lg of [k.LL, k.LR]) { put(lg.knee, M(G.cyl(0.08, 0.07, 0.2, 12), GO, { outline: true }), 0, -0.34, 0); put(lg.knee, M(G.sph(0.08, 10, 8), GO, { outline: true }), 0, -0.04, 0.04).scale.set(1, 0.9, 0.8); }
-      k.wrist(GO, -0.21, 0.14);
-      if (k.noGauntlet) return; // Thanos người chơi dạng thường: chưa đeo găng
-      // Găng tay Vô Cực (tay trái): bao tay vàng, mu bàn tay lục giác, 6 viên đá phát sáng
-      const hand = k.L.hand, stones = [], SC = ['#ffd23a', '#b04aff', '#3a8aff', '#ff2a3a', '#ff8a1a', '#3aff6a']; // Mind, Power, Space, Reality, Soul, Time
-      put(hand, M(G.sph(0.115, 14, 10), GO, { outline: true, ot: 1.05 }), 0, -0.01, 0).scale.set(1.15, 1.05, 1.15);
-      put(hand, M(G.cyl(0.115, 0.1, 0.16, 12), GO, { outline: true }), 0, 0.12, 0);
-      put(hand, M(G.tor(0.112, 0.014, 16), GO2, { outline: true }), 0, 0.2, 0, Math.PI / 2);
-      for (const s of [-1, 1]) put(hand, M(G.cone(0.025, 0.1, 5), GO, { outline: true }), s * 0.1, 0.19, 0, 0, 0, -s * 0.5); // gai cổ tay
-      const pos = [[-0.075, 0.04, 0.11], [-0.025, 0.05, 0.125], [0.025, 0.05, 0.125], [0.075, 0.04, 0.11], [0, 0.11, 0.115], [0.12, -0.02, 0.05]];
-      pos.forEach(([x, y, z], i) => {
-        put(hand, M(G.tor(0.034, 0.008, 6, 12), GO2, { outline: false }), x, y, z, 0.1, 0, 0);
-        const st = put(hand, new THREE.Mesh(G.sph(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: SC[i] })), x, y, z);
-        const halo = put(hand, new THREE.Mesh(G.sph(0.056, 10, 8), new THREE.MeshBasicMaterial({ color: SC[i], transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending })), x, y, z);
-        stones.push({ st, halo });
-      });
-      k.fighter.stones = stones;
-    },
+    spec: () => base('#2c3c74', '#2b282c', '#c79a3c', { skin: '#8f88c4', sleeve: '#8f88c4', sleeveShort: true, noHair: true, noFace: true, noEars: true, leg: '#2b282c', shin: '#1f1c22', scale: 1.06 }),
+    dress(k) { dressThanos(k, !k.noGauntlet); },
   },
   // Kẻ Hủy Diệt Giấc Mơ: dáng cao, croptop đen viền hồng khoe eo, váy xoè đỏ hồng ngắn, dây xích vàng ngang eo, giày cao gót
   emiu: {
@@ -3172,20 +3066,13 @@ export const COSTUMES = {
   // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
   gokuape: { spec: () => base('#eabb22', '#c49016', '#e2a878', { skin: '#e2a878', sleeve: '#eabb22', leg: '#eabb22', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
   // Thanos người chơi (id obrakhan): như boss Thanos, cỡ 2.05 × 2.12, hào quang tím · obrakhancore (chiêu Z): đeo thêm Găng Tay Vô Cực
-  // Aki Hayakawa (id aki): vest đen, sơ mi trắng, cà vạt đen, quần tây đen, katana đeo sau lưng · akigun (chiêu Z): Quỷ Súng, đầu súng đen
+  // Aki Hayakawa (id aki, mô hình ở aki.js): sơ mi trắng, cà vạt đen, quần âu đen, giày vải navy, dây đeo và vỏ kiếm đỏ · akigun (chiêu Z, gunfiend.js): Quỷ Súng khổng lồ
   aki: {
-    spec: () => base('#f4f4f6', '#1c1c22', '#15151a', { skin: '#f0d6c0', sleeve: '#1c1c22', leg: '#1c1c22', shin: '#1c1c22', scale: 1.04 }),
-    dress(k) {
-      const tp = k.tp, JK = '#1c1c22', TIE = '#0c0c10';
-      k.box(tp, 0.2, 0.62, 0.05, JK, 0.11, 0.36, 0.142, 0, 0, 0.04, true);   // vest bên trái
-      k.box(tp, 0.2, 0.62, 0.05, JK, -0.11, 0.36, 0.142, 0, 0, -0.04, true); // vest bên phải
-      k.box(tp, 0.05, 0.5, 0.02, TIE, 0, 0.4, 0.165, 0, 0, 0, true);         // cà vạt
-      k.box(tp, 0.04, 0.95, 0.03, '#2a2a30', 0, 0.36, -0.2, 0.2, 0, 0, true); // vỏ katana sau lưng
-      k.box(tp, 0.04, 0.34, 0.035, '#8a1a1a', 0.02, 0.84, -0.2, 0.2, 0, 0, true); // chuôi quấn đỏ
-    },
+    spec: () => base('#f6f7fa', '#1b1b21', '#27406c', { skin: '#f0d6c0', scale: 1.04 }),
+    dress(k) { dressAki(k); },
   },
   akigun: {
-    spec: () => base('#4a3a50', '#3a2c40', '#202127', { skin: '#4a3a50', sleeve: '#4a3a50', leg: '#3a2c40', shin: '#3a2c40', noFace: true, noHair: true, noEars: true, scale: 1.4 }),
+    spec: () => base('#8b8e95', '#6a6d75', '#33353c', { skin: '#8b8e95', noFace: true, noHair: true, noEars: true, scale: 2.7 }),
     dress(k) { dressGunFiend(k); },
   },
   obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k, true); } },

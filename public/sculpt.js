@@ -1,5 +1,6 @@
-// Công cụ dựng khối dùng chung cho các mô hình lớn (attacktitan.js, rika.js)
+// Công cụ dựng khối dùng chung cho các mô hình lớn (attacktitan.js, rika.js, gunfiend.js, thanos.js)
 import * as THREE from 'three';
+import { M, geo, outlineMat } from './gfx.js';
 
 // gộp nhiều hình thành một; off > 0: nở theo pháp tuyến (lớp viền đen)
 export function merge(list, off = 0) {
@@ -36,4 +37,19 @@ export function taper(pts, rf, seg = 14, rad = 8) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return g;
+}
+export const mat4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
+// gom hình theo màu (hoặc theo tên vật liệu) để vẽ mỗi khớp bằng vài lệnh
+export class Kit {
+  constructor() { this.b = new Map(); }
+  add(col, g, m) { if (m) { g = g.clone(); g.applyMatrix4(m); } if (!this.b.has(col)) this.b.set(col, []); this.b.get(col).push(g); return this; }
+}
+// dựng một lần cho mỗi khớp rồi dùng lại hình; viền đen nở theo pháp tuyến ot (0: không viền); mats: tên → vật liệu riêng, không có thì hiểu tên là màu; K: lớp gom hình
+const cache = {};
+export function emit(par, key, build, ot = 0.004, mats, K = Kit) {
+  if (!cache[key]) { const k = new K(); build(k); cache[key] = [...k.b].map(([c, l]) => [c, geo('em' + key + c, () => merge(l)), ot ? geo('eo' + key + c, () => merge(l, ot)) : null]); }
+  for (const [c, g, o] of cache[key]) {
+    let m; if (mats && mats[c]) { m = new THREE.Mesh(g, mats[c]); m.castShadow = true; } else m = M(g, c);
+    if (o) { const e = new THREE.Mesh(o, outlineMat); e.userData.outline = true; m.add(e); } par.add(m);
+  }
 }

@@ -1316,7 +1316,7 @@ export function buildWeapon(key) {
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
         kusanagi:     ['#1a1a1c', '#7a4ac0', '#d8d8e0', '#e8eef8', '#8ab8ff', 'none', 0.0],
-        akisword:     ['#141418', '#8a1a1a', '#2a2a30', '#d4dae6', '#ffffff', 'none', 0.0],
+        akisword:     ['#101014', '#3c3c48', '#2a2a30', '#d4dae6', '#ffffff', 'oval', 0.0],
         nichirin:     ['#141418', '#3a3a44', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
         thunderblade: ['#f5d040', '#ffffff', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
@@ -1497,6 +1497,9 @@ const KEYS = {
   // đòn tay không: đấm trái, đá xoay (chỉ dùng cho chiêu), nhảy đạp, lướt đấm; đòn kiếm: nhảy bổ, lướt đâm
   punchL: [[0, ...IDLE], [0.3, -1.3, 0.1, -1.5, 0.9, -0.05, 0, 0.75, 0.5, -2.3], [0.46, -0.35, 0.45, -2.2, -0.95, 0.34, 0.7, -1.65, -0.08, 0], [0.72, -0.35, 0.45, -2.2, -0.9, 0.31, 0.65, -1.62, -0.08, -0.03], [1, ...IDLE]],
   // Sanji E: chống hai tay xuống đất, lộn ngược người xoay tròn (hai tay duỗi thẳng quá đầu)
+  // Quỷ Súng: hai tay duỗi thẳng ra trước xả đạn (súng bọc cẳng tay nên nòng hướng theo tay) · dang ngang hai tay xoay tít người
+  gunfire: [[0, ...IDLE], [0.08, -1.42, 0.12, -0.05, 0, 0.1, 0, -1.42, 0.12, -0.05], [0.9, -1.38, 0.2, -0.05, 0, 0.14, 0, -1.38, 0.2, -0.05], [1, ...IDLE]],
+  gunspin: [[0, ...IDLE], [0.04, -0.12, 1.42, -0.05, 0, 0.06, 0, -0.12, 1.42, -0.05], [0.97, -0.12, 1.42, -0.05, 0, 0.06, 0, -0.12, 1.42, -0.05], [1, ...IDLE]],
   tablekick: [[0, ...IDLE], [0.1, -2.95, 0.3, -0.08, 0, 0, 0, -2.95, 0.3, -0.08], [0.9, -2.95, 0.3, -0.08, 0, 0, 0, -2.95, 0.3, -0.08], [1, ...IDLE]],
   // Kaido C: dựng chùy chắn trước mặt bằng hai tay
   kdguard: [[0, ...IDLE], [0.08, -1.15, -0.4, -0.75, -0.1, 0.1, 0.05, -1.3, -0.35, -0.75], [0.93, -1.15, -0.4, -0.75, -0.1, 0.12, 0.05, -1.3, -0.35, -0.75], [1, ...IDLE]],
@@ -2182,7 +2185,7 @@ export class Fighter {
     { const A = this.atk, reach = A && !this.dead ? { punchR: 0.34, punchL: 0.3, uppercut: 0.24, kick: 0.2, highkick: 0.14 }[A.kind] || 0 : 0;
       let z = 0; if (reach) { const pr = Math.min(1, A.t / A.dur); z = pr < 0.3 ? -0.3 * reach * (pr / 0.3) : pr < 0.46 ? reach * (-0.3 + 1.3 * ((pr - 0.3) / 0.16)) : pr < 0.72 ? reach : reach * (1 - (pr - 0.72) / 0.28); }
       this.lean.position.z = z; }
-    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'tablekick' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 12 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : this.atk.kind === 'spin3' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 6 : 0; // xoay trọn vòng (Levi: 10 vòng)
+    this.lean.rotation.y = !this.atk || this.dead ? 0 : this.atk.kind === 'gunspin' ? this.atk.t * 10 : this.atk.kind === 'odmspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 40 : this.atk.kind === 'tablekick' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 12 : this.atk.kind === 'spinkick' || this.atk.kind === 'chainspin' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 2 : this.atk.kind === 'spin3' ? Math.min(1, this.atk.t / this.atk.dur) * Math.PI * 6 : 0; // xoay trọn vòng (Levi: 10 vòng)
     if (this.atk && this.atk.kind === 'flip' && !this.dead) { // lộn ngược người trên không: xoay trọn một vòng quanh hông
       const u = Math.min(1, this.atk.t / this.atk.dur), e = u < 0.15 ? 0 : u > 0.85 ? 1 : (u - 0.15) / 0.7, ang = -e * Math.PI * 2;
       this.lean.rotation.x = ang; this.lean.position.y = 1.0 - Math.cos(ang) * 1.0 + Math.sin(Math.PI * e) * 0.5; this.flipOn = true;

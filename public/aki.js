@@ -1,6 +1,6 @@
-// Mô hình riêng của Aki Hayakawa: đầu Quỷ Cáo (chiêu Kon) và thân Quỷ Súng (chiêu Z).
+// Mô hình riêng của Aki Hayakawa: trang phục dạng người và đầu Quỷ Cáo (chiêu Kon). Thân Quỷ Súng (chiêu Z) ở gunfiend.js
 import * as THREE from 'three';
-import { M, G, put } from './gfx.js';
+import { M, G, geo, put } from './gfx.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 // hình nón mọc từ điểm p theo hướng d
@@ -57,66 +57,46 @@ export function foxHead() {
   return { group: g, jaw };
 }
 
-/* ---------------------------------------------------------------- Quỷ Súng (kit của costumes.js) */
-const GUN = '#3a3c44', GUN2 = '#202127', STEEL = '#9a9ea8', BONE = '#d8ccb4', FLESH = '#c89a94', HIDE = '#4a3a50', BRASS = '#c89a3a';
-function rifle(par, x, y, z, rx, ry, rz, s = 1) { // nòng hướng +y
-  const r = put(par, new THREE.Group(), x, y, z, rx, ry, rz); r.scale.setScalar(s);
-  const b = (w, h, d, col, px, py, pz, a = 0) => put(r, M(G.box(w, h, d), col, { outline: true, ot: 1.06 }), px, py, pz, a);
-  b(0.06, 0.34, 0.085, GUN, 0, 0, 0);                 // thân súng
-  b(0.05, 0.2, 0.11, GUN2, 0, -0.26, -0.012);         // báng
-  b(0.045, 0.19, 0.055, GUN2, 0, 0.26, 0.005);        // ốp tay
-  b(0.036, 0.07, 0.15, GUN2, 0, 0.0, 0.11, -0.25);    // băng đạn
-  put(r, M(G.cyl(0.014, 0.014, 0.28, 8), STEEL, { outline: true }), 0, 0.48, 0.005); // nòng
-}
-export function dressGunFiend(k) {
-  const tp = k.tp;
-  // đầu: sọ dài há miệng răng nhọn, khẩu súng ngắn khổng lồ cắm xuyên, họng súng nhìn thẳng phía trước
-  k.hh.parent.children[0].visible = false; // bỏ đầu tròn mặc định
-  const hh = put(k.hh, new THREE.Group(), 0, 0, 0); hh.scale.setScalar(1.15);
-  put(hh, M(G.sph(0.2, 16, 12), BONE, { outline: true }), 0, -0.02, -0.02).scale.set(0.85, 1.1, 1);
-  put(hh, M(G.box(0.2, 0.2, 0.66), GUN, { outline: true }), 0, 0.17, 0.06);          // khoá nòng
-  put(hh, M(G.box(0.21, 0.035, 0.6), STEEL, { outline: true }), 0, 0.27, 0.06);
-  for (let i = 0; i < 5; i++) put(hh, M(G.box(0.215, 0.14, 0.014), GUN2), 0, 0.16, -0.25 + i * 0.035);
-  put(hh, M(G.cyl(0.082, 0.082, 0.1, 16), STEEL, { outline: true }), 0, 0.17, 0.42, Math.PI / 2);
-  put(hh, M(G.cyl(0.05, 0.05, 0.11, 16), '#050507'), 0, 0.17, 0.425, Math.PI / 2);
-  put(hh, M(G.box(0.16, 0.08, 0.14), '#1a0c10'), 0, -0.13, 0.13);                     // miệng
-  put(hh, M(G.box(0.15, 0.06, 0.17), BONE, { outline: true }), 0, -0.24, 0.09, 0.25);  // hàm dưới
-  for (let i = -3; i <= 3; i++) { spike(hh, '#f4eee0', [i * 0.025, -0.085, 0.19], [0, -1, 0.1], 0.06, 0.012, {}); spike(hh, '#f4eee0', [i * 0.022, -0.205, 0.165], [0, 1, 0.1], 0.055, 0.011, {}); }
-  for (const s of [-1, 1]) { put(hh, M(G.sph(0.045, 10, 8), '#14080c'), s * 0.09, 0.0, 0.15); put(hh, M(G.sph(0.018, 8, 6), '#ff8a2a'), s * 0.09, 0.0, 0.19); }
-  // ngực: khối thịt nhạt lổn nhổn sọ nhỏ, viền gai xương; bụng là các vòng xương sườn
-  put(tp, M(G.sph(0.25, 18, 14), FLESH, { outline: true }), 0, 0.42, 0.06).scale.set(1.25, 0.95, 0.85);
-  for (const [x, y] of [[-0.16, 0.5], [-0.05, 0.53], [0.07, 0.51], [0.17, 0.47], [-0.11, 0.42], [0.01, 0.43], [0.12, 0.39], [-0.18, 0.36], [-0.05, 0.33], [0.06, 0.31]]) {
-    const z = 0.06 + 0.213 * Math.sqrt(Math.max(0.1, 1 - (x / 0.31) ** 2 - ((y - 0.42) / 0.24) ** 2));
-    put(tp, M(G.sph(0.04, 10, 8), BONE, { outline: true, ot: 1.08 }), x, y, z);
-    for (const s of [-1, 1]) put(tp, M(G.sph(0.01, 6, 4), '#2a1014'), x + s * 0.015, y + 0.006, z + 0.036);
-  }
-  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); spike(tp, BONE, [c * 0.29, 0.42 + s * 0.215, 0.13], [c, s, 0.45], 0.13, 0.026); }
-  for (let i = 0; i < 4; i++) put(tp, M(G.tor(0.19 - i * 0.02, 0.016, 24), BONE, { outline: true, ot: 1.08 }), 0, 0.22 - i * 0.06, 0, Math.PI / 2).scale.y = 0.72;
-  put(tp, M(G.sph(0.13, 14, 10), BONE, { outline: true }), 0, -0.01, 0.04).scale.set(1.4, 0.7, 0.9); // xương chậu
-  // sống lưng
-  for (let i = 0; i < 9; i++) put(tp, M(G.box(0.085, 0.045, 0.06), BONE, { outline: true }), 0, 0.02 + i * 0.066, -0.17);
-  // vai cuồn cuộn + chùm súng xoè sau lưng
-  for (const s of [-1, 1]) {
-    put(tp, M(G.sph(0.15, 14, 10), HIDE, { outline: true }), s * 0.31, 0.55, -0.01).scale.set(1.15, 0.9, 0.95);
-    for (const [x, y, z, a, sc] of [[0.14, 0.62, -0.22, 0.25, 1.05], [0.27, 0.57, -0.25, 0.7, 1], [0.33, 0.43, -0.23, 1.15, 0.95], [0.3, 0.27, -0.2, 1.75, 0.85]]) rifle(tp, s * x, y, z, -0.12, 0, -s * a, sc);
-  }
-  // hai cẳng tay bọc súng, nòng chĩa xuống
-  for (const [a, s] of [[k.L, 1], [k.R, -1]]) {
-    put(a.sh, M(G.sph(0.095, 12, 9), HIDE, { outline: true }), 0, -0.14, 0).scale.set(1, 1.6, 1);
-    rifle(a.el, s * 0.09, -0.19, 0.01, Math.PI, 0, 0, 1.05); rifle(a.el, s * 0.02, -0.14, -0.1, Math.PI, 0, s * 0.12, 0.85);
-  }
-  // không chân: các dây đạn dài lượn thay cho thân dưới
-  for (const lg of [k.LL, k.LR]) lg.hip.visible = false;
-  const pelvis = k.body;
-  [[-0.13, -0.3, 0.02], [-0.06, -0.12, 0.12], [0.05, 0.1, 0.1], [0.13, 0.3, -0.02], [-0.04, -0.2, -0.12], [0.07, 0.22, -0.11]].forEach(([x, dx, z], n) => {
-    const sway = n % 2 ? 1 : -1, path = new THREE.CatmullRomCurve3([[x, -0.04, z], [x + dx * 0.4, -0.3, z * 1.6 + sway * 0.05], [x + dx * 0.55, -0.58, z - sway * 0.1], [x + dx * 1.15, -0.86, z + sway * 0.06]].map((v) => new THREE.Vector3(...v)));
-    const N = 22;
+/* ---------------------------------------------------------------- Aki dạng người (kit của costumes.js), dựng theo ảnh mẫu: sơ mi trắng tay dài hơi rộng, cà vạt đen,
+   thắt lưng da nâu, quần âu đen, giày vải xanh navy mũi trắng, dây đeo đỏ vắt vai trái giữ vỏ kiếm đỏ bên hông trái (kiếm cầm trên tay) */
+// dải vải phẳng áp theo thân: pts là đường giữa, w bề rộng
+function strap(pts, w) {
+  return geo('akiStrap' + w, () => {
+    const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), true), N = 48, pos = [], idx = [], n = new THREE.Vector3(), s = new THREE.Vector3();
     for (let i = 0; i <= N; i++) {
-      const u = i / N, p = path.getPoint(u), t = path.getTangent(u), link = put(pelvis, new THREE.Group(), p.x, p.y, p.z);
-      link.quaternion.setFromUnitVectors(UP, t);
-      put(link, M(G.box(0.085, 0.022, 0.018), GUN2), 0, 0, -0.012);
-      put(link, M(G.cyl(0.014, 0.014, 0.085, 6), BRASS, { outline: true, ot: 1.12 }), 0, 0, 0.004, 0, 0, Math.PI / 2);
-      put(link, M(G.cone(0.014, 0.03, 6), '#8a5a2a'), 0.055, 0, 0.004, 0, 0, -Math.PI / 2);
+      const p = cv.getPointAt((i % N) / N), t = cv.getTangentAt((i % N) / N); n.set(p.x - 0.06, 0, p.z * 1.6).normalize(); s.crossVectors(t, n).normalize().multiplyScalar(w / 2);
+      pos.push(p.x + s.x, p.y + s.y, p.z + s.z, p.x - s.x, p.y - s.y, p.z - s.z); if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
     }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
   });
+}
+export function dressAki(k) {
+  const { tp, body } = k, WH = '#f6f7fa', WH2 = '#d9dde6', TIE = '#17171d', RED = '#b3202a', RED2 = '#7c1219', BR = '#5a3420', PT = '#1b1b21', NAVY = '#27406c', ol = { outline: true, ot: 1.04 }, flat = { outline: false, cast: false };
+  const P = (par, g, c, x, y, z, rx = 0, ry = 0, rz = 0, o = ol) => put(par, M(g, c, o), x, y, z, rx, ry, rz);
+  // áo sơ mi: thân áo hơi phồng, vạt bỏ trong quần, nếp gấp, hàng cúc, cổ bẻ
+  P(tp, G.cyl(0.222, 0.182, 0.5, 20), WH, 0, 0.33, 0).scale.z = 0.66; P(tp, G.cyl(0.186, 0.172, 0.09, 20), WH, 0, 0.055, 0).scale.z = 0.72;
+  P(tp, G.sph(0.2, 20, 14), WH, 0, 0.56, -0.005).scale.set(1.36, 0.36, 0.72);
+  for (const s of [-1, 1]) {
+    P(tp, G.box(0.006, 0.17, 0.006), WH2, s * 0.1, 0.17, 0.116, -0.06, s * 0.4, s * 0.3, flat); P(tp, G.box(0.006, 0.13, 0.006), WH2, s * 0.135, 0.36, 0.111, 0, s * 0.5, -s * 0.5, flat);
+    P(tp, G.box(0.1, 0.055, 0.016), WH, s * 0.05, 0.605, 0.106, -0.35, s * 0.5, -s * 0.62);                       // cánh cổ áo
+  }
+  P(tp, G.cyl(0.072, 0.084, 0.06, 16, true), WH, 0, 0.625, 0, 0.12, 0, 0, { outline: true, side: THREE.DoubleSide });
+  // cà vạt đen: nút thắt, thân loe dần, mũi nhọn
+  P(tp, G.cyl(0.026, 0.016, 0.046, 4), TIE, 0, 0.578, 0.133, -0.2, Math.PI / 4, 0); P(tp, G.cyl(0.017, 0.034, 0.36, 4), TIE, 0, 0.376, 0.153, -0.03, Math.PI / 4, 0).scale.set(1, 1, 0.4);
+  P(tp, G.cone(0.034, 0.05, 4), TIE, 0, 0.171, 0.158, Math.PI, Math.PI / 4, 0).scale.set(1, 1, 0.4); P(tp, G.box(0.044, 0.007, 0.008), '#c4c8d2', 0, 0.33, 0.166, 0, 0, 0, flat);
+  // thắt lưng nâu, khoá bạc; quần âu có nếp ly
+  k.belt(BR, 0.058, 0.03, 1.13); P(body, G.box(0.056, 0.05, 0.014), '#b9bdc6', 0, 0.03, 0.137); P(body, G.box(0.03, 0.026, 0.016), BR, 0, 0.03, 0.139, 0, 0, 0, flat);
+  for (const lg of [k.LL, k.LR]) {
+    P(lg.hip, G.box(0.006, 0.34, 0.006), '#34343e', 0, -0.24, 0.09, 0, 0, 0, flat); P(lg.knee, G.box(0.006, 0.3, 0.006), '#34343e', 0, -0.2, 0.074, 0, 0, 0, flat); P(lg.knee, G.cyl(0.074, 0.086, 0.14, 14), PT, 0, -0.335, 0.006); // ống quần
+    // giày vải cổ thấp: đế và mũi trắng, dây trắng
+    P(lg.knee, G.box(0.146, 0.03, 0.292), WH, 0, -0.473, 0.05); const toe = P(lg.knee, G.sph(0.07, 14, 10), WH, 0, -0.452, 0.165); toe.scale.set(1.0, 0.56, 0.72); P(lg.knee, G.sph(0.066, 14, 10), NAVY, 0, -0.418, 0.075).scale.set(1, 0.62, 1.35);
+    for (let i = 0; i < 3; i++) P(lg.knee, G.box(0.074, 0.01, 0.014), WH, 0, -0.383 - i * 0.012, 0.092 + i * 0.026, 0.4, 0, 0, flat);
+  }
+  // tay áo rộng, cổ tay áo có viền
+  for (const a of [k.L, k.R]) { P(a.sh, G.cap(0.068, 0.17), WH, 0, -0.17, 0); P(a.el, G.cyl(0.062, 0.066, 0.17, 14), WH, 0, -0.1, 0); P(a.el, G.cyl(0.06, 0.06, 0.055, 14), WH, 0, -0.235, 0); P(a.el, G.cyl(0.0615, 0.0615, 0.006, 14), WH2, 0, -0.208, 0, 0, 0, 0, flat); }
+  // dây đeo đỏ vắt vai trái và vỏ kiếm đỏ bên hông trái
+  P(tp, strap([[0.12, 0.643, 0.0], [0.122, 0.612, 0.112], [0.135, 0.5, 0.152], [0.165, 0.33, 0.142], [0.203, 0.17, 0.085], [0.222, 0.1, -0.01], [0.197, 0.2, -0.112], [0.15, 0.4, -0.158], [0.124, 0.58, -0.136]], 0.042), RED, 0, 0, 0, 0, 0, 0, { outline: false, side: THREE.DoubleSide });
+  P(tp, G.box(0.05, 0.03, 0.012), '#c9ccd4', 0.147, 0.42, 0.158, 0, 0.3, 0.2);
+  const sc = put(body, new THREE.Group(), 0.232, 0.13, -0.03, 0.85, 0, -0.1);
+  P(sc, G.box(0.034, 0.74, 0.052), RED, 0, -0.32, 0); P(sc, G.box(0.04, 0.05, 0.058), '#1a1a20', 0, 0.045, 0); P(sc, G.box(0.038, 0.06, 0.056), '#1a1a20', 0, -0.68, 0); for (const y of [-0.07, -0.16]) P(sc, G.box(0.041, 0.026, 0.06), RED2, 0, y, 0);
 }

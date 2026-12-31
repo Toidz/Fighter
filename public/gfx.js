@@ -97,7 +97,6 @@ export const HEADS = {
   vegeta: { w: 0.93, jaw: -0.1, sq: 1.1, chin: 0.13, cheek: -0.01 }, // hàm vuông bạnh
   emiu:  { w: 0.92, jaw: 0.34, sq: 0.25, chin: 0.08, cheek: 0.012 },
   kaido: { w: 1.0, jaw: 0.13, sq: 1.25, chin: 0.2, cheek: 0.015 }, // mặt to bè, hàm vuông
-  thanos: { w: 1.05, jaw: 0.04, sq: 1.6, chin: 0.24, cheek: 0.08 },
   tusena: { w: 0.91, jaw: 0.33, sq: 0.55, chin: 0.15, cheek: -0.01 },
   ksante: { w: 0.99, jaw: 0.13, sq: 1.25, chin: 0.1, cheek: 0.022 },
   thuan: { w: 0.91, jaw: 0.19, sq: 1.3, chin: 0.15, cheek: -0.012 },
