@@ -559,10 +559,10 @@
   // tới K.finAt ms: cú đá năng lượng K.fin + hất văng K.knock, sóng năng lượng K.rad m quanh mục tiêu trúng kẻ đứng gần K.fin2. Bất tử K.god ms lúc dịch chuyển, miễn khống chế cả chuỗi
   SPECIALS.orangegi.r = { name: 'Meteor Combination', icon: '☄️', kind: 'meteor', cd: 10, c: '#5ad8ff', c2: '#ffffff', ui: '#7ae0ff', range: 18, back: -0.15, at: 160, n: 10, every: 150, dmg: 9, finAt: 1860, fin: 70, fin2: 40, rad: 3.2, knock: 28, god: 400, stun: 1950, pose: ['dashpunch', 0.2],
     desc: 'DỊCH CHUYỂN TỨC THỜI ra ngay sau lưng kẻ địch gần hướng nhìn trong 18 m, tung chuỗi 10 cú ĐẤM ĐÁ ĐAN XEN tốc độ cực cao (choáng, Goku miễn khống chế trong lúc đánh) rồi kết thúc bằng CÚ ĐÁ NĂNG LƯỢNG hất văng mục tiêu, sóng năng lượng trúng cả kẻ đứng gần 3,2 m. Màu năng lượng theo dạng biến hình. Không có mục tiêu thì không mất lượt.' };
-  // Goku phím G: Kaioken – mỗi lần bấm cộng dồn 1 cấp (tối đa x5), mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy;
+  // Goku phím G: Kaioken – mỗi lần bấm cộng dồn 1 cấp (tối đa x5), mỗi cấp đốt 10% máu tối đa, +20% tấn công, +16% tốc chạy (x5: +80%);
   // không giới hạn thời gian: giữ tới khi bị hạ (server: p.kaio, client: L.kaio / p.kaio)
-  SPECIALS.orangegi.g = { name: 'Kaioken', icon: '🔴', kind: 'kaioken', cd: 6, c: '#ff2a2a', max: 5, atk: 0.2, spd: 0.1, hpCost: 0.1, aura: '#ff2a2a',
-    desc: 'Bùng hào quang đỏ, mỗi lần bấm cộng dồn thêm 1 cấp Kaioken (tối đa x5): mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy. Không giới hạn thời gian – giữ tới khi bị hạ.' };
+  SPECIALS.orangegi.g = { name: 'Kaioken', icon: '🔴', kind: 'kaioken', cd: 6, c: '#ff2a2a', max: 5, atk: 0.2, spd: 0.16, hpCost: 0.1, aura: '#ff2a2a',
+    desc: 'Bùng hào quang đỏ, mỗi lần bấm cộng dồn thêm 1 cấp Kaioken (tối đa x5): mỗi cấp đốt 10% máu tối đa, +20% tấn công, +16% tốc chạy (đủ 5 cấp: +80% tốc chạy). Không giới hạn thời gian – giữ tới khi bị hạ.' };
   // Vegeta phím Q: Final Flash – dang tay gồng rồi chưởng cực to (màu, độ to, tầm theo dạng biến hình: xem 'beam' ở server.js)
   SPECIALS.prince = { r: SPECIALS.prince.r, name: 'Final Flash', icon: '💛', kind: 'beam', cd: 16, c: '#ffe04a', ui: '#ffe27a', charge: 1500, len: 50, w: 3.4, dmg: 130, knock: 34, ki: 2, pose: ['finalflash', 1.95],
     desc: 'Dang rộng hai tay gồng khí 1,5 giây rồi chắp tay phóng luồng chưởng FINAL FLASH cực to: dài 50 m, rộng gần 7 m, hất văng mọi kẻ địch. Mỗi dạng biến hình (C): chưởng to hơn 35%, dài thêm 5 m và đổi màu theo hào quang.' };

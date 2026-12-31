@@ -255,7 +255,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / ☄️ 
 - **Akaza** (nhóm Diệt quỷ, nhân vật mới): Q Không thức (15 luồng quyền áp), E Chung thức Thanh ngân loạn tàn quang, C *Phá hoại sát: Cước thức* (lấy đà 0,3 giây, lướt 12 m tự bám kẻ địch gần hướng nhìn rồi đá văng mọi kẻ trên đường, sát thương lớn, dùng liên tiếp 3 lần rồi mới hồi 12 giây), Z La châm (+100% sát thương, +50% phòng thủ, +30% tốc chạy 12 giây). Nội tại hồi máu.
 - **Cập nhật chiêu (12/2026):**
   - **Goku E Meteor Combination** (hồi 10 giây): dịch chuyển tức thời ra sau lưng kẻ địch gần hướng nhìn (18 m), chuỗi 10 đòn đấm rồi đá xen kẽ từng nhịp trong 1,5 giây làm mục tiêu choáng, kết thúc bằng cú đá năng lượng hất văng, sóng năng lượng trúng cả kẻ đứng gần 3,2 m. Màu theo dạng biến hình; không có mục tiêu thì không mất lượt.
-  - **Goku G Kaioken** (hồi 6 giây): mỗi lần bấm cộng dồn 1 cấp (tối đa x5) – mỗi cấp đốt 10% máu tối đa, +20% tấn công, +10% tốc chạy; không giới hạn thời gian, mất khi bị hạ. Hào quang đỏ to dần theo cấp.
+  - **Goku G Kaioken** (hồi 6 giây): mỗi lần bấm cộng dồn 1 cấp (tối đa x5) – mỗi cấp đốt 10% máu tối đa, +20% tấn công, +16% tốc chạy (x5: +80%); không giới hạn thời gian, mất khi bị hạ. Hào quang đỏ to dần theo cấp.
   - **Vegeta E Liên hoàn chưởng:** hai tay thay nhau bắn liên tục 15 phát chưởng khí vàng bám vào kẻ địch gần hướng nhìn nhất (32 m). Z nổ trúng mọi kẻ địch trong 80 m.
   - **Naruto Z Đa Trọng Ảnh Phân Thân:** gọi 7 phân thân lao tới mục tiêu từ mọi phía (chui lên từ dưới đất, bổ nhào từ trên trời, ập tới từ bốn bên), lần lượt đâm Rasengan; phân thân cuối giáng quả cầu lớn, hất tung.
 
@@ -347,7 +347,7 @@ Icon chiêu 3/4 đã đổi theo nguyên tác (vd Goku 🐢 Kamehameha / ☄️ 
 | V | Khoá mục tiêu gần nhất phía trước; bấm lại để đổi sang mục tiêu kế tiếp (Sylas: V vẫn là kỹ năng rương đỏ) |
 | B | Huỷ khoá mục tiêu |
 | Esc | Tạm dừng |
-| ⚙️ (góc trên bên phải) | Cài đặt đồ hoạ (lưu lại cho lần sau): chọn nhanh Cực thấp / Thấp / Trung bình / Cao, hoặc chỉnh riêng Độ phân giải, Tự giảm độ nét khi giật, Bóng đổ, Viền nhân vật, Đèn màu trong map, Hiệu ứng hạt, Tầm nhìn, Giới hạn FPS (30/60/không), Hiện FPS – để giảm lag. Máy yếu: chọn Cực thấp rồi tải lại trang (F5) để tắt thêm khử răng cưa |
+| ⚙️ (góc trên bên phải trong trận; nút **⚙️ Cài đặt** ở menu chính và phòng chờ) | Cài đặt đồ hoạ (lưu lại cho lần sau): chọn nhanh Cực thấp / Thấp / Trung bình / Cao, hoặc chỉnh riêng Độ phân giải, Tự giảm độ nét khi giật, Bóng đổ, Viền nhân vật, Đèn màu trong map, Hiệu ứng hạt, Tầm nhìn, Giới hạn FPS (30/60/không), Hiện FPS – để giảm lag. Máy yếu: chọn Cực thấp rồi tải lại trang (F5) để tắt thêm khử răng cưa |
 
 **Khiên:** đỡ được đòn từ phía trước, giảm 90% sát thương nhưng tốn năng lượng khiên (thanh xanh dưới thanh máu). Khiên vỡ → choáng 1.6 giây. Khiên tự hồi khi hạ xuống. Súng/cung/phi tiêu có hỗ trợ ngắm nhẹ vào kẻ địch gần tâm ngắm.
 

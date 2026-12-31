@@ -724,7 +724,7 @@ function showMenu(on) {
   $('menubtn').textContent = on ? '✕ Ẩn menu' : '☰ Hiện menu';
 }
 function setScreen(s) {
-  screen = s; showMenu(true); closeBoss();
+  screen = s; showMenu(true); closeBoss(); $('gfxpanel').classList.remove('open');
   $('menu').style.display = s === 'menu' ? 'block' : 'none';
   $('lobby').style.display = s === 'lobby' ? 'flex' : 'none';
   $('hud').style.display = s === 'game' ? 'block' : 'none';
@@ -6655,13 +6655,14 @@ function frame(now) {
 }
 
 /* ============================================================ Khởi động */
-// nút ⚙️: bấm để mở bảng chọn chất lượng đồ hoạ
+// nút ⚙️ (menu chính, phòng chờ và trong trận): mở bảng cài đặt; bấm ra ngoài hoặc Esc để đóng
 initZombie({ send, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, sfx, tone, noise });
 initHeroes({ game: () => game, canvas: () => renderer.domElement, camYaw: () => camYaw, setCamYaw: (y) => { camYaw = y; }, isFoe: (o) => o.alive && o !== game.me && !isAlly(o) && !(o.mob && o.owner === net.id) && !(!o.mob && (o.flags & C.F_INVIS)),
   send, sendState, updateHud, toast, burst, groundRing, warnDisk, lineWarn, boom, addFx, later, crescent, spName, sayLine, afterimage, ghostImage, zigzag3, dmgText, sfx, tone, noise, bolt, glowArc, impactFx, rasenganBall, summonSmoke, bigBoomFx, crowFx });
 buildGfxPanel(); applyGfx();
 $('gfxbtn').onclick = (e) => { e.stopPropagation(); $('gfxpanel').classList.toggle('open'); };
 addEventListener('mousedown', (e) => { if (!e.target.closest || !e.target.closest('#gfxset')) $('gfxpanel').classList.remove('open'); });
+addEventListener('keydown', (e) => { if (e.code === 'Escape') $('gfxpanel').classList.remove('open'); });
 buildMenu(); wireMenu(); wireBoss(); renderStats(); rebuildPreview(); onResize(); setNet(); renderRooms();
 setScreen('menu');
 connect();
