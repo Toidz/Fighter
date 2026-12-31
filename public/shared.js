@@ -23,8 +23,8 @@
     AMMO_MAX: 30,        // số đạn tối đa mỗi vũ khí
   };
 
-  // Chỉ số nhân vật: gốc Máu 500 · Tấn công 30 · Phòng thủ 30. Rương chỉ số (xanh tím) cộng ngẫu nhiên 1 chỉ số
-  // thêm 10% chỉ số hiện tại (máu/tấn công/phòng thủ; tốc chạy +10%, tối đa +50%), không giới hạn số lần nhặt
+  // Chỉ số nhân vật: gốc Máu 500 · Tấn công 30 · Phòng thủ 30. Rương chỉ số (xanh tím) cộng 10% tấn công và 10% máu
+  // (theo chỉ số hiện tại), không giới hạn số lần nhặt. Phòng thủ, tốc chạy (tối đa +50%) chỉ tăng bằng lõi ARAM
   const STATS = {
     hp:  { name: 'Máu',       icon: '❤️', step: 50,  fmt: (v) => (500 + v) + '' },
     atk: { name: 'Tấn công',  icon: '⚔️', step: 3,   fmt: (v) => (30 + v) + '' },

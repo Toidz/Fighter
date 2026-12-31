@@ -125,7 +125,6 @@ function rollWeapon() {
   return LOOT[0];
 }
 const SKILL_KEYS = Object.keys(SKILLS);
-const STAT_KEYS = Object.keys(STATS);
 const VEH_KEYS = Object.keys(VEHICLES);
 const FISTS = () => ['fist', 'fist'];
 
@@ -1062,7 +1061,7 @@ function give(room, p, wk, ammo) {
 }
 // cục máu: số cục = số người trong trận × HPK.per; cứ HPK.every ms lại bổ sung cho đủ, chỗ xuất hiện ngẫu nhiên
 const HPK = { per: 3, every: 20000 };
-const HPK_HEAL = 0.05; // mỗi cục hồi 5% máu tối đa của người nhặt, mọi map như nhau
+const HPK_HEAL = 0.15; // mỗi cục hồi 15% máu tối đa của người nhặt, mọi map như nhau
 const HPK_MAP = { titan: { per: 7, every: 10000 } }; // map Thanos (búng tay mất 70% máu): nhiều cục máu hơn, bổ sung nhanh hơn
 const hpk = (room) => ({ ...HPK, ...(HPK_MAP[room.map] || {}) });
 function refillHp(room, announce) {
@@ -1124,16 +1123,14 @@ function giveSkill(room, p) {
   p.skills[sl] = rand(opts); p.skillCd[sl] = 0;
   bcast(room, { t: 'skset', id: p.id, s: sl, k: p.skills[sl] });
 }
-// rương chỉ số: cộng ngẫu nhiên 1 chỉ số chưa đạt tối đa
-const STAT_PCT = 0.1; // rương chỉ số: +10% chỉ số hiện tại
+// rương chỉ số: mỗi rương cộng CẢ tấn công lẫn máu, mỗi thứ +10% chỉ số hiện tại (gốc của nhân vật + phần đã cộng từ rương)
+const STAT_PCT = 0.1;
 function giveStat(room, p) {
-  const k = rand(STAT_KEYS.filter((s) => !(STATS[s].max && p.st[s] >= STATS[s].max - 1e-6))), d = STATS[k], boost = room.zm ? S.ZM.boost : 1; // tốc chạy tối đa +50%; map zombie: chỉ số gấp 1,5
-  if (d.max) { p.st[k] = Math.min(d.max, Math.round((p.st[k] + d.step * boost) * 1000) / 1000); bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp }); return; }
-  // máu / tấn công / phòng thủ: +10% chỉ số hiện tại (gốc của nhân vật + phần đã cộng từ rương)
-  const cur = (k === 'hp' ? S.baseHp(p) : k === 'atk' ? S.baseAtk(p) : C.DEF) + p.st[k], inc = Math.max(1, Math.round(cur * STAT_PCT * boost));
-  p.st[k] += inc;
-  if (k === 'hp') { p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + inc); }
-  bcast(room, { t: 'stat', id: p.id, k, st: p.st, mh: p.maxHp, hp: p.hp, inc });
+  const pct = STAT_PCT * (room.zm ? S.ZM.boost : 1), up = (cur) => Math.max(1, Math.round(cur * pct)), mh0 = p.maxHp; // map zombie: gấp 1,5
+  p.st.atk += up(S.baseAtk(p) + p.st.atk);
+  p.st.hp += up(S.baseHp(p) + p.st.hp);
+  p.maxHp = maxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + Math.max(0, p.maxHp - mh0)); // máu hiện tại tăng theo phần máu tối đa vừa cộng
+  bcast(room, { t: 'stat', id: p.id, k: 'atk', k2: 'hp', st: p.st, mh: p.maxHp, hp: p.hp });
 }
 
 /* ------------------------------------------------------ Kỹ năng (phím F) */

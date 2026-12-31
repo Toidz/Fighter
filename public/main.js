@@ -586,12 +586,12 @@ function bar(label, val, max, cls, txt) { return `<div class="st"><span>${label}
 function renderStats() {
   const p = profile, ou = S.OUTFITS.find((o) => o.id === p.outfit), el = $('stats');
   let h = `<h3>${esc(p.name)}</h3><div class="sub">${p.gender === 'f' ? '♀ Nữ' : '♂ Nam'} · ${ou.icon} ${esc(ou.name)}</div>`;
-  h += '<div class="sub" style="margin:6px 0 2px">Chỉ số gốc – tăng bằng <b style="color:#7ad8ff">rương chỉ số</b> trong trận</div>';
+  h += '<div class="sub" style="margin:6px 0 2px">Chỉ số gốc – máu và tấn công tăng bằng <b style="color:#7ad8ff">rương chỉ số</b> trong trận</div>';
   const bh = S.baseHp(p), ba = S.baseAtk(p); // nhân vật nguyên tác: máu / tấn công gốc cao hơn
   h += bar(ST.hp.icon + ' ' + ST.hp.name, bh, Math.max(C.HP * 2, bh), 'hp', bh + ' (+10%/rương)')
     + bar(ST.atk.icon + ' ' + ST.atk.name, ba, Math.max(C.ATK * 2, ba), 'dm', ba + ' (+10%/rương)')
-    + bar(ST.def.icon + ' ' + ST.def.name, C.DEF, C.DEF * 2, 'rg', C.DEF + ' (+10%/rương)')
-    + bar(ST.spd.icon + ' ' + ST.spd.name, C.SPEED, C.SPEED * 2, 'sp', C.SPEED.toFixed(1) + ' (+10%/rương, tối đa +50%)')
+    + bar(ST.def.icon + ' ' + ST.def.name, C.DEF, C.DEF * 2, 'rg', C.DEF)
+    + bar(ST.spd.icon + ' ' + ST.spd.name, C.SPEED, C.SPEED * 2, 'sp', C.SPEED.toFixed(1))
     + bar('🛡️ Khiên', C.SHIELD, 100, 'sh');
   const sp = SPS[p.outfit];
   const dbtn = (k) => `<button type="button" class="demobtn" data-demo="${k}">▶ Xem demo</button>`;
@@ -2430,7 +2430,7 @@ function gameMsg(m) {
       const p = g.players.get(m.id); if (!p) break;
       p.st = m.st; p.mh = m.mh; p.hp = m.hp;
       burst(p.x, p.y + 1.2, p.z, '#7ad8ff', 18, 5, 0.7, 0.12, -1);
-      if (p === g.me) { sfx.pick(); flashHud('st-' + m.k); updateHud(); }
+      if (p === g.me) { sfx.pick(); flashHud('st-' + m.k); if (m.k2) flashHud('st-' + m.k2); updateHud(); }
       break;
     }
     case 'ride': onRide(m); break;
