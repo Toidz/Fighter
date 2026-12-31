@@ -2344,12 +2344,12 @@ export const COSTUMES = {
         a(k.box(lg.knee, 0.145, 0.075, 0.29, '#2a3a8a', 0, -0.44, 0.05, 0, 0, 0, true));
         a(put(lg.knee, M(G.tor(0.078, 0.012, 14), GLD), 0, -0.39, 0, Math.PI / 2));
       }
-      // ---- khi tháo bịt mắt: khăn lụa đỏ – hồng choàng sau vai, buông dài hai bên chấm đất
+      // ---- áo choàng khăn lụa đỏ – hồng choàng sau vai, buông dài hai bên chấm đất (khi CHƯA tháo bịt mắt; tháo bịt mắt thì cởi bỏ)
       const sash = tm(T.sash, THREE.DoubleSide);
-      a(put(tp, mesh(G.box(0.62, 0.5, 0.02), sash), 0, 0.38, -0.21, 0.16, 0, 0));
+      n(put(tp, mesh(G.box(0.62, 0.5, 0.02), sash), 0, 0.38, -0.21, 0.16, 0, 0));
       for (const s of [-1, 1]) {
-        a(put(tp, mesh(G.box(0.17, 1.5, 0.02), sash), s * 0.43, -0.16, -0.08, 0.05, 0, s * 0.13));
-        a(put(tp, mesh(G.box(0.12, 1.3, 0.02), sash), s * 0.36, -0.12, -0.2, 0.1, 0.3 * s, s * 0.08));
+        n(put(tp, mesh(G.box(0.17, 1.5, 0.02), sash), s * 0.43, -0.16, -0.08, 0.05, 0, s * 0.13));
+        n(put(tp, mesh(G.box(0.12, 1.3, 0.02), sash), s * 0.36, -0.12, -0.2, 0.1, 0.3 * s, s * 0.08));
       }
       // vuốt rồng vàng ôm hai vai
       for (const s of [-1, 1]) {
@@ -2358,11 +2358,6 @@ export const COSTUMES = {
         for (let i = 0; i < 4; i++) { const az = -0.2 + i * 0.5, dx = s * Math.sin(az), dz = Math.cos(az), c = aim(M(G.cone(0.022, 0.15, 6), GLD, { outline: true, ot: 1.15 }), dx * 0.55, -0.85, dz * 0.55); put(cg, c, dx * 0.09 + dx * 0.04, -0.06, dz * 0.09 + dz * 0.04); aim(c, dx * 0.55, -0.85, dz * 0.55); }
         for (const [u, v] of [[0.35, -0.55], [0.1, -0.75]]) { const c = M(G.cone(0.03, 0.22, 6), GLD2, { outline: true, ot: 1.12 }); put(cg, c, s * u * 0.12, 0.08, v * 0.1); aim(c, s * 0.3, 0.85, v); }
       }
-      // dải bịt mắt cầm trên tay trái, bay phấp phới
-      const held = a(new THREE.Group()); put(k.L.hand, held, 0, -0.04, 0.03, 0.5, 0, 0);
-      put(held, M(G.box(0.06, 0.24, 0.01), WH, { outline: true }), 0, -0.12, 0, 0.2, 0, 0.1);
-      put(held, M(G.box(0.055, 0.22, 0.01), WH, { outline: true }), 0.03, -0.33, -0.05, 0.55, 0, 0.3);
-      put(held, mesh(G.box(0.05, 0.08, 0.012), tm(T.scale)), 0.0, -0.1, 0.008, 0.2, 0, 0.1);
       const setAwake = (on) => { for (const m of N) m.visible = !on; for (const m of A) m.visible = on; fg.qinOn = !!on; };
       fg.qinAwake = setAwake; setAwake(false);
     },

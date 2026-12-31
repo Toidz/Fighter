@@ -367,6 +367,10 @@ module.exports = function createHeroes(A) {
     }
     if (!pure && att && att !== tg && tg.moonDg && tg.moonDg.until > t) { moonDodge(room, att, tg, wk, fx, t); return false; } // Kokushibou C: nguyệt ảnh né đòn, chém trả
     if (!pure && att && att !== tg && tg.obGuard && tg.obGuard.until > t) { obBlock(room, att, tg, wk); return false; } // Obrakhan C: đại đao chặn hẳn đòn, phản công ngay
+    if (!pure && att && att !== tg && tg.qinShield && tg.qinShield.until > t && att.alive) { // Tần Thủy Hoàng C: khí đế vương hấp thụ bớt sát thương, phản chấn kẻ đánh
+      const Q = tg.qinShield, K = Q.K; dmg *= 1 - K.absorb;
+      if (t - Q.last >= K.gap && Math.hypot(att.x - tg.x, att.z - tg.z) <= K.reach && !(fx && fx.refl)) { Q.last = t; qinReflect(room, tg, att, wk, K); }
+    }
     if (!pure && att && att !== tg && tg.aegis && tg.aegis.until > t) { // Đội trưởng Mỹ: khiên chặn đòn từ phía trước, tích động lực
       const fx2 = Math.sin(tg.yaw), fz2 = Math.cos(tg.yaw), ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, A = tg.aegis;
       if ((ax * fx2 + az * fz2) / l >= Math.cos((A.K.arc / 2) * Math.PI / 180)) { const cut = dmg * A.K.block; A.stored += cut; dmg -= cut; }
@@ -2289,6 +2293,29 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
+  /* ------------------------------------------------------------ Tần Thủy Hoàng: E Đế Vương Chi Nộ · C Hoàng Đế Chi Thuẫn */
+  // E: K.dur giây tăng K.atk sát thương mọi đòn (damage() nhân buff.atk)
+  sp.qinrage = function (room, p, K, yaw, second) {
+    const t = now(), B = p.buffUntil > t && p.buff ? p.buff : null;
+    setCd(p, second, K, t); busy(p, t, 250); p.yaw = yaw; if (p.veh) dismount(room, p);
+    p.buff = { atk: Math.max(K.atk, B ? B.atk : 0), def: B ? B.def : 0, spd: 0, dur: K.dur }; p.buffUntil = Math.max(t + K.dur * 1000, p.buffUntil || 0);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.dur });
+    return true;
+  };
+  // C: K.dur giây khí phòng ngự bao quanh thân; preDamage hấp thụ K.absorb sát thương và phản chấn kẻ đánh
+  c.qinshield = function (room, p, K) {
+    const t = now(); p.qinShield = { until: t + K.dur * 1000, K, last: 0 };
+    bcast(room, { t: 'spc', id: p.id, k: 'qinshield', ...pos(p), yaw: r2(p.yaw), d: K.dur });
+    return true;
+  };
+  // phản chấn: sóng 'parry' cho client, chưởng phản công kẻ đánh sau 90 ms
+  function qinReflect(room, p, att, wk, K) {
+    const t = now(), yaw = Math.atan2(att.x - p.x, att.z - p.z), d = Math.hypot(att.x - p.x, att.z - p.z);
+    bcast(room, hitMsg(att, p, wk, '🛡️ PHẢN CHẤN'));
+    bcast(room, { t: 'qin', k: 'parry', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), tx: r2(att.x), ty: r2(att.y || 0), tz: r2(att.z), yaw: r2(yaw), far: d > K.rad ? 1 : 0 });
+    later(room, 90, () => { if (p.alive && att.alive) damage(room, p, att, K.ctr, Math.sin(yaw), Math.cos(yaw), K.knock, wk, { refl: 1, eff: K.eff }); });
+  }
+
   /* ------------------------------------------------------------ Aki Hayakawa – Thợ Săn Quỷ · Quỷ Súng */
   const gunOn = (p) => !!(p.poss && p.poss.fm === 'gun' && p.poss.until > now());
   // Z Gun Fiend: gồng K.charge ms rồi bị Quỷ Súng chiếm lấy (p.poss.o = 'akigun'): +K.atk tấn công, +K.def phòng thủ, đổi bộ chiêu; nổ K.rad m lúc biến hình.

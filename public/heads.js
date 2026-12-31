@@ -191,12 +191,17 @@ const HAIRDO = {
   // Dương Tiễn: nửa tóc trên chải ngược búi tó, nửa dưới xoã dài (gokuhair.js); vương miện bạc + trâm ở costumes.js
   yangjian(head, c) { gokuRefHair(head, '#' + new THREE.Color(c).lerp(new THREE.Color('#5a5a6c'), 0.14).getHexString(), 'yangjian'); },
   // Tần Thủy Hoàng: tóc đen ánh tím ngắn dựng lởm chởm, mái rối rủ xuống trán
+  // Tần Thủy Hoàng: tóc bạc dài buông tới vai, mái dài vuốt sang hai bên, búi cao sau đỉnh đầu cài trâm và vương miện vàng
   qinshi(head, c) {
-    skull(head, c, 0.95, 1.8, 0.298);
-    for (let i = 0; i < 9; i++) { const az = -1.2 + i * 0.3; lock(head, c, [az * 0.6, 0.45, 0.28], [az, 0.7, 0.36], [az * 1.15, 1.0 + (i % 2) * 0.15, 0.34], 0.12); }
-    for (let i = 0; i < 8; i++) { const az = (i / 8) * 6.28; lock(head, c, [az, 0.6, 0.27], [az + 0.2, 0.35, 0.37], [az + 0.45, 0.4 + (i % 3) * 0.12, 0.41], 0.12); }
-    for (const az of [-0.35, 0.05, 0.4]) lock(head, c, [az, 0.3, 0.29], [az * 1.2, 0.75, 0.35], [az * 1.4 + 0.1, 1.15, 0.31], 0.1); // mái rủ trán
-    for (const az of [2.7, Math.PI, -2.7]) lock(head, c, [az, 0.8, 0.29], [az, 1.3, 0.38], [az, 1.75, 0.4], 0.16); // gáy ngắn
+    skull(head, c, 0.95, 1.85, 0.298);
+    for (const az of [-0.9, -0.45, 0, 0.45, 0.9]) lock(head, c, [az * 0.5, 0.5, 0.3], [az * 1.1, 0.95, 0.35], [az * 1.7, 1.45, 0.36], 0.12); // mái dài vuốt ngang thái dương
+    for (let i = 0; i < 6; i++) { const az = Math.PI + (i - 2.5) * 0.4; lock(head, c, [az, 0.25, 0.29], [az, 0.6, 0.34], [az, 0.85, 0.36], 0.12); } // tóc đỉnh vuốt ngược gom về búi
+    for (const az of [-2.9, -2.4, -1.9, 1.9, 2.4, 2.9, Math.PI]) lock(head, c, [az, 0.8, 0.3], [az, 1.9, 0.4], [az, 2.7, 0.42], 0.15); // tóc dài hai bên và gáy buông tới vai
+    put(head, M(new THREE.SphereGeometry(0.14, 18, 12), c, { outline: true, ot: 1.04 }), 0, 0.33, -0.04); // búi tóc
+    const GLD = '#d9b452';
+    put(head, M(new THREE.TorusGeometry(0.15, 0.022, 8, 24), GLD, { outline: true }), 0, 0.3, -0.04, Math.PI / 2, 0, 0); // vành vương miện
+    put(head, M(new THREE.ConeGeometry(0.05, 0.1, 6), GLD, { outline: true }), 0, 0.42, -0.04);                          // mũi vương miện
+    put(head, M(new THREE.CylinderGeometry(0.012, 0.012, 0.62, 8), GLD, { outline: true }), 0, 0.37, -0.04, 0, 0, Math.PI / 2); // trâm xuyên búi
   },
   // Lucius: tóc bạc xám ngắn, mái xoã lệch che một bên trán, hai lọn bên mặt, gáy dựng lởm chởm
   lucius(head, c) {

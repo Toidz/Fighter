@@ -3807,16 +3807,6 @@ function qinChargeFx(p, K, grp, st) {
   });
 }
 // C: hạ tấn, hai tay chắn trước ngực, khiên khí vàng – đen mỏng quanh người trong cửa sổ đỡ
-function qinParryFx(m, p, K) {
-  const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 50, T = m.d;
-  p.fighter.playAnim('qguard', T + 0.12);
-  if (near) { spName(m.x, m.y + 3.2, m.z, K); tone(180, 0.25, 'triangle', 0.08, 120); }
-  const gm = addMat(K.c, 0.28), dm = new THREE.MeshBasicMaterial({ color: QIN_D, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.BackSide }), grp = new THREE.Group();
-  const sh = new THREE.Mesh(G.sph(1, 20, 14), gm), sh2 = new THREE.Mesh(G.sph(1, 20, 14), dm); sh.scale.set(0.95, 1.25, 0.95); sh2.scale.set(1.02, 1.3, 1.02); grp.add(sh, sh2);
-  p.qinShield = grp;
-  addFx(grp, T, (u) => { grp.visible = p.alive && p.qinShield === grp; grp.position.set(p.x, p.y + 1.1, p.z); grp.scale.setScalar(Math.min(1, (u * T) / 0.08)); gm.opacity = 0.28 + Math.sin(u * 40) * 0.06; });
-  groundRing(m.x, m.y, m.z, K.c, 1.4, T);
-}
 function qinMsg(m) {
   const g = game, p = g.players.get(m.id);
   if (m.k !== 'parry') return;
@@ -3863,6 +3853,23 @@ function qinAuraFx(m, p, K) {
     if (Math.random() < 0.6) burst(p.x + (Math.random() - 0.5) * 0.9, p.y + 0.2 + Math.random() * 1.8, p.z + (Math.random() - 0.5) * 0.9, Math.random() < 0.7 ? K.c : '#ffffff', 1, 0.8, 0.6, 0.08, -2);
   });
   later(T, () => { if (p.qinZ !== tok) return; p.qinZ = null; if (f.qinAwake) f.qinAwake(false); if (game) burst(p.x, p.y + 1.85, p.z, K.c, 12, 2, 0.5, 0.1, -1); }); // hết Thiên Nhãn: bịt mắt quấn lại
+}
+// Tần Thủy Hoàng E: khí đế vương bùng lên, hào quang vàng toả quanh thân
+function qinRageFx(m, p, K) {
+  const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 60;
+  burst(p.x, p.y + 1.2, p.z, K.c, 36, 8, 0.7, 0.16, -2); burst(p.x, p.y + 1.4, p.z, '#ffffff', 14, 6, 0.4, 0.12, 0);
+  for (let i = 0; i < 2; i++) later(i * 0.12, () => game && groundRing(p.x, p.y, p.z, i ? '#ffffff' : K.c, 3 + i, 0.5));
+  if (near) { spName(m.x, m.y + 3.4, m.z, K); sfx.roar(); g.shake = Math.max(g.shake, 0.35); }
+}
+// Tần Thủy Hoàng C: lớp khí vàng – đen bao quanh thân trong m.d giây
+function qinShieldFx(m, p, K) {
+  const mat = addMat(K.c, 0.28), sph = new THREE.Mesh(G.sph(1, 18, 12), mat);
+  addFx(sph, m.d, (u) => {
+    sph.position.set(p.x, p.y + 1.0, p.z); const s = 1.05 + Math.sin(u * 12) * 0.03; sph.scale.set(s * 0.9, s * 1.1, s * 0.9);
+    mat.opacity = (u > 0.85 ? (1 - u) / 0.15 : 1) * 0.28;
+    if (Math.random() < 0.3) burst(p.x + (Math.random() - 0.5) * 1.2, p.y + Math.random() * 1.8, p.z + (Math.random() - 0.5) * 1.2, Math.random() < 0.6 ? K.c : '#2a2420', 1, 0.8, 0.5, 0.08, -2);
+  });
+  groundRing(p.x, p.y, p.z, K.c, 2.6, 0.5);
 }
 // ================= Dương Tiễn =================
 const YJ_GOLD = '#ffd24a', _dragV = new THREE.Vector3();
@@ -5011,9 +5018,9 @@ function tryC() {
     const len = S.lineLen(g.map, L.x, L.z, yaw, K.len), T = K.time / 1000; L.dashT = T; L.dvx = Math.sin(yaw) * len / T; L.dvz = Math.cos(yaw) * len / T; updateHud(); return;
   }
   if (K.kind === 'tojiblink') { tryTojiBlink(K); return; }
-  if (K.kind === 'qinparry') { // Tần Thủy Hoàng: hạ tấn đỡ đòn K.win ms (đứng yên, đỡ trúng thì phản chấn ngay)
+  if (K.kind === 'qinshield') { // Tần Thủy Hoàng C: khí đế vương bao quanh thân, không cần đứng yên
     if (L.stunT > 0 || L.freezeT > 0 || L.chargeT > 0 || L.rush) return;
-    L.cCd = g.demo ? 1.2 : K.cd; L.yaw = g.me.yaw = camYaw; L.chargeT = K.win / 1000; L.blocking = false; g.me.flags &= ~C.F_BLOCK;
+    L.cCd = g.demo ? 1.2 : K.cd; L.yaw = g.me.yaw = camYaw; L.blocking = false; g.me.flags &= ~C.F_BLOCK;
     sendState(true); send({ t: 'spc', y: +camYaw.toFixed(3) }); updateHud(); return;
   }
   if (K.kind === 'titanpunch') {
@@ -5159,7 +5166,7 @@ function onMixiCall(m) {
   if (m.k === 'fireshot') { fireShotFx(m, p, K); return; }
   if (m.k === 'ekkodash') { ekkoDashFx(m, p, K); return; }
   if (m.k === 'lancedash') { lanceDashFx(m, p, K); return; }
-  if (m.k === 'qinparry') { qinParryFx(m, p, K); return; }
+  if (m.k === 'qinshield') { qinShieldFx(m, p, SPS.qinshi.kc); return; }
   if (K.kind === 'domain') { domainSelfFx(m, p, K); return; }
   if (m.k === 'tarmor') { thorArmorFx(m, p, K); return; } // Thor C: giáp sấm sét
   if (K.kind === 'blinkslash') { onRush(m, p, K); return; }
@@ -5634,6 +5641,7 @@ function onSpecial(m) {
   if (K.kind === 'club' || K.kind === 'snacks') { p.fighter.playAnim(K.pose[0], K.pose[1]); mixiSkillFx(m, p, K); return; }
   if (m.st && p === g.me) stolenCast(m, K);
   if (K.kind === 'spearthrow') { spearThrowFx(m, p, K); return; }
+  if (K.kind === 'qinrage') { qinRageFx(m, p, K); return; }
   if (K.kind === 'chargeorb' && K.qin) qinPalmRelease(m, p, K);
   if (K.kind === 'skyslam') skySlamFx(m, p, K);
   if (K.kind === 'eyebeam') eyeBeamFx(m, p, K);

@@ -1921,7 +1921,7 @@ function afterHit(room, p, K, hits) {
     if (!tg.alive) continue;
     if (K.up) knockUp(room, tg, K.up);
     if (K.sbreak) { tg.shieldBroken = true; tg.shield = 0; tg.armor = 0; if (!tg.mob) tg.flags &= ~C.F_BLOCK; }
-    if (K.vuln) tg.vulnUntil = t + K.vuln;
+    if (K.vuln) { tg.vulnUntil = t + K.vuln; tg.vulnMul = K.vulnMul || 1.25; }
     if (K.stagger) tg.nextAtk = Math.max(tg.nextAtk || 0, t + K.stagger);
   }
   if (K.up && hits.length) bcast(room, { t: 'yaup', id: p.id, ids: hits.map((o) => o.id) });
@@ -2111,6 +2111,7 @@ function useLanceDash(room, p, K, m) {
 function useQinAura(room, p, K) {
   const t = now();
   p.qinZUntil = t + K.dur * 1000;
+  p.buff = { atk: K.atk, def: K.def, spd: 0, dur: K.dur }; p.buffUntil = t + K.dur * 1000; // +100% tấn công, +30% phòng thủ
   if (K.cdAfter && !room.demo) p.zCd = t + (K.dur + K.cd) * 1000; // hết thời gian hiệu lực mới bắt đầu hồi chiêu
   p.godUntil = Math.max(p.godUntil || 0, t + K.ifr); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + K.ifr); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0; p.slowUntil = 0;
   bcast(room, { t: 'zsk', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), d: K.dur });
@@ -2222,21 +2223,6 @@ function counterStrike(room, p, att, wk) {
   bcast(room, { t: 'spc', id: p.id, k: 'counterhit', x: r2(sx), y: r2(p.y), z: r2(sz), tx: r2(att.x), tz: r2(att.z), yaw: r2(yaw), far: d > K.reach ? 1 : 0 });
   room.actions.push({ at: t + 160, fn: () => { if (p.alive && att.alive) areaHit(room, p, att.x, (att.y || 0) + 0.9, att.z, K.rad, K.dmg, K.knock, 'sp_' + p.profile.outfit + '.c', { flat: 1 }); } });
 }
-// Tần Thủy Hoàng C: đòn đầu tiên trúng trong cửa sổ đỡ bị triệt tiêu (không mất máu, không dính khống chế), loé vàng tại điểm va chạm,
-// sóng chấn động K.rad m quanh thân rồi chưởng phản công thẳng vào kẻ ra đòn (trong K.reach m, kể cả đánh từ xa)
-function qinCounter(room, p, att, wk) {
-  const K = SPECIALS.qinshi.kc, t = now(); p.qinParry = 0;
-  bcast(room, { t: 'hit', a: att.id, v: p.id, d: 0, b: 0, g: 1, hp: Math.ceil(p.hp), sh: Math.round(p.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🛡️ BÁ THỂ PHẢN CHẤN' });
-  p.godUntil = Math.max(p.godUntil || 0, t + K.safe); p.ccImmUntil = Math.max(p.ccImmUntil || 0, t + K.safe); p.stunUntil = 0; p.freezeUntil = 0; p.rootUntil = 0; p.slowUntil = 0;
-  const yaw = Math.atan2(att.x - p.x, att.z - p.z), d = Math.hypot(att.x - p.x, att.z - p.z); p.yaw = yaw; p.nextAtk = Math.min(p.nextAtk || 0, t + 250);
-  bcast(room, { t: 'qin', k: 'parry', id: p.id, x: r2(p.x), y: r2(p.y), z: r2(p.z), tx: r2(att.x), ty: r2(att.y || 0), tz: r2(att.z), yaw: r2(yaw), far: d > K.rad ? 1 : 0 });
-  const wkc = 'sp_qinshi.c';
-  room.actions.push({ at: t + 90, fn: () => {
-    if (!p.alive) return;
-    areaHit(room, p, p.x, (p.y || 0) + 0.9, p.z, K.rad, K.dmg, K.knock, wkc, { flat: 1, skip: new Set([att.id]) }); // sóng chấn động quanh thân
-    if (att.alive && d <= K.reach && !friendly(p, att)) damage(room, p, att, K.ctr, Math.sin(yaw), Math.cos(yaw), K.knock, wkc); // chưởng phản công
-  } });
-}
 // Châu Tinh Trì Z: Như Lai thần chưởng – bật cao, đạp con hạc, lao xuống (client tự nhảy/lao), bàn tay Phật giáng xuống quanh người: sát thương lớn + hất tung trong K.rad m
 function useBuddhaPalm(room, p, K, m) {
   const t = now(), yaw = zYaw(p, m), x = p.x, z = p.z;
@@ -2270,11 +2256,6 @@ function useC(room, p, m) {
   if (K.kind === 'spindash') return spinDash(room, p, K, m);
   if (K.kind === 'lancedash') return useLanceDash(room, p, K, m);
   if (K.kind === 'yjdog') return useYangDog(room, p, K, m);
-  if (K.kind === 'qinparry') { // Tần Thủy Hoàng C: thế Bá Thể – trong K.win ms, đòn đầu tiên trúng người bị triệt tiêu rồi phản chấn
-    p.qinParry = t + K.win; p.nextAtk = Math.max(p.nextAtk || 0, t + K.win); p.flags &= ~C.F_BLOCK;
-    bcast(room, { t: 'spc', id: p.id, k: 'qinparry', x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), d: K.win / 1000 });
-    return true;
-  }
   if (K.kind === 'godspeed') return raiLine(room, p, K, m);
   if (K.kind === 'leapslash') return useLeapSlash(room, p, K, m);
   if (K.kind === 'spiral') return useSpiral(room, p, K, m);
@@ -2632,6 +2613,7 @@ function useSpecial(room, p, yaw, second, want, m) {
           if (storm) { for (const tg of h) if (!wallBlocks(room, p, tg)) knockUp(room, tg, SPECIALS.yasuo.air); if (h.length) bcast(room, { t: 'yaup', id: p.id, ids: h.map((o) => o.id) }); } // có lốc: E hất tung 1,5 giây
           else if (K.stackQ && h.length) yaStack(room, p);
         });
+        if (K.endHits) times(K.endHits, 260 + (K.endEvery || 110), K.endEvery || 110, () => { for (const o of areaHit(room, p, ex + Math.sin(yaw) * (K.endFwd || 0), y + 0.8, ez + Math.cos(yaw) * (K.endFwd || 0), K.endR, K.endDmg, 0, wk, { flat: 1 })) { o.vulnUntil = now() + K.vuln; o.vulnMul = K.vulnMul; } }); // Tần Thủy Hoàng Q: liên hoàn các quyền sau cú đầu, mục tiêu nhận thêm sát thương
         if (K.endR) { const bx = ex + Math.sin(yaw) * (K.endFwd || 0), bz = ez + Math.cos(yaw) * (K.endFwd || 0); later(260, () => { const h = explode(room, p, bx, y + 0.8, bz, K.endR, K.endDmg, K.endKnock, wk, K.c, K.endFx ? { vfx: K.endFx } : undefined); if (K.endUp) for (const o of h || []) if (o.alive) knockUp(room, o, K.endUp, 16); }); } // endFwd: sóng nổ lệch ra trước nắm đấm
         if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
       };
@@ -2814,7 +2796,7 @@ function executeAction(room, a) {
   if (!att || !att.alive) return;
   const w = WEAPONS[a.wk];
   if (w.type === 'melee' && w.glove && att.qinZUntil > now() && att.profile.outfit === 'qinshi') { // Tần Thủy Hoàng Z: đòn thường thành chưởng bay xa
-    const Kz = SPECIALS.qinshi.z, P = Kz.proj;
+    const Kz = SPECIALS.qinshi.z, P = { ...Kz.proj, eff: Kz.eff };
     fireWeapon(room, att, a.yaw, P, w.dmg * Kz.mult * (a.mv === 'air' ? 1.2 : 1), Math.max(w.knock || 0, Kz.knock), a.wk, P.speed * P.life, a.pitch); return; // chưởng trắng đẩy lùi mục tiêu
   }
   if (a.wk === 'kdbreath') { if (H.dragonOn(att)) fireWeapon(room, att, a.yaw, w.proj, w.dmg, w.knock, a.wk, w.range); return; } // tự ngắm kẻ địch gần hướng nhìn, không thì rơi xuống đất phía trước
@@ -2910,7 +2892,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
     else if (high && !P.lob) { const reach = Math.max(4, Math.min(range || 20, hs * P.life) * 0.6), tt = reach / hs; vy = (gy0 + 1.1 - my) / tt + 0.5 * (P.grav || 0) * tt; }
     else vy = P.lob || (P.grav ? 2.2 : 0);
     if (P.ghost) vy = 0; // Hư thức: Tử – bay thẳng ngang, không rơi
-    const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0, onHit: P.onHit || null };
+    const pr = { sh: P.shape || '', ghost: P.ghost || 0, pierce: P.pierce ? new Set() : null, c: P.c || '', id: ++room.seq, k: P.k, eff: P.eff, owner: att.id, x: mx, y: P.ghost ? my + 0.9 : my, z: mz, vx: Math.sin(ang) * hs, vy, vz: Math.cos(ang) * hs, life: P.life, grav: P.grav, r: P.r, dmg, knock, wk, aoe: P.aoe || 0, onHit: P.onHit || null };
     room.projs.push(pr);
     bcast(room, { t: 'proj', c: P.c, c2: P.c2, sh: P.shape, sz: P.size, id: pr.id, k: pr.k, o: att.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), vx: r2(pr.vx), vy: r2(pr.vy), vz: r2(pr.vz), g: pr.grav, l: pr.life });
   }
@@ -2966,7 +2948,6 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const wHit = !!(PA && wk === S.SIG_WEAPON[att.profile.outfit]), ps = [];
   if (tg.stanceUntil > now() && !fx_pure(fx) && (tg.stDodge || 0) > 0) { tg.stDodge--; bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '🌊 NÉ' }); return; } // Tĩnh Thủy Lưu: né
   if (tg.counterUntil > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { counterStrike(room, tg, att, wk); return; } // Châu Tinh Trì C: phản đòn
-  if (tg.qinParry > now() && !fx_pure(fx) && !(fx && fx.noEff) && att && att !== tg && att.alive) { qinCounter(room, tg, att, wk); return; } // Tần Thủy Hoàng C: đỡ trúng → triệt tiêu, phản chấn
   { const r = H.preDamage(room, att, tg, dmg, dx, dz, wk, fx, pure); if (r === false) return; dmg = r; } // Người Nhện né · khiên Đội trưởng Mỹ · Nộ của Hulk (heroes.js)
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeCh && !fx_pure(fx) && Math.random() < tg.buff.dodgeCh) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 DƯ ẢNH' }); return; } // Saitama E: đánh trúng dư ảnh
   if (tg.buffUntil > now() && tg.buff && tg.buff.dodgeAll) { bcast(room, { t: 'hit', a: att.id, v: tg.id, d: 0, b: 0, g: 1, hp: Math.ceil(tg.hp), sh: Math.round(tg.shield || 0), kx: 0, kz: 0, st: 0, w: wk, ps: '💨 NÉ' }); return; } // Bản năng vô cực
@@ -3005,7 +2986,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     if (PA && PA.spMul && typeof wk === 'string' && wk.startsWith('sp_')) dmg *= PA.spMul;  // Toji, Gojo: chiêu giảm 30% sát thương
     if (tg.pmarkUntil > now()) dmg *= 1.15;                                     // bị Itachi đánh dấu
     if (tg.stanceUntil > now()) dmg *= 1 - (tg.stReduce || 0);                  // Tĩnh Thủy Lưu: giảm sát thương
-    if (tg.vulnUntil > now()) dmg *= 1.25;                                      // Thứ Xé Đôi: giảm giáp
+    if (tg.vulnUntil > now()) dmg *= tg.vulnMul || 1.25;                                      // Thứ Xé Đôi: giảm giáp
     const SK = typeof wk === 'string' && wk.startsWith('sp_') ? spKey(wk) : null;
     if (SK && SK.lowBonus && (tg.hp < tg.maxHp * 0.5 || tg.stunUntil > now() || tg.slowUntil > now() || tg.rootUntil > now() || tg.freezeUntil > now())) dmg *= 1 + SK.lowBonus; // giảm máu / bị khống chế: thêm sát thương
   }
@@ -4083,7 +4064,7 @@ function tickRoom(room, dt) {
       if (removed) {
         bcast(room, { t: 'projx', id: pr.id, x: r2(pr.x), y: r2(pr.y), z: r2(pr.z), hit: hitTg || pr.aoe ? 1 : 0 });
         if (pr.aoe) explode(room, own, pr.x, pr.y, pr.z, pr.aoe, pr.dmg, pr.knock, pr.wk, pr.k === 'fireball' ? '#ff7a2a' : pr.k === 'iceball' ? '#8ae8ff' : pr.k === 'kiball' ? '#ffe14d' : pr.c, pr.sh === 'rasenshuriken' ? { vfx: 'rasenshuriken' } : pr.sh === 'qpalm' ? { vfx: 'qpalm' } : undefined);
-        else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk); if (pr.onHit) pr.onHit(hitTg); }
+        else if (hitTg) { const d = Math.hypot(pr.vx, pr.vz) || 1; damage(room, own, hitTg, pr.dmg, pr.vx / d, pr.vz / d, pr.knock, pr.wk, pr.eff ? { eff: pr.eff } : undefined); if (pr.onHit) pr.onHit(hitTg); }
       } else keep.push(pr);
     }
     room.projs = keep;
