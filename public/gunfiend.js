@@ -177,5 +177,5 @@ export function dressGunFiend(k) {
   const halo = F.gunHalo = put(hd, new THREE.Group(), 0, 0.26, -0.03); const spin = put(halo, new THREE.Group(), 0, 0, 0); emit(spin, 'halo', buildHalo, 0.0025, null, Kit);
   F.sways = [{ g: halo, amp: 0.1, ph: 0 }];
   F.idleOv = [0.05, 0.4, -0.35, 0, 0.05, 0, 0.05, 0.4, -0.35]; // hai tay dang nặng
-  F.big = { tag: 2.75, up: 2.5, back: 4.8 };
+  F.big = { tag: 5.2, up: 7.6, back: 13, side: 8 }; // cao khoảng 10 m
 }

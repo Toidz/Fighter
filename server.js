@@ -2773,7 +2773,7 @@ function doAttack(room, att, slot, yaw, pitch, mv) {
   else if (H.dragonOn(att)) { wk = 'kdbreath'; mv = undefined; } // Kaido dạng rồng: khạc cầu lửa
   else if (H.coreOn(att)) wk = 'corefist'; // Obrakhan dạng Lõi Sao: đánh bằng nắm đấm đá
   else if (H.gunOn(att)) wk = 'gunfiend'; // Aki dạng Quỷ Súng: bắn súng, không cần đạn
-  if (WEAPONS[wk].type === 'ranged' && wk !== 'gunfiend') {
+  if (WEAPONS[wk].type === 'ranged' && !WEAPONS[wk].inf) {
     if (att.ammo[slot] > 0) { att.ammo[slot]--; sendAmmo(att, slot); }
     else { wk = 'fist'; empty = 1; sendAmmo(att, slot); }
   }
@@ -2881,7 +2881,12 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   }
   if (P.mf) { // bắn từ miệng rồng ở phía trước: không vượt quá mục tiêu, không xuyên tường
     const a = best ? Math.atan2(best.dx, best.dz) : yaw, f = Math.min(best ? Math.max(0.3, best.d - 1.2) : P.mf, P.mf, S.lineLen(mapOf(room), att.x, att.z, a, P.mf));
-    mx = att.x + Math.sin(a) * f; mz = att.z + Math.cos(a) * f; if (best) best.d = Math.max(0.6, best.d - f);
+    mx = att.x + Math.sin(a) * f; mz = att.z + Math.cos(a) * f;
+    if (P.side) { // hai tay luân phiên: họng súng lệch sang bên, ngắm lại từ đúng họng súng
+      const s = (att.gunSide = -(att.gunSide || 1)) * P.side, sx = mx + Math.cos(a) * s, sz = mz - Math.sin(a) * s;
+      if (!S.lineBlocked(mapOf(room), att.x, att.z, sx, sz)) { if (best) { best.dx += att.x - sx; best.dz += att.z - sz; best.d = f + Math.hypot(best.dx, best.dz); } mx = sx; mz = sz; }
+    }
+    if (best) best.d = Math.max(0.6, best.d - f);
   }
   for (let i = 0; i < P.count; i++) {
     const jit = (Math.random() - 0.5) * (P.jit || 0) * (pitch !== undefined ? 0.4 : 1);
@@ -2898,7 +2903,7 @@ function fireWeapon(room, att, yaw, P, dmg, knock, wk, range, pitch) {
   }
 }
 
-// sát thương diện rộng. opt.maxY: chỉ trúng mục tiêu đứng thấp (nhảy để né); opt.skip: bỏ qua id đã trúng
+// sát thương diện rộng. opt.exact: không làm tròn trước khi nhân hệ số; opt.maxY: chỉ trúng mục tiêu đứng thấp (nhảy để né); opt.skip: bỏ qua id đã trúng
 function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
   const hits = [];
   for (const tg of targets(room)) {
@@ -2909,7 +2914,7 @@ function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
     if (d > r + (tg.rad || C.PLAYER_R) || Math.abs(tg.y + 0.9 - y) > r + 1.2) continue;
     const f = opt && opt.flat ? 1 : 1 - 0.5 * Math.min(1, d / r);
     const fx = opt && opt.fx;
-    hits.push(tg); damage(room, att, tg, fx && fx.pct ? dmg : Math.round(dmg * f), dx / (d || 1), dz / (d || 1), knock, wk, fx);
+    hits.push(tg); damage(room, att, tg, (fx && fx.pct) || (opt && opt.exact) ? dmg : Math.round(dmg * f), dx / (d || 1), dz / (d || 1), knock, wk, fx);
   }
   return hits;
 }

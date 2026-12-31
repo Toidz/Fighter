@@ -1,6 +1,11 @@
 // Tiện ích đồ hoạ: vật liệu toon (phong cách anime/cel-shading), viền đen, cache hình học.
 import * as THREE from 'three';
 
+// Vật liệu trong suốt hai mặt (gần như mọi hiệu ứng chiêu): mặc định Three.js vẽ 2 lần và mỗi lần lại dò lại shader – rất nặng khi đánh nhau.
+// Hiệu ứng màu phẳng không ghi độ sâu thì vẽ 1 lần cho hình y hệt.
+const setValues0 = THREE.Material.prototype.setValues;
+THREE.Material.prototype.setValues = function (v) { setValues0.call(this, v); if (this.isMeshBasicMaterial && !this.depthWrite) this.forceSinglePass = true; };
+
 // dải sáng dịu cho da mặt: bóng cel không cắt gắt ngang mặt
 let softGrad;
 function softGradient() {

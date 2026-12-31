@@ -1499,6 +1499,7 @@ const KEYS = {
   // Sanji E: chống hai tay xuống đất, lộn ngược người xoay tròn (hai tay duỗi thẳng quá đầu)
   // Quỷ Súng: hai tay duỗi thẳng ra trước xả đạn (súng bọc cẳng tay nên nòng hướng theo tay) · dang ngang hai tay xoay tít người
   gunfire: [[0, ...IDLE], [0.08, -1.42, 0.12, -0.05, 0, 0.1, 0, -1.42, 0.12, -0.05], [0.9, -1.38, 0.2, -0.05, 0, 0.14, 0, -1.38, 0.2, -0.05], [1, ...IDLE]],
+  gunshot: [[0, -1.42, 0.12, -0.05, 0, 0.1, 0, -1.42, 0.12, -0.05], [0.25, -1.54, 0.12, -0.2, 0, 0.02, 0, -1.54, 0.12, -0.2], [1, -1.42, 0.12, -0.05, 0, 0.1, 0, -1.42, 0.12, -0.05]], // đánh thường: hai tay giữ thẳng, giật nhẹ mỗi phát
   gunspin: [[0, ...IDLE], [0.04, -0.12, 1.42, -0.05, 0, 0.06, 0, -0.12, 1.42, -0.05], [0.97, -0.12, 1.42, -0.05, 0, 0.06, 0, -0.12, 1.42, -0.05], [1, ...IDLE]],
   tablekick: [[0, ...IDLE], [0.1, -2.95, 0.3, -0.08, 0, 0, 0, -2.95, 0.3, -0.08], [0.9, -2.95, 0.3, -0.08, 0, 0, 0, -2.95, 0.3, -0.08], [1, ...IDLE]],
   // Kaido C: dựng chùy chắn trước mặt bằng hai tay

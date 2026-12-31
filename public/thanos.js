@@ -200,24 +200,27 @@ function gauntletHand(k, s) {
 }
 
 /* ---------------------------------------------------------------- CHÂN */
-const TH = new Surf([[0.07, 0, 0, 0], [0.05, 0.075, 0.075, 0.08], [0.0, 0.112, 0.112, 0.118], [-0.08, 0.128, 0.13, 0.13], [-0.18, 0.125, 0.13, 0.122], [-0.29, 0.108, 0.112, 0.102], [-0.39, 0.092, 0.094, 0.088], [-0.46, 0.086, 0.088, 0.086], [-0.5, 0, 0, 0]]);
-const SHN = new Surf([[0.06, 0, 0, 0], [0.04, 0.06, 0.062, 0.06], [0.0, 0.086, 0.09, 0.084], [-0.06, 0.092, 0.094, 0.1], [-0.14, 0.098, 0.09, 0.118], [-0.22, 0.09, 0.083, 0.105], [-0.3, 0.076, 0.074, 0.084], [-0.37, 0.074, 0.074, 0.08], [-0.42, 0.082, 0.084, 0.09], [-0.44, 0.0, 0, 0]]);
+const LEG = 0.14; // đùi và ống chân mỗi đoạn dài thêm chừng này so với khung chuẩn (dressThanos hạ khớp gối, nâng bodyY theo)
+const ty = (y) => (y < 0 ? y * (1 + LEG / 0.45) : y), sy = (y) => (y < -0.06 ? -0.06 + (y + 0.06) * (1 + LEG / 0.38) : y); // kéo dài đùi · kéo dài ống chân, chừa phần gối
+const long = (S, f) => new Surf(S.map(([y, ...r]) => [f(y), ...r]));
+const TH = long([[0.07, 0, 0, 0], [0.05, 0.075, 0.075, 0.08], [0.0, 0.112, 0.112, 0.118], [-0.08, 0.128, 0.13, 0.13], [-0.18, 0.125, 0.13, 0.122], [-0.29, 0.108, 0.112, 0.102], [-0.39, 0.092, 0.094, 0.088], [-0.46, 0.086, 0.088, 0.086], [-0.5, 0, 0, 0]], ty);
+const SHN = long([[0.06, 0, 0, 0], [0.04, 0.06, 0.062, 0.06], [0.0, 0.086, 0.09, 0.084], [-0.06, 0.092, 0.094, 0.1], [-0.14, 0.098, 0.09, 0.118], [-0.22, 0.09, 0.083, 0.105], [-0.3, 0.076, 0.074, 0.084], [-0.37, 0.074, 0.074, 0.08], [-0.42, 0.082, 0.084, 0.09], [-0.44, 0.0, 0, 0]], sy);
 function thigh(k, s) { k.add('pants', TH.mesh(26, 3)); }
-function thighTrim(k, s) { k.add('black', TH.line([[s * 0.9, 0.0], [s * 0.75, -0.2], [s * 0.35, -0.38]], 0.004, 0.001)); k.add('black', TH.line([[s * 1.7, -0.16], [s * 0.7, -0.24], [-s * 0.1, -0.2]], 0.0035, 0.001)); }
+function thighTrim(k, s) { k.add('black', TH.line([[s * 0.9, 0.0], [s * 0.75, ty(-0.2)], [s * 0.35, ty(-0.38)]], 0.004, 0.001)); k.add('black', TH.line([[s * 1.7, ty(-0.16)], [s * 0.7, ty(-0.24)], [-s * 0.1, ty(-0.2)]], 0.0035, 0.001)); }
 function shin(k) {
-  k.add('pants', new Surf(SHN.s.slice(0, 5).concat([[-0.15, 0, 0, 0]])).mesh(24, 2)); k.add('boot', new Surf([[-0.075, 0.0, 0.0, 0.0], [-0.08, 0.1, 0.099, 0.112], ...SHN.s.slice(4).map(([y, w, f, b]) => [y, w ? w + 0.006 : 0, f ? f + 0.006 : 0, b ? b + 0.006 : 0])]).mesh(26, 3));
+  k.add('pants', new Surf(SHN.s.slice(0, 5).concat([[sy(-0.15), 0, 0, 0]])).mesh(24, 2)); k.add('boot', new Surf([[-0.075, 0.0, 0.0, 0.0], [-0.08, 0.1, 0.099, 0.112], ...SHN.s.slice(4).map(([y, w, f, b]) => [y, w ? w + 0.006 : 0, f ? f + 0.006 : 0, b ? b + 0.006 : 0])]).mesh(26, 3));
   // bàn chân: mu bốt, mũi tròn, đế dày
   const foot = (h, w, y, z0, z1, m) => k.add(m, new Surf([[h, 0, 0, 0], [h * 0.9, w * 0.55, z1 * 0.35, z0 * 0.8, 2.4], [h * 0.6, w * 0.86, z1 * 0.66, z0, 2.5], [h * 0.3, w, z1 * 0.93, z0, 2.6], [0.004, w * 1.02, z1, z0, 2.6], [0, 0, 0.05, 0.05]].map((q) => [q[0] + y, ...q.slice(1)])).mesh(26, 3));
-  foot(0.105, 0.078, -0.47, 0.088, 0.215, 'boot'); k.add('black', new Surf([[-0.462, 0.083, 0.222, 0.094, 2.6], [-0.49, 0.084, 0.224, 0.095, 2.6], [-0.4905, 0, 0.05, 0.05]]).mesh(26, 1));
+  foot(0.105, 0.078, -0.47 - LEG, 0.088, 0.215, 'boot'); k.add('black', new Surf([[-0.462, 0.083, 0.222, 0.094, 2.6], [-0.49, 0.084, 0.224, 0.095, 2.6], [-0.4905, 0, 0.05, 0.05]].map(([y, ...r]) => [y - LEG, ...r])).mesh(26, 1));
 }
 function shinTrim(k) {
   // giáp gối vàng: tấm trên hình khiên có rãnh đen chữ V, đai đen, lưỡi dưới thuôn xuống ống chân
-  const G = new Surf([[0.13, 0.098, 0.112, 0.09], [0.06, 0.1, 0.12, 0.09], [0.0, 0.1, 0.122, 0.09], [-0.07, 0.1, 0.112, 0.105], [-0.14, 0.104, 0.103, 0.122], [-0.26, 0.09, 0.09, 0.105]]);
-  const U = [[0.118, 0.62], [0.1, 0.86], [0.05, 0.92], [-0.01, 0.82], [-0.055, 0.6]], L = [[-0.092, 0.52], [-0.13, 0.46], [-0.18, 0.36], [-0.215, 0.27]], sy = (R, e = 0) => R.map(([y, a], i) => [y + (i === 0 ? e * 0.08 : i === R.length - 1 ? -e * 0.08 : 0), -a - e, a + e]);
-  k.add('black', G.patch(sy(U, 0.09), 0.004, 16)); k.add('gold', G.patch(sy(U), (r, c) => 0.012 + 0.012 * Math.sin(PI * c), 16)); k.add('black', G.patch(sy(L, 0.07), 0.004, 12)); k.add('gold', G.patch(sy(L), (r, c) => 0.01 + 0.007 * Math.sin(PI * c), 12));
+  const G = long([[0.13, 0.098, 0.112, 0.09], [0.06, 0.1, 0.12, 0.09], [0.0, 0.1, 0.122, 0.09], [-0.07, 0.1, 0.112, 0.105], [-0.14, 0.104, 0.103, 0.122], [-0.26, 0.09, 0.09, 0.105]], sy);
+  const U = [[0.118, 0.62], [0.1, 0.86], [0.05, 0.92], [-0.01, 0.82], [-0.055, 0.6]], L = [[-0.092, 0.52], [sy(-0.13), 0.46], [sy(-0.18), 0.36], [sy(-0.215), 0.27]], wide = (R, e = 0) => R.map(([y, a], i) => [y + (i === 0 ? e * 0.08 : i === R.length - 1 ? -e * 0.08 : 0), -a - e, a + e]);
+  k.add('black', G.patch(wide(U, 0.09), 0.004, 16)); k.add('gold', G.patch(wide(U), (r, c) => 0.012 + 0.012 * Math.sin(PI * c), 16)); k.add('black', G.patch(wide(L, 0.07), 0.004, 12)); k.add('gold', G.patch(wide(L), (r, c) => 0.01 + 0.007 * Math.sin(PI * c), 12));
   const rim = (R, o) => { const f = [...R.map(([y, a]) => [-a, y]), ...[...R].reverse().map(([y, a]) => [a, y])]; k.add('gold3', G.line([...f, f[0]], 0.0052, o)); }; rim(U, 0.014); rim(L, 0.011);
   k.add('black', G.patch([[0.072, -0.2, 0.2], [0.02, -0.15, 0.15], [-0.05, -0.05, 0.05]], 0.0265, 6)); both((s) => { k.add('gold2', G.line([[s * 0.2, 0.074], [s * 0.42, 0.098]], 0.004, 0.023)); k.add('gold2', G.line([[s * 0.24, 0.072], [s * 0.2, 0.02], [s * 0.1, -0.05]], 0.0035, 0.025)); k.add('gold3', G.line([[s * 0.62, 0.08], [s * 0.66, 0.0], [s * 0.46, -0.045]], 0.0035, 0.021)); });
-  k.add('black', G.patch([[-0.115, -0.03, 0.03], [-0.135, -0.05, 0.05], [-0.175, -0.008, 0.008]], 0.0195, 4));
+  k.add('black', G.patch([[sy(-0.115), -0.03, 0.03], [sy(-0.135), -0.05, 0.05], [sy(-0.175), -0.008, 0.008]], 0.0195, 4));
   k.add('black', G.patch([[-0.062, 0, 2 * PI], [-0.09, 0, 2 * PI]], 0.007, 30)); k.add('gold', G.line([[0.75, -0.096], [PI, -0.075], [2 * PI - 0.75, -0.096]], 0.0062, 0.008)); k.add('gold3', box(0.03, 0.04, 0.012), mat4(0, -0.078, G.at(0, -0.078)[2] + 0.014));
 }
 
@@ -232,9 +235,10 @@ export function dressThanos(k, gauntlet) {
     emit(a.sh, 'thUp' + q, (b) => upper(b, s), OT, mt); emit(a.sh, 'thUpT' + q, (b) => upperTrim(b, s), 0, mt); emit(a.el, 'thFo' + q, (b) => fore(b, s), OT, mt);
     if (glove) { emit(a.el, 'thCuff', (b) => cuff(b, s), 0.004, mt); emit(a.hand, 'thGlove', (b) => gauntletHand(b, s), 0.004, mt); } else emit(a.hand, 'thFist' + q, (b) => fist(b, s, 'skin'), 0.0045, mt);
   }
+  F.bodyY = 0.95 + LEG * 2; body.position.y = F.bodyY;
   for (const [l, s] of [[k.LL, 1], [k.LR, -1]]) {
     for (const g of [l.hip, l.knee]) for (const c of [...g.children]) if (c.isMesh) c.visible = false;
-    l.hip.position.x = s * 0.118; const q = s > 0 ? 'L' : 'R'; emit(l.hip, 'thTh' + q, (b) => thigh(b, s), OT, mt); emit(l.hip, 'thThT' + q, (b) => thighTrim(b, s), 0, mt); emit(l.knee, 'thSh', shin, OT, mt); emit(l.knee, 'thShT', shinTrim, 0, mt);
+    l.hip.position.x = s * 0.118; l.knee.position.y = -0.45 - LEG; const q = s > 0 ? 'L' : 'R'; emit(l.hip, 'thTh' + q, (b) => thigh(b, s), OT, mt); emit(l.hip, 'thThT' + q, (b) => thighTrim(b, s), 0, mt); emit(l.knee, 'thSh', shin, OT, mt); emit(l.knee, 'thShT', shinTrim, 0, mt);
   }
   if (!gauntlet) return;
   F.stones = STONES.map(([c, x, y, z, r], i) => { // đá Vô Cực: viên bầu dục + quầng sáng

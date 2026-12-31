@@ -1138,11 +1138,12 @@ function scUniform(k, o = {}) {
 const giantThanosSpec = () => ({ ...COSTUMES.thanos.spec(), scale: 2.05 / 0.88 });
 function giantThanos(k, noGauntlet) {
   COSTUMES.thanos.dress({ ...k, noGauntlet });
-  const f = k.fighter, aura = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 2.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#a06ad8', transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false }));
-  aura.position.y = 1.1; aura.userData.fx = 1; f.group.add(aura); f.heroAura = aura;
+  const f = k.fighter, aura = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 2.5, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#a06ad8', transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false }));
+  aura.position.y = 1.25; aura.userData.fx = 1; f.group.add(aura); f.heroAura = aura;
   f.tall = 2.12 / 2.05;                        // boss cao hơn bề ngang một chút
   f.group.scale.y = f.group.scale.x * f.tall;
-  f.big = { tag: 2.1, up: 1.8, back: 4 };      // camera và bảng tên nâng theo cỡ người
+  f.big = { tag: 2.4, up: 2.3, back: 4.4 };    // camera và bảng tên nâng theo cỡ người
+  f.thumb = 0.92;                              // ảnh menu (shootThumb): chân dài nên thu nhỏ thêm cho khỏi mất đầu
   if (!noGauntlet) f.idleOv = [0.06, 0.26, -0.42, 0, 0, 0, 0.1, 0.34, -0.5]; // đeo găng, tay không: đứng thẳng, hai tay buông dang như ảnh mẫu
 }
 
@@ -3072,7 +3073,7 @@ export const COSTUMES = {
     dress(k) { dressAki(k); },
   },
   akigun: {
-    spec: () => base('#8b8e95', '#6a6d75', '#33353c', { skin: '#8b8e95', noFace: true, noHair: true, noEars: true, scale: 2.7 }),
+    spec: () => base('#8b8e95', '#6a6d75', '#33353c', { skin: '#8b8e95', noFace: true, noHair: true, noEars: true, scale: 5.4 }),
     dress(k) { dressGunFiend(k); },
   },
   obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k, true); } },

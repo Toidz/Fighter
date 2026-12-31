@@ -254,9 +254,9 @@
                     desc: 'Đại đao hai lưỡi của Thanos: mỗi nhát lướt áp sát kẻ địch rồi chém rộng, hất rất mạnh. Được trang bị sẵn khi vào trận.' },
     akisword:     { name: 'Kiếm Quỷ Săn', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 40, range: 3.6, arc: 140, cd: 0.55, dur: 0.45, hit: 0.45, knock: 9, wt: 1.0, color: '#c8d0e0', noLoot: 1, sig: 1,
                     desc: 'Thanh katana chuôi đen của Aki, dùng để chém quỷ. Được trang bị sẵn khi vào trận.' },
-    gunfiend:     { name: 'Súng Quỷ', icon: '🔫', type: 'ranged', anim: 'shoot', dmg: 26, cd: 0.22, dur: 0.2, hit: 0.1, knock: 2, wt: 1.0, color: '#ff9a4a', range: 28, noLoot: 1, sig: 1,
-                    proj: { k: 'bullet', speed: 80, life: 1.6, grav: 0, r: 0.25, count: 1, spread: 0, my: 2.6 },
-                    desc: 'Súng của Quỷ Súng: bắn không hết đạn trong suốt thời gian biến hình.' },
+    gunfiend:     { name: 'Súng Quỷ', icon: '🔫', type: 'ranged', inf: 1, anim: 'gunshot', dmg: 26, cd: 0.22, dur: 0.2, hit: 0.1, knock: 2, wt: 1.0, color: '#ff9a4a', range: 28, noLoot: 1, sig: 1, // inf: không tốn đạn
+                    proj: { k: 'gunslug', speed: 80, life: 1.6, grav: 0, r: 0.4, count: 1, spread: 0, my: 6.4, mf: 4.4, side: 1.6 }, // my / mf / side: họng súng cao, ra trước, lệch sang tay (hai tay luân phiên)
+                    desc: 'Súng trên hai tay Quỷ Súng: giữ chuột trái để hai tay luân phiên xả đạn, không bao giờ hết đạn trong lúc biến hình.' },
     corefist:     { name: 'Găng Tay Vô Cực', icon: '🧤', type: 'melee', anim: 'punchR', dmg: 40, range: 3.4, arc: 130, cd: 0.52, dur: 0.42, hit: 0.44, knock: 9, wt: 1.0, color: '#ffa62a', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Cú đấm mang sức mạnh sáu Viên Đá Vô Cực (chiêu Z).' },
     hassaikai:    { name: 'Chùy Hassaikai', icon: '👹', type: 'melee', anim: 'sweep', dmg: 40, range: 4.2, arc: 170, cd: 0.72, dur: 0.64, hit: 0.48, knock: 12, wt: 0.98, color: '#9a5aff', noLoot: 1, sig: 1,
@@ -1033,15 +1033,15 @@
       desc: 'Tra kiếm vào vỏ, lướt tới kẻ địch gần tâm ngắm trong 14 m, rút kiếm rồi đâm liên tiếp 6 nhát làm khựng mục tiêu: nhát thứ 6 đóng lời nguyền, sát thương lớn, đẩy lùi và gây chảy máu 5 giây.' },
     kc: { name: 'Future Sight (Tầm Nhìn Tương Lai)', icon: '👁️', kind: 'spidersense', cd: 14, c: '#7aa8ff', ui: '#9ac0ff', dur: 5, n: 99, dash: 3.5, counter: 0.5, txt: '👁️ NHÌN THẤY TRƯỚC', say: '👁️ Tầm Nhìn Tương Lai: né mọi đòn, né xong +50% sát thương',
       desc: 'Dùng Quỷ Tương Lai nhìn trước chuyển động đối thủ: trong 5 giây né mọi đòn đánh (mỗi lần né lướt ngang 3,5 m); né được đòn thì phản công mạnh hơn: +50% sát thương trong 2,5 giây.' },
-    z: { name: 'Gun Fiend Transformation', icon: '🔫', kind: 'akigun', cd: 40, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', charge: 900, dur: 3600, atk: 1, def: 0.2, rad: 6, dmg: 30, knock: 14, up: 400, hitR: 1.3, hitH: 4.8,
+    z: { name: 'Gun Fiend Transformation', icon: '🔫', kind: 'akigun', cd: 40, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', charge: 900, dur: 3600, atk: 1, def: 0.2, rad: 6, dmg: 30, knock: 14, up: 400, hitR: 2.6, hitH: 9.6,
       say: 'Quỷ Súng… ta chiếm lấy!',
-      desc: 'Bị Quỷ Súng chiếm lấy cơ thể, Aki biến thành Quỷ Súng khổng lồ cao 5 m mọc đầy súng (dễ bị bắn trúng hơn): +100% tấn công, +20% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn sang chiêu súng. Bấm Z lần nữa để trở về (lúc đó Z mới hồi chiêu 40 giây).' } };
+      desc: 'Bị Quỷ Súng chiếm lấy cơ thể, Aki biến thành Quỷ Súng khổng lồ cao 10 m mọc đầy súng (dễ bị bắn trúng hơn), đánh thường chuyển thành bắn súng không hết đạn: +100% tấn công, +20% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn sang chiêu súng. Bấm Z lần nữa để trở về (lúc đó Z mới hồi chiêu 40 giây).' } };
   // Aki dạng Quỷ Súng: bộ chiêu sau khi bấm Z (đánh thường bắn súng, không hết đạn)
-  SPECIALS.akigun = { name: 'Bullet Storm (Bão Đạn)', icon: '💥', kind: 'cone', cd: 9, c: '#ffb040', c2: '#fff0c8', ui: '#ffc070', delay: 0, len: 7, arc: 110, dmg: 14, knock: 2, hits: 12, every: 90, pose: ['gunfire', 1.25],
-    desc: 'Mọi nòng súng trên hai tay khai hỏa liên tục 12 loạt, trút đạn xuống toàn bộ vùng 7 m trước mặt.',
-    r: { name: 'Doomsday Missile (Tên Lửa Tận Thế)', icon: '🚀', kind: 'gunmissile', cd: 10, c: '#ff8a3a', c2: '#fff0c8', ui: '#ffa860', charge: 1000, range: 40, fwd: 22, speed: 36, flyMin: 450, flyMax: 1100, lock: 0.6, rad: 6, dmg: 220, knock: 24, up: 700, eff: { stun: 500, bleed: 3000 }, endFx: 'none', pose: ['raise', 1.25],
+  SPECIALS.akigun = { name: 'Bullet Storm (Bão Đạn)', icon: '💥', kind: 'cone', cd: 9, c: '#ffb040', c2: '#fff0c8', ui: '#ffc070', delay: 0, len: 20, arc: 110, dmg: 14, knock: 2, hits: 12, every: 90, pose: ['gunfire', 1.25],
+    desc: 'Mọi nòng súng trên hai tay khai hỏa liên tục 12 loạt, trút đạn xuống toàn bộ vùng 20 m trước mặt.',
+    r: { name: 'Doomsday Missile (Tên Lửa Tận Thế)', icon: '🚀', kind: 'gunmissile', cd: 10, c: '#ff8a3a', c2: '#fff0c8', ui: '#ffa860', charge: 1000, range: 40, fwd: 22, speed: 36, flyMin: 450, flyMax: 1100, lock: 0.6, rad: 6, dmg: 198, knock: 24, up: 700, eff: { stun: 500, bleed: 3000 }, endFx: 'none', pose: ['raise', 1.25],
       desc: 'Triệu hồi tên lửa khổng lồ trên vai, tích tụ hỏa lực 1 giây (không bị ngắt) rồi phóng vào kẻ địch gần tâm ngắm trong 40 m: tên lửa bám theo mục tiêu, vòng ngắm đỏ báo chỗ rơi và chốt vị trí ở cuối đường bay, nổ 6 m gây sát thương cực lớn, choáng 0,5 giây, hất tung và thiêu cháy.' },
-    kc: { name: 'Gunfire Barrage (Mưa Đạn)', icon: '🌪️', kind: 'gunbarrage', cd: 16, c: '#ff8a3a', c2: '#fff0c8', ui: '#ffa860', delay: 300, dur: 7, every: 250, rad: 25, dmg: 11, knock: 1,
+    kc: { name: 'Gunfire Barrage (Mưa Đạn)', icon: '🌪️', kind: 'gunbarrage', cd: 16, c: '#ff8a3a', c2: '#fff0c8', ui: '#ffa860', delay: 300, dur: 7, every: 250, rad: 25, dmg: 13.2, knock: 1,
       desc: 'Dang hai tay xoay tít người, mọi nòng súng khai hỏa liên tục xung quanh suốt 7 giây: vùng đạn bao phủ bán kính 25 m, mọi kẻ địch bên trong trúng đạn 4 lần mỗi giây. Không bị ngắt, vẫn di chuyển được trong lúc bắn.' },
     z: { name: 'Trở Về Dạng Người', icon: '🧍', kind: 'akirevert', cd: 1, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', desc: 'Thoát khỏi Quỷ Súng, cầm lại kiếm và trở về dạng người.' } };
   // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z hoá Khỉ Đột Khổng Lồ (đổi bộ chiêu: SPECIALS.gokuape)

@@ -2382,7 +2382,7 @@ module.exports = function createHeroes(A) {
     const t = now(), wk = wkOf(p, '.c'), total = K.delay + K.dur * 1000, n = Math.round(K.dur * 1000 / K.every), tok = p.poss;
     busy(p, t, total + 100); freeCc(p, t, total); p.kdBusy = t + total + 100;
     bcast(room, { t: 'spc', id: p.id, k: 'gunbarrage', ...pos(p), w: K.delay / 1000, d: K.dur });
-    for (let i = 0; i < n; i++) later(room, K.delay + i * K.every, () => { if (p.alive && p.poss === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }); });
+    for (let i = 0; i < n; i++) later(room, K.delay + i * K.every, () => { if (p.alive && p.poss === tok) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, exact: 1 }); });
     return true;
   };
   /* ------------------------------------------------------------ Sanji (bộ chiêu mới) */

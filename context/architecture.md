@@ -28,6 +28,15 @@
 - Dữ liệu: `ZM` trong `shared.js`. Cổng mở = biến thể map `zombie@n`; server lấy map bằng `mapOf(room)`, không dùng `S.genMap(room.map)`.
 - Người chơi đội 0, zombie / boss đội 9. Vật cản có cờ `nc` thì không leo được.
 
+## Hiệu năng vẽ (`public/batch.js`)
+
+- Nhân vật, quái, xe và vật phẩm ghép từ hàng trăm khối rời. `batchTick(game)` (gọi cuối mỗi khung hình) gộp chúng thành vài `SkinnedMesh`, mỗi nhóm khớp là một xương. Khối gốc vẫn ở trong cảnh nhưng chuyển sang layer 1 nên không bị vẽ, có dấu `mesh._bt`.
+- Code chiêu / trang phục cứ sửa khối gốc như bình thường (vật liệu, màu, vị trí, ẩn / hiện, gắn thêm): khối bị đổi tự tách ra vẽ riêng, vài giây sau được gộp lại.
+- Không gộp: vật liệu trong suốt, có ảnh (`map`), shader riêng, `renderOrder` khác 0.
+- So sánh khi nghi ngờ hình sai: gõ `__brawl.game.noBatch = true` trong console để tắt gộp.
+- `gfx.js` đặt `forceSinglePass` cho `MeshBasicMaterial` có `depthWrite: false`: hiệu ứng hai mặt chỉ vẽ một lần. Hiệu ứng mới nên luôn có `depthWrite: false`.
+- Vật liệu toon mới phải có `gradientMap`: Three.js 0.160 dùng lẫn shader giữa loại có và không có bảng bậc sáng.
+
 ## Mô hình mạng
 
 - **Server có thẩm quyền** với: máu, sát thương (`damage()`), hiệu ứng (choáng, chậm…), quái/boss (`tickMobs`, `bossThink`), đạn (`room.projs`).
