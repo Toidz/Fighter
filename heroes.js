@@ -2294,14 +2294,6 @@ module.exports = function createHeroes(A) {
     return true;
   };
   /* ------------------------------------------------------------ Tần Thủy Hoàng: E Đế Vương Chi Nộ · C Hoàng Đế Chi Thuẫn */
-  // E: K.dur giây tăng K.atk sát thương mọi đòn (damage() nhân buff.atk)
-  sp.qinrage = function (room, p, K, yaw, second) {
-    const t = now(), B = p.buffUntil > t && p.buff ? p.buff : null;
-    setCd(p, second, K, t); busy(p, t, 250); p.yaw = yaw; if (p.veh) dismount(room, p);
-    p.buff = { atk: Math.max(K.atk, B ? B.atk : 0), def: B ? B.def : 0, spd: 0, dur: K.dur }; p.buffUntil = Math.max(t + K.dur * 1000, p.buffUntil || 0);
-    bcast(room, { ...spMsg(p, second, yaw), d: K.dur });
-    return true;
-  };
   // C: K.dur giây khí phòng ngự bao quanh thân; preDamage hấp thụ K.absorb sát thương và phản chấn kẻ đánh
   c.qinshield = function (room, p, K) {
     const t = now(); p.qinShield = { until: t + K.dur * 1000, K, last: 0 };

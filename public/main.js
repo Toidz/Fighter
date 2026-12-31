@@ -3854,13 +3854,6 @@ function qinAuraFx(m, p, K) {
   });
   later(T, () => { if (p.qinZ !== tok) return; p.qinZ = null; if (f.qinAwake) f.qinAwake(false); if (game) burst(p.x, p.y + 1.85, p.z, K.c, 12, 2, 0.5, 0.1, -1); }); // hết Thiên Nhãn: bịt mắt quấn lại
 }
-// Tần Thủy Hoàng E: khí đế vương bùng lên, hào quang vàng toả quanh thân
-function qinRageFx(m, p, K) {
-  const g = game, near = Math.hypot(m.x - g.L.x, m.z - g.L.z) < 60;
-  burst(p.x, p.y + 1.2, p.z, K.c, 36, 8, 0.7, 0.16, -2); burst(p.x, p.y + 1.4, p.z, '#ffffff', 14, 6, 0.4, 0.12, 0);
-  for (let i = 0; i < 2; i++) later(i * 0.12, () => game && groundRing(p.x, p.y, p.z, i ? '#ffffff' : K.c, 3 + i, 0.5));
-  if (near) { spName(m.x, m.y + 3.4, m.z, K); sfx.roar(); g.shake = Math.max(g.shake, 0.35); }
-}
 // Tần Thủy Hoàng C: lớp khí vàng – đen bao quanh thân trong m.d giây
 function qinShieldFx(m, p, K) {
   const mat = addMat(K.c, 0.28), sph = new THREE.Mesh(G.sph(1, 18, 12), mat);
@@ -5641,7 +5634,6 @@ function onSpecial(m) {
   if (K.kind === 'club' || K.kind === 'snacks') { p.fighter.playAnim(K.pose[0], K.pose[1]); mixiSkillFx(m, p, K); return; }
   if (m.st && p === g.me) stolenCast(m, K);
   if (K.kind === 'spearthrow') { spearThrowFx(m, p, K); return; }
-  if (K.kind === 'qinrage') { qinRageFx(m, p, K); return; }
   if (K.kind === 'chargeorb' && K.qin) qinPalmRelease(m, p, K);
   if (K.kind === 'skyslam') skySlamFx(m, p, K);
   if (K.kind === 'eyebeam') eyeBeamFx(m, p, K);
