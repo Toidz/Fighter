@@ -446,14 +446,14 @@ ART.gokussj4 = {
     g.beginPath(); for (let i = 0; i <= 10; i++) { const a = Math.PI * (0.9 + i / 10 * 1.2), r = i % 2 ? 26 : 42; g.lineTo(64 + Math.cos(a) * r, 70 + Math.sin(a) * r); } g.lineTo(84, 100); g.lineTo(44, 100); g.closePath(); fill(g, '#141218'); ink(g, 3);
     g.beginPath(); g.ellipse(64, 76, 17, 21, 0, 0, TAU); fill(g, '#f2c8a0'); ink(g, 2.5);
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 + s * 3, 74); g.lineTo(64 + s * 15, 68); g.lineTo(64 + s * 13, 77); g.closePath(); fill(g, '#c4182e'); g.beginPath(); g.arc(64 + s * 8, 74, 2.2, 0, TAU); fill(g, '#ffd23a'); } },
-  Z(g) { disc(g, '#c0141e'); star(g, 64, 64, 34, 62, 12, '#7a0a14'); apeIconHead(g, 64, 66, 1.12, 0.5); },
+  Z(g) { disc(g, '#e08a10'); star(g, 64, 64, 34, 62, 12, '#8a4a08'); apeIconHead(g, 64, 66, 1.12, 0.5); },
 };
-// đầu khỉ đỏ khổng lồ; jaw 0..1: độ há miệng
+// đầu khỉ vàng khổng lồ; jaw 0..1: độ há miệng
 function apeIconHead(g, x, y, s, jaw = 0.4) {
   g.save(); g.translate(x, y); g.scale(s, s);
-  g.beginPath(); for (let i = 0; i <= 22; i++) { const a = Math.PI * (0.78 + i / 22 * 1.44), r = i % 2 ? 34 : 50; g.lineTo(Math.cos(a) * r, Math.sin(a) * r + 4); } g.lineTo(26, 44); g.lineTo(-26, 44); g.closePath(); glow(g, '#ff2a2a', 12, () => fill(g, '#6a0c1c')); ink(g, 3); // bờm
+  g.beginPath(); for (let i = 0; i <= 22; i++) { const a = Math.PI * (0.78 + i / 22 * 1.44), r = i % 2 ? 34 : 50; g.lineTo(Math.cos(a) * r, Math.sin(a) * r + 4); } g.lineTo(26, 44); g.lineTo(-26, 44); g.closePath(); glow(g, '#ffd23a', 12, () => fill(g, '#ffd638')); ink(g, 3); // bờm
   for (const d of [-1, 1]) { g.beginPath(); g.ellipse(d * 33, 0, 8, 11, d * 0.3, 0, TAU); fill(g, '#d8a078'); ink(g, 3); }
-  g.beginPath(); g.ellipse(0, 4, 30, 32, 0, 0, TAU); fill(g, '#c8202c'); ink(g, 3);
+  g.beginPath(); g.ellipse(0, 4, 30, 32, 0, 0, TAU); fill(g, '#eabb22'); ink(g, 3);
   g.beginPath(); g.ellipse(0, -2, 23, 14, 0, 0, TAU); fill(g, '#e2ac84');
   const m = 10 + jaw * 14; g.beginPath(); g.ellipse(0, 20, 24, 10 + m, 0, 0, TAU); fill(g, '#e2ac84'); ink(g, 3); // mõm
   g.beginPath(); g.ellipse(0, 24, 17, m * 0.8, 0, 0, TAU); fill(g, '#4a0610'); ink(g, 2.5); g.beginPath(); g.ellipse(0, 24 + m * 0.4, 10, m * 0.28, 0, 0, TAU); fill(g, '#d8485a');
@@ -471,7 +471,7 @@ ART.gokuape = {
     g.beginPath(); g.ellipse(64, 102, 54, 15, 0, 0, TAU); fill(g, '#5a3a2a'); ink(g, 3);
     for (const a of [-2.7, -2.2, -0.95, -0.45]) { g.beginPath(); g.moveTo(64 + Math.cos(a) * 26, 98 + Math.sin(a) * 14); g.lineTo(64 + Math.cos(a) * 60, 98 + Math.sin(a) * 54); g.lineWidth = 5; glow(g, '#ff2a1a', 10, () => { g.strokeStyle = '#ffb060'; g.stroke(); }); }
     for (const [px, py, r] of [[18, 54, 7], [110, 50, 8], [30, 32, 5], [100, 26, 5]]) { rrect(g, px - r, py - r, r * 2, r * 2, 3); fill(g, '#8a6a50'); ink(g, 2.5); }
-    fist(g, 60, 66, 1.5, '#c8202c', '#8a1020', Math.PI / 2); },
+    fist(g, 60, 66, 1.5, '#eabb22', '#b07e14', Math.PI / 2); },
   C(g) { disc(g, '#8a0a14'); // gầm, hào quang đỏ
     g.beginPath(); g.moveTo(64, 2); g.bezierCurveTo(94, 30, 124, 56, 108, 94); g.quadraticCurveTo(86, 126, 64, 120); g.quadraticCurveTo(42, 126, 20, 94); g.bezierCurveTo(4, 56, 34, 30, 64, 2); g.closePath(); glow(g, '#ff2a2a', 22, () => fill(g, grad(g, 64, 4, 64, 120, [[0, '#ffb06088'], [1, '#ff2a2acc']])));
     apeIconHead(g, 64, 66, 0.95, 1);

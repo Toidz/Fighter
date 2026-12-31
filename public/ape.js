@@ -1,11 +1,11 @@
-// Mô hình Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, theo ảnh mẫu): lông đỏ thẫm, bờm nâu mận dựng ngược phủ xuống lưng, mặt – ngực – bụng – tay chân trần màu da,
-// miệng gầm nanh trắng, mắt đỏ rực, tai nhọn, đai xanh chàm buộc nút, quấn vải xanh ở ống chân, đuôi đỏ dài.
+// Mô hình Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, theo ảnh mẫu): lông vàng kim, bờm vàng sáng dựng ngược phủ xuống lưng, mặt – ngực – bụng – tay chân trần màu da,
+// miệng gầm nanh trắng, mắt đỏ rực, tai nhọn, đai xanh chàm buộc nút, quấn vải xanh ở ống chân, đuôi vàng dài.
 // fighter.apeJaw: hàm dưới (heroes.js mở miệng khi gầm / phun chưởng) · fighter.apeMouth: điểm miệng · fighter.sways: đuôi đung đưa
 import * as THREE from 'three';
 import { M, G, geo, put } from './gfx.js';
 import { merge, taper } from './sculpt.js';
 
-const FU = '#c42c3c', FU2 = '#96192a', FU3 = '#d64a56', MN = '#5a1424', MN2 = '#74202f', SK = '#e2a878', SK2 = '#c4865a', NV = '#33466f', NV2 = '#22304e', CL = '#2a1c22', TE = '#fbf4e6';
+const FU = '#eabb22', FU2 = '#c49016', FU3 = '#fbd44a', MN = '#ffd638', MN2 = '#f2b824', BR = '#7a4a0c', SK = '#e2a878', SK2 = '#c4865a', NV = '#33466f', NV2 = '#22304e', CL = '#2a1c22', TE = '#fbf4e6';
 const V = (a) => new THREE.Vector3(...a);
 const JAW = 0.42; // độ mở hàm lúc bình thường
 // nhiều lọn lông / bờm gộp thành một hình: list = [gốc, hướng, dài, bán kính, độ cong xuống]
@@ -24,7 +24,7 @@ function apeHead(k) {
   P(hd, G.sph(0.235, 22, 16), SK, 0, -0.01, 0.085).scale.set(0.98, 0.98, 0.88);                                   // mặt trần
   for (const s of [-1, 1]) {
     P(hd, G.sph(0.09, 14, 10), SK, s * 0.098, 0.085, 0.245, 0.2, 0, s * 0.4).scale.set(1.25, 0.4, 0.66);        // gờ mày quạu
-    P(hd, geo('apeBrow' + s, () => taper([[s * 0.028, 0.062, 0.318], [s * 0.1, 0.1, 0.31], [s * 0.19, 0.15, 0.245]], (t) => 0.016 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.82)) + 0.002, 8, 6)), MN, 0, 0, 0, 0, 0, 0, flat);
+    P(hd, geo('apeBrow' + s, () => taper([[s * 0.028, 0.062, 0.318], [s * 0.1, 0.1, 0.31], [s * 0.19, 0.15, 0.245]], (t) => 0.016 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.82)) + 0.002, 8, 6)), BR, 0, 0, 0, 0, 0, 0, flat);
     P(hd, G.sph(0.058, 14, 10), '#3a0a12', s * 0.1, 0.035, 0.262, 0, s * 0.35, s * 0.3, flat).scale.set(1.25, 0.72, 0.5);
     put(hd, new THREE.Mesh(G.sph(0.045, 12, 9), new THREE.MeshBasicMaterial({ color: '#ff2414' })), s * 0.1, 0.03, 0.276, 0, s * 0.35, s * 0.34).scale.set(1.3, 0.5, 0.5); // mắt đỏ rực
     put(hd, new THREE.Mesh(G.sph(0.011, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffc8b0' })), s * 0.092, 0.034, 0.298);
@@ -66,7 +66,7 @@ export function dressApe(k) {
   F.noShield = true; F.hideW = true; F.apeJaw0 = JAW;
   for (const [a, s] of [[k.L, 1], [k.R, -1]]) { a.sh.position.set(s * 0.44, 0.56, 0); a.el.position.y = -0.4; a.hand.position.y = -0.39; }
   for (const [lg, s] of [[k.LL, 1], [k.LR, -1]]) lg.hip.position.x = s * 0.2;
-  // ---- thân: khối lông đỏ hình chữ V, ngực và bụng trần
+  // ---- thân: khối lông vàng hình chữ V, ngực và bụng trần
   P(tp, G.cyl(0.38, 0.24, 0.56, 22), FU, 0, 0.3, -0.02).scale.z = 0.68;
   S(tp, 0.23, FU, 0, 0.58, -0.05, 1.7, 0.62, 1.05);
   for (const s of [-1, 1]) {

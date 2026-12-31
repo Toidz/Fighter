@@ -1004,8 +1004,8 @@
       desc: 'GIỮ phím để đứng tấn, tụ năng lượng đỏ bên hông phải (tối đa 3 giây), THẢ ra để đẩy hai tay phóng luồng 10x KAMEHAMEHA dài 34 m. Tụ càng lâu chưởng càng to, sát thương càng lớn (tới hơn 2 lần) và hất càng mạnh.' },
     kc: { name: 'Saiyan Instinct', icon: '🔥', kind: 'saiyaninstinct', cd: 10, c: '#ff2a3a', c2: '#ffb0a0', ui: '#ff6a5a', dur: 4, red: 0.3, dodge: 0.35,
       desc: 'Tập trung bản năng chiến đấu, hào quang đỏ bao phủ cơ thể trong 4 giây: né 35% đòn đánh, giảm 30% sát thương nhận vào và miễn khống chế.' },
-    z: { name: 'Khỉ Đột Khổng Lồ', icon: '🦍', kind: 'apeform', cd: 35, c: '#e0384a', c2: '#ffb060', ui: '#ff6a5a', dur: 15, hp: 0.3, atk: 1.4, charge: 900, rad: 7, dmg: 20, knock: 18, up: 500, hitR: 1.4, hitH: 5,
-      desc: 'Gầm lên hoá KHỈ ĐỘT KHỔNG LỒ lông đỏ trong 15 giây: +30% máu, +140% tấn công, đấm xa hơn. Q / E / C đổi thành chiêu mới: Q phóng chưởng từ miệng · E nhảy tới đấm sập mặt đất · C Cuồng Nộ Nguyên Thủy.' } };
+    z: { name: 'Khỉ Đột Khổng Lồ', icon: '🦍', kind: 'apeform', cd: 35, c: '#ffc020', c2: '#fff08a', ui: '#ffd24a', dur: 15, hp: 0.3, atk: 1.4, charge: 900, rad: 7, dmg: 20, knock: 18, up: 500, hitR: 1.4, hitH: 5,
+      desc: 'Gầm lên hoá KHỈ ĐỘT KHỔNG LỒ lông vàng trong 15 giây: +30% máu, +140% tấn công, đấm xa hơn. Q / E / C đổi thành chiêu mới: Q phóng chưởng từ miệng · E nhảy tới đấm sập mặt đất · C Cuồng Nộ Nguyên Thủy.' } };
   // Khỉ Đột Khổng Lồ: bộ chiêu trong lúc Goku SSJ4 biến hình (Z)
   SPECIALS.gokuape = { name: 'Chưởng Khẩu Đại Viên', icon: '🔴', kind: 'apebeam', cd: 5, c: '#ff3a2a', c2: '#ffd8a0', ui: '#ff6a4a', charge: 600, len: 36, w: 2.6, n: 6, every: 140, dmg: 30, knock: 3, fin: 40, finKnock: 24, pose: ['scream', 1.5],
     desc: 'Há miệng tụ năng lượng rồi phun LUỒNG CHƯỞNG ĐỎ khổng lồ dài 36 m theo hướng nhìn trong 0,8 giây: xuyên mọi kẻ địch, đợt cuối hất văng.',

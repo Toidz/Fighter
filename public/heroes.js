@@ -1957,8 +1957,8 @@ function formOn(m, p) {
 }
 function formOff(m, p) {
   const g = g0(), P = posOf(p);
-  if (m.fm === 'ape') { A.burst(P.x, P.y + 2.2, P.z, '#8a7a6a', 40, 8, 0.8, 0.3, 2); A.burst(P.x, P.y + 2, P.z, AP.rd, 34, 9, 0.6, 0.18, 0); }
-  A.burst(P.x, P.y + 1.2, P.z, m.fm === 'skel' ? '#ff7a2a' : '#d81e3a', 20, 5, 0.6, 0.12, -1);
+  if (m.fm === 'ape') { A.burst(P.x, P.y + 2.2, P.z, '#8a7a6a', 40, 8, 0.8, 0.3, 2); A.burst(P.x, P.y + 2, P.z, AP.gd, 34, 9, 0.6, 0.18, 0); }
+  A.burst(P.x, P.y + 1.2, P.z, m.fm === 'skel' ? '#ff7a2a' : m.fm === 'ape' ? AP.gd2 : '#d81e3a', 20, 5, 0.6, 0.12, -1);
   if (p !== g.me) return;
   const L = g.L;
   if (m.fm === 'skel') { L.zCd = m.zc !== undefined ? m.zc : L.zSave || 0; L.skelZ = false; L.buffT = 0; L.chargeT = 0; banner('🦿 Cyberskeleton kết thúc', '#ff7a2a', 1.8); }
@@ -3207,7 +3207,7 @@ function instinctFx(m, p, K) {
   if (isMe(p)) banner('🔥 Saiyan Instinct: né ' + Math.round(K.dodge * 100) + '% đòn, giảm ' + Math.round(K.red * 100) + '% sát thương, miễn khống chế ' + d + ' giây', K.ui, 2.2);
 }
 /* ---- Z: Khỉ Đột Khổng Lồ (mô hình ape.js, tin 'poss' fm 'ape') – Q chưởng từ miệng · E nhảy đấm sập đất · C Cuồng Nộ Nguyên Thủy */
-const AP = { rd: '#ff2a2a', rd2: '#ff6a3a', hot: '#ffb060', dust: '#8a7a6a' };
+const AP = { gd: '#ffc020', gd2: '#fff08a', rd: '#ff2a2a', rd2: '#ff6a3a', hot: '#ffb060', dust: '#8a7a6a' };
 const _am = new THREE.Vector3();
 const apeMouth = (p) => { const o = p.fighter.apeMouth; if (o) { o.getWorldPosition(_am); return [_am.x, _am.y, _am.z]; } const P = posOf(p); return [P.x + Math.sin(yawOf(p)), (P.y || 0) + 4.3, P.z + Math.cos(yawOf(p))]; };
 // há miệng sec giây (k: độ mở thêm), rung theo tiếng gầm
@@ -3218,20 +3218,20 @@ function apeJawOpen(p, sec, k = 0.4) {
 function apeOnFx(m, p, f) { // thân phình to dần thành khỉ
   const g = g0(), P = posOf(p), s1 = f.group.scale.x, T = SPS.gokussj4.z.charge / 1000;
   A.addFx(new THREE.Group(), T, (u) => { const k = Math.min(1, u * 1.15), e = k * k * (3 - 2 * k); f.group.scale.setScalar(s1 * (0.36 + 0.64 * e + Math.sin(u * 40) * 0.02 * (1 - e))); if (u >= 1) f.group.scale.setScalar(s1); });
-  A.burst(P.x, (P.y || 0) + 1.4, P.z, AP.rd, 34, 8, 0.7, 0.18, 0);
+  A.burst(P.x, (P.y || 0) + 1.4, P.z, AP.gd, 34, 8, 0.7, 0.18, 0);
   if (p !== g.me) return;
   const L = g.L; L.spCd = L.rCd = L.cCd = 0; L.spCh = L.rCh = 0; L.buffT = m.d; L.buffK = { atk: m.atk, spd: 0 }; L.kmT = 0;
-  A.updateHud(); banner('🦍 KHỈ ĐỘT KHỔNG LỒ ' + m.d + ' giây: Q / E / C là chiêu mới', AP.hot, 3);
+  A.updateHud(); banner('🦍 KHỈ ĐỘT KHỔNG LỒ ' + m.d + ' giây: Q / E / C là chiêu mới', AP.gd2, 3);
 }
 function apeFormFx(m, p, K) {
   const x = m.x, y = m.y || 0, z = m.z, d = m.d;
   p.fighter.playAnim('roarup', d + 0.7); apeJawOpen(p, d + 0.6, 0.35);
-  // cột khí đỏ bốc lên lúc phình to
-  const mt = [basic(AP.rd, 0.35, ADD2), basic(AP.hot, 0.25, ADD2)], col = new THREE.Group(); mt.forEach((q, i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(2.4 - i * 0.9, 3 - i * 0.9, 13, 26, 1, true), q); c.position.y = 6.5; col.add(c); });
+  // cột khí vàng bốc lên lúc phình to
+  const mt = [basic(AP.gd, 0.35, ADD2), basic(AP.gd2, 0.25, ADD2)], col = new THREE.Group(); mt.forEach((q, i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(2.4 - i * 0.9, 3 - i * 0.9, 13, 26, 1, true), q); c.position.y = 6.5; col.add(c); });
   A.addFx(col, d + 0.35, (u) => { col.position.set(x, y, z); col.rotation.y = u * 7; col.scale.set(0.5 + u * 0.6, Math.min(1, u * 3), 0.5 + u * 0.6); mt.forEach((q, i) => { q.opacity = (0.35 - i * 0.1) * (u > 0.7 ? (1 - u) / 0.3 : 1); }); });
-  for (let i = 0; i < 6; i++) A.later((i * d) / 6, () => { A.groundRing(x, y, z, i % 2 ? AP.hot : AP.rd, 2 + i * 0.8, 0.4); A.burst(x + (Math.random() - 0.5) * 3, y + 0.2, z + (Math.random() - 0.5) * 3, AP.dust, 8, 5, 0.9, 0.24, -3); });
+  for (let i = 0; i < 6; i++) A.later((i * d) / 6, () => { A.groundRing(x, y, z, i % 2 ? AP.gd2 : AP.gd, 2 + i * 0.8, 0.4); A.burst(x + (Math.random() - 0.5) * 3, y + 0.2, z + (Math.random() - 0.5) * 3, AP.dust, 8, 5, 0.9, 0.24, -3); });
   if (near(x, z, 80)) { A.spName(x, y + 6.4, z, K); A.tone(55, d + 0.4, 'sawtooth', 0.16, 160); }
-  A.later(d, () => { groundCrack(x, y, z, m.r * 0.6, AP.rd); A.groundRing(x, y, z, AP.rd, m.r, 0.6); A.groundRing(x, y, z, '#ffffff', m.r * 0.7, 0.45); A.burst(x, y + 0.3, z, AP.dust, 34, 11, 0.8, 0.26, 8); if (near(x, z, 90)) { A.sfx.roar(); A.sfx.smash(); A.sfx.boom(0.8); A.noise(0.9, 0.35, 380); } shakeNear(x, z, 45, 0.9); });
+  A.later(d, () => { groundCrack(x, y, z, m.r * 0.6, AP.gd); A.groundRing(x, y, z, AP.gd, m.r, 0.6); A.groundRing(x, y, z, '#ffffff', m.r * 0.7, 0.45); A.burst(x, y + 0.3, z, AP.dust, 34, 11, 0.8, 0.26, 8); if (near(x, z, 90)) { A.sfx.roar(); A.sfx.smash(); A.sfx.boom(0.8); A.noise(0.9, 0.35, 380); } shakeNear(x, z, 45, 0.9); });
 }
 // Q: cầu lửa đỏ tụ trong miệng rồi phun thành luồng chưởng xoay theo hướng nhìn
 function apeBeamFx(m, p, K) {

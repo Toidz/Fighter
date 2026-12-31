@@ -3139,7 +3139,7 @@ export const COSTUMES = {
   // ---- Goku SSJ4 (theo ảnh): ngực bụng trần săn chắc, lông đỏ hồng phủ vai – tay – sườn – lưng, đuôi dài; khăn đỏ rách quấn hông,
   // đai vải xanh buông hai đuôi, quần xám đen thùng thình, bao cổ tay và bốt xanh
   // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
-  gokuape: { spec: () => base('#d8344a', '#a81e34', '#e2a878', { skin: '#e2a878', sleeve: '#d8344a', leg: '#d8344a', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
+  gokuape: { spec: () => base('#eabb22', '#c49016', '#e2a878', { skin: '#e2a878', sleeve: '#eabb22', leg: '#eabb22', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
   gokussj4: {
     spec: () => base('#c4184e', '#2e2a30', '#2a6ab8', { sleeve: '#c4184e', leg: '#2e2a30', shin: '#2e2a30', skin: '#f2c8a0', scale: 1.08, head: 'goku' }),
     dress(k) {
