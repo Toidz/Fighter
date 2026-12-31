@@ -1248,6 +1248,7 @@ function glowArc(x, y, z, yaw, color, radius, arcDeg, tilt, life, h, inner = 0.5
 //  ki: khí công · bolt: sét · fire: lửa · water: nước xoáy · haki: bá khí đen đỏ · dark: hắc ảnh · petal: cánh hoa · wind: gió · void: vô hạn · beast: quái thú
 const SIG_LOOK = {
   scout: ['#cfe4ff', '#5a8aff', 'wind'], bladecaptain: ['#e8f4ff', '#3a6aff', 'wind'],
+  obrakhan: ['#38f0d6', '#c8fff4', 'dark'], obrakhancore: ['#ffa62a', '#ff4a24', 'fire'],
   orangegi: ['#5ad8ff', '#ffe96a', 'ki'], gokuape: ['#ffc020', '#fff08a', 'fire'], 
   prince: ['#ffe96a', '#b45aff', 'ki'], 
   strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'], kaido: ['#8a4aff', '#ff2a4a', 'haki'],
@@ -3348,7 +3349,7 @@ function chargeBall(p, K) {
 }
 // ---- phím Z
 function zSkill() {
-  const me = game && game.me, K = me && (me.profile.outfit === 'davidskel' ? SPS.davidskel.z : (SPS[(me.baseProfile || me.profile).outfit] || {}).z); if (!K) return null; // Viego nhập xác: Z vẫn là của Viego · David Cyberskeleton: Z là Last Stand
+  const me = game && game.me, K = me && (me.profile.outfit === 'davidskel' || me.profile.outfit === 'obrakhancore' ? SPS[me.profile.outfit].z : (SPS[(me.baseProfile || me.profile).outfit] || {}).z); if (!K) return null; // Viego nhập xác: Z vẫn là của Viego · David Cyberskeleton: Z là Last Stand
   if (K.needForm && (S.formsOf(me.profile.outfit)[me.form || 0] || {}).name !== K.needForm) return null;
   return K;
 }
@@ -6370,7 +6371,7 @@ function updateHud() {
   if (isSylas() && g.pburst > 0) bf.push('⛓️ Quật xích ×' + g.pburst);
   if (L.kaio) bf.push('🔴 Kaioken x' + L.kaio + ' (+' + Math.round(L.kaio * SPS.orangegi.g.atk * 100) + '% tấn công)');
   if (L.powT > 0) bf.push('💥 Sức mạnh +' + Math.round((L.powA || 1) * 100) + '% ' + L.powT.toFixed(1) + 's');
-  if (L.buffT > 0) bf.push(((L.buffK || SPS[g.me.profile.outfit] || {}).label || '💪 Biến hình') + ' ' + L.buffT.toFixed(1) + 's');
+  if (L.buffT > 0) bf.push(((L.buffK || SPS[g.me.profile.outfit] || {}).label || '💪 Biến hình') + (L.buffK && L.buffK.forever ? '' : ' ' + L.buffT.toFixed(1) + 's'));
   if (g.me.form) bf.push('⚡ ' + S.formsOf(g.me.profile.outfit)[g.me.form].name + ' ' + formTxt(g.me));
   if (L.stunT > 0) bf.push('💫 Choáng ' + L.stunT.toFixed(1) + 's');
   if (L.invisT > 0) bf.push('👻 Tàng hình ' + L.invisT.toFixed(1) + 's');

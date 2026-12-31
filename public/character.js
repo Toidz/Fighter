@@ -4,6 +4,7 @@ import { toon, M, G, put, outlined, canvasTex, headGeo, HEADS } from './gfx.js';
 import { COSTUMES, dressCostume } from './costumes.js';
 import { moonSword } from './moonblade.js';
 import { kaidoClub } from './kaido.js';
+import { starCleaver } from './obrakhan.js';
 import { REF_FACE } from './faces.js';
 import { customHair, FACE_PAINT, ninBand, strawHat, strawScar } from './heads.js';
 
@@ -1344,6 +1345,7 @@ export function buildWeapon(key) {
       break;
     }
     case 'hassaikai': kaidoClub(g); grip = [Math.PI / 2 + 0.05, 0, 0]; break; // chùy sắt đen đầy gai của Kaido (kaido.js)
+    case 'starcleaver': EDGE_FWD(); starCleaver(g); break; // đại đao thiên thạch của Obrakhan (obrakhan.js)
     case 'moonblade': { EDGE_FWD(); moonSword(g); break; } // kiếm thịt hồng tím đầy mắt, ba nhánh cong (moonblade.js)
     case 'odmblades': { EDGE_FWD(); // tay cầm thiết bị cơ động + lưỡi kiếm mảnh thẳng dài, có vạch bẻ
       P(G.box(0.07, 0.24, 0.09), '#5a5e66', 0, -0.02); P(G.box(0.03, 0.12, 0.03), '#2a2c30', 0.045, -0.02, 0.0);
@@ -1366,7 +1368,7 @@ export function buildWeapon(key) {
       glow(G.box(0.012, 0.14, 0.012), '#ffe84a', 0.14, 1.2, 0, 0, 0, 0.5);
       break;
     }
-    case 'ssj4fist': case 'jirenfist': case 'brolyfist': case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
+    case 'corefist':     case 'ssj4fist': case 'jirenfist': case 'brolyfist': case 'kigauntlet': case 'saiyanglove': case 'hakifist': case 'blackleg': case 'titanfist': case 'crystalfist': case 'medicglove': case 'hoofglove': case 'cowhoof': case 'infinityhand': case 'jetfist': case 'goldboot': case 'demonfist': case 'steelfist': case 'monkwrap': case 'kungfufist': case 'qingloves': case 'okfist': case 'ofafist': case 'orafist': case 'gammafist': case 'webfist': case 'beruclaw': case 'cursedhand': case 'getohand': case 'blackfist':
       break; // võ sĩ tay không theo nguyên tác (Goku, Vegeta, Luffy, Sanji, Sakura…): không cầm gì, chỉ dùng nắm đấm
     case 'mjolnir': { // búa Mjölnir: cán bọc da, đầu búa thép vuông khắc rãnh phát sáng, quai da ở chuôi
       P(G.cyl(0.034, 0.038, 0.52, 10), '#5a3a22', 0, 0.06); wrap(-0.16, 0.26, 0.04, '#4a2e1a', '#2a1a0e');
@@ -1552,6 +1554,7 @@ const COMBO = { slash: ['slash', 'backslash', 'chop'], sweep: ['sweep', 'backsla
 const IDLE_BY = { soundcleaver: [-0.7, 0.35, -0.9, 0, 0, 0, -0.7, 0.35, -0.9], gun: [-0.9, 0.1, -0.5, 0, 0, 0, -1.2, -0.3, -0.5], bow: [-0.5, 0.2, -1.0, 0, 0, 0, -0.9, 0.2, -0.5], spear: [-0.5, 0.2, -1.0, 0, 0, 0, -0.8, -0.2, -0.9] };
 for (const k of ['pistol', 'smg', 'rifle', 'sniper', 'rocket', 'grenade', 'laser']) IDLE_BY[k] = IDLE_BY.gun;
 IDLE_BY.hassaikai = [-0.55, 0.12, -2.12, 0, 0, 0, -0.1, 0.28, -0.35]; // Kaido vác chùy trên vai phải
+IDLE_BY.starcleaver = [-0.35, 0.3, -1.0, 0, 0.05, 0, -0.1, 0.36, -0.4]; // Obrakhan: đao chếch bên hông, tay trái buông nặng
 IDLE_BY.demonhammer = [-0.6, 0.3, -1.1, 0, 0.05, 0, -0.2, 0.15, -0.4];
 IDLE_BY.ruyi = IDLE_BY.spear; IDLE_BY.goldgauntlet = IDLE_BY.infinityfist = [-0.7, 0.15, -1.9, 0, 0.05, 0, -0.7, 0.15, -1.9];
 for (const k in S.WEAPONS) if (S.WEAPONS[k].glove) IDLE_BY[k] = IDLE_BY.goldgauntlet; // găng: thủ thế đấm

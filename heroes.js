@@ -321,7 +321,7 @@ module.exports = function createHeroes(A) {
   function endPossess(room, p) {
     const P = p.poss; p.poss = null;
     const msg = { t: 'possend', id: p.id };
-    if (P && P.fm) { msg.fm = P.fm; if (P.fm === 'skel') { msg.zc = Math.max(0, r2(((p.zCd || 0) - now()) / 1000)); p.powUntil = 0; p.buffUntil = 0; } if (P.fm === 'ape') apeEnd(p, msg); }
+    if (P && P.fm) { msg.fm = P.fm; if (P.fm === 'skel') { msg.zc = Math.max(0, r2(((p.zCd || 0) - now()) / 1000)); p.powUntil = 0; p.buffUntil = 0; } if (P.fm === 'ape') apeEnd(p, msg); } if (P && P.fm === 'core') coreEnd(room, p, msg);
     bcast(room, msg);
   }
   c.mistline = function (room, p, K, m) { // Viego C: dải sương thẳng hết bản đồ rộng K.w m trong K.dur giây; Viego đứng trong sương (không vừa ra đòn) thì tàng hình
@@ -366,6 +366,7 @@ module.exports = function createHeroes(A) {
       return false;
     }
     if (!pure && att && att !== tg && tg.moonDg && tg.moonDg.until > t) { moonDodge(room, att, tg, wk, fx, t); return false; } // Kokushibou C: nguyệt ảnh né đòn, chém trả
+    if (!pure && att && att !== tg && tg.obGuard && tg.obGuard.until > t) { obBlock(room, att, tg, wk); return false; } // Obrakhan C: đại đao chặn hẳn đòn, phản công ngay
     if (!pure && att && att !== tg && tg.aegis && tg.aegis.until > t) { // Đội trưởng Mỹ: khiên chặn đòn từ phía trước, tích động lực
       const fx2 = Math.sin(tg.yaw), fz2 = Math.cos(tg.yaw), ax = att.x - tg.x, az = att.z - tg.z, l = Math.hypot(ax, az) || 1, A = tg.aegis;
       if ((ax * fx2 + az * fz2) / l >= Math.cos((A.K.arc / 2) * Math.PI / 180)) { const cut = dmg * A.K.block; A.stored += cut; dmg -= cut; }
@@ -1140,6 +1141,10 @@ module.exports = function createHeroes(A) {
 
   function zPre(room, p, K, m) {
     const t = now();
+    if (coreOn(p)) { // Obrakhan dạng Lõi Sao: bấm Z lần nữa → trở về dạng thường (không cắt ngang chiêu đang tung)
+      if (t < (p.kdBusy || 0) || t < p.poss.from) return false;
+      endPossess(room, p); return true;
+    }
     if (K && K.kind === 'tojiphantom' && p.tojiZ && !p.tojiZ.used && p.tojiZ.until > t) return tojiVanish(room, p, K, m); // Toji: bấm Z lần nữa
     if (p.poss && p.poss.fm === 'skel' && p.poss.until > t) { // David Cyberskeleton: Z là Last Stand (không tính hồi chiêu Z thật)
       if (p.silenceUntil > t || t < (p.skelZ || 0)) return false;
@@ -2153,6 +2158,133 @@ module.exports = function createHeroes(A) {
     bcast(room, { t: 'spc', id: p.id, k: 'aperoar', ...pos(p), d: K.dur, r: K.rad });
     return true;
   };
+  /* ------------------------------------------------------------ Obrakhan – Chúa Tể Thiên Thạch (nhân vật nguyên bản) */
+  const coreOn = (p) => !!(p.poss && p.poss.fm === 'core' && p.poss.until > now());
+  // Q Thiên Thạch Trảm: gồng K.charge ms rồi chém ngang, sóng kiếm rộng 2×K.w m bay K.len m trong K.ms ms, xuyên + hất văng
+  sp.obwave = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), tg = aimFoe(room, p, yaw, K.len, 0.85, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    const x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len);
+    setCd(p, second, K, t); busy(p, t, K.charge + 300); p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, len: r2(len), ms: K.ms / 1000 });
+    later(room, K.charge, () => { if (p.alive) travel(room, p, x0, y0, z0, yaw, len, K.w, K.ms, (o, ax, az) => damage(room, p, o, K.dmg, ax, az, K.knock, wk)); });
+    return true;
+  };
+  // E Hành Quyết: lao tới mục tiêu (người chơi tự lướt, bot do server dời) trong K.time ms, K.n nhát chém mỗi K.every ms (giữ khựng), gồng K.wind ms rồi bổ đao K.finRad m
+  sp.obexec = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), map = mapOf(room), tg = aimFoe(room, p, yaw, K.len + 2, 0.7, t);
+    if (tg) yaw = Math.atan2(tg.x - p.x, tg.z - p.z);
+    const x0 = p.x, y0 = p.y, z0 = p.z, sx = Math.sin(yaw), sz = Math.cos(yaw);
+    const len = S.lineLen(map, x0, z0, yaw, tg ? Math.max(0, Math.min(K.len, Math.hypot(tg.x - x0, tg.z - z0) - 1.5 - (tg.rad || C.PLAYER_R))) : K.len);
+    const ex = x0 + sx * len, ez = z0 + sz * len, cx = ex + sx * K.reach, cz = ez + sz * K.reach, chop = K.time + K.n * K.every + K.wind;
+    setCd(p, second, K, t); busy(p, t, chop + 250); freeCc(p, t, chop + 100); p.yaw = yaw; if (p.veh) dismount(room, p);
+    if (p.bot) { p.x = ex; p.z = ez; S.resolveCircles(map, p, C.PLAYER_R); }
+    bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.time / 1000 });
+    for (let i = 0; i < K.n; i++) later(room, K.time + i * K.every, () => {
+      if (!p.alive) return;
+      const hold = (i === K.n - 1 ? K.wind : K.every) + 130;
+      for (const o of areaHit(room, p, cx, y0 + 0.9, cz, K.rad, K.dmg, 0, wk, { flat: 1, fx: { eff: { stun: hold } } })) stunMob(o, hold, now());
+    });
+    later(room, chop, () => {
+      if (!p.alive) return;
+      const hits = areaHit(room, p, cx, y0 + 0.9, cz, K.finRad, K.fin, K.knock, wk, { flat: 1, fx: { eff: { stun: K.stun } } });
+      for (const o of hits) stunMob(o, K.stun, now());
+      kdUp(room, p, hits, K.up, 9);
+    });
+    return true;
+  };
+  // C Thế Thủ Titan: K.win ms chặn hẳn mọi đòn (preDamage → obBlock). Đỡ được đòn đầu tiên hoặc hết giờ thì chém phản công hình quạt K.len m
+  c.obguard = function (room, p, K, m) {
+    const t = now(), G = p.obGuard = { until: t + K.win, K, wk: wkOf(p, '.c') };
+    p.yaw = yawOf(p, m); if (p.veh) dismount(room, p);
+    busy(p, t, K.win + K.wind + 200); freeCc(p, t, K.win + K.wind);
+    bcast(room, { t: 'spc', id: p.id, k: 'obguard', ...pos(p), yaw: r2(p.yaw), d: K.win / 1000 });
+    later(room, K.win, () => { if (p.alive && p.obGuard === G && !G.hit) obCounter(room, p, G, null); });
+    return true;
+  };
+  function obBlock(room, att, p, wk) {
+    const G = p.obGuard; bcast(room, hitMsg(att, p, wk, '🛡️ ĐỠ'));
+    if (G.hit) return;
+    G.hit = 1; G.until = now() + G.K.wind; // giữ thế đỡ tới lúc chém trả
+    obCounter(room, p, G, att);
+  }
+  function obCounter(room, p, G, att) {
+    const K = G.K, t = now(); if (att && Math.hypot(att.x - p.x, att.z - p.z) > 0.3) p.yaw = Math.atan2(att.x - p.x, att.z - p.z);
+    const yaw = p.yaw; p.nextAtk = t + K.wind + 200;
+    bcast(room, { t: 'spc', id: p.id, k: 'obcounter', ...pos(p), yaw: r2(yaw), d: K.wind / 1000, hit: att ? 1 : 0 });
+    later(room, K.wind, () => {
+      if (p.obGuard === G) p.obGuard = null;
+      if (p.alive) kdUp(room, p, coneHit(room, p, p.x, p.z, yaw, K.len, K.arc, att ? K.fin : K.dmg, K.knock, G.wk), K.up, 10);
+    });
+  }
+  // Z Thức Tỉnh Lõi Sao: K.throwAt ms ném đại đao bay K.len m, K.charge ms thì hoá dạng Lõi Sao (p.poss.o = 'obrakhancore'): +K.atk tấn công, +K.def phòng thủ, đổi bộ chiêu.
+  // Không giới hạn thời gian (K.dur chỉ là mức trần kỹ thuật); bấm Z lần nữa (zPre) hoặc bị hạ thì trở lại, lúc đó Z mới tính hồi chiêu
+  z.obcore = function (room, p, K, m) {
+    if (coreOn(p)) return false;
+    const t = now(), wk = wkOf(p, '.z'), yaw = yawOf(p, m), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len);
+    if (p.veh) dismount(room, p);
+    p.obGuard = null; p.yaw = yaw; busy(p, t, K.charge + 150); freeCc(p, t, K.charge + 100); p.slowUntil = 0; p.godUntil = Math.max(p.godUntil || 0, t + K.charge + 100);
+    bcast(room, { t: 'zsk', id: p.id, k: 'obthrow', ...pos(p), yaw: r2(yaw), len: r2(len), at: K.throwAt / 1000, ms: K.ms / 1000, d: K.charge / 1000 });
+    later(room, K.throwAt, () => { if (p.alive) travel(room, p, x0, y0, z0, yaw, len, K.w, K.ms, (o, ax, az) => damage(room, p, o, K.tdmg, ax, az, K.knock, wk)); });
+    later(room, K.charge, () => {
+      if (!p.alive || p.poss) return;
+      const T = now(), ms = K.dur * 1000;
+      p.poss = { o: 'obrakhancore', until: T + ms, tok: {}, fm: 'core', from: T + 500 }; p.kdBusy = 0; p.spCd = p.rCd = p.cCd = 0;
+      p.buff = { atk: K.atk, def: K.def, spd: 0, dur: K.dur }; p.buffUntil = T + ms;
+      bcast(room, { t: 'poss', id: p.id, o: 'obrakhancore', prof: { ...p.profile, outfit: 'obrakhancore' }, tg: 0, d: K.dur, fm: 'core', atk: K.atk });
+      bcast(room, { t: 'zsk', id: p.id, k: 'obawake', ...pos(p), r: K.rad });
+      kdUp(room, p, areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }), K.up, 9);
+    });
+    return true;
+  };
+  function coreEnd(room, p, msg) { // p.poss đã xoá
+    p.buffUntil = 0; p.spCd = p.rCd = p.cCd = 0; msg.zc = room.demo ? 1.2 : S.SPECIALS.obrakhan.z.cd; p.zCd = now() + msg.zc * 1000;
+  }
+  // Lõi Sao Q: gồng K.charge ms rồi đấm xuống đất, nổ K.rad m quanh người
+  sp.obquake = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : '');
+    setCd(p, second, K, t); busy(p, t, K.charge + 350); freeCc(p, t, K.charge + 200); p.kdBusy = t + K.charge + 200; p.yaw = yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, yaw), d: K.charge / 1000, rad: K.rad });
+    later(room, K.charge, () => {
+      if (!p.alive || !coreOn(p)) return;
+      const hits = areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1, fx: { eff: { stun: K.stun } } });
+      for (const o of hits) stunMob(o, K.stun, now());
+      kdUp(room, p, hits, K.up, 11);
+    });
+    return true;
+  };
+  // Lõi Sao E: mở cổng không gian tại kẻ địch gần tâm ngắm; K.n nhịp hút mọi kẻ địch trong K.rad m về tâm (K.tick + khựng), sau K.delay ms nghiền ép K.finRad m
+  sp.obrift = function (room, p, K, yaw, second) {
+    const t = now(), wk = wkOf(p, second ? '.r' : ''), P = aimPoint(room, p, yaw, K, t);
+    setCd(p, second, K, t); busy(p, t, 600); p.kdBusy = t + 600; p.yaw = P.yaw; if (p.veh) dismount(room, p);
+    bcast(room, { ...spMsg(p, second, P.yaw), tx: r2(P.x), tz: r2(P.z), d: K.delay / 1000, rad: K.rad });
+    for (let i = 0; i < K.n; i++) later(room, 200 + i * K.every, () => {
+      if (!p.alive) return;
+      for (const o of foesAt(room, p, P.x, P.z, K.rad)) {
+        damage(room, p, o, K.tick, 0, 0, 0, wk, { eff: { slow: K.every + 250, slowK: 0.35 } });
+        if (o.alive && o.kind !== 'boss' && Math.hypot(o.x - P.x, o.z - P.z) > 1) drag(room, o, P.x + (o.x - P.x) * (i ? 0.08 : 0.3), P.z + (o.z - P.z) * (i ? 0.08 : 0.3), K.every - 20);
+      }
+    });
+    later(room, K.delay, () => { if (p.alive) kdUp(room, p, areaHit(room, p, P.x, p.y + 0.9, P.z, K.finRad, K.fin, K.knock, wk, { flat: 1, maxY: 6 }), K.up, 9); });
+    return true;
+  };
+  // Lõi Sao C: gồng K.charge ms (không thể bị ngắt), sóng hủy diệt lan từ người ra K.rad m trong K.ms ms: quét tới đâu trúng tới đó, mỗi kẻ địch một lần
+  c.obdoom = function (room, p, K, m) {
+    const t = now(), wk = wkOf(p, '.c'), steps = Math.ceil(K.ms / 60), once = new Set();
+    p.yaw = yawOf(p, m); if (p.veh) dismount(room, p);
+    busy(p, t, K.charge + 300); freeCc(p, t, K.charge + 200); p.kdBusy = t + K.charge + 200;
+    bcast(room, { t: 'spc', id: p.id, k: 'obdoom', ...pos(p), yaw: r2(p.yaw), d: K.charge / 1000, r: K.rad, ms: K.ms / 1000 });
+    later(room, K.charge, () => {
+      if (!p.alive || !coreOn(p)) return;
+      const x0 = p.x, z0 = p.z;
+      for (let i = 1; i <= steps; i++) later(room, i * 60, () => {
+        const hits = foesAt(room, p, x0, z0, K.rad * i / steps).filter((o) => !once.has(o.id));
+        for (const o of hits) { once.add(o.id); const dx = o.x - x0, dz = o.z - z0, d = Math.hypot(dx, dz) || 1; damage(room, p, o, K.dmg, dx / d, dz / d, K.knock, wk); }
+        kdUp(room, p, hits, K.up, 10);
+      });
+    });
+    return true;
+  };
   /* ------------------------------------------------------------ Sanji (bộ chiêu mới) */
   // Q Collier Strike: biến mất, hiện ra ngay trước mặt kẻ địch (người chơi tự dịch chuyển ở client và gửi x2/z2, bot do server dời); sau K.at ms đá phát đầu,
   // rồi K.n phát liên hoàn (phát đầu cách K.gap ms, sau đó mỗi K.every ms; K.dmg2 + khựng), phát cuối K.fin + đá văng xa + hất tung. Trúng cả kẻ địch trong K.rad m quanh mục tiêu
@@ -2463,5 +2595,5 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  return { sp, c, z, dragonOn, apeOn, hpMul, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
+  return { sp, c, z, dragonOn, apeOn, coreOn, hpMul, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };

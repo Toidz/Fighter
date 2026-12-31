@@ -377,7 +377,7 @@ function bcast(room, obj, except) {
 }
 
 function freshState(p) {
-  Object.assign(p, { bare: false, giant: null, giantUntil: 0, kaio: 0, gCd: 0, sunM: null, wsGuard: null, kdGuard: null, moonDg: null, kdScale: null, kdBusy: 0, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, shDash: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
+  Object.assign(p, { bare: false, giant: null, giantUntil: 0, kaio: 0, gCd: 0, sunM: null, wsGuard: null, kdGuard: null, moonDg: null, kdScale: null, obGuard: null, kdBusy: 0, muzanRegen: null, tojiZ: null, rikaUntil: 0, yutaDom: null, yutaQ: null, shArmy: null, shDash: null, sawSpin: null, devilRegen: null, csm: null, bankai: null, reiatsu: null, zGuard: null, getoWard: null, gbRift: null, sukDom: null, zenUntil: 0, sandeUntil: 0, sandeDash: false, slowImmUntil: 0, slowK: 0, cyber: 0, cyberEmpUntil: 0, ifrit: null, ifritUntil: 0, skelZ: 0, pburst: 0, horse: false, poss: null, sense: null, aegis: null, wolfG: null, dr: 0, drUntil: 0, drTxt: '', rage: 0, rageOnUntil: 0, cCd: 0, wCd: 0, tCd: 0, stolen: null, syWin: 0, zCd: 0, spCd: 0, rCd: 0, spCh: 0, rCh: 0, hover: false, wchair: false, soul: null, blinkGap: 0, silenceUntil: 0, rootUntil: 0, buffUntil: 0, buff: null, critUntil: 0, undyUntil: 0, hlMark: null, hlZ: null, powUntil: 0, pow: 0, blindUntil: 0, counterUntil: 0, qinZUntil: 0, qinParry: 0, ammo: [0, 0], weakUntil: 0, slowUntil: 0, freezeUntil: 0, freezeImm: 0, bleedUntil: 0, bleedNext: 0, bleedBy: 0,
     markUntil: 0, skills: [null, null], skillCd: [0, 0], skNext: 0, godUntil: 0, invisUntil: 0, speedUntil: 0, vy: 0, veh: 0, beerCd: 0, st: { hp: 0, atk: 0, spd: 0, def: 0 }, maxHp: C.HP, form: 0, tfCd: 0, rad: 0, h: 0 });
 }
 
@@ -964,7 +964,7 @@ function aramRespawn(room, p) {
   p.form = 0; p.maxHp = maxHpOf(p);
   if (p.csm || p.bankai) { p.csm = p.bankai = null; p.buffUntil = 0; } // gục giữa lúc biến hình: hồi sinh ở dạng thường
   Object.assign(p, { x: sp[0], y: 0, z: sp[1], yaw: sp[2], vy: 0, sp: 0, flags: 0, hp: p.maxHp, shield: C.SHIELD, alive: true, nextAtk: 0, stunUntil: 0, shieldBroken: false,
-    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, muzanRegen: null, sunM: null, wsGuard: null, shDash: null, hover: false, horse: false, poss: null, sense: null, aegis: null, wolfG: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
+    freezeUntil: 0, slowUntil: 0, bleedUntil: 0, bleedNext: 0, markUntil: 0, weakUntil: 0, silenceUntil: 0, rootUntil: 0, airUntil: 0, hangUntil: 0, zMark: null, muzanRegen: null, sunM: null, wsGuard: null, shDash: null, hover: false, obGuard: null, horse: false, poss: null, sense: null, aegis: null, wolfG: null, rage: 0, rageOnUntil: 0, godUntil: now() + 1500, qinZUntil: 0, qinParry: 0 });
   bcast(room, { t: 'respawn', id: p.id, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), hp: p.maxHp, mh: p.maxHp });
 }
 // lõi: 3 lựa chọn ngẫu nhiên (chỉ số +10%, khiên bất tử 10 giây, hoặc kỹ năng thần thoại vào ô R/T)
@@ -2789,6 +2789,7 @@ function doAttack(room, att, slot, yaw, pitch, mv) {
   let wk = att.profile.weapons[slot], empty = 0;
   if (titanOn(att)) wk = 'titanfist'; // Eren Titan: đòn đánh thường là cú đấm khổng lồ
   else if (H.dragonOn(att)) { wk = 'kdbreath'; mv = undefined; } // Kaido dạng rồng: khạc cầu lửa
+  else if (H.coreOn(att)) wk = 'corefist'; // Obrakhan dạng Lõi Sao: đánh bằng nắm đấm đá
   if (WEAPONS[wk].type === 'ranged') {
     if (att.ammo[slot] > 0) { att.ammo[slot]--; sendAmmo(att, slot); }
     else { wk = 'fist'; empty = 1; sendAmmo(att, slot); }

@@ -8,6 +8,7 @@ import { attackTitan, warmAttackTitan } from './attacktitan.js';
 import { dressMoon } from './moonblade.js';
 import { dressKaido } from './kaido.js';
 import { dressApe } from './ape.js';
+import { dressObrakhan } from './obrakhan.js';
 
 const GOLD = '#e7b94b', DARK = '#2e2a36', STEEL = '#d4dde8', IRON = '#59606b', RED = '#c9382f', WHITE = '#f4f4f8', BLACK = '#17161d';
 
@@ -3140,6 +3141,9 @@ export const COSTUMES = {
   // đai vải xanh buông hai đuôi, quần xám đen thùng thình, bao cổ tay và bốt xanh
   // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
   gokuape: { spec: () => base('#eabb22', '#c49016', '#e2a878', { skin: '#e2a878', sleeve: '#eabb22', leg: '#eabb22', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
+  // Obrakhan (nhân vật nguyên bản): titan đá bazan khe nứt xanh ngọc · obrakhancore: dạng Lõi Sao (chiêu Z)
+  obrakhan: { spec: () => base('#343945', '#2c2a2e', '#343945', { skin: '#4a505e', leg: '#343945', noHair: true, noFace: true, noEars: true, scale: 1.3 }), dress(k) { dressObrakhan(k, false); } },
+  obrakhancore: { spec: () => base('#343945', '#2c2a2e', '#343945', { skin: '#4a505e', leg: '#343945', noHair: true, noFace: true, noEars: true, scale: 1.5 }), dress(k) { dressObrakhan(k, true); } },
   gokussj4: {
     spec: () => base('#c4184e', '#2e2a30', '#2a6ab8', { sleeve: '#c4184e', leg: '#2e2a30', shin: '#2e2a30', skin: '#f2c8a0', scale: 1.08, head: 'goku' }),
     dress(k) {
