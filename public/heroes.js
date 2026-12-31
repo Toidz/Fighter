@@ -8,7 +8,7 @@ import { raven, smallCrow, featherBlade, sunSeal, crowFeather, moonWolf, moonShi
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['obrakhan', 'obrakhancore', 'orangegi', 'kaido', 'kaidodragon', 'moonblade', 'moonbladex', 'cook', 'strawhat', 'threeblade', 'gokussj4', 'gokuape', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'waterblade', 'copyninja', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'sukuna']);
+export const HERO_IDS = new Set(['obrakhan', 'obrakhancore', 'orangegi', 'kaido', 'kaidodragon', 'moonblade', 'moonbladex', 'cook', 'strawhat', 'threeblade', 'gokussj4', 'gokuape', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'waterblade', 'copyninja', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'sukuna', 'aki', 'akigun']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -1945,6 +1945,7 @@ function formOn(m, p) {
   }
   if (m.fm === 'ape') { apeOnFx(m, p, f); return; } // Goku SSJ4: Khỉ Đột Khổng Lồ
   if (m.fm === 'core') { coreOnFx(m, p, f); return; } // Obrakhan: Lõi Sao
+  if (m.fm === 'gun') { gunOnFx(m, p, f); return; } // Aki: Quỷ Súng
   if (m.fm === 'skel') {
     f.heroEye = { c: '#ffb02a', until: g.t + m.d };
     A.burst(P.x, P.y + 1.4, P.z, '#ff7a2a', 30, 7, 0.7, 0.16, 2); A.burst(P.x, P.y + 1.4, P.z, '#2a2420', 20, 5, 0.8, 0.2, -2);
@@ -1958,6 +1959,7 @@ function formOn(m, p) {
 }
 function formOff(m, p) {
   const g = g0(), P = posOf(p);
+  if (m.fm === 'gun') { const sl = (p === g.me ? g.L.slot : p.slot) || 0; p.fighter.equip(p.profile.weapons[sl]); A.burst(P.x, P.y + 1.4, P.z, '#ffb040', 24, 6, 0.6, 0.15, 0); }
   if (m.fm === 'ape') { A.burst(P.x, P.y + 2.2, P.z, '#8a7a6a', 40, 8, 0.8, 0.3, 2); A.burst(P.x, P.y + 2, P.z, AP.gd, 34, 9, 0.6, 0.18, 0); }
   A.burst(P.x, P.y + 1.2, P.z, m.fm === 'skel' ? '#ff7a2a' : m.fm === 'core' ? OB.a : m.fm === 'ape' ? AP.gd2 : '#d81e3a', 20, 5, 0.6, 0.12, -1);
   if (m.fm === 'core') { const sl = (p === g.me ? g.L.slot : p.slot) || 0; p.fighter.equip(p.profile.weapons[sl]); A.burst(P.x, P.y + 1.4, P.z, OB.t, 26, 7, 0.6, 0.15, 0); A.groundRing(P.x, P.y, P.z, OB.t, 3.5, 0.5); obDebris(P.x, P.y, P.z, 1.6, 8, OB.t, 5); } // cầm lại đại đao
@@ -1965,6 +1967,7 @@ function formOff(m, p) {
   const L = g.L;
   if (m.fm === 'skel') { L.zCd = m.zc !== undefined ? m.zc : L.zSave || 0; L.skelZ = false; L.buffT = 0; L.chargeT = 0; banner('🦿 Cyberskeleton kết thúc', '#ff7a2a', 1.8); }
   else if (m.fm === 'core') { L.zCd = m.zc || 0; L.spCd = L.rCd = L.cCd = 0; L.buffT = 0; L.buffK = null; L.chargeT = 0; banner('🗿 Cất Găng Tay Vô Cực: trở về dạng thường', OB.t, 1.8); }
+  else if (m.fm === 'gun') { L.zCd = m.zc || 0; L.spCd = L.rCd = L.cCd = 0; L.buffT = 0; L.buffK = null; L.chargeT = 0; banner('🧍 Aki trở về dạng người', '#ffb040', 1.8); }
   else if (m.fm === 'ape') { L.buffT = L.powT = 0; L.cCd = 0; L.chargeT = 0; banner('🦍 Trở lại Super Saiyan 4', AP.gd2, 1.8); }
   else if (m.fm === 'moon') banner('🌙 Trăng đã lặn', '#ff4a5c', 1.6);
   else banner('👹 Trở lại hình người', '#ff4a5a', 1.6);
@@ -2470,6 +2473,13 @@ function obThrowFx(m, p, K) {
     for (let i = 0; i < 5; i++) A.later((i * rest) / 5, () => { A.groundRing(x, y, z, i % 2 ? OB.a2 : OB.a, 1.6 + i * 0.8, 0.4); A.burst(x + rnd(-1.6, 1.6), y + 0.2, z + rnd(-1.6, 1.6), OB.dust, 7, 3, 1, 0.24, -5); });
     if (near(x, z, 80)) { A.sfx.roar(); A.tone(50, rest + 0.3, 'sawtooth', 0.16, 170); }
   });
+}
+function gunOnFx(m, p, f) { // tin 'poss': Aki hoá Quỷ Súng, đánh thường bằng súng
+  const g = g0(), P = posOf(p), ws = p.profile.weapons.map((w) => (w ? 'gunfiend' : w));
+  p.profile = { ...p.profile, weapons: ws }; f.profile = p.profile; f.equip('gunfiend');
+  f.heroEye = { c: '#ffb040', until: g.t + m.d };
+  A.burst(P.x, P.y + 1.3, P.z, '#ff8a3a', 28, 7, 0.6, 0.15, 0); A.burst(P.x, P.y + 1.3, P.z, '#2a2420', 16, 5, 0.7, 0.2, -2); A.groundRing(P.x, P.y, P.z, '#ff8a3a', 3, 0.5);
+  if (p === g.me) banner('🔫 Quỷ Súng trong ' + m.d + ' giây: Q / E / C là chiêu súng', '#ff8a3a', 2.8);
 }
 function coreOnFx(m, p, f) { // tin 'poss': đổi sang thân Lõi Sao, tay không
   const g = g0(), P = posOf(p), s1 = f.group.scale.x, ws = p.profile.weapons.map((w) => (w ? 'corefist' : w)), live = () => !!p.baseProfile && p.fighter === f;
@@ -3928,7 +3938,7 @@ function newTryC(K) {
 // heroTryZ: undefined = không phải chiêu của nhóm này
 function newTryZ(K) {
   const g = g0(), L = g.L, me = g.me;
-  if (K.kind === 'stormdragon' || K.kind === 'crowpierce' || K.kind === 'wolfdive' || K.kind === 'kdform' || K.kind === 'apeform' || K.kind === 'obcore' || K.kind === 'sunforms') { // Sasuke · Itachi · Kakashi · Kaido · Tanjiro · Goku SSJ4: đứng gồng, phần lao tới do tin của server điều khiển
+  if (K.kind === 'stormdragon' || K.kind === 'crowpierce' || K.kind === 'wolfdive' || K.kind === 'kdform' || K.kind === 'apeform' || K.kind === 'obcore' || K.kind === 'akigun' || K.kind === 'sunforms') { // Sasuke · Itachi · Kakashi · Kaido · Tanjiro · Goku SSJ4: đứng gồng, phần lao tới do tin của server điều khiển
     if (L.chargeT > 0 || L.stunT > 0 || L.freezeT > 0 || L.rush) return true;
     if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng ' + L.silT.toFixed(1) + 's – không dùng được chiêu!'); return true; }
     if (L.veh) { const vv = g.veh.get(L.veh); if (vv) vv.rider = 0; L.veh = 0; me.veh = 0; }

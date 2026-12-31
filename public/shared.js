@@ -252,6 +252,11 @@
                     desc: 'Gậy thần của Tôn Ngộ Không: tầm quét 5 m gần như vòng tròn.' },
     starcleaver:  { name: 'Đại Đao Titan', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 44, range: 4.2, arc: 150, cd: 0.76, dur: 0.62, hit: 0.5, knock: 11, wt: 0.96, color: '#38f0d6', noLoot: 1, sig: 1,
                     desc: 'Đại đao hai lưỡi của Thanos: mỗi nhát lướt áp sát kẻ địch rồi chém rộng, hất rất mạnh. Được trang bị sẵn khi vào trận.' },
+    akisword:     { name: 'Kiếm Quỷ Săn', icon: '🗡️', type: 'melee', anim: 'slash', dmg: 40, range: 3.6, arc: 140, cd: 0.55, dur: 0.45, hit: 0.45, knock: 9, wt: 1.0, color: '#c8d0e0', noLoot: 1, sig: 1,
+                    desc: 'Thanh katana đen của Aki, dùng để chém quỷ. Được trang bị sẵn khi vào trận.' },
+    gunfiend:     { name: 'Súng Quỷ', icon: '🔫', type: 'ranged', anim: 'shoot', dmg: 26, cd: 0.22, dur: 0.2, hit: 0.1, knock: 2, wt: 1.0, color: '#ff9a4a', range: 28, noLoot: 1, sig: 1,
+                    proj: { k: 'bullet', speed: 80, life: 1.6, grav: 0, r: 0.25, count: 1, spread: 0 },
+                    desc: 'Súng của Quỷ Súng: bắn không hết đạn trong suốt thời gian biến hình.' },
     corefist:     { name: 'Găng Tay Vô Cực', icon: '🧤', type: 'melee', anim: 'punchR', dmg: 40, range: 3.4, arc: 130, cd: 0.52, dur: 0.42, hit: 0.44, knock: 9, wt: 1.0, color: '#ffa62a', noLoot: 1, sig: 1, glove: 1,
                     desc: 'Cú đấm mang sức mạnh sáu Viên Đá Vô Cực (chiêu Z).' },
     hassaikai:    { name: 'Chùy Hassaikai', icon: '👹', type: 'melee', anim: 'sweep', dmg: 40, range: 4.2, arc: 170, cd: 0.72, dur: 0.64, hit: 0.48, knock: 12, wt: 0.98, color: '#9a5aff', noLoot: 1, sig: 1,
@@ -398,6 +403,7 @@
     { id: 'yuta', series: 'jujutsu', name: 'Okkotsu Yuta', icon: '💍', preset: { hair: 'short', hairColor: '#1a1f28', accent: '#b04aff', eye: '#3a3a46', skin: '#f3dcc8', gender: 'm' } },
     { id: 'jotaro', series: 'jojo', name: 'Kujo Jotaro', icon: '⭐', preset: { hair: 'short', hairColor: '#141218', accent: '#1e2a4a', eye: '#3a7ab8', skin: '#e2b894', gender: 'm' } },
     { id: 'obrakhan', series: 'marvel', name: 'Thanos', icon: '☄️', preset: { hair: 'short', hairColor: '#120a1a', accent: '#a06ad8', eye: '#3a2a50', skin: '#8a5ca8', gender: 'm' } },
+    { id: 'aki', series: 'csm', name: 'Aki Hayakawa', icon: '🔫', preset: { hair: 'short', hairColor: '#14141a', accent: '#8a1a1a', eye: '#2a2a32', skin: '#f0d6c0', gender: 'm' } },
   ];
   // trang phục thường (không có chiêu Q/E): đã bỏ khỏi danh sách chọn nhân vật
   const NPC_LOOKS = new Set(['office', 'sailor', 'school', 'ninja', 'samurai', 'aodai', 'street', 'maid', 'knight', 'mage', 'pirate', 'cyber', 'kimono', 'chef', 'doctor', 'racer', 'idol']);
@@ -948,7 +954,7 @@
     strawhat: 'hakifist', threeblade: 'enma', cook: 'blackleg',
     foxninja: 'ninjakunai', avenger: 'kusanagi', crowcloak: 'ninjakunai', copyninja: 'ninjakunai',
     waterblade: 'nichirin', thunder: 'thunderblade', soundpillar: 'soundcleaver',
-    obrakhan: 'starcleaver', obrakhancore: 'corefist',
+    obrakhan: 'starcleaver', obrakhancore: 'corefist', aki: 'akisword', akigun: 'gunfiend',
     toji: 'tojidagger', satoru: 'infinityhand', muzan: 'muzanclaw', muzandemon: 'muzanclaw', moonblade: 'moonblade', moonbladex: 'moonblade', david: 'cyberfist', davidskel: 'cyberfist', yuta: 'yutakatana', jinwoo: 'kamish', chainsaw: 'chainsawarm', chainsawdevil: 'chainsawarm', kaido: 'hassaikai', sukuna: 'cursedhand', geto: 'getohand', gokublack: 'blackfist', broly: 'brolyfist', jiren: 'jirenfist', gokussj4: 'ssj4fist', thor: 'mjolnir', phigiap: 'jetfist', superman: 'steelfist', akaza: 'demonfist', sylas: 'shackles', yasuo: 'yasuosword', yone: 'yonesword', lucius: 'lucspear', yangjian: 'yjspear', qinshi: 'qingloves', quanvu: 'guandao', ichigo: 'zangetsu', viego: 'viegoblade', captain: 'capshield', hulk: 'gammafist', spiderman: 'webfist', saitama: 'okfist', deku: 'ofafist', jotaro: 'orafist', ekko: 'ekkoblade', monkeyking: 'ruyistaff', chaukungfu: 'kungfufist', leesin: 'monkwrap', zed: 'zedblade', alistar: 'cowhoof', thachphong: 'daidao', honglien: 'thietphien',
   };
   // ---- Kaido (Bách Thú): Q Raimei Hakke · E Toàn Phong Chùy · C Thunder Bagua Guard · Z hoá rồng xanh (đổi bộ chiêu: SPECIALS.kaidodragon)
@@ -1010,16 +1016,34 @@
       desc: 'Lao tới áp sát mục tiêu (tối đa 14 m), tung 5 nhát chém liên hoàn khiến kẻ địch khựng lại, rồi nâng đao BỔ XUỐNG cực mạnh: nứt đất 5 m, choáng và hất tung.' },
     kc: { name: "Titan's Defense", icon: '🛡️', kind: 'obguard', cd: 11, c: '#b06aff', c2: '#e8d4ff', ui: '#c08aff', win: 1200, wind: 220, len: 6.5, arc: 160, dmg: 90, fin: 150, knock: 32, up: 700,
       desc: 'Dựng đại đao trước người trong 1,2 giây: chặn hoàn toàn mọi đòn đánh. Ngay khi đỡ được đòn (hoặc hết thế thủ), PHẢN CÔNG bằng một nhát chém rộng 6,5 m hất văng kẻ địch; đỡ trúng đòn thì nhát phản công mạnh hơn.' },
-    z: { name: 'Infinity Gauntlet Awakening', icon: '🟣', kind: 'obcore', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1300, throwAt: 260, len: 26, w: 1.6, ms: 520, tdmg: 80, knock: 22, dur: 3600, atk: 1, def: 0.3, rad: 7, dmg: 40, up: 500, say: 'Găng Tay Vô Cực… đến đây!',
+    z: { name: 'Infinity Gauntlet Awakening', icon: '🟣', kind: 'obcore', cd: 40, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1300, throwAt: 260, len: 26, w: 1.6, ms: 520, tdmg: 80, knock: 22, dur: 3600, atk: 1, def: 0.3, rad: 7, dmg: 40, up: 500, say: 'Găng Tay Vô Cực… đến đây!',
       desc: 'Ném đại đao xuyên thẳng 26 m về phía trước rồi triệu hồi GĂNG TAY VÔ CỰC đeo vào tay, chuyển sang Dạng 2: +100% tấn công, +30% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn: Q Power Stone · E Space Stone · C Infinity Snap. Bấm Z lần nữa để trở về dạng thường (lúc đó Z mới hồi chiêu).' } };
   // Thanos dạng Găng Tay Vô Cực: bộ chiêu sau khi bấm Z
   SPECIALS.obrakhancore = { name: 'Power Stone: Cosmic Impact', icon: '👊', kind: 'obquake', cd: 8, c: '#a22cff', c2: '#e6c0ff', ui: '#b85aff', charge: 600, rad: 12, dmg: 120, knock: 22, up: 750, stun: 500,
     desc: 'Dồn sức mạnh Đá Sức Mạnh vào nắm đấm (0,6 giây) rồi ĐẤM XUỐNG MẶT ĐẤT: vụ nổ phạm vi 12 m quanh người, choáng 0,5 giây và hất tung mọi kẻ địch.',
     r: { name: 'Space Stone: Dimensional Collapse', icon: '🌀', kind: 'obrift', cd: 14, c: '#2a7aff', c2: '#a8d8ff', ui: '#5a9aff', range: 20, fwd: 11, rad: 15, delay: 1500, n: 4, every: 300, tick: 8, fin: 150, finRad: 5.5, knock: 14, up: 600,
       desc: 'Dùng Đá Không Gian mở CỔNG KHÔNG GIAN tại chỗ kẻ địch gần tâm ngắm: hút TẤT CẢ kẻ địch trong 15 m vào một điểm suốt 1,5 giây rồi nghiền ép, gây sát thương cực lớn.' },
-    kc: { name: 'Infinity Snap', icon: '💥', kind: 'obdoom', cd: 30, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1100, rad: 70, ms: 1300, dmg: 260, knock: 30, up: 700, say: 'Ta là… tất yếu.',
+    kc: { name: 'Infinity Snap', icon: '💥', kind: 'obdoom', cd: 20, c: '#ffa62a', c2: '#fff0b8', ui: '#ffbe5a', charge: 1100, rad: 70, ms: 1300, dmg: 260, knock: 30, up: 700, say: 'Ta là… tất yếu.',
       desc: 'Giơ Găng Tay đủ 6 Viên Đá rồi BÚNG TAY (1,1 giây, không thể bị ngắt), giải phóng LÀN SÓNG HỦY DIỆT lan khắp chiến trường 70 m: mọi kẻ địch bị quét trúng chịu sát thương cực lớn và bị thổi bay.' },
     z: { name: 'Trở Về Dạng Thường', icon: '🗿', kind: 'obrevert', cd: 1, c: '#b06aff', c2: '#e8d4ff', ui: '#c08aff', desc: 'Cất Găng Tay Vô Cực, cầm đại đao và trở về dạng thường.' } };
+  // ---- Aki Hayakawa (id aki) – Dạng 1 Thợ Săn Quỷ: Q Kon (Quỷ Cáo) · E Curse Nail · C Future Sight · Z Gun Fiend (đổi bộ chiêu: SPECIALS.akigun)
+  SPECIALS.aki = { name: 'Kon (Quỷ Cáo)', icon: '🦊', kind: 'cone', cd: 9, c: '#ff5a3a', c2: '#ffe0c8', ui: '#ff7a5a', delay: 300, len: 8, arc: 80, dmg: 130, knock: 24, eff: { stun: 700 },
+    desc: 'Triệu hồi đầu Quỷ Cáo khổng lồ cắn nuốt kẻ địch phía trước 8 m: sát thương lớn, choáng 0,7 giây và hất văng.',
+    r: { name: 'Curse Nail (Đinh Nguyền Rủa)', icon: '🩸', kind: 'nova', cd: 10, c: '#ff3a4a', delay: 120, r: 3.2, dmg: 16, knock: 4, hits: 7, every: 110, eff: { bleed: 5000 },
+      desc: 'Lao kiếm đâm liên tiếp 7 nhát vào quanh mục tiêu trong 3,2 m: mỗi nhát gây chảy máu 5 giây.' },
+    kc: { name: 'Future Sight (Tầm Nhìn Tương Lai)', icon: '👁️', kind: 'spidersense', cd: 14, c: '#7aa8ff', ui: '#9ac0ff', dur: 5, n: 99, dash: 3.5,
+      desc: 'Dùng Quỷ Tương Lai nhìn trước chuyển động đối thủ: trong 5 giây né mọi đòn đánh (mỗi lần né lướt ngang 3,5 m).' },
+    z: { name: 'Gun Fiend Transformation', icon: '🔫', kind: 'akigun', cd: 40, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', charge: 900, dur: 3600, atk: 1, def: 0.2, rad: 6, dmg: 30, knock: 14, up: 400,
+      say: 'Quỷ Súng… ta chiếm lấy!',
+      desc: 'Bị Quỷ Súng chiếm lấy cơ thể, Aki biến thành quỷ súng khổng lồ với đầu súng: +100% tấn công, +20% phòng thủ, không giới hạn thời gian. Q / E / C đổi hoàn toàn sang chiêu súng. Bấm Z lần nữa để trở về (lúc đó Z mới hồi chiêu 40 giây).' } };
+  // Aki dạng Quỷ Súng: bộ chiêu sau khi bấm Z (đánh thường bắn súng, không hết đạn)
+  SPECIALS.akigun = { name: 'Bullet Storm (Bão Đạn)', icon: '💥', kind: 'cone', cd: 9, c: '#ffb040', c2: '#fff0c8', ui: '#ffc070', delay: 0, len: 16, arc: 34, dmg: 14, knock: 3, hits: 12, every: 90,
+    desc: 'Khai hỏa liên tục: bắn hàng loạt viên đạn với tốc độ cực cao vào khu vực phía trước 16 m.',
+    r: { name: 'Piercing Shot (Đạn Xuyên Phá)', icon: '🎯', kind: 'beam', cd: 10, c: '#ffe070', charge: 350, len: 34, w: 1.1, dmg: 140, knock: 12,
+      desc: 'Tập trung hỏa lực vào một phát bắn xuyên thẳng 34 m qua nhiều kẻ địch: sát thương cực lớn.' },
+    kc: { name: 'Gunfire Barrage (Mưa Đạn)', icon: '🌪️', kind: 'nova', cd: 16, c: '#ff8a3a', delay: 300, r: 7, dmg: 20, knock: 30, hits: 3, every: 180,
+      desc: 'Xoay người khai hỏa liên tục quanh mình: vùng đạn bao phủ 7 m và đẩy lùi kẻ địch 30 m.' },
+    z: { name: 'Trở Về Dạng Người', icon: '🧍', kind: 'akirevert', cd: 1, c: '#ff4a4a', c2: '#ffd0c0', ui: '#ff7a6a', desc: 'Thoát khỏi Quỷ Súng, cầm lại kiếm và trở về dạng người.' } };
   // ---- Goku SSJ4: Q Dragon Fist · E 10x Kamehameha · C Saiyan Instinct · Z hoá Khỉ Đột Khổng Lồ (đổi bộ chiêu: SPECIALS.gokuape)
   SPECIALS.gokussj4 = { name: 'Dragon Fist', icon: '🐲', kind: 'dragonfist', cd: 8, c: '#ffc020', c2: '#fff0a0', ui: '#ffd85a', dash: 7, len: 15, time: 300, w: 1.6, dmg: 90, knock: 24, pose: ['dashpunch', 0.6],
     desc: 'Goku lao tới (tối đa 7 m) tung CÚ ĐẤM RỒNG: con rồng năng lượng vàng xuyên thẳng qua mọi kẻ địch trên đường dài 15 m, gây sát thương lớn và đánh văng.',
@@ -1208,6 +1232,7 @@
     if (cd) K.cd = cd;
   }
   const PASSIVE = {
+    aki:          { boss: 0.25, txt: 'Thợ săn quỷ: +25% sát thương lên quỷ (quái, boss)' },
     obrakhan:     { dr: 0.1, lunge: 5, pierce: 1, txt: 'Titan Strength: đòn đao xuyên qua thế đỡ (phá phòng thủ); mỗi đòn đánh thường LƯỚT tới kẻ địch trong 5 m trước mặt rồi chém cực mạnh; thân thể titan giảm 10% sát thương nhận vào' },
     waterblade:   { combo: 3, comboBurn: 3000, boss: 0.3, txt: 'Đòn chém thứ 3 liên tiếp thành Hinokami, gây bỏng 3 giây; +30% sát thương lên quỷ (quái, boss)' },
     thunder:      { stunCh: 0.2, stun: 500, txt: '20% mỗi đòn chém gây choáng 0,5 giây' },

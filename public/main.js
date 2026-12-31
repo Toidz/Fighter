@@ -1251,7 +1251,7 @@ function glowArc(x, y, z, yaw, color, radius, arcDeg, tilt, life, h, inner = 0.5
 //  ki: khí công · bolt: sét · fire: lửa · water: nước xoáy · haki: bá khí đen đỏ · dark: hắc ảnh · petal: cánh hoa · wind: gió · void: vô hạn · beast: quái thú
 const SIG_LOOK = {
   scout: ['#cfe4ff', '#5a8aff', 'wind'], bladecaptain: ['#e8f4ff', '#3a6aff', 'wind'],
-  obrakhan: ['#38f0d6', '#c8fff4', 'dark'], obrakhancore: ['#ffa62a', '#ff4a24', 'fire'],
+  obrakhan: ['#38f0d6', '#c8fff4', 'dark'], obrakhancore: ['#ffa62a', '#ff4a24', 'fire'], aki: ['#ff7a5a', '#ffe0c8', 'fire'], akigun: ['#ffb040', '#ff4a4a', 'fire'],
   orangegi: ['#5ad8ff', '#ffe96a', 'ki'], gokuape: ['#ffc020', '#fff08a', 'fire'], 
   prince: ['#ffe96a', '#b45aff', 'ki'], 
   strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'], kaido: ['#8a4aff', '#ff2a4a', 'haki'],
@@ -3352,7 +3352,7 @@ function chargeBall(p, K) {
 }
 // ---- phím Z
 function zSkill() {
-  const me = game && game.me, K = me && (me.profile.outfit === 'davidskel' || me.profile.outfit === 'obrakhancore' ? SPS[me.profile.outfit].z : (SPS[(me.baseProfile || me.profile).outfit] || {}).z); if (!K) return null; // Viego nhập xác: Z vẫn là của Viego · David Cyberskeleton: Z là Last Stand
+  const me = game && game.me, K = me && (me.profile.outfit === 'davidskel' || me.profile.outfit === 'obrakhancore' || me.profile.outfit === 'akigun' ? SPS[me.profile.outfit].z : (SPS[(me.baseProfile || me.profile).outfit] || {}).z); if (!K) return null; // Viego nhập xác: Z vẫn là của Viego · David Cyberskeleton: Z là Last Stand
   if (K.needForm && (S.formsOf(me.profile.outfit)[me.form || 0] || {}).name !== K.needForm) return null;
   return K;
 }

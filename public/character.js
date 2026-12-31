@@ -1019,7 +1019,7 @@ export function buildWeapon(key) {
       break;
     }
     // ---- súng: nòng theo +Y, mặt trên là +Z ----
-    case 'pistol': GUN();
+    case 'pistol': case 'gunfiend': GUN();
       P(shapeGeo('rvgrip', [[-0.03, 0], [0.04, 0], ['q', 0.06, -0.12, 0.03, -0.22], [-0.04, -0.2], ['q', -0.02, -0.1, -0.03, 0]], 0.06).g, '#7a4a2a', 0, -0.06, -0.06, Math.PI / 2, 0, 0);
       P(G.box(0.07, 0.18, 0.1), IRON, 0, 0.08, 0.0);
       P(G.cyl(0.058, 0.058, 0.13, 6), STEEL, 0, 0.17, 0.02); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; P(G.cyl(0.012, 0.012, 0.131, 6), DARK, Math.sin(a) * 0.045, 0.17, 0.02 + Math.cos(a) * 0.045, 0, 0, 0, { outline: false }); }
@@ -1310,7 +1310,7 @@ export function buildWeapon(key) {
       P(G.box(0.03, 0.5, 0.006), '#f2efe6', -0.04, -0.55, 0, 0, 0, 0.2, { outline: false });
       break;
     }
-    case 'enma': case 'kusanagi': case 'nichirin': case 'thunderblade': case 'yasuosword': case 'yonesword': case 'yutakatana': case 'tensazangetsu': { EDGE_FWD();
+    case 'enma': case 'kusanagi': case 'akisword': case 'nichirin': case 'thunderblade': case 'yasuosword': case 'yonesword': case 'yutakatana': case 'tensazangetsu': { EDGE_FWD();
       // katana: [màu cán, màu quấn, màu chắn, màu lưỡi, màu ánh lưỡi, kiểu chắn, độ cong]
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],

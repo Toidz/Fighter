@@ -321,7 +321,7 @@ module.exports = function createHeroes(A) {
   function endPossess(room, p) {
     const P = p.poss; p.poss = null;
     const msg = { t: 'possend', id: p.id };
-    if (P && P.fm) { msg.fm = P.fm; if (P.fm === 'skel') { msg.zc = Math.max(0, r2(((p.zCd || 0) - now()) / 1000)); p.powUntil = 0; p.buffUntil = 0; } if (P.fm === 'ape') apeEnd(p, msg); } if (P && P.fm === 'core') coreEnd(room, p, msg);
+    if (P && P.fm) { msg.fm = P.fm; if (P.fm === 'skel') { msg.zc = Math.max(0, r2(((p.zCd || 0) - now()) / 1000)); p.powUntil = 0; p.buffUntil = 0; } if (P.fm === 'ape') apeEnd(p, msg); } if (P && P.fm === 'core') coreEnd(room, p, msg); if (P && P.fm === 'gun') gunEnd(room, p, msg);
     bcast(room, msg);
   }
   c.mistline = function (room, p, K, m) { // Viego C: dải sương thẳng hết bản đồ rộng K.w m trong K.dur giây; Viego đứng trong sương (không vừa ra đòn) thì tàng hình
@@ -1141,6 +1141,10 @@ module.exports = function createHeroes(A) {
 
   function zPre(room, p, K, m) {
     const t = now();
+    if (gunOn(p)) { // Aki dạng Quỷ Súng: bấm Z lần nữa → trở về dạng người
+      if (t < (p.kdBusy || 0) || t < p.poss.from) return false;
+      endPossess(room, p); return true;
+    }
     if (coreOn(p)) { // Obrakhan dạng Lõi Sao: bấm Z lần nữa → trở về dạng thường (không cắt ngang chiêu đang tung)
       if (t < (p.kdBusy || 0) || t < p.poss.from) return false;
       endPossess(room, p); return true;
@@ -2285,6 +2289,28 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
+  /* ------------------------------------------------------------ Aki Hayakawa – Thợ Săn Quỷ · Quỷ Súng */
+  const gunOn = (p) => !!(p.poss && p.poss.fm === 'gun' && p.poss.until > now());
+  // Z Gun Fiend: gồng K.charge ms rồi bị Quỷ Súng chiếm lấy (p.poss.o = 'akigun'): +K.atk tấn công, +K.def phòng thủ, đổi bộ chiêu; nổ K.rad m lúc biến hình.
+  // Không giới hạn thời gian (K.dur chỉ là mức trần kỹ thuật); bấm Z lần nữa (zPre) thì trở về, lúc đó Z mới tính hồi chiêu
+  z.akigun = function (room, p, K, m) {
+    if (gunOn(p)) return false;
+    const t = now(), wk = wkOf(p, '.z');
+    if (p.veh) dismount(room, p);
+    busy(p, t, K.charge + 150); freeCc(p, t, K.charge + 100); p.slowUntil = 0; p.godUntil = Math.max(p.godUntil || 0, t + K.charge + 100);
+    later(room, K.charge, () => {
+      if (!p.alive || p.poss) return;
+      const T = now(), ms = K.dur * 1000;
+      p.poss = { o: 'akigun', until: T + ms, tok: {}, fm: 'gun', from: T + 500 }; p.kdBusy = 0; p.spCd = p.rCd = p.cCd = 0;
+      p.buff = { atk: K.atk, def: K.def, spd: 0, dur: K.dur }; p.buffUntil = T + ms;
+      bcast(room, { t: 'poss', id: p.id, o: 'akigun', prof: { ...p.profile, outfit: 'akigun' }, tg: 0, d: K.dur, fm: 'gun', atk: K.atk });
+      kdUp(room, p, areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, wk, { flat: 1 }), K.up, 9);
+    });
+    return true;
+  };
+  function gunEnd(room, p, msg) { // p.poss đã xoá
+    p.buffUntil = 0; p.spCd = p.rCd = p.cCd = 0; msg.zc = room.demo ? 1.2 : S.SPECIALS.aki.z.cd; p.zCd = now() + msg.zc * 1000;
+  }
   /* ------------------------------------------------------------ Sanji (bộ chiêu mới) */
   // Q Collier Strike: biến mất, hiện ra ngay trước mặt kẻ địch (người chơi tự dịch chuyển ở client và gửi x2/z2, bot do server dời); sau K.at ms đá phát đầu,
   // rồi K.n phát liên hoàn (phát đầu cách K.gap ms, sau đó mỗi K.every ms; K.dmg2 + khựng), phát cuối K.fin + đá văng xa + hất tung. Trúng cả kẻ địch trong K.rad m quanh mục tiêu
@@ -2595,5 +2621,5 @@ module.exports = function createHeroes(A) {
     });
     return true;
   };
-  return { sp, c, z, dragonOn, apeOn, coreOn, hpMul, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
+  return { sp, c, z, dragonOn, apeOn, coreOn, gunOn, hpMul, mapTick, onPlayerDeath, possess, preDamage, zPre, onMelee, afterMelee, dmgMul, postDamage, aspMul };
 };

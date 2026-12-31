@@ -2790,7 +2790,8 @@ function doAttack(room, att, slot, yaw, pitch, mv) {
   if (titanOn(att)) wk = 'titanfist'; // Eren Titan: đòn đánh thường là cú đấm khổng lồ
   else if (H.dragonOn(att)) { wk = 'kdbreath'; mv = undefined; } // Kaido dạng rồng: khạc cầu lửa
   else if (H.coreOn(att)) wk = 'corefist'; // Obrakhan dạng Lõi Sao: đánh bằng nắm đấm đá
-  if (WEAPONS[wk].type === 'ranged') {
+  else if (H.gunOn(att)) wk = 'gunfiend'; // Aki dạng Quỷ Súng: bắn súng, không cần đạn
+  if (WEAPONS[wk].type === 'ranged' && wk !== 'gunfiend') {
     if (att.ammo[slot] > 0) { att.ammo[slot]--; sendAmmo(att, slot); }
     else { wk = 'fist'; empty = 1; sendAmmo(att, slot); }
   }

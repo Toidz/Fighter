@@ -3176,6 +3176,29 @@ export const COSTUMES = {
   // Khỉ Đột Khổng Lồ của Goku SSJ4 (chiêu Z, mô hình ở ape.js)
   gokuape: { spec: () => base('#eabb22', '#c49016', '#e2a878', { skin: '#e2a878', sleeve: '#eabb22', leg: '#eabb22', shin: '#33466f', noHair: true, noFace: true, noEars: true, scale: 2.9 }), dress(k) { dressApe(k); } },
   // Thanos người chơi (id obrakhan): như boss Thanos, cỡ 2.05 × 2.12, hào quang tím · obrakhancore (chiêu Z): đeo thêm Găng Tay Vô Cực
+  // Aki Hayakawa (id aki): vest đen, sơ mi trắng, cà vạt đen, quần tây đen, katana đeo sau lưng · akigun (chiêu Z): Quỷ Súng, đầu súng đen
+  aki: {
+    spec: () => base('#f4f4f6', '#1c1c22', '#15151a', { skin: '#f0d6c0', sleeve: '#1c1c22', leg: '#1c1c22', shin: '#1c1c22', scale: 1.04 }),
+    dress(k) {
+      const tp = k.tp, JK = '#1c1c22', TIE = '#0c0c10';
+      k.box(tp, 0.2, 0.62, 0.05, JK, 0.11, 0.36, 0.142, 0, 0, 0.04, true);   // vest bên trái
+      k.box(tp, 0.2, 0.62, 0.05, JK, -0.11, 0.36, 0.142, 0, 0, -0.04, true); // vest bên phải
+      k.box(tp, 0.05, 0.5, 0.02, TIE, 0, 0.4, 0.165, 0, 0, 0, true);         // cà vạt
+      k.box(tp, 0.04, 0.95, 0.03, '#2a2a30', 0, 0.36, -0.2, 0.2, 0, 0, true); // vỏ katana sau lưng
+      k.box(tp, 0.04, 0.34, 0.035, '#8a1a1a', 0.02, 0.84, -0.2, 0.2, 0, 0, true); // chuôi quấn đỏ
+    },
+  },
+  akigun: {
+    spec: () => base('#2a2a30', '#23232a', '#15151a', { skin: '#5a4a48', sleeve: '#2a2a30', leg: '#23232a', shin: '#15151a', scale: 1.16 }),
+    dress(k) {
+      const tp = k.tp, GUN = '#4a4a52', GUN2 = '#24242a', EYE = '#ffb040';
+      k.box(tp, 0.42, 0.34, 0.3, GUN2, 0, 0.44, 0, 0, 0, 0, true);            // thân súng ở ngực (quỷ súng)
+      k.box(tp, 0.2, 0.2, 0.22, GUN, 0, 0.44, 0.24, 0, 0, 0, true);           // khoang nòng
+      k.box(tp, 0.1, 0.1, 0.5, GUN, 0, 0.44, 0.5, 0, 0, 0, true);             // nòng súng dài
+      k.sph(tp, 0.05, EYE, -0.1, 0.5, 0.17, false);                          // mắt phát sáng
+      k.sph(tp, 0.05, EYE, 0.1, 0.5, 0.17, false);
+    },
+  },
   obrakhan: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k, true); } },
   obrakhancore: { spec: () => giantThanosSpec(), dress(k) { giantThanos(k); } },
   gokussj4: {
