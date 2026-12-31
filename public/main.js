@@ -1248,7 +1248,7 @@ function glowArc(x, y, z, yaw, color, radius, arcDeg, tilt, life, h, inner = 0.5
 //  ki: khí công · bolt: sét · fire: lửa · water: nước xoáy · haki: bá khí đen đỏ · dark: hắc ảnh · petal: cánh hoa · wind: gió · void: vô hạn · beast: quái thú
 const SIG_LOOK = {
   scout: ['#cfe4ff', '#5a8aff', 'wind'], bladecaptain: ['#e8f4ff', '#3a6aff', 'wind'],
-  orangegi: ['#5ad8ff', '#ffe96a', 'ki'], gokuape: ['#ff4a2a', '#ffb060', 'fire'], 
+  orangegi: ['#5ad8ff', '#ffe96a', 'ki'], gokuape: ['#ffc020', '#fff08a', 'fire'], 
   prince: ['#ffe96a', '#b45aff', 'ki'], 
   strawhat: ['#ff3a3a', '#8a0a20', 'haki'], threeblade: ['#7affb0', '#b04aff', 'wind'], cook: ['#ff7a1a', '#ffe14d', 'fire'], kaido: ['#8a4aff', '#ff2a4a', 'haki'],
   foxninja: ['#ff9a2a', '#5ab8ff', 'wind'], avenger: ['#8a7aff', '#bfe8ff', 'bolt'], crowcloak: ['#d0101a', '#6a0a2a', 'dark'], copyninja: ['#7ae8ff', '#ffffff', 'bolt'],

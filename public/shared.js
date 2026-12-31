@@ -1007,12 +1007,12 @@
     z: { name: 'Khỉ Đột Khổng Lồ', icon: '🦍', kind: 'apeform', cd: 35, c: '#ffc020', c2: '#fff08a', ui: '#ffd24a', dur: 15, hp: 0.3, atk: 1.4, charge: 900, rad: 7, dmg: 20, knock: 18, up: 500, hitR: 1.4, hitH: 5,
       desc: 'Gầm lên hoá KHỈ ĐỘT KHỔNG LỒ lông vàng trong 15 giây: +30% máu, +140% tấn công, đấm xa hơn. Q / E / C đổi thành chiêu mới: Q phóng chưởng từ miệng · E nhảy tới đấm sập mặt đất · C Cuồng Nộ Nguyên Thủy.' } };
   // Khỉ Đột Khổng Lồ: bộ chiêu trong lúc Goku SSJ4 biến hình (Z)
-  SPECIALS.gokuape = { name: 'Chưởng Khẩu Đại Viên', icon: '🔴', kind: 'apebeam', cd: 5, c: '#ff3a2a', c2: '#ffd8a0', ui: '#ff6a4a', charge: 600, len: 36, w: 2.6, n: 6, every: 140, dmg: 30, knock: 3, fin: 40, finKnock: 24, pose: ['scream', 1.5],
-    desc: 'Há miệng tụ năng lượng rồi phun LUỒNG CHƯỞNG ĐỎ khổng lồ dài 36 m theo hướng nhìn trong 0,8 giây: xuyên mọi kẻ địch, đợt cuối hất văng.',
-    r: { name: 'Đại Viên Giáng Quyền', icon: '👊', kind: 'apeslam', cd: 6, c: '#e0384a', c2: '#ffb060', ui: '#ff7a5a', range: 22, fwd: 12, time: 650, rad: 9, dmg: 130, knock: 18, up: 800, stun: 500, pose: ['jumpslash', 1.1],
+  SPECIALS.gokuape = { name: 'Chưởng Khẩu Đại Viên', icon: '🟡', kind: 'apebeam', cd: 5, c: '#ffc020', c2: '#fff08a', ui: '#ffd24a', charge: 600, len: 36, w: 2.6, n: 6, every: 140, dmg: 30, knock: 3, fin: 40, finKnock: 24, pose: ['scream', 1.5],
+    desc: 'Há miệng tụ năng lượng rồi phun LUỒNG CHƯỞNG VÀNG khổng lồ dài 36 m theo hướng nhìn trong 0,8 giây: xuyên mọi kẻ địch, đợt cuối hất văng.',
+    r: { name: 'Đại Viên Giáng Quyền', icon: '👊', kind: 'apeslam', cd: 6, c: '#ffb020', c2: '#fff08a', ui: '#ffd24a', range: 22, fwd: 12, time: 650, rad: 9, dmg: 130, knock: 18, up: 800, stun: 500, pose: ['jumpslash', 1.1],
       desc: 'Nhảy vút tới kẻ địch gần tâm ngắm nhất (22 m; không có thì phía trước 12 m) rồi ĐẤM SẬP MẶT ĐẤT: nứt vỡ 9 m, sát thương lớn, choáng 0,5 giây và hất tung.' },
-    kc: { name: 'Cuồng Nộ Nguyên Thủy', icon: '🦍', kind: 'aperoar', cd: 35, c: '#ff1a2a', c2: '#ffb0a0', ui: '#ff5a5a', dur: 3, atk: 0.3, red: 0.3, rad: 8,
-      desc: 'Gầm lên giải phóng cơn thịnh nộ nguyên thủy: +30% tấn công, +30% phòng thủ (giảm 30% sát thương nhận vào) và miễn nhiễm khống chế trong 3 giây, cơ thể phát hào quang đỏ.' } };
+    kc: { name: 'Cuồng Nộ Nguyên Thủy', icon: '🦍', kind: 'aperoar', cd: 35, c: '#ffc020', c2: '#fff08a', ui: '#ffd24a', dur: 3, atk: 0.3, red: 0.3, rad: 8,
+      desc: 'Gầm lên giải phóng cơn thịnh nộ nguyên thủy: +30% tấn công, +30% phòng thủ (giảm 30% sát thương nhận vào) và miễn nhiễm khống chế trong 3 giây, cơ thể phát hào quang vàng.' } };
   // ---- Geto Suguru (Chú Linh Thao Thuật): Q Bạch Long Chú Linh · E Cầu Chú Linh · C Chú Linh Phòng Hộ · Z Tối Cực Chú Thuật: Uzumaki
   SPECIALS.geto = { name: 'Bạch Long Chú Linh', icon: '🐉', kind: 'cursedragon', cd: 8, c: '#f0f4ff', c2: '#a9c2f0', ui: '#dfeaff', range: 20, len: 22, speed: 19, w: 2.3, n: 4, every: 150, hold: 220, dmg: 20, fin: 38, knock: 10, up: 500, pose: ['shoot', 0.6],
     desc: 'Triệu hồi con RỒNG TRẮNG khổng lồ chui ra từ cổng chú lực, lao tới mục tiêu gần tâm ngắm nhất (20 m; không có thì lao thẳng) trên quãng đường 22 m: CUỐN THEO mọi kẻ địch trên đường, nghiền nát 4 lần rồi quật xuống đất hất tung. Boss không bị cuốn nhưng vẫn chịu đủ sát thương.',
