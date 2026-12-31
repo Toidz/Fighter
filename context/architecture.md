@@ -72,4 +72,4 @@ Q = chiêu chính (`SPECIALS[id]`), E = `SPECIALS[id].r`, C = `.kc`, Z = `.z`, X
 
 ## Chỉ số
 
-Người thường 500 máu / 30 tấn công / 30 phòng thủ; nhân vật cosplay có vũ khí đặc trưng: `SIG_STATS = { hp: 7000, atk: 100 }`. Boss trong `BOSS_TYPES` (server) đã nhân thêm theo cài đặt chung.
+Người thường 500 máu / 30 tấn công / 30 phòng thủ; nhân vật cosplay có vũ khí đặc trưng: `SIG_STATS = { hp: 20000, atk: 300 }`. Sát thương chiêu theo **mức chung** ở khối `CÂN BẰNG CHUNG` cuối `public/shared.js` (`BAL`): đánh thường 400, Q 500%, E 700% (chỉ một trong hai gây sát thương: 1200%), C 400%, Z 2000% tấn công gốc, tính tổng khi trúng đủ; `dmg`, `fin`… trong `SPECIALS` chỉ còn là tỉ lệ giữa các đòn. Kind mới nhiều đòn phải thêm vào `HITS`. Hút máu: `S.healPart`. Boss, quái triệu hồi, kỹ năng thần thoại vẫn tính theo tấn công cũ (`S.atkLegacy`). Boss trong `BOSS_TYPES` (server) đã nhân thêm theo cài đặt chung.

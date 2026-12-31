@@ -523,8 +523,6 @@
   };
   for (const k in UPGRADE) UPGRADE[k].forEach((u, i) => { const K = i ? SPECIALS[k].r : SPECIALS[k]; if (K && u) Object.assign(K, u); });
   // ---- Diệt quỷ (phím C)
-  SPECIALS.thunder.lsSlot = '.r'; // hút máu theo sát thương ở chiêu E thay vì Q (server.js: Q_LIFESTEAL)
-  SPECIALS.thunder.r.desc += ' Sát thương của chiêu hồi máu cho Zenitsu (hút 5%).';
   SPECIALS.thunder.kc = { name: 'Thần Tốc: Lôi Cước', icon: '⚡', kind: 'thunderlegs', cd: 16, c: '#ffe84a', c2: '#ffffff', ui: '#ffe84a', dur: 4, spd: 0.8, atk: 0.95 /* (1 + 50%) × 1,3 */, len: 5.5, arc: 130, dmg: 72, knock: 12, slowAfter: 2, slowK: 0.8,
     desc: 'Dồn toàn bộ sức mạnh vào đôi chân: tăng 80% tốc độ di chuyển trong 4 giây, đòn đánh thường hoá thành nhát chém sấm sét +95% sát thương. Kết thúc bằng một nhát chém sấm sét 234% công kích; sau đó bị chậm 20% trong 2 giây.' };
   SPECIALS.thunder.z = { name: 'Hỏa Lôi Thần', icon: '🐉', kind: 'flamethunder', cd: 20, c: '#ffc21a', c2: '#ff6a1a', ui: '#ffc21a', charge: 900, len: 36, time: 220, w: 2.0, dmg: 160, knock: 10, stun: 2000, boomW: 3.6, bdmg: 110, bknock: 12, boomAt: 450, say: 'Thất thức: Hỏa Lôi Thần!',
@@ -1119,10 +1117,10 @@
       say: 'Hãy trỗi dậy!',
       desc: 'Giải phóng toàn bộ sức mạnh CHÚA TỂ BÓNG TỐI, triệu hồi đội quân trong 20 giây: IGRIS (Huyết Kiếm Trảm – lao tới chém kiếm khí đỏ sẫm · Thập Tự Kiếm – kiếm khí chữ X khổng lồ), BERU (Trùng Ảnh Truy Sát – dịch chuyển đấm liên hoàn quanh mục tiêu · Hắc Dực Long Kích – bay lên rồi lao xuống phát nổ) cùng 5 lính bóng tối tấn công dồn dập. Mỗi lính có MÁU BẰNG LƯỢNG MÁU HIỆN TẠI của Jin-Woo. Gai bóng tối liên tục đâm mọi kẻ địch trong 15 m quanh Jin-Woo.' } };
   // nhân vật nguyên tác không nhặt được vũ khí: bù lại chỉ số gốc cao hơn (nhân vật thường: máu 500, tấn công 30)
-  const SIG_STATS = { hp: 20000, atk: 100 };
+  const SIG_STATS = { hp: 20000, atk: 300, old: 100 }; // atk phải bằng BAL.atk (khối CÂN BẰNG CHUNG cuối file); old: mức cũ, boss và quái triệu hồi vẫn tính theo
   const isSig = (o) => !!(o && o.profile ? SIG_WEAPON[o.profile.outfit] : o && SIG_WEAPON[o.outfit]);
   const baseHp = (o) => (isSig(o) ? SIG_STATS.hp : C.HP);   // o: người chơi (có profile) hoặc profile
-  const baseAtk = (o) => (isSig(o) ? SIG_STATS.atk : C.ATK);
+  const baseAtk = (o) => (isSig(o) || hasKit(o) ? SIG_STATS.atk : C.ATK);
   // sức mạnh nội tại của nhân vật nguyên tác. Hiệu ứng "khi đánh" chỉ kích hoạt bằng đòn của vũ khí đặc trưng.
   //  burn/bleed: gây bỏng/chảy máu (ms) · slow: làm chậm (ms) · stunCh+stun: tỉ lệ choáng · combo: đòn thứ n liên tiếp gây bỏng comboBurn
   //  boss: +% sát thương lên quái/boss · crit: tỉ lệ chí mạng x1.8 · low+lowAtk: máu dưới low thì +lowAtk sát thương
@@ -1918,5 +1916,112 @@
   // võ đài: nhân vật nguyên tác (vũ khí đặc trưng, 20000 máu) có đủ chiêu Q, E, C
   const ARENA_POOL = OUTFITS.filter((o) => o.preset && SIG_WEAPON[o.id] && SPECIALS[o.id] && SPECIALS[o.id].r && SPECIALS[o.id].kc).map((o) => o.id);
 
-  return { GIANTS, NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, formAdd, formAtkMul, formDefMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
+  /* ================= CÂN BẰNG CHUNG =================
+     Mọi nhân vật có bộ chiêu: tấn công gốc BAL.atk, đánh thường BAL.normal mỗi đòn. Sát thương chiêu = % tấn công gốc (chưa trừ phòng thủ):
+     Q 500% · E 700% (chỉ một trong hai chiêu Q / E gây sát thương: chiêu đó 1200%) · C 400% · Z 2000%.
+     % là TỔNG khi một mục tiêu trúng đủ mọi đòn của một lượt chiêu (chiêu bấm nhiều lần: cộng cả các lần; chiêu giữ phím: tụ đầy).
+     dmg, fin… khai báo ở trên chỉ còn là TỈ LỆ giữa các đòn trong chiêu; đoạn này nhân lại cho đúng tổng. Muốn chỉnh mức chung: sửa BAL.
+     Thêm kind mới nhiều đòn thì thêm cách cộng tổng vào HITS (không có thì tính dmg × hits + fin).
+     Hút máu: Q (hoặc E nếu Q không gây sát thương) hồi BAL.heal sát thương gây ra, đánh thường hồi BAL.healAtk. */
+  const BAL = { atk: 300, normal: 400, q: 5, e: 7, solo: 12, c: 4, z: 20, heal: 0.3, healAtk: 0.05 };
+  const RAW = C.DMGX * BAL.atk / C.ATK;   // sát thương thật của 1 điểm dmg
+  const NORMAL_DMG = BAL.normal / RAW;    // dmg của một đòn đánh thường
+  const ticks = (from, to, every) => Math.floor((to - from) / every + 1e-6) + 1;
+  const own = (K) => 1 + (K.atk || 0);    // chiêu tự cộng tấn công cho chính nó
+  const nFin = (K) => K.n * K.dmg + K.fin, n1Fin = (K) => (K.n - 1) * K.dmg + K.fin, nDmg = (K) => K.n * K.dmg;
+  const HITS = {
+    buff: (K) => (K.burst ? K.burst.dmg * own(K) : 0), soul: () => 0,
+    cone: (K) => K.dmg * (K.hits || 1), nova: (K) => K.dmg * ((K.hits || 1) + (K.beat ? 1 : 0)), // beat: nhát cuối gấp đôi
+    orb: (K) => K.dmg * (K.recast || 1), chargeorb: (K) => K.dmg * 2, beam: (K) => K.dmgMax || K.dmg,
+    dash: (K) => (K.frenzy ? K.frenzy * K.dmg : (K.hits || 1) * K.dmg + ((K.endHits || 0) + (K.endR ? 1 : 0)) * (K.endDmg || 0) * (K.endHits ? K.vulnMul || 1 : 1)) * (K.recast || 1),
+    meteor: nFin, airpunch: nDmg, tigerhunt: (K) => 2 * K.dmg + K.dmg2, collier: (K) => K.dmg + (K.n - 1) * K.dmg2 + K.fin, partytable: nFin,
+    bajrang: (K) => K.dmg + K.dmg2, amaterasu: (K) => K.ticks * K.dmg, murad: nDmg, chainslam: (K) => K.dmg + K.endDmg, timewinder: (K) => 2 * K.dmg,
+    yjslash: (K) => K.dmg * (1 + K.mult2 + K.slam.mult), sonic: (K) => K.dmg + K.rdmg, eyebeam: (K) => K.ticks * K.dmg,
+    shadowstep: nFin, orarush: (K) => Math.floor(K.dur / K.every) * K.dmg + K.fin, webstrike: (K) => K.web + K.dmg, bloodwhip: n1Fin,
+    bloodpool: (K) => ticks(0, K.dur * 1000, K.every) * K.dmg, yutadash: (K) => K.charges * (K.dmg + K.cursed),
+    rikapunch: (K) => K.dmg + K.cursed + Math.floor(K.dur / K.every) * K.tick, kdwhirl: (K) => K.spin + Math.round(K.travel / K.every) * K.dmg + K.fin,
+    kdtornado: (K) => Math.round(K.dur / K.every) * K.dmg + K.fin, kdhakai: (K) => K.dmg + K.fin, sawdash: nDmg, sawspin: (K) => ticks(K.every, K.dur * 1000, K.every) * K.dmg,
+    shadowslash: n1Fin, shadowdash: (K) => K.chain * K.dmg, raidragon: (K) => K.dmg + K.shocks * K.sdmg, kamui: (K) => K.dmg + K.ticks * K.tdmg + K.fin,
+    suiwheel: nFin, blackclones: nFin, rampage: nFin, omega: (K) => (K.dmg + K.dmg2) * K.tier[K.tier.length - 1], apebeam: n1Fin, obexec: nFin,
+    obrift: (K) => K.n * K.tick + K.fin, akirush: n1Fin, cursedragon: nFin, cleave: nDmg, moonstep: (K) => K.dmg + K.n * K.bdmg, moondragon: (K) => K.dmg + K.cuts * K.cdmg,
+    // C (chiêu phản đòn: tính cả số lần phản tối đa)
+    breath: (K) => ticks(300, K.dur, K.every) * K.dmg, lapseblue: (K) => Math.floor(K.dur / K.every) * K.dmg + K.fin, dashkick: (K) => K.charges * K.dmg,
+    spindash: (K) => (K.rounds || 1) * K.dmg, flipmark: (K) => K.dmg + K.dmg2, hakiguard: (K) => ticks(0, K.dur * 1000, K.every) * K.cdmg,
+    reiatsu: (K) => Math.ceil(K.dur * 1000 / K.every) * K.dmg, aegis: (K) => K.dmg + K.cap, baguaguard: (K) => ticks(0, K.dur * 1000, K.gap) * K.cdmg + K.fin,
+    suiguard: (K) => K.dmg + ticks(0, K.water, K.every) * K.cwater + Math.floor((K.dur * 1000 - K.water) / K.every) * K.cfire,
+    qinshield: (K) => Math.ceil(K.dur * 1000 / K.gap) * K.ctr, moonclones: (K) => K.charges * (K.n * K.dmg + K.cdmg), obguard: (K) => K.fin,
+    curseward: (K) => Math.floor(K.dur * 1000 / K.every) * K.dmg, gravfield: (K) => ticks(200, K.dur, K.every) * K.dmg,
+    riftscythe: (K) => K.dmg + K.ticks * K.rdmg, gunbarrage: (K) => Math.round(K.dur * 1000 / K.every) * K.dmg,
+    // Z
+    rumbling: (K) => K.dmg + 2 * K.qdmg, odmstorm: (K) => nFin(K) * own(K), whitestar: (K) => K.dmg + K.fin, enmastorm: (K) => K.dmg + K.n * K.sdmg + K.fin,
+    hellmemories: (K) => nFin(K) + Math.floor(K.field / K.fieldEvery) * K.fieldDmg, kagebunshin: n1Fin, stormdragon: (K) => K.dmg + K.dmg2, flamethunder: (K) => K.dmg + K.bdmg,
+    blindbomb: (K) => 4 * K.dmg, thunder: (K) => Math.ceil((K.dur * 1000 - 500) / K.every) * K.dmg * own(K), missiles: nDmg, lastbreath: (K) => K.hits * K.dmg,
+    yangdragon: (K) => K.dmg + K.boom * (1 + K.wave2), ruyigiant: (K) => K.n * K.dmg + K.endDmg, spearboost: nDmg, dragonkick: (K) => (K.kicks - 1) * K.dmg + K.fdmg,
+    zedmark: (K) => K.dmg * (1 + K.pct), twindash: (K) => K.dmg + 1.8 * K.dmg2, fiveslash: nDmg, cataclysm: n1Fin, spiderassault: (K) => K.web + nFin(K), demonking: n1Fin,
+    cyberskel: (K) => K.fin * own(K), yutadomain: (K) => ticks(K.first, K.dur * 1000 - 600, K.every) * K.techs.reduce((s, T) => s + T.dmg * (T.crit ? 1.8 : 1), 0) / K.techs.length
+      + Math.ceil((K.dur * 1000 - 800 - K.first) / K.rikaEvery) * K.rikaDmg + K.fin + K.finRika,
+    malevolent: (K) => ticks(K.first, K.dur * 1000, K.every) * K.dmg, moonstorm: (K) => (K.form * 1000 / K.every - 1) * K.dmg + K.fin, powerrush: nFin,
+    apeform: (K) => K.dmg * own(K), akigun: (K) => K.dmg * own(K), obcore: (K) => K.tdmg + K.dmg * own(K), shadowarmy: (K) => Math.round(K.dur * 1000 / K.every) * K.tdmg // gai bóng tối + tuyệt kỹ của Igris, Beru (mỗi K.skEvery ms một chiêu)
+      + Math.floor(K.dur * 1000 / K.skEvery) * Object.values(K.sk).reduce((s, L) => s + L.reduce((a, Q) => a + (Q.n || 1) * Q.dmg - (Q.fin ? Q.dmg - Q.fin : 0), 0) / L.length, 0),
+    wolfdive: (K) => K.dmg + K.dmg2, sunforms: (K) => (K.forms.length - 1) * K.dmg + K.fin,
+  };
+  const BAL_KEYS = ['dmg', 'dmg2', 'dmgMax', 'fin', 'fin2', 'finRika', 'endDmg', 'startDmg', 'boom', 'web', 'cap', 'cursed', 'execDmg', 'tick', 'tdmg', 'sdmg', 'cdmg', 'rdmg', 'bdmg', 'fdmg', 'qdmg', 'rikaDmg', 'fieldDmg', 'cwater', 'cfire', 'ctr'];
+  const hitSum = (K) => { // tổng dmg của một lượt chiêu; 0 = chiêu không gây sát thương
+    if (!K) return 0;
+    if (K.kind === 'rush') return 1;
+    if (HITS[K.kind]) return HITS[K.kind](K) || 0;
+    return (K.dmg > 1 ? K.dmg * (K.hits || 1) : 0) + (K.fin || 0);
+  };
+  const scaled = new Set(), KIT = {}; // KIT[id] = { q, e, c, z: % tấn công gốc (0 = không gây sát thương), heal: 'q' | 'e' | '' }
+  const fit = (K, pct) => { // chia lại sát thương để cả lượt chiêu bằng pct × tấn công gốc
+    if (!pct || scaled.has(K)) return; scaled.add(K);
+    const want = pct * BAL.atk / RAW, k = want / hitSum(K);
+    if (K.kind === 'rush') { K.dmg = want / (K.hits || 1); return; }
+    if (K.kind === 'steel') { K.dmg = K.tdmg = want; return; } // Yasuo, Yone: mỗi nhát đâm và cú lốc đều đủ %
+    for (const f of BAL_KEYS) if (typeof K[f] === 'number' && !(f === 'boom' && K.kind !== 'yangdragon')) K[f] *= k; // boom của chiêu khác là bán kính nổ
+    if (K.kind === 'kdwhirl') K.spin *= k;
+    if (K.burst) K.burst = { ...K.burst, dmg: K.burst.dmg * k };
+    if (K.sk && !Array.isArray(K.sk) && typeof K.sk === 'object') for (const L of Object.values(K.sk)) for (const Q of L) { Q.dmg *= k; if (Q.fin) Q.fin *= k; }
+    if (K.techs) K.techs = K.techs.map((T) => ({ ...T, dmg: T.dmg * k }));
+  };
+  const vn = (v) => String(v).replace(/\B(?=(\d{3})+$)/g, '.');
+  const told = new Set(), tell = (K, pct, heal) => { // mô tả chiêu: bỏ số cũ, ghi mức sát thương mới
+    if (!K || !K.desc || told.has(K)) return; told.add(K);
+    const d = K.desc.replace(/gấp [\d,]+ (lần )?đòn (đánh hiện tại|vũ khí đang cầm|đánh)/g, 'lớn').replace(/ ?\(tối thiểu \d+\)/g, '')
+      .replace(/chém sấm sét \d+% công kích/, 'chém sấm sét').replace(/\d+% công kích/g, 'sát thương lớn').replace(/\d+% (sát thương (vật lý|huyết thuật))/g, '$1').replace(/(đòn cuối|gây thêm) \d+% sát thương/g, '$1 sát thương lớn')
+      .replace(/HỒI MÁU bằng \d+% sát thương gây ra/, 'HỒI MÁU theo sát thương gây ra');
+    K.desc = (pct ? '⚔️ ' + pct * 100 + '% tấn công (' + vn(pct * BAL.atk) + ' sát thương khi trúng đủ)' + (heal ? ' · 💚 hồi máu ' + BAL.heal * 100 + '% sát thương gây ra' : '') + '. ' : '') + d;
+  };
+  for (const id in SPECIALS) {
+    const K = SPECIALS[id], q = hitSum(K) > 0, e = hitSum(K.r) > 0 || !!(K.r && K.r.kind === 'soul'), both = q && e; // soul (Yone E): sát thương riêng, 20% lượng đã gây
+    KIT[id] = { q: q ? (both ? BAL.q : BAL.solo) : 0, e: e ? (both ? BAL.e : BAL.solo) : 0, c: hitSum(K.kc) > 0 ? BAL.c : 0, z: hitSum(K.z) > 0 ? BAL.z : 0, heal: q ? 'q' : e ? 'e' : '' };
+    if (K.r && K.r.kind === 'soul') KIT[id].e = 0;
+  }
+  for (const id in SPECIALS) {
+    const K = SPECIALS[id], P = KIT[id];
+    fit(K, P.q); tell(K, P.q, P.heal === 'q');
+    if (K.r) { fit(K.r, P.e); tell(K.r, P.e, P.heal === 'e'); if (K.r.steal) K.r.steal = 0; } // Black Goku E: hút máu theo mức chung
+    if (K.kc) { fit(K.kc, P.c); tell(K.kc, P.c); }
+    if (K.z) { fit(K.z, P.z); tell(K.z, P.z); }
+  }
+  // tấn công gốc trước khi đổi sang BAL.atk: dùng cho boss, quái triệu hồi, kỹ năng thần thoại, tông xe để chúng giữ nguyên sát thương cũ
+  const hasKit = (o) => !!SPECIALS[(o && o.profile ? o.profile.outfit : o && o.outfit) || ''];
+  const atkLegacy = (o) => (hasKit(o) ? (isSig(o) ? 100 : 30) / BAL.atk : 1);
+  const isNormal = (o, wk) => hasKit(o) && !!WEAPONS[wk] && !SKILLS[wk];
+  const atkScale = (o, wk) => (typeof wk === 'string' && wk.startsWith('sp_') || isNormal(o, wk) ? 1 : atkLegacy(o));
+  // phần sát thương hút thành máu của một đòn trúng: đánh thường BAL.healAtk; chiêu Q (hoặc E) BAL.heal
+  const healPart = (o, wk) => {
+    if (typeof wk !== 'string') return 0;
+    if (!wk.startsWith('sp_')) return isNormal(o, wk) ? BAL.healAtk : 0;
+    const e = wk.endsWith('.r'), P = KIT[e ? wk.slice(3, -2) : wk.slice(3)];
+    return P && P.heal === (e ? 'e' : 'q') ? BAL.heal : 0;
+  };
+  { // những hệ số riêng tính theo tấn công gốc cũ
+    const L = SIG_STATS.old / BAL.atk, Z = SPECIALS.jinwoo.z;
+    delete PASSIVE.toji.spMul; delete PASSIVE.satoru.spMul; // hai nhân vật này từng bị giảm 30% sát thương chiêu
+    SPECIALS.domixi.kc.dmg = 0.1; // chỉ để gây choáng
+    PASSIVE.honglien.spin *= L; SPECIALS.yangjian.kc.stat *= L; Z.mul *= L;
+  }
+
+  return { BAL, KIT, NORMAL_DMG, hasKit, atkLegacy, atkScale, healPart, isNormal, GIANTS, NPC_LOOKS, OUTFITS_ALL, ARAM, ANIME_POOL, ARENA_POOL, GEAR, SIG_WEAPON, SIG_STATS, baseHp, baseAtk, PASSIVE, SAIYAN, formsOf, formMul, formAdd, formAtkMul, formDefMul, spdMul, ZM, zmZoneAt, BOSS_INFO, SERIES, SPECIALS, lineLen, C, WEAPONS, SKILLS, STATS, VEHICLES, MODES, TEAMS, BOSSES, BOSS_BY_MAP, OUTFITS, HAIRS, ACCS, MAPS, genMap, groundAt, resolveCircles, lineBlocked, blinkDest, cleanProfile, rng };
 });

@@ -137,7 +137,6 @@ const BLEED = { dmg: 4 * C.DMGX, every: 1000 };
 const WEAK_MUL = 0.6;
 // giảm tấn công ms mili giây: k = phần sát thương còn lại (mặc định WEAK_MUL); đang bị giảm nặng hơn thì giữ mức nặng hơn
 const setWeak = (o, t, ms, k = WEAK_MUL) => { o.weakK = o.weakUntil > t ? Math.min(o.weakK || WEAK_MUL, k) : k; o.weakUntil = Math.max(o.weakUntil || 0, t + ms); };
-const Q_LIFESTEAL = 0.05; // nhân vật anime (có vũ khí đặc trưng): sát thương chiêu Q (hoặc chiêu ghi ở SPECIALS.<id>.lsSlot, vd Zenitsu: E) hút 5% thành máu
 // skills: k = loại kỹ năng, cd = hồi chiêu (ms), min/max = khoảng cách tới mục tiêu để dùng, warn = thời gian cảnh báo (ms)
 const BOSS_TYPES = {
   demon: { hp: 600, rad: 1.15, h: 3.8, speed: 4.2, melee: { dmg: 28, range: 3.9, arc: 150, knock: 11, at: 600, cd: 1400, w: 'demonhammer' },
@@ -1246,7 +1245,7 @@ function useRush(room, p, id, K, yaw, second, want) {
   if (p.veh) dismount(room, p);
   p[second ? 'rCd' : 'spCd'] = t + K.cd * 1000; p.invisUntil = 0; p.lastAtkAt = t; p.nextAtk = t + K.time + 300;
   const ox = p.x, oz = p.z; p.yaw = Math.atan2(tg.x - ox, tg.z - oz);
-  const w = WEAPONS[p.profile.weapons[p.slot || 0]] || WEAPONS.fist, dmg = Math.max(w.dmg * K.mult, K.min || 0); // chỉ số tấn công, hăng bia… được cộng trong damage()
+  const w = WEAPONS[p.profile.weapons[p.slot || 0]] || WEAPONS.fist, dmg = K.dmg || Math.max(w.dmg * K.mult, K.min || 0); // K.dmg: mức chung ở khối CÂN BẰNG (shared.js); chỉ số tấn công, hăng bia… được cộng trong damage()
   bcast(room, { t: 'sp', id: p.id, o: id, r: second ? 1 : 0, x: r2(p.x), y: r2(p.y), z: r2(p.z), yaw: r2(p.yaw), tg: tg.id });
   if (K.god) p.godUntil = Math.max(p.godUntil || 0, t + K.god); // Toji: miễn nhiễm mọi sát thương
   if (K.blink) return blinkStrike(room, p, tg, K, dmg, wk, map), true;
@@ -2136,8 +2135,8 @@ function useYangDragon(room, p, K, m) {
   bcast(room, { t: 'zsk', id: p.id, x: r2(sx), y: r2(sy), z: r2(sz), lx: r2(lx), lz: r2(lz), yaw: r2(ay), d: K.delay / 1000 });
   if (p.bot) room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) { p.x = lx; p.z = lz; S.resolveCircles(map, p, C.PLAYER_R); } } });
   room.actions.push({ at: t + K.delay * 0.55, fn: () => { if (!p.alive) return; const h = beamHit(room, p, sx, sy, sz, ay, dist, K.w, K.dmg, K.knock, wk); afterHit(room, p, { up: K.air }, h); } });
-  room.actions.push({ at: t + K.delay, fn: () => { if (!p.alive) return; const h = areaHit(room, p, lx, 1, lz, K.rad, K.boom, K.knock2, wk, { flat: 1, maxY: 5 }); afterHit(room, p, { up: K.air }, h); } });
-  room.actions.push({ at: t + K.delay + K.wave2Ms, fn: () => { if (!p.alive) return; areaHit(room, p, lx, 1, lz, K.rad, K.boom * K.wave2, K.knock2, wk, { flat: 1, maxY: 5 }); bcast(room, { t: 'yj', k: 'wave2', x: r2(lx), z: r2(lz), r: K.rad }); } });
+  room.actions.push({ at: t + K.delay, fn: () => { if (!p.alive) return; const h = areaHit(room, p, lx, 1, lz, K.rad, K.boom, K.knock2, wk, { flat: 1, maxY: 12 }); afterHit(room, p, { up: K.air }, h); } });
+  room.actions.push({ at: t + K.delay + K.wave2Ms, fn: () => { if (!p.alive) return; areaHit(room, p, lx, 1, lz, K.rad, K.boom * K.wave2, K.knock2, wk, { flat: 1, maxY: 12 }); bcast(room, { t: 'yj', k: 'wave2', x: r2(lx), z: r2(lz), r: K.rad }); } });
   return true;
 }
 function useSpearBoost(room, p, K) {
@@ -2737,7 +2736,7 @@ function spawnBoss(room, x, z, nPlayers) {
   // chỉ số boss = tổng chỉ số của mọi người chơi trong phòng (kể cả bot) × BOSS.hpMul / atkMul / defMul: máu, tấn công, phòng thủ
   const ps = [...room.players.values()], sum = (f) => ps.reduce((s, p) => s + f(p), 0);
   const hp = sum((p) => p.maxHp || C.HP) * BOSS.hpMul;
-  const atk = Math.max(C.ATK, sum((p) => S.baseAtk(p) + ((p.st && p.st.atk) || 0)) * BOSS.atkMul);
+  const atk = Math.max(C.ATK, sum((p) => (S.baseAtk(p) + ((p.st && p.st.atk) || 0)) * S.atkLegacy(p)) * BOSS.atkMul);
   const def = sum((p) => C.DEF + ((p.st && p.st.def) || 0)) * BOSS.defMul;
   const next = {}; T.skills.forEach((K, i) => { next[K.id || K.k] = t + (K.ult ? ULT.first : K.first || i * 2500); });
   const m = { id: nextPid++, mob: true, kind: 'boss', bt, name: S.BOSSES[bt].name, team: -1, x, y: 0, z, yaw: 0, sp: 0, flags: 0, hp, maxHp: hp,
@@ -2794,7 +2793,7 @@ function executeAction(room, a) {
   if (a.fn) return a.fn();
   const att = room.players.get(a.pid);
   if (!att || !att.alive) return;
-  const w = WEAPONS[a.wk];
+  const w = S.hasKit(att) ? { ...WEAPONS[a.wk], dmg: S.NORMAL_DMG / ((WEAPONS[a.wk].proj || {}).count || 1) } : WEAPONS[a.wk]; // nhân vật có bộ chiêu: mọi đòn đánh thường bằng nhau (S.BAL.normal)
   if (w.type === 'melee' && w.glove && att.qinZUntil > now() && att.profile.outfit === 'qinshi') { // Tần Thủy Hoàng Z: đòn thường thành chưởng bay xa
     const Kz = SPECIALS.qinshi.z, P = { ...Kz.proj, eff: Kz.eff };
     fireWeapon(room, att, a.yaw, P, w.dmg * Kz.mult * (a.mv === 'air' ? 1.2 : 1), Math.max(w.knock || 0, Kz.knock), a.wk, P.speed * P.life, a.pitch); return; // chưởng trắng đẩy lùi mục tiêu
@@ -2912,9 +2911,9 @@ function areaHit(room, att, x, y, z, r, dmg, knock, wk, opt) {
     if (opt && opt.maxY !== undefined && tg.y > opt.maxY) continue;
     const dx = tg.x - x, dz = tg.z - z, d = Math.hypot(dx, dz);
     if (d > r + (tg.rad || C.PLAYER_R) || Math.abs(tg.y + 0.9 - y) > r + 1.2) continue;
-    const f = opt && opt.flat ? 1 : 1 - 0.5 * Math.min(1, d / r);
+    const f = (opt && opt.flat) || (!att.mob && S.healPart && S.hasKit(att) && S.atkScale(att, wk) === 1) ? 1 : 1 - 0.5 * Math.min(1, d / r); // chiêu và đòn thường của nhân vật: không giảm theo khoảng cách
     const fx = opt && opt.fx;
-    hits.push(tg); damage(room, att, tg, (fx && fx.pct) || (opt && opt.exact) ? dmg : Math.round(dmg * f), dx / (d || 1), dz / (d || 1), knock, wk, fx);
+    hits.push(tg); damage(room, att, tg, dmg * f, dx / (d || 1), dz / (d || 1), knock, wk, fx);
   }
   return hits;
 }
@@ -2961,7 +2960,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
   const BM = att.kind === 'boss' && BOSS_TYPES[att.bt] ? BOSS_TYPES[att.bt].atkMul || 1 : 1; // boss Gojo: giảm 20% mọi sát thương
   if (pure) dmg = (fx.pct ? (fx.cur ? tg.hp : tg.maxHp) * fx.pct : dmg) * BM * (att.mob && att.weakUntil > now() ? att.weakK || WEAK_MUL : 1); // fx.cur: theo % máu hiện tại
   else {
-    dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK : 1) * (att.dmgMul || 1) * BM;
+    dmg *= C.DMGX * (att.st ? (S.baseAtk(att) + (att.st.atk || 0)) / C.ATK * S.atkScale(att, wk) : 1) * (att.dmgMul || 1) * BM;
     if (att.form) dmg *= S.formAtkMul(att); // biến hình Saiyan: +10% tấn công mỗi dạng (dạng có F.atk riêng: theo F.atk)
     if (tg.form) dmg /= S.formDefMul(tg);   // …và +10% phòng thủ mỗi dạng (F.def riêng: theo F.def)
     if (att.alloutUntil > now()) dmg *= att.alloutMult || 1; // K'Sante Tất tay
@@ -3049,7 +3048,7 @@ function damage(room, att, tg, dmg, dx, dz, knock, wk, fx) {
     room.actions.push({ at: t + 230, fn: () => { if (att.alive && tg.alive) damage(room, att, tg, PAk.spin, dx, dz, 2, 'sp_honglien.p', { crit: 1 }); } });
   }
   if (att.qinZUntil > t && final > 0 && att.alive && tg !== att && !att.mob) { const h = Math.min(att.maxHp - att.hp, Math.round(final * SPECIALS.qinshi.z.ls * (tg.mob && tg.kind !== 'boss' ? 0.5 : 1))); if (h > 0) { att.hp += h; healed += h; } } // Tần Thủy Hoàng Z: hút máu
-  if (!att.mob && att.profile && S.SIG_WEAPON[att.profile.outfit] && wk === 'sp_' + att.profile.outfit + ((SPECIALS[att.profile.outfit] || {}).lsSlot || '') && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * Q_LIFESTEAL)); if (h > 0) { att.hp += h; healed += h; } } // chiêu Q: hút máu
+  if (!att.mob && att.profile && final > 0 && att.alive && tg !== att) { const h = Math.min(att.maxHp - att.hp, Math.round(final * S.healPart(att, wk))); if (h > 0) { att.hp += h; healed += h; } } // hút máu: chiêu Q (hoặc E) 30%, đánh thường 5% (S.BAL)
   if (!att.mob && att.profile && att.profile.outfit === 'viego' && final > 0 && tg !== att) { // Viego: Q đánh dấu 5 giây · đánh thường vào mục tiêu có dấu hồi 5% sát thương gây ra
     if (wk === 'sp_viego') { tg.vgMark = { by: att.id, until: t + 5000 }; bcast(room, { t: 'vmark', id: tg.id, by: att.id, d: 5 }); }
     else if (wHit && tg.vgMark && tg.vgMark.by === att.id && tg.vgMark.until > t && att.alive) { const h = Math.min(att.maxHp - att.hp, Math.round(final * 0.05)); if (h > 0) { att.hp += h; healed += h; } }

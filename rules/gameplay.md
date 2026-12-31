@@ -3,7 +3,7 @@
 ## Nhân vật cosplay
 
 1. Mỗi nhân vật có đủ 4 chiêu: Q (`SPECIALS.<id>`), E (`.r`), C (`.kc`), Z (`.z`, chiêu cuối, hồi lâu nhất).
-2. Nhân vật cosplay có vũ khí đặc trưng (`sig: 1, noLoot: 1`) và dùng `SIG_STATS` (7000 máu, 100 tấn công).
+2. Nhân vật cosplay có vũ khí đặc trưng (`sig: 1, noLoot: 1`) và dùng `SIG_STATS` (20000 máu, 300 tấn công). Sát thương chiêu theo mức chung `BAL` cuối `public/shared.js`, không chỉnh lẻ từng chiêu.
 3. Chiêu có điều kiện (cộng dồn, hồn về xác…) phải có tín hiệu trên HUD hoặc hiệu ứng để người chơi biết.
 
 ## Khống chế (CC)
