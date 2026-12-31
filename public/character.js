@@ -1315,6 +1315,7 @@ export function buildWeapon(key) {
       const K = {
         enma:         ['#1a0e24', '#b04aff', '#2a1a3a', '#c79cff', '#8a2aff', 'oval', 0.05],
         kusanagi:     ['#1a1a1c', '#7a4ac0', '#d8d8e0', '#e8eef8', '#8ab8ff', 'none', 0.0],
+        akisword:     ['#141418', '#8a1a1a', '#2a2a30', '#d4dae6', '#ffffff', 'none', 0.0],
         nichirin:     ['#141418', '#3a3a44', '#1a1a1a', '#1c1c22', '#4ab8ff', 'square', 0.04],
         thunderblade: ['#f5d040', '#ffffff', '#e8a01a', '#f4f0e0', '#ffe84a', 'oval', 0.04],
         yasuosword:   ['#2a2018', '#7ab8e0', '#8a6a3a', '#e8f0f8', '#7ad0ff', 'oval', 0.03],
