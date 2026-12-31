@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Fighter, buildWeapon } from './character.js';
 import { buildMap, makePickup } from './maps.js';
-import { M, G, put, setOutline } from './gfx.js';
+import { M, G, put, setOutline, outlineMat } from './gfx.js';
 import { buildVehicle } from './vehicles.js';
 import { Dragon } from './bosses.js';
 import { smallCrow } from './spirits.js';
@@ -1085,6 +1085,7 @@ function exitGame() {
   if (!game) return;
   if ($('corepanel')) $('corepanel').style.display = 'none';
   game.scene.traverse((o) => { if (o.geometry && o.userData.own) o.geometry.dispose(); });
+  if (game.partMesh) game.partMesh.dispose();
   $('tags').innerHTML = ''; $('hint').style.display = 'none'; $('bossbar').style.display = 'none'; $('bossst').style.display = 'none'; $('invisfx').style.opacity = 0;
   document.querySelectorAll('.dmg').forEach((e) => e.remove());
   game = null; if (document.pointerLockElement) document.exitPointerLock(); $('demobar').style.display = 'none';
@@ -1095,13 +1096,59 @@ function later(sec, fn) { game.timers.push({ t: sec, fn }); }
 const basicMats = new Map();
 const bmat = (c, o = 1) => { const k = c + o; if (!basicMats.has(k)) basicMats.set(k, new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o })); return basicMats.get(k); };
 const partGeo = new THREE.BoxGeometry(1, 1, 1);
+partGeo.userData.shared = true;
+// hạt: tất cả chung một InstancedMesh (một lệnh vẽ) thay vì mỗi hạt một mesh
+const PART_MAX = 1500, partMat = new THREE.MeshBasicMaterial(), partDummy = new THREE.Object3D(), partColors = new Map();
+const partColor = (c) => { let k = partColors.get(c); if (!k) partColors.set(c, (k = new THREE.Color(c))); return k; };
+function addPart(p) { if (game.parts.length < PART_MAX) game.parts.push(p); }
+function updateParts(g, dt) {
+  let im = g.partMesh;
+  if (!im) {
+    im = g.partMesh = new THREE.InstancedMesh(partGeo, partMat, PART_MAX);
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.setColorAt(0, partColor('#ffffff')); im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    im.frustumCulled = false; g.scene.add(im);
+  }
+  const list = g.parts; let n = 0;
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i]; p.life -= dt; p.vy -= p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.life <= 0 || p.y < 0) continue;
+    const s = Math.max(0.001, p.size * (p.life / p.max));
+    partDummy.position.set(p.x, p.y, p.z); partDummy.scale.setScalar(s); partDummy.updateMatrix();
+    im.setMatrixAt(n, partDummy.matrix); im.setColorAt(n, p.c);
+    list[n++] = p;
+  }
+  list.length = n; im.count = n;
+  for (const a of [im.instanceMatrix, im.instanceColor]) { a.clearUpdateRanges?.(); a.addUpdateRange?.(0, n * a.itemSize); a.needsUpdate = n > 0; } // chỉ gửi phần đang dùng lên GPU
+}
+// hiệu ứng hết hạn: trả lại bộ nhớ GPU của hình học tạo riêng cho nó (nếu không, đánh càng lâu càng giật)
+function freeFx(obj) { if (obj.userData.borrowed) return; obj.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !o.userData.outline && !o.geometry.userData.shared && !o.isSprite) o.geometry.dispose(); }); }
+/* Người ở xa bỏ viền đen; chi tiết li ti (mắt, cúc áo…) không đổ bóng: bớt nhiều lệnh vẽ, gần như không thấy khác.
+   Dùng layers để không đụng tới .visible mà các hiệu ứng khác đang điều khiển. */
+function lodTick(g) {
+  if (g.t < (g.lodAt || 0)) return; g.lodAt = g.t + 0.4;
+  const cam = g.cam.position;
+  const each = (f) => {
+    if (!f || !f.group) return;
+    const far = Math.hypot(f.group.position.x - cam.x, f.group.position.z - cam.z) > 26 * Math.max(1, f.group.scale.y); // boss to thì giữ viền xa hơn
+    f.group.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.material === outlineMat) { o.layers.set(far ? 1 : 0); return; }
+      if (o.castShadow && !o.userData.lodSeen) {
+        o.userData.lodSeen = true;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 0.07) o.castShadow = false;
+      }
+    });
+  };
+  for (const p of g.players.values()) each(p.fighter);
+  for (const m of g.mobs.values()) each(m.fighter);
+}
 function burst(x, y, z, color, n = 10, speed = 5, life = 0.45, size = 0.12, grav = 10) {
   const pf = gfx.part; if (pf < 1) n = Math.floor(n * pf + Math.random()); // đồ hoạ thấp: ít hạt hơn
   for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(partGeo, bmat(color)); m.position.set(x, y, z); m.scale.setScalar(size);
     const a = Math.random() * 6.28, e = Math.random() * 1.2 - 0.2, s = speed * (0.4 + Math.random() * 0.8);
-    game.scene.add(m);
-    game.parts.push({ m, vx: Math.cos(a) * Math.cos(e) * s, vy: Math.sin(e) * s + speed * 0.3, vz: Math.sin(a) * Math.cos(e) * s, life, max: life, size, grav });
+    addPart({ x, y, z, c: partColor(color), vx: Math.cos(a) * Math.cos(e) * s, vy: Math.sin(e) * s + speed * 0.3, vz: Math.sin(a) * Math.cos(e) * s, life, max: life, size, grav });
   }
 }
 // tóe máu khi trúng đòn: tia máu bắn ra xa người ra đòn, sương máu và vệt máu loang trên mặt đất
@@ -1113,10 +1160,9 @@ function bloodFx(v, att, dmg) {
   let dx = att ? v.x - att.x : Math.random() - 0.5, dz = att ? v.z - att.z : Math.random() - 0.5; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   const pf = Math.min(1, gfx.part), n = Math.max(3, Math.round((6 + Math.min(9, dmg / 15)) * big * pf));
   for (let i = 0; i < n; i++) {
-    const size = (0.05 + Math.random() * 0.08) * (big > 1 ? 1.5 : 1), m = new THREE.Mesh(partGeo, bmat(i % 3 ? '#b0101c' : '#6a0710')); m.scale.set(size, size * (1 + Math.random() * 1.6), size);
-    m.position.set(v.x, hy + (Math.random() - 0.5) * 0.5, v.z); g.scene.add(m);
+    const size = (0.05 + Math.random() * 0.08) * (big > 1 ? 1.5 : 1);
     const sp = (3 + Math.random() * 6) * big, sd = (Math.random() - 0.5) * 1.5, c = Math.cos(sd), s = Math.sin(sd);
-    g.parts.push({ m, vx: (dx * c - dz * s) * sp, vy: 1.5 + Math.random() * 4, vz: (dx * s + dz * c) * sp, life: 0.45 + Math.random() * 0.4, max: 0.7, size, grav: 16 });
+    addPart({ x: v.x, y: hy + (Math.random() - 0.5) * 0.5, z: v.z, c: partColor(i % 3 ? '#b0101c' : '#6a0710'), vx: (dx * c - dz * s) * sp, vy: 1.5 + Math.random() * 4, vz: (dx * s + dz * c) * sp, life: 0.45 + Math.random() * 0.4, max: 0.7, size, grav: 16 });
   }
   burst(v.x, hy, v.z, '#8a0814', Math.round(5 * big), 2.2, 0.55, 0.2 * big, -1.2); // sương máu bay lơ lửng
   if (v.y < 1 && g.fxs.length < 90) {
@@ -1275,6 +1321,7 @@ function sigFx(p, w, x, y, z, yaw, R) {
 function dmgText(x, y, z, txt, cls) {
   tmpV.set(x, y, z).project(game.cam);
   if (tmpV.z > 1) return;
+  const old = document.getElementsByClassName('dmg'); if (old.length >= 40) old[0].remove();
   const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = txt;
   el.style.left = ((tmpV.x * 0.5 + 0.5) * innerWidth) + 'px'; el.style.top = ((-tmpV.y * 0.5 + 0.5) * innerHeight) + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), /shout/.test(cls) ? 1700 : 900);
@@ -3098,6 +3145,7 @@ function ghostImage(f, color, life, opacity) {
     for (const c of o.children) walk(c);
   };
   walk(f.group);
+  grp.userData.borrowed = true; // hình học là của nhân vật đang sống: không huỷ
   addFx(grp, life, (u) => { mat.opacity = opacity * (1 - u); });
   return grp;
 }
@@ -6125,12 +6173,8 @@ function updateGame(dt) {
     if (pr.life < -1) { g.scene.remove(pr.mesh); g.projs.delete(id); }
   }
   // fx + hạt
-  for (let i = g.fxs.length - 1; i >= 0; i--) { const f = g.fxs[i]; f.t += dt; const u = Math.min(1, f.t / f.life); f.fn(u); if (u >= 1) { g.scene.remove(f.obj); g.fxs.splice(i, 1); } }
-  for (let i = g.parts.length - 1; i >= 0; i--) {
-    const p = g.parts[i]; p.life -= dt; p.vy -= p.grav * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
-    p.m.scale.setScalar(Math.max(0.001, p.size * (p.life / p.max)));
-    if (p.life <= 0 || p.m.position.y < 0) { g.scene.remove(p.m); g.parts.splice(i, 1); }
-  }
+  for (let i = g.fxs.length - 1; i >= 0; i--) { const f = g.fxs[i]; f.t += dt; const u = Math.min(1, f.t / f.life); f.fn(u); if (u >= 1) { g.scene.remove(f.obj); freeFx(f.obj); g.fxs.splice(i, 1); } }
+  updateParts(g, dt); lodTick(g);
   g.mapObj.update(g.t, dt);
   zombieUpdate(g, dt);
   const noChest = g.me && S.SIG_WEAPON[g.me.profile.outfit]; // nhân vật nguyên tác: ẩn rương vũ khí

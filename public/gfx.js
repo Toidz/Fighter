@@ -49,7 +49,7 @@ export function outlined(mesh, t = 1.07) {
 const geoCache = new Map();
 export function geo(key, make) {
   let g = geoCache.get(key);
-  if (!g) { g = make(); geoCache.set(key, g); }
+  if (!g) { g = make(); g.userData.shared = true; geoCache.set(key, g); }
   return g;
 }
 
