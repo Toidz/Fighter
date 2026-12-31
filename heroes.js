@@ -1636,13 +1636,42 @@ module.exports = function createHeroes(A) {
   };
 
   /* ------------------------------------------------------------ Chainsaw Man (Denji) */
-  // Q Cưa Xé: lao K.len m (người chơi tự lướt ở client, bot do server dời), K.n nhát cưa dọc đường lao, nhát cuối hất văng
+  // Q Cưa Xé: lao K.len m (người chơi tự lướt ở client, bot do server dời), K.n nhát cưa dọc đường lao (nhát đầu lúc K.from quãng lao), nhát cuối hất văng.
+  // Lúc thức tỉnh là Chainsaw Blitz (sawblitz): xa và nhanh hơn, mỗi nhát khựng K.stun ms, nhát cuối K.fin
   sp.sawdash = function (room, p, K, yaw, second) {
     const t = now(), wk = wkOf(p, second ? '.r' : ''), x0 = p.x, y0 = p.y, z0 = p.z, len = S.lineLen(mapOf(room), x0, z0, yaw, K.len);
     setCd(p, second, K, t); busy(p, t, K.time + 250); p.yaw = yaw; if (p.veh) dismount(room, p);
     if (p.bot) { p.x += Math.sin(yaw) * len; p.z += Math.cos(yaw) * len; }
     bcast(room, { ...spMsg(p, second, yaw), x: r2(x0), y: r2(y0), z: r2(z0), len: r2(len), d: K.time / 1000, n: K.n, ev: K.every / 1000 });
-    for (let i = 0; i < K.n; i++) later(room, K.time * 0.5 + i * K.every, () => { if (p.alive) beamHit(room, p, x0, y0, z0, yaw, len + 1, K.w, K.dmg, i === K.n - 1 ? K.knock : 1, wk, { eff: { bleed: K.bleed } }); });
+    for (let i = 0; i < K.n; i++) later(room, K.time * (K.from || 0.5) + i * K.every, () => {
+      if (!p.alive) return; const last = i === K.n - 1, st = last ? 0 : K.stun || 0;
+      const hs = beamHit(room, p, x0, y0, z0, yaw, len + 1, K.w, last && K.fin || K.dmg, last ? K.knock : K.push ?? 1, wk, { eff: { bleed: K.bleed, ...(st ? { stun: st } : {}) } });
+      if (st) for (const o of hs || []) stunMob(o, st, now());
+    });
+    return true;
+  };
+  sp.sawblitz = sp.sawdash;
+  // E lúc thức tỉnh – Devil's Devour: lướt tới mục tiêu trong K.dash ms (server dời, dừng cách K.reach m), hàm cưa ngoạm giữ chặt (kéo về trước mặt, choáng suốt),
+  // cú ngoạm K.dmg, sau K.grab ms nghiền K.n nhịp mỗi K.every ms (K.dmg), chờ K.wind ms rồi cắn xé K.fin (cả kẻ địch trong K.rad m quanh mục tiêu) + hất văng
+  sp.devildevour = function (room, p, K, yaw, second, m) {
+    const t = now(), wk = wkOf(p, second ? '.r' : '');
+    let tg = m && m.tg ? targets(room).find((o) => o.id === +m.tg && o.alive && !friendly(p, o)) : null;
+    if (!tg) tg = aimFoe(room, p, yaw, K.range, 0.4, t) || (p.bot ? foesNear(room, p, K.range, t)[0] : null);
+    if (!tg || Math.hypot(tg.x - p.x, tg.z - p.z) > K.range + (tg.rad || 0) + 3) return false; // không có mục tiêu: không mất lượt
+    if (p.veh) dismount(room, p);
+    const from = pos(p), a = Math.atan2(tg.x - p.x, tg.z - p.z), sx = Math.sin(a), sz = Math.cos(a), gap = K.reach + (tg.rad || C.PLAYER_R), go = S.lineLen(mapOf(room), p.x, p.z, a, Math.max(0, Math.hypot(tg.x - p.x, tg.z - p.z) - gap));
+    const x2 = p.x + sx * go, z2 = p.z + sz * go, at = K.dash + K.grab, end = at + (K.n - 1) * K.every + K.wind;
+    setCd(p, second, K, t); busy(p, t, end + 250); freeCc(p, t, end + 100); p.yaw = a;
+    jirenMove(room, p, x2, z2, K.dash);
+    bcast(room, { ...spMsg(p, second, a), ...from, x2: r2(x2), z2: r2(z2), tg: tg.id });
+    let held = false; const on = () => p.alive && held && tg.alive;
+    later(room, K.dash, () => { // ngoạm: kéo sát về trước mặt rồi giữ
+      if (!p.alive || !tg.alive || Math.hypot(tg.x - x2, tg.z - z2) > gap + 4.5) return; held = true;
+      const hold = end - K.dash + 80; damage(room, p, tg, K.dmg, sx, sz, 0, wk, { eff: { stun: hold } }); stunMob(tg, hold, now());
+      if (tg.kind !== 'boss') pullTo(room, tg, x2 + sx * gap, z2 + sz * gap, 80);
+    });
+    for (let i = 0; i < K.n; i++) later(room, at + i * K.every, () => { if (on()) damage(room, p, tg, K.dmg, sx, sz, 0, wk, { eff: { bleed: K.bleed } }); });
+    later(room, end, () => { if (!p.alive || !held) return; for (const o of foesAt(room, p, x2 + sx * gap, z2 + sz * gap, K.rad)) if (Math.abs((o.y || 0) - p.y) < 3.5) damage(room, p, o, K.fin, sx, sz, K.knock, wk, { eff: { bleed: K.bleed } }); });
     return true;
   };
   // E Cuồng Cưa: xoay người K.dur giây, mỗi K.every ms cưa trúng mọi kẻ địch trong K.rad m quanh người (đi theo người)
@@ -1665,14 +1694,14 @@ module.exports = function createHeroes(A) {
     for (let s = 1; s <= K.dur; s++) later(room, s * 1000, () => { if (p.devilRegen === tok && p.alive) healBy(room, p, p.maxHp * K.regen); });
     return true;
   };
-  // Z Ác Quỷ Cưa Máy: biến hình K.dur giây, chỉ buff + hút máu (postDamage), người chơi tự điều khiển
+  // Z Ác Quỷ Cưa Máy: biến hình K.dur giây, buff + hút máu (postDamage), Q / E đổi thành Chainsaw Blitz / Devil's Devour
   z.csmdevil = function (room, p, K) {
     const t = now(), ms = K.dur * 1000, tok = p.csm = { until: t + ms, K };
     if (p.veh) dismount(room, p);
     p.buff = { atk: K.atk, def: K.def, spd: K.spd, dur: K.dur }; p.buffUntil = t + ms;
-    freeCc(p, t, ms); busy(p, t, 500);
+    freeCc(p, t, ms); busy(p, t, 500); p.spCd = p.rCd = 0; // Q / E đổi sang bộ chiêu chainsawdevil (asPossessed ở server.js)
     bcast(room, { t: 'zsk', id: p.id, k: 'csm', ...pos(p), d: K.dur });
-    later(room, ms, () => { if (p.csm === tok) { p.csm = null; bcast(room, { t: 'zsk', id: p.id, k: 'csmend', ...pos(p) }); } });
+    later(room, ms, () => { if (p.csm === tok) { p.csm = null; p.spCd = p.rCd = 0; bcast(room, { t: 'zsk', id: p.id, k: 'csmend', ...pos(p) }); } });
     return true;
   };
 

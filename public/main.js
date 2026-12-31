@@ -5377,12 +5377,12 @@ function trySpecial(second) {
     const len = S.lineLen(g.map, L.x, L.z, castYaw, K.dlen), dur = K.dtime / 1000;
     L.dashT = dur; L.dvx = Math.sin(castYaw) * len / dur; L.dvz = Math.cos(castYaw) * len / dur;
   }
-  else if (K.kind === 'dash' || K.kind === 'arckick' || K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'yutadash' || K.kind === 'sawdash') { // sawdash (Chainsaw Man Q) · viegodash (Viego E): tụ lực rồi lướt, tới nơi chém rồng khí // arckick (Deku Q): lướt rồi đá
+  else if (K.kind === 'dash' || K.kind === 'arckick' || K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'yutadash' || K.kind === 'sawdash' || K.kind === 'sawblitz') { // sawdash, sawblitz (Chainsaw Man Q) · viegodash (Viego E): tụ lực rồi lướt, tới nơi chém rồng khí // arckick (Deku Q): lướt rồi đá
     let yaw = castYaw;
     const go = () => {
       if (!me.alive || L.freezeT > 0) return;
       const lock = K.lock && fz && fz.alive; if (lock) L.yaw = me.yaw = camYaw = yaw = Math.atan2(fz.x - L.x, fz.z - L.z); // mục tiêu chạy trong lúc gồng: quay theo nó
-      let len = S.lineLen(g.map, L.x, L.z, yaw, lock ? K.lock + 3 : K.len); const dur = K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'yutadash' || K.kind === 'sawdash' ? K.time / 1000 : 0.24;
+      let len = S.lineLen(g.map, L.x, L.z, yaw, lock ? K.lock + 3 : K.len); const dur = K.kind === 'viegodash' || K.kind === 'smashkick' || K.kind === 'yutadash' || K.kind === 'sawdash' || K.kind === 'sawblitz' ? K.time / 1000 : 0.24;
       if (fz) len = Math.min(len, Math.max(0, Math.hypot(fz.x - L.x, fz.z - L.z) - (K.kind === 'smashkick' ? 1.15 : 1)));
       L.dashT = dur; L.dvx = Math.sin(yaw) * len / dur; L.dvz = Math.cos(yaw) * len / dur;
     };

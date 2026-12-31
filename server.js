@@ -2293,10 +2293,10 @@ function useC(room, p, m) {
   room.actions.push({ at: t + K.delay, fn: () => { if (p.alive) areaHit(room, p, p.x, p.y + 0.9, p.z, K.rad, K.dmg, K.knock, 'sp_domixi.c', { flat: 1 }); } });
   return true;
 }
-// Viego đang nhập xác: tung chiêu Q / E / C theo nhân vật bị nhập (đổi tạm outfit như Sylas dùng chiêu cướp được)
+// Viego đang nhập xác: tung chiêu Q / E / C theo nhân vật bị nhập (đổi tạm outfit như Sylas dùng chiêu cướp được). Chainsaw Man thức tỉnh (p.csm): bộ chiêu chainsawdevil
 function asPossessed(p, fn) {
-  if (!p.poss || !p.poss.o || p.possIn || p.poss.until <= now()) return null;
-  const own = p.profile.outfit; p.profile.outfit = p.poss.o; p.possIn = true;
+  const o = p.csm && p.csm.until > now() ? 'chainsawdevil' : p.poss && p.poss.until > now() ? p.poss.o : null; if (!o || p.possIn) return null;
+  const own = p.profile.outfit; p.profile.outfit = o; p.possIn = true;
   try { return fn(); } finally { p.profile.outfit = own; p.possIn = false; }
 }
 // Goku phím G – Kaioken: mỗi lần bấm +1 cấp (tối đa K.max), đốt máu; không hết hạn – mất khi bị hạ

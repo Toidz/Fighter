@@ -276,6 +276,19 @@ ART.moonblade = {
   Z(g) { disc(g, '#ff7a6a'); crescent(g, 60, 62, 46, -0.5, 0.55); g.beginPath(); g.ellipse(72, 68, 22, 13, -0.3, 0, TAU); glow(g, MNT, 16, () => fill(g, '#ffe6b0')); ink(g, 3); g.beginPath(); g.arc(72, 68, 9, 0, TAU); fill(g, MNT); g.beginPath(); g.ellipse(72, 68, 3, 9, 0, 0, TAU); fill(g, '#14060a'); },
 };
 
+ART.chainsawdevil = {
+  Q(g) { disc(g, CSR); // hai lưỡi cưa bắt chéo lao trong vệt đỏ
+    speedLines(g, 34, 66, 34, 6, '#ff9a80aa', 10, 3); sawBar(g, 22, 104, 106, 24, 13); sawBar(g, 106, 104, 22, 24, 13);
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64 - s * 52, 18); g.quadraticCurveTo(64, 60, 64 + s * 48, 112); g.lineWidth = 4; glow(g, '#ff2a1a', 12, () => { g.strokeStyle = '#ffd0c0'; g.stroke(); }); }
+    sparks(g, 64, 62, 9, 24); },
+  E(g) { disc(g, '#7a0a12'); // hàm cưa khổng lồ ngoạm vào giữa
+    const jaw = (s) => { g.save(); g.translate(64, 64); g.scale(1, s);
+      g.beginPath(); g.moveTo(-56, -10); g.quadraticCurveTo(-50, -56, 0, -56); g.quadraticCurveTo(50, -56, 56, -10); g.quadraticCurveTo(0, -30, -56, -10); g.closePath(); glow(g, '#ff2a1a', 12, () => fill(g, '#24242c')); ink(g, 3.5);
+      g.beginPath(); g.moveTo(-52, -13); g.quadraticCurveTo(0, -33, 52, -13); g.lineWidth = 6; g.strokeStyle = '#d8dde4'; g.stroke();
+      g.fillStyle = '#f4efe2'; for (let i = 0; i < 7; i++) { const x = -45 + i * 13, u = x / 52, b = -23 + u * u * 11; g.beginPath(); g.moveTo(x, b); g.lineTo(x + 6, b + (i % 3 ? 17 : 22)); g.lineTo(x + 12, b); g.fill(); } g.restore(); };
+    g.beginPath(); g.ellipse(64, 64, 46, 24, 0, 0, TAU); fill(g, '#3a0408'); jaw(1); jaw(-1);
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(64 + s * 24, 24, 9, 4, s * 0.35, 0, TAU); glow(g, '#ff2a2a', 10, () => fill(g, '#ff4a3a')); } sparks(g, 64, 64, 9, 20); },
+};
 ART.chainsaw = {
   Q(g) { disc(g, CSO); speedLines(g, 40, 70, 30, 5, '#ffd0a0aa', 8, 2.5); sawBar(g, 20, 96, 110, 34, 12); sparks(g, 104, 38, 7, 18); },
   E(g) { disc(g, '#ffa04a');

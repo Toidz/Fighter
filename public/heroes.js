@@ -5,11 +5,12 @@ import { Fighter, buildWeapon } from './character.js';
 import { yjDragon } from './dragon.js';
 import { buildRika } from './rika.js';
 import { foxHead } from './aki.js';
+import { sawJaws } from './sawjaw.js';
 import { raven, smallCrow, featherBlade, sunSeal, crowFeather, moonWolf, moonShield, stormFang, corona } from './spirits.js';
 import { M, G, put, toon, outlined, canvasTex } from './gfx.js';
 
 const S = window.SHARED, C = S.C, SPS = S.SPECIALS;
-export const HERO_IDS = new Set(['obrakhan', 'obrakhancore', 'orangegi', 'kaido', 'kaidodragon', 'moonblade', 'moonbladex', 'cook', 'strawhat', 'threeblade', 'gokussj4', 'gokuape', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'waterblade', 'copyninja', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'sukuna', 'aki', 'akigun']);
+export const HERO_IDS = new Set(['obrakhan', 'obrakhancore', 'orangegi', 'kaido', 'kaidodragon', 'moonblade', 'moonbladex', 'cook', 'strawhat', 'threeblade', 'gokussj4', 'gokuape', 'jiren', 'broly', 'gokublack', 'geto', 'quanvu', 'ichigo', 'saitama', 'deku', 'jotaro', 'viego', 'captain', 'hulk', 'spiderman', 'waterblade', 'copyninja', 'muzan', 'muzandemon', 'david', 'davidskel', 'yuta', 'jinwoo', 'chainsaw', 'chainsawdevil', 'sukuna', 'aki', 'akigun']);
 let A = null; // hàm của main.js
 const $ = (id) => document.getElementById(id);
 const g0 = () => A.game();
@@ -2783,6 +2784,7 @@ function newSpecialFx(m, p, K) {
   if (o === 'strawhat') { if (!m.r) dawnRocketFx(m, p, K); else bajrangFx(m, p, K); return true; }
   if (o === 'threeblade') { if (!m.r) tigerHuntFx(m, p, K); else enmaChargeFx(m, p, K); return true; }
   if (o === 'geto') { if (!m.r) curseDragonFx(m, p, K); else curseOrbFx(m, p, K); return true; }
+  if (o === 'chainsawdevil') { if (!m.r) sawBlitzFx(m, p, K); else devourFx(m, p, K); return true; }
   if (o === 'chainsaw') { if (!m.r) sawDashFx(m, p, K); else sawSpinFx(m, p, K); return true; }
   if (o === 'ichigo') { if (!m.r) getsugaFx(m, p, K); else shunpoCutFx(m, p, K); return true; }
   if (o === 'jinwoo') { if (!m.r) shadowSlashFx(m, p, K); else shadowDashFx(m, p, K); return true; }
@@ -4850,6 +4852,54 @@ function sawDashFx(m, p, K) {
   });
   A.later(d, () => { const P = posOf(p); sawSparks(P.x + sx, P.y + 1.1, P.z + sz, 14); redStrike(P.x + sx * 1.5, P.y, P.z + sz * 1.5); if (near(P.x, P.z)) A.noise(0.25, 0.28, 3000); if (p === g0().me) g0().shake = Math.max(g0().shake, 0.25); });
 }
+// Q lúc thức tỉnh – Chainsaw Blitz: hoá vệt đỏ đen lao vút, mỗi nhát là một dấu X cưa khổng lồ in dọc đường lao, nhát cuối cả đường toé sét đỏ và máu
+function sawBlitzFx(m, p, K) {
+  const { x, y, z, yaw: yw, d, len } = m, sx = Math.sin(yw), sz = Math.cos(yw), at = (q, s = 0) => [x + sx * q + sz * s, z + sz * q - sx * s];
+  sawRev(x, z, d + 0.6); if (near(x, z)) A.sfx.dash();
+  ghostTrail(p, d + 0.08, CS.red, 1.1, 0.4, 0.5); groundCrack(x, y, z, 2, CS.red); shockRing(x + sx, y + 1.5, z + sz, yw, 1.3, CS.red, 0.35);
+  // hai rãnh cưa cháy đỏ xé mặt đất và luồng gió đỏ theo thân
+  const trail = new THREE.Group(), mats = [[-0.9, 0.07, 0.16, CS.or, 0.9], [0.9, 0.07, 0.16, CS.or, 0.9], [-0.95, 1.5, 0.07, CS.red, 0.7], [0.95, 1.5, 0.07, CS.red, 0.7], [-0.6, 2.2, 0.05, '#ffffff', 0.6], [0.6, 2.2, 0.05, '#ffffff', 0.6]].map(([s, h, w, c, o]) => { const g = new THREE.BoxGeometry(w, w, 1); g.translate(s, h, 0.5); const mt = basic(c, o); trail.add(new THREE.Mesh(g, mt)); return [mt, o]; });
+  trail.position.set(x, y, z); trail.rotation.y = yw;
+  A.addFx(trail, d + 0.55, (u) => { const T = u * (d + 0.55), a = Math.min(1, T / d), b = Math.max(0, (T - 0.2) / (d + 0.35)); trail.position.set(x + sx * len * b, y, z + sz * len * b); trail.scale.z = Math.max(0.01, len * (a - b)); for (const [mt, o] of mats) mt.opacity = o * (1 - u * u); });
+  for (let i = 0; i < m.n; i++) A.later(d * K.from + i * m.ev, () => {
+    const last = i === m.n - 1, q = Math.min(len + 0.8, len * Math.min(1, K.from + i * m.ev / d) * (i * m.ev > d ? 0.25 + ((i * 0.37) % 0.75) : 1) + 0.8), [cx, cz] = at(q);
+    for (const s of [-1, 1]) { A.crescent(cx - sx * 1.5, y, cz - sz * 1.5, yw, CS.red, 4.1, 120, s * 0.85, 0.26, 1.5); A.crescent(cx - sx * 1.5, y, cz - sz * 1.5, yw, s > 0 ? '#ffffff' : CS.spark, 3.5, 105, s * 0.85, 0.2, 1.5); }
+    sawSparks(cx, y + 1.4, cz, 9); redArcs(cx, y + 1.4, cz, 2.6, 2, 0.07); if (near(cx, cz)) { A.sfx.swing(); A.noise(0.07, 0.2, 2600 + (i % 3) * 500); A.tone(150 + (i % 2) * 40, 0.08, 'sawtooth', 0.07, 60); }
+    if (!last) return;
+    for (let j = 0; j < 4; j++) { const [ax, az] = at(len * (j + 0.6) / 4); redStrike(ax, y, az, 9, 0.17); A.burst(ax, y + 1.2, az, CS.blood, 16, 7, 0.55, 0.14, 8); sawSparks(ax, y + 1.1, az, 8); }
+    const [a0, b0] = at(0, -0.4), [a1, b1] = at(len + 1, 0.4); redBolt([a0, y + 1.1, b0], [a1, y + 1.3, b1], 0.2, 0.34, 5); if (near(cx, cz)) { A.sfx.smash(); A.noise(0.3, 0.3, 3000); } shakeNear(cx, cz, 28, 0.45);
+  });
+}
+// E lúc thức tỉnh – Devil's Devour: hàm cưa khổng lồ sập từ bên hông (thấy nghiêng), ngoạm giữ mục tiêu, xích cưa nghiền rồi giật xé
+function devourFx(m, p, K) {
+  const D = K.dash / 1000, at = D + K.grab / 1000, ev = K.every / 1000, end = at + (K.n - 1) * ev + K.wind / 1000, y = m.y || 0, fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), f = p.fighter, live = () => p.alive && p.fighter === f;
+  const o = g0().players.get(m.tg) || g0().mobs.get(m.tg), R = o && o.k === 'boss' ? 1.6 : 1, gap = K.reach + 0.5 * R, tx = m.x2 + fx * gap, tz = m.z2 + fz * gap, cy = y + 1.25 * R;
+  if (!isMe(p)) A.addFx(new THREE.Group(), D, (u) => { if (!live()) return; p.x = p.tx = m.x + (m.x2 - m.x) * u; p.z = p.tz = m.z + (m.z2 - m.z) * u; });
+  ghostTrail(p, D + 0.05, CS.red, 1.1, 0.35, 0.5); sawRev(m.x, m.z, end); if (near(m.x, m.z)) A.sfx.dash();
+  A.later(D, () => { if (live()) f.playAnim('sawdevour', end - D + 0.35); });
+  const J = sawJaws(), SC = 1.05 * R, face = m.yaw - Math.PI / 2 - 0.35, hx = Math.sin(face), hz = Math.cos(face), T0 = D - 0.16, life = end + 0.55 - T0; J.group.rotation.order = 'YXZ'; // bản lề bên trái, chếch ra sau mục tiêu; mũi hàm chĩa sang phải (không che người tung chiêu)
+  A.later(Math.max(0, T0), () => A.addFx(J.group, life, (u) => {
+    const T = T0 + u * life, inn = Math.min(1, (T - T0) / 0.14), bite = T - end; let open;
+    if (T < D) open = 0.95 * inn; else if (T < at - 0.05) open = 0.95 - 0.7 * Math.min(1, (T - D) / 0.07); // há to rồi sập
+    else if (T < end - K.wind / 1000 + 0.06) open = 0.13 + 0.17 * Math.abs(Math.cos((T - at) / ev * Math.PI)) * 1; // nhai: ngậm đúng nhịp nghiền
+    else if (bite < 0) { const k = Math.min(1, (T - (end - K.wind / 1000 + 0.06)) / 0.2); open = 0.2 + 0.85 * k; if (bite > -0.06) open = 1.05 * -bite / 0.06; } else open = 0.02;
+    const shake = T > at && bite < 0 ? 0.05 : 0, rip = bite > 0 ? Math.min(1, bite / 0.3) : 0, s = SC * (0.35 + 0.65 * inn) * (rip > 0 ? 1.12 : 1) * (bite > 0.25 ? Math.max(0.01, 1 - (bite - 0.25) / 0.3) : 1);
+    J.up.rotation.x = -open * 0.62; J.lo.rotation.x = open * 0.5; J.group.scale.setScalar(s);
+    const back = 2.55 * SC; J.group.position.set(tx - hx * back + (Math.random() - 0.5) * shake, cy + rip * 0.5 + (1 - inn) * 1.5 + (Math.random() - 0.5) * shake, tz - hz * back + (Math.random() - 0.5) * shake);
+    J.group.rotation.set(-rip * 0.25, face, bite > 0 ? Math.sin(rip * 9) * 0.22 : 0); J.run(Math.floor(T * 34));
+  }));
+  A.later(D + 0.07, () => { A.groundRing(tx, y, tz, CS.red, 3.4, 0.45); groundCrack(tx, y, tz, 2.6, CS.red); A.burst(tx, cy, tz, CS.blood, 22, 7, 0.5, 0.14, 7); sawSparks(tx, cy, tz, 14); if (near(tx, tz)) { A.sfx.smash(); A.noise(0.2, 0.3, 900); } shakeNear(tx, tz, 25, 0.35); });
+  for (let i = 0; i < K.n; i++) A.later(at + i * ev, () => {
+    sawSparks(tx, cy + 0.3, tz, 14); A.burst(tx, cy, tz, CS.blood, 22, 6, 0.6, 0.16, 9); redArcs(tx, cy, tz, 2.8, 3, 0.08);
+    if (near(tx, tz)) { A.noise(0.13, 0.26, 2400 + i * 250); A.tone(80 + i * 10, 0.15, 'sawtooth', 0.12, 40); } shakeNear(tx, tz, 22, 0.18);
+  });
+  A.later(end, () => { // cắn xé
+    A.burst(tx, cy, tz, CS.blood, 70, 11, 0.9, 0.22, 10); A.burst(tx, cy, tz, '#0c0a0e', 26, 7, 0.8, 0.24, 6); sawSparks(tx, cy, tz, 26); impactStar(tx, cy, tz, m.yaw, 2.8);
+    for (const s of [-1, 1]) A.crescent(tx - fx, y, tz - fz, m.yaw, s > 0 ? CS.red : '#ffffff', 4.6, 150, s * 1.0, 0.34, 1.3); shockRing(tx, cy, tz, m.yaw, 1.6, CS.red, 0.45); waveRing(tx, y, tz, 5.5, CS.red, 0.5); groundCrack(tx, y, tz, 4, CS.red);
+    for (let i = -1; i <= 1; i++) { const a = m.yaw + i * 0.9; redStrike(tx + Math.sin(a) * 2.2, y, tz + Math.cos(a) * 2.2, 10, 0.13); } // sét giáng sau lưng mục tiêu, không che màn hình
+    if (near(tx, tz, 60)) { A.sfx.smash(); A.sfx.roar && A.sfx.roar(); A.noise(0.5, 0.4, 700); A.tone(60, 0.5, 'sawtooth', 0.2, -20); } shakeNear(tx, tz, 32, 0.7);
+  });
+}
 // E: dang tay xoay liên tục, hai vòng cưa quay quanh người
 function sawSpinFx(m, p, K) {
   const d = m.d, until = p.sawSpinUntil = tNow() + d * 1000, live = () => p.sawSpinUntil === until && p.alive;
@@ -4892,9 +4942,10 @@ function csmFx(m, p, K) {
   A.boom(m.x, m.y + 1.4, m.z, 3, CS.red, 1); A.groundRing(m.x, m.y, m.z, CS.red, 6, 0.7); groundCrack(m.x, m.y, m.z, 3.5, CS.red);
   for (let i = 0; i < 4; i++) A.later(i * 0.1, () => A.burst(m.x, m.y + 1.4, m.z, i % 2 ? '#0c0a0e' : CS.blood, 28, 8, 0.8, 0.16, 5));
   A.spName(m.x, m.y + 4.2, m.z, K); if (near(m.x, m.z, 70)) { A.sayLine(m.x, m.y + 4.9, m.z, K.say, K.ui); sawRev(m.x, m.z, 1.4); A.noise(0.9, 0.3, 500); A.sfx.roar && A.sfx.roar(); }
-  const end = () => { if (p.csmTok !== tok) return; p.csmTok = null; if (p.fighter === f) setPossess(p, null); const P = posOf(p); A.burst(P.x, P.y + 1.3, P.z, CS.blood, 26, 5, 0.6, 0.13, 5); };
+  if (isMe(p)) g.L.spCd = g.L.rCd = 0; // Q / E đổi bộ chiêu: dùng được ngay
+  const end = () => { if (p.csmTok !== tok) return; p.csmTok = null; if (isMe(p)) g.L.spCd = g.L.rCd = 0; if (p.fighter === f) setPossess(p, null); const P = posOf(p); A.burst(P.x, P.y + 1.3, P.z, CS.blood, 26, 5, 0.6, 0.13, 5); };
   p.csmEnd = () => { if (p.alive) end(); }; formUntil(p, d + 0.1, end);
-  if (isMe(p)) { const L = g.L; L.buffT = d; L.buffK = { spd: K.spd }; L.stunT = L.freezeT = L.rootT = L.slowT = 0; g.shake = Math.max(g.shake, 0.6); banner('😈 ÁC QUỶ CƯA MÁY THỨC TỈNH – ' + d + ' giây: +100% tấn công, +50% phòng thủ', K.ui, 2.8); }
+  if (isMe(p)) { const L = g.L; L.buffT = d; L.buffK = { spd: K.spd }; L.stunT = L.freezeT = L.rootT = L.slowT = 0; g.shake = Math.max(g.shake, 0.6); banner('😈 ÁC QUỶ CƯA MÁY THỨC TỈNH – ' + d + ' giây: +100% tấn công, +50% phòng thủ, Q và E đổi chiêu', K.ui, 2.8); }
 }
 
 /* ------------------------------------------------------------ Kurosaki Ichigo */
@@ -4993,7 +5044,7 @@ function shadowPuff(x, y, z, r = 1) {
 }
 // chiêu Q / E cần mục tiêu của client mình (Ichigo, Goku, David, Tanjiro, Sanji…): dịch chuyển trước, server chém
 export function heroTrySp(K, second) {
-  if (K && (K.kind === 'collier' || K.kind === 'partytable' || K.kind === 'suiwheel' || K.kind === 'akirush')) { // Tanjiro E: chạy vòng quanh mục tiêu (server dời) · Aki E: lướt tới đâm 6 nhát (server dời) · Sanji Q: dịch chuyển ra trước mặt mục tiêu rồi đá liên hoàn · E: trồng chuối xoay đá, vẫn đi được
+  if (K && (K.kind === 'collier' || K.kind === 'partytable' || K.kind === 'suiwheel' || K.kind === 'akirush' || K.kind === 'devildevour')) { // Chainsaw Man E lúc thức tỉnh: lướt tới ngoạm (server dời) · Tanjiro E: chạy vòng quanh mục tiêu (server dời) · Aki E: lướt tới đâm 6 nhát (server dời) · Sanji Q: dịch chuyển ra trước mặt mục tiêu rồi đá liên hoàn · E: trồng chuối xoay đá, vẫn đi được
     const g = g0(), L = g.L, me = g.me, cdk = second ? 'rCd' : 'spCd';
     if ((L.silT || 0) > 0) { A.toast('🔇 Đang bị câm lặng – không dùng được chiêu!'); return true; }
     if (L[cdk] > 0) { A.toast('⏳ ' + K.name + ' hồi chiêu: ' + L[cdk].toFixed(1) + 's'); return true; }
@@ -5008,8 +5059,8 @@ export function heroTrySp(K, second) {
     }
     const o = tojiPick(K.range);
     if (!o) { A.toast(K.icon + ' Không có kẻ địch trong ' + K.range + ' m'); return true; } // không mất lượt
-    if (K.kind === 'suiwheel' || K.kind === 'akirush') {
-      L.yaw = me.yaw = Math.atan2(o.x - L.x, o.z - L.z); L.vx = L.vz = L.kx = L.kz = 0; L.dashT = 0; L.chargeT = (K.kind === 'akirush' ? K.dash + K.draw + (K.n - 1) * K.every : K.n * K.every + K.wind) / 1000 + 0.15; L.aimT = L.chargeT; L[cdk] = g.demo ? 1.2 : K.cd;
+    if (K.kind === 'suiwheel' || K.kind === 'akirush' || K.kind === 'devildevour') {
+      L.yaw = me.yaw = Math.atan2(o.x - L.x, o.z - L.z); L.vx = L.vz = L.kx = L.kz = 0; L.dashT = 0; L.chargeT = (K.kind === 'devildevour' ? K.dash + K.grab + (K.n - 1) * K.every + K.wind : K.kind === 'akirush' ? K.dash + K.draw + (K.n - 1) * K.every : K.n * K.every + K.wind) / 1000 + 0.15; L.aimT = L.chargeT; L[cdk] = g.demo ? 1.2 : K.cd;
       A.sendState(true); A.send({ t: 'sp', ...(second ? { r: 1 } : {}), y: +L.yaw.toFixed(3), tg: o.id }); A.updateHud(); return true;
     }
     const d0 = Math.hypot(o.x - L.x, o.z - L.z) || 1, fd = 1.2 + (o.k === 'boss' ? 1.6 : C.PLAYER_R), h = g.map.half - 1;

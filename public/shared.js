@@ -1086,7 +1086,13 @@
     kc: { name: 'Bản Năng Quỷ', icon: '🩸', kind: 'devilregen', cd: 18, c: '#d01020', c2: '#ff8a3a', ui: '#ff5a5a', heal: 0.12, regen: 0.02, red: 0.3, dur: 5, anyCc: 1,
       desc: 'Kéo dây khởi động trái tim quỷ: hồi ngay 12% máu tối đa, sau đó hồi thêm 2% máu mỗi giây và giảm 30% sát thương nhận vào trong 5 giây; giải trừ choáng / đóng băng / trói (dùng được cả khi đang bị khống chế).' },
     z: { name: 'Ác Quỷ Cưa Máy: Thức Tỉnh', icon: '😈', kind: 'csmdevil', cd: 30, c: '#ff3a1a', c2: '#ffb03a', ui: '#ff6a3a', dur: 20, atk: 1, def: 1 / 3 /* +50% phòng ngự: chỉ nhận 2/3 sát thương */, spd: 0.25, steal: 0.12, say: 'CHAINSAW MAN!',
-      desc: 'THỨC TỈNH hình dạng cuối cùng trong 20 giây: hoá ác quỷ nguyên thủy đen tuyền cao lớn, đầu máy cưa, BỐN cánh tay mọc lưỡi cưa. +100% sát thương, +50% phòng ngự (chỉ nhận 2/3 sát thương), +25% tốc chạy, miễn khống chế, mọi đòn đánh hút 12% sát thương thành máu. SÉT ĐỎ cuộn quanh người và giật theo từng nhát cưa.' } };
+      desc: 'THỨC TỈNH hình dạng cuối cùng trong 20 giây: hoá ác quỷ nguyên thủy đen tuyền cao lớn, đầu máy cưa, BỐN cánh tay mọc lưỡi cưa. +100% sát thương, +50% phòng ngự (chỉ nhận 2/3 sát thương), +25% tốc chạy, miễn khống chế, mọi đòn đánh hút 12% sát thương thành máu. SÉT ĐỎ cuộn quanh người và giật theo từng nhát cưa. Q và E đổi thành CHAINSAW BLITZ (Ảnh Cưa Cuồng Bạo) và DEVIL\'S DEVOUR (Nuốt Chửng Ác Quỷ), hồi lại ngay khi biến hình.' } };
+  // Bộ chiêu lúc thức tỉnh (Z): server.js asPossessed đổi sang khi p.csm còn hạn, client đổi theo mô hình chainsawdevil. C giữ nguyên
+  SPECIALS.chainsawdevil = { name: 'Chainsaw Blitz (Ảnh Cưa Cuồng Bạo)', icon: '🪚', kind: 'sawblitz', cd: 7, c: '#ff2a1a', c2: '#ffb03a', ui: '#ff5a3a', len: 18, time: 300, w: 2.6, n: 8, every: 75, from: 0.25, dmg: 22, fin: 46, push: 0, knock: 9, stun: 220, bleed: 3000, pose: ['sawblitz', 0.85],
+    desc: 'Lao đi với TỐC ĐỘ CỰC CAO tối đa 18 m, hai cánh tay đầy lưỡi cưa chém CHÉO LIÊN TIẾP 8 nhát lên mọi kẻ địch trên đường đi (rộng 2,6 m): mỗi nhát làm khựng lại, nhát cuối xé toạc cả đường lao và hất văng, gây chảy máu 3 giây.',
+    r: { name: 'Devil\'s Devour (Nuốt Chửng Ác Quỷ)', icon: '👹', kind: 'devildevour', cd: 11, c: '#d01020', c2: '#ff6a1a', ui: '#ff4a4a', range: 15, dash: 260, reach: 1.7, grab: 170, n: 5, every: 170, wind: 330, dmg: 22, fin: 140, rad: 2.2, knock: 13, bleed: 5000, pose: ['dashslash', 0.32],
+      desc: 'Lướt tới kẻ địch gần tâm ngắm (tối đa 15 m), triệu hồi HÀM CƯA KHỔNG LỒ ngoạm chặt lấy mục tiêu: xích cưa NGHIỀN NÁT 5 nhịp (mục tiêu bị giữ chặt, choáng suốt lúc bị nhai), rồi CẮN XÉ một cú kết liễu gây sát thương cực lớn, hất văng và chảy máu 5 giây. Không có mục tiêu thì không mất lượt.' },
+    kc: SPECIALS.chainsaw.kc };
   // ---- Sung Jin-Woo (Solo Leveling – Chúa tể Bóng tối): Q Tứ Ảnh Trảm · E Ảnh Lược · C Giáp Bóng Tối · Z Đội Quân Bóng Tối
   SPECIALS.jinwoo = { name: 'Tứ Ảnh Trảm', icon: '🗡️', kind: 'shadowslash', cd: 8, c: '#4a6aff', c2: '#0c0820', ui: '#7a9aff', dash: 8, time: 130, n: 4, every: 150, len: 5, arc: 150, dmg: 28, knock: 1, fin: 40, finKnock: 8, eff: { silence: 1800 }, pose: ['dualslash', 0.2],
     desc: 'Áp sát kẻ địch gần tâm ngắm (tối đa 8 m) rồi vung song đao chém 4 NHÁT liên tiếp phủ hắc lôi (quạt 150°, 5 m): kẻ trúng đòn bị CÂM LẶNG 1,8 giây, không dùng được chiêu (boss nửa thời gian).',
@@ -1940,7 +1946,7 @@
     shadowstep: nFin, orarush: (K) => Math.floor(K.dur / K.every) * K.dmg + K.fin, webstrike: (K) => K.web + K.dmg, bloodwhip: n1Fin,
     bloodpool: (K) => ticks(0, K.dur * 1000, K.every) * K.dmg, yutadash: (K) => K.charges * (K.dmg + K.cursed),
     rikapunch: (K) => K.dmg + K.cursed + Math.floor(K.dur / K.every) * K.tick, kdwhirl: (K) => K.spin + Math.round(K.travel / K.every) * K.dmg + K.fin,
-    kdtornado: (K) => Math.round(K.dur / K.every) * K.dmg + K.fin, kdhakai: (K) => K.dmg + K.fin, sawdash: nDmg, sawspin: (K) => ticks(K.every, K.dur * 1000, K.every) * K.dmg,
+    kdtornado: (K) => Math.round(K.dur / K.every) * K.dmg + K.fin, kdhakai: (K) => K.dmg + K.fin, sawdash: nDmg, sawblitz: n1Fin, devildevour: (K) => (K.n + 1) * K.dmg + K.fin, sawspin: (K) => ticks(K.every, K.dur * 1000, K.every) * K.dmg,
     shadowslash: n1Fin, shadowdash: (K) => K.chain * K.dmg, raidragon: (K) => K.dmg + K.shocks * K.sdmg, kamui: (K) => K.dmg + K.ticks * K.tdmg + K.fin,
     suiwheel: nFin, blackclones: nFin, rampage: nFin, omega: (K) => (K.dmg + K.dmg2) * K.tier[K.tier.length - 1], apebeam: n1Fin, obexec: nFin,
     obrift: (K) => K.n * K.tick + K.fin, akirush: n1Fin, cursedragon: nFin, cleave: nDmg, moonstep: (K) => K.dmg + K.n * K.bdmg, moondragon: (K) => K.dmg + K.cuts * K.cdmg,
